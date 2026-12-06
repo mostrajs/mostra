@@ -252,9 +252,11 @@ Other documents:
 - The user renames the repository on GitHub and runs `git remote set-url origin https://github.com/mostrajs/mostra.git`.
   GitHub redirects the old URL, so nothing breaks before the rest lands. The name `mostrajs/cms` is
   never reused, or the redirect stops.
-- The user changes the trusted publisher of `@mostrajs/cms` on npm to `mostrajs`, `mostra`,
-  `release.yml`, right after the rename. OIDC sends the new repository's name, so a publication fails
-  until the trusted publisher matches.
+- The user replaces the trusted publisher of `@mostrajs/cms` on npm with `mostrajs`, `mostra`,
+  `release.yml`, right before the next release PR is merged. OIDC sends the new repository's name, so a
+  publication fails until the trusted publisher matches. npm validates a new connection only by a
+  publish within 2 days, so it is not replaced ahead of time
+  ([lesson](../../lessons/npm-validates-a-new-trusted-publisher-only-by-a-publish.md)).
 - The user creates the label `package: cms`, and renames the local folder if they want.
 
 ### Alternatives Considered
@@ -303,8 +305,8 @@ Other documents:
 | A host linked through yalc still points at the old folder | low | development | `docs/development.md` names the new folder. The user re-runs `plugin:add` | None |
 | The repository's URL changes in links outside the repository | low | marketing | GitHub redirects the old URL | A redirect breaks if `mostrajs/cms` is reused |
 
-**Rollout:** one branch, `chore/monorepo`, holds Phases 1 and 2 in one PR. The GitHub rename and the npm
-trusted publisher change go first. `mostra-docs` changes before the next release PR is merged. The next
+**Rollout:** one branch, `chore/monorepo`, holds Phases 1 and 2 in one PR. The GitHub rename goes first.
+`mostra-docs` changes, and the npm trusted publisher is replaced, before the next release PR is merged. The next
 release of `@mostrajs/cms`, brought by a feature or a fix, is the first from the workspace and checks
 the whole chain.
 
@@ -338,7 +340,7 @@ the next patch.
 
 **Goal:** the CMS lives in `packages/cms/`, and the root builds, checks and releases it.
 
-**Prerequisites:** the GitHub rename and the npm trusted publisher change.
+**Prerequisites:** the GitHub rename.
 
 **Exit gate:** the gate passes at the root, the user's `yarn build && yarn pack:check` passes, and both
 workflows parse.
@@ -356,7 +358,7 @@ of Phases 1 and 2 is merged into `develop`.
 
 **Goal:** the next version of `@mostrajs/cms` ships from the workspace, and the docs site follows it.
 
-**Prerequisites:** Phase 2, and the change in `mostra-docs`.
+**Prerequisites:** Phase 2, the change in `mostra-docs`, and the npm trusted publisher replaced right before the merge.
 
 **Exit gate:** the acceptance criteria on the release, the tag and the docs site hold.
 
@@ -423,6 +425,8 @@ of Phases 1 and 2 is merged into `develop`.
 
 ## Changelog
 
+- 2026-12-06 - The npm trusted publisher is replaced right before the next release PR, not after the
+  rename: npm validates a new connection only by a publish within 2 days (user).
 - 2026-12-06 - No release of its own: the move adds no changeset, and the next CMS release is the first
   from the workspace (user). P1.4 dropped.
 - 2026-12-06 - `.gitignore` needs no change: the migrations rule was `.prettierignore`'s, which moves
@@ -438,6 +442,7 @@ of Phases 1 and 2 is merged into `develop`.
 - `done` - Phase 2: `AGENTS.md` split (the move in its own commit), `SDLC.md`, `CONTRIBUTING.md` and the
   CMS's development and tests pages. Every relative link resolves.
 - `done` - the GitHub rename to `mostrajs/mostra` (user).
-- `pending` - the user's npm trusted publisher change and the label `package: cms`, then the PR of
-  Phases 1 and 2 into `develop`.
+- `pending` - the PR of Phases 1 and 2 into `develop`.
 - `pending` - Phase 3 / P3.1: the change in `mostra-docs`, before the next release PR is merged.
+- `pending` - the user replaces the npm trusted publisher right before the next release PR is merged.
+  A connection made on 2026-12-06 waits for validation until 2026-12-08 and is left to lapse.

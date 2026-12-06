@@ -134,6 +134,12 @@ by hand, from the maintainer's machine, and deprecated as a placeholder; the tru
 npm expects its first publish within 2 days. Every package has its own trusted publisher, with the same
 three values. No npm token is stored anywhere.
 
+**A changed trusted publisher.** npm cannot edit a trusted publisher. A new repository or workflow name
+means a new connection, which npm validates only by a publish within 2 days, even for a package that
+already has versions. So the connection is replaced right before the next release PR of that package is
+merged, never ahead of time. Why:
+[npm-validates-a-new-trusted-publisher-only-by-a-publish](.ai/lessons/npm-validates-a-new-trusted-publisher-only-by-a-publish.md).
+
 **Earlier tags.** The repository was `mostrajs/cms`, with one package at its root, until 2026-12-06.
 `v0.1.0` to `v0.2.2` are the releases of `@mostrajs/cms` from that time. The plugin was published as
 `@codee-sh/medusa-plugin-cms` up to `0.1.1` before that, and its tags carry the prefix
