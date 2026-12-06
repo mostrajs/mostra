@@ -28,11 +28,40 @@ product_ids: {
 | `select`   | text or enum                                 | a list in the config            | a dropdown, for a few options                                                                                                       |
 | `combobox` | text or enum, or array with `multiple: true` | a list in the config, or a hook | a list the editor searches while typing, loaded a page at a time. With `multiple`, the values show as chips, at most `max` of them. |
 
+## Built-in hooks
+
+The plugin ships two hooks, so a field of products or product categories needs no Admin code of your own:
+
+| Hook | Lists | Shows | Stores |
+|---|---|---|---|
+| `mostra:products` | the store's products | the title | the id |
+| `mostra:product-categories` | the store's product categories | the name | the id |
+
+```ts
+// src/cms/config.ts, in a collection's or a block's fields
+product_ids: {
+  type: "combobox",
+  label: "Products",
+  multiple: true,
+  max: 3,
+  options: { hook: "mostra:products" },
+},
+```
+
+Both search as the editor types and load the next page as the list scrolls. With `multiple`, the field holds several ids on an array column, as any combobox does. The Store API returns the stored ids, and your storefront fetches the records itself.
+
+Names that start with `mostra:` belong to the plugin:
+
+- Medusa does not start when a config names a `mostra:` hook that the plugin does not ship, or names one on a `relationship`.
+- `defineOptionsHook` and `defineFieldComponent` do not register a `mostra:` name. The browser's console says why.
+
+To change what a built-in hook lists or shows, copy its file from [the plugin's source](https://github.com/mostrajs/mostra/tree/develop/packages/cms/src/admin/extensions/options-hooks), change it, and register it under a name of your own, as the next section shows. Each file imports from the plugin only `@mostrajs/cms/admin-extensions`, and the SDK client your Admin already has.
+
 ## Options from a hook
 
 The config reaches the Admin as JSON, so it cannot hold a function. `options: { hook: "products" }` names a React hook that you register in your own Admin code.
 
-The hook fetches the options in the browser, from any source: Medusa's API, your own routes, or a constant. The plugin ships no hook and adds no route for options.
+The hook fetches the options in the browser, from any source: Medusa's API, your own routes, or a constant. The plugin adds no route for options.
 
 1. Register the hook in a file of your own:
 
