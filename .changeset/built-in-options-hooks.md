@@ -10,4 +10,4 @@ A combobox of products or product categories needs no Admin code: name the built
 **Features**
 - **`mostra:products`** - lists the store's products by title and stores their ids, searched as the editor types and loaded a page at a time.
 - **`mostra:product-categories`** - the same over product categories, by name.
-- Both work with `multiple` and `max`, and show the stored records' labels in the form and in the document tables. To change what one shows, copy its file from the plugin's source and register it under a name of your own, as [Built-in hooks](https://github.com/mostrajs/mostra/blob/develop/packages/cms/docs/built-in-hooks.md) shows.
+- Both work with `multiple` and `max`, and show the stored records' labels in the form and in the document tables. To change what one shows, copy its file from the plugin's source and register it under a name of your own, as [Built-in hooks](https://github.com/mostrajs/mostra/blob/develop/packages/cms/docs/options/built-in-hooks.md) shows.

@@ -3,7 +3,7 @@
 This page covers the field types and the config every field shares: required fields, editor hints, and the Store API. Other pages cover the rest:
 
 - Text, slugs, and links are in [Text and links](./text-and-links.md).
-- Select and combobox fields are in [Select and combobox](./options.md).
+- Select and combobox fields are in [Select and combobox](./options/index.md).
 - Relationships are in [Relationships](./relationships.md).
 - Rules that span several fields are in [Validation](./validation.md).
 - Inputs of your own are in [Field components](./field-components.md).
@@ -21,8 +21,8 @@ A field's `type` sets what the Admin shows and which column type the field needs
 | `number` | `model.number()`, `model.float()` or `model.bigNumber()` | a number input |
 | `boolean` | `model.boolean()` | a switch |
 | `date` | `model.dateTime()` | a date input (schemas and the APIs get the value as ISO text) |
-| `select` | `model.text()` or `model.enum([...])` | a dropdown of the options listed in the config (see [Select and combobox](./options.md)) |
-| `combobox` | `model.text()` or `model.enum([...])`, or `model.array()` with `multiple: true` | a searchable list of the options from the config or from a hook (see [Select and combobox](./options.md)) |
+| `select` | `model.text()` or `model.enum([...])` | a dropdown of the options listed in the config (see [Select and combobox](./options/index.md)) |
+| `combobox` | `model.text()` or `model.enum([...])`, or `model.array()` with `multiple: true` | a searchable list of the options from the config or from a hook (see [Select and combobox](./options/index.md)) |
 | `text_list` | `model.array()` | a list of texts, entered as chips |
 | `slug` | `model.text()` | an input that fills from the `from` field as the editor types. On an existing document, it stays locked until the editor unlocks it (see [Slugs](./text-and-links.md#slugs)). |
 | `media` | `model.text()` for one file, or `model.array()` with `multiple: true` for several | a picker of the files from the media provider (see [Media](./media/index.md)) |

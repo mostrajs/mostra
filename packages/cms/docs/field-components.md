@@ -8,7 +8,7 @@ When the plugin cannot draw what a field needs, you draw it yourself. Examples a
 
 Inside the component, everything is yours: as many inputs as you like, and data fetched however you like. The component writes one value per field, of the type of that field. When the document is saved, the plugin checks each value as it checks any other field. So a component never holds a new kind of data.
 
-1. Register the component in the file that registers your [options hooks](./options.md#options-from-a-hook). Give it a loader, so that the Admin imports the component when a form first shows it, not when the Admin starts:
+1. Register the component in the file that registers your [options hooks](./options/index.md#options-from-a-hook). Give it a loader, so that the Admin imports the component when a form first shows it, not when the Admin starts:
 
    ```ts
    // src/admin/cms/cms-extensions.ts

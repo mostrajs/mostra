@@ -1,6 +1,6 @@
 # Select and combobox
 
-This page covers the `select` and `combobox` fields and the hooks that load their options in the Admin. [Fields](./fields.md) covers the config every field shares.
+This page covers the `select` and `combobox` fields and where their options come from. [Fields](../fields.md) covers the config every field shares.
 
 A `select` and a `combobox` let the editor pick a value from a list of options:
 
@@ -28,7 +28,13 @@ product_ids: {
 | `select`   | text or enum                                 | a list in the config            | a dropdown, for a few options                                                                                                       |
 | `combobox` | text or enum, or array with `multiple: true` | a list in the config, or a hook | a list the editor searches while typing, loaded a page at a time. With `multiple`, the values show as chips, at most `max` of them. |
 
-For a combobox of products or product categories, use a hook the plugin ships, as [Built-in hooks](./built-in-hooks.md) shows.
+## Where the options come from
+
+| Source | In the config | Field | For |
+|---|---|---|---|
+| A list | `options: [{ value, label }]` | `select`, `combobox` | a fixed set, such as positions or sizes |
+| A built-in hook | `options: { hook: "mostra:products" }` | `combobox` | the store's products or product categories, with no Admin code of your own: [Built-in hooks](./built-in-hooks.md) |
+| A hook of yours | `options: { hook: "<name>" }` | `combobox` | any other source, such as Medusa's API or your own routes: [Options from a hook](#options-from-a-hook) |
 
 ## Options from a hook
 
