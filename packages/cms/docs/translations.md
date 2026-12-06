@@ -98,7 +98,7 @@ export default {
 - A key names a leaf. If you also have `page.singular`, the key `page` reads an object, and i18next reports that instead of a text.
 - A key holds no `:`. i18next reads `page:title` as the key `title` in a namespace named `page`. A `.` nests keys, as in `page.singular`.
 - When the plugin refuses a translated text, the error quotes the key of that text.
-- The [options from a hook](./options/index.md#options-from-a-hook) (`defineOptionsHook`) are for the hook to translate.
+- The [options from a hook](./options/hooks.md#options-from-a-hook) (`defineOptionsHook`) are for the hook to translate.
 
 When a key is missing in the language of the Admin, the Admin falls back, in order, to:
 

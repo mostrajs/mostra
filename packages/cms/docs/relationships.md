@@ -92,7 +92,7 @@ A draft of the target counts as a live document, so an editor can pick it. To al
 
 ## Relationships in the Admin
 
-- **With a hook.** With `options: { hook }`, the field shows the combobox of that hook, as in [Options from a hook](./options/index.md#options-from-a-hook). Register a hook that lists the documents of the target collection. It can read them from your own route or from the plugin's [document list](./admin-api.md#list-documents). The [built-in hooks](./options/hooks.md) list Medusa's data, not documents, so a relationship cannot name one.
+- **With a hook.** With `options: { hook }`, the field shows the combobox of that hook, as in [Options from a hook](./options/hooks.md#options-from-a-hook). Register a hook that lists the documents of the target collection. It can read them from your own route or from the plugin's [document list](./admin-api.md#list-documents). The [built-in hooks](./options/hooks.md) list Medusa's data, not documents, so a relationship cannot name one.
 - **Without a hook.** The field is a text input for the id. Either way, the server checks the value as a relation.
 - **The target's title.** A read-only view and a table column show the `useAsTitle` field of the target. Without that field, they show the id. An id that no longer names a document shows as `<id> (not found)`.
 
