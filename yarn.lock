@@ -4534,12 +4534,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mostrajs/cms@workspace:.":
+"@mostrajs/cms@workspace:packages/cms":
   version: 0.0.0-use.local
-  resolution: "@mostrajs/cms@workspace:."
+  resolution: "@mostrajs/cms@workspace:packages/cms"
   dependencies:
-    "@changesets/changelog-github": "npm:^1.0.1"
-    "@changesets/cli": "npm:^3.0.3"
     "@hookform/resolvers": "npm:6.0.0"
     "@lexical/extension": "npm:0.53.0"
     "@lexical/history": "npm:0.53.0"
@@ -12513,6 +12511,15 @@ __metadata:
   checksum: 10c0/543ef12deae8c30d12df9cd0412353dc6003a075530a2c093099a91792fa969778d5eeb863f0fdcbd0333f25281b17a5b7bc3e38cf759024679b24ca7b950be9
   languageName: node
   linkType: hard
+
+"mostra@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "mostra@workspace:."
+  dependencies:
+    "@changesets/changelog-github": "npm:^1.0.1"
+    "@changesets/cli": "npm:^3.0.3"
+  languageName: unknown
+  linkType: soft
 
 "motion-dom@npm:14.14.0":
   version: 14.14.0
