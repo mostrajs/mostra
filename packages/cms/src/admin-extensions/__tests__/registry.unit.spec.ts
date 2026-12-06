@@ -96,6 +96,73 @@ describe("the options hook registry", () => {
   })
 })
 
+describe("the plugin's names", () => {
+  let consoleError: jest.SpyInstance
+
+  beforeEach(() => {
+    consoleError = jest.spyOn(console, "error").mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    consoleError.mockRestore()
+  })
+
+  it("registers an options hook the plugin ships under its mostra: name", () => {
+    const registry = loadRegistryCopy()
+    const hook = buildHook("Shirt")
+
+    registry.defineBuiltInOptionsHook("mostra:products", hook)
+
+    expect(registry.getOptionsHook("mostra:products")).toBe(hook)
+  })
+
+  it("keeps the plugin's hook when a host registers its name afterwards, and says why", () => {
+    const pluginCopy = loadRegistryCopy()
+    const hostCopy = loadRegistryCopy()
+    const pluginHook = buildHook("Shirt")
+
+    pluginCopy.defineBuiltInOptionsHook("mostra:products", pluginHook)
+    hostCopy.defineOptionsHook("mostra:products", buildHook("Trousers"))
+
+    expect(pluginCopy.getOptionsHook("mostra:products")).toBe(pluginHook)
+    expect(consoleError).toHaveBeenCalledWith(
+      expect.stringContaining('"mostra:products" is not registered')
+    )
+  })
+
+  it("registers nothing when a host registers one of the plugin's names first", () => {
+    const hostCopy = loadRegistryCopy()
+
+    hostCopy.defineOptionsHook("mostra:products", buildHook("Trousers"))
+
+    expect(hostCopy.getOptionsHook("mostra:products")).toBeUndefined()
+    expect(consoleError).toHaveBeenCalledTimes(1)
+  })
+
+  it("registers no field component under one of the plugin's names", () => {
+    const registry = loadRegistryCopy()
+
+    registry.defineFieldComponent("mostra:picker", buildComponent())
+    registry.defineFieldComponent("mostra:lazy-picker", buildLoader())
+
+    expect(registry.getFieldComponent("mostra:picker")).toBeUndefined()
+    expect(
+      registry.getFieldComponentLoader("mostra:lazy-picker")
+    ).toBeUndefined()
+    expect(consoleError).toHaveBeenCalledTimes(2)
+  })
+
+  it("still registers a host's hook under a name of its own", () => {
+    const registry = loadRegistryCopy()
+    const hook = buildHook("Shirt")
+
+    registry.defineOptionsHook("my-products", hook)
+
+    expect(registry.getOptionsHook("my-products")).toBe(hook)
+    expect(consoleError).not.toHaveBeenCalled()
+  })
+})
+
 describe("the field component registry", () => {
   it("finds a component under the name it was registered with", () => {
     const registry = loadRegistryCopy()

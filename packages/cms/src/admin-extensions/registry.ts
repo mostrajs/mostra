@@ -6,6 +6,8 @@ import type {
 import type { OptionsHook } from "./types/options-hook"
 import type { DocumentSource } from "./types/document-source"
 import type { BlockPlaceLevel } from "./types/block-place"
+import { PLUGIN_NAME_PREFIX } from "../lib/field/constants/built-in-options-hooks"
+import { LOG_PREFIX } from "../shared/message/constants/log-prefix"
 
 /**
  * Where the store sits on `globalThis`. The plugin's Admin and a host's Admin load this module as two
@@ -64,9 +66,31 @@ const getStore = (): AdminExtensionStore => {
 }
 
 /**
+ * Says whether a name belongs to the plugin, which a host cannot register.
+ *
+ * @param name - The name a host registers.
+ * @returns `true` when the name starts with the plugin's prefix.
+ */
+const isPluginName = (name: string): boolean =>
+  name.startsWith(PLUGIN_NAME_PREFIX)
+
+/**
+ * Logs that a host's registration of one of the plugin's names is ignored. A log, not a throw: a throw
+ * would stop the host's extension module and lose every registration after it.
+ *
+ * @param name - The name the host tried to register.
+ */
+const logPluginName = (name: string): void => {
+  console.error(
+    `${LOG_PREFIX} "${name}" is not registered: names starting with "${PLUGIN_NAME_PREFIX}" belong to the plugin. Register your own under a name of your own.`
+  )
+}
+
+/**
  * Registers a hook that gives the options of every field whose config names it as
- * `options: { hook: name }`. A second registration of a name replaces the first. Call it from a file
- * the Admin runs at boot: the host's `src/admin/cell-renderers.tsx`, or a file it imports.
+ * `options: { hook: name }`. A second registration of a name replaces the first. A name starting with
+ * `mostra:` belongs to the plugin, so it is not registered. Call it from a file the Admin runs at boot:
+ * the host's `src/admin/cell-renderers.tsx`, or a file it imports.
  *
  * @param name - The name a field's config gives.
  * @param useOptions - The hook.
@@ -75,6 +99,26 @@ const getStore = (): AdminExtensionStore => {
  * defineOptionsHook("products", useProductOptions)
  */
 export const defineOptionsHook = (
+  name: string,
+  useOptions: OptionsHook
+): void => {
+  if (isPluginName(name)) {
+    logPluginName(name)
+    return
+  }
+
+  getStore().optionsHooks.set(name, useOptions)
+}
+
+/**
+ * Registers an options hook the plugin ships, under a name starting with `mostra:`, which
+ * `defineOptionsHook` refuses. Only the plugin's own Admin calls it: the entry a host imports does not
+ * export it.
+ *
+ * @param name - The name a field's config gives, one of the plugin's.
+ * @param useOptions - The hook.
+ */
+export const defineBuiltInOptionsHook = (
   name: string,
   useOptions: OptionsHook
 ): void => {
@@ -94,8 +138,8 @@ export const getOptionsHook = (name: string): OptionsHook | undefined =>
  * Registers a component that edits the fields of every layout node naming it, as
  * `{ type: "component", component: name, fields }`: a loader that imports it when a form first shows
  * such a node, the default way, or the component itself, for a small one. A second registration of a
- * name replaces the first, of either kind. Call it from a file the Admin runs at boot, as for an
- * options hook.
+ * name replaces the first, of either kind. A name starting with `mostra:` belongs to the plugin, so it
+ * is not registered. Call it from a file the Admin runs at boot, as for an options hook.
  *
  * @param name - The name a layout node gives.
  * @param component - The component, or its loader.
@@ -117,6 +161,11 @@ export const defineFieldComponent = (
   name: string,
   component: AnyFieldComponent | FieldComponentLoader
 ): void => {
+  if (isPluginName(name)) {
+    logPluginName(name)
+    return
+  }
+
   const store = getStore()
 
   if (typeof component === "function") {
