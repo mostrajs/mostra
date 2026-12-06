@@ -26,8 +26,8 @@ type MovedLatest = { from: string | null; to: string }
  * @returns The service.
  */
 const createCmsService = (latestId: string) => ({
-  listCmsVersions: jest.fn(async () => [{ id: latestId }]),
-  updateCmsVersions: jest.fn(async () => undefined),
+  listMostraCmsVersions: jest.fn(async () => [{ id: latestId }]),
+  updateMostraCmsVersions: jest.fn(async () => undefined),
 })
 
 /**
@@ -69,7 +69,7 @@ describe("updateCmsLatestVersionStep", () => {
 
     const response = await invoke(INPUT, { container: containerFor(service) })
 
-    expect(service.updateCmsVersions.mock.calls).toEqual([
+    expect(service.updateMostraCmsVersions.mock.calls).toEqual([
       [{ id: "cmsver_5", latest: false }],
       [{ id: "cmsver_3", latest: true }],
     ])
@@ -84,7 +84,7 @@ describe("updateCmsLatestVersionStep", () => {
 
     const response = await invoke(INPUT, { container: containerFor(service) })
 
-    expect(service.updateCmsVersions).not.toHaveBeenCalled()
+    expect(service.updateMostraCmsVersions).not.toHaveBeenCalled()
     expect(response.compensateInput).toBeNull()
   })
 
@@ -96,7 +96,7 @@ describe("updateCmsLatestVersionStep", () => {
       { container: containerFor(service) }
     )
 
-    expect(service.updateCmsVersions.mock.calls).toEqual([
+    expect(service.updateMostraCmsVersions.mock.calls).toEqual([
       [{ id: "cmsver_3", latest: false }],
       [{ id: "cmsver_5", latest: true }],
     ])

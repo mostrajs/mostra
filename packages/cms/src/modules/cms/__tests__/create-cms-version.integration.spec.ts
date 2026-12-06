@@ -1,6 +1,6 @@
 import { moduleIntegrationTestRunner } from "@medusajs/test-utils"
 import { CMS_MODULE } from ".."
-import { CmsVersion } from "../models"
+import { MostraCmsVersion } from "../models"
 import type CmsModuleService from "../service"
 import type { CreateCmsVersionInput } from "../service"
 
@@ -26,14 +26,14 @@ const versionOf = (
 })
 
 /**
- * `createCmsVersion` on the `cms` module's own table: numbers, the single `latest` version of a
+ * `createCmsVersion` on the CMS module's own table: numbers, the single `latest` version of a
  * document, and the unique indexes under two calls at once.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:modules`.
  */
 moduleIntegrationTestRunner<CmsModuleService>({
   moduleName: CMS_MODULE,
-  moduleModels: [CmsVersion],
+  moduleModels: [MostraCmsVersion],
   resolve: "./src/modules/cms",
   testSuite: ({ service }) => {
     /**
@@ -44,7 +44,7 @@ moduleIntegrationTestRunner<CmsModuleService>({
      */
     const versionsOf = async (documentId = "trec_1") =>
       (
-        await service.listCmsVersions(
+        await service.listMostraCmsVersions(
           { collection: "recipe", document_id: documentId },
           { order: { version: "ASC" } }
         )
@@ -99,8 +99,8 @@ moduleIntegrationTestRunner<CmsModuleService>({
         const first = await service.createCmsVersion(versionOf())
         const second = await service.createCmsVersion(versionOf())
         // One at a time, as the unique index refuses two latest versions even for a moment.
-        await service.updateCmsVersions({ id: second.id, latest: false })
-        await service.updateCmsVersions({ id: first.id, latest: true })
+        await service.updateMostraCmsVersions({ id: second.id, latest: false })
+        await service.updateMostraCmsVersions({ id: first.id, latest: true })
 
         const third = await service.createCmsVersion(versionOf())
 
@@ -115,7 +115,7 @@ moduleIntegrationTestRunner<CmsModuleService>({
       it("never gives the number of a deleted version again", async () => {
         await service.createCmsVersion(versionOf())
         const second = await service.createCmsVersion(versionOf())
-        await service.softDeleteCmsVersions([second.id])
+        await service.softDeleteMostraCmsVersions([second.id])
 
         const third = await service.createCmsVersion(versionOf())
 

@@ -2595,12 +2595,12 @@ check pass.
 ### Sub-phase 5b - `drafts: false`
 
 Brought forward for [sub-singletons](./ended/2026-11-18-sub-singletons.md) (user, 2026-11-18). What exists: drafts
-are always on - the row's `status` and `cms_version` rows for every collection. `create-cms-document` writes
+are always on - the row's `status` and `mostra_cms_version` rows for every collection. `create-cms-document` writes
 a draft row and records version 1; `update-cms-document` writes the row of a draft (`save-cms-draft`) and
 only a draft version for a published document (`save-cms-published-draft`); publish, unpublish, discard,
 restore and the version reads are routes of their own. `drafts: false` turns the row's draft state and the
 versions off for one collection: its documents are published from their creation, a save writes the row
-and is live at once, and nothing is recorded in `cms_version` (closed `sub-versions-and-drafts`, "no
+and is live at once, and nothing is recorded in `mostra_cms_version` (closed `sub-versions-and-drafts`, "no
 versions for such a collection"). A workflow cannot read the registry while it is composed, so the flag
 reaches its `when()` conditions from a step.
 
@@ -2679,7 +2679,7 @@ with `action: "publish"`, the same signal a subscriber reads for a publish.
      row published, a published one's status kept) and of `validate-cms-document` (a tag checked as a
      publish, new and as a draft row); a workflow test,
      `integration-tests/http/cms/workflows/drafts-off.spec.ts`, running `createCmsDocumentWorkflow` and
-     `updateCmsDocumentWorkflow` on `tag` - the row published, no `cms_version` row (read through the `cms`
+     `updateCmsDocumentWorkflow` on `tag` - the row published, no `mostra_cms_version` row (read through the `cms`
      module), a create without `description` refused, the create's `created` with `status: "published"`
      and the save's `updated` with `action: "publish"` seen through a spy on the event bus's `emit`
      (`Modules.EVENT_BUS`), and a recipe's create still a draft with version 1; HTTP tests on `tag` - a create answers a published document, the store lists it at once, a save

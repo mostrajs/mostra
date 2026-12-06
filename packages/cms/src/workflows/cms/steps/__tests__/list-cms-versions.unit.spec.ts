@@ -21,11 +21,11 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
  * @returns The service's list method, to assert on.
  */
 const runStep = async (input: Partial<ListCmsVersionsInput> = {}) => {
-  const listAndCountCmsVersions = jest.fn(async () => [[], 0])
+  const listAndCountMostraCmsVersions = jest.fn(async () => [[], 0])
   const container = {
     resolve: jest.fn((registrationName: string) => {
       if (registrationName === CMS_MODULE) {
-        return { listAndCountCmsVersions }
+        return { listAndCountMostraCmsVersions }
       }
       throw new Error(`Unexpected dependency: ${registrationName}`)
     }),
@@ -40,7 +40,7 @@ const runStep = async (input: Partial<ListCmsVersionsInput> = {}) => {
     { container }
   )
 
-  return listAndCountCmsVersions.mock.calls[0] as unknown as [
+  return listAndCountMostraCmsVersions.mock.calls[0] as unknown as [
     Record<string, unknown>,
     { select: string[]; take?: number; skip?: number },
   ]

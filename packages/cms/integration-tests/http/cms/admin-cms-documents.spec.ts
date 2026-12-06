@@ -2062,7 +2062,7 @@ medusaIntegrationTestRunner({
         const unpublished = await post(`${id}/unpublish`, {}, headers)
         const versions = await getContainer()
           .resolve<CmsModuleService>(CMS_MODULE)
-          .listCmsVersions(
+          .listMostraCmsVersions(
             { collection: "recipe", document_id: id },
             { order: { version: "ASC" } }
           )
@@ -2285,12 +2285,12 @@ medusaIntegrationTestRunner({
         const headers = await createAdminHeaders(getContainer())
         const id = await createRecipe(headers)
         const cms = getContainer().resolve<CmsModuleService>(CMS_MODULE)
-        const [first] = await cms.listCmsVersions({
+        const [first] = await cms.listMostraCmsVersions({
           collection: "recipe",
           document_id: id,
         })
 
-        await cms.updateCmsVersions({
+        await cms.updateMostraCmsVersions({
           id: first.id,
           snapshot: {
             ...first.snapshot,
@@ -2426,7 +2426,7 @@ medusaIntegrationTestRunner({
 
         const versions = await getContainer()
           .resolve<CmsModuleService>(CMS_MODULE)
-          .listCmsVersions({ collection: "recipe", document_id: id })
+          .listMostraCmsVersions({ collection: "recipe", document_id: id })
 
         expect(versions).toEqual([])
       })

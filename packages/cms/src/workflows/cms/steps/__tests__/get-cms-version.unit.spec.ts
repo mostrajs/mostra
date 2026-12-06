@@ -21,7 +21,7 @@ const runStep = async (rows: Partial<CmsVersionRecord>[]) => {
   const container = {
     resolve: jest.fn((registrationName: string) => {
       if (registrationName === CMS_MODULE) {
-        return { listCmsVersions: jest.fn(async () => rows) }
+        return { listMostraCmsVersions: jest.fn(async () => rows) }
       }
       throw new Error(`Unexpected dependency: ${registrationName}`)
     }),

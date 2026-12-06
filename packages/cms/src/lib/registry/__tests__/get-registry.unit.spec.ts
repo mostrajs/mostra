@@ -1,4 +1,5 @@
 import { buildTestConfig } from "../../__tests__/fixtures"
+import { CMS_MODULE } from "../../../modules/cms"
 import type { Config } from "../../config/types/config"
 
 /**
@@ -10,7 +11,7 @@ import type { Config } from "../../config/types/config"
 const buildContainer = (config?: Config) => {
   const logger = { error: jest.fn() }
   const services: Record<string, unknown> = {
-    cms: { getConfig: () => config },
+    [CMS_MODULE]: { getConfig: () => config },
     logger,
   }
 

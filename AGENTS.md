@@ -48,6 +48,13 @@ rules are in [CODE_REVIEW.md](CODE_REVIEW.md).
   and storefront; the plugin is the plugin. No project, repository or client name goes into code, tests,
   specs, lessons or commit messages. A path inside a host is written from the host's root, with the host
   named by role: `apps/backend/src/cms/config.ts` in the first host.
+- **MUST name a package's table `mostra_<package>_<thing>`,** such as `mostra_cms_version`, and its module key
+  `mostra_<package>`. The host, Medusa and other plugins share the database and the container, and these
+  names must not meet theirs. What Medusa derives from the table's model has the prefix too: the model
+  constant and its file, the service key, the generated methods, the Query and link names. Everything else
+  has none: steps, workflows, a service's own methods, types, routes and events. A host's content models
+  cannot use the prefix, and the CMS refuses one that does. Why:
+  [sub-table-prefix](.ai/specs/cms/2026-12-06-sub-table-prefix.md).
 - **MUST NOT cache or copy data only to avoid re-reading it.** Read a field where it is needed instead of
   building a map or buffer of values that already sit in memory; keep extra state only when the logic
   needs it (dedupe, collision detection, an index a diff walks).

@@ -234,47 +234,47 @@
           "mappedType": "datetime"
         }
       },
-      "name": "cms_version",
+      "name": "mostra_cms_version",
       "schema": "public",
       "indexes": [
         {
-          "keyName": "IDX_cms_version_deleted_at",
+          "keyName": "IDX_mostra_cms_version_deleted_at",
           "columnNames": [],
           "composite": false,
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_cms_version_deleted_at\" ON \"cms_version\" (\"deleted_at\") WHERE deleted_at IS NULL"
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_mostra_cms_version_deleted_at\" ON \"mostra_cms_version\" (\"deleted_at\") WHERE deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_cms_version_document",
+          "keyName": "IDX_mostra_cms_version_document",
           "columnNames": [],
           "composite": false,
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_cms_version_document\" ON \"cms_version\" (\"collection\", \"document_id\", \"created_at\") WHERE deleted_at IS NULL"
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_mostra_cms_version_document\" ON \"mostra_cms_version\" (\"collection\", \"document_id\", \"created_at\") WHERE deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_cms_version_latest",
+          "keyName": "IDX_mostra_cms_version_latest",
           "columnNames": [],
           "composite": false,
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_cms_version_latest\" ON \"cms_version\" (\"collection\", \"document_id\") WHERE latest = true AND deleted_at IS NULL"
+          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_mostra_cms_version_latest\" ON \"mostra_cms_version\" (\"collection\", \"document_id\") WHERE latest = true AND deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_cms_version_number",
+          "keyName": "IDX_mostra_cms_version_number",
           "columnNames": [],
           "composite": false,
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_cms_version_number\" ON \"cms_version\" (\"collection\", \"document_id\", \"version\") WHERE deleted_at IS NULL"
+          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_mostra_cms_version_number\" ON \"mostra_cms_version\" (\"collection\", \"document_id\", \"version\") WHERE deleted_at IS NULL"
         },
         {
-          "keyName": "cms_version_pkey",
+          "keyName": "mostra_cms_version_pkey",
           "columnNames": [
             "id"
           ],

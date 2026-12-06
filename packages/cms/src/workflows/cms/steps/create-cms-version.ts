@@ -19,7 +19,7 @@ export const createCmsVersionStep = createStep(
   "create-cms-version",
   async (input: CreateCmsVersionInput, { container }) => {
     const service = container.resolve<CmsModuleService>(CMS_MODULE)
-    const [previous] = await service.listCmsVersions(
+    const [previous] = await service.listMostraCmsVersions(
       {
         collection: input.collection,
         document_id: input.document_id,
@@ -41,10 +41,10 @@ export const createCmsVersionStep = createStep(
 
     const service = container.resolve<CmsModuleService>(CMS_MODULE)
 
-    await service.deleteCmsVersions([created.id])
+    await service.deleteMostraCmsVersions([created.id])
 
     if (created.previous_latest_id) {
-      await service.updateCmsVersions({
+      await service.updateMostraCmsVersions({
         id: created.previous_latest_id,
         latest: true,
       })

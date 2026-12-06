@@ -50,7 +50,7 @@ export const listCmsVersionsStep = createStep(
   async (input: ListCmsVersionsInput, { container }) => {
     const [versions, count] = await container
       .resolve<CmsModuleService>(CMS_MODULE)
-      .listAndCountCmsVersions(
+      .listAndCountMostraCmsVersions(
         {
           collection: input.collection,
           document_id: input.document_id,

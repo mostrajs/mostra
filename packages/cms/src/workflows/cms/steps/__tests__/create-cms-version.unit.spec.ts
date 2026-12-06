@@ -24,15 +24,17 @@ type CreatedVersion = { id: string; previous_latest_id: string | null }
  * @returns The service.
  */
 const createCmsService = (latestId?: string) => ({
-  listCmsVersions: jest.fn(async () => (latestId ? [{ id: latestId }] : [])),
+  listMostraCmsVersions: jest.fn(async () =>
+    latestId ? [{ id: latestId }] : []
+  ),
   createCmsVersion: jest.fn(async (input: CreateCmsVersionInput) => ({
     ...input,
     id: "cmsver_new",
     version: 2,
     latest: true,
   })),
-  deleteCmsVersions: jest.fn(async () => undefined),
-  updateCmsVersions: jest.fn(async () => undefined),
+  deleteMostraCmsVersions: jest.fn(async () => undefined),
+  updateMostraCmsVersions: jest.fn(async () => undefined),
 })
 
 /**
@@ -95,14 +97,14 @@ describe("createCmsVersionStep", () => {
       { container: containerFor(service) }
     )
 
-    expect(service.deleteCmsVersions).toHaveBeenCalledWith(["cmsver_new"])
-    expect(service.updateCmsVersions).toHaveBeenCalledWith({
+    expect(service.deleteMostraCmsVersions).toHaveBeenCalledWith(["cmsver_new"])
+    expect(service.updateMostraCmsVersions).toHaveBeenCalledWith({
       id: "cmsver_old",
       latest: true,
     })
-    expect(service.deleteCmsVersions.mock.invocationCallOrder[0]).toBeLessThan(
-      service.updateCmsVersions.mock.invocationCallOrder[0]
-    )
+    expect(
+      service.deleteMostraCmsVersions.mock.invocationCallOrder[0]
+    ).toBeLessThan(service.updateMostraCmsVersions.mock.invocationCallOrder[0])
   })
 
   it("only deletes the new version when there was no latest before it", async () => {
@@ -113,6 +115,6 @@ describe("createCmsVersionStep", () => {
       { container: containerFor(service) }
     )
 
-    expect(service.updateCmsVersions).not.toHaveBeenCalled()
+    expect(service.updateMostraCmsVersions).not.toHaveBeenCalled()
   })
 })

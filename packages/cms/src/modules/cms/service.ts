@@ -5,13 +5,10 @@ import {
   MedusaContext,
   MedusaService,
 } from "@medusajs/framework/utils"
-import { CmsVersion } from "./models"
+import { MostraCmsVersion } from "./models"
+import type { CmsModuleOptions } from "./types/module-options"
 import type { CmsVersionChangeType } from "./types/version-change-type"
 import type { Config } from "../../lib/config/types/config"
-
-type CmsModuleOptions = {
-  config?: Config
-}
 
 /** A new version of a document; its number and `latest` are the service's to set. */
 export type CreateCmsVersionInput = {
@@ -34,7 +31,9 @@ export type CreateCmsVersionInput = {
 /**
  * Holds the config the project passes to the plugin, and the versions of its documents.
  */
-export default class CmsModuleService extends MedusaService({ CmsVersion }) {
+export default class CmsModuleService extends MedusaService({
+  MostraCmsVersion,
+}) {
   protected readonly config_?: Config
 
   /**
@@ -97,7 +96,7 @@ export default class CmsModuleService extends MedusaService({ CmsVersion }) {
       collection: input.collection,
       document_id: input.document_id,
     }
-    const [highest] = await this.listCmsVersions(
+    const [highest] = await this.listMostraCmsVersions(
       document,
       {
         select: ["version"],
@@ -108,7 +107,7 @@ export default class CmsModuleService extends MedusaService({ CmsVersion }) {
       sharedContext
     )
 
-    await this.updateCmsVersions(
+    await this.updateMostraCmsVersions(
       { selector: { ...document, latest: true }, data: { latest: false } },
       sharedContext
     )
@@ -118,7 +117,7 @@ export default class CmsModuleService extends MedusaService({ CmsVersion }) {
       sharedContext.transactionManager as { flush: () => Promise<void> }
     ).flush()
 
-    return await this.createCmsVersions(
+    return await this.createMostraCmsVersions(
       { ...input, version: (highest?.version ?? 0) + 1, latest: true },
       sharedContext
     )

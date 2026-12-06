@@ -13,6 +13,7 @@ import { validateMediaProviderFields } from "./validate-media-provider-fields"
 import { prepareRoutes } from "./prepare-routes"
 import { validateContentTypeSlug } from "./validate-content-type-slug"
 import { validateIdPrefixes } from "./validate-id-prefixes"
+import { validateTableNames } from "./validate-table-names"
 import { RESERVED_TRANSLATION_NS } from "./constants/translation-namespaces"
 import { DEFAULT_LINK_POLICY } from "../../shared/sanitize/constants/link-policy"
 import type { Config } from "../config/types/config"
@@ -132,6 +133,7 @@ export const prepareRegistry = (config: Config): Registry => {
   const { collections, routes } = prepareRoutes(config, prepared, translationNs)
 
   validateIdPrefixes(areaModel?.area, collections, blocks)
+  validateTableNames(config)
 
   const media = prepareMedia(config.media)
 
