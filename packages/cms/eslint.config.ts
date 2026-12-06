@@ -94,6 +94,17 @@ const RENDERER_BOUNDARY = [
   },
 ]
 
+// The plugin's own Admin extensions are written as a host writes its own, so a host can copy one: each
+// imports from the plugin only the entry a host imports, `@mostrajs/cms/admin-extensions`, and the
+// Admin's SDK client, which a host has its own of. The file that registers them is the exception.
+const EXTENSION_FILES = "src/admin/extensions/**/*.{ts,tsx}"
+const EXTENSION_REGISTRATION = "src/admin/extensions/register-extensions.ts"
+const EXTENSION_BOUNDARY = {
+  regex: "^(?:\\.\\./)+(?!\\.\\./)(?!admin-extensions$|lib/client$)",
+  message:
+    "An extension in src/admin/extensions/ imports from the plugin only the admin-extensions entry and lib/client, so a host can copy it.",
+}
+
 /**
  * Builds the rule that refuses imports matching the patterns. ESLint keeps one setting per rule and
  * file, so each file gets every pattern that applies to it from one block.
@@ -139,8 +150,17 @@ export default defineConfig([
     rules: restrictImports([...LEXICAL_BOUNDARY, ...RENDERER_BOUNDARY]),
   },
   {
+    files: [EXTENSION_FILES],
+    ignores: [EXTENSION_REGISTRATION],
+    rules: restrictImports([...LEXICAL_BOUNDARY, EXTENSION_BOUNDARY]),
+  },
+  {
     files: ["src/**/*.{ts,tsx}"],
-    ignores: [TOOLKIT_FILES, SHARED_FILES, RENDERER_FILES],
+    ignores: [TOOLKIT_FILES, SHARED_FILES, RENDERER_FILES, EXTENSION_FILES],
+    rules: restrictImports(LEXICAL_BOUNDARY),
+  },
+  {
+    files: [EXTENSION_REGISTRATION],
     rules: restrictImports(LEXICAL_BOUNDARY),
   },
 ])

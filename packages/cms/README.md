@@ -17,6 +17,7 @@ You don't host a separate CMS, and you don't copy product data between two syste
 - Singletons for one-of-a-kind content such as site settings
 - Blocks in areas, ordered and nested, for page builders and repeated content
 - Fields: text, number, boolean, date, select, combobox, text list, slug, URL, rich text, media, and relationships between collections
+- Pickers of the store's products and product categories, built into the plugin, with no Admin code of your own
 - Rich text edited with [Lexical](https://lexical.dev), with the formatting each field allows, and rendered in your storefront with React or as HTML
 - Media through Medusa's File Module, or a media provider of your own
 - Server-side validation with Zod schemas, mirrored in the Admin, and your own rules at every write
@@ -78,7 +79,8 @@ Continue with the guides under [Documentation](#documentation).
 - [Drafts and versions](./docs/drafts.md)
 - [Fields](./docs/fields.md)
 - [Text and links](./docs/text-and-links.md)
-- [Select and combobox](./docs/options.md)
+- [Select and combobox](./docs/options/index.md)
+- [Options hooks](./docs/options/hooks.md)
 - [Relationships](./docs/relationships.md)
 - [Rich text](./docs/rich-text/index.md)
 - [Rendering rich text](./docs/rich-text/rendering.md)

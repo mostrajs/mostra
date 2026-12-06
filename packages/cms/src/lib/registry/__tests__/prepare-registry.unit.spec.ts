@@ -504,6 +504,21 @@ describe("prepareRegistry", () => {
     ).toMatchObject({ kind: "combobox", options: { hook: "covers" } })
   })
 
+  it("keeps a built-in hook the plugin ships", () => {
+    const config = buildTestConfig()
+    config.collections[0].fields!.cover = {
+      type: "combobox",
+      label: "Cover",
+      options: { hook: "mostra:products" },
+    }
+
+    expect(
+      prepareRegistry(config).collections.recipe.fields.find(
+        ({ name }) => name === "cover"
+      )
+    ).toMatchObject({ kind: "combobox", options: { hook: "mostra:products" } })
+  })
+
   it("keeps a combobox of several values on an array column, with its max", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.labels = {
@@ -1634,6 +1649,17 @@ describe("prepareRegistry", () => {
         }
       },
       'combobox "cover" needs a hook name',
+    ],
+    [
+      "a combobox naming a built-in hook the plugin does not ship",
+      (config) => {
+        config.collections[0].fields!.cover = {
+          type: "combobox",
+          label: "Cover",
+          options: { hook: "mostra:product" },
+        }
+      },
+      'combobox "cover" names "mostra:product", which is no built-in hook. The plugin ships: mostra:products, mostra:product-categories',
     ],
     [
       "a combobox taking its options from a hook on an enum column",
@@ -4019,6 +4045,18 @@ describe("prepareRegistry, on relationships", () => {
         }
       },
       'relationship "target_id" needs a hook name',
+    ],
+    [
+      "a relationship naming a built-in hook",
+      (config) => {
+        config.collections.at(-1)!.fields!.target_id = {
+          type: "relationship",
+          relationTo: "rel_target",
+          label: "Target",
+          options: { hook: "mostra:products" },
+        }
+      },
+      'relationship "target_id" takes its options from its relationTo collection, so it cannot name a built-in hook',
     ],
     [
       "a required belongsTo the config does not list",

@@ -1,4 +1,7 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
+// Registers the plugin's own Admin extensions. Medusa imports every route page when the Admin starts,
+// so they exist before any form or table of the CMS looks one up.
+import "../../extensions/register-extensions"
 import { RouteListTable } from "../../cms/route-list-table"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import { ContentBreadcrumb } from "../../cms/content-breadcrumb"

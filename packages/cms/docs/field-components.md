@@ -8,7 +8,7 @@ When the plugin cannot draw what a field needs, you draw it yourself. Examples a
 
 Inside the component, everything is yours: as many inputs as you like, and data fetched however you like. The component writes one value per field, of the type of that field. When the document is saved, the plugin checks each value as it checks any other field. So a component never holds a new kind of data.
 
-1. Register the component in the file that registers your [options hooks](./options.md#options-from-a-hook). Give it a loader, so that the Admin imports the component when a form first shows it, not when the Admin starts:
+1. Register the component in the file that registers your [options hooks](./options/hooks.md#writing-a-hook). Give it a loader, so that the Admin imports the component when a form first shows it, not when the Admin starts:
 
    ```ts
    // src/admin/cms/cms-extensions.ts
@@ -82,6 +82,8 @@ Registers a component under the name that a layout node gives in `component`. Th
 
 - **A loader**, `{ load }` - `load` resolves to a module whose default export is the component, the shape that `React.lazy` takes. The Admin imports the module when a form first shows the node.
 - **The component itself** - `defineFieldComponent("cta-link", CtaLink)`. When you pass a small component this way, the editor does not see `Loading` for a moment.
+
+Names that start with `mostra:` belong to the plugin. `defineFieldComponent` does not register such a name, and the browser's console says why.
 
 > [!NOTE]
 > The loader imports a `.js` path because the Node16 module resolution of the Admin requires it for a dynamic import. Vite resolves that path to the `.tsx` source.
