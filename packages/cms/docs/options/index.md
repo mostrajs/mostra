@@ -33,12 +33,12 @@ product_ids: {
 | Source | In the config | Field | For |
 |---|---|---|---|
 | A list | `options: [{ value, label }]` | `select`, `combobox` | a fixed set, such as positions or sizes |
-| A built-in hook | `options: { hook: "mostra:products" }` | `combobox` | the store's products or product categories, with no Admin code of your own: [Built-in hooks](./built-in-hooks.md) |
+| A built-in hook | `options: { hook: "mostra:products" }` | `combobox` | the store's products or product categories, with no Admin code of your own: [Built-in hooks](./hooks.md) |
 | A hook of yours | `options: { hook: "<name>" }` | `combobox` | any other source, such as Medusa's API or your own routes: [Options from a hook](#options-from-a-hook) |
 
 ## Options from a hook
 
-The config reaches the Admin as JSON, so it cannot hold a function. `options: { hook: "products" }` names a React hook that you register in your own Admin code. For products and product categories, the [built-in hooks](./built-in-hooks.md) do this already. The steps below show how such a hook is written, so that you can write one for any other source.
+The config reaches the Admin as JSON, so it cannot hold a function. `options: { hook: "products" }` names a React hook that you register in your own Admin code. For products and product categories, the [built-in hooks](./hooks.md) do this already. The steps below show how such a hook is written, so that you can write one for any other source.
 
 The hook fetches the options in the browser, from any source: Medusa's API, your own routes, or a constant. The plugin adds no route for options.
 
