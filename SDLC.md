@@ -2,7 +2,8 @@
 
 ## Purpose
 
-This file documents how work reaches `develop` and how `develop` is released to npm in this repository. The agent skills configured in
+This file documents how work reaches `develop` and how `develop` is released to npm in this repository.
+Every package under `packages/` follows it, and each is released on its own version. The agent skills configured in
 [.ai/agentic.config.json](.ai/agentic.config.json) enforce the parts they cover; humans read the process
 here.
 
@@ -67,8 +68,8 @@ written once, when the person says the PR is about to open, not with each commit
 written from three sources:
 
 - the branch's commits against `develop`, for what changed
-- the last release tag, for what a host already has, so a behaviour change names only what an upgrade
-  takes away or asks for
+- the package's last release tag, `@mostrajs/<package>@<version>`, for what a host already has, so a
+  behaviour change names only what an upgrade takes away or asks for
 - the changesets already on `develop`, which the new one joins in the same release, merged with them
   when they describe the same feature.
 
@@ -82,7 +83,8 @@ An agent commits only when the person asks it to, and says where the change went
 
 ## Validation gate
 
-Every change passes the full gate before it lands, in this order:
+Every change passes the full gate before it lands, run at the root, which runs each script in every
+package, in this order:
 
 - `yarn lint`
 - `yarn typecheck`
@@ -93,23 +95,34 @@ Every change passes the full gate before it lands, in this order:
 Any non-zero exit fails the gate and blocks the commit. A linked project sees a change through the user's
 `yarn dev`; `yarn build` runs only in the release workflow, per [AGENTS.md](AGENTS.md).
 
-**Integration tests are manual.** They run in the plugin against its test module and a Docker Postgres -
-see [docs/tests.md](docs/tests.md) - when the risk is real, and the report says so.
+**Integration tests are manual.** They run in the package's folder against its test module and the
+Docker Postgres that `yarn test:db:up` starts at the root, when the risk is real, and the report says so.
+The CMS's are in [packages/cms/docs/tests.md](packages/cms/docs/tests.md).
 
 ## Release
 
 `.github/workflows/release.yml` releases from `develop`; nobody versions, tags or publishes by hand.
 
 1. While `develop` has changesets, every push opens or rewrites one PR, `chore: release`, from
-   `changeset-release/develop`. It holds the next version in `package.json`, the new `CHANGELOG.md`
-   section - each entry linked to its PR, commit and author by `@changesets/changelog-github` - and the
-   consumed changesets.
+   `changeset-release/develop`. For each package with changesets, it holds the next version in the
+   package's `package.json`, the new section of its `CHANGELOG.md` - each entry linked to its PR, commit
+   and author by `@changesets/changelog-github` - and the consumed changesets. A package without
+   changesets keeps its version.
 2. The maintainer reads that PR - the version, and the section as the release note it becomes - and
    merges it when the release is wanted. GitHub runs no CI on a PR the workflow opened; when branch
    protection requires CI, close and reopen the PR.
-3. The merge leaves `develop` without changesets, so the workflow builds the package, publishes it to
-   npm through trusted publishing (OIDC, with provenance), tags `v<version>` and creates the GitHub
-   release `v<version>`, whose body is the version's `CHANGELOG.md` section.
+3. The merge leaves `develop` without changesets, so the workflow builds every package, checks each
+   tarball with `yarn pack:check`, and publishes to npm each version npm does not have yet, through
+   trusted publishing (OIDC, with provenance). For each, it tags `@mostrajs/<package>@<version>` and
+   creates the GitHub release of that name, whose body is the version's `CHANGELOG.md` section. A release
+   of `@mostrajs/cms` also rebuilds the docs site.
+
+A push to `develop` with no changesets runs the same job, which builds and checks every package and
+publishes nothing, as every version is already on npm.
+
+Changesets bumps a package whose peer is released only when the new version leaves the peer's range
+(`onlyUpdatePeerDependentsWhenOutOfRange` in `.changeset/config.json`). The option is experimental, so
+check it on every upgrade of `@changesets/cli`.
 
 A failed publish job is re-run: `changeset publish` skips a version npm already has. A broken version is
 deprecated with `npm deprecate` and fixed in a patch.
@@ -117,10 +130,20 @@ deprecated with `npm deprecate` and fixed in a patch.
 **The first version.** npm publishes a package's first version only with a credential, never through
 OIDC, and its trusted publisher can be set only on a package that exists. So `0.0.1` is published once
 by hand, from the maintainer's machine, and deprecated as a placeholder; the trusted publisher
-(`mostrajs`, `cms`, `release.yml`) is set on npm right before the release PR of `0.1.0` is merged, as
-npm expects its first publish within 2 days. No npm token is stored anywhere. The plugin was published
-as `@codee-sh/medusa-plugin-cms` up to `0.1.1` in the same way; that package is deprecated, and its
-tags carry the prefix `medusa-plugin-cms-`, so `v<version>` belongs to `@mostrajs/cms`.
+(`mostrajs`, `mostra`, `release.yml`) is set on npm right before the release PR of `0.1.0` is merged, as
+npm expects its first publish within 2 days. Every package has its own trusted publisher, with the same
+three values. No npm token is stored anywhere.
+
+**A changed trusted publisher.** npm cannot edit a trusted publisher. A new repository or workflow name
+means a new connection, which npm validates only by a publish within 2 days, even for a package that
+already has versions. So the connection is replaced right before the next release PR of that package is
+merged, never ahead of time. Why:
+[npm-validates-a-new-trusted-publisher-only-by-a-publish](.ai/lessons/npm-validates-a-new-trusted-publisher-only-by-a-publish.md).
+
+**Earlier tags.** The repository was `mostrajs/cms`, with one package at its root, until 2026-12-06.
+`v0.1.0` to `v0.2.2` are the releases of `@mostrajs/cms` from that time. The plugin was published as
+`@codee-sh/medusa-plugin-cms` up to `0.1.1` before that, and its tags carry the prefix
+`medusa-plugin-cms-`. That package is deprecated.
 
 ## Amending this process
 

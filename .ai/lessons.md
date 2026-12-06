@@ -61,3 +61,4 @@ durable rule.
 - [A pushed build in a pnpm host cannot reach the plugin's dependencies](lessons/a-pushed-build-in-a-pnpm-host-cannot-reach-the-plugin-dependencies.md) - area:tooling,admin; topic:tooling
 - [yarn dev compiles a changed test into the package](lessons/yarn-dev-compiles-a-changed-test-into-the-package.md) - area:tooling,testing; topic:tooling,testing
 - [pnpm in the plugin hides its Medusa CLI](lessons/pnpm-in-the-plugin-hides-its-medusa-cli.md) - area:tooling; topic:tooling
+- [npm validates a new trusted publisher only by a publish within two days](lessons/npm-validates-a-new-trusted-publisher-only-by-a-publish.md) - area:tooling; topic:tooling

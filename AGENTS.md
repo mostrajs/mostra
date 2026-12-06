@@ -2,9 +2,9 @@
 
 Operational guide for AI agents working in this repository.
 
-`@mostrajs/cms` is a CMS for Medusa. A project models its content as ordinary Medusa
-data models and registers them in a config; the plugin provides the workflows, the Admin and store APIs
-and the Admin **Content** screens. It owns no content table.
+The repository holds the Mostra packages, each in a folder of its own under `packages/`, in one Yarn
+workspace. The rules below apply to every package. Each package adds its own in its `AGENTS.md`:
+[packages/cms/AGENTS.md](packages/cms/AGENTS.md) for `@mostrajs/cms`.
 
 Rules are grouped by the authority they carry: `Always` is the default, `Ask First` needs the user's
 explicit approval, `Never` has no exception. The process around them is in [SDLC.md](SDLC.md), and review
@@ -18,6 +18,7 @@ rules are in [CODE_REVIEW.md](CODE_REVIEW.md).
 - **MUST match the task against every applicable row in the Skill Router,** by the task and by every
   file it changes or reviews, through the router's `Files` column. A single task often maps to multiple
   rows. Load them all, and report any unavailable skill and any file no row matches.
+- **MUST read the `AGENTS.md` of every package the task changes** before changing code in it.
 - **MUST check `.ai/specs/`** before implementing any non-trivial feature. Follow `codee-spec-writing` for
   spec creation, updates, lifecycle changes, and review workflows.
 - **MUST inspect the existing implementation** and related tests before deciding where to make changes.
@@ -65,8 +66,8 @@ rules are in [CODE_REVIEW.md](CODE_REVIEW.md).
   the task needs exists only in a newer Medusa version than the installed one, say so plainly and let the
   user weigh the upgrade.
 - **MUST, on a Medusa version bump,** read the GitHub release page of every release in the range, move every
-  `@medusajs/*` dev and peer dependency to the new version together, run the gate and the linked project's
-  tests, and prune the lessons per `codee-lessons`, "Pruning".
+  `@medusajs/*` dev and peer dependency of every package to the new version together, run the gate and
+  the linked project's tests, and prune the lessons per `codee-lessons`, "Pruning".
 - **MUST keep shared rules in the repository.** A working rule belongs in this file or a `.ai/lessons/`
   record, never in an agent's private memory.
 - **MUST report a proposed skill change** at the end of the task whenever a skill stood in the way of the
@@ -82,56 +83,31 @@ rules are in [CODE_REVIEW.md](CODE_REVIEW.md).
 - **MUST call Query and module services in steps only, and reach data through a workflow, reads
   included** - `codee-medusa-backend-conventions`, `references/workflows-and-steps.md`, "Where data is
   read and written".
-- **MUST enforce every rule on the server, and mirror it in the Admin where it can run there.** A save is
-  always checked by the server, whatever sent it. A data rule and code in `src/shared/` run in the browser
-  through the same `buildDocumentSchema`; a rule the browser cannot run - a host's `server*` function, a
-  check against stored data - reaches the editor through the `validate` route while they type. A new rule
-  goes to the server first, and to the client by the same code, never by a copy.
-- **MUST put a helper that code outside the plugin also uses in `src/shared/`,** the shared role of
-  `codee-medusa-backend-conventions`, `references/file-layout.md`: sanitising, slugs, media types and rich
-  text, which the server, the Admin, the form toolkit and a storefront (through the `./shared` and `./shared/rich-text` entries) all
-  import. `eslint.config.ts` holds its boundary. Everything else stays in `src/lib/` (main spec D36).
-- **MUST log through one prefix constant**, `LOG_PREFIX`, never a bracketed literal repeated across
-  files.
-- **MUST add an Admin text in English and Polish at once.** A key goes to `en.json` and `pl.json` of its
-  namespace in the same change - `src/admin/i18n/json/` for the Content screens, read through
-  `useAdminTranslation`, and `src/admin/components/manager-form-fields/i18n/json/` for the form toolkit and
-  media, read through `useManagerFormFieldsTranslation`; a count gets every Polish plural form. The
-  translations' unit test fails on a key one language lacks.
 - **MUST use in the Admin only Tailwind classes the dashboard or `@medusajs/ui` already use.** A project's
   Admin never scans the plugin's built bundle, so a class only the plugin uses is never generated, and
   `yarn dev` hides it. Why and what to use instead:
   [the-admin-styles-no-class-only-the-plugin-uses](.ai/lessons/the-admin-styles-no-class-only-the-plugin-uses.md).
 - **MUST let the user's `yarn dev` carry a change to a linked project.** Do not run `yarn build` while it
   runs: a build cuts the link `yarn dev` makes to the Admin source until `yarn dev` starts again. To
-  refresh the declarations the project typechecks against, run
+  refresh the declarations the project typechecks against, run in the package's folder
   `npx tsc -p tsconfig.json --emitDeclarationOnly`, then `yalc publish --push --no-scripts`. Why:
   [yarn-dev-serves-the-plugin-admin-from-its-source](.ai/lessons/yarn-dev-serves-the-plugin-admin-from-its-source.md).
 
 ---
 
-## Plugin Contract
+## Dependencies
 
-- **The public contract** is the config types (`src/lib/config/types/`, a file per subject, all exported
-  from the package root but `config-value.ts`), what the package root, `./workflows`,
-  `./admin-extensions`, `./shared`, `./shared/rich-text` and `./shared/rich-text/renderers/react` export,
-  the rich text format the store routes serve (its node types and their keys), the shapes of the Admin and store routes, the inputs and outputs of the exported
-  workflows, and the events. From 1.0 an additive change is a minor version and anything else is
-  breaking: a major version, stated in its changeset and its commit message. Below 1.0 a breaking change
-  is a minor, which its changeset and commit message call breaking; anything else is a patch.
-- **Until a project depends on a published version, the contract changes freely.** A change to the
-  contract keeps no compatibility bridge and is not marked breaking: no major version and no breaking
-  note in a spec, a changeset or a commit message. The rule above applies from the first project that
-  depends on a published version on (user, 2026-12-02).
+What a package exports and how it is versioned is its public contract, in its `AGENTS.md`.
+
 - **Medusa packages** are `devDependencies` at the installed version and `peerDependencies` from that
   version within 2.x, `^<version>`, so a project on a later 2.x release installs without peer warnings.
   Declare nothing Medusa or the dashboard already brings with yarn, such as `@tanstack/react-query`,
   `react-router-dom` or `@medusajs/js-sdk`.
 - **Every peer is optional** in `peerDependenciesMeta`, a new one included. A host's backend holds each
-  through Medusa and the dashboard, and a storefront installs the plugin for `./shared`, `./shared/rich-text` and `./shared/rich-text/renderers/react`
-  and needs none of them: a required peer would bring Medusa's backend into it. `react` takes every major
-  a host may run, the Admin's 18 and a storefront's 19. `dependencies` hold only what no host brings,
-  Lexical today. Why:
+  through Medusa and the dashboard. A storefront installs a package for its storefront entries, such as
+  `@mostrajs/cms/shared`, and needs none of them: a required peer would bring Medusa's backend into it.
+  `react` takes every major a host may run, the Admin's 18 and a storefront's 19. `dependencies` hold only
+  what no host brings, such as Lexical in the CMS. Why:
   [sub-storefront-rendering](.ai/specs/cms/ended/2026-11-29-sub-storefront-rendering.md).
 - **yarn only.** A pnpm command here moves the dependencies aside. Why:
   [pnpm-in-the-plugin-hides-its-medusa-cli](.ai/lessons/pnpm-in-the-plugin-hides-its-medusa-cli.md).
@@ -157,8 +133,8 @@ rules are in [CODE_REVIEW.md](CODE_REVIEW.md).
 - **Never run `yarn install`, `yarn dev`, `medusa develop`, or another long-running or dependency-install
   command**, here or in a linked project. The user runs them; tell them what to run and what to check.
 - **Never create or run migrations**, here or in a project using the plugin. Schema belongs to the user,
-  the test module's included: its migrations in `integration-tests/modules/test-content/migrations/` come
-  from the user's `yarn test:db:generate`.
+  a test module's included: the CMS's in `packages/cms/integration-tests/modules/test-content/migrations/`
+  come from the user's `yarn test:db:generate`.
 - **Never import from a project.** A project depends on the plugin, not the other way round.
 - **Never refactor code outside the task scope.**
 - **Never claim a change is ready to merge** on the strength of a check that was not run.
@@ -172,6 +148,8 @@ rules are in [CODE_REVIEW.md](CODE_REVIEW.md).
 
 ## Validation Commands
 
+Run them at the root. Each runs the script of the same name in every package that has it.
+
 | Check | Command |
 |------|---------|
 | Lint | `yarn lint` |
@@ -180,6 +158,7 @@ rules are in [CODE_REVIEW.md](CODE_REVIEW.md).
 | Format | `yarn format:check` |
 | Unit tests | `yarn test:unit` |
 | Build | `yarn build` |
+| Tarball holds the build | `yarn pack:check`, after `yarn build` |
 | Lessons catalog | `yarn lessons:check` |
 
 ### Policy
@@ -189,13 +168,15 @@ rules are in [CODE_REVIEW.md](CODE_REVIEW.md).
 - Report what you actually ran and what it returned. Naming a check you did not run, with the reason, is a
   complete answer.
 - When a check fails for a reason that predates the change, report it explicitly.
-- HTTP and workflow integration tests run in the plugin, manually, when a step's verification asks for
-  them, and the user runs them (user, 2026-11-22): a full `yarn test:integration:http` takes minutes. The
-  agent does not run `yarn test:integration:http`, `:modules` or `yarn test:db:up` on its own; it names
-  in its report the test files the step needs and the command, and runs one only when the user asks for
-  it, a single file over the whole suite. `yarn test:db:generate` is the user's. Unit tests stay the
-  agent's routine check. The app is `medusa-config.ts` with the test module in
-  `integration-tests/modules/test-content/`; how to run and extend them is in [docs/tests.md](docs/tests.md).
+- HTTP and workflow integration tests run in the package's folder, manually, when a step's verification
+  asks for them, and the user runs them (user, 2026-11-22): a full `yarn test:integration:http` takes
+  minutes. The agent does not run `yarn test:integration:http`, `:modules` or `yarn test:db:up` on its
+  own. It names in its report the test files the step needs and the command, and runs one only when the
+  user asks for it, a single file over the whole suite. `yarn test:db:up` and `yarn test:db:down` run at
+  the root, and `yarn test:db:generate` is the user's. Unit tests stay the agent's routine check. The
+  CMS's test app is `packages/cms/medusa-config.ts`, with the test module in
+  `packages/cms/integration-tests/modules/test-content/`. How to run and extend its tests is in
+  [packages/cms/docs/tests.md](packages/cms/docs/tests.md).
 
 ---
 
@@ -209,16 +190,16 @@ waiting to be asked. `SKILL.md` specifies which references to load for a given s
 
 | Task | Files | Skills |
 |------|-------|--------|
-| Medusa backend | `src/api/**`, `src/workflows/**`, `src/modules/**`, `integration-tests/modules/**` | `codee-medusa-backend` |
-| Medusa Admin UI, including forms, and where a file goes in `src/admin` | `src/admin/**`, `src/admin-extensions/**` | `codee-medusa-admin-dashboard` |
+| Medusa backend | `packages/*/src/api/**`, `packages/*/src/workflows/**`, `packages/*/src/modules/**`, `packages/*/integration-tests/modules/**` | `codee-medusa-backend` |
+| Medusa Admin UI, including forms, and where a file goes in `src/admin` | `packages/*/src/admin/**`, `packages/*/src/admin-extensions/**` | `codee-medusa-admin-dashboard` |
 | Bug report, before proposing or writing a fix | | `codee-root-cause` |
 | TypeScript implementation or review, naming a function or a file, placing a helper | `**/*.ts`, `**/*.tsx` | `codee-ts-code-conventions` |
-| Any Medusa backend file - where it goes, what it is named, its JSDoc, what a step accepts and returns - and the plain functions beside it | `src/api/**`, `src/workflows/**`, `src/modules/**`, `src/lib/**`, `src/shared/**`, `src/types/**` | `codee-medusa-backend-conventions` |
-| Test for a Medusa step, workflow, module, API route, or util | `**/__tests__/**`, `integration-tests/**`, and a new export that owes a test | `codee-medusa-testing` |
-| Plugin tooling, release, npm publication, CI, integration test app, yalc, changeset text | `.changeset/**`, `.github/**`, `scripts/**`, `tools/**`, `package.json`, `medusa-config.ts`, `docker-compose.test.yml`, `SDLC.md`, `CONTRIBUTING.md` | `codee-medusa-plugin-delivery` |
-| Plugin README, `docs/` pages, package name, description and keywords, GitHub description and topics | `README.md`, `docs/**`, `package.json` | `codee-medusa-plugin-docs`, `codee-technical-writing`, `codee-writing-style` |
-| Any other prose, in English or Polish: a spec, a note, a lesson, a PR description, a brand file | `.ai/**/*.md`, `.changeset/*.md`, `AGENTS.md`, `CODE_REVIEW.md`, `SDLC.md`, `CONTRIBUTING.md` | `codee-writing-style` |
-| User-facing UI text | `src/admin/**/i18n/**`, and a message the Admin shows from `src/admin/**`, `src/shared/**`, `src/lib/**` or `src/api/**` | `codee-ui-copy` |
+| Any Medusa backend file - where it goes, what it is named, its JSDoc, what a step accepts and returns - and the plain functions beside it | `packages/*/src/api/**`, `packages/*/src/workflows/**`, `packages/*/src/modules/**`, `packages/*/src/lib/**`, `packages/*/src/shared/**`, `packages/*/src/types/**` | `codee-medusa-backend-conventions` |
+| Test for a Medusa step, workflow, module, API route, or util | `**/__tests__/**`, `packages/*/integration-tests/**`, and a new export that owes a test | `codee-medusa-testing` |
+| Plugin tooling, release, npm publication, CI, integration test app, yalc, changeset text | `.changeset/**`, `.github/**`, `scripts/**`, `tools/**`, `package.json`, `packages/*/package.json`, `packages/*/medusa-config.ts`, `docker-compose.test.yml`, `SDLC.md`, `CONTRIBUTING.md` | `codee-medusa-plugin-delivery` |
+| Plugin README, `docs/` pages, package name, description and keywords, GitHub description and topics | `README.md`, `packages/*/README.md`, `packages/*/docs/**`, `packages/*/package.json` | `codee-medusa-plugin-docs`, `codee-technical-writing`, `codee-writing-style` |
+| Any other prose, in English or Polish: a spec, a note, a lesson, a PR description, a brand file | `.ai/**/*.md`, `.changeset/*.md`, `AGENTS.md`, `packages/*/AGENTS.md`, `CODE_REVIEW.md`, `SDLC.md`, `CONTRIBUTING.md` | `codee-writing-style` |
+| User-facing UI text | `packages/*/src/admin/**/i18n/**`, and a message the Admin shows from `packages/*/src/admin/**`, `packages/*/src/shared/**`, `packages/*/src/lib/**` or `packages/*/src/api/**` | `codee-ui-copy` |
 | Write or restructure specifications | `.ai/specs/**` | `codee-spec-writing` |
 | Review a Medusa specification | `.ai/specs/**`, when a spec is reviewed | `codee-spec-review-medusa` |
 | Working notes, including exploration for one spec module | `.ai/notes/**` | `codee-spec-notes` |
@@ -256,13 +237,10 @@ waiting to be asked. `SKILL.md` specifies which references to load for a given s
 ## Project Structure
 
 ```
-src/
-├── admin/         - the Admin Content screens
-├── api/           - Admin and store routes
-├── lib/           - config types, registry and pure helpers; exported as the package root
-├── modules/cms/   - holds the project's config; no tables
-├── shared/        - pure helpers the plugin and a storefront both use; the ./shared entry
-│   ├── rich-text/   - the rich text format: its features, check and render tree; the ./shared/rich-text entry
-│   └── rich-text/renderers/react/ - the React adapter of the rich text renderer, on the rest of shared/; the ./shared/rich-text/renderers/react entry
-└── workflows/cms/ - workflows and steps
+packages/
+└── cms/           - @mostrajs/cms, its structure in packages/cms/AGENTS.md
+.ai/               - specs by module folder, lessons, agent config
+.changeset/        - the changesets of every package
+.github/           - CI, PR labels and the release workflow
+scripts/  tools/   - the PR script, the pack check and the lessons check
 ```

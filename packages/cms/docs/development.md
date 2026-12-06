@@ -1,6 +1,8 @@
 # Development
 
-This page shows how to run the plugin linked into a Medusa project while you change it. It is for contributors. [Tests](./tests.md) covers the tests, and [SDLC.md](../SDLC.md) covers how a change reaches a release.
+This page shows how to run the plugin linked into a Medusa project while you change it. It is for contributors. [Tests](./tests.md) covers the tests, and [SDLC.md](../../../SDLC.md) covers how a change reaches a release.
+
+The plugin lives in `packages/cms/` of the [mostrajs/mostra](https://github.com/mostrajs/mostra) repository, a Yarn workspace. Run `yarn install` at the repository's root, and the plugin's commands in `packages/cms/`.
 
 ## Requirements
 
@@ -16,7 +18,8 @@ This page shows how to run the plugin linked into a Medusa project while you cha
 In the plugin:
 
 ```bash
-yarn install
+yarn install                # at the repository's root
+cd packages/cms
 npx medusa plugin:publish   # once, to the local yalc registry
 yarn dev                    # recompiles and pushes on every change
 ```
@@ -51,7 +54,7 @@ module.exports = defineConfig({
 })
 ```
 
-Under `yarn dev`, the project's Admin loads the plugin's Admin from its source. Vite then takes a package the plugin imports from the plugin's own `node_modules`, and Medusa dedupes only `react` and `react-dom`.
+Under `yarn dev`, the project's Admin loads the plugin's Admin from its source. Vite then takes a package the plugin imports from the `node_modules` of the plugin's repository, and Medusa dedupes only `react` and `react-dom`.
 
 Without the list, the Admin can load a second copy of the dashboard and fails with `useExtension must be used within a ExtensionProvider`. With the plugin installed from npm, there is one copy of each package, so the list changes nothing.
 
@@ -67,11 +70,11 @@ Then start the project with `medusa develop`.
 - Vite in the project keeps its own pre-bundled copy of `@mostrajs/cms/admin-extensions`. After you change that entry point, or after `yarn dev` restarts, stop the project, delete `node_modules/.vite` in the project, and start the project again.
 - If the project installs with pnpm, push only what `yarn dev` compiles. A pushed `yarn build` serves the plugin's bundled Admin, and in a pnpm project that bundle cannot find the plugin's own packages, such as Lexical.
 
-To try a build in a pnpm project, run `yarn build` and `yarn pack` in the plugin, then `pnpm add <path-to-the-plugin>/package.tgz` in the project.
+To try a build in a pnpm project, run `yarn build` and `yarn pack` in `packages/cms/`, then `pnpm add <path-to-the-plugin>/package.tgz` in the project.
 
 ## Pull requests
 
-Run the validation gate, as [SDLC.md](../SDLC.md) lists it:
+Run the validation gate at the repository's root, as [SDLC.md](../../../SDLC.md) lists it:
 
 ```bash
 yarn lint
@@ -81,4 +84,4 @@ yarn format:check
 yarn test:unit
 ```
 
-When a project would notice your change, add a changeset with `yarn changeset`.
+When a project would notice your change, add a changeset with `yarn changeset` at the root.
