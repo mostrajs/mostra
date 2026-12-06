@@ -1,7 +1,7 @@
 # Ready-made Fields for Medusa Data
 
 **Date:** 2026-12-05
-**Status:** draft
+**Status:** active
 **Area:** admin | backend
 **Related:** [main-spec](./2026-11-04-main-spec.md) (D9, D18, D33),
 [sub-relations](./2026-11-22-sub-relations.md) (its Q1 and Phase 2),
@@ -13,84 +13,287 @@
 
 ## TLDR
 
-The plugin ships options hooks and field components for the Medusa data most content points at, such as
-products and categories. A host picks one in a field's config and writes no Admin code for it. A host
-still registers its own hook with `defineOptionsHook`, or its own component with `defineFieldComponent`,
-when the set lacks what it needs (user, 2026-12-05). Today every host writes these hooks itself.
+The plugin ships two options hooks for Medusa data, `mostra:products` and `mostra:product-categories`.
+A host names one in a `combobox` field's config, `options: { hook: "mostra:products" }`, and writes no
+Admin code for it. The plugin builds and registers them the way a host does, each hook a file of its
+own over `useComboboxData`, registered at the Admin's start. The prefix `mostra:` belongs to the
+plugin alone: a host cannot register a hook or a component under it. The config's types, the stored
+value and the store API do not change.
 
-## Open Questions
+## Decisions
 
-- Q1. **Which Medusa entities come first?** Candidates: product, product variant, product category,
-  product collection, region, sales channel. Others a host may want: product tag, product type,
-  customer group.
-- Q2. **How does a field name a ready-made source?** Three shapes:
-  - a new field type, `{ type: "medusa", entity: "product" }`, with its own `multiple` and `max`
-  - a reserved hook name on the existing `combobox`, `options: { hook: "medusa:products" }`, which
-    keeps `multiple`, `max`, search and pages as they are
-  - a new source beside `hook` on the `combobox`, `options: { medusa: "product" }`
+From the conversation of 2026-12-06 (user):
 
-  The answer also decides whether a host's `defineOptionsHook("products", ...)` may replace a
-  ready-made source, as a second registration of a name does today (`src/admin-extensions/registry.ts`).
-- Q3. **Does the server check that the id names a live record?** Today a hook's value is checked as
-  text only (D18, D33). With a source the server knows, a write could refuse a deleted product, as
-  `sub-relations` refuses an id of a deleted document.
-- Q4. **Which value is stored?** The id only, or also a handle for the entities that have one,
-  as `docs/options.md` shows with a host's `product-handles` hook.
-- Q5. **One sub-spec with the picker of `sub-relations`, or two?** The relation picker lists CMS
-  documents through the plugin's documents route, and this one lists Medusa records through Medusa's
-  Admin API. Both draw the same combobox. The answer to Q2 may also answer Q1 of `sub-relations`.
+- **Q1, the entities:** products and product categories first. Variants, collections, regions, sales
+  channels, tags, types and customer groups follow later, as files of the same shape.
+- **The prefix, `mostra:`** (user, 2026-12-06): the names belong to the plugin, which knows all of
+  them, so the prefix names who ships them, not where the data comes from. `@mostrajs/media` and the
+  relation picker can ship their own under the same prefix, and Medusa may one day use `medusa:` for its
+  own. The part after the prefix follows Medusa's Admin API path: `/admin/products`,
+  `/admin/product-categories`.
+- **Q2, the shape:** a reserved hook name on the existing `combobox`, `options: { hook: "mostra:<entity>" }`.
+  The type `OptionsHookSource` stays as it is, and `multiple`, `max`, search and pages work as they do
+  for a host's hook.
+- **How the plugin registers them:** the way a host does (user). The plugin's own Admin extensions sit
+  in `src/admin/extensions/`, by kind, each written as a host would write it, and one file registers them
+  all at the Admin's start, as a host's `cms-extensions.ts` does.
+- **The prefix is the plugin's alone** (user, 2026-12-06): `defineOptionsHook` and `defineFieldComponent`
+  refuse a `mostra:` name, so a field that names `mostra:products` always gets the plugin's hook. A host
+  that wants a different one copies the plugin's file and registers it under a name of its own.
+- **A host can copy an extension** (user): a host copies a file, changes it a little, and registers it
+  under its own name. So an extension imports from the plugin only what
+  `@mostrajs/cms/admin-extensions` exports, registers nothing itself, and holds its whole logic.
+- **No factory yet** (user): each hook is a whole file with its own `useComboboxData` call, so a copied
+  file works alone. A factory comes when a third entity repeats the same lines.
+- **Q3, a check of the id on the server:** not in this sub-spec. The server checks the value as a text,
+  as for any hook (D18, D33). A check that the record exists can come later without a contract change.
+- **Q4, the value:** the record's id only, as D9 keeps a commerce entity an id in the store API. A
+  source that stores a handle is a later, separate name.
+- **Q5, the relation picker:** a separate sub-spec. The picker of `sub-relations` lists CMS documents,
+  this one lists Medusa records. Both draw the same combobox, and that picker can follow the same shape.
 
 ## Problem
 
 The plugin ships no options hook (`docs/options.md`, "Options from a hook"). A host that wants a field of
-products or categories writes and registers a hook for each. The first host has three:
-`apps/backend/src/admin/cms/use-product-options.ts` and `use-category-options.ts` for Medusa data, and
-`use-page-options.ts` for another CMS collection. The Medusa hooks differ only in the SDK method, the
-fields they fetch, and the label. Every new host copies them.
+products or categories writes and registers a hook for each. The first host has
+`apps/backend/src/admin/cms/create-product-options.ts`, a factory over `useComboboxData` and
+`sdk.admin.product.list`, registered in `cms-extensions.ts` as `products`. Every new host copies it.
 
 ## Current State and Evidence
 
-- `src/admin-extensions/registry.ts` holds the hooks and components a host registers, one map per kind,
-  by name, on `globalThis`. A second registration of a name replaces the first.
-- `src/admin-extensions/types/options-hook.ts`: an `OptionsHook` takes the stored value and returns the
-  options with the state of the fetch. The result of the dashboard's `useComboboxData` fits it as it is.
-- `src/lib/config/types/field.ts`: a `combobox` takes `options: FieldOption[] | OptionsHookSource`, plus
-  `multiple` and `max`. A `relationship` takes `relationTo`, a CMS collection's slug, and an optional
-  `options: { hook }`.
-- `src/lib/config/types/layout.ts`: a `component` layout node names a component registered with
-  `defineFieldComponent` and the fields it edits.
-- `@medusajs/dashboard` 2.22.7 exports `useComboboxData` from `dist/hooks.d.ts`, with search, pages and
-  the label of the stored value. The plugin's Admin already imports from `@medusajs/dashboard`, such as
-  `combobox-field.tsx`.
-- In the first host, each of the two Medusa hooks is one `useComboboxData` call:
-  `sdk.admin.product.list` with `fields: "id,title"`, and `sdk.admin.productCategory.list` with
-  `fields: "id,name"`. Its config names `products` three times and `categories` once
-  (`apps/backend/src/cms/config.ts`).
-- D9: a commerce entity stays an id in the store API. Populating it would bypass the visibility Medusa's
-  own store routes apply. A storefront fetches the record itself.
-- D18: the CMS adds no options route and proxies nothing. A ready-made hook calls Medusa's Admin API from
-  the browser, as a host's hook does, so it needs no route either.
-- `docs/options.md` says "The plugin ships no hook". This decision changes that sentence, D18 and
-  `docs/field-components.md` once the spec is approved.
-- `mostra-docs`, `src/lib/features/constants/features.ts`: `medusa-fields` ("Ready-made fields for
-  Medusa's data, such as products and categories") and `relationship-picker` ("Pick linked documents with
-  no code of your own") are both `coming-soon`.
+- `src/admin-extensions/registry.ts` - the hooks and components a host registers, one map per kind, by
+  name, on `globalThis`, so the plugin's copy of the module and the host's share one store.
+  `defineOptionsHook` replaces an earlier registration of a name. `getOptionsHook` reads the map.
+- `src/admin-extensions/types/options-hook.ts` - an `OptionsHook` takes the stored value and returns the
+  options with the state of the fetch. The result of `useComboboxData` fits it as it is.
+- `src/admin/cms/common/utils/build-field-config.ts` (form) and
+  `src/admin/cms/common/document-field-value/combobox-value/combobox-value.tsx` (read-only view, tables)
+  - the two places that find a field's hook, both through `getOptionsHook(field.options.hook)`. A name no
+  one registered falls back to the stored value.
+- `src/lib/field/validate-options-hook.ts` - the server's check of a hook source: a non-empty name, and a
+  column that is not an enum. It runs for a `combobox` and a `relationship`.
+- `src/lib/config/types/field.ts` - `OptionsHookSource` is `{ hook: string }`. A `combobox` takes it as
+  `options`, and a `relationship` as its optional `options`.
+- `src/admin/lib/client.ts` - the plugin's Admin already has the JS SDK client, `sdk`.
+- `@medusajs/dashboard` 2.22.7 exports `useComboboxData` from `@medusajs/dashboard/hooks`, with search,
+  pages and the label of the stored value (`defaultValue`, `defaultValueKey`).
+- `@medusajs/types`: the Admin product list and the product category list both take `q`
+  (`BaseProductCategoryListParams.q`), so both sources search as the editor types.
+- First host, `create-product-options.ts`: `useComboboxData` with `queryKey`, `queryFn` calling
+  `sdk.admin.product.list({ ...params, fields })`, `getOptions` mapping each product to
+  `{ value: product.id, label: product.title }`, `defaultValue` and `defaultValueKey: "id"`. Its params
+  type keeps `id` a text, as `useComboboxData` types it, though a field of several values sends a list.
+- D9 - a commerce entity stays an id in the store API. D18 - the CMS adds no options route. A
+  ready-made hook calls Medusa's Admin API from the browser, as a host's hook does, so D18 holds.
+- `.ai/specs/references/local/payload-4-beta-7-analysis.md`, 2.4 - Payload keeps a relationship to a
+  commerce entity as an id in the store API, as D9 does. It ships no ready-made source for commerce data,
+  so no common shape exists for this contract. A reserved, namespaced name on the existing hook source
+  adds no config key.
+- `mostra-docs`, `src/lib/features/constants/features.ts` - `medusa-fields` ("Ready-made fields for
+  Medusa's data, such as products and categories") is `coming-soon`.
 
 ## Target Behavior
 
-Draft, until the Open Questions are answered:
+- A `combobox` with `options: { hook: "mostra:products" }` lists the store's products by title, stores
+  their ids, searches as the editor types and loads the next page on scroll. `multiple` and `max` work as
+  for any hook.
+- `mostra:product-categories` does the same over product categories, by name.
+- The read-only view and the document tables show the product's title or the category's name for a
+  stored id.
+- A host's `defineOptionsHook` or `defineFieldComponent` with a `mostra:` name registers nothing, and
+  the browser's console says why, naming the prefix.
+- The server refuses at start a `mostra:` name the plugin does not ship, and a `mostra:` name on a
+  `relationship`, whose options must be documents of its `relationTo`.
+- The store API answers the stored id, as today.
 
-- A host names a ready-made source in a field's config and the Admin draws the field with search and
-  pages, with no hook of the host's.
-- The store API answers the stored id, as D9 decides.
-- A host's own hook and component keep working as today.
+## Proposed Solution
+
+### Names
+
+`READY_MADE_OPTIONS_HOOKS` in `src/lib/field/constants/ready-made-options-hooks.ts`, a `const` list of
+the names the plugin ships: `"mostra:products"`, `"mostra:product-categories"`, and `READY_MADE_OPTIONS_HOOK_PREFIX`,
+`"mostra:"`. The server's check and the Admin's registration read the same list, so a name exists in
+both or in neither.
+
+### Server
+
+`validateOptionsHook` adds two checks after the name check:
+
+- a name that starts with `mostra:` and is not in `READY_MADE_OPTIONS_HOOKS`:
+  `<where> names "<name>", which is no ready-made hook. The plugin ships: mostra:products, mostra:product-categories`.
+- a `mostra:` name on a `relationship`:
+  `<where> takes its options from its relationTo collection, so it cannot name a ready-made hook`.
+
+A host that registers its own `mostra:` name has to ship it under another name. The prefix belongs to
+the plugin, so a typo in a config fails at start, not as an empty field in the Admin.
+
+### Admin
+
+The plugin's own extensions, built on the API of `src/admin-extensions/` as a host's are:
+
+```
+src/admin/extensions/
+├── register-extensions.ts             registers every extension at the Admin's start
+├── options-hooks/
+│   ├── use-product-options.ts          mostra:products
+│   └── use-product-category-options.ts mostra:product-categories
+└── field-components/                   later, a folder per component
+```
+
+- `options-hooks/use-product-options.ts` - `useProductOptions: OptionsHook`, one `useComboboxData` call:
+  query key `["cms-options", "mostra:products"]`, `queryFn: (params) => sdk.admin.product.list({
+  ...params, fields: "id,title" })`, options `{ value: product.id, label: product.title }`,
+  `defaultValue: value ?? undefined` and `defaultValueKey: "id"`. The params type keeps `id` a text, as
+  `useComboboxData` types it, and says in a comment that a field of several values sends a list.
+- `options-hooks/use-product-category-options.ts` - the same over `sdk.admin.productCategory.list`,
+  `fields: "id,name"`, label `name`.
+- `register-extensions.ts` - registers each hook under its name in `READY_MADE_OPTIONS_HOOKS` through
+  `defineReadyMadeOptionsHook`, once, when the module loads. `build-field-config.ts` and `combobox-value.tsx` import it,
+  so the hooks exist before either reads one.
+- `src/admin-extensions/registry.ts`:
+  - `defineOptionsHook` and `defineFieldComponent` refuse a name that starts with
+    `READY_MADE_OPTIONS_HOOK_PREFIX`. They register nothing and log
+    `[cms] "<name>" is not registered: names starting with "mostra:" belong to the plugin. Register your
+    own under a name of your own.` through `LOG_PREFIX`. A log, not a throw, as a throw would stop the
+    host's extension module and lose the registrations after it.
+  - `defineReadyMadeOptionsHook(name, hook)` sets a `mostra:` name. It is not exported from
+    `@mostrajs/cms/admin-extensions`, so only the plugin's Admin calls it.
+
+An extension imports from the plugin only the entry `src/admin-extensions/index.ts`, the code
+`@mostrajs/cms/admin-extensions` exports, and the Admin's SDK client `src/admin/lib/client.ts`, as a host
+has its own. A rule in `eslint.config.ts` for `src/admin/extensions/**` refuses any other import of the
+plugin's own code, `register-extensions.ts` and the registry excepted. A host that copies a file changes
+the first import to `@mostrajs/cms/admin-extensions` and points the SDK import at its own client.
+
+### Alternatives Considered
+
+- **A new field type, `{ type: "medusa", entity: "product" }`:** a new config key and type, which
+  repeats `multiple`, `max`, search and pages the `combobox` already has.
+- **A new source beside `hook`, `options: { medusa: "product" }`:** a second source type the server, the
+  form and the read-only view each learn. A hook name reuses the one path every view already takes.
+- **A factory over `useComboboxData`, as the first host's `createProductOptions`:** the two hooks
+  differ in their list, fields and label only, but a copied hook would need the factory too. The user
+  chose whole files until a third entity.
+- **A resolver in the plugin's Admin that answers `mostra:` names before the registry:** the user chose
+  the host's way, through the registry, so the ready-made hooks and a host's take one path.
+- **A host may replace a `mostra:` hook:** the first draft. The user reserved the prefix for the plugin,
+  so a name the config gives always means the plugin's hook, and a host's variant has a name of its own.
+
+## Data Model and Persistence
+
+No change. The column stays a text, or an array of texts with `multiple`, holding ids.
+
+## Contracts
+
+- **Config:** additive. `options: { hook: "mostra:products" }` and `"mostra:product-categories"` are new
+  values of an existing key. A `mostra:` name the plugin does not ship, or one on a `relationship`, is
+  refused at start. Before this change, such a name was a host's own hook name. No published host uses
+  one, as the first host's names are `products` and `pages`.
+- **`@mostrajs/cms/admin-extensions`:** no new export. `defineOptionsHook` and `defineFieldComponent`
+  refuse a `mostra:` name, which no host uses today. `defineReadyMadeOptionsHook` is internal.
+- **Store and Admin routes:** unchanged.
+- **Version:** a patch, per `packages/cms/AGENTS.md`, "Plugin Contract", below 1.0.
+
+## Edge Cases and Failure Scenarios
+
+| Scenario | Expected behavior | Verification |
+|---|---|---|
+| A stored id whose product was deleted | The field shows the id as stored, as a host's hook does when its fetch finds nothing | Walkthrough |
+| The editor's role cannot list products | `useComboboxData` reports an error, and the field shows the dashboard's error state | Walkthrough, if a restricted role exists |
+| A host calls `defineOptionsHook("mostra:products", ...)`, before or after the plugin's module loads | Nothing is registered, the console names the prefix, and the field keeps the plugin's hook | Unit test of the registry |
+| A host calls `defineFieldComponent("mostra:picker", ...)` | Nothing is registered, and the console names the prefix | Unit test of the registry |
+| A typo, `mostra:product` | Medusa does not start, and the error lists the shipped names | Unit test of `validateOptionsHook` |
+| `mostra:products` on a `relationship` | Medusa does not start | Unit test |
+| A field of several products | `useComboboxData` sends the stored ids as a list under `id`, and the labels show | Walkthrough with `multiple` |
+
+## Risks, Rollout, and Rollback
+
+| Risk / failure scenario | Severity | Affected area | Mitigation | Residual risk |
+|---|---|---|---|---|
+| A later Medusa changes `useComboboxData` or the list params | medium | admin | The hooks follow the first host's, which runs on 2.22.7. The Medusa bump rule runs the host's walkthrough | A break shows in the Admin, not at build |
+| A host already uses a name starting with `mostra:` | low | backend | Refused at start with the list of shipped names | The host renames its hook |
+
+**Rollout:** a patch release. The first host may keep its `products` hook or switch to
+`mostra:products`, which the walkthrough checks.
+
+**Rollback:** remove the names from the list and the registration. A config that names one then fails
+at start, so a host reverts its config with the plugin.
 
 ## Dependencies
 
-- Q5 decides how this spec and Phase 2 of `sub-relations` share the picker.
-- The site: when the spec changes the scope of `medusa-fields` or `relationship-picker`, their titles in
-  `mostra-docs` change with it.
+- None in the plugin. `mostra-docs` moves `medusa-fields` from `coming-soon` to available once the
+  release is out.
+
+## Acceptance Criteria
+
+- [ ] A `combobox` with `mostra:products` or `mostra:product-categories` lists, searches and pages the
+      records in the Admin, stores ids, and shows labels in the form, the read-only view and the table.
+- [ ] A host's `defineOptionsHook` or `defineFieldComponent` with a `mostra:` name registers nothing,
+      and the console says why.
+- [ ] An unknown `mostra:` name and a `mostra:` name on a `relationship` stop Medusa at start.
+- [ ] `docs/options.md` documents the ready-made hooks, and D18 in the main spec says the plugin now ships
+      two.
+- [ ] The gate passes, and a patch changeset describes the feature.
+
+## Phasing
+
+### Phase 1 - Products and product categories
+
+**Goal:** a host picks products or categories in a field with no Admin code.
+
+**Prerequisites:** None.
+
+**Exit gate:** the gate passes, and the user's walkthrough in the first host shows both sources in a
+form and a table, with `multiple` on one.
+
+## Implementation Plan
+
+### Phase 1
+
+1. **P1.1 - The names and the server's check**
+   - **Outcome:** the shipped names in one list, and the config check that refuses an unknown `medusa:`
+     name and a `mostra:` name on a `relationship`.
+   - **Areas:** `src/lib/field/constants/ready-made-options-hooks.ts`, `src/lib/field/validate-options-hook.ts`.
+   - **Changes:** as "Names" and "Server" describe.
+   - **Verification:** unit tests beside the existing hook checks in
+     `src/lib/registry/__tests__/prepare-registry.unit.spec.ts`, for both refusals and for a shipped name,
+     then `yarn test:unit` and `yarn typecheck`.
+
+2. **P1.2 - The prefix in the registry**
+   - **Outcome:** a host cannot register a `mostra:` name, and the plugin can.
+   - **Areas:** `src/admin-extensions/registry.ts`, `src/admin-extensions/__tests__/registry.unit.spec.ts`.
+   - **Changes:** the refusal in `defineOptionsHook` and `defineFieldComponent`, and
+     `defineReadyMadeOptionsHook` beside them, not exported from the entry's `index.ts`.
+   - **Verification:** unit tests: a host's `mostra:` hook and component are refused and logged, in
+     either order against the plugin's, and a host's own name still registers.
+
+3. **P1.3 - The two hooks**
+   - **Outcome:** `mostra:products` and `mostra:product-categories` registered at the Admin's start, and
+     found by the form and the read-only view.
+   - **Areas:** `src/admin/extensions/`, `src/admin/cms/common/utils/build-field-config.ts`,
+     `src/admin/cms/common/document-field-value/combobox-value/combobox-value.tsx`, `eslint.config.ts`.
+   - **Changes:** as "Admin" describes, by `codee-medusa-admin-dashboard` for the folder's layout, and
+     the lint rule on the extensions' imports.
+   - **Verification:** a unit test that the registration sets both names, a lint run
+     that refuses a deep import placed in an extension on purpose and then removed, then
+     `yarn typecheck:admin`, `yarn lint` and `yarn format:check`.
+
+4. **P1.4 - Docs and changeset**
+   - **Outcome:** a host finds the ready-made hooks, and the release note names them.
+   - **Areas:** `docs/options.md`, D18 in `2026-11-04-main-spec.md`, `.changeset/`.
+   - **Changes:** a section "Ready-made hooks" with both names, what each stores and shows, the
+     prefix that belongs to the plugin, how a host copies a hook under its own name, and the refused names. D18 says the plugin ships these two and still
+     adds no route. A patch changeset, written when the PR is about to open.
+   - **Verification:** every link resolves, and `yarn changeset status` lists `@mostrajs/cms` as a patch.
+
+5. **P1.5 - Walkthrough in the first host**
+   - **Outcome:** the feature works in a real Admin.
+   - **Areas:** the first host's `apps/backend/src/cms/config.ts`, through yalc.
+   - **Changes:** the user points one field at `mostra:products` with `multiple`, and one at
+     `mostra:product-categories`.
+   - **Verification:** the user's walkthrough: search, the next page, a stored value's label after a
+     reload, the table's column, and Medusa refusing `mostra:product`.
 
 ## Short Tracker
 
-- `pending` - the Open Questions, then the design, the phases and the steps.
+- `in_progress` - Phase 1 / P1.1: the names and the server's check. Spec approved (user, 2026-12-06).
