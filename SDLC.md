@@ -131,8 +131,11 @@ deprecated with `npm deprecate` and fixed in a patch.
 OIDC, and its trusted publisher can be set only on a package that exists. So `0.0.1` is published once
 by hand, from the maintainer's machine, and deprecated as a placeholder; the trusted publisher
 (`mostrajs`, `mostra`, `release.yml`) is set on npm right before the release PR of `0.1.0` is merged, as
-npm expects its first publish within 2 days. Every package has its own trusted publisher, with the same
-three values. No npm token is stored anywhere.
+npm expects its first publish within 2 days. It has **Allow `npm publish`** checked, as `changeset publish`
+publishes directly and a connection that only stages fails with a 403:
+[a-trusted-publisher-publishes-directly-only-with-npm-publish](.ai/lessons/a-trusted-publisher-publishes-directly-only-with-npm-publish.md).
+Every package has its own trusted publisher, with the same three values and the same checkbox. No npm
+token is stored anywhere.
 
 **A changed trusted publisher.** npm cannot edit a trusted publisher. A new repository or workflow name
 means a new connection, which npm validates only by a publish within 2 days, even for a package that
