@@ -83,6 +83,8 @@ Registers a component under the name that a layout node gives in `component`. Th
 - **A loader**, `{ load }` - `load` resolves to a module whose default export is the component, the shape that `React.lazy` takes. The Admin imports the module when a form first shows the node.
 - **The component itself** - `defineFieldComponent("cta-link", CtaLink)`. When you pass a small component this way, the editor does not see `Loading` for a moment.
 
+Names that start with `mostra:` belong to the plugin. `defineFieldComponent` does not register such a name, and the browser's console says why.
+
 > [!NOTE]
 > The loader imports a `.js` path because the Node16 module resolution of the Admin requires it for a dynamic import. Vite resolves that path to the `.tsx` source.
 

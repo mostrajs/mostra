@@ -19,7 +19,7 @@ product_ids: {
   label: "Products",
   multiple: true,
   max: 3,
-  options: { hook: "products" },
+  options: { hook: "mostra:products" },
 },
 ```
 
@@ -55,11 +55,11 @@ Names that start with `mostra:` belong to the plugin:
 - Medusa does not start when a config names a `mostra:` hook that the plugin does not ship, or names one on a `relationship`.
 - `defineOptionsHook` and `defineFieldComponent` do not register a `mostra:` name. The browser's console says why.
 
-To change what a built-in hook lists or shows, copy its file from [the plugin's source](https://github.com/mostrajs/mostra/tree/develop/packages/cms/src/admin/extensions/options-hooks), change it, and register it under a name of your own, as the next section shows. Each file imports from the plugin only `@mostrajs/cms/admin-extensions`, and the SDK client your Admin already has.
+To change what a built-in hook lists or shows, copy its file from [the plugin's source](https://github.com/mostrajs/mostra/tree/develop/packages/cms/src/admin/extensions/options-hooks), change it, and register it under a name of your own, as the next section shows. Each file imports from the plugin only `@mostrajs/cms/admin-extensions`, and its SDK client is the one your Admin already has.
 
 ## Options from a hook
 
-The config reaches the Admin as JSON, so it cannot hold a function. `options: { hook: "products" }` names a React hook that you register in your own Admin code.
+The config reaches the Admin as JSON, so it cannot hold a function. `options: { hook: "products" }` names a React hook that you register in your own Admin code. For products and product categories, the [built-in hooks](#built-in-hooks) do this already. The steps below show how such a hook is written, so that you can write one for any other source.
 
 The hook fetches the options in the browser, from any source: Medusa's API, your own routes, or a constant. The plugin adds no route for options.
 
@@ -162,7 +162,7 @@ If you need several such hooks, a small factory of your own keeps them short. It
 
 ## Server checks
 
-The server does not see where the hook gets its options. It checks only that the value is a text, or a list of texts no longer than `max`. It does not check that the product exists.
+The server does not see where the hook gets its options. It checks only that the value is a text, or a list of texts no longer than `max`. It does not check that the product exists. For a `mostra:` name, Medusa checks at start that the plugin ships the hook.
 
 The Store API returns the stored ids. Your storefront fetches the records itself, in the stored order.
 
