@@ -28,9 +28,11 @@ product_ids: {
 | `select`   | text or enum                                 | a list in the config            | a dropdown, for a few options                                                                                                       |
 | `combobox` | text or enum, or array with `multiple: true` | a list in the config, or a hook | a list the editor searches while typing, loaded a page at a time. With `multiple`, the values show as chips, at most `max` of them. |
 
+For a combobox of products or product categories, use a hook the plugin ships, as [Built-in hooks](./built-in-hooks.md) shows.
+
 ## Options from a hook
 
-The config reaches the Admin as JSON, so it cannot hold a function. `options: { hook: "products" }` names a React hook that you register in your own Admin code. For products and product categories, the [built-in hooks](#built-in-hooks) do this already. The steps below show how such a hook is written, so that you can write one for any other source.
+The config reaches the Admin as JSON, so it cannot hold a function. `options: { hook: "products" }` names a React hook that you register in your own Admin code. For products and product categories, the [built-in hooks](./built-in-hooks.md) do this already. The steps below show how such a hook is written, so that you can write one for any other source.
 
 The hook fetches the options in the browser, from any source: Medusa's API, your own routes, or a constant. The plugin adds no route for options.
 

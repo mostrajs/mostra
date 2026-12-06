@@ -1,6 +1,8 @@
 # Built-in hooks
 
-The plugin ships two hooks, so a field of products or product categories needs no Admin code of your own:
+This page covers the options hooks the plugin ships, which give a combobox the store's products or product categories with no Admin code of your own. [Select and combobox](./options.md) covers the combobox itself, and how to write a hook for any other source.
+
+The plugin ships two hooks:
 
 | Hook | Lists | Shows | Stores |
 |---|---|---|---|
@@ -25,4 +27,4 @@ Names that start with `mostra:` belong to the plugin:
 - Medusa does not start when a config names a `mostra:` hook that the plugin does not ship, or names one on a `relationship`.
 - `defineOptionsHook` and `defineFieldComponent` do not register a `mostra:` name. The browser's console says why.
 
-To change what a built-in hook lists or shows, copy its file from [the plugin's source](https://github.com/mostrajs/mostra/tree/develop/packages/cms/src/admin/extensions/options-hooks), change it, and register it under a name of your own, as the next section shows. Each file imports from the plugin only `@mostrajs/cms/admin-extensions`, and its SDK client is the one your Admin already has.
+To change what a built-in hook lists or shows, copy its file from [the plugin's source](https://github.com/mostrajs/mostra/tree/develop/packages/cms/src/admin/extensions/options-hooks), change it, and register it under a name of your own, as [Options from a hook](./options.md#options-from-a-hook) shows. Each file imports from the plugin only `@mostrajs/cms/admin-extensions`, and its SDK client is the one your Admin already has.
