@@ -432,8 +432,12 @@ of Phases 1 and 2 is merged into `develop`.
 
 ## Short Tracker
 
-- `done` - P1.1, the move, committed as 968 pure renames.
-- `in_progress` - Phase 1 / P1.2: the gate passes in `packages/cms/` on the root's `node_modules`. The
-  user's `yarn install` at the root, its `yarn.lock` and the root gate wait.
-- `pending` - Phase 2, then the user's GitHub rename and npm trusted publisher change before the next
-  release PR.
+- `done` - Phase 1: the move, the root workspace and its `yarn.lock`, and the workflows. The gate passes
+  through the root's scripts, and the user's `yarn build && yarn pack:check` passes. `pack:check` fails
+  on a missing file.
+- `done` - Phase 2: `AGENTS.md` split (the move in its own commit), `SDLC.md`, `CONTRIBUTING.md` and the
+  CMS's development and tests pages. Every relative link resolves.
+- `done` - the GitHub rename to `mostrajs/mostra` (user).
+- `pending` - the user's npm trusted publisher change and the label `package: cms`, then the PR of
+  Phases 1 and 2 into `develop`.
+- `pending` - Phase 3 / P3.1: the change in `mostra-docs`, before the next release PR is merged.

@@ -1,5 +1,9 @@
 # AGENTS.md
 
+The rules of `@mostrajs/cms`, in `packages/cms/`. The [root AGENTS.md](../../AGENTS.md) holds the
+repository's rules, which apply here too. This file adds the CMS's own. Paths below are written from
+`packages/cms/`.
+
 `@mostrajs/cms` is a CMS for Medusa. A project models its content as ordinary Medusa
 data models and registers them in a config; the plugin provides the workflows, the Admin and store APIs
 and the Admin **Content** screens. It owns no content table.
