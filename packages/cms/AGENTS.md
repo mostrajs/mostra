@@ -1,0 +1,58 @@
+# AGENTS.md
+
+`@mostrajs/cms` is a CMS for Medusa. A project models its content as ordinary Medusa
+data models and registers them in a config; the plugin provides the workflows, the Admin and store APIs
+and the Admin **Content** screens. It owns no content table.
+
+---
+
+## Always
+
+- **MUST enforce every rule on the server, and mirror it in the Admin where it can run there.** A save is
+  always checked by the server, whatever sent it. A data rule and code in `src/shared/` run in the browser
+  through the same `buildDocumentSchema`; a rule the browser cannot run - a host's `server*` function, a
+  check against stored data - reaches the editor through the `validate` route while they type. A new rule
+  goes to the server first, and to the client by the same code, never by a copy.
+- **MUST put a helper that code outside the plugin also uses in `src/shared/`,** the shared role of
+  `codee-medusa-backend-conventions`, `references/file-layout.md`: sanitising, slugs, media types and rich
+  text, which the server, the Admin, the form toolkit and a storefront (through the `./shared` and `./shared/rich-text` entries) all
+  import. `eslint.config.ts` holds its boundary. Everything else stays in `src/lib/` (main spec D36).
+- **MUST log through one prefix constant**, `LOG_PREFIX`, never a bracketed literal repeated across
+  files.
+- **MUST add an Admin text in English and Polish at once.** A key goes to `en.json` and `pl.json` of its
+  namespace in the same change - `src/admin/i18n/json/` for the Content screens, read through
+  `useAdminTranslation`, and `src/admin/components/manager-form-fields/i18n/json/` for the form toolkit and
+  media, read through `useManagerFormFieldsTranslation`; a count gets every Polish plural form. The
+  translations' unit test fails on a key one language lacks.
+
+---
+
+## Plugin Contract
+
+- **The public contract** is the config types (`src/lib/config/types/`, a file per subject, all exported
+  from the package root but `config-value.ts`), what the package root, `./workflows`,
+  `./admin-extensions`, `./shared`, `./shared/rich-text` and `./shared/rich-text/renderers/react` export,
+  the rich text format the store routes serve (its node types and their keys), the shapes of the Admin and store routes, the inputs and outputs of the exported
+  workflows, and the events. From 1.0 an additive change is a minor version and anything else is
+  breaking: a major version, stated in its changeset and its commit message. Below 1.0 a breaking change
+  is a minor, which its changeset and commit message call breaking; anything else is a patch.
+- **Until a project depends on a published version, the contract changes freely.** A change to the
+  contract keeps no compatibility bridge and is not marked breaking: no major version and no breaking
+  note in a spec, a changeset or a commit message. The rule above applies from the first project that
+  depends on a published version on (user, 2026-12-02).
+
+---
+
+## Project Structure
+
+```
+src/
+├── admin/         - the Admin Content screens
+├── api/           - Admin and store routes
+├── lib/           - config types, registry and pure helpers; exported as the package root
+├── modules/cms/   - holds the project's config; no tables
+├── shared/        - pure helpers the plugin and a storefront both use; the ./shared entry
+│   ├── rich-text/   - the rich text format: its features, check and render tree; the ./shared/rich-text entry
+│   └── rich-text/renderers/react/ - the React adapter of the rich text renderer, on the rest of shared/; the ./shared/rich-text/renderers/react entry
+└── workflows/cms/ - workflows and steps
+```
