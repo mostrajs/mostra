@@ -58,7 +58,7 @@ From the conversation of 2026-12-06 (user):
 
 ## Problem
 
-The plugin ships no options hook (`docs/options.md`, "Options from a hook"). A host that wants a field of
+The plugin ships no options hook (`docs/options/index.md`, "Options from a hook"). A host that wants a field of
 products or categories writes and registers a hook for each. The first host has
 `apps/backend/src/admin/cms/create-product-options.ts`, a factory over `useComboboxData` and
 `sdk.admin.product.list`, registered in `cms-extensions.ts` as `products`. Every new host copies it.
@@ -238,7 +238,7 @@ at start, so a host reverts its config with the plugin.
 - [ ] A host's `defineOptionsHook` or `defineFieldComponent` with a `mostra:` name registers nothing,
       and the console says why.
 - [ ] An unknown `mostra:` name and a `mostra:` name on a `relationship` stop Medusa at start.
-- [ ] `docs/built-in-hooks.md` documents the built-in hooks, and D18 in the main spec says the plugin now ships
+- [ ] `docs/options/hooks.md` documents the built-in hooks, and D18 in the main spec says the plugin now ships
       two.
 - [ ] The gate passes, and a patch changeset describes the feature.
 
@@ -286,8 +286,8 @@ form and a table, with `multiple` on one.
 
 4. **P1.4 - Docs and changeset**
    - **Outcome:** a host finds the built-in hooks, and the release note names them.
-   - **Areas:** `docs/built-in-hooks.md`, `docs/options.md`, D18 in `2026-11-04-main-spec.md`, `.changeset/`.
-   - **Changes:** a page "Built-in hooks" with both names, what each stores and shows, the
+   - **Areas:** `docs/options/hooks.md`, `docs/options/index.md`, D18 in `2026-11-04-main-spec.md`, `.changeset/`.
+   - **Changes:** a section "Built-in hooks" of the page "Options hooks", with both names, what each stores and shows, the
      prefix that belongs to the plugin, how a host copies a hook under its own name, and the refused names. D18 says the plugin ships these two and still
      adds no route. A patch changeset, written when the PR is about to open.
    - **Verification:** every link resolves, and `yarn changeset status` lists `@mostrajs/cms` as a patch.
@@ -304,7 +304,7 @@ form and a table, with `multiple` on one.
 
 - `done` - P1.1 to P1.4 (2026-12-06): the names and the server's check, the prefix in the registry,
   both hooks in `src/admin/extensions/` registered from the CMS's root page, the lint rule on the
-  extensions' imports, `docs/options.md` and D18. Typecheck, admin typecheck, lint, format and unit
+  extensions' imports, `docs/options/index.md` and D18. Typecheck, admin typecheck, lint, format and unit
   tests pass. The lint rule refused a deep import put in a hook on purpose. The changeset waits for the
   PR.
 - `done` - P1.5 (2026-12-06), in the demo project instead of the first host (user): its three fields of
@@ -313,7 +313,11 @@ form and a table, with `multiple` on one.
   on a product page and in a featured products block, and categories in a category tiles block, with
   their labels after a reload. The demo's config test passes on the pushed build. Not walked through:
   Medusa refusing `mostra:product` at start, which the unit tests cover.
-- `done` - the built-in hooks moved from a section of `docs/options.md` to a page of their own,
-  `docs/built-in-hooks.md`, so the site's sidebar names them (user, 2026-12-06). The site lists the page
+- `done` - the built-in hooks moved from a section of `docs/options/index.md` to a page of their own,
+  `docs/options/built-in-hooks.md`, so the site's sidebar names them (user, 2026-12-06). The site lists the page
   in its `meta.json` after the release.
+- `done` - the page became "Options hooks", `docs/options/hooks.md`, a child of "Select and combobox" (user,
+  2026-12-06). It holds the built-in hooks and the sections on writing a hook, moved from
+  `docs/options/index.md`, with the hooks' server checks and errors. `docs/options/index.md` keeps the listed
+  options, their server checks and their config errors.
 - `pending` - Phase 1 exit gate: PR #42 merged and released.

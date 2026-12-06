@@ -80,7 +80,7 @@ Continue with the guides under [Documentation](#documentation).
 - [Fields](./docs/fields.md)
 - [Text and links](./docs/text-and-links.md)
 - [Select and combobox](./docs/options/index.md)
-- [Built-in hooks](./docs/options/hooks.md)
+- [Options hooks](./docs/options/hooks.md)
 - [Relationships](./docs/relationships.md)
 - [Rich text](./docs/rich-text/index.md)
 - [Rendering rich text](./docs/rich-text/rendering.md)
