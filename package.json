@@ -1,0 +1,31 @@
+{
+  "name": "mostra",
+  "private": true,
+  "description": "The Mostra packages for Medusa v2.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "lint": "yarn workspaces foreach --all --no-private --topological-dev run lint",
+    "typecheck": "yarn workspaces foreach --all --no-private --topological-dev run typecheck",
+    "typecheck:admin": "yarn workspaces foreach --all --no-private --topological-dev run typecheck:admin",
+    "format:check": "yarn workspaces foreach --all --no-private --topological-dev run format:check",
+    "test:unit": "yarn workspaces foreach --all --no-private --topological-dev run test:unit",
+    "build": "yarn workspaces foreach --all --no-private --topological-dev run build",
+    "pack:check": "yarn workspaces foreach --all --no-private --topological-dev run pack:check",
+    "test:db:up": "docker compose -f docker-compose.test.yml up -d",
+    "test:db:down": "docker compose -f docker-compose.test.yml down -v",
+    "lessons:check": "node tools/check-lessons.mjs",
+    "changeset": "changeset",
+    "pr:create": "bash scripts/create-pr.sh"
+  },
+  "devDependencies": {
+    "@changesets/changelog-github": "^1.0.1",
+    "@changesets/cli": "^3.0.3"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "packageManager": "yarn@4.18.1+sha512.b2e1e7524f654f2749d32b4ebcb4622473cb5bcbc485df2007e12a154e50162a4d795526768bc5f5b8f81717bfd79deb2472813d86fb5ae2eb551fa9c872b08f"
+}

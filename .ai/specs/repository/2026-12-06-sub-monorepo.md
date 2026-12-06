@@ -92,6 +92,10 @@ These come from the conversation of 2026-12-05 and 2026-12-06 (user):
 - The form toolkit (D31) becomes a package of its own in this repository, with its own version, as
   `@medusajs/ui` is in Medusa's. Media cannot import it from `@mostrajs/cms`, and it needs the toolkit's
   media components.
+- No release of its own (user, 2026-12-06). The package's code and contents do not change, and a patch
+  that only changes links would show users a version with nothing in it. npm keeps 0.2.2 with the old
+  links, which GitHub redirects. The next CMS release that a feature or a fix brings is the first from
+  the workspace, and carries the new links and the new tag.
 - Scope: this spec moves the CMS and ends with its first release from `packages/cms/`. Media, the
   toolkit's extraction, its name, its build and how a host gets one copy of it are the media spec's,
   in `.ai/specs/media/`. This spec only makes the workspace take a package that is not a Medusa plugin.
@@ -300,8 +304,9 @@ Other documents:
 | The repository's URL changes in links outside the repository | low | marketing | GitHub redirects the old URL | A redirect breaks if `mostrajs/cms` is reused |
 
 **Rollout:** one branch, `chore/monorepo`, holds Phases 1 and 2 in one PR. The GitHub rename and the npm
-trusted publisher change go first. `mostra-docs` changes before the release PR is merged. The release PR
-of `@mostrajs/cms` 0.2.3 is the first release from the workspace, and checks the whole chain.
+trusted publisher change go first. `mostra-docs` changes before the next release PR is merged. The next
+release of `@mostrajs/cms`, brought by a feature or a fix, is the first from the workspace and checks
+the whole chain.
 
 **Rollback:** before the release, revert the merge on `develop`, rename the repository back, and point
 the trusted publisher back to `cms`. After the release, the published version stays and any fix ships as
@@ -319,9 +324,9 @@ the next patch.
 - [ ] `git log --follow packages/cms/src/lib/index.ts` reaches the commits before the move.
 - [ ] The gate passes at the root with the commands of today.
 - [ ] `yarn build && yarn pack:check` passes at the root, and fails when a listed file is missing.
-- [ ] The release PR of 0.2.3 publishes `@mostrajs/cms` with provenance, tags `@mostrajs/cms@0.2.3`,
-      and creates the GitHub release `@mostrajs/cms@0.2.3`.
-- [ ] The docs site rebuilds after that release and shows the docs of 0.2.3.
+- [ ] The next release PR publishes `@mostrajs/cms` with provenance, tags `@mostrajs/cms@<version>`,
+      and creates the GitHub release `@mostrajs/cms@<version>`.
+- [ ] The docs site rebuilds after that release and shows its docs.
 - [ ] The npm page of `@mostrajs/cms` links to `mostrajs/mostra`, at `packages/cms`.
 - [ ] A PR that changes `packages/cms/**` gets the label `package: cms`.
 - [ ] Every rule of today's `AGENTS.md` sits in exactly one of the two files, and `yarn lessons:check`
@@ -349,7 +354,7 @@ of Phases 1 and 2 is merged into `develop`.
 
 ### Phase 3 - The first release
 
-**Goal:** `@mostrajs/cms` 0.2.3 ships from the workspace, and the docs site follows it.
+**Goal:** the next version of `@mostrajs/cms` ships from the workspace, and the docs site follows it.
 
 **Prerequisites:** Phase 2, and the change in `mostra-docs`.
 
@@ -383,12 +388,6 @@ of Phases 1 and 2 is merged into `develop`.
    - **Changes:** as "Workflows" describes.
    - **Verification:** a YAML parse of both files, and the label on the PR of this branch.
 
-4. **P1.4 - The changeset**
-   - **Outcome:** the next release is a patch of `@mostrajs/cms` whose note says the repository moved.
-   - **Areas:** `.changeset/`.
-   - **Changes:** one patch changeset, written when the PR is about to open (`SDLC.md`).
-   - **Verification:** `yarn changeset status` lists `@mostrajs/cms` as a patch.
-
 ### Phase 2
 
 1. **P2.1 - Split `AGENTS.md`**
@@ -416,14 +415,16 @@ of Phases 1 and 2 is merged into `develop`.
    - **Verification:** `yarn sync:docs` before the release, through the `v*` fallback, and with
      `CMS_DOCS_DIR` on a checkout of this branch.
 
-2. **P3.2 - Release 0.2.3**
-   - **Outcome:** the first release from the workspace.
+2. **P3.2 - The next release**
+   - **Outcome:** the first release from the workspace, of the first feature or fix after the move.
    - **Areas:** the release PR, npm, GitHub releases, the docs site.
-   - **Changes:** the maintainer merges the release PR.
+   - **Changes:** the maintainer merges the release PR. The move itself adds no changeset.
    - **Verification:** the acceptance criteria on the release, the tag and the docs site.
 
 ## Changelog
 
+- 2026-12-06 - No release of its own: the move adds no changeset, and the next CMS release is the first
+  from the workspace (user). P1.4 dropped.
 - 2026-12-06 - `.gitignore` needs no change: the migrations rule was `.prettierignore`'s, which moves
   with the package. Status `active`, Phase 1 started.
 - 2026-12-06 - Spec written. One repository `mostrajs/mostra`, a version per package, the CMS's move and
@@ -431,7 +432,8 @@ of Phases 1 and 2 is merged into `develop`.
 
 ## Short Tracker
 
-- `in_progress` - Phase 1 / P1.1: the move is staged on `chore/monorepo` (968 pure renames) and waits
-  for its commit. P1.2 and P1.3 are written for the root, and the edit of `packages/cms/package.json`
-  waits for the rename's commit.
-- `pending` - the user's GitHub rename and npm trusted publisher change, before the release PR.
+- `done` - P1.1, the move, committed as 968 pure renames.
+- `in_progress` - Phase 1 / P1.2: the gate passes in `packages/cms/` on the root's `node_modules`. The
+  user's `yarn install` at the root, its `yarn.lock` and the root gate wait.
+- `pending` - Phase 2, then the user's GitHub rename and npm trusted publisher change before the next
+  release PR.

@@ -1,9 +1,10 @@
 name: Release
 
-# Versions and publishes the package from develop, as SDLC.md "Release" describes.
+# Versions and publishes the packages from develop, as SDLC.md "Release" describes.
 # While develop has changesets, the `version` job keeps one "chore: release" PR open; its merge leaves
-# no changesets, and the `publish` job publishes to npm, tags v<version> and creates the GitHub
-# release. npm's trusted publisher names this file: renaming it breaks publication.
+# no changesets, and the `publish` job publishes each versioned package to npm, tags it
+# <name>@<version> and creates its GitHub release. npm's trusted publisher of every package names
+# this file: renaming it breaks publication.
 
 on:
   push:
@@ -110,22 +111,19 @@ jobs:
       - name: Build
         run: yarn build
 
-      # Yarn packs by the "files" of package.json; a pattern it reads differently from npm once left
-      # the whole build out of a published version. Stop before publishing an empty package.
-      - name: Check the package holds the build
-        run: |
-          yarn pack --dry-run > pack-contents.txt
-          grep -q ".medusa/server/src/lib/index.js" pack-contents.txt || { cat pack-contents.txt; echo "The package would ship without its build."; exit 1; }
-          grep -q ".medusa/server/src/admin/index.js" pack-contents.txt || { cat pack-contents.txt; echo "The package would ship without its Admin."; exit 1; }
+      # Each package's pack:check names the files its tarball must hold (scripts/check-pack.sh).
+      # Stop before publishing an empty package.
+      - name: Check each package holds its build
+        run: yarn pack:check
 
       - name: Publish, tag and create the GitHub release
         id: publish
         uses: changesets/action/publish@v2
 
-      # The docs site (mostra-docs) builds its CMS pages from the latest release tag, so a release
-      # rebuilds it through the site's Netlify build hook.
+      # The docs site (mostra-docs) builds its CMS pages from the latest @mostrajs/cms release tag, so
+      # a release of the CMS rebuilds it through the site's Netlify build hook.
       - name: Rebuild the docs site
-        if: steps.publish.outputs.published == 'true'
+        if: steps.publish.outputs.published == 'true' && contains(fromJSON(steps.publish.outputs.published-packages).*.name, '@mostrajs/cms')
         env:
           NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
         run: curl --fail --silent --show-error -X POST -d '{}' "$NETLIFY_BUILD_HOOK"

@@ -1,4 +1,5 @@
-# Labels a PR by its branch prefix (actions/labeler v7, `head-branch` regexps).
+# Labels a PR by its branch prefix (actions/labeler v7, `head-branch` regexps), and by the packages
+# whose files it changes (`changed-files` globs).
 # The release PR's branch, changeset-release/develop, counts as a chore.
 
 "type: feature":
@@ -15,3 +16,7 @@
 
 "type: breaking":
   - head-branch: ["^breaking/"]
+
+"package: cms":
+  - changed-files:
+      - any-glob-to-any-file: ["packages/cms/**"]

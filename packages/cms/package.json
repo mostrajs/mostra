@@ -47,11 +47,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/mostrajs/cms.git"
+    "url": "https://github.com/mostrajs/mostra.git",
+    "directory": "packages/cms"
   },
-  "homepage": "https://github.com/mostrajs/cms#readme",
+  "homepage": "https://github.com/mostrajs/mostra/tree/develop/packages/cms#readme",
   "bugs": {
-    "url": "https://github.com/mostrajs/cms/issues"
+    "url": "https://github.com/mostrajs/mostra/issues"
   },
   "scripts": {
     "build": "medusa plugin:build",
@@ -64,17 +65,11 @@
     "test:unit": "TEST_TYPE=unit jest --silent --runInBand",
     "test:integration:http": "TEST_TYPE=integration:http NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit",
     "test:integration:modules": "TEST_TYPE=integration:modules NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit",
-    "test:db:up": "docker compose -f docker-compose.test.yml up -d",
-    "test:db:down": "docker compose -f docker-compose.test.yml down -v",
     "test:db:generate": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres medusa db:generate testContent",
     "prepublishOnly": "medusa plugin:build",
-    "lessons:check": "node tools/check-lessons.mjs",
-    "changeset": "changeset",
-    "pr:create": "bash scripts/create-pr.sh"
+    "pack:check": "bash ../../scripts/check-pack.sh .medusa/server/src/lib/index.js .medusa/server/src/admin/index.js"
   },
   "devDependencies": {
-    "@changesets/changelog-github": "^1.0.1",
-    "@changesets/cli": "^3.0.3",
     "@hookform/resolvers": "6.0.0",
     "@medusajs/admin-sdk": "2.22.7",
     "@medusajs/cli": "2.22.7",
@@ -156,7 +151,6 @@
   "engines": {
     "node": ">=22.22.0"
   },
-  "packageManager": "yarn@4.18.1+sha512.b2e1e7524f654f2749d32b4ebcb4622473cb5bcbc485df2007e12a154e50162a4d795526768bc5f5b8f81717bfd79deb2472813d86fb5ae2eb551fa9c872b08f",
   "dependencies": {
     "@lexical/extension": "0.53.0",
     "@lexical/history": "0.53.0",
