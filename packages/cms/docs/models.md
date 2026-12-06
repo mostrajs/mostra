@@ -1,6 +1,6 @@
 # Models
 
-This page explains what the plugin expects of the data models in your content module. It covers the module, the columns the plugin writes, ids, content columns, `metadata`, unique values, and migrations. [Relationships](./relationships.md) covers relations between collections. [Blocks and areas](./blocks.md) explains blocks and areas, and [Fields](./fields.md) explains the config of a field.
+This page explains what the plugin expects of the data models in your content module. It covers the module, table names, the columns the plugin writes, ids, content columns, `metadata`, unique values, and migrations. [Relationships](./relationships.md) covers relations between collections. [Blocks and areas](./blocks.md) explains blocks and areas, and [Fields](./fields.md) explains the config of a field.
 
 ## Module and service
 
@@ -51,6 +51,22 @@ Each key of `MedusaService({ ... })` must be the DML name of the model in Pascal
 
 > [!WARNING]
 > If the service holds a model under another key, the service still starts. The first read or write of that model then fails.
+
+## Table names
+
+Name your tables as you like. The examples in these docs start with `content_`, which keeps content apart from Medusa's own tables. The plugin does not ask for a prefix.
+
+Table names that start with `mostra_` belong to Mostra. The plugin keeps its own tables under that prefix, such as `mostra_cms_version`, which holds versions. The model of a collection, the model of a block type, and the area model cannot use it.
+
+### Table name errors
+
+When one of these models has a table that starts with `mostra_`, Medusa does not start. The error names the model:
+
+```text
+The CMS config is invalid: collection "page": the table "mostra_page" of MostraPage starts with "mostra_", a prefix that belongs to Mostra. Give the table a name of your own
+```
+
+The plugin checks the name that Medusa gives the table in the database. So `model.define("MostraPage", ...)` fails too, because its table is `mostra_page`.
 
 ## Collection models
 
@@ -200,7 +216,7 @@ npx medusa db:generate content
 npx medusa db:migrate
 ```
 
-The first time it runs, `db:migrate` also creates the plugin's own tables, such as the table that holds versions.
+The first time it runs, `db:migrate` also creates the plugin's own table, `mostra_cms_version`, which holds versions. After you upgrade the plugin, run `db:migrate` again, because a new version can change that table.
 
 ### Checking a migration
 

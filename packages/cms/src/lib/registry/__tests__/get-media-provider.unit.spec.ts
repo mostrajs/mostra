@@ -1,4 +1,5 @@
 import { FileMediaProvider } from "../../media-provider/file-media-provider"
+import { CMS_MODULE } from "../../../modules/cms"
 import { buildTestConfig } from "../../__tests__/fixtures"
 import type { Config } from "../../config/types/config"
 
@@ -11,7 +12,7 @@ import type { Config } from "../../config/types/config"
 const buildContainer = (config: Config) =>
   ({
     resolve: (name: string) =>
-      name === "cms" ? { getConfig: () => config } : undefined,
+      name === CMS_MODULE ? { getConfig: () => config } : undefined,
   }) as never
 
 /**

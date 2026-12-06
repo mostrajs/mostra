@@ -25,7 +25,7 @@ export const updateCmsLatestVersionStep = createStep(
   "update-cms-latest-version",
   async (input: UpdateCmsLatestVersionInput, { container }) => {
     const service = container.resolve<CmsModuleService>(CMS_MODULE)
-    const [current] = await service.listCmsVersions(
+    const [current] = await service.listMostraCmsVersions(
       {
         collection: input.collection,
         document_id: input.document_id,
@@ -39,10 +39,13 @@ export const updateCmsLatestVersionStep = createStep(
     }
 
     if (current) {
-      await service.updateCmsVersions({ id: current.id, latest: false })
+      await service.updateMostraCmsVersions({ id: current.id, latest: false })
     }
 
-    await service.updateCmsVersions({ id: input.version_id, latest: true })
+    await service.updateMostraCmsVersions({
+      id: input.version_id,
+      latest: true,
+    })
 
     return new StepResponse<void, MovedLatest | null>(undefined, {
       from: current?.id ?? null,
@@ -56,10 +59,10 @@ export const updateCmsLatestVersionStep = createStep(
 
     const service = container.resolve<CmsModuleService>(CMS_MODULE)
 
-    await service.updateCmsVersions({ id: moved.to, latest: false })
+    await service.updateMostraCmsVersions({ id: moved.to, latest: false })
 
     if (moved.from) {
-      await service.updateCmsVersions({ id: moved.from, latest: true })
+      await service.updateMostraCmsVersions({ id: moved.from, latest: true })
     }
   }
 )

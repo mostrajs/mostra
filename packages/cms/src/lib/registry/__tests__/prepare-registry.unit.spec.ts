@@ -2144,6 +2144,12 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
       'collection "recipe": the id of TestDoc needs a prefix'
     )
   })
+
+  it("refuses a table under the prefix of Mostra's packages", () => {
+    expect(
+      errorOf(configWithModel(defineDocumentModel("mostra_doc")))
+    ).toContain('collection "recipe": the table "mostra_doc" of MostraDoc')
+  })
 })
 
 /**

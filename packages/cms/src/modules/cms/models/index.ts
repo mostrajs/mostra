@@ -1,1 +1,1 @@
-export { CmsVersion } from "./cms-version"
+export { MostraCmsVersion } from "./mostra-cms-version"

@@ -22,7 +22,7 @@ accepted that day.
 
 | # | Decision |
 |---|---|
-| A1 | One version per editing session: an autosave overwrites the latest version in place while it is the same editor's open autosave; it needs an `autosave` flag on `cms_version`. |
+| A1 | One version per editing session: an autosave overwrites the latest version in place while it is the same editor's open autosave; it needs an `autosave` flag on `mostra_cms_version`. |
 | A2 | It saves 2.5 s after the editor's last change, while the form holds changes. |
 | A3 | Drafts and published documents alike: a draft's row is written as by a manual save, as it is not public. |
 | A4 | It waits until the form is valid - no field error, no taken unique value, no server error - and says "Not saved: fix the errors" meanwhile. |
@@ -47,7 +47,7 @@ accepted that day.
 - `createCmsVersion` takes `latest` and numbers the version in one transaction; a generated `update`
   only persists, so ordered writes need a flush
   ([lesson](../../lessons/mikro-orm-writes-inserts-before-updates-in-one-flush.md)).
-- `cms_version` rows carry `created_at` and `updated_at` from DML; an update sets `updated_at`.
+- `mostra_cms_version` rows carry `created_at` and `updated_at` from DML; an update sets `updated_at`.
 
 ## Target Behavior
 
@@ -127,7 +127,7 @@ the same number is refused. A document without versions sends `null` for both.
 
 ## Data Model and Persistence
 
-- One column, `cms_version.autosave`, boolean, default `false`; existing versions read as not autosaved.
+- One column, `mostra_cms_version.autosave`, boolean, default `false`; existing versions read as not autosaved.
   No backfill.
 - An overwritten session keeps one row; no content outside the editor's document is stored.
 
@@ -224,7 +224,7 @@ migration.
 ### Phase 1
 
 1. **P1.1 - Model and config**
-   - **Outcome:** `cms_version.autosave`; `autosave` in the config types, the registry and the projection.
+   - **Outcome:** `mostra_cms_version.autosave`; `autosave` in the config types, the registry and the projection.
    - **Areas:** `src/modules/cms/models/`, `src/lib/`
    - **Verification:** unit tests of the registry's check of `autosave`. **Stop: the user generates and
      runs the `cms` migration.**

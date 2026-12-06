@@ -22,7 +22,7 @@ export const deleteCmsVersionsStep = createStep(
 
     await container
       .resolve<CmsModuleService>(CMS_MODULE)
-      .softDeleteCmsVersions(input.ids)
+      .softDeleteMostraCmsVersions(input.ids)
 
     return new StepResponse<void, string[]>(undefined, input.ids)
   },
@@ -33,6 +33,6 @@ export const deleteCmsVersionsStep = createStep(
 
     await container
       .resolve<CmsModuleService>(CMS_MODULE)
-      .restoreCmsVersions(ids)
+      .restoreMostraCmsVersions(ids)
   }
 )

@@ -23,8 +23,8 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
  * @returns The service.
  */
 const createCmsService = () => ({
-  softDeleteCmsVersions: jest.fn(async () => undefined),
-  restoreCmsVersions: jest.fn(async () => undefined),
+  softDeleteMostraCmsVersions: jest.fn(async () => undefined),
+  restoreMostraCmsVersions: jest.fn(async () => undefined),
 })
 
 /**
@@ -66,11 +66,11 @@ describe("deleteCmsVersionsStep", () => {
       container: containerFor(service),
     })
 
-    expect(service.softDeleteCmsVersions).toHaveBeenCalledWith([
+    expect(service.softDeleteMostraCmsVersions).toHaveBeenCalledWith([
       "cmsver_1",
       "cmsver_2",
     ])
-    expect(service.restoreCmsVersions).toHaveBeenCalledWith([
+    expect(service.restoreMostraCmsVersions).toHaveBeenCalledWith([
       "cmsver_1",
       "cmsver_2",
     ])
@@ -87,7 +87,7 @@ describe("deleteCmsVersionsStep", () => {
       container: containerFor(service),
     })
 
-    expect(service.softDeleteCmsVersions).not.toHaveBeenCalled()
-    expect(service.restoreCmsVersions).not.toHaveBeenCalled()
+    expect(service.softDeleteMostraCmsVersions).not.toHaveBeenCalled()
+    expect(service.restoreMostraCmsVersions).not.toHaveBeenCalled()
   })
 })

@@ -30,7 +30,7 @@ Run the cycle by hand. CI runs the unit tests only.
 
 ### Test app
 
-The test app is the `medusa-config.ts` in `packages/cms/`. It loads the plugin's own `src`, with its routes, its workflows, and the `cms` module. It also loads a test module in `integration-tests/modules/test-content/`, which stands in for a project's content module. The test module holds the `Test*` models, their `MedusaService`, and `cms-config.ts`, the CMS config over them. Neither the test app nor the test module is in the published package, because `tsconfig.json` keeps both out of the build.
+The test app is the `medusa-config.ts` in `packages/cms/`. It loads the plugin's own `src`, with its routes, its workflows, and the CMS module. It also loads a test module in `integration-tests/modules/test-content/`, which stands in for a project's content module. The test module holds the `Test*` models, their `MedusaService`, and `cms-config.ts`, the CMS config over them. A second test module, `integration-tests/modules/test-cms/`, has the key `cms`. It stands in for a module of the project's own that runs beside the plugin's. Neither the test app nor the test module is in the published package, because `tsconfig.json` keeps both out of the build.
 
 ### Test migrations
 

@@ -64,7 +64,7 @@ medusaIntegrationTestRunner({
     const listVersions = (collection: string, id: string) =>
       getContainer()
         .resolve<CmsModuleService>(CMS_MODULE)
-        .listCmsVersions({ collection, document_id: id })
+        .listMostraCmsVersions({ collection, document_id: id })
 
     /**
      * Creates a tag through its workflow, then forgets the events it emitted.

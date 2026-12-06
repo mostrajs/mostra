@@ -22,7 +22,7 @@ export const getCmsVersionStep = createStep(
   async (input: GetCmsVersionInput, { container }) => {
     const [version] = await container
       .resolve<CmsModuleService>(CMS_MODULE)
-      .listCmsVersions(
+      .listMostraCmsVersions(
         {
           id: input.id,
           collection: input.collection,

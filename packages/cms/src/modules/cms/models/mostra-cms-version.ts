@@ -9,8 +9,8 @@ import { model } from "@medusajs/framework/utils"
  * `CmsVersionChangeType`, and `restored_from` the number of the version a restore brought back. As in
  * Medusa's `OrderChange`, the type is text, so a new one needs no migration.
  */
-export const CmsVersion = model
-  .define("cms_version", {
+export const MostraCmsVersion = model
+  .define("mostra_cms_version", {
     id: model.id({ prefix: "cmsver" }).primaryKey(),
     collection: model.text(),
     document_id: model.text(),
@@ -25,18 +25,18 @@ export const CmsVersion = model
   })
   .indexes([
     {
-      name: "IDX_cms_version_document",
+      name: "IDX_mostra_cms_version_document",
       on: ["collection", "document_id", "created_at"],
       where: { deleted_at: null },
     },
     {
-      name: "IDX_cms_version_latest",
+      name: "IDX_mostra_cms_version_latest",
       on: ["collection", "document_id"],
       unique: true,
       where: "latest = true AND deleted_at IS NULL",
     },
     {
-      name: "IDX_cms_version_number",
+      name: "IDX_mostra_cms_version_number",
       on: ["collection", "document_id", "version"],
       unique: true,
       where: { deleted_at: null },

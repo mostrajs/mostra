@@ -1,11 +1,13 @@
 import path from "path"
 import { defineConfig, Modules } from "@medusajs/framework/utils"
+import { CMS_MODULE } from "./src/modules/cms"
 import { buildTestConfig } from "./integration-tests/modules/test-content/cms-config"
 
 /**
- * The app the integration tests run: the plugin's own `src` with the `cms` module, and a test module
- * holding the content models. It is not part of the published package. The Caching Module is on, as in
- * a host project, so the tests see what the store's cached reads and their invalidation do.
+ * The app the integration tests run: the plugin's own `src` with the CMS module, a test module holding the
+ * content models, and a module of the project's own under the key `cms`. It is not part of the published
+ * package. The Caching Module is on, as in a host project, so the tests see what the store's cached reads
+ * and their invalidation do.
  */
 export default defineConfig({
   featureFlags: {
@@ -29,7 +31,11 @@ export default defineConfig({
     testContent: {
       resolve: path.join(__dirname, "integration-tests/modules/test-content"),
     },
+    // A project's own module under the key `cms`, which runs beside the plugin's.
     cms: {
+      resolve: path.join(__dirname, "integration-tests/modules/test-cms"),
+    },
+    [CMS_MODULE]: {
       resolve: "./src/modules/cms",
       options: { config: buildTestConfig() },
     },

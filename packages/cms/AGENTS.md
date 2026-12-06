@@ -54,7 +54,7 @@ src/
 ├── admin/         - the Admin Content screens
 ├── api/           - Admin and store routes
 ├── lib/           - config types, registry and pure helpers; exported as the package root
-├── modules/cms/   - holds the project's config; no tables
+├── modules/cms/   - the module mostra_cms: holds the project's config and the versions' table
 ├── shared/        - pure helpers the plugin and a storefront both use; the ./shared entry
 │   ├── rich-text/   - the rich text format: its features, check and render tree; the ./shared/rich-text entry
 │   └── rich-text/renderers/react/ - the React adapter of the rich text renderer, on the rest of shared/; the ./shared/rich-text/renderers/react entry

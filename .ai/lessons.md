@@ -1,6 +1,6 @@
 # Lessons
 
-This catalog indexes 38 focused lessons. Route the task first, then read only
+This catalog indexes 39 focused lessons. Route the task first, then read only
 records whose modules, areas, or topics match the work.
 
 ## How to use this catalog
@@ -40,6 +40,7 @@ durable rule.
 - [A module service in a step hides its class statics](lessons/a-module-service-in-a-step-hides-its-class-statics.md) - area:backend; topic:workflows
 - [A model key in MedusaService must match its DML name](lessons/a-model-key-in-medusaservice-must-match-its-dml-name.md) - area:backend; topic:dml,orm
 - [db:generate misses a changed WHERE of a partial index](lessons/db-generate-misses-a-changed-where-of-a-partial-index.md) - area:backend; topic:dml,migrations
+- [A migration snapshot is named after the module key](lessons/a-migration-snapshot-is-named-after-the-module-key.md) - area:backend; topic:dml,migrations
 - [Clear a cache key before rewriting it](lessons/clear-a-cache-key-before-rewriting-it.md) - area:backend; topic:caching
 - [The File Module's listFiles fails whole on one missing key](lessons/file-module-listfiles-fails-whole-on-one-missing-key.md) - module:cms; area:backend; topic:files,media
 - [jsonb does not keep the order of keys](lessons/jsonb-does-not-keep-the-order-of-keys.md) - module:cms; area:backend; topic:database,orm
