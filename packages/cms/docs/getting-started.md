@@ -21,8 +21,8 @@ pnpm add @mostrajs/cms
 **1. A module with your content models.** Each collection's model carries four columns that the plugin writes. `collectionColumns()` adds them, and you add the rest. [Models](./models.md) covers what else a model needs.
 
 ```typescript
-// src/modules/content/index.ts
-import { MedusaService, Module, model } from "@medusajs/framework/utils"
+// src/modules/content/models/content-page.ts
+import { model } from "@medusajs/framework/utils"
 import { collectionColumns } from "@mostrajs/cms"
 
 export const ContentPage = model.define("content_page", {
@@ -32,6 +32,14 @@ export const ContentPage = model.define("content_page", {
   // mostra_status, mostra_published_at, mostra_created_by, mostra_updated_by
   ...collectionColumns(),
 })
+```
+
+Keep each model in a file of its own in the module's `models` folder. Medusa creates tables only for the models it finds there. The module's `index.ts` adds the model to the service:
+
+```typescript
+// src/modules/content/index.ts
+import { MedusaService, Module } from "@medusajs/framework/utils"
+import { ContentPage } from "./models/content-page"
 
 class ContentModuleService extends MedusaService({ ContentPage }) {}
 
@@ -46,7 +54,8 @@ export default Module(CONTENT_MODULE, { service: ContentModuleService })
 // src/cms/config.ts
 import { defineConfig } from "@mostrajs/cms"
 import { z } from "@medusajs/framework/zod"
-import { CONTENT_MODULE, ContentPage } from "../modules/content"
+import { CONTENT_MODULE } from "../modules/content"
+import { ContentPage } from "../modules/content/models/content-page"
 
 export const cmsConfig = defineConfig({
   module: CONTENT_MODULE,
