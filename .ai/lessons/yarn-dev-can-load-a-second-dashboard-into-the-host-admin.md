@@ -29,4 +29,4 @@ in the host's config.
 
 When a host's Admin under `yarn dev` fails on a missing provider or context that works with the published
 plugin, look at `.vite/deps/_metadata.json` for an entry whose `src` points into the plugin, and add that
-package to the host's `dedupe`. The steps for a contributor are in `docs/development.md`.
+package to the host's `dedupe`. The steps for a contributor are in `CONTRIBUTING.md`.

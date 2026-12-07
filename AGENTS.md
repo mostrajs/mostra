@@ -188,7 +188,7 @@ Run them at the root. Each runs the script of the same name in every package tha
   the root, and `yarn test:db:generate` is the user's. Unit tests stay the agent's routine check. The
   CMS's test app is `packages/cms/medusa-config.ts`, with the test module in
   `packages/cms/integration-tests/modules/test-content/`. How to run and extend its tests is in
-  [packages/cms/docs/tests.md](packages/cms/docs/tests.md).
+  [CONTRIBUTING.md](CONTRIBUTING.md#testing-the-cms).
 
 ---
 

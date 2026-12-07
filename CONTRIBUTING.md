@@ -9,7 +9,141 @@ folder.
 - [CODE_REVIEW.md](CODE_REVIEW.md) - what a review checks and how severe a finding is.
 - [AGENTS.md](AGENTS.md) - the rules AI agents follow here, and each package's own in its `AGENTS.md`,
   such as [packages/cms/AGENTS.md](packages/cms/AGENTS.md) with the CMS's public contract.
-- [packages/cms/docs/development.md](packages/cms/docs/development.md) - running the CMS linked into a
-  Medusa project with `yarn dev` and yalc.
-- [packages/cms/docs/tests.md](packages/cms/docs/tests.md) - how the CMS's tests run and where a new one
-  goes.
+
+## Running the CMS in a Medusa project
+
+This section shows how to run the plugin linked into a Medusa project while you change it. The plugin lives in `packages/cms/`. Run `yarn install` at the repository's root, and the plugin's commands in `packages/cms/`.
+
+### Requirements
+
+- Node.js `>=22.22.0`
+- Yarn 4, through Corepack: `corepack enable`
+- A Medusa v2 project to link the plugin into
+
+### Linking
+
+> [!NOTE]
+> [Create a Plugin](https://docs.medusajs.com/learn/fundamentals/plugins/create) in Medusa's docs explains `plugin:publish`, `plugin:develop`, and `plugin:add`, which link a plugin through yalc.
+
+In the plugin:
+
+```bash
+yarn install                # at the repository's root
+cd packages/cms
+npx medusa plugin:publish   # once, to the local yalc registry
+yarn dev                    # recompiles and pushes on every change
+```
+
+In the project, once:
+
+```bash
+npx medusa plugin:add @mostrajs/cms
+```
+
+Register the plugin in the project's `medusa-config.ts`, as [Getting started](packages/cms/docs/getting-started.md) shows.
+
+In the same file, add the packages that the dashboard and the plugin's Admin share to the Admin's `dedupe`:
+
+```ts
+// medusa-config.ts
+module.exports = defineConfig({
+  // ...projectConfig, modules, plugins
+  admin: {
+    vite: () => ({
+      resolve: {
+        dedupe: [
+          "@medusajs/dashboard",
+          "@medusajs/ui",
+          "@tanstack/react-query",
+          "react-router-dom",
+          "react-i18next",
+        ],
+      },
+    }),
+  },
+})
+```
+
+Under `yarn dev`, the project's Admin loads the plugin's Admin from its source. Vite then takes a package the plugin imports from the `node_modules` of the plugin's repository, and Medusa dedupes only `react` and `react-dom`.
+
+Without the list, the Admin can load a second copy of the dashboard and fails with `useExtension must be used within a ExtensionProvider`. With the plugin installed from npm, there is one copy of each package, so the list changes nothing.
+
+Then start the project with `medusa develop`.
+
+### `yarn dev`
+
+`yarn dev` runs `medusa plugin:develop`. On every change, it compiles the backend into `.medusa/server` and pushes the result to the linked project, which restarts on its own. The plugin's Admin is not bundled. The project serves the Admin straight from `src/admin` in the plugin, so you see an Admin change when you reload the page.
+
+- Do not run `yarn build` while `yarn dev` runs. `yarn build` replaces `.medusa/server` with a bundled Admin and cuts the link to the source until you start `yarn dev` again.
+- `yarn dev` writes no type declarations. When the project's typecheck must see a change to a config type, run `npx tsc -p tsconfig.json --emitDeclarationOnly`, then `npx yalc publish --push --no-scripts`.
+- When you push to the project, you push what `yarn dev` compiled last. If `yarn dev` is stopped, start it before you push.
+- Vite in the project keeps its own pre-bundled copy of `@mostrajs/cms/admin-extensions`. After you change that entry point, or after `yarn dev` restarts, stop the project, delete `node_modules/.vite` in the project, and start the project again.
+- If the project installs with pnpm, push only what `yarn dev` compiles. A pushed `yarn build` serves the plugin's bundled Admin, and in a pnpm project that bundle cannot find the plugin's own packages, such as Lexical.
+
+To try a build in a pnpm project, run `yarn build` and `yarn pack` in `packages/cms/`, then `pnpm add <path-to-the-plugin>/package.tgz` in the project.
+
+## Testing the CMS
+
+This section covers how the plugin's tests run and where a new test goes.
+
+### Unit tests
+
+```bash
+yarn test:unit
+```
+
+Unit tests sit next to the code they test, as `src/**/__tests__/<name>.unit.spec.ts`. They need no database. The `Test*` models and the config over them come from the test module, and `src/lib/__tests__/fixtures.ts` re-exports them.
+
+### Integration tests
+
+Integration tests boot a Medusa app with a real Postgres, so they run manually, and only when the risk is real. The database starts and stops at the repository's root, and the tests run in `packages/cms/`. One cycle looks like this:
+
+```bash
+yarn test:db:up                 # at the root: Postgres 16 in Docker on localhost:5432
+cd packages/cms
+yarn test:db:generate           # only after a change to a Test* model
+yarn test:integration:http      # integration-tests/http/**/*.spec.ts
+yarn test:integration:modules   # src/modules/*/__tests__/**/*.integration.spec.ts
+cd ../..
+yarn test:db:down               # at the root: stop it and drop its volume, freeing port 5432
+```
+
+Run the cycle by hand. CI runs the unit tests only.
+
+`medusaIntegrationTestRunner` creates a database per run and drops it afterwards. It reaches Postgres through `DB_HOST`, `DB_USERNAME`, and `DB_PASSWORD`. `integration-tests/setup.js` sets them to the values in the root's `docker-compose.test.yml`, unless the environment or a `.env.test` file sets other values. The runner always connects on port `5432`, so stop any other Postgres listening there.
+
+#### Test app
+
+The test app is the `medusa-config.ts` in `packages/cms/`. It loads the plugin's own `src`, with its routes, its workflows, and the CMS module. It also loads a test module in `integration-tests/modules/test-content/`, which stands in for a project's content module. The test module holds the `Test*` models, their `MedusaService`, and `cms-config.ts`, the CMS config over them. A second test module, `integration-tests/modules/test-cms/`, has the key `cms`. It stands in for a module of the project's own that runs beside the plugin's. Neither the test app nor the test module is in the published package, because `tsconfig.json` keeps both out of the build.
+
+#### Test migrations
+
+`medusaIntegrationTestRunner` creates the tables by running migrations, so the test module keeps its own migrations in `integration-tests/modules/test-content/migrations/`. Generate them in `packages/cms/` while the test database is up:
+
+```bash
+yarn test:db:generate
+```
+
+`db:generate` checks the database connection before it diffs the models against the snapshot. The test app has no `databaseUrl`, so the `test:db:generate` script points `db:generate` at the Docker Postgres. The command writes nothing to the database.
+
+Regenerate the migrations after any change to a `Test*` model. Commit the new migration together with `.snapshot-test-content.json`, because the next `db:generate` diffs the models against that snapshot.
+
+#### Writing an integration test
+
+- An HTTP test goes in `integration-tests/http/<area>/<name>.spec.ts`. A workflow test goes in the file of the route that runs the workflow, or in a file of its own in that folder.
+- `createAdminHeaders(container)` from `integration-tests/utils/admin.ts` signs an admin token for `/admin` routes.
+- Each file sets `jest.setTimeout(60 * 1000)` and states in its JSDoc that it runs manually.
+
+## Pull requests
+
+Run the validation gate at the repository's root, as [SDLC.md](SDLC.md) lists it:
+
+```bash
+yarn lint
+yarn typecheck
+yarn typecheck:admin
+yarn format:check
+yarn test:unit
+```
+
+When a project would notice your change, add a changeset with `yarn changeset` at the root.
