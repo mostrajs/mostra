@@ -121,9 +121,9 @@ jobs:
         uses: changesets/action/publish@v2
 
       # The docs site (mostra-docs) builds its CMS pages from the latest @mostrajs/cms release tag, so
-      # a release of the CMS rebuilds it through the site's Netlify build hook.
+      # a release of the CMS rebuilds it through the site's Cloudflare deploy hook.
       - name: Rebuild the docs site
         if: steps.publish.outputs.published == 'true' && contains(fromJSON(steps.publish.outputs.published-packages).*.name, '@mostrajs/cms')
         env:
-          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
-        run: curl --fail --silent --show-error -X POST -d '{}' "$NETLIFY_BUILD_HOOK"
+          DOCS_DEPLOY_HOOK: ${{ secrets.DOCS_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error -X POST "$DOCS_DEPLOY_HOOK"
