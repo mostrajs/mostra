@@ -4,7 +4,7 @@ import { buildConfigError } from "../config/build-config-error"
 import type { Config } from "../config/types/config"
 import type { DmlModel } from "../config/types/content-type"
 import { describeModel } from "../model/describe-model"
-import { RESERVED_TABLE_PREFIX } from "./constants/table-prefix"
+import { RESERVED_TABLE_PREFIX } from "../config/constants/reserved-prefix"
 
 /** A registered model, with where the config holds it, for error messages. */
 type ModelEntry = { path: string; model: DmlModel }
