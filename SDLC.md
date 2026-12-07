@@ -97,7 +97,7 @@ Any non-zero exit fails the gate and blocks the commit. A linked project sees a 
 
 **Integration tests are manual.** They run in the package's folder against its test module and the
 Docker Postgres that `yarn test:db:up` starts at the root, when the risk is real, and the report says so.
-The CMS's are in [packages/cms/docs/tests.md](packages/cms/docs/tests.md).
+The CMS's are in [CONTRIBUTING.md](CONTRIBUTING.md#testing-the-cms).
 
 ## Release
 

@@ -95,8 +95,6 @@ Continue with the guides under [Documentation](#documentation).
 - [Admin API](./docs/admin-api.md)
 - [Workflows](./docs/workflows.md)
 - [Events and hooks](./docs/events-and-hooks.md)
-- [Development](./docs/development.md)
-- [Tests](./docs/tests.md)
 
 For the people who edit content in the Admin, the [User guide](./docs/user-guide/index.md) shows how to edit and publish documents, and how to use blocks, the rich text editor, and media.
 
