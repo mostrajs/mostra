@@ -103,6 +103,9 @@ The CMS's are in [packages/cms/docs/tests.md](packages/cms/docs/tests.md).
 
 `.github/workflows/release.yml` releases from `develop`; nobody versions, tags or publishes by hand.
 
+**At most two releases a week**, unless something is urgent. A change that only touches the docs gets no
+release of its own. It reaches the docs site with the next release of `@mostrajs/cms`.
+
 1. While `develop` has changesets, every push opens or rewrites one PR, `chore: release`, from
    `changeset-release/develop`. For each package with changesets, it holds the next version in the
    package's `package.json`, the new section of its `CHANGELOG.md` - each entry linked to its PR, commit
