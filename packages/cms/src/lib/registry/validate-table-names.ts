@@ -1,10 +1,11 @@
 import { DmlEntity, parseEntityName } from "@medusajs/framework/utils"
+import { AREA_RELATION, AREAS_RELATION } from "../area/constants/area-relations"
 import { PATH as AREA_PATH } from "../area/constants/config-path"
 import { buildConfigError } from "../config/build-config-error"
+import { RESERVED_PREFIX } from "../config/constants/reserved-prefix"
 import type { Config } from "../config/types/config"
 import type { DmlModel } from "../config/types/content-type"
 import { describeModel } from "../model/describe-model"
-import { RESERVED_TABLE_PREFIX } from "../config/constants/reserved-prefix"
 
 /** A registered model, with where the config holds it, for error messages. */
 type ModelEntry = { path: string; model: DmlModel }
@@ -24,12 +25,14 @@ const listModels = (config: Config): ModelEntry[] => {
     ...config.collections.map(({ slug, model, areas }) => ({
       path: `collection "${slug}"`,
       model,
-      areaRelation: Object.keys(areas ?? {}).length ? "areas" : undefined,
+      areaRelation: Object.keys(areas ?? {}).length
+        ? AREAS_RELATION
+        : undefined,
     })),
     ...(config.blocks ?? []).map(({ slug, model }) => ({
       path: `block "${slug}"`,
       model,
-      areaRelation: "area",
+      areaRelation: AREA_RELATION,
     })),
   ].filter(({ model }) => DmlEntity.isDmlEntity(model))
 
@@ -55,9 +58,9 @@ export const validateTableNames = (config: Config): void => {
   for (const { path, model } of listModels(config)) {
     const { modelName, tableNameWithoutSchema: table } = parseEntityName(model)
 
-    if (table.startsWith(RESERVED_TABLE_PREFIX)) {
+    if (table.startsWith(RESERVED_PREFIX)) {
       throw buildConfigError(
-        `${path}: the table "${table}" of ${modelName} starts with "${RESERVED_TABLE_PREFIX}", a prefix that belongs to Mostra. Give the table a name of your own`
+        `${path}: the table "${table}" of ${modelName} starts with "${RESERVED_PREFIX}", a prefix that belongs to Mostra. Give the table a name of your own`
       )
     }
   }

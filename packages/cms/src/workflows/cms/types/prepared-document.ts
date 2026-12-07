@@ -5,6 +5,6 @@ export type PreparedDocument = {
   /** Each area the body holds, under its name; an area left out is kept as stored. */
   areas: Record<string, SubmittedBlock[]>
   /** Set for a new document only; an edit keeps the stored author. */
-  created_by?: string
-  updated_by: string
+  mostra_created_by?: string
+  mostra_updated_by: string
 }

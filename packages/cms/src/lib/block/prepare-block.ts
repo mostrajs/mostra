@@ -1,7 +1,9 @@
+import { AREA_RELATION } from "../area/constants/area-relations"
 import { prepareAreas } from "../area/prepare-areas"
 import { buildConfigError } from "../config/build-config-error"
 import { prepareLabels } from "../config/prepare-labels"
 import { prepareFields } from "../field/prepare-fields"
+import { validateColumnNames } from "../model/validate-column-names"
 import { validateColumnTypes } from "../model/validate-column-types"
 import { validateDmlModel } from "../model/validate-dml-model"
 import { describeModel } from "../model/describe-model"
@@ -54,6 +56,7 @@ export const prepareBlock = (
   const description = describeModel(config.model)
 
   validateColumnTypes(description, BLOCK_COLUMN_TYPES, path)
+  validateColumnNames(description, [...BLOCK_COLUMNS, AREA_RELATION], path)
   validateBlockFields(config, path)
 
   const { fields, slugTransforms, schemas } = prepareFields(

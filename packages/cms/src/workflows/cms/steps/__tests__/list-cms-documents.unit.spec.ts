@@ -32,7 +32,7 @@ type GraphInput = {
  */
 const buildDocument = (overrides: Partial<DocumentRow> = {}): DocumentRow => ({
   id: "trec_1",
-  status: "draft",
+  mostra_status: "draft",
   updated_at: "2026-11-09T10:00:00.000Z",
   title: "Soup",
   ...overrides,
@@ -122,13 +122,13 @@ describe("listCmsDocumentsStep", () => {
     const query = createQuery()
 
     await runStep(
-      { filters: { vegan: true, status: "draft" }, status: "published" },
+      { filters: { vegan: true, mostra_status: "draft" }, status: "published" },
       query
     )
 
     expect(query.graph.mock.calls[0][0].filters).toEqual({
       vegan: true,
-      status: "published",
+      mostra_status: "published",
     })
   })
 
@@ -139,7 +139,7 @@ describe("listCmsDocumentsStep", () => {
 
     expect(query.graph.mock.calls[0][0].filters).toEqual({
       q: "soup",
-      status: "published",
+      mostra_status: "published",
     })
   })
 
@@ -157,7 +157,7 @@ describe("listCmsDocumentsStep", () => {
   it.each([
     ["title", { title: "ASC" }],
     ["-title", { title: "DESC" }],
-    ["status", { status: "ASC" }],
+    ["mostra_status", { mostra_status: "ASC" }],
   ])("orders by %s", async (order, expected) => {
     const query = createQuery()
 
@@ -203,13 +203,18 @@ describe("listCmsDocumentsStep", () => {
   it("reads only what the store's fields select, and builds the areas they name", async () => {
     const query = createQuery([
       buildDocument({
-        areas: [
+        mostra_areas: [
           {
             id: "tsec_1",
-            name: "sections",
-            parent_id: null,
+            mostra_name: "sections",
+            mostra_parent_id: null,
             steps: [
-              { id: "tstep_1", rank: 0, area_id: "tsec_1", heading: "Cut" },
+              {
+                id: "tstep_1",
+                mostra_rank: 0,
+                mostra_area_id: "tsec_1",
+                heading: "Cut",
+              },
             ],
           },
         ],
@@ -222,10 +227,10 @@ describe("listCmsDocumentsStep", () => {
     )
 
     expect(query.graph.mock.calls[0][0].fields).toEqual(
-      expect.arrayContaining(["title", "areas.steps.heading"])
+      expect.arrayContaining(["title", "mostra_areas.steps.heading"])
     )
     expect(result.documents[0].sections).toEqual([
-      expect.objectContaining({ id: "tstep_1", block_type: "step" }),
+      expect.objectContaining({ id: "tstep_1", mostra_block_type: "step" }),
     ])
   })
 

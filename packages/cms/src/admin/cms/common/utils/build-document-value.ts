@@ -36,7 +36,7 @@ const toBlockValue = (
   block: Record<string, unknown>,
   { type }: BlockPlace<ClientBlock>
 ): Record<string, unknown> => ({
-  type: block.block_type,
+  type: block.mostra_block_type,
   fields: type ? pickFields(type.fields, block) : {},
   areas: Object.fromEntries(
     (type?.areas ?? []).map(({ name }) => [

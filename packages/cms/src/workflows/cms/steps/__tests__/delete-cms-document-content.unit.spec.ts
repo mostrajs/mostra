@@ -104,11 +104,28 @@ const catchFailure = async (call: Promise<unknown>) => {
 
 const STORED = {
   id: "trec_1",
-  areas: [{ id: "tsec_1", name: "sections", parent_id: null }],
+  mostra_areas: [
+    { id: "tsec_1", mostra_name: "sections", mostra_parent_id: null },
+  ],
   sections: [
-    { id: "tstep_1", block_type: "step", rank: 0, area_id: "tsec_1" },
-    { id: "tstep_2", block_type: "step", rank: 1, area_id: "tsec_1" },
-    { id: "tcall_1", block_type: "callout", rank: 2, area_id: "tsec_1" },
+    {
+      id: "tstep_1",
+      mostra_block_type: "step",
+      mostra_rank: 0,
+      mostra_area_id: "tsec_1",
+    },
+    {
+      id: "tstep_2",
+      mostra_block_type: "step",
+      mostra_rank: 1,
+      mostra_area_id: "tsec_1",
+    },
+    {
+      id: "tcall_1",
+      mostra_block_type: "callout",
+      mostra_rank: 2,
+      mostra_area_id: "tsec_1",
+    },
   ],
 }
 

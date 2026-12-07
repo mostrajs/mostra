@@ -1,4 +1,5 @@
 import { buildConfigError } from "../config/build-config-error"
+import { RESERVED_PREFIX } from "../config/constants/reserved-prefix"
 import { prepareConfigText } from "../config/prepare-config-text"
 import type { ModelDescription } from "../model/types/model-description"
 import type { RegistryArea } from "./types/area"
@@ -6,9 +7,8 @@ import type { AreaConfig } from "../config/types/area"
 import type { BlockConfig } from "../config/types/block"
 
 /**
- * Checks one area: no column of the holder has its name, which a read returns beside the areas, it is
- * not named `areas`, under which a read keeps the area rows, and every block type it names is
- * configured.
+ * Checks one area: no column of the holder has its name, which a read returns beside the areas, its name
+ * does not start with the prefix of the plugin's own keys, and every block type it names is configured.
  *
  * @param name - The area's name.
  * @param area - Its config.
@@ -28,9 +28,9 @@ const validateArea = (
     throw buildConfigError(`${path}: area "${name}" has the name of a column`)
   }
 
-  if (name === "areas") {
+  if (name.startsWith(RESERVED_PREFIX)) {
     throw buildConfigError(
-      `${path}: area "areas" is reserved for the area rows`
+      `${path}: area "${name}" starts with "${RESERVED_PREFIX}", a prefix that belongs to Mostra. Give it a name of your own`
     )
   }
 
@@ -46,8 +46,8 @@ const validateArea = (
 /**
  * Resolves the areas of whatever holds them - a collection or a block - with their
  * labels prepared, and checks them: every block type they name is configured, no area shares its name
- * with a column of the holder, which a read returns beside the areas, and none is named `areas`, under
- * which a read keeps the area rows.
+ * with a column of the holder, which a read returns beside the areas, and none takes the prefix of the
+ * plugin's own keys.
  *
  * @param areas - The holder's `areas` config.
  * @param holder - The model of what holds the areas.

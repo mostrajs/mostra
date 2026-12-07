@@ -35,7 +35,7 @@ To select blocks in an area, write a path of the area, the block type, and the f
 | `sections.hero.heading` | The area's `hero` blocks, with `heading` only. |
 | `sections.grid.items.grid_item.title` | The `grid` blocks. In each one, the `items` area holds the `grid_item` blocks with `title` only. |
 
-- A block always keeps its `id` and `block_type`.
+- A block always keeps its `id` and `mostra_block_type`.
 - A path without a block type, such as `sections.heading`, selects nothing.
 
 ### Relations limit
@@ -57,7 +57,7 @@ The list route pages as Medusa's lists do, with `limit`, `offset`, and `count`.
 > [!NOTE]
 > [Pagination](https://docs.medusajs.com/api/store#pagination) in Medusa's reference explains the parameters and the sort order.
 
-A page holds 20 documents by default, or the collection's `store.list.defaultLimit`. It holds at most 100, or 50 when `fields` selects an area. The list sorts by `-published_at` unless `order` names a public column.
+A page holds 20 documents by default, or the collection's `store.list.defaultLimit`. It holds at most 100, or 50 when `fields` selects an area. The list sorts by `-mostra_published_at` unless `order` names a public column.
 
 ## Workflows
 
@@ -90,7 +90,7 @@ Lists one page of the collection's published documents, newest published first. 
 |---|---|---|---|
 | `limit` | number, 1 to 100 | `20`, or the collection's `store.list.defaultLimit` | Documents per page. At most 50 when `fields` selects an area. |
 | `offset` | number | `0` | Documents to skip. |
-| `order` | string | `-published_at` | A public column to sort by, with `-` in front for descending order, such as `order=title`. |
+| `order` | string | `-mostra_published_at` | A public column to sort by, with `-` in front for descending order, such as `order=title`. |
 | `fields` | string | the route's defaults | The fields to answer, as [Select fields](#select-fields) explains. |
 | a filterable field | `true` or `false` | - | Lists only the documents whose field matches, such as `featured=true`. Only a field with [`store: { filterable: true }`](./fields.md#store-config) is a parameter. |
 
@@ -158,13 +158,13 @@ Returns one published document by its id. Workflow: `getPublishedCmsDocumentWork
 
 `200` answers the document under `document`. It holds:
 
-- **`id`, `published_at`, and `updated_at`.** Every answer carries `id`, whatever `fields` selects.
+- **`id`, `mostra_published_at`, and `updated_at`.** Every answer carries `id`, whatever `fields` selects.
 - **`metadata`.** It comes whole when the model has a `metadata` column, and as `null` when it is empty.
 - **Every public field, under its name.** A date comes as ISO text, and a list as an array. A `select` or a `combobox` comes as the stored value. A `relationship` comes as the id of the related document, which you fetch with a request of its own. A `richtext` field comes as an object, in [the plugin's rich text format](./rich-text/rendering.md#rich-text-format).
 - **Each media field**, as its media record in place of the stored value, as `null`, or as a list of records, as [Media](./media/index.md#media-records) explains.
-- **Each area**, as a list of the area's blocks in their order. Each block carries `id`, `block_type`, its public fields, and its own areas, nested to any depth. A block of a type its area no longer allows is left out, and the server logs a warning with its id.
+- **Each area**, as a list of the area's blocks in their order. Each block carries `id`, `mostra_block_type`, its public fields, and its own areas, nested to any depth. A block of a type its area no longer allows is left out, and the server logs a warning with its id.
 
-It never holds what the plugin keeps for its own bookkeeping: `status`, `created_by`, `updated_by`, `created_at`, `deleted_at`, and a block's place in its area. Pass every stored link through `sanitizeUrl` before you render it, as [Rendering links](./text-and-links.md#rendering-links) explains.
+It never holds what the plugin keeps for its own bookkeeping: `mostra_status`, `mostra_created_by`, `mostra_updated_by`, `created_at`, `deleted_at`, and a block's place in its area. Pass every stored link through `sanitizeUrl` before you render it, as [Rendering links](./text-and-links.md#rendering-links) explains.
 
 - **`404`** for a document that is not published, deleted, or unknown, with `Document "<id>" was not found in collection "<slug>"`.
 - **`400`** without a valid publishable API key, or for a `fields` path deeper than the relations limit.
@@ -188,7 +188,7 @@ curl "http://localhost:9000/store/cms/page/cntpage_01JD8Q0Z4V7K" \
 {
   "document": {
     "id": "cntpage_01JD8Q0Z4V7K",
-    "published_at": "2026-11-20T10:00:00.000Z",
+    "mostra_published_at": "2026-11-20T10:00:00.000Z",
     "updated_at": "2026-11-21T08:30:00.000Z",
     "metadata": null,
     "title": "About us",
@@ -199,15 +199,15 @@ curl "http://localhost:9000/store/cms/page/cntpage_01JD8Q0Z4V7K" \
     "sections": [
       {
         "id": "cnthero_01JD8Q5B",
-        "block_type": "hero",
+        "mostra_block_type": "hero",
         "heading": "Who we are",
         "image": { "id": "hero-01JD8Q5C.jpg", "url": "https://cdn.example.com/hero-01JD8Q5C.jpg" }
       },
       {
         "id": "cntgrid_01JD8Q6D",
-        "block_type": "grid",
+        "mostra_block_type": "grid",
         "items": [
-          { "id": "cntitem_01JD8Q6E", "block_type": "grid_item", "title": "Since 1998" }
+          { "id": "cntitem_01JD8Q6E", "mostra_block_type": "grid_item", "title": "Since 1998" }
         ]
       }
     ]
@@ -263,7 +263,7 @@ curl "http://localhost:9000/store/cms/page/slug/about-us?fields=title,sections.h
   "document": {
     "id": "cntpage_01JD8Q0Z4V7K",
     "title": "About us",
-    "sections": [{ "id": "cnthero_01JD8Q5B", "block_type": "hero", "heading": "Who we are" }]
+    "sections": [{ "id": "cnthero_01JD8Q5B", "mostra_block_type": "hero", "heading": "Who we are" }]
   }
 }
 ```

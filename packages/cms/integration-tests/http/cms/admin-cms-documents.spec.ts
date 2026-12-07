@@ -62,7 +62,7 @@ const updateThenFailWorkflow = createWorkflow(
     const document = transform({ input }, (data) => ({
       values: { summary: data.input.summary },
       areas: {},
-      updated_by: "user_test",
+      mostra_updated_by: "user_test",
     }))
     const write = prepareCmsWriteStep({
       collection: "recipe",
@@ -125,7 +125,7 @@ medusaIntegrationTestRunner({
 
       // Created one by one, so each is updated after the one before.
       await content.createTestRecipes([
-        { title: "Tomato soup", notes: "Simmer", status: "published" },
+        { title: "Tomato soup", notes: "Simmer", mostra_status: "published" },
       ])
       await content.createTestRecipes([{ title: "Apple pie", notes: "Bake" }])
       await content.createTestRecipes([{ title: "Pea soup", notes: "Boil" }])
@@ -161,7 +161,9 @@ medusaIntegrationTestRunner({
         expect(
           response.data.documents.map(({ title }: { title: string }) => title)
         ).toEqual(["Pea soup", "Apple pie", "Tomato soup"])
-        expect(response.data.documents[0]).toMatchObject({ status: "draft" })
+        expect(response.data.documents[0]).toMatchObject({
+          mostra_status: "draft",
+        })
         expect(response.data.documents[0]).not.toHaveProperty("sections")
       })
 
@@ -196,13 +198,36 @@ medusaIntegrationTestRunner({
       ])("filters by status %s", async (status, titles) => {
         const headers = await createAdminHeaders(getContainer())
         const response = await api.get(
-          `/admin/cms/collections/recipe/documents?status=${status}`,
+          `/admin/cms/collections/recipe/documents?mostra_status=${status}`,
           headers
         )
 
         expect(
           response.data.documents.map(({ title }: { title: string }) => title)
         ).toEqual(titles)
+      })
+
+      it("filters by a project's own status apart from the plugin's", async () => {
+        const [soup] = await content.listTestRecipes({ title: "Tomato soup" })
+        await content.updateTestRecipes({ id: soup.id, status: "draft" })
+        const headers = await createAdminHeaders(getContainer())
+        const own = await api.get(
+          "/admin/cms/collections/recipe/documents?filters[status]=draft",
+          headers
+        )
+        const both = await api.get(
+          "/admin/cms/collections/recipe/documents?filters[status]=draft&mostra_status=draft",
+          headers
+        )
+
+        expect(own.data.documents).toEqual([
+          expect.objectContaining({
+            title: "Tomato soup",
+            status: "draft",
+            mostra_status: "published",
+          }),
+        ])
+        expect(both.data.documents).toEqual([])
       })
 
       it("reads the documents of the ids it is given, one or several", async () => {
@@ -349,7 +374,7 @@ medusaIntegrationTestRunner({
 
       it.each([
         ["an order by a json column", "order=extra"],
-        ["an unknown status", "status=archived"],
+        ["an unknown status", "mostra_status=archived"],
         ["an unknown parameter", "fields=id"],
         ["a limit over 100", "limit=101"],
       ])("answers 400 to %s", async (_name, query) => {
@@ -394,11 +419,11 @@ medusaIntegrationTestRunner({
           id: expect.stringMatching(/^trec_/),
           title: "Żurek z jajkiem",
           slug: "zurek-z-jajkiem",
-          status: "draft",
-          created_by: expect.stringMatching(/^user_/),
+          mostra_status: "draft",
+          mostra_created_by: expect.stringMatching(/^user_/),
         })
-        expect(response.data.document.updated_by).toBe(
-          response.data.document.created_by
+        expect(response.data.document.mostra_updated_by).toBe(
+          response.data.document.mostra_created_by
         )
       })
 
@@ -471,7 +496,7 @@ medusaIntegrationTestRunner({
             {
               title: "Soup\u0000",
               notes: "Simmer",
-              sections: [{ block_type: "step", heading: "Chop\u0000" }],
+              sections: [{ mostra_block_type: "step", heading: "Chop\u0000" }],
             },
             headers
           )
@@ -495,7 +520,7 @@ medusaIntegrationTestRunner({
         const { response } = await api
           .post(
             "/admin/cms/collections/recipe/documents",
-            { servings: "four", status: "published" },
+            { servings: "four", mostra_status: "published" },
             headers
           )
           .catch((error: { response: unknown }) => error)
@@ -503,7 +528,7 @@ medusaIntegrationTestRunner({
         expect(response.status).toBe(400)
         expect(response.data.message.split("\n")).toEqual(
           expect.arrayContaining([
-            "status: Unknown field",
+            "mostra_status: Unknown field",
             expect.stringMatching(/^servings: /),
             "notes: Required",
           ])
@@ -567,8 +592,8 @@ medusaIntegrationTestRunner({
           title: "Bean stew",
           slug: "bean-stew",
           notes: "Simmer slowly",
-          created_by: author.id,
-          updated_by: editor.id,
+          mostra_created_by: author.id,
+          mostra_updated_by: editor.id,
         })
         expect(updated.latest_version).toMatchObject({
           version: 2,
@@ -593,7 +618,7 @@ medusaIntegrationTestRunner({
           id: recipe.id,
           title: "Bean stew",
           slug: "bean-stew",
-          status: "draft",
+          mostra_status: "draft",
           sections: [],
         })
       })
@@ -603,15 +628,19 @@ medusaIntegrationTestRunner({
           { title: "Bean stew", notes: "Simmer" },
         ])
         const [section] = await content.createTestSections([
-          { name: "sections", recipe_id: recipe.id },
+          { mostra_name: "sections", recipe_id: recipe.id },
         ])
         const [chop, removed, cook] = await content.createTestSteps([
-          { heading: "Chop", rank: 0, area_id: section.id },
-          { heading: "Gone", rank: 1, area_id: section.id },
-          { heading: "Cook", rank: 3, area_id: section.id },
+          { heading: "Chop", mostra_rank: 0, mostra_area_id: section.id },
+          { heading: "Gone", mostra_rank: 1, mostra_area_id: section.id },
+          { heading: "Cook", mostra_rank: 3, mostra_area_id: section.id },
         ])
         const [callout] = await content.createTestCallouts([
-          { body: JSON.stringify(HOT), rank: 2, area_id: section.id },
+          {
+            body: JSON.stringify(HOT),
+            mostra_rank: 2,
+            mostra_area_id: section.id,
+          },
         ])
         await content.softDeleteTestSteps([removed.id])
         const headers = await createAdminHeaders(getContainer())
@@ -625,24 +654,24 @@ medusaIntegrationTestRunner({
         expect(sections).toEqual([
           expect.objectContaining({
             id: chop.id,
-            block_type: "step",
+            mostra_block_type: "step",
             heading: "Chop",
           }),
           expect.objectContaining({
             id: callout.id,
-            block_type: "callout",
+            mostra_block_type: "callout",
             body: HOT,
           }),
           expect.objectContaining({
             id: cook.id,
-            block_type: "step",
+            mostra_block_type: "step",
             heading: "Cook",
           }),
         ])
-        expect(sections[0]).not.toHaveProperty("rank")
-        expect(sections[0]).not.toHaveProperty("area_id")
-        expect(sections[0]).not.toHaveProperty("allowed")
-        expect(document).not.toHaveProperty("areas")
+        expect(sections[0]).not.toHaveProperty("mostra_rank")
+        expect(sections[0]).not.toHaveProperty("mostra_area_id")
+        expect(sections[0]).not.toHaveProperty("mostra_allowed")
+        expect(document).not.toHaveProperty("mostra_areas")
       })
 
       it("answers 404 for an unknown or soft-deleted document", async () => {
@@ -677,7 +706,7 @@ medusaIntegrationTestRunner({
             title: "Bean stew",
             slug: "bean-stew",
             notes: "Simmer",
-            created_by: "user_author",
+            mostra_created_by: "user_author",
           },
         ])
         const headers = await createAdminHeaders(getContainer())
@@ -693,8 +722,8 @@ medusaIntegrationTestRunner({
           title: "Bean soup",
           slug: "bean-stew",
           notes: "Simmer",
-          created_by: "user_author",
-          updated_by: expect.stringMatching(/^user_/),
+          mostra_created_by: "user_author",
+          mostra_updated_by: expect.stringMatching(/^user_/),
         })
       })
 
@@ -800,7 +829,7 @@ medusaIntegrationTestRunner({
 
       it("saves a published document as a draft version, its row left to the store", async () => {
         const [recipe] = await content.createTestRecipes([
-          { title: "Bean stew", notes: "Simmer", status: "published" },
+          { title: "Bean stew", notes: "Simmer", mostra_status: "published" },
         ])
         const headers = await createAdminHeaders(getContainer())
         const response = await api.post(
@@ -811,7 +840,7 @@ medusaIntegrationTestRunner({
 
         expect(response.data.document).toMatchObject({
           title: "Bean stew",
-          has_unpublished_changes: true,
+          mostra_has_unpublished_changes: true,
         })
         expect(response.data.latest_version).toMatchObject({
           version: 1,
@@ -862,9 +891,9 @@ medusaIntegrationTestRunner({
               title: "Bean stew",
               notes: "Simmer",
               sections: [
-                { block_type: "step", heading: "Chop" },
-                { block_type: "callout", body: HOT },
-                { block_type: "step", heading: "Cook" },
+                { mostra_block_type: "step", heading: "Chop" },
+                { mostra_block_type: "callout", body: HOT },
+                { mostra_block_type: "step", heading: "Cook" },
               ],
             },
             headers
@@ -880,8 +909,10 @@ medusaIntegrationTestRunner({
       const listLiveBlocks = async (recipeId: string) => {
         const sections = await content.listTestSections({ recipe_id: recipeId })
         const areaIds = sections.map(({ id }) => id)
-        const steps = await content.listTestSteps({ area_id: areaIds })
-        const callouts = await content.listTestCallouts({ area_id: areaIds })
+        const steps = await content.listTestSteps({ mostra_area_id: areaIds })
+        const callouts = await content.listTestCallouts({
+          mostra_area_id: areaIds,
+        })
 
         return {
           sections: areaIds,
@@ -897,21 +928,21 @@ medusaIntegrationTestRunner({
         expect(document.sections).toEqual([
           expect.objectContaining({
             id: expect.stringMatching(/^tstep_/),
-            block_type: "step",
+            mostra_block_type: "step",
             heading: "Chop",
           }),
           expect.objectContaining({
             id: expect.stringMatching(/^tcall_/),
-            block_type: "callout",
+            mostra_block_type: "callout",
             body: HOT,
           }),
           expect.objectContaining({
             id: expect.stringMatching(/^tstep_/),
-            block_type: "step",
+            mostra_block_type: "step",
             heading: "Cook",
           }),
         ])
-        expect(document).not.toHaveProperty("areas")
+        expect(document).not.toHaveProperty("mostra_areas")
       })
 
       it("reorders the blocks sent with their ids, keeping one row per block", async () => {
@@ -919,19 +950,19 @@ medusaIntegrationTestRunner({
         const created = await createRecipeWithBlocks(headers)
         const [chop, hot, cook] = created.sections
         const reordered = [
-          { id: cook.id, block_type: "step", heading: "Cook" },
-          { id: chop.id, block_type: "step", heading: "Chop" },
-          { id: hot.id, block_type: "callout", body: HOT },
+          { id: cook.id, mostra_block_type: "step", heading: "Cook" },
+          { id: chop.id, mostra_block_type: "step", heading: "Chop" },
+          { id: hot.id, mostra_block_type: "callout", body: HOT },
         ]
 
         await api.post(
           `/admin/cms/collections/recipe/documents/${created.id}`,
-          { sections: reordered, base_version: 1 },
+          { sections: reordered, mostra_base_version: 1 },
           headers
         )
         const response = await api.post(
           `/admin/cms/collections/recipe/documents/${created.id}`,
-          { sections: reordered, base_version: 2 },
+          { sections: reordered, mostra_base_version: 2 },
           headers
         )
 
@@ -954,17 +985,20 @@ medusaIntegrationTestRunner({
           `/admin/cms/collections/recipe/documents/${created.id}`,
           {
             sections: [
-              { id: chop.id, block_type: "step", heading: "Chop" },
-              { id: hot.id, block_type: "step", heading: "Rest" },
+              { id: chop.id, mostra_block_type: "step", heading: "Chop" },
+              { id: hot.id, mostra_block_type: "step", heading: "Rest" },
             ],
-            base_version: 1,
+            mostra_base_version: 1,
           },
           headers
         )
         const [kept, replaced] = response.data.document.sections
 
         expect(kept).toMatchObject({ id: chop.id, heading: "Chop" })
-        expect(replaced).toMatchObject({ block_type: "step", heading: "Rest" })
+        expect(replaced).toMatchObject({
+          mostra_block_type: "step",
+          heading: "Rest",
+        })
         expect(replaced.id).not.toBe(hot.id)
         expect(await listLiveBlocks(created.id)).toEqual({
           sections: [expect.any(String)],
@@ -979,7 +1013,7 @@ medusaIntegrationTestRunner({
 
         const response = await api.post(
           `/admin/cms/collections/recipe/documents/${created.id}`,
-          { title: "Bean soup", base_version: 1 },
+          { title: "Bean soup", mostra_base_version: 1 },
           headers
         )
 
@@ -991,17 +1025,17 @@ medusaIntegrationTestRunner({
       it.each([
         [
           "a block of an unknown type with values",
-          [{ block_type: "video", url: "x" }],
+          [{ mostra_block_type: "video", url: "x" }],
           /^sections\.0/,
         ],
         [
           "a block of an unknown type sent as an id and a type",
-          [{ id: "tvid_1", block_type: "video" }],
+          [{ id: "tvid_1", mostra_block_type: "video" }],
           /^sections\.0: This block type is not allowed here$/,
         ],
         [
           "a block field of the wrong type",
-          [{ block_type: "step", heading: 3 }],
+          [{ mostra_block_type: "step", heading: 3 }],
           /^sections\.0\.heading: /,
         ],
       ])("answers 400 at its path to %s", async (_name, sections, line) => {
@@ -1055,14 +1089,16 @@ medusaIntegrationTestRunner({
               notes: "Simmer",
               sections: [
                 {
-                  block_type: "step",
+                  mostra_block_type: "step",
                   heading: "Chop",
                   tips: [
-                    { block_type: "tip", text: "Sharp knife" },
+                    { mostra_block_type: "tip", text: "Sharp knife" },
                     {
-                      block_type: "step",
+                      mostra_block_type: "step",
                       heading: "Halve",
-                      tips: [{ block_type: "tip", text: "Cut side down" }],
+                      tips: [
+                        { mostra_block_type: "tip", text: "Cut side down" },
+                      ],
                     },
                   ],
                 },
@@ -1081,8 +1117,8 @@ medusaIntegrationTestRunner({
       const listLiveRows = async (recipeId: string) => {
         const sections = await content.listTestSections({ recipe_id: recipeId })
         const areaIds = sections.map(({ id }) => id)
-        const steps = await content.listTestSteps({ area_id: areaIds })
-        const tips = await content.listTestTips({ area_id: areaIds })
+        const steps = await content.listTestSteps({ mostra_area_id: areaIds })
+        const tips = await content.listTestTips({ mostra_area_id: areaIds })
 
         return {
           sections: areaIds.sort(),
@@ -1099,23 +1135,23 @@ medusaIntegrationTestRunner({
         expect(chop.tips).toEqual([
           expect.objectContaining({
             id: expect.stringMatching(/^ttip_/),
-            block_type: "tip",
+            mostra_block_type: "tip",
             text: "Sharp knife",
           }),
           expect.objectContaining({
             id: expect.stringMatching(/^tstep_/),
-            block_type: "step",
+            mostra_block_type: "step",
             heading: "Halve",
             tips: [
               expect.objectContaining({
-                block_type: "tip",
+                mostra_block_type: "tip",
                 text: "Cut side down",
               }),
             ],
           }),
         ])
-        expect(chop.tips[0]).not.toHaveProperty("rank")
-        expect(chop.tips[0]).not.toHaveProperty("area_id")
+        expect(chop.tips[0]).not.toHaveProperty("mostra_rank")
+        expect(chop.tips[0]).not.toHaveProperty("mostra_area_id")
         expect((await listLiveRows(document.id)).sections).toHaveLength(3)
       })
 
@@ -1129,20 +1165,24 @@ medusaIntegrationTestRunner({
           sections: [
             {
               id: chop.id,
-              block_type: "step",
+              mostra_block_type: "step",
               heading: "Chop",
               tips: [
                 {
                   id: halve.id,
-                  block_type: "step",
+                  mostra_block_type: "step",
                   heading: "Halve",
                   tips: [
                     {
                       id: halve.tips[0].id,
-                      block_type: "tip",
+                      mostra_block_type: "tip",
                       text: "Cut side down",
                     },
-                    { id: sharp.id, block_type: "tip", text: "Sharp knife" },
+                    {
+                      id: sharp.id,
+                      mostra_block_type: "tip",
+                      text: "Sharp knife",
+                    },
                   ],
                 },
               ],
@@ -1152,12 +1192,12 @@ medusaIntegrationTestRunner({
 
         await api.post(
           `/admin/cms/collections/recipe/documents/${created.id}`,
-          { ...body, base_version: 1 },
+          { ...body, mostra_base_version: 1 },
           headers
         )
         const response = await api.post(
           `/admin/cms/collections/recipe/documents/${created.id}`,
-          { ...body, base_version: 2 },
+          { ...body, mostra_base_version: 2 },
           headers
         )
         const [saved] = response.data.document.sections
@@ -1182,8 +1222,8 @@ medusaIntegrationTestRunner({
               notes: "Simmer",
               sections: [
                 {
-                  block_type: "step",
-                  tips: [{ block_type: "callout", body: HOT }],
+                  mostra_block_type: "step",
+                  tips: [{ mostra_block_type: "callout", body: HOT }],
                 },
               ],
             },
@@ -1205,7 +1245,7 @@ medusaIntegrationTestRunner({
 
         await api.post(
           `/admin/cms/collections/recipe/documents/${created.id}`,
-          { sections: [], base_version: 1 },
+          { sections: [], mostra_base_version: 1 },
           headers
         )
 
@@ -1239,11 +1279,11 @@ medusaIntegrationTestRunner({
           { title: "Bean stew", notes: "Simmer" },
         ])
         const [section] = await content.createTestSections([
-          { name: "sections", recipe_id: recipe.id },
+          { mostra_name: "sections", recipe_id: recipe.id },
         ])
         const [removed, kept] = await content.createTestSteps([
-          { heading: "Gone", rank: 0, area_id: section.id },
-          { heading: "Kept", rank: 1, area_id: section.id },
+          { heading: "Gone", mostra_rank: 0, mostra_area_id: section.id },
+          { heading: "Kept", mostra_rank: 1, mostra_area_id: section.id },
         ])
 
         await content.softDeleteTestSteps([removed.id])
@@ -1252,7 +1292,9 @@ medusaIntegrationTestRunner({
           input: { id: recipe.id },
           throwOnError: false,
         })
-        const steps = await content.listTestSteps({ area_id: section.id })
+        const steps = await content.listTestSteps({
+          mostra_area_id: section.id,
+        })
 
         expect(errors[0].error.message).toBe("Stop after the delete")
         expect(steps.map(({ id }) => id)).toEqual([kept.id])
@@ -1267,17 +1309,21 @@ medusaIntegrationTestRunner({
           { title: "Bean stew", notes: "Simmer" },
         ])
         const [section] = await content.createTestSections([
-          { name: "sections", recipe_id: recipe.id },
+          { mostra_name: "sections", recipe_id: recipe.id },
         ])
         const [step] = await content.createTestSteps([
-          { heading: "Chop", rank: 0, area_id: section.id },
+          { heading: "Chop", mostra_rank: 0, mostra_area_id: section.id },
         ])
         const [tips] = await content.createTestSections([
-          { name: "tips", parent_id: step.id, recipe_id: recipe.id },
+          {
+            mostra_name: "tips",
+            mostra_parent_id: step.id,
+            recipe_id: recipe.id,
+          },
         ])
         const [removed, kept] = await content.createTestTips([
-          { text: "Gone", rank: 0, area_id: tips.id },
-          { text: "Kept", rank: 1, area_id: tips.id },
+          { text: "Gone", mostra_rank: 0, mostra_area_id: tips.id },
+          { text: "Kept", mostra_rank: 1, mostra_area_id: tips.id },
         ])
 
         await content.softDeleteTestTips([removed.id])
@@ -1286,7 +1332,7 @@ medusaIntegrationTestRunner({
           input: { id: recipe.id },
           throwOnError: false,
         })
-        const live = await content.listTestTips({ area_id: tips.id })
+        const live = await content.listTestTips({ mostra_area_id: tips.id })
 
         expect(errors[0].error.message).toBe("Stop after the delete")
         expect(live.map(({ id }) => id)).toEqual([kept.id])
@@ -1308,9 +1354,9 @@ medusaIntegrationTestRunner({
           .catch((error: { message: string }) => error)
 
         expect(refused).toMatchObject({ message: "title: Required" })
-        expect((await content.retrieveTestRecipe(recipe.id)).status).toBe(
-          "draft"
-        )
+        expect(
+          (await content.retrieveTestRecipe(recipe.id)).mostra_status
+        ).toBe("draft")
 
         await content.updateTestRecipes({ id: recipe.id, title: "Bean stew" })
         const { result: published } = await publishCmsDocumentWorkflow(
@@ -1319,8 +1365,8 @@ medusaIntegrationTestRunner({
 
         expect(published.document).toMatchObject({
           id: recipe.id,
-          status: "published",
-          published_at: expect.anything(),
+          mostra_status: "published",
+          mostra_published_at: expect.anything(),
         })
 
         const { result: unpublished } = await unpublishCmsDocumentWorkflow(
@@ -1337,8 +1383,8 @@ medusaIntegrationTestRunner({
         })
         expect(unpublished.document).toMatchObject({
           id: recipe.id,
-          status: "draft",
-          published_at: null,
+          mostra_status: "draft",
+          mostra_published_at: null,
         })
       })
     })
@@ -1358,8 +1404,8 @@ medusaIntegrationTestRunner({
         expect(response.status).toBe(200)
         expect(response.data.document).toMatchObject({
           id: recipe.id,
-          status: "published",
-          published_at: expect.any(String),
+          mostra_status: "published",
+          mostra_published_at: expect.any(String),
         })
       })
 
@@ -1380,7 +1426,7 @@ medusaIntegrationTestRunner({
 
       it("answers 400 to a document already published", async () => {
         const [recipe] = await content.createTestRecipes([
-          { title: "Bean stew", notes: "Simmer", status: "published" },
+          { title: "Bean stew", notes: "Simmer", mostra_status: "published" },
         ])
         const headers = await createAdminHeaders(getContainer())
         const { response } = await api
@@ -1425,8 +1471,8 @@ medusaIntegrationTestRunner({
           {
             title: "Bean stew",
             notes: "Simmer",
-            status: "published",
-            published_at: new Date(),
+            mostra_status: "published",
+            mostra_published_at: new Date(),
           },
         ])
         const headers = await createAdminHeaders(getContainer())
@@ -1437,8 +1483,8 @@ medusaIntegrationTestRunner({
         )
 
         expect(response.data.document).toMatchObject({
-          status: "draft",
-          published_at: null,
+          mostra_status: "draft",
+          mostra_published_at: null,
         })
       })
 
@@ -1474,7 +1520,7 @@ medusaIntegrationTestRunner({
             title: "Bean stew",
             slug: "bean-stew",
             notes: "Simmer",
-            status: "published",
+            mostra_status: "published",
           },
         ])
         const headers = await createAdminHeaders(getContainer())
@@ -1568,7 +1614,7 @@ medusaIntegrationTestRunner({
             title: "Bean stew",
             notes: "Simmer",
             summary: SUMMARY,
-            sections: [{ block_type: "callout", body: HOT }],
+            sections: [{ mostra_block_type: "callout", body: HOT }],
           },
           headers
         )
@@ -1594,7 +1640,7 @@ medusaIntegrationTestRunner({
         const id = created.data.document.id
         const unchanged = await postRecipe(
           `documents/${id}`,
-          { title: "Bean soup", summary: SUMMARY, base_version: 1 },
+          { title: "Bean soup", summary: SUMMARY, mostra_base_version: 1 },
           headers
         )
         const emptied = await postRecipe(
@@ -1606,7 +1652,7 @@ medusaIntegrationTestRunner({
                 children: [{ type: "paragraph", children: [] }],
               },
             },
-            base_version: 2,
+            mostra_base_version: 2,
           },
           headers
         )
@@ -1658,7 +1704,7 @@ medusaIntegrationTestRunner({
             },
             sections: [
               {
-                block_type: "callout",
+                mostra_block_type: "callout",
                 body: {
                   root: {
                     type: "root",
@@ -1678,7 +1724,7 @@ medusaIntegrationTestRunner({
                 },
               },
               {
-                block_type: "callout",
+                mostra_block_type: "callout",
                 body: {
                   root: {
                     type: "root",
@@ -1730,7 +1776,7 @@ medusaIntegrationTestRunner({
         const id = created.data.document.id
         await postRecipe(
           `documents/${id}`,
-          { summary: buildRichText("Quick"), base_version: 1 },
+          { summary: buildRichText("Quick"), mostra_base_version: 1 },
           headers
         )
         const first = (
@@ -1742,7 +1788,7 @@ medusaIntegrationTestRunner({
 
         const restored = await postRecipe(
           `documents/${id}/versions/${first.id}/restore`,
-          { base_version: 2 },
+          { mostra_base_version: 2 },
           headers
         )
         const [recipe] = await content.listTestRecipes({ id })
@@ -1912,11 +1958,11 @@ medusaIntegrationTestRunner({
       it("keeps a published document's row until its draft is published", async () => {
         const headers = await createAdminHeaders(getContainer())
         const id = await createRecipe(headers)
-        await post(`${id}/publish`, { base_version: 1 }, headers)
+        await post(`${id}/publish`, { mostra_base_version: 1 }, headers)
 
         const saved = await post(
           id,
-          { title: "Bean soup", base_version: 2 },
+          { title: "Bean soup", mostra_base_version: 2 },
           headers
         )
         const read = await api.get(
@@ -1934,25 +1980,25 @@ medusaIntegrationTestRunner({
         })
         expect(read.data.document).toMatchObject({
           title: "Bean stew",
-          has_unpublished_changes: true,
+          mostra_has_unpublished_changes: true,
         })
         expect(read.data.latest_version.snapshot.title).toBe("Bean soup")
         expect(
           list.data.documents.find(
             (document: { id: string }) => document.id === id
-          ).has_unpublished_changes
+          ).mostra_has_unpublished_changes
         ).toBe(true)
 
         const published = await post(
           `${id}/publish`,
-          { base_version: 3 },
+          { mostra_base_version: 3 },
           headers
         )
 
         expect(published.data.document).toMatchObject({
           title: "Bean soup",
-          status: "published",
-          has_unpublished_changes: false,
+          mostra_status: "published",
+          mostra_has_unpublished_changes: false,
         })
         expect(published.data.latest_version).toMatchObject({
           version: 4,
@@ -1967,8 +2013,12 @@ medusaIntegrationTestRunner({
           title: "Pie",
           notes: "Bake",
         })
-        await post(`${published}/publish`, { base_version: 1 }, headers)
-        await post(published, { title: "Bean soup", base_version: 2 }, headers)
+        await post(`${published}/publish`, { mostra_base_version: 1 }, headers)
+        await post(
+          published,
+          { title: "Bean soup", mostra_base_version: 2 },
+          headers
+        )
 
         const list = await api.get(
           "/admin/cms/collections/recipe/documents",
@@ -1981,12 +2031,12 @@ medusaIntegrationTestRunner({
 
         expect(listed(published)).toMatchObject({
           title: "Bean stew",
-          published_version: 2,
-          has_unpublished_changes: true,
+          mostra_published_version: 2,
+          mostra_has_unpublished_changes: true,
         })
         expect(listed(draft)).toMatchObject({
           title: "Pie",
-          published_version: null,
+          mostra_published_version: null,
         })
 
         await post(`${published}/unpublish`, {}, headers)
@@ -1998,19 +2048,23 @@ medusaIntegrationTestRunner({
         expect(
           afterUnpublish.data.documents.find(
             (document: { id: string }) => document.id === published
-          ).published_version
+          ).mostra_published_version
         ).toBeNull()
       })
 
       it("refuses a save and a publish from a version that is no longer the latest", async () => {
         const headers = await createAdminHeaders(getContainer())
         const id = await createRecipe(headers)
-        await post(id, { notes: "Boil", base_version: 1 }, headers)
+        await post(id, { notes: "Boil", mostra_base_version: 1 }, headers)
 
-        const save = await post(id, { notes: "Bake", base_version: 1 }, headers)
+        const save = await post(
+          id,
+          { notes: "Bake", mostra_base_version: 1 },
+          headers
+        )
         const publish = await post(
           `${id}/publish`,
-          { base_version: 1 },
+          { mostra_base_version: 1 },
           headers
         )
 
@@ -2025,9 +2079,13 @@ medusaIntegrationTestRunner({
       it("refuses a publish with nothing new to publish", async () => {
         const headers = await createAdminHeaders(getContainer())
         const id = await createRecipe(headers)
-        await post(`${id}/publish`, { base_version: 1 }, headers)
+        await post(`${id}/publish`, { mostra_base_version: 1 }, headers)
 
-        const again = await post(`${id}/publish`, { base_version: 2 }, headers)
+        const again = await post(
+          `${id}/publish`,
+          { mostra_base_version: 2 },
+          headers
+        )
 
         expect(again.status).toBe(400)
         expect(again.data.message).toBe(`Document "${id}" is already published`)
@@ -2037,12 +2095,16 @@ medusaIntegrationTestRunner({
         await content.createTestRecipes([{ slug: "soup", notes: "Boil" }])
         const headers = await createAdminHeaders(getContainer())
         const id = await createRecipe(headers)
-        await post(`${id}/publish`, { base_version: 1 }, headers)
+        await post(`${id}/publish`, { mostra_base_version: 1 }, headers)
 
-        const saved = await post(id, { slug: "soup", base_version: 2 }, headers)
+        const saved = await post(
+          id,
+          { slug: "soup", mostra_base_version: 2 },
+          headers
+        )
         const publish = await post(
           `${id}/publish`,
-          { base_version: 3 },
+          { mostra_base_version: 3 },
           headers
         )
 
@@ -2056,8 +2118,8 @@ medusaIntegrationTestRunner({
       it("records an unpublish, keeping a waiting draft as what the Admin edits", async () => {
         const headers = await createAdminHeaders(getContainer())
         const id = await createRecipe(headers)
-        await post(`${id}/publish`, { base_version: 1 }, headers)
-        await post(id, { title: "Bean soup", base_version: 2 }, headers)
+        await post(`${id}/publish`, { mostra_base_version: 1 }, headers)
+        await post(id, { title: "Bean soup", mostra_base_version: 2 }, headers)
 
         const unpublished = await post(`${id}/unpublish`, {}, headers)
         const versions = await getContainer()
@@ -2067,7 +2129,7 @@ medusaIntegrationTestRunner({
             { order: { version: "ASC" } }
           )
 
-        expect(unpublished.data.document.status).toBe("draft")
+        expect(unpublished.data.document.mostra_status).toBe("draft")
         expect(unpublished.data.latest_version.snapshot.title).toBe("Bean soup")
         expect(versions.map(({ change_type }) => change_type)).toEqual([
           "save",
@@ -2080,7 +2142,7 @@ medusaIntegrationTestRunner({
       it("lists the history newest first and reads one version with its snapshot", async () => {
         const headers = await createAdminHeaders(getContainer())
         const id = await createRecipe(headers)
-        await post(id, { title: "Bean soup", base_version: 1 }, headers)
+        await post(id, { title: "Bean soup", mostra_base_version: 1 }, headers)
 
         const history = await api.get(
           `/admin/cms/collections/recipe/documents/${id}/versions?limit=1`,
@@ -2119,22 +2181,22 @@ medusaIntegrationTestRunner({
             {
               title: "Bean stew",
               notes: "Simmer",
-              sections: [{ block_type: "step", heading: "Chop" }],
+              sections: [{ mostra_block_type: "step", heading: "Chop" }],
             },
             headers
           )
         ).data.document
         const [chop] = created.sections
-        await post(`${created.id}/publish`, { base_version: 1 }, headers)
+        await post(`${created.id}/publish`, { mostra_base_version: 1 }, headers)
 
         const draft = await post(
           created.id,
           {
             sections: [
-              { block_type: "callout", body: HOT },
-              { id: chop.id, block_type: "step", heading: "Dice" },
+              { mostra_block_type: "callout", body: HOT },
+              { id: chop.id, mostra_block_type: "step", heading: "Dice" },
             ],
-            base_version: 2,
+            mostra_base_version: 2,
           },
           headers
         )
@@ -2149,8 +2211,8 @@ medusaIntegrationTestRunner({
           status: "draft",
           snapshot: expect.objectContaining({
             sections: [
-              { block_type: "callout", body: HOT },
-              { id: chop.id, block_type: "step", heading: "Dice" },
+              { mostra_block_type: "callout", body: HOT },
+              { id: chop.id, mostra_block_type: "step", heading: "Dice" },
             ],
           }),
         })
@@ -2159,7 +2221,7 @@ medusaIntegrationTestRunner({
 
         const published = await post(
           `${created.id}/publish`,
-          { base_version: 3 },
+          { mostra_base_version: 3 },
           headers
         )
         const [hot, dice] = published.data.document.sections
@@ -2170,21 +2232,21 @@ medusaIntegrationTestRunner({
         })
         expect(dice).toMatchObject({ id: chop.id, heading: "Dice" })
         expect(published.data.latest_version.snapshot.sections).toEqual([
-          { id: hot.id, block_type: "callout", body: HOT, image: null },
-          { id: chop.id, block_type: "step", heading: "Dice", tips: [] },
+          { id: hot.id, mostra_block_type: "callout", body: HOT, image: null },
+          { id: chop.id, mostra_block_type: "step", heading: "Dice", tips: [] },
         ])
 
         const saved = await post(
           created.id,
           {
             sections: published.data.latest_version.snapshot.sections,
-            base_version: 4,
+            mostra_base_version: 4,
           },
           headers
         )
         const republished = await post(
           `${created.id}/publish`,
-          { base_version: 5 },
+          { mostra_base_version: 5 },
           headers
         )
 
@@ -2203,32 +2265,34 @@ medusaIntegrationTestRunner({
             {
               title: "Bean stew",
               notes: "Simmer",
-              sections: [{ block_type: "step", heading: "Chop", tips: [] }],
+              sections: [
+                { mostra_block_type: "step", heading: "Chop", tips: [] },
+              ],
             },
             headers
           )
         ).data.document
         const [chop] = created.sections
-        await post(`${created.id}/publish`, { base_version: 1 }, headers)
+        await post(`${created.id}/publish`, { mostra_base_version: 1 }, headers)
         await post(
           created.id,
           {
             sections: [
               {
                 id: chop.id,
-                block_type: "step",
+                mostra_block_type: "step",
                 heading: "Chop",
-                tips: [{ block_type: "tip", text: "Sharp knife" }],
+                tips: [{ mostra_block_type: "tip", text: "Sharp knife" }],
               },
             ],
-            base_version: 2,
+            mostra_base_version: 2,
           },
           headers
         )
 
         const published = await post(
           `${created.id}/publish`,
-          { base_version: 3 },
+          { mostra_base_version: 3 },
           headers
         )
         const [tip] = published.data.document.sections[0].tips
@@ -2242,13 +2306,13 @@ medusaIntegrationTestRunner({
           created.id,
           {
             sections: published.data.latest_version.snapshot.sections,
-            base_version: 4,
+            mostra_base_version: 4,
           },
           headers
         )
         const republished = await post(
           `${created.id}/publish`,
-          { base_version: 5 },
+          { mostra_base_version: 5 },
           headers
         )
 
@@ -2266,8 +2330,8 @@ medusaIntegrationTestRunner({
         await post(
           id,
           {
-            sections: [{ block_type: "step", heading: "Chop" }],
-            base_version: 1,
+            sections: [{ mostra_block_type: "step", heading: "Chop" }],
+            mostra_base_version: 1,
           },
           headers
         )
@@ -2295,29 +2359,32 @@ medusaIntegrationTestRunner({
           snapshot: {
             ...first.snapshot,
             sections: [
-              { id: "tvid_1", block_type: "video", url: "x" },
-              { block_type: "step", heading: "Chop" },
+              { id: "tvid_1", mostra_block_type: "video", url: "x" },
+              { mostra_block_type: "step", heading: "Chop" },
             ],
           },
         })
 
         const restored = await post(
           `${id}/versions/${first.id}/restore`,
-          { base_version: 1 },
+          { mostra_base_version: 1 },
           headers
         )
 
         expect(restored.status).toBe(200)
         expect(restored.data.document.sections).toEqual([
-          expect.objectContaining({ block_type: "step", heading: "Chop" }),
+          expect.objectContaining({
+            mostra_block_type: "step",
+            heading: "Chop",
+          }),
         ])
       })
 
       it("restores an older version as a new draft, the published row left to the store", async () => {
         const headers = await createAdminHeaders(getContainer())
         const id = await createRecipe(headers)
-        await post(`${id}/publish`, { base_version: 1 }, headers)
-        await post(id, { title: "Bean soup", base_version: 2 }, headers)
+        await post(`${id}/publish`, { mostra_base_version: 1 }, headers)
+        await post(id, { title: "Bean soup", mostra_base_version: 2 }, headers)
         const first = (
           await api.get(
             `/admin/cms/collections/recipe/documents/${id}/versions`,
@@ -2327,12 +2394,12 @@ medusaIntegrationTestRunner({
 
         const restored = await post(
           `${id}/versions/${first.id}/restore`,
-          { base_version: 3 },
+          { mostra_base_version: 3 },
           headers
         )
         const stale = await post(
           `${id}/versions/${first.id}/restore`,
-          { base_version: 3 },
+          { mostra_base_version: 3 },
           headers
         )
         const [newest] = (
@@ -2344,7 +2411,7 @@ medusaIntegrationTestRunner({
 
         expect(restored.data.document).toMatchObject({
           title: "Bean stew",
-          has_unpublished_changes: true,
+          mostra_has_unpublished_changes: true,
         })
         expect(restored.data.latest_version).toMatchObject({
           version: 4,
@@ -2364,25 +2431,27 @@ medusaIntegrationTestRunner({
         const id = await createRecipe(headers)
         const neverPublished = await post(
           `${id}/discard`,
-          { base_version: 1 },
+          { mostra_base_version: 1 },
           headers
         )
-        await post(`${id}/publish`, { base_version: 1 }, headers)
-        await post(id, { title: "Bean soup", base_version: 2 }, headers)
+        await post(`${id}/publish`, { mostra_base_version: 1 }, headers)
+        await post(id, { title: "Bean soup", mostra_base_version: 2 }, headers)
 
         const discarded = await post(
           `${id}/discard`,
-          { base_version: 3 },
+          { mostra_base_version: 3 },
           headers
         )
         const saved = await post(
           id,
-          { notes: "Boil", base_version: 2 },
+          { notes: "Boil", mostra_base_version: 2 },
           headers
         )
 
         expect(neverPublished.status).toBe(400)
-        expect(discarded.data.document.has_unpublished_changes).toBe(false)
+        expect(discarded.data.document.mostra_has_unpublished_changes).toBe(
+          false
+        )
         expect(discarded.data.latest_version).toMatchObject({
           version: 2,
           status: "published",

@@ -23,7 +23,7 @@ export const prepareCmsDiscardStep = createStep(
   "prepare-cms-discard",
   async (input: PrepareCmsDiscardInput) => {
     if (
-      input.stored.status !== "published" ||
+      input.stored.mostra_status !== "published" ||
       input.latest?.status !== "draft"
     ) {
       throw new MedusaError(

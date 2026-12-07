@@ -69,7 +69,7 @@ const BlockCardBase = <TValues extends FieldValues>({
   const blocksForm = form as unknown as UseFormReturn<BlocksFormValues>
   const [id, blockType] = useWatch({
     control: blocksForm.control as Control<BlocksFormValues>,
-    name: [`${path}.id`, `${path}.block_type`],
+    name: [`${path}.id`, `${path}.mostra_block_type`],
   }) as [string | undefined, string | undefined]
   const [open, setOpen] = useState(
     () => !id || blocksForm.getFieldState(path).invalid

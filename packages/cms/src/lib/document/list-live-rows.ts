@@ -11,7 +11,7 @@ import type { Registry } from "../registry/types/registry"
  *
  * @param registry - The resolved registry.
  * @param collection - The document's collection.
- * @param document - The document, with its area rows under `areas` and its blocks under each area's name.
+ * @param document - The document, with its area rows under `mostra_areas` and its blocks under each area's name.
  * @returns The ids per model, parents first.
  */
 export const listLiveRows = (
@@ -28,7 +28,9 @@ export const listLiveRows = (
   if (registry.area) {
     live.push({
       key: registry.area.key,
-      ids: ((document.areas ?? []) as DocumentAreaRow[]).map(({ id }) => id),
+      ids: ((document.mostra_areas ?? []) as DocumentAreaRow[]).map(
+        ({ id }) => id
+      ),
     })
   }
 

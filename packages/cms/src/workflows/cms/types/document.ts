@@ -3,7 +3,7 @@ export type DocumentStatus = "draft" | "published"
 /** A document as a list returns it: the row's columns, without relations or areas. */
 export type DocumentRow = {
   id: string
-  status: DocumentStatus
+  mostra_status: DocumentStatus
   updated_at: string | Date
   [column: string]: unknown
 }

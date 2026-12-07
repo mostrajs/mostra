@@ -1,5 +1,7 @@
 {
-  "namespaces": ["public"],
+  "namespaces": [
+    "public"
+  ],
   "name": "public",
   "tables": [
     {
@@ -113,8 +115,27 @@
           "scale": null,
           "default": "'easy'",
           "comment": null,
-          "enumItems": ["easy", "hard"],
+          "enumItems": [
+            "easy",
+            "hard"
+          ],
           "mappedType": "enum"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
         },
         "labels": {
           "name": "labels",
@@ -244,8 +265,8 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "status": {
-          "name": "status",
+        "mostra_status": {
+          "name": "mostra_status",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
@@ -257,11 +278,14 @@
           "scale": null,
           "default": "'draft'",
           "comment": null,
-          "enumItems": ["draft", "published"],
+          "enumItems": [
+            "draft",
+            "published"
+          ],
           "mappedType": "enum"
         },
-        "published_at": {
-          "name": "published_at",
+        "mostra_published_at": {
+          "name": "mostra_published_at",
           "type": "timestamptz",
           "unsigned": false,
           "autoincrement": false,
@@ -276,8 +300,8 @@
           "enumItems": [],
           "mappedType": "datetime"
         },
-        "created_by": {
-          "name": "created_by",
+        "mostra_created_by": {
+          "name": "mostra_created_by",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
@@ -292,8 +316,8 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "updated_by": {
-          "name": "updated_by",
+        "mostra_updated_by": {
+          "name": "mostra_updated_by",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
@@ -389,7 +413,9 @@
         },
         {
           "keyName": "test_recipe_pkey",
-          "columnNames": ["id"],
+          "columnNames": [
+            "id"
+          ],
           "composite": false,
           "constraint": true,
           "primary": true,
@@ -400,9 +426,13 @@
       "foreignKeys": {
         "test_recipe_related_recipe_id_foreign": {
           "constraintName": "test_recipe_related_recipe_id_foreign",
-          "columnNames": ["related_recipe_id"],
+          "columnNames": [
+            "related_recipe_id"
+          ],
           "localTableName": "public.test_recipe",
-          "referencedColumnNames": ["id"],
+          "referencedColumnNames": [
+            "id"
+          ],
           "referencedTableName": "public.test_recipe",
           "deleteRule": "set null",
           "updateRule": "cascade"
@@ -428,8 +458,8 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "name": {
-          "name": "name",
+        "mostra_name": {
+          "name": "mostra_name",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
@@ -444,8 +474,8 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "parent_id": {
-          "name": "parent_id",
+        "mostra_parent_id": {
+          "name": "mostra_parent_id",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
@@ -553,7 +583,7 @@
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_test_section_recipe_id_name_unique\" ON \"test_section\" (\"recipe_id\", \"name\") WHERE recipe_id IS NOT NULL AND parent_id IS NULL AND deleted_at IS NULL"
+          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_test_section_recipe_id_name_unique\" ON \"test_section\" (\"recipe_id\", \"mostra_name\") WHERE recipe_id IS NOT NULL AND mostra_parent_id IS NULL AND deleted_at IS NULL"
         },
         {
           "keyName": "IDX_test_section_parent_id_name_unique",
@@ -562,11 +592,13 @@
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_test_section_parent_id_name_unique\" ON \"test_section\" (\"parent_id\", \"name\") WHERE parent_id IS NOT NULL AND deleted_at IS NULL"
+          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_test_section_parent_id_name_unique\" ON \"test_section\" (\"mostra_parent_id\", \"mostra_name\") WHERE mostra_parent_id IS NOT NULL AND deleted_at IS NULL"
         },
         {
           "keyName": "test_section_pkey",
-          "columnNames": ["id"],
+          "columnNames": [
+            "id"
+          ],
           "composite": false,
           "constraint": true,
           "primary": true,
@@ -583,9 +615,13 @@
       "foreignKeys": {
         "test_section_recipe_id_foreign": {
           "constraintName": "test_section_recipe_id_foreign",
-          "columnNames": ["recipe_id"],
+          "columnNames": [
+            "recipe_id"
+          ],
           "localTableName": "public.test_section",
-          "referencedColumnNames": ["id"],
+          "referencedColumnNames": [
+            "id"
+          ],
           "referencedTableName": "public.test_recipe",
           "deleteRule": "cascade",
           "updateRule": "cascade"
@@ -659,8 +695,8 @@
           "enumItems": [],
           "mappedType": "json"
         },
-        "area_id": {
-          "name": "area_id",
+        "mostra_area_id": {
+          "name": "mostra_area_id",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
@@ -675,8 +711,8 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "rank": {
-          "name": "rank",
+        "mostra_rank": {
+          "name": "mostra_rank",
           "type": "integer",
           "unsigned": false,
           "autoincrement": false,
@@ -744,13 +780,13 @@
       "schema": "public",
       "indexes": [
         {
-          "keyName": "IDX_test_callout_area_id",
+          "keyName": "IDX_test_callout_mostra_area_id",
           "columnNames": [],
           "composite": false,
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_test_callout_area_id\" ON \"test_callout\" (\"area_id\") WHERE deleted_at IS NULL"
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_test_callout_mostra_area_id\" ON \"test_callout\" (\"mostra_area_id\") WHERE deleted_at IS NULL"
         },
         {
           "keyName": "IDX_test_callout_deleted_at",
@@ -768,11 +804,13 @@
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_test_callout_area_id_rank\" ON \"test_callout\" (\"area_id\", \"rank\") WHERE deleted_at IS NULL"
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_test_callout_area_id_rank\" ON \"test_callout\" (\"mostra_area_id\", \"mostra_rank\") WHERE deleted_at IS NULL"
         },
         {
           "keyName": "test_callout_pkey",
-          "columnNames": ["id"],
+          "columnNames": [
+            "id"
+          ],
           "composite": false,
           "constraint": true,
           "primary": true,
@@ -781,11 +819,15 @@
       ],
       "checks": [],
       "foreignKeys": {
-        "test_callout_area_id_foreign": {
-          "constraintName": "test_callout_area_id_foreign",
-          "columnNames": ["area_id"],
+        "test_callout_mostra_area_id_foreign": {
+          "constraintName": "test_callout_mostra_area_id_foreign",
+          "columnNames": [
+            "mostra_area_id"
+          ],
           "localTableName": "public.test_callout",
-          "referencedColumnNames": ["id"],
+          "referencedColumnNames": [
+            "id"
+          ],
           "referencedTableName": "public.test_section",
           "deleteRule": "cascade",
           "updateRule": "cascade"
@@ -859,8 +901,8 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "status": {
-          "name": "status",
+        "mostra_status": {
+          "name": "mostra_status",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
@@ -872,11 +914,14 @@
           "scale": null,
           "default": "'draft'",
           "comment": null,
-          "enumItems": ["draft", "published"],
+          "enumItems": [
+            "draft",
+            "published"
+          ],
           "mappedType": "enum"
         },
-        "published_at": {
-          "name": "published_at",
+        "mostra_published_at": {
+          "name": "mostra_published_at",
           "type": "timestamptz",
           "unsigned": false,
           "autoincrement": false,
@@ -891,8 +936,8 @@
           "enumItems": [],
           "mappedType": "datetime"
         },
-        "created_by": {
-          "name": "created_by",
+        "mostra_created_by": {
+          "name": "mostra_created_by",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
@@ -907,8 +952,8 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "updated_by": {
-          "name": "updated_by",
+        "mostra_updated_by": {
+          "name": "mostra_updated_by",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
@@ -995,7 +1040,9 @@
         },
         {
           "keyName": "test_settings_pkey",
-          "columnNames": ["id"],
+          "columnNames": [
+            "id"
+          ],
           "composite": false,
           "constraint": true,
           "primary": true,
@@ -1006,9 +1053,13 @@
       "foreignKeys": {
         "test_settings_featured_recipe_id_foreign": {
           "constraintName": "test_settings_featured_recipe_id_foreign",
-          "columnNames": ["featured_recipe_id"],
+          "columnNames": [
+            "featured_recipe_id"
+          ],
           "localTableName": "public.test_settings",
-          "referencedColumnNames": ["id"],
+          "referencedColumnNames": [
+            "id"
+          ],
           "referencedTableName": "public.test_recipe",
           "deleteRule": "set null",
           "updateRule": "cascade"
@@ -1066,8 +1117,8 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "status": {
-          "name": "status",
+        "mostra_status": {
+          "name": "mostra_status",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
@@ -1079,11 +1130,14 @@
           "scale": null,
           "default": "'draft'",
           "comment": null,
-          "enumItems": ["draft", "published"],
+          "enumItems": [
+            "draft",
+            "published"
+          ],
           "mappedType": "enum"
         },
-        "published_at": {
-          "name": "published_at",
+        "mostra_published_at": {
+          "name": "mostra_published_at",
           "type": "timestamptz",
           "unsigned": false,
           "autoincrement": false,
@@ -1098,8 +1152,8 @@
           "enumItems": [],
           "mappedType": "datetime"
         },
-        "created_by": {
-          "name": "created_by",
+        "mostra_created_by": {
+          "name": "mostra_created_by",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
@@ -1114,8 +1168,8 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "updated_by": {
-          "name": "updated_by",
+        "mostra_updated_by": {
+          "name": "mostra_updated_by",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
@@ -1193,7 +1247,9 @@
         },
         {
           "keyName": "test_settings_link_pkey",
-          "columnNames": ["id"],
+          "columnNames": [
+            "id"
+          ],
           "composite": false,
           "constraint": true,
           "primary": true,
@@ -1238,8 +1294,8 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "area_id": {
-          "name": "area_id",
+        "mostra_area_id": {
+          "name": "mostra_area_id",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
@@ -1254,8 +1310,8 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "rank": {
-          "name": "rank",
+        "mostra_rank": {
+          "name": "mostra_rank",
           "type": "integer",
           "unsigned": false,
           "autoincrement": false,
@@ -1323,13 +1379,13 @@
       "schema": "public",
       "indexes": [
         {
-          "keyName": "IDX_test_step_area_id",
+          "keyName": "IDX_test_step_mostra_area_id",
           "columnNames": [],
           "composite": false,
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_test_step_area_id\" ON \"test_step\" (\"area_id\") WHERE deleted_at IS NULL"
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_test_step_mostra_area_id\" ON \"test_step\" (\"mostra_area_id\") WHERE deleted_at IS NULL"
         },
         {
           "keyName": "IDX_test_step_deleted_at",
@@ -1347,11 +1403,13 @@
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_test_step_area_id_rank\" ON \"test_step\" (\"area_id\", \"rank\") WHERE deleted_at IS NULL"
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_test_step_area_id_rank\" ON \"test_step\" (\"mostra_area_id\", \"mostra_rank\") WHERE deleted_at IS NULL"
         },
         {
           "keyName": "test_step_pkey",
-          "columnNames": ["id"],
+          "columnNames": [
+            "id"
+          ],
           "composite": false,
           "constraint": true,
           "primary": true,
@@ -1360,11 +1418,15 @@
       ],
       "checks": [],
       "foreignKeys": {
-        "test_step_area_id_foreign": {
-          "constraintName": "test_step_area_id_foreign",
-          "columnNames": ["area_id"],
+        "test_step_mostra_area_id_foreign": {
+          "constraintName": "test_step_mostra_area_id_foreign",
+          "columnNames": [
+            "mostra_area_id"
+          ],
           "localTableName": "public.test_step",
-          "referencedColumnNames": ["id"],
+          "referencedColumnNames": [
+            "id"
+          ],
           "referencedTableName": "public.test_section",
           "deleteRule": "cascade",
           "updateRule": "cascade"
@@ -1438,8 +1500,8 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "status": {
-          "name": "status",
+        "mostra_status": {
+          "name": "mostra_status",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
@@ -1451,11 +1513,14 @@
           "scale": null,
           "default": "'draft'",
           "comment": null,
-          "enumItems": ["draft", "published"],
+          "enumItems": [
+            "draft",
+            "published"
+          ],
           "mappedType": "enum"
         },
-        "published_at": {
-          "name": "published_at",
+        "mostra_published_at": {
+          "name": "mostra_published_at",
           "type": "timestamptz",
           "unsigned": false,
           "autoincrement": false,
@@ -1470,8 +1535,8 @@
           "enumItems": [],
           "mappedType": "datetime"
         },
-        "created_by": {
-          "name": "created_by",
+        "mostra_created_by": {
+          "name": "mostra_created_by",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
@@ -1486,8 +1551,8 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "updated_by": {
-          "name": "updated_by",
+        "mostra_updated_by": {
+          "name": "mostra_updated_by",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
@@ -1574,7 +1639,9 @@
         },
         {
           "keyName": "test_tag_pkey",
-          "columnNames": ["id"],
+          "columnNames": [
+            "id"
+          ],
           "composite": false,
           "constraint": true,
           "primary": true,
@@ -1619,8 +1686,24 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "area_id": {
-          "name": "area_id",
+        "block_type": {
+          "name": "block_type",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "mostra_area_id": {
+          "name": "mostra_area_id",
           "type": "text",
           "unsigned": false,
           "autoincrement": false,
@@ -1635,8 +1718,8 @@
           "enumItems": [],
           "mappedType": "text"
         },
-        "rank": {
-          "name": "rank",
+        "mostra_rank": {
+          "name": "mostra_rank",
           "type": "integer",
           "unsigned": false,
           "autoincrement": false,
@@ -1704,13 +1787,13 @@
       "schema": "public",
       "indexes": [
         {
-          "keyName": "IDX_test_tip_area_id",
+          "keyName": "IDX_test_tip_mostra_area_id",
           "columnNames": [],
           "composite": false,
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_test_tip_area_id\" ON \"test_tip\" (\"area_id\") WHERE deleted_at IS NULL"
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_test_tip_mostra_area_id\" ON \"test_tip\" (\"mostra_area_id\") WHERE deleted_at IS NULL"
         },
         {
           "keyName": "IDX_test_tip_deleted_at",
@@ -1728,11 +1811,13 @@
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_test_tip_area_id_rank\" ON \"test_tip\" (\"area_id\", \"rank\") WHERE deleted_at IS NULL"
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_test_tip_area_id_rank\" ON \"test_tip\" (\"mostra_area_id\", \"mostra_rank\") WHERE deleted_at IS NULL"
         },
         {
           "keyName": "test_tip_pkey",
-          "columnNames": ["id"],
+          "columnNames": [
+            "id"
+          ],
           "composite": false,
           "constraint": true,
           "primary": true,
@@ -1741,11 +1826,15 @@
       ],
       "checks": [],
       "foreignKeys": {
-        "test_tip_area_id_foreign": {
-          "constraintName": "test_tip_area_id_foreign",
-          "columnNames": ["area_id"],
+        "test_tip_mostra_area_id_foreign": {
+          "constraintName": "test_tip_mostra_area_id_foreign",
+          "columnNames": [
+            "mostra_area_id"
+          ],
           "localTableName": "public.test_tip",
-          "referencedColumnNames": ["id"],
+          "referencedColumnNames": [
+            "id"
+          ],
           "referencedTableName": "public.test_section",
           "deleteRule": "cascade",
           "updateRule": "cascade"

@@ -44,11 +44,14 @@ const pickAreaBlocks = (
   selection: StoreAreaSelection
 ): Record<string, unknown>[] =>
   ((blocks ?? []) as DocumentBlock[])
-    .filter((block) => block.allowed !== false && selection[block.block_type])
-    .map((block) => pickBlock(block, selection[block.block_type]))
+    .filter(
+      (block) =>
+        block.mostra_allowed !== false && selection[block.mostra_block_type]
+    )
+    .map((block) => pickBlock(block, selection[block.mostra_block_type]))
 
 /**
- * Keeps of a block its `id`, its `block_type`, the fields the selection names and its areas, each
+ * Keeps of a block its `id`, its `mostra_block_type`, the fields the selection names and its areas, each
  * picked the same way.
  *
  * @param block - The block.
@@ -59,7 +62,7 @@ const pickBlock = (
   block: DocumentBlock,
   selection: StoreBlockSelection
 ): Record<string, unknown> => ({
-  ...pickKeys(block, ["id", "block_type", ...selection.fields]),
+  ...pickKeys(block, ["id", "mostra_block_type", ...selection.fields]),
   ...Object.fromEntries(
     Object.entries(selection.areas).map(([name, areaSelection]) => [
       name,
@@ -74,10 +77,11 @@ const pickBlock = (
  * project's own link.
  *
  * It takes the document `buildReadDocument` made, each media field holding its record and each
- * `richtext` field its document. A model's empty `metadata` is `null`. A block keeps its `id` and `block_type` and, of its fields, only the
- * ones selected, so a field with `store: { hidden: true }` is never answered, and neither is the CMS's
- * own bookkeeping - `status`, the authorship, a block's place. A block of a type its area no longer allows
- * is left out, its areas with it.
+ * `richtext` field its document. A model's empty `metadata` is `null`. A block keeps its `id` and
+ * `mostra_block_type` and, of its fields, only the ones selected, so a field with
+ * `store: { hidden: true }` is never answered, and neither is the CMS's own bookkeeping -
+ * `mostra_status`, the authorship, a block's place. A block of a type its area no longer allows is left
+ * out, its areas with it.
  *
  * @param document - The document as `get-cms-document` or `list-cms-documents` reads it, through
  * `buildReadDocument`.

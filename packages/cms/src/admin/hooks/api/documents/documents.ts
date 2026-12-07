@@ -16,9 +16,14 @@ import type {
   AdminListedDocument,
 } from "../../../../workflows/cms/types/admin-document"
 
-export type AdminDocumentsQuery = Omit<ListCmsDocumentsInput, "collection"> & {
+export type AdminDocumentsQuery = Omit<
+  ListCmsDocumentsInput,
+  "collection" | "status"
+> & {
   /** The documents of these ids alone. */
   id?: string[]
+  /** The documents in this status alone. */
+  mostra_status?: ListCmsDocumentsInput["status"]
 }
 
 export type AdminDocumentsResponse = {
@@ -197,7 +202,7 @@ export const useDocumentStatus = (
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (body: { base_version?: number | null } = {}) =>
+    mutationFn: (body: { mostra_base_version?: number | null } = {}) =>
       sdk.client.fetch<AdminDocumentResponse>(
         `/admin/cms/collections/${collection}/documents/${id}/${action}`,
         { method: "POST", body }
@@ -351,7 +356,7 @@ export const useDocumentVersionAction = (
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (body: { base_version: number | null }) =>
+    mutationFn: (body: { mostra_base_version: number | null }) =>
       sdk.client.fetch<AdminDocumentResponse>(
         `/admin/cms/collections/${collection}/documents/${id}/${path}`,
         { method: "POST", body }

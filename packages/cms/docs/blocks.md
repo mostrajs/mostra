@@ -12,14 +12,14 @@ The Store API serves each area under its name, as a list of its blocks in order,
 
 For example, a page holds a hero and a grid in its `sections`, and the grid holds two items. The area model keeps one row per area:
 
-| `content_area.id` | `page_id` | `parent_id` | `name` | The area |
+| `content_area.id` | `page_id` | `mostra_parent_id` | `mostra_name` | The area |
 |---|---|---|---|---|
 | `area_1` | `page_1` | `null` | `sections` | The page's own area |
 | `area_2` | `page_1` | `grid_1` | `items` | An area of the block `grid_1` |
 
-Each block is a row in the table of its block type. The `area_id` column names the area the block sits in, and `rank` orders the blocks within one area:
+Each block is a row in the table of its block type. The `mostra_area_id` column names the area the block sits in, and `mostra_rank` orders the blocks within one area:
 
-| Table | `id` | `area_id` | `rank` |
+| Table | `id` | `mostra_area_id` | `mostra_rank` |
 |---|---|---|---|
 | `content_hero` | `hero_1` | `area_1` | `0` |
 | `content_grid` | `grid_1` | `area_1` | `1` |
@@ -31,10 +31,10 @@ The page shows the hero, then the grid, and the grid shows its two items in orde
 Every area row has two columns that place it:
 
 - **`page_id`** - the owner column, which points at the document however deep the area is nested
-- **`parent_id`** - the block the area sits in, or `null` for the document's own areas
+- **`mostra_parent_id`** - the block the area sits in, or `null` for the document's own areas
 
 > [!NOTE]
-> The config does not name the area model. The plugin finds it as the target of each collection's `areas` relation and each block type's `area` relation. The plugin refuses a config whose relations point at two different models.
+> The config does not name the area model. The plugin finds it as the target of each collection's `mostra_areas` relation and each block type's `mostra_area` relation. The plugin refuses a config whose relations point at two different models.
 
 ## Area model
 
@@ -43,6 +43,7 @@ One area model serves every collection with areas and every block type. It uses 
 ```ts
 // src/modules/content/models/content-area.ts
 import { model } from "@medusajs/framework/utils"
+import { areaColumns } from "@mostrajs/cms"
 import { ContentGrid } from "./content-grid"
 import { ContentGridItem } from "./content-grid-item"
 import { ContentHero } from "./content-hero"
@@ -51,12 +52,16 @@ import { ContentPage } from "./content-page"
 export const ContentArea = model
   .define("content_area", {
     id: model.id({ prefix: "cntarea" }).primaryKey(),
-    name: model.text(),
-    parent_id: model.text().nullable(),
-    page: model.belongsTo(() => ContentPage, { mappedBy: "areas" }).nullable(),
-    heroes: model.hasMany(() => ContentHero, { mappedBy: "area" }),
-    grids: model.hasMany(() => ContentGrid, { mappedBy: "area" }),
-    grid_items: model.hasMany(() => ContentGridItem, { mappedBy: "area" }),
+    // mostra_name, mostra_parent_id
+    ...areaColumns(),
+    page: model
+      .belongsTo(() => ContentPage, { mappedBy: "mostra_areas" })
+      .nullable(),
+    heroes: model.hasMany(() => ContentHero, { mappedBy: "mostra_area" }),
+    grids: model.hasMany(() => ContentGrid, { mappedBy: "mostra_area" }),
+    grid_items: model.hasMany(() => ContentGridItem, {
+      mappedBy: "mostra_area",
+    }),
   })
   .cascades({ delete: ["heroes", "grids", "grid_items"] })
   .checks([
@@ -65,18 +70,26 @@ export const ContentArea = model
   .indexes([
     {
       name: "IDX_content_area_page_id_name_unique",
-      on: ["page_id", "name"],
+      on: ["page_id", "mostra_name"],
       unique: true,
-      where: "page_id IS NOT NULL AND parent_id IS NULL AND deleted_at IS NULL",
+      where:
+        "page_id IS NOT NULL AND mostra_parent_id IS NULL AND deleted_at IS NULL",
     },
     {
       name: "IDX_content_area_parent_id_name_unique",
-      on: ["parent_id", "name"],
+      on: ["mostra_parent_id", "mostra_name"],
       unique: true,
-      where: "parent_id IS NOT NULL AND deleted_at IS NULL",
+      where: "mostra_parent_id IS NOT NULL AND deleted_at IS NULL",
     },
   ])
 ```
+
+`areaColumns()` adds the two columns that the plugin writes on every area row. The id, the relations, the cascades, the check, and the indexes are yours to write, because they name your own models. To write the columns by hand instead, use this DML:
+
+| Column | DML |
+|---|---|
+| `mostra_name` | `model.text()` |
+| `mostra_parent_id` | `model.text().nullable()` |
 
 ### Area model checks
 
@@ -84,8 +97,8 @@ When it reads the config, the plugin checks these parts of the area model. The t
 
 | Part | Why |
 |---|---|
-| `name`, a text column | The name of the area, which the plugin writes. |
-| `parent_id`, a nullable text column | The block the area sits in, or `null` for a document's own area. The plugin writes the value. `parent_id` is a plain column, not a relation. |
+| `mostra_name`, a text column | The name of the area, which the plugin writes. |
+| `mostra_parent_id`, a nullable text column | The block the area sits in, or `null` for a document's own area. The plugin writes the value. `mostra_parent_id` is a plain column, not a relation. |
 | A nullable `belongsTo` to each collection with areas | The foreign key of this relation, here `page_id`, is the owner column. The plugin fills it on every area row of the document, nested ones included. You choose the relation's name. |
 | A check naming each owner column | The check keeps every area row tied to exactly one document. If several collections have areas, the check names all their owner columns. |
 | A `hasMany` to each block type, in `.cascades()` | The plugin follows this relation to read the blocks, and deleting an area row deletes the blocks in it. You choose the relation's name. |
@@ -98,15 +111,16 @@ The plugin does not check the two unique indexes, but they keep the data sound:
 - **`IDX_content_area_parent_id_name_unique`** - a block holds one area row per area of its own.
 
 > [!WARNING]
-> Keep `parent_id IS NULL` in the index on the owner column. The area rows of a block carry the document's id too. Without that condition, they would collide with the document's own areas.
+> Keep `mostra_parent_id IS NULL` in the index on the owner column. The area rows of a block carry the document's id too. Without that condition, they would collide with the document's own areas.
 
 ## Collections with areas
 
-A collection's model holds its areas through a `hasMany` named exactly `areas`. The model also cascades its deletes to them:
+A collection's model holds its areas through a `hasMany` named exactly `mostra_areas`. The model also cascades its deletes to them:
 
 ```ts
 // src/modules/content/models/content-page.ts
 import { model } from "@medusajs/framework/utils"
+import { collectionColumns } from "@mostrajs/cms"
 import { ContentArea } from "./content-area"
 
 export const ContentPage = model
@@ -114,14 +128,14 @@ export const ContentPage = model
     id: model.id({ prefix: "cntpage" }).primaryKey(),
     title: model.text().searchable().nullable(),
     slug: model.text().nullable(),
-    areas: model.hasMany(() => ContentArea, { mappedBy: "page" }),
-    status: model.enum(["draft", "published"]).default("draft"),
-    published_at: model.dateTime().nullable(),
-    created_by: model.text().nullable(),
-    updated_by: model.text().nullable(),
+    mostra_areas: model.hasMany(() => ContentArea, { mappedBy: "page" }),
+    // mostra_status, mostra_published_at, mostra_created_by, mostra_updated_by
+    ...collectionColumns(),
   })
-  .cascades({ delete: ["areas"] })
+  .cascades({ delete: ["mostra_areas"] })
 ```
+
+`collectionColumns()` does not add `mostra_areas` or the cascade, because only a collection with areas needs them.
 
 ### Collection config
 
@@ -176,7 +190,9 @@ The area model holds the areas of every collection. For a second collection with
 
 ```ts
 // src/modules/content/models/content-area.ts
-post: model.belongsTo(() => ContentPost, { mappedBy: "areas" }).nullable(),
+post: model
+  .belongsTo(() => ContentPost, { mappedBy: "mostra_areas" })
+  .nullable(),
 // ...
 .checks([
   { name: "CHK_content_area_owner", expression: "num_nonnulls(page_id, post_id) = 1" },
@@ -184,25 +200,27 @@ post: model.belongsTo(() => ContentPost, { mappedBy: "areas" }).nullable(),
 // and in .indexes([...]):
 {
   name: "IDX_content_area_post_id_name_unique",
-  on: ["post_id", "name"],
+  on: ["post_id", "mostra_name"],
   unique: true,
-  where: "post_id IS NOT NULL AND parent_id IS NULL AND deleted_at IS NULL",
+  where:
+    "post_id IS NOT NULL AND mostra_parent_id IS NULL AND deleted_at IS NULL",
 },
 ```
 
-The `ContentPost` model then gets its own `areas: model.hasMany(() => ContentArea, { mappedBy: "post" })` and `.cascades({ delete: ["areas"] })`.
+The `ContentPost` model then gets its own `mostra_areas: model.hasMany(() => ContentArea, { mappedBy: "post" })` and `.cascades({ delete: ["mostra_areas"] })`.
 
 ## Block types
 
 A block type is a data model of your module. The plugin needs three things from it:
 
-- **An id** with its own prefix
-- **A `belongsTo` named exactly `area`** to the area model, with the column `area_id`
-- **A `rank` number column** for the block's position in its area, which the plugin writes
+- **An id** with its own prefix.
+- **A `belongsTo` named exactly `mostra_area`** to the area model. Medusa adds its column, `mostra_area_id`.
+- **A `mostra_rank` number column** for the block's position in its area. `blockColumns()` adds it, and the plugin writes it.
 
 ```ts
 // src/modules/content/models/content-hero.ts
 import { model } from "@medusajs/framework/utils"
+import { blockColumns } from "@mostrajs/cms"
 import { ContentArea } from "./content-area"
 
 export const ContentHero = model
@@ -210,21 +228,24 @@ export const ContentHero = model
     id: model.id({ prefix: "cnthero" }).primaryKey(),
     title: model.text().nullable(),
     image: model.text().nullable(),
-    area: model.belongsTo(() => ContentArea, { mappedBy: "heroes" }),
-    rank: model.number().default(0),
+    mostra_area: model.belongsTo(() => ContentArea, { mappedBy: "heroes" }),
+    // mostra_rank
+    ...blockColumns(),
   })
   .indexes([
     {
       name: "IDX_content_hero_area_id_rank",
-      on: ["area_id", "rank"],
+      on: ["mostra_area_id", "mostra_rank"],
       where: "deleted_at IS NULL",
     },
   ])
 ```
 
-You write `ContentGrid` and `ContentGridItem` the same way. Each has its own prefix (`cntgrid` and `cntgitem`), its content columns, `area`, and `rank`.
+You write `ContentGrid` and `ContentGridItem` the same way. Each has its own prefix (`cntgrid` and `cntgitem`), its content columns, `mostra_area`, and `blockColumns()`.
 
-- **The index on `area_id` and `rank`** is yours to add. It serves the reads that order the blocks of an area.
+- **The relation `mostra_area`** is yours to write, because it names your area model. `blockColumns()` does not add it.
+- **`mostra_rank` by hand** is `model.number().default(0)`.
+- **The index on `mostra_area_id` and `mostra_rank`** is yours to add. It serves the reads that order the blocks of an area.
 - **The area model** needs a `hasMany` to the block type, listed in the area model's `.cascades()`.
 - **Your module's service** holds the block type's model like any other model.
 
@@ -251,7 +272,7 @@ A block type, typed as `BlockConfig`, takes these keys of its own:
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `slug` | `string` | required | The block's `block_type`, the name the Admin and the Store API use for it. |
+| `slug` | `string` | required | The block's `mostra_block_type`, the name the Admin and the Store API use for it. |
 | `fields` | `Record<string, FieldConfig>` | - | The block's fields, configured like the fields of a collection. |
 | `admin.sections` | `LayoutBlockSectionConfig[]` | - | The sections of the block's card in the Admin, described below the table and in [Sections](./forms.md#sections). |
 | `areas` | `Record<string, AreaConfig>` | - | The block's own areas, described in [Nested areas](#nested-areas). |
@@ -289,7 +310,7 @@ A block type holds its own areas through `areas` in its config. Each area takes 
 },
 ```
 
-The block's model gets no relation for these areas. Each one is an area row whose `parent_id` is the block's id, so the block's model stays as it is. Add the unique index on `parent_id` and `name` to the area model once, as shown in [Area model](#area-model).
+The block's model gets no relation for these areas. Each one is an area row whose `mostra_parent_id` is the block's id, so the block's model stays as it is. Add the unique index on `mostra_parent_id` and `mostra_name` to the area model once, as shown in [Area model](#area-model).
 
 > [!WARNING]
 > Do not add a relation from a block to its area rows. The area model already cascades to the block, so a cascade back would make a loop. Medusa refuses every soft delete of models that cascade in a loop.
@@ -324,7 +345,7 @@ At the last level of nesting:
 
 Editors add, move, and remove blocks on the document's page, and save them with the document. Your own code saves areas through the [Admin API](./admin-api.md#create-a-document) or the [workflows](./workflows.md). Either way:
 
-- **Only the areas sent change.** Nothing is written until the document is saved. An area the save leaves out is kept as stored, and the Admin sends only the areas the editor changed. The blocks' order is written as `rank`.
+- **Only the areas sent change.** Nothing is written until the document is saved. An area the save leaves out is kept as stored, and the Admin sends only the areas the editor changed. The blocks' order is written as `mostra_rank`.
 - **Drafts.** If the collection has drafts, the block changes of a published document wait in its draft version. They reach the rows the Store API serves when the document is published.
 - **New documents.** The create form holds only the fields, so a new document gets its blocks after it is created.
 - **Removed block types.** When you remove a block type from an area's `blocks`, the blocks of that type stay in place, and an editor can only remove them. The Store API leaves them out.
@@ -334,7 +355,7 @@ When you save a document through the [Admin API](./admin-api.md#create-a-documen
 ```ts
 {
   id?: string
-  block_type: string
+  mostra_block_type: string
   // ...its fields, by name
   // ...its own areas, by name, each a list of blocks
 }
@@ -346,11 +367,11 @@ For the page above, the document you save may hold:
 {
   "title": "About us",
   "sections": [
-    { "id": "cnthero_01JD8Q5B", "block_type": "hero", "title": "Who we are" },
+    { "id": "cnthero_01JD8Q5B", "mostra_block_type": "hero", "title": "Who we are" },
     {
-      "block_type": "grid",
+      "mostra_block_type": "grid",
       "title": "Numbers",
-      "items": [{ "block_type": "grid_item", "label": "Founded", "value": "1998" }]
+      "items": [{ "mostra_block_type": "grid_item", "label": "Founded", "value": "1998" }]
     }
   ]
 }
@@ -364,7 +385,7 @@ To match the blocks of the body with the stored ones, the plugin compares ids, n
 - **An area the body leaves out** is kept as stored. An area the body holds is replaced whole.
 
 > [!NOTE]
-> A block of a type its area no longer takes is accepted only as `{ id, block_type }`, with the id the block has in that area. Sent that way, the block stays in place.
+> A block of a type its area no longer takes is accepted only as `{ id, mostra_block_type }`, with the id the block has in that area. Sent that way, the block stays in place.
 
 ### Save errors
 
@@ -375,18 +396,18 @@ The plugin reports each error at the block's path in the document:
 
 ## Block and area errors
 
-Two relations the plugin follows have fixed names: `areas` on a collection's model and `area` on a block type's model. You name the relations of the area model as you like.
+Two relations the plugin follows have fixed names: `mostra_areas` on a collection's model and `mostra_area` on a block type's model. You name the relations of the area model as you like.
 
 The plugin refuses the config in these cases, and the message names the model or the config entry at fault:
 
-- a collection with `areas` whose model has no `hasMany` named `areas`, or does not cascade its deletes to it
-- a block type whose model has no `belongsTo` named `area`, or no `rank` number column
-- an area model without a text `name`, or without a nullable text `parent_id`
+- a collection with `areas` whose model has no `hasMany` named `mostra_areas`, or does not cascade its deletes to it
+- a block type whose model has no `belongsTo` named `mostra_area`, or no `mostra_rank` number column
+- an area model without a text `mostra_name`, or without a nullable text `mostra_parent_id`
 - an area model without a nullable `belongsTo` to each collection with areas
 - an area model without a check naming each owner column
 - an area model without a cascading `hasMany` to each block type
 - an area named after a column of the model that holds it, because the Store API returns areas beside the columns
-- an area named `areas`
+- an area whose name starts with `mostra_`, as [Reserved names](./models.md#reserved-names) explains
 - an area that names a block type the config does not have
 - a block type's areas written under `repeaters`, the earlier name of the key, with `"repeaters" is now "areas"`
 - a singleton with areas, or a collection with areas that is edited in a drawer, because their forms save no blocks
@@ -395,7 +416,7 @@ The plugin refuses the config in these cases, and the message names the model or
 
 Deleting a document soft-deletes the document's row, and the cascades carry the delete further:
 
-- **The collection's `areas`** carry the delete to every area row of the document, nested ones included, because each area row holds the owner column.
+- **The collection's `mostra_areas`** carry the delete to every area row of the document, nested ones included, because each area row holds the owner column.
 - **The area model's `hasMany` relations** carry the delete to every block in those areas.
 
 When you save an area without one of its stored blocks, the plugin soft-deletes that block with everything it held. That includes the block's area rows and their blocks, at any depth. The plugin does this itself, because no cascade leads from a block to its areas.

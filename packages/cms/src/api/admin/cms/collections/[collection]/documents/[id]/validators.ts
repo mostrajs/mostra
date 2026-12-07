@@ -2,7 +2,7 @@ import { z } from "@medusajs/framework/zod"
 
 /** The body of a publish, a restore or a discard: the version the editor's form showed. */
 export const AdminCmsDocumentBaseVersion = z.object({
-  base_version: z.number().int().nullable().optional(),
+  mostra_base_version: z.number().int().nullable().optional(),
 })
 
 export type AdminCmsDocumentBaseVersionType = z.infer<

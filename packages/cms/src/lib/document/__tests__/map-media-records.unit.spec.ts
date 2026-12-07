@@ -20,8 +20,8 @@ const recipe = {
   cover: "cover.jpg",
   gallery: ["b.png", "a.pdf", "gone.png"],
   sections: [
-    { id: "tstep_1", block_type: "step", heading: "Cut" },
-    { id: "tcall_1", block_type: "callout", image: "callout.jpg" },
+    { id: "tstep_1", mostra_block_type: "step", heading: "Cut" },
+    { id: "tcall_1", mostra_block_type: "callout", image: "callout.jpg" },
   ],
 }
 

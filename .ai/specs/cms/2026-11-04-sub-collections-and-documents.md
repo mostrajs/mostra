@@ -2738,6 +2738,9 @@ store's populated relations are its later phases.
 The detail of each step is in the Implementation Plan and the commits; this tracker keeps the state, the
 decisions and what broke a contract. Compacted on 2026-11-12 (user).
 
+- The plugin's names in a host's models and in the APIs have the prefix `mostra_` from
+  [sub-column-prefix](./2026-12-07-sub-column-prefix.md) on (2026-12-07): `mostra_status`, `mostra_rank`,
+  `mostra_block_type` and the rest of its tables. The text here keeps the names it was built with.
 - `done` - Field config keys by where they work (main spec D33, user, 2026-11-12): `serverValidation`,
   `serverTransform`, and the hints under a field's `admin`; the plugin's 435 unit tests, typecheck,
   admin typecheck, lint and format check pass, and the host's config moved and passes its config test.

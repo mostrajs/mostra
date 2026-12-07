@@ -39,7 +39,7 @@ const buildRichText = (text: string) => ({
  * @returns The step's output.
  */
 const runStep = async (
-  status: DocumentRow["status"],
+  status: DocumentRow["mostra_status"],
   latest?: Partial<CmsVersionRecord>,
   areas: Record<string, unknown> = {}
 ): Promise<DocumentWrite> => {
@@ -57,7 +57,7 @@ const runStep = async (
   ) => Promise<{ output: DocumentWrite }>
   const stored: DocumentRow = {
     id: "trec_1",
-    status,
+    mostra_status: status,
     updated_at: "2026-11-09T10:00:00.000Z",
     title: "Soup",
     ...areas,
@@ -90,15 +90,15 @@ describe("prepareCmsPublishStep", () => {
           rows: [
             {
               id: "trec_1",
-              status: "published",
-              published_at: expect.any(Date),
+              mostra_status: "published",
+              mostra_published_at: expect.any(Date),
             },
           ],
         },
       ],
     })
     expect(
-      (write.update[0].rows[0].published_at as Date).getTime()
+      (write.update[0].rows[0].mostra_published_at as Date).getTime()
     ).toBeGreaterThanOrEqual(before)
   })
 
@@ -118,8 +118,23 @@ describe("prepareCmsPublishStep", () => {
     expect(write.update[0].rows[0]).toEqual({
       id: "trec_1",
       title: "Bean stew",
-      status: "published",
-      published_at: expect.any(Date),
+      mostra_status: "published",
+      mostra_published_at: expect.any(Date),
+    })
+  })
+
+  it("keeps the project's own status apart from the plugin's", async () => {
+    const write = await runStep("draft", {
+      status: "draft",
+      snapshot: { title: "Bean stew", status: "draft" },
+    })
+
+    expect(write.update[0].rows[0]).toEqual({
+      id: "trec_1",
+      title: "Bean stew",
+      status: "draft",
+      mostra_status: "published",
+      mostra_published_at: expect.any(Date),
     })
   })
 
@@ -137,27 +152,47 @@ describe("prepareCmsPublishStep", () => {
         snapshot: {
           title: "Soup",
           sections: [
-            { block_type: "callout", body: buildRichText("New") },
-            { id: "tstep_1", block_type: "step", heading: "Chop" },
+            { mostra_block_type: "callout", body: buildRichText("New") },
+            { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
           ],
         },
       },
       {
-        areas: [
+        mostra_areas: [
           {
             id: "tsec_1",
-            name: "sections",
-            parent_id: null,
+            mostra_name: "sections",
+            mostra_parent_id: null,
             steps: [
-              { id: "tstep_1", heading: "Chop", rank: 0, area_id: "tsec_1" },
-              { id: "tstep_2", heading: "Cook", rank: 1, area_id: "tsec_1" },
+              {
+                id: "tstep_1",
+                heading: "Chop",
+                mostra_rank: 0,
+                mostra_area_id: "tsec_1",
+              },
+              {
+                id: "tstep_2",
+                heading: "Cook",
+                mostra_rank: 1,
+                mostra_area_id: "tsec_1",
+              },
             ],
             callouts: [],
           },
         ],
         sections: [
-          { id: "tstep_1", block_type: "step", heading: "Chop", rank: 0 },
-          { id: "tstep_2", block_type: "step", heading: "Cook", rank: 1 },
+          {
+            id: "tstep_1",
+            mostra_block_type: "step",
+            heading: "Chop",
+            mostra_rank: 0,
+          },
+          {
+            id: "tstep_2",
+            mostra_block_type: "step",
+            heading: "Cook",
+            mostra_rank: 1,
+          },
         ],
       }
     )
@@ -169,8 +204,8 @@ describe("prepareCmsPublishStep", () => {
           {
             id: expect.stringMatching(/^tcall_/),
             body: JSON.stringify(buildRichText("New")),
-            rank: 0,
-            area_id: "tsec_1",
+            mostra_rank: 0,
+            mostra_area_id: "tsec_1",
           },
         ],
       },
@@ -182,14 +217,21 @@ describe("prepareCmsPublishStep", () => {
           {
             id: "trec_1",
             title: "Soup",
-            status: "published",
-            published_at: expect.any(Date),
+            mostra_status: "published",
+            mostra_published_at: expect.any(Date),
           },
         ],
       },
       {
         key: "TestStep",
-        rows: [{ id: "tstep_1", heading: "Chop", rank: 1, area_id: "tsec_1" }],
+        rows: [
+          {
+            id: "tstep_1",
+            heading: "Chop",
+            mostra_rank: 1,
+            mostra_area_id: "tsec_1",
+          },
+        ],
       },
     ])
     expect(write.delete).toEqual([{ key: "TestStep", ids: ["tstep_2"] }])

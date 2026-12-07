@@ -97,8 +97,8 @@ medusaIntegrationTestRunner({
         expect(result.document).toMatchObject({
           name: "Spicy",
           slug: "spicy",
-          status: "published",
-          published_at: expect.any(String),
+          mostra_status: "published",
+          mostra_published_at: expect.any(String),
         })
         expect(result.latest_version).toBeNull()
         expect(await listVersions("tag", result.document.id)).toEqual([])
@@ -142,7 +142,7 @@ medusaIntegrationTestRunner({
           },
         })
 
-        expect(result.document.status).toBe("draft")
+        expect(result.document.mostra_status).toBe("draft")
         expect(result.latest_version?.version).toBe(1)
       })
     })
@@ -163,7 +163,7 @@ medusaIntegrationTestRunner({
 
         expect(result.document).toMatchObject({
           name: "Mild",
-          status: "published",
+          mostra_status: "published",
         })
         expect(result.latest_version).toBeNull()
         expect(await listVersions("tag", tag.id)).toEqual([])
@@ -269,7 +269,10 @@ medusaIntegrationTestRunner({
           .resolve<TestContentModuleService>(TEST_CONTENT_MODULE)
           .listTestTags({ id: tag.id })
 
-        expect(stored).toMatchObject({ name: "Spicy", status: "published" })
+        expect(stored).toMatchObject({
+          name: "Spicy",
+          mostra_status: "published",
+        })
         expect(await listVersions("tag", tag.id)).toEqual([])
         expect(listCmsEvents()).toEqual([])
       })

@@ -33,14 +33,16 @@ const DOCUMENT = {
   sections: [
     {
       id: "grid_1",
-      block_type: "grid",
-      rank: 0,
+      mostra_block_type: "grid",
+      mostra_rank: 0,
       items: [
         {
           id: "item_1",
-          block_type: "grid_item",
-          rank: 0,
-          content: [{ id: "hero_1", block_type: "hero", rank: 0 }],
+          mostra_block_type: "grid_item",
+          mostra_rank: 0,
+          content: [
+            { id: "hero_1", mostra_block_type: "hero", mostra_rank: 0 },
+          ],
         },
       ],
     },
@@ -52,7 +54,7 @@ describe("mapDocumentBlocks", () => {
     const mapped = mapDocumentBlocks(
       SHAPE,
       DOCUMENT,
-      ({ rank: _rank, ...block }) => block
+      ({ mostra_rank: _rank, ...block }) => block
     )
 
     expect(mapped).toEqual({
@@ -61,18 +63,18 @@ describe("mapDocumentBlocks", () => {
       sections: [
         {
           id: "grid_1",
-          block_type: "grid",
+          mostra_block_type: "grid",
           items: [
             {
               id: "item_1",
-              block_type: "grid_item",
-              content: [{ id: "hero_1", block_type: "hero" }],
+              mostra_block_type: "grid_item",
+              content: [{ id: "hero_1", mostra_block_type: "hero" }],
             },
           ],
         },
       ],
     })
-    expect(DOCUMENT.sections[0].rank).toBe(0)
+    expect(DOCUMENT.sections[0].mostra_rank).toBe(0)
   })
 
   it("hands each block its areas already mapped, and its place", () => {
@@ -98,7 +100,7 @@ describe("mapDocumentBlocks", () => {
 
   it("leaves out a block mapped to null, with everything it held", () => {
     const mapped = mapDocumentBlocks(SHAPE, DOCUMENT, (block) =>
-      block.block_type === "grid_item" ? null : block
+      block.mostra_block_type === "grid_item" ? null : block
     )
 
     expect((mapped.sections as Record<string, unknown>[])[0].items).toEqual([])

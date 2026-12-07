@@ -30,7 +30,7 @@ describe("prepareCmsDeleteStep", () => {
       stepInput: PrepareCmsDeleteInput,
       context: { container: typeof container }
     ) => Promise<{ output: DocumentWrite }>
-    const stored = { id: "trec_1", status: "published" } as DocumentRow
+    const stored = { id: "trec_1", mostra_status: "published" } as DocumentRow
 
     const { output } = await invoke(
       { collection: "recipe", stored },

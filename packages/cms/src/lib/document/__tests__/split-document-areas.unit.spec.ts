@@ -6,7 +6,7 @@ const { recipe } = prepareRegistry(buildTestConfig()).collections
 
 describe("splitDocumentAreas", () => {
   it("takes the areas the document holds out of its values", () => {
-    const sections = [{ block_type: "step", heading: "Chop" }]
+    const sections = [{ mostra_block_type: "step", heading: "Chop" }]
 
     expect(splitDocumentAreas(recipe, { title: "Soup", sections })).toEqual({
       values: { title: "Soup" },

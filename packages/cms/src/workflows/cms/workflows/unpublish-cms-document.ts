@@ -40,7 +40,7 @@ export type UnpublishCmsDocumentInput = {
  *   1. validateCmsDraftsStep - refuses a collection without drafts, which has no versions
  *   2. getCmsDocumentStep - reads the stored row without its areas, or throws `NOT_FOUND`
  *   3. listCmsVersionsStep - reads the latest version with its snapshot
- *   4. prepareCmsUnpublishStep - decides the update of its status, `published_at` cleared
+ *   4. prepareCmsUnpublishStep - decides the update of its status, `mostra_published_at` cleared
  *   5. the `validate` hook - a host's handler, given the input, the collection and the stored row
  *      without its areas, refuses the unpublish by throwing; a no-op without one
  *   6. updateCmsDocumentContentStep - writes it

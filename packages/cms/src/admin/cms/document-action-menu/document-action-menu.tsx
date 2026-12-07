@@ -63,7 +63,7 @@ export const DocumentActionMenu = ({
     }
 
     await discard.mutateAsync(
-      { base_version: baseVersion },
+      { mostra_base_version: baseVersion },
       {
         onSuccess: () => {
           toast.success(t("documents.discard.success"))
@@ -89,7 +89,7 @@ export const DocumentActionMenu = ({
     const confirmed = await prompt({
       title: t("documents.delete.title"),
       description:
-        document.status === "published"
+        document.mostra_status === "published"
           ? t("documents.delete.publishedDescription")
           : t("documents.delete.description"),
       confirmText: t("actions.delete"),
@@ -117,7 +117,7 @@ export const DocumentActionMenu = ({
   return (
     <ActionMenu
       groups={[
-        ...(document.has_unpublished_changes
+        ...(document.mostra_has_unpublished_changes
           ? [
               {
                 actions: [

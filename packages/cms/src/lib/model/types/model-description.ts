@@ -15,7 +15,7 @@ export type RelationType =
   "hasOne" | "hasOneWithFK" | "hasMany" | "belongsTo" | "manyToMany"
 
 export type ModelRelation = {
-  /** The relation's property, e.g. `areas`. */
+  /** The relation's property, e.g. `mostra_areas`. */
   name: string
   type: RelationType
   /** The DML name of the model it points at, in PascalCase. */

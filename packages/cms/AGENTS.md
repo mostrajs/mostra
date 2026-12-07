@@ -43,7 +43,10 @@ and the Admin **Content** screens. It owns no content table.
 - **Until a project depends on a published version, the contract changes freely.** A change to the
   contract keeps no compatibility bridge and is not marked breaking: no major version and no breaking
   note in a spec, a changeset or a commit message. The rule above applies from the first project that
-  depends on a published version on (user, 2026-12-02).
+  depends on a published version on (user, 2026-12-02). `0.3.0` is the exception: it is called breaking, as
+  nobody can tell who uses the package (user, 2026-12-07).
+- **The columns of `collectionColumns`, `blockColumns` and `areaColumns` are a host's schema.** When a version
+  adds or changes one, its changeset asks the host to run `db:generate` and `db:migrate`.
 
 ---
 

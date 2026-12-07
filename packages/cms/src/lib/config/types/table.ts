@@ -9,7 +9,11 @@ export type TableColumn<TText = ConfigText> =
   /** A column of the plugin's own; `label` defaults to the plugin's. */
   | {
       system:
-        "id" | "status" | "published_version" | "created_at" | "updated_at"
+        | "id"
+        | "mostra_status"
+        | "mostra_published_version"
+        | "created_at"
+        | "updated_at"
       label?: TText
     }
 
@@ -23,7 +27,7 @@ export type TableConfig<TText = ConfigText> = {
   pageSize?: number
   /**
    * The fields an editor may filter the table by, besides the status: `select` and `boolean` fields,
-   * each once. A field named `q`, `order`, `status` or `offset` cannot be one, as the table keeps those
+   * each once. A field named `q`, `order` or `offset` cannot be one, as the table keeps those
    * parameters in the URL beside its filters.
    *
    * @example

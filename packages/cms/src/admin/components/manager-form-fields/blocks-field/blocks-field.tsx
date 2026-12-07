@@ -25,7 +25,7 @@ export type BlocksFieldProps<TValues extends FieldValues> = {
   types: BlocksFieldType[]
   /** The label of an item's type the list does not offer; the type's value when left out. */
   labelOf?: (slug: string) => string
-  /** The values a new item of a type starts from, besides its `block_type`. */
+  /** The values a new item of a type starts from, besides its `mostra_block_type`. */
   newItem: (type: BlocksFieldType) => Record<string, unknown>
   /** What draws an open card's content. Keep it stable, as each card re-renders when it changes. */
   renderBlock: BlocksFieldRenderBlock
@@ -44,7 +44,7 @@ const labelBySlug = (slug: string): string => slug
  * removes it, and **Add block**, which appends an item of a type the list offers with the values
  * `newItem` gives. With one type it adds that type at once; with more, it opens a menu of them.
  *
- * Each item holds its type under `block_type` and, once saved, its id under `id`. An error at the
+ * Each item holds its type under `mostra_block_type` and, once saved, its id under `id`. An error at the
  * list's path shows under the list, and one at an item's path in its card.
  *
  * @param props - The form, the list's path and label, the types, the label of a type not offered, the
@@ -71,7 +71,10 @@ export const BlocksField = <TValues extends FieldValues>({
    * @param type - The item's type.
    */
   const addBlock = (type: BlocksFieldType) =>
-    append({ ...newItem(type), block_type: type.slug }, { shouldFocus: false })
+    append(
+      { ...newItem(type), mostra_block_type: type.slug },
+      { shouldFocus: false }
+    )
 
   const addLabel = (
     <>

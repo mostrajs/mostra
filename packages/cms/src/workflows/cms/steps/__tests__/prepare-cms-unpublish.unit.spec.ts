@@ -23,7 +23,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
  * @returns The step's output.
  */
 const runStep = async (
-  status: DocumentRow["status"]
+  status: DocumentRow["mostra_status"]
 ): Promise<DocumentWrite> => {
   const container = {
     resolve: jest.fn((registrationName: string) => {
@@ -39,7 +39,7 @@ const runStep = async (
   ) => Promise<{ output: DocumentWrite }>
   const stored: DocumentRow = {
     id: "trec_1",
-    status,
+    mostra_status: status,
     updated_at: "2026-11-09T10:00:00.000Z",
     title: "Soup",
   }
@@ -55,7 +55,9 @@ describe("prepareCmsUnpublishStep", () => {
       update: [
         {
           key: "TestRecipe",
-          rows: [{ id: "trec_1", status: "draft", published_at: null }],
+          rows: [
+            { id: "trec_1", mostra_status: "draft", mostra_published_at: null },
+          ],
         },
       ],
     })

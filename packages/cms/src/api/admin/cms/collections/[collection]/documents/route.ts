@@ -18,12 +18,13 @@ export const GET = async (
   req: AuthenticatedMedusaRequest<unknown, AdminGetCmsDocumentsParamsType>,
   res: MedusaResponse
 ) => {
-  const { id, filters, q, status, order, limit, offset } = req.validatedQuery
+  const { id, filters, q, mostra_status, order, limit, offset } =
+    req.validatedQuery
   const { result } = await listCmsDocumentsWorkflow(req.scope).run({
     input: {
       collection: req.params.collection,
       q,
-      status,
+      status: mostra_status,
       order,
       limit,
       offset,

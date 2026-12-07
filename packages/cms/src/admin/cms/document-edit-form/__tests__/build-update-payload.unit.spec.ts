@@ -7,7 +7,7 @@ const collection = {
 
 const defaults = {
   title: "Soup",
-  sections: [{ id: "block_1", block_type: "step", heading: "Cut" }],
+  sections: [{ id: "block_1", mostra_block_type: "step", heading: "Cut" }],
   sidebar: [],
 }
 
@@ -16,15 +16,15 @@ describe("buildUpdatePayload", () => {
     const current = {
       ...defaults,
       title: "Stew",
-      sidebar: [{ block_type: "callout", text: "Hot" }],
+      sidebar: [{ mostra_block_type: "callout", text: "Hot" }],
     }
 
     expect(
       buildUpdatePayload(collection, current, current, defaults, 3)
     ).toEqual({
       title: "Stew",
-      sidebar: [{ block_type: "callout", text: "Hot" }],
-      base_version: 3,
+      sidebar: [{ mostra_block_type: "callout", text: "Hot" }],
+      mostra_base_version: 3,
     })
   })
 
@@ -37,7 +37,7 @@ describe("buildUpdatePayload", () => {
     ).toEqual({
       title: "Soup",
       cover: "cover.png",
-      base_version: null,
+      mostra_base_version: null,
     })
   })
 })

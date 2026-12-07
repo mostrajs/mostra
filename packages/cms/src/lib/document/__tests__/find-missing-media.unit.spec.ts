@@ -29,7 +29,7 @@ describe("findMissingMedia", () => {
         {
           cover: "cover.jpg",
           gallery: ["b.png", "a.pdf", "gone.png"],
-          sections: [{ block_type: "callout", image: "lost.jpg" }],
+          sections: [{ mostra_block_type: "callout", image: "lost.jpg" }],
         },
         read
       )

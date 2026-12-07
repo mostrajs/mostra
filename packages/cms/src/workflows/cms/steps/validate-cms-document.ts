@@ -78,12 +78,12 @@ const findStaleBlockErrors = (
         (storedBlock) =>
           block.id !== undefined &&
           storedBlock.block.id === block.id &&
-          storedBlock.block.block_type === block.block_type &&
+          storedBlock.block.mostra_block_type === block.mostra_block_type &&
           storedBlock.area.name === area.name &&
           (storedBlock.parent?.id ?? null) === (parent?.id ?? null)
       )
 
-      return area.blocks.includes(block.block_type as string) || kept
+      return area.blocks.includes(block.mostra_block_type as string) || kept
         ? []
         : [{ path, message: "This block type is not allowed here" }]
     }
@@ -168,7 +168,7 @@ export const validateCmsDocumentStep = createStep(
     // Without drafts every write is live, a create included, so it is checked as a publish.
     const mode =
       input.mode ??
-      (!collection.drafts || stored?.status === "published"
+      (!collection.drafts || stored?.mostra_status === "published"
         ? "publish"
         : "shape")
     const shapeErrors = findDocumentErrors(registry, collection, checked, {

@@ -72,8 +72,8 @@ describe("findDocumentErrors, on the rules of a model", () => {
       errorsOf(configWithCalloutRule("serverValidation"), {
         notes: "Simmer",
         sections: [
-          { block_type: "callout", body: STIR, image: "med_1" },
-          { block_type: "callout", image: "med_2" },
+          { mostra_block_type: "callout", body: STIR, image: "med_1" },
+          { mostra_block_type: "callout", image: "med_2" },
         ],
       })
     ).toEqual([{ path: "sections.1.body", message: "Describe the image" }])
@@ -84,7 +84,7 @@ describe("findDocumentErrors, on the rules of a model", () => {
     const document = {
       title: "Soup",
       notes: "Simmer",
-      sections: [{ block_type: "callout", image: "med_1" }],
+      sections: [{ mostra_block_type: "callout", image: "med_1" }],
     }
 
     expect(errorsOf(config, document)).toEqual([])
@@ -113,7 +113,7 @@ describe("findDocumentErrors, on the rules of a model", () => {
     expect(
       errorsOf(config, {
         notes: "Simmer",
-        sections: [{ block_type: "callout", body: 1 }],
+        sections: [{ mostra_block_type: "callout", body: 1 }],
       }).map(({ path }) => path)
     ).toEqual(["sections.0.body", "notes"])
   })
@@ -127,7 +127,7 @@ describe("findDocumentErrors, on the rules of a model", () => {
     expect(
       errorsOf(config, {
         notes: "Simmer",
-        sections: [{ block_type: "callout", body: STIR }],
+        sections: [{ mostra_block_type: "callout", body: STIR }],
       })
     ).toEqual([
       { path: "sections.0", message: "Not this way" },
@@ -142,7 +142,7 @@ describe("findDocumentErrors, on the rules of a model", () => {
       .refine(() => false, { path: ["notes"], message: "Never passes" })
     const document = {
       notes: "Simmer",
-      sections: [{ block_type: "callout", image: "med_1" }],
+      sections: [{ mostra_block_type: "callout", image: "med_1" }],
     }
 
     expect(errorsOf(config, document, { beforeFill: true })).toEqual([])

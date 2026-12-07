@@ -42,16 +42,15 @@ A document points at a document of another collection, or of its own collection,
 ```ts
 // src/modules/content/models/content-category.ts
 import { model } from "@medusajs/framework/utils"
+import { collectionColumns } from "@mostrajs/cms"
 import { ContentPage } from "./content-page"
 
 export const ContentCategory = model.define("content_category", {
   id: model.id({ prefix: "cntcat" }).primaryKey(),
   name: model.text().searchable().nullable(),
   pages: model.hasMany(() => ContentPage, { mappedBy: "category" }),
-  status: model.enum(["draft", "published"]).default("draft"),
-  published_at: model.dateTime().nullable(),
-  created_by: model.text().nullable(),
-  updated_by: model.text().nullable(),
+  // mostra_status, mostra_published_at, mostra_created_by, mostra_updated_by
+  ...collectionColumns(),
 })
 ```
 
@@ -62,7 +61,7 @@ What to know about relations in the model:
 - **Make the `belongsTo` nullable**, as content columns are, so a draft can leave it empty.
 - **Keep the `hasMany` out of the target's `.cascades()`.** A cascade would delete the pages along with their category.
 - **When a model has two relations to one target, or a relation to itself, name each in `mappedBy`.** Otherwise DML gives both relations the same name.
-- **A relationship field sits on a collection.** A block holds no relationship field. Give the model of a block type no relation other than its `area`.
+- **A relationship field sits on a collection.** A block holds no relationship field. Give the model of a block type no relation other than its `mostra_area`.
 
 ## Relationship errors
 

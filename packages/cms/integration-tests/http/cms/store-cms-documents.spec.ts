@@ -102,7 +102,7 @@ medusaIntegrationTestRunner({
       const published = (
         await api.post(
           `/admin/cms/collections/recipe/documents/${created.document.id}/publish`,
-          { base_version: created.latest_version.version },
+          { mostra_base_version: created.latest_version.version },
           admin
         )
       ).data
@@ -114,6 +114,35 @@ medusaIntegrationTestRunner({
     }
 
     describe("GET /store/cms/:collection/:id, /slug/:slug and the list", () => {
+      it("serves a project's own status and block type beside the plugin's", async () => {
+        const recipe = await publishRecipe({
+          title: "Bean stew",
+          status: "draft",
+          sections: [
+            {
+              mostra_block_type: "step",
+              heading: "Chop",
+              tips: [
+                { mostra_block_type: "tip", text: "Sharp", block_type: "hint" },
+              ],
+            },
+          ],
+        })
+
+        const { status, data } = await read(`/store/cms/recipe/${recipe.id}`)
+
+        expect(status).toBe(200)
+        expect(data.document.status).toBe("draft")
+        expect(data.document.sections[0].tips).toEqual([
+          {
+            id: expect.stringMatching(/^ttip_/),
+            mostra_block_type: "tip",
+            text: "Sharp",
+            block_type: "hint",
+          },
+        ])
+      })
+
       it("serves a published recipe in the store's shape by id, by slug and in a list", async () => {
         const image = await getContainer()
           .resolve<IFileModuleService>(Modules.FILE)
@@ -129,11 +158,11 @@ medusaIntegrationTestRunner({
           summary: HOT,
           sections: [
             {
-              block_type: "step",
+              mostra_block_type: "step",
               heading: "Chop",
-              tips: [{ block_type: "tip", text: "Sharp" }],
+              tips: [{ mostra_block_type: "tip", text: "Sharp" }],
             },
-            { block_type: "callout", body: HOT, image: image.id },
+            { mostra_block_type: "callout", body: HOT, image: image.id },
           ],
         })
 
@@ -148,24 +177,25 @@ medusaIntegrationTestRunner({
             title: "Bean stew",
             slug: "bean-stew",
             summary: HOT,
-            published_at: expect.any(String),
+            mostra_published_at: expect.any(String),
             updated_at: expect.any(String),
             sections: [
               {
                 id: expect.stringMatching(/^tstep_/),
-                block_type: "step",
+                mostra_block_type: "step",
                 heading: "Chop",
                 tips: [
                   {
                     id: expect.stringMatching(/^ttip_/),
-                    block_type: "tip",
+                    mostra_block_type: "tip",
                     text: "Sharp",
+                    block_type: null,
                   },
                 ],
               },
               {
                 id: expect.stringMatching(/^tcall_/),
-                block_type: "callout",
+                mostra_block_type: "callout",
                 body: HOT,
                 image: { id: image.id, url: image.url },
               },
@@ -174,12 +204,12 @@ medusaIntegrationTestRunner({
         )
         for (const key of [
           "notes",
-          "status",
-          "created_by",
-          "updated_by",
+          "mostra_status",
+          "mostra_created_by",
+          "mostra_updated_by",
           "created_at",
           "deleted_at",
-          "areas",
+          "mostra_areas",
         ]) {
           expect(byId.data.document).not.toHaveProperty(key)
         }
@@ -233,8 +263,8 @@ medusaIntegrationTestRunner({
           [1, 2, 3].map((day) => ({
             title: `Soup ${day}`,
             notes: "Simmer",
-            status: "published" as const,
-            published_at: new Date(`2026-11-0${day}T10:00:00.000Z`),
+            mostra_status: "published" as const,
+            mostra_published_at: new Date(`2026-11-0${day}T10:00:00.000Z`),
           }))
         )
         await content.createTestRecipes([{ title: "Draft", notes: "Simmer" }])
@@ -279,12 +309,12 @@ medusaIntegrationTestRunner({
             title,
             sections: [
               {
-                block_type: "step",
+                mostra_block_type: "step",
                 heading: "Chop",
-                tips: [{ block_type: "tip", text: "Sharp" }],
+                tips: [{ mostra_block_type: "tip", text: "Sharp" }],
               },
-              { block_type: "callout", body: HOT },
-              { block_type: "step", heading: "Cook" },
+              { mostra_block_type: "callout", body: HOT },
+              { mostra_block_type: "step", heading: "Cook" },
             ],
           })
         ).id
@@ -307,9 +337,18 @@ medusaIntegrationTestRunner({
             id,
             title: "Bean stew",
             sections: [
-              expect.objectContaining({ block_type: "step", heading: "Chop" }),
-              expect.objectContaining({ block_type: "callout", body: HOT }),
-              expect.objectContaining({ block_type: "step", heading: "Cook" }),
+              expect.objectContaining({
+                mostra_block_type: "step",
+                heading: "Chop",
+              }),
+              expect.objectContaining({
+                mostra_block_type: "callout",
+                body: HOT,
+              }),
+              expect.objectContaining({
+                mostra_block_type: "step",
+                heading: "Cook",
+              }),
             ],
           },
         ])
@@ -328,19 +367,31 @@ medusaIntegrationTestRunner({
         expect(steps.data.document).toEqual({
           id,
           sections: [
-            { id: expect.any(String), block_type: "step", heading: "Chop" },
-            { id: expect.any(String), block_type: "step", heading: "Cook" },
+            {
+              id: expect.any(String),
+              mostra_block_type: "step",
+              heading: "Chop",
+            },
+            {
+              id: expect.any(String),
+              mostra_block_type: "step",
+              heading: "Cook",
+            },
           ],
         })
         expect(tips.data.document.sections).toEqual([
           {
             id: expect.any(String),
-            block_type: "step",
+            mostra_block_type: "step",
             tips: [
-              { id: expect.any(String), block_type: "tip", text: "Sharp" },
+              {
+                id: expect.any(String),
+                mostra_block_type: "tip",
+                text: "Sharp",
+              },
             ],
           },
-          { id: expect.any(String), block_type: "step", tips: [] },
+          { id: expect.any(String), mostra_block_type: "step", tips: [] },
         ])
       })
 
@@ -442,8 +493,8 @@ medusaIntegrationTestRunner({
         const recipe = await publishRecipe({
           title: "Bean stew",
           sections: [
-            { block_type: "step", heading: "Chop" },
-            { block_type: "step", heading: "Cook" },
+            { mostra_block_type: "step", heading: "Chop" },
+            { mostra_block_type: "step", heading: "Cook" },
           ],
         })
         const url = `/store/cms/recipe/${recipe.id}`
@@ -455,8 +506,10 @@ medusaIntegrationTestRunner({
             `/admin/cms/collections/recipe/documents/${recipe.id}`,
             {
               title: "Bean soup",
-              sections: [{ id: kept.id, block_type: "step", heading: "Chop" }],
-              base_version: recipe.version,
+              sections: [
+                { id: kept.id, mostra_block_type: "step", heading: "Chop" },
+              ],
+              mostra_base_version: recipe.version,
             },
             admin
           )
@@ -465,7 +518,7 @@ medusaIntegrationTestRunner({
 
         await api.post(
           `/admin/cms/collections/recipe/documents/${recipe.id}/publish`,
-          { base_version: draft.latest_version.version },
+          { mostra_base_version: draft.latest_version.version },
           admin
         )
         const after = await read(url)
@@ -473,7 +526,7 @@ medusaIntegrationTestRunner({
         expect(waiting.data).toEqual(before.data)
         expect(after.data.document.title).toBe("Bean soup")
         expect(after.data.document.sections).toEqual([
-          { id: kept.id, block_type: "step", heading: "Chop", tips: [] },
+          { id: kept.id, mostra_block_type: "step", heading: "Chop", tips: [] },
         ])
       })
     })

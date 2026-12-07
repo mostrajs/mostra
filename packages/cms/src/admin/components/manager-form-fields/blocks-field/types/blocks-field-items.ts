@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 
 /** A type the items of a `BlocksField` may have. */
 export type BlocksFieldType = {
-  /** The value an item of this type holds under `block_type`. */
+  /** The value an item of this type holds under `mostra_block_type`. */
   slug: string
   label: string
   /** The name of the item's field whose text value names it in its card's header. */
@@ -20,7 +20,7 @@ export type BlocksFieldRenderBlock = (props: {
 /** An item of a `BlocksField`: its id once saved, its type, and its own values. */
 type BlocksFieldItem = {
   id?: string
-  block_type: string
+  mostra_block_type: string
   [key: string]: unknown
 }
 

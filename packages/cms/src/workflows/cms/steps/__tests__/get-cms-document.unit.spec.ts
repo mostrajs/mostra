@@ -85,7 +85,7 @@ const runStep = async (
 
 describe("getCmsDocumentStep", () => {
   it("reads the document with its area rows and every configured block type", async () => {
-    const query = createQuery([{ id: "trec_1", areas: [] }])
+    const query = createQuery([{ id: "trec_1", mostra_areas: [] }])
 
     await runStep({ collection: "recipe", id: "trec_1" }, query)
 
@@ -94,10 +94,10 @@ describe("getCmsDocumentStep", () => {
         entity: "test_recipe",
         fields: [
           "*",
-          "areas.*",
-          "areas.steps.*",
-          "areas.callouts.*",
-          "areas.tips.*",
+          "mostra_areas.*",
+          "mostra_areas.steps.*",
+          "mostra_areas.callouts.*",
+          "mostra_areas.tips.*",
         ],
         filters: { id: "trec_1" },
       },
@@ -108,19 +108,33 @@ describe("getCmsDocumentStep", () => {
   it("returns the document's columns, its area rows without their blocks, and each area under its name", async () => {
     const area = {
       id: "tsec_1",
-      name: "sections",
-      parent_id: null,
+      mostra_name: "sections",
+      mostra_parent_id: null,
       recipe_id: "trec_1",
-      steps: [{ id: "tstep_1", heading: "Chop", rank: 1, area_id: "tsec_1" }],
-      callouts: [{ id: "tcall_1", body: "Hot", rank: 0, area_id: "tsec_1" }],
+      steps: [
+        {
+          id: "tstep_1",
+          heading: "Chop",
+          mostra_rank: 1,
+          mostra_area_id: "tsec_1",
+        },
+      ],
+      callouts: [
+        {
+          id: "tcall_1",
+          body: "Hot",
+          mostra_rank: 0,
+          mostra_area_id: "tsec_1",
+        },
+      ],
     }
     const query = createQuery([
       {
         id: "trec_1",
-        status: "draft",
+        mostra_status: "draft",
         updated_at: "2026-11-09T10:00:00.000Z",
         title: "Soup",
-        areas: [area],
+        mostra_areas: [area],
       },
     ])
 
@@ -131,13 +145,15 @@ describe("getCmsDocumentStep", () => {
 
     expect(document).toEqual({
       id: "trec_1",
-      status: "draft",
+      mostra_status: "draft",
       updated_at: "2026-11-09T10:00:00.000Z",
       title: "Soup",
-      areas: [{ id: "tsec_1", name: "sections", parent_id: null }],
+      mostra_areas: [
+        { id: "tsec_1", mostra_name: "sections", mostra_parent_id: null },
+      ],
       sections: [
-        { ...area.callouts[0], block_type: "callout" },
-        { ...area.steps[0], block_type: "step", tips: [] },
+        { ...area.callouts[0], mostra_block_type: "callout" },
+        { ...area.steps[0], mostra_block_type: "step", tips: [] },
       ],
     })
   })
@@ -147,21 +163,27 @@ describe("getCmsDocumentStep", () => {
     const query = createQuery([
       {
         id: "trec_1",
-        areas: [
+        mostra_areas: [
           {
             id: "tsec_1",
-            name: "sections",
-            parent_id: null,
-            steps: [{ id: "tstep_1", rank: 0, area_id: "tsec_1" }],
+            mostra_name: "sections",
+            mostra_parent_id: null,
+            steps: [
+              { id: "tstep_1", mostra_rank: 0, mostra_area_id: "tsec_1" },
+            ],
           },
           {
             id: "tsec_2",
-            name: "tips",
-            parent_id: "tstep_1",
-            tips: [{ id: "ttip_1", rank: 0, area_id: "tsec_2" }],
+            mostra_name: "tips",
+            mostra_parent_id: "tstep_1",
+            tips: [{ id: "ttip_1", mostra_rank: 0, mostra_area_id: "tsec_2" }],
           },
-          { id: "tsec_3", name: "tips", parent_id: "tstep_gone" },
-          { id: "tsec_4", name: "tips", parent_id: "tstep_gone_too" },
+          { id: "tsec_3", mostra_name: "tips", mostra_parent_id: "tstep_gone" },
+          {
+            id: "tsec_4",
+            mostra_name: "tips",
+            mostra_parent_id: "tstep_gone_too",
+          },
         ],
       },
     ])
@@ -174,7 +196,12 @@ describe("getCmsDocumentStep", () => {
     )
 
     expect((document.sections as Record<string, unknown>[])[0].tips).toEqual([
-      { id: "ttip_1", rank: 0, area_id: "tsec_2", block_type: "tip" },
+      {
+        id: "ttip_1",
+        mostra_rank: 0,
+        mostra_area_id: "tsec_2",
+        mostra_block_type: "tip",
+      },
     ])
     expect(logger.warn).toHaveBeenCalledTimes(1)
     expect(logger.warn).toHaveBeenCalledWith(
@@ -200,7 +227,7 @@ describe("getCmsDocumentStep", () => {
   })
 
   it("reads only the document's columns when the areas are left out", async () => {
-    const query = createQuery([{ id: "trec_1", status: "draft" }])
+    const query = createQuery([{ id: "trec_1", mostra_status: "draft" }])
 
     const document = await runStep(
       { collection: "recipe", id: "trec_1", with_areas: false },
@@ -211,7 +238,7 @@ describe("getCmsDocumentStep", () => {
       expect.objectContaining({ fields: ["*"] }),
       {}
     )
-    expect(document).toEqual({ id: "trec_1", status: "draft" })
+    expect(document).toEqual({ id: "trec_1", mostra_status: "draft" })
   })
 
   it("answers not found for an unknown or deleted document", async () => {
@@ -238,7 +265,7 @@ describe("getCmsDocumentStep", () => {
 
     expect(query.graph.mock.calls[0][0].filters).toEqual({
       slug: "soup",
-      status: "published",
+      mostra_status: "published",
     })
   })
 
@@ -304,9 +331,18 @@ describe("getCmsDocumentStep", () => {
       {
         id: "trec_1",
         title: "Soup",
-        areas: [
-          { id: "tsec_1", name: "sections", parent_id: null, steps: [] },
-          { id: "tsec_2", name: "tips", parent_id: "tstep_unread" },
+        mostra_areas: [
+          {
+            id: "tsec_1",
+            mostra_name: "sections",
+            mostra_parent_id: null,
+            steps: [],
+          },
+          {
+            id: "tsec_2",
+            mostra_name: "tips",
+            mostra_parent_id: "tstep_unread",
+          },
         ],
       },
     ])
@@ -323,14 +359,14 @@ describe("getCmsDocumentStep", () => {
     )
 
     expect(query.graph.mock.calls[0][0].fields.sort()).toEqual([
-      "areas.id",
-      "areas.name",
-      "areas.parent_id",
-      "areas.steps.area_id",
-      "areas.steps.heading",
-      "areas.steps.id",
-      "areas.steps.rank",
       "id",
+      "mostra_areas.id",
+      "mostra_areas.mostra_name",
+      "mostra_areas.mostra_parent_id",
+      "mostra_areas.steps.heading",
+      "mostra_areas.steps.id",
+      "mostra_areas.steps.mostra_area_id",
+      "mostra_areas.steps.mostra_rank",
       "title",
     ])
     expect(logger.warn).not.toHaveBeenCalled()

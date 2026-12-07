@@ -7,7 +7,7 @@ import type { PreparedFields } from "../../field/types/prepared-fields"
 /** A block type, written through the generated methods of `key`. */
 export type RegistryBlock<TText = ClientText> = PreparedFields<TText> & {
   key: string
-  /** The `block_type` of its blocks. */
+  /** The `mostra_block_type` of its blocks. */
   slug: string
   /** The prefix of the model's ids, unique across every registered model. */
   idPrefix: string

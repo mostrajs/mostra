@@ -9,8 +9,8 @@ export const TestSettings = model.define("test_settings", {
   featured_recipe: model
     .belongsTo(() => TestRecipe, { mappedBy: "featured_in" })
     .nullable(),
-  status: model.enum(["draft", "published"]).default("draft"),
-  published_at: model.dateTime().nullable(),
-  created_by: model.text().nullable(),
-  updated_by: model.text().nullable(),
+  mostra_status: model.enum(["draft", "published"]).default("draft"),
+  mostra_published_at: model.dateTime().nullable(),
+  mostra_created_by: model.text().nullable(),
+  mostra_updated_by: model.text().nullable(),
 })

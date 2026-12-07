@@ -13,11 +13,11 @@ describe("listMediaSlots", () => {
       gallery: ["b.png", "a.pdf"],
       sections: [
         {
-          block_type: "step",
+          mostra_block_type: "step",
           heading: "Cut",
-          tips: [{ block_type: "step", tips: [] }],
+          tips: [{ mostra_block_type: "step", tips: [] }],
         },
-        { block_type: "callout", image: "callout.jpg" },
+        { mostra_block_type: "callout", image: "callout.jpg" },
       ],
     }
 

@@ -67,7 +67,7 @@ type DocumentEditFormProps = {
  * slug is locked until the editor unlocks it, unless its field turns the lock off.
  *
  * The form edits the latest version: its fields come from the version's snapshot, or from the row for a
- * document without versions, and a save sends the version's number back as `base_version`. A published
+ * document without versions, and a save sends the version's number back as `mostra_base_version`. A published
  * document's save is a draft until **Publish changes** in the status section; a save or publish from an
  * outdated form shows the server's message with **Reload**, keeping what the editor typed until then.
  *

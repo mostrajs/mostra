@@ -29,7 +29,7 @@ type StoredRows = { key: string; rows: Record<string, unknown>[] }[]
  */
 const createTestModuleService = () => ({
   updateTestRecipes: jest.fn(async (rows: Record<string, unknown>[]) =>
-    rows.map((row) => ({ ...row, status: "draft" }))
+    rows.map((row) => ({ ...row, mostra_status: "draft" }))
   ),
   updateTestSteps: jest.fn(async (rows: Record<string, unknown>[]) => rows),
   updateTestTips: jest.fn(async (rows: Record<string, unknown>[]) => rows),
@@ -97,7 +97,7 @@ const catchFailure = async (call: Promise<unknown>) => {
 const UPDATE: DocumentWrite["update"] = [
   {
     key: "TestRecipe",
-    rows: [{ id: "trec_1", notes: null, updated_by: "user_2" }],
+    rows: [{ id: "trec_1", notes: null, mostra_updated_by: "user_2" }],
   },
 ]
 
@@ -105,23 +105,32 @@ const STORED = {
   id: "trec_1",
   title: "Soup",
   notes: "Simmer",
-  created_by: "user_1",
-  updated_by: "user_1",
-  areas: [{ id: "tsec_1", name: "sections", parent_id: null }],
+  mostra_created_by: "user_1",
+  mostra_updated_by: "user_1",
+  mostra_areas: [
+    { id: "tsec_1", mostra_name: "sections", mostra_parent_id: null },
+  ],
   sections: [
     {
       id: "tstep_1",
-      block_type: "step",
+      mostra_block_type: "step",
       heading: "Chop",
-      rank: 0,
-      area_id: "tsec_1",
+      mostra_rank: 0,
+      mostra_area_id: "tsec_1",
     },
   ],
 }
 
 const STEP_UPDATE: DocumentWrite["update"][number] = {
   key: "TestStep",
-  rows: [{ id: "tstep_1", heading: "Dice", rank: 1, area_id: "tsec_2" }],
+  rows: [
+    {
+      id: "tstep_1",
+      heading: "Dice",
+      mostra_rank: 1,
+      mostra_area_id: "tsec_2",
+    },
+  ],
 }
 
 describe("updateCmsDocumentContentStep", () => {
@@ -150,7 +159,7 @@ describe("updateCmsDocumentContentStep", () => {
     })
 
     expect(service.updateTestRecipes).toHaveBeenLastCalledWith([
-      { id: "trec_1", notes: "Simmer", updated_by: "user_1" },
+      { id: "trec_1", notes: "Simmer", mostra_updated_by: "user_1" },
     ])
   })
 
@@ -180,7 +189,12 @@ describe("updateCmsDocumentContentStep", () => {
     })
 
     expect(service.updateTestSteps).toHaveBeenLastCalledWith([
-      { id: "tstep_1", heading: "Chop", rank: 0, area_id: "tsec_1" },
+      {
+        id: "tstep_1",
+        heading: "Chop",
+        mostra_rank: 0,
+        mostra_area_id: "tsec_1",
+      },
     ])
   })
 
@@ -195,10 +209,10 @@ describe("updateCmsDocumentContentStep", () => {
           tips: [
             {
               id: "ttip_1",
-              block_type: "tip",
+              mostra_block_type: "tip",
               text: "Sharp",
-              rank: 0,
-              area_id: "tsec_2",
+              mostra_rank: 0,
+              mostra_area_id: "tsec_2",
             },
           ],
         },
@@ -211,7 +225,14 @@ describe("updateCmsDocumentContentStep", () => {
         update: [
           {
             key: "TestTip",
-            rows: [{ id: "ttip_1", text: "Blunt", rank: 3, area_id: "tsec_1" }],
+            rows: [
+              {
+                id: "ttip_1",
+                text: "Blunt",
+                mostra_rank: 3,
+                mostra_area_id: "tsec_1",
+              },
+            ],
           },
         ],
         stored,
@@ -223,7 +244,7 @@ describe("updateCmsDocumentContentStep", () => {
     })
 
     expect(service.updateTestTips).toHaveBeenLastCalledWith([
-      { id: "ttip_1", text: "Sharp", rank: 0, area_id: "tsec_2" },
+      { id: "ttip_1", text: "Sharp", mostra_rank: 0, mostra_area_id: "tsec_2" },
     ])
   })
 
@@ -247,7 +268,7 @@ describe("updateCmsDocumentContentStep", () => {
     expect(error.getStepResponse().output).toEqual([
       {
         key: "TestRecipe",
-        rows: [{ id: "trec_1", notes: "Simmer", updated_by: "user_1" }],
+        rows: [{ id: "trec_1", notes: "Simmer", mostra_updated_by: "user_1" }],
       },
     ])
   })

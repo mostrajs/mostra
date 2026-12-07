@@ -1,4 +1,5 @@
 import { model } from "@medusajs/framework/utils"
+import { collectionColumns } from "../../../../src/lib/collection/collection-columns"
 import { TestSection } from "./test-section"
 import { TestSettings } from "./test-settings"
 
@@ -11,6 +12,8 @@ export const TestRecipe = model
     vegan: model.boolean().default(false),
     cooked_at: model.dateTime().nullable(),
     difficulty: model.enum(["easy", "hard"]).default("easy"),
+    // The project's own field, beside the plugin's `mostra_status`.
+    status: model.text().nullable(),
     labels: model.array().nullable(),
     cover: model.text().nullable(),
     gallery: model.array().nullable(),
@@ -18,7 +21,7 @@ export const TestRecipe = model
     summary: model.text().nullable(),
     extra: model.json().nullable(),
     metadata: model.json().nullable(),
-    areas: model.hasMany(() => TestSection, { mappedBy: "recipe" }),
+    mostra_areas: model.hasMany(() => TestSection, { mappedBy: "recipe" }),
     // A recipe pointing at another, or at itself; neither side cascades, so a delete keeps the other.
     related_recipe: model
       .belongsTo(() => TestRecipe, { mappedBy: "related_by" })
@@ -29,12 +32,9 @@ export const TestRecipe = model
     featured_in: model.hasMany(() => TestSettings, {
       mappedBy: "featured_recipe",
     }),
-    status: model.enum(["draft", "published"]).default("draft"),
-    published_at: model.dateTime().nullable(),
-    created_by: model.text().nullable(),
-    updated_by: model.text().nullable(),
+    ...collectionColumns(),
   })
-  .cascades({ delete: ["areas"] })
+  .cascades({ delete: ["mostra_areas"] })
   .indexes([
     {
       name: "IDX_test_recipe_slug_unique",

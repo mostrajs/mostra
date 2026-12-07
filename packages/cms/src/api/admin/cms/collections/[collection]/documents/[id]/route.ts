@@ -29,25 +29,25 @@ export const GET = async (
  * out stays as it was. A draft's row is written too; a published document's row waits for a publish.
  *
  * @param req - The request, with the collection and the document's id in its params and the changed
- * columns, with `base_version`, as its body.
+ * columns, with `mostra_base_version`, as its body.
  * @param res - The response.
  * @throws `NOT_FOUND` for an unknown or deleted document, as a 404; `INVALID_DATA` for a body or a
  * resulting document that does not fit the collection, as a 400; and `DUPLICATE_ERROR` for a unique
- * value another document holds, as a 422; `NOT_ALLOWED` for a `base_version` that is no longer the
+ * value another document holds, as a 422; `NOT_ALLOWED` for a `mostra_base_version` that is no longer the
  * latest, as a 400.
  */
 export const POST = async (
   req: AuthenticatedMedusaRequest<Record<string, unknown>>,
   res: MedusaResponse
 ) => {
-  const { base_version, ...document } = req.body
+  const { mostra_base_version: baseVersion, ...document } = req.body
   const { result } = await updateCmsDocumentWorkflow(req.scope).run({
     input: {
       collection: req.params.collection,
       id: req.params.id,
       actor_id: req.auth_context.actor_id,
       document,
-      base_version: base_version as number | null | undefined,
+      base_version: baseVersion as number | null | undefined,
     },
   })
 

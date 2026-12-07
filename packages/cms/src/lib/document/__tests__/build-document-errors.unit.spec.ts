@@ -19,13 +19,13 @@ describe("buildDocumentErrors", () => {
         {
           code: "unrecognized_keys",
           path: [],
-          keys: ["id", "status"],
+          keys: ["id", "mostra_status"],
           message: "Unrecognized keys",
         },
       ])
     ).toEqual([
       { path: "id", message: "Unknown field" },
-      { path: "status", message: "Unknown field" },
+      { path: "mostra_status", message: "Unknown field" },
     ])
   })
 })

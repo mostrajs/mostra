@@ -281,10 +281,10 @@ describe("buildDocumentSchema", () => {
 
   it("refuses unknown keys, system and CMS columns among them", () => {
     expect(
-      errorsOf({ notes: "Simmer", id: "trec_1", status: "published" })
+      errorsOf({ notes: "Simmer", id: "trec_1", mostra_status: "published" })
     ).toEqual([
       { path: "id", message: "Unknown field" },
-      { path: "status", message: "Unknown field" },
+      { path: "mostra_status", message: "Unknown field" },
     ])
   })
 
@@ -761,7 +761,7 @@ describe("buildDocumentSchema, on rich text", () => {
           notes: "Simmer",
           sections: [
             {
-              block_type: "callout",
+              mostra_block_type: "callout",
               body: buildRichText({
                 type: "text",
                 text: "a",
@@ -791,9 +791,9 @@ describe("buildDocumentSchema, on areas", () => {
       areaErrorsOf({
         notes: "Simmer",
         sections: [
-          { block_type: "step", heading: "Chop" },
-          { id: "tcall_1", block_type: "callout", body: HOT },
-          { block_type: "step", heading: null },
+          { mostra_block_type: "step", heading: "Chop" },
+          { id: "tcall_1", mostra_block_type: "callout", body: HOT },
+          { mostra_block_type: "step", heading: null },
         ],
       })
     ).toEqual([])
@@ -808,7 +808,7 @@ describe("buildDocumentSchema, on areas", () => {
       areaErrorsOf(
         {
           notes: "Simmer",
-          sections: [{ id: "tcall_1", block_type: "callout" }],
+          sections: [{ id: "tcall_1", mostra_block_type: "callout" }],
         },
         {},
         onlySteps
@@ -819,8 +819,8 @@ describe("buildDocumentSchema, on areas", () => {
         {
           notes: "Simmer",
           sections: [
-            { id: "tcall_1", block_type: "callout", body: HOT },
-            { block_type: "banner" },
+            { id: "tcall_1", mostra_block_type: "callout", body: HOT },
+            { mostra_block_type: "banner" },
           ],
         },
         {},
@@ -837,17 +837,20 @@ describe("buildDocumentSchema, on areas", () => {
       pathsOf(
         areaErrorsOf({
           notes: "Simmer",
-          sections: [{ heading: "Chop" }, { block_type: "step", nope: 1 }],
+          sections: [
+            { heading: "Chop" },
+            { mostra_block_type: "step", nope: 1 },
+          ],
         })
       )
-    ).toEqual(["sections.0.block_type", "sections.1.nope"])
+    ).toEqual(["sections.0.mostra_block_type", "sections.1.nope"])
   })
 
   it("requires a block's publish fields at their path only at publish", () => {
     const document = {
       title: "Soup",
       notes: "Simmer",
-      sections: [{ block_type: "step" }],
+      sections: [{ mostra_block_type: "step" }],
     }
 
     expect(areaErrorsOf(document)).toEqual([])
@@ -861,7 +864,7 @@ describe("buildDocumentSchema, on areas", () => {
       config.collections[0].areas!.sections.minRows = 1
       config.collections[0].areas!.sections.maxRows = 2
     }
-    const callout = { block_type: "callout", body: HOT }
+    const callout = { mostra_block_type: "callout", body: HOT }
 
     expect(
       areaErrorsOf({ notes: "Simmer", sections: [] }, {}, bounded)
@@ -889,7 +892,10 @@ describe("buildDocumentSchema, on areas", () => {
   it("applies a block field's validation with its own message", () => {
     expect(
       areaErrorsOf(
-        { notes: "Simmer", sections: [{ block_type: "step", heading: "Go" }] },
+        {
+          notes: "Simmer",
+          sections: [{ mostra_block_type: "step", heading: "Go" }],
+        },
         {
           blockSchemas: {
             step: {
@@ -914,7 +920,7 @@ describe("buildDocumentSchema, on areas", () => {
     ).toEqual([])
     expect(
       areaErrorsOf(
-        { sections: [{ block_type: "step" }] },
+        { sections: [{ mostra_block_type: "step" }] },
         { mode: "publish", partial: true }
       )
     ).toEqual([{ path: "sections.0.heading", message: "Required" }])
@@ -929,9 +935,9 @@ describe("buildDocumentSchema, on areas", () => {
           notes: "Simmer",
           sections: [
             {
-              block_type: "step",
+              mostra_block_type: "step",
               heading: "Chop",
-              tips: [{ block_type: "tip", text: "javascript:alert(1)" }],
+              tips: [{ mostra_block_type: "tip", text: "javascript:alert(1)" }],
             },
           ],
         },
@@ -958,9 +964,9 @@ describe("buildDocumentSchema, on areas", () => {
         notes: "Simmer",
         sections: [
           {
-            block_type: "step",
+            mostra_block_type: "step",
             heading: "Chop",
-            tips: [{ block_type: "tip", text: "Sharp\u0000" }],
+            tips: [{ mostra_block_type: "tip", text: "Sharp\u0000" }],
           },
         ],
       })
@@ -975,14 +981,14 @@ describe("buildDocumentSchema, on areas", () => {
         notes: "Simmer",
         sections: [
           {
-            block_type: "step",
+            mostra_block_type: "step",
             heading: "Chop",
             tips: [
-              { block_type: "step", heading: "Halve" },
-              { id: "ttip_1", block_type: "tip", text: "Sharp knife" },
+              { mostra_block_type: "step", heading: "Halve" },
+              { id: "ttip_1", mostra_block_type: "tip", text: "Sharp knife" },
             ],
           },
-          { block_type: "step", heading: "Cook" },
+          { mostra_block_type: "step", heading: "Cook" },
         ],
       })
     ).toEqual([])
@@ -992,14 +998,15 @@ describe("buildDocumentSchema, on areas", () => {
     const withCallout = (callout: Record<string, unknown>) =>
       areaErrorsOf({
         notes: "Simmer",
-        sections: [{ block_type: "step", tips: [callout] }],
+        sections: [{ mostra_block_type: "step", tips: [callout] }],
       })
 
-    expect(pathsOf(withCallout({ block_type: "callout", body: HOT }))).toEqual([
-      "sections.0.tips.0.id",
-      "sections.0.tips.0.body",
-    ])
-    expect(withCallout({ id: "tcall_1", block_type: "callout" })).toEqual([])
+    expect(
+      pathsOf(withCallout({ mostra_block_type: "callout", body: HOT }))
+    ).toEqual(["sections.0.tips.0.id", "sections.0.tips.0.body"])
+    expect(
+      withCallout({ id: "tcall_1", mostra_block_type: "callout" })
+    ).toEqual([])
   })
 
   it("requires a tip's text to publish, at its path", () => {
@@ -1009,9 +1016,12 @@ describe("buildDocumentSchema, on areas", () => {
         notes: "Simmer",
         sections: [
           {
-            block_type: "step",
+            mostra_block_type: "step",
             heading: "Chop",
-            tips: [{ block_type: "tip", text: "Sharp" }, { block_type: "tip" }],
+            tips: [
+              { mostra_block_type: "tip", text: "Sharp" },
+              { mostra_block_type: "tip" },
+            ],
           },
         ],
       },
@@ -1029,11 +1039,11 @@ describe("buildDocumentSchema, on areas", () => {
     const document = (tips: unknown[]) => ({
       title: "Soup",
       notes: "Simmer",
-      sections: [{ block_type: "step", heading: "Chop", tips }],
+      sections: [{ mostra_block_type: "step", heading: "Chop", tips }],
     })
     const twoTips = [
-      { block_type: "tip", text: "Sharp" },
-      { block_type: "tip", text: "Hot" },
+      { mostra_block_type: "tip", text: "Sharp" },
+      { mostra_block_type: "tip", text: "Hot" },
     ]
 
     expect(areaErrorsOf(document([]), {}, bounded)).toEqual([])
@@ -1056,8 +1066,8 @@ describe("buildDocumentSchema, on areas", () => {
           notes: "Simmer",
           sections: [
             {
-              block_type: "step",
-              tips: [{ block_type: "step", tips: [] }],
+              mostra_block_type: "step",
+              tips: [{ mostra_block_type: "step", tips: [] }],
             },
           ],
         },
@@ -1071,11 +1081,11 @@ describe("buildDocumentSchema, on areas", () => {
           notes: "Simmer",
           sections: [
             {
-              block_type: "step",
+              mostra_block_type: "step",
               tips: [
                 {
-                  block_type: "step",
-                  tips: [{ block_type: "tip", text: "Too deep" }],
+                  mostra_block_type: "step",
+                  tips: [{ mostra_block_type: "tip", text: "Too deep" }],
                 },
               ],
             },
@@ -1104,7 +1114,9 @@ describe("buildDocumentSchema, on areas", () => {
       { mode: "shape" }
     ).safeParse({
       notes: "Simmer",
-      sections: [{ block_type: "step", tips: [{ block_type: "tip" }] }],
+      sections: [
+        { mostra_block_type: "step", tips: [{ mostra_block_type: "tip" }] },
+      ],
     })
 
     expect(

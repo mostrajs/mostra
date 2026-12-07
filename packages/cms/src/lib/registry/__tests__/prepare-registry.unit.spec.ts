@@ -50,10 +50,10 @@ const defineDocumentModel = (
   model.define(name, {
     id: model.id(prefix ? { prefix } : {}).primaryKey(),
     title: model.text().nullable(),
-    status: model.enum(["draft", "published"]).default("draft"),
-    published_at: model.dateTime().nullable(),
-    created_by: model.text().nullable(),
-    updated_by: model.text().nullable(),
+    mostra_status: model.enum(["draft", "published"]).default("draft"),
+    mostra_published_at: model.dateTime().nullable(),
+    mostra_created_by: model.text().nullable(),
+    mostra_updated_by: model.text().nullable(),
     ...columns,
   })
 
@@ -257,7 +257,7 @@ describe("prepareRegistry", () => {
     expect(recipe.admin.table).toEqual({
       columns: [
         { field: "title" },
-        { system: "status" },
+        { system: "mostra_status" },
         { system: "updated_at" },
       ],
     })
@@ -277,7 +277,7 @@ describe("prepareRegistry", () => {
     expect(prepareRegistry(config).collections.recipe.admin.table).toEqual({
       columns: [
         { system: "id" },
-        { system: "status" },
+        { system: "mostra_status" },
         { system: "updated_at" },
       ],
     })
@@ -440,6 +440,7 @@ describe("prepareRegistry", () => {
       "vegan",
       "cooked_at",
       "difficulty",
+      "status",
       "labels",
       "cover",
       "gallery",
@@ -592,9 +593,9 @@ describe("prepareRegistry", () => {
     const { columns } = prepareRegistry(buildTestConfig()).collections.recipe
 
     expect(columns).toEqual(
-      expect.arrayContaining(["title", "status", "updated_at"])
+      expect.arrayContaining(["title", "mostra_status", "updated_at"])
     )
-    for (const name of ["extra", "metadata", "labels", "areas"]) {
+    for (const name of ["extra", "metadata", "labels", "mostra_areas"]) {
       expect(columns).not.toContain(name)
     }
   })
@@ -607,8 +608,8 @@ describe("prepareRegistry", () => {
       table: {
         columns: [
           { system: "id" },
-          { system: "status" },
-          { system: "published_version" },
+          { system: "mostra_status" },
+          { system: "mostra_published_version" },
           { system: "created_at" },
           { system: "updated_at" },
         ],
@@ -898,7 +899,7 @@ describe("prepareRegistry", () => {
           table: { columns: [{ system: "deleted_at" as never }] },
         }
       },
-      'admin "table" column [0] needs a "field" or a "system" of id, status, published_version, created_at, updated_at',
+      'admin "table" column [0] needs a "field" or a "system" of id, mostra_status, mostra_published_version, created_at, updated_at',
     ],
     [
       "a table with no columns",
@@ -1723,9 +1724,31 @@ describe("prepareRegistry", () => {
     [
       "a CMS column listed as a field",
       (config) => {
-        config.collections[0].fields!.status = { type: "text", label: "Status" }
+        config.collections[0].fields!.mostra_status = {
+          type: "text",
+          label: "Status",
+        }
       },
-      '"status" is managed by the CMS, so it cannot be a field',
+      '"mostra_status" is managed by the CMS, so it cannot be a field',
+    ],
+    ...["mostra_published_at", "mostra_created_by", "mostra_updated_by"].map(
+      (name): [string, (config: Config) => void, string] => [
+        `${name} listed as a field`,
+        (config) => {
+          config.collections[0].fields![name] = { type: "text", label: "Own" }
+        },
+        `"${name}" is managed by the CMS, so it cannot be a field`,
+      ]
+    ),
+    [
+      "a block's rank listed as a field",
+      (config) => {
+        config.blocks![0].fields!.mostra_rank = {
+          type: "number",
+          label: "Rank",
+        }
+      },
+      'block "step": "mostra_rank" is managed by the CMS, so it cannot be a field',
     ],
     [
       "metadata listed as a field",
@@ -2104,26 +2127,30 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
     )
   })
 
-  it.each(["status", "published_at", "created_by", "updated_by"])(
-    "refuses a model without %s",
-    (name) => {
-      const documentModel = defineDocumentModel("test_doc", {
-        columns: { [name]: model.number().nullable() },
-      })
-
-      expect(errorOf(configWithModel(documentModel))).toContain(
-        `needs a "${name}"`
-      )
-    }
-  )
-
-  it("refuses a status with other choices", () => {
+  it.each([
+    "mostra_status",
+    "mostra_published_at",
+    "mostra_created_by",
+    "mostra_updated_by",
+  ])("refuses a model without %s", (name) => {
     const documentModel = defineDocumentModel("test_doc", {
-      columns: { status: model.enum(["draft", "live"]).default("draft") },
+      columns: { [name]: model.number().nullable() },
     })
 
     expect(errorOf(configWithModel(documentModel))).toContain(
-      '"status" must be an enum of draft and published'
+      `needs a "${name}"`
+    )
+  })
+
+  it("refuses a status with other choices", () => {
+    const documentModel = defineDocumentModel("test_doc", {
+      columns: {
+        mostra_status: model.enum(["draft", "live"]).default("draft"),
+      },
+    })
+
+    expect(errorOf(configWithModel(documentModel))).toContain(
+      '"mostra_status" must be an enum of draft and published'
     )
   })
 
@@ -2150,6 +2177,16 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
       errorOf(configWithModel(defineDocumentModel("mostra_doc")))
     ).toContain('collection "recipe": the table "mostra_doc" of MostraDoc')
   })
+
+  it("refuses a column under the prefix of Mostra's packages", () => {
+    const documentModel = defineDocumentModel("test_doc", {
+      columns: { mostra_rank: model.number().nullable() },
+    })
+
+    expect(errorOf(configWithModel(documentModel))).toContain(
+      'collection "recipe": "mostra_rank" of TestDoc starts with "mostra_"'
+    )
+  })
 })
 
 /**
@@ -2157,7 +2194,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
  * in one relation.
  *
  * @param options - What to break: the document's or the area's cascade, the owner's nullability, the
- * check, the block's id prefix, or the area model's `name` and `parent_id`.
+ * check, the block's id prefix, or the area model's `mostra_name` and `mostra_parent_id`.
  * @returns The three models.
  */
 const defineKitModels = ({
@@ -2180,24 +2217,26 @@ const defineKitModels = ({
   // The model's columns are typed loosely, so its relation names are unknown to `cascades`.
   const Kit = defineDocumentModel("test_kit", {
     prefix: "tkit",
-    columns: { areas: model.hasMany(() => KitArea, { mappedBy: "kit" }) },
-  }).cascades({ delete: (cascadeAreas ? ["areas"] : []) as never[] })
-  const owner = model.belongsTo(() => Kit, { mappedBy: "areas" })
+    columns: {
+      mostra_areas: model.hasMany(() => KitArea, { mappedBy: "kit" }),
+    },
+  }).cascades({ delete: (cascadeAreas ? ["mostra_areas"] : []) as never[] })
+  const owner = model.belongsTo(() => Kit, { mappedBy: "mostra_areas" })
   const KitArea = model
     .define("test_kit_area", {
       id: model.id({ prefix: "tkarea" }).primaryKey(),
-      ...(areaName ? { name: model.text() } : {}),
-      ...(areaParent ? { parent_id: model.text().nullable() } : {}),
+      ...(areaName ? { mostra_name: model.text() } : {}),
+      ...(areaParent ? { mostra_parent_id: model.text().nullable() } : {}),
       kit: nullableOwner ? owner.nullable() : owner,
-      blocks: model.hasMany(() => KitBlock, { mappedBy: "area" }),
+      blocks: model.hasMany(() => KitBlock, { mappedBy: "mostra_area" }),
     })
     .cascades({ delete: cascadeBlocks ? ["blocks"] : [] })
     .checks([{ name: "CHK_kit_owner", expression: check }])
   const KitBlock = model.define("test_kit_block", {
     id: model.id({ prefix: blockPrefix }).primaryKey(),
     body: model.text().nullable(),
-    area: model.belongsTo(() => KitArea, { mappedBy: "blocks" }),
-    rank: model.number().default(0),
+    mostra_area: model.belongsTo(() => KitArea, { mappedBy: "blocks" }),
+    mostra_rank: model.number().default(0),
   })
 
   return { Kit, KitArea, KitBlock }
@@ -2382,7 +2421,7 @@ describe("prepareRegistry, on blocks and areas", () => {
       (config) => {
         config.blocks![1].model = defineKitModels().KitBlock
       },
-      'area: the "areas" and "area" relations point at more than one model: TestSection, TestKitArea',
+      'area: the "mostra_areas" and "mostra_area" relations point at more than one model: TestSection, TestKitArea',
     ],
     [
       "a block slug that is not snake_case",
@@ -2404,11 +2443,13 @@ describe("prepareRegistry, on blocks and areas", () => {
         config.blocks![1].model = defineDocumentModel("test_loose", {
           prefix: "tloose",
           columns: {
-            area: model.belongsTo(() => TestSection, { mappedBy: "loose" }),
+            mostra_area: model.belongsTo(() => TestSection, {
+              mappedBy: "loose",
+            }),
           },
         })
       },
-      'block "callout": needs a "rank" number column',
+      'block "callout": needs a "mostra_rank" number column',
     ],
     [
       "a block without an area relation",
@@ -2417,20 +2458,20 @@ describe("prepareRegistry, on blocks and areas", () => {
           prefix: "tloose",
         })
       },
-      'block "callout": needs an "area" belongsTo to the area model',
+      'block "callout": needs a "mostra_area" belongsTo to the area model',
     ],
     [
       "a block the area model has no hasMany to",
       (config) => {
-        config.blocks![1].model = defineDocumentModel("test_loose", {
-          prefix: "tloose",
-          columns: {
-            body: model.text().nullable(),
-            image: model.text().nullable(),
-            rank: model.number().default(0),
-            area: model.belongsTo(() => TestSection, { mappedBy: "loose" }),
-          },
-        })
+        config.blocks![1].model = model.define("test_loose", {
+          id: model.id({ prefix: "tloose" }).primaryKey(),
+          body: model.text().nullable(),
+          image: model.text().nullable(),
+          mostra_rank: model.number().default(0),
+          mostra_area: model.belongsTo(() => TestSection, {
+            mappedBy: "loose" as never,
+          }),
+        }) as never
       },
       "area: TestSection needs a hasMany to TestLoose",
     ],
@@ -2438,19 +2479,19 @@ describe("prepareRegistry, on blocks and areas", () => {
       "a block slug field on a column that is not text",
       (config) => {
         config.blocks![0].fields = {
-          rank: { type: "slug", label: "Slug", from: "heading" },
+          mostra_rank: { type: "slug", label: "Slug", from: "heading" },
         }
       },
-      'block "step": slug "rank" needs a text column',
+      'block "step": slug "mostra_rank" needs a text column',
     ],
     [
       "a block slug built from a column that is not text",
       (config) => {
         config.blocks![0].fields = {
-          heading: { type: "slug", label: "Slug", from: "rank" },
+          heading: { type: "slug", label: "Slug", from: "mostra_rank" },
         }
       },
-      'block "step": slug "heading" is built from "rank", which is not a text column',
+      'block "step": slug "heading" is built from "mostra_rank", which is not a text column',
     ],
     [
       "a block field validation of another type",
@@ -2504,13 +2545,13 @@ describe("prepareRegistry, on blocks and areas", () => {
       'collection "recipe": area "sections" allows "nope", which is not a configured block',
     ],
     [
-      "an area named areas",
+      "an area under the prefix of Mostra's packages",
       (config) => {
         config.collections[0].areas = {
-          areas: { label: "Areas", blocks: ["step"] },
+          mostra_areas: { label: "Areas", blocks: ["step"] },
         }
       },
-      'collection "recipe": area "areas" is reserved for the area rows',
+      'collection "recipe": area "mostra_areas" starts with "mostra_"',
     ],
     [
       "an area with the name of a column",
@@ -2532,7 +2573,7 @@ describe("prepareRegistry, on blocks and areas", () => {
           areas: { sections: { label: "Sections", blocks: ["step"] } },
         })
       },
-      'collection "dish": needs an "areas" hasMany to the area model',
+      'collection "dish": needs a "mostra_areas" hasMany to the area model',
     ],
     [
       "a collection with areas the area model has no belongsTo to",
@@ -2542,9 +2583,11 @@ describe("prepareRegistry, on blocks and areas", () => {
           model: defineDocumentModel("test_dish", {
             prefix: "tdish",
             columns: {
-              areas: model.hasMany(() => TestSection, { mappedBy: "dish" }),
+              mostra_areas: model.hasMany(() => TestSection, {
+                mappedBy: "dish",
+              }),
             },
-          }).cascades({ delete: ["areas"] as never[] }),
+          }).cascades({ delete: ["mostra_areas"] as never[] }),
           labels: { singular: "Dish", plural: "Dishes" },
           admin: buildOneSectionAdmin([], ["sections"]),
           areas: { sections: { label: "Sections", blocks: ["step"] } },
@@ -2601,13 +2644,13 @@ describe("prepareRegistry, on blocks and areas", () => {
       'block "step": area "heading" has the name of a column',
     ],
     [
-      "a block area named areas",
+      "a block area under the prefix of Mostra's packages",
       (config) => {
         config.blocks![0].areas = {
-          areas: { label: "Areas", blocks: ["tip"] },
+          mostra_tips: { label: "Tips", blocks: ["tip"] },
         }
       },
-      'block "step": area "areas" is reserved for the area rows',
+      'block "step": area "mostra_tips" starts with "mostra_"',
     ],
     [
       "a block that declares its areas under the old key",
@@ -2641,7 +2684,7 @@ describe("prepareRegistry, on blocks and areas", () => {
     [
       "a collection that does not cascade to its areas",
       { cascadeAreas: false },
-      'collection "kit": must cascade its delete to "areas"',
+      'collection "kit": must cascade its delete to "mostra_areas"',
     ],
     [
       "an area model that does not cascade to a block type",
@@ -2661,12 +2704,12 @@ describe("prepareRegistry, on blocks and areas", () => {
     [
       "an area model without a name column",
       { areaName: false },
-      'area: needs a "name" text column',
+      'area: needs a "mostra_name" text column',
     ],
     [
-      "an area model without a parent_id column",
+      "an area model without a mostra_parent_id column",
       { areaParent: false },
-      'area: needs a nullable "parent_id" text column',
+      'area: needs a nullable "mostra_parent_id" text column',
     ],
     [
       "a block without an id prefix",

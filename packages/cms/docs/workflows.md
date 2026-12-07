@@ -38,7 +38,7 @@ The create, update, publish, unpublish, discard, and restore workflows return:
 { document, latest_version }
 ```
 
-- **`document`** - the document's row as stored, with `has_unpublished_changes`.
+- **`document`** - the document's row as stored, with `mostra_has_unpublished_changes`.
 - **`latest_version`** - the version that an editor now edits, or `null` in a collection without drafts.
 
 ### Write errors
@@ -59,7 +59,7 @@ The create, update, publish, unpublish, discard, and restore workflows return:
 | `getPublishedCmsDocumentWorkflow` | `{ collection, id }` or `{ collection, slug }`, with `fields?` and `cache?` | `{ document }`, as the Store API answers it. A draft, a deleted document, or an unknown document gives `NOT_FOUND`. |
 | `listPublishedCmsDocumentsWorkflow` | `{ collection, limit, offset, order?, fields?, filters?, cache? }` | `{ documents, count }`, as the Store API answers a list, newest published first by default. When `fields` reads areas, a page holds at most 50 documents. |
 | `getCmsDocumentWorkflow` | `{ collection, id }` | `{ document, latest_version }`, as the Admin reads a document, drafts included. |
-| `listCmsDocumentsWorkflow` | `{ collection, limit, offset, q?, status?, order?, filters? }` | `{ documents, count }`, as the Admin's table lists them, drafts included. Each document has `has_unpublished_changes` and `published_version`. |
+| `listCmsDocumentsWorkflow` | `{ collection, limit, offset, q?, status?, order?, filters? }` | `{ documents, count }`, as the Admin's table lists them, drafts included. Each document has `mostra_has_unpublished_changes` and `mostra_published_version`. |
 | `listCmsDocumentVersionsWorkflow` | `{ collection, id, limit, offset }` | `{ versions, count }`, newest first, without the snapshots. |
 | `getCmsDocumentVersionWorkflow` | `{ collection, id, version_id }` | One version with its snapshot. |
 | `listCmsReferencesWorkflow` | `{ collection, id }` | The live rows whose relationship fields point at the document, each as `{ collection, field, id }`. |
@@ -219,7 +219,7 @@ export const POST = async (
 
 The values a field takes are in [Fields](./fields.md), and the blocks of an area are in [Blocks](./blocks.md).
 
-**`actor_id` is who made the change.** The workflow stores it as the document's `created_by` and `updated_by`, and as the author of the version. In an Admin route, pass `req.auth_context.actor_id`. When no admin user makes the write, as in an import script, pass an id of your own choosing.
+**`actor_id` is who made the change.** The workflow stores it as the document's `mostra_created_by` and `mostra_updated_by`, and as the author of the version. In an Admin route, pass `req.auth_context.actor_id`. When no admin user makes the write, as in an import script, pass an id of your own choosing.
 
 **`base_version` is the version you edited.** If a document has versions, the update, publish, discard, and restore workflows refuse the write unless `base_version` is the number of the latest version. So your code never overwrites an editor's newer work without seeing it.
 

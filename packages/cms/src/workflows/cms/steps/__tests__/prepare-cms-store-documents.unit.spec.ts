@@ -69,8 +69,13 @@ const runStep = async (
 describe("prepareCmsStoreDocumentsStep", () => {
   it("answers each document with the list's defaults when no fields are given, in order", async () => {
     const documents = await runStep([
-      { id: "trec_1", status: "published", title: "Soup", notes: "Hot" },
-      { id: "trec_2", status: "published", title: "Stew", notes: "Slow" },
+      { id: "trec_1", mostra_status: "published", title: "Soup", notes: "Hot" },
+      {
+        id: "trec_2",
+        mostra_status: "published",
+        title: "Stew",
+        notes: "Slow",
+      },
     ])
 
     expect(documents).toEqual([
@@ -97,11 +102,18 @@ describe("prepareCmsStoreDocumentsStep", () => {
         {
           id: "trec_1",
           sections: [
-            { id: "tstep_1", block_type: "step", allowed: false },
-            { id: "tcall_1", block_type: "callout", allowed: false },
+            { id: "tstep_1", mostra_block_type: "step", mostra_allowed: false },
+            {
+              id: "tcall_1",
+              mostra_block_type: "callout",
+              mostra_allowed: false,
+            },
           ],
         },
-        { id: "trec_2", sections: [{ id: "tstep_2", block_type: "step" }] },
+        {
+          id: "trec_2",
+          sections: [{ id: "tstep_2", mostra_block_type: "step" }],
+        },
       ],
       logger
     )

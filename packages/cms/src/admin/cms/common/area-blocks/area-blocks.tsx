@@ -24,7 +24,7 @@ type AreaBlocksProps = {
  * Edits the blocks of an area, the document's or a block's, as a `BlocksField`: the types it
  * offers are those the area allows, a new block starts with each field's empty value and each of its
  * areas empty, and an open card draws the block's `BlockContent`. A block whose type is no longer
- * allowed keeps its type's label, or its `block_type` for a type the config dropped.
+ * allowed keeps its type's label, or its `mostra_block_type` for a type the config dropped.
  *
  * It sits inside the form's `DocumentFormProvider`, which hands it the form and the collection.
  *

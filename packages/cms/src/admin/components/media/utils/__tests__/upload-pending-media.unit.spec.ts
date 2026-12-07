@@ -26,10 +26,12 @@ describe("uploadPendingMedia", () => {
         gallery: ["kept.png", "pending:b"],
         cooked_at: created,
         sections: [
-          { block_type: "hero", image: "pending:c" },
+          { mostra_block_type: "hero", image: "pending:c" },
           {
-            block_type: "grid",
-            items: [{ content: [{ block_type: "hero", image: "pending:d" }] }],
+            mostra_block_type: "grid",
+            items: [
+              { content: [{ mostra_block_type: "hero", image: "pending:d" }] },
+            ],
           },
         ],
       },
@@ -42,11 +44,15 @@ describe("uploadPendingMedia", () => {
       gallery: ["kept.png", "key-of-pending:b"],
       cooked_at: created,
       sections: [
-        { block_type: "hero", image: "key-of-pending:c" },
+        { mostra_block_type: "hero", image: "key-of-pending:c" },
         {
-          block_type: "grid",
+          mostra_block_type: "grid",
           items: [
-            { content: [{ block_type: "hero", image: "key-of-pending:d" }] },
+            {
+              content: [
+                { mostra_block_type: "hero", image: "key-of-pending:d" },
+              ],
+            },
           ],
         },
       ],

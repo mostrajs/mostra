@@ -108,7 +108,7 @@ export const listCmsDocumentsStep = createStep(
           filters: {
             ...input.filters,
             ...(input.q ? { q: input.q } : {}),
-            ...(input.status ? { status: input.status } : {}),
+            ...(input.status ? { mostra_status: input.status } : {}),
           },
           pagination: {
             skip: input.offset,

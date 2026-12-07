@@ -16,9 +16,9 @@ import type { CmsVersionRecord } from "../../types/version-record"
  * @param status - Its status.
  * @returns The row.
  */
-const rowOf = (status: DocumentRow["status"]): DocumentRow => ({
+const rowOf = (status: DocumentRow["mostra_status"]): DocumentRow => ({
   id: "trec_1",
-  status,
+  mostra_status: status,
   updated_at: "2026-11-09T10:00:00.000Z",
   title: "Soup",
 })
@@ -42,7 +42,7 @@ describe("buildAdminDocumentRead", () => {
     const read = buildAdminDocumentRead(rowOf("published"), versionOf("draft"))
 
     expect(read).toEqual({
-      document: { ...rowOf("published"), has_unpublished_changes: true },
+      document: { ...rowOf("published"), mostra_has_unpublished_changes: true },
       latest_version: {
         id: "cmsver_4",
         version: 4,
@@ -55,11 +55,11 @@ describe("buildAdminDocumentRead", () => {
   it("marks no unpublished changes on a draft, or under a published latest version", () => {
     expect(
       buildAdminDocumentRead(rowOf("draft"), versionOf("draft")).document
-        .has_unpublished_changes
+        .mostra_has_unpublished_changes
     ).toBe(false)
     expect(
       buildAdminDocumentRead(rowOf("published"), versionOf("published"))
-        .document.has_unpublished_changes
+        .document.mostra_has_unpublished_changes
     ).toBe(false)
   })
 
@@ -70,12 +70,14 @@ describe("buildAdminDocumentRead", () => {
   it("leaves out the area rows", () => {
     const row: DocumentRow = {
       ...rowOf("draft"),
-      areas: [{ id: "tsec_1", name: "sections", parent_id: null }],
+      mostra_areas: [
+        { id: "tsec_1", mostra_name: "sections", mostra_parent_id: null },
+      ],
     }
 
     expect(buildAdminDocumentRead(row).document).toEqual({
       ...rowOf("draft"),
-      has_unpublished_changes: false,
+      mostra_has_unpublished_changes: false,
     })
   })
 })
@@ -89,13 +91,19 @@ describe("buildAdminListedDocument", () => {
   it("gives a published document the version the store serves, and its waiting draft", () => {
     expect(
       buildAdminListedDocument(rowOf("published"), [versions[0]], [versions[1]])
-    ).toMatchObject({ published_version: 4, has_unpublished_changes: true })
+    ).toMatchObject({
+      mostra_published_version: 4,
+      mostra_has_unpublished_changes: true,
+    })
   })
 
   it("gives a draft no published version, an unpublished one included", () => {
     expect(
       buildAdminListedDocument(rowOf("draft"), [versions[0]], [versions[1]])
-    ).toMatchObject({ published_version: null, has_unpublished_changes: false })
+    ).toMatchObject({
+      mostra_published_version: null,
+      mostra_has_unpublished_changes: false,
+    })
   })
 })
 
@@ -143,16 +151,16 @@ describe("completeAdminDocumentRead", () => {
         sections: [
           {
             id: "tstep_1",
-            block_type: "step",
-            rank: 0,
-            area_id: "tsec_1",
+            mostra_block_type: "step",
+            mostra_rank: 0,
+            mostra_area_id: "tsec_1",
             tips: [
               {
                 id: "ttip_1",
-                block_type: "tip",
+                mostra_block_type: "tip",
                 text: "Sharp knife",
-                rank: 0,
-                area_id: "tsec_2",
+                mostra_rank: 0,
+                mostra_area_id: "tsec_2",
               },
             ],
           },
@@ -164,8 +172,8 @@ describe("completeAdminDocumentRead", () => {
     expect(completed.document.sections).toEqual([
       {
         id: "tstep_1",
-        block_type: "step",
-        tips: [{ id: "ttip_1", block_type: "tip", text: "Sharp knife" }],
+        mostra_block_type: "step",
+        tips: [{ id: "ttip_1", mostra_block_type: "tip", text: "Sharp knife" }],
       },
     ])
   })
@@ -225,17 +233,17 @@ describe("completeAdminDocumentRead, on rich text", () => {
         sections: [
           {
             id: "tstep_1",
-            block_type: "step",
-            rank: 0,
-            area_id: "tsec_1",
+            mostra_block_type: "step",
+            mostra_rank: 0,
+            mostra_area_id: "tsec_1",
             tips: [],
           },
           {
             id: "tcall_1",
-            block_type: "callout",
+            mostra_block_type: "callout",
             body: "Hot\nPan",
-            rank: 1,
-            area_id: "tsec_1",
+            mostra_rank: 1,
+            mostra_area_id: "tsec_1",
           },
         ],
       }),

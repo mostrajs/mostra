@@ -32,7 +32,7 @@ export type ListPublishedCmsDocumentsInput = {
 }
 
 /** The newest published first. */
-const STORE_ORDER = "-published_at"
+const STORE_ORDER = "-mostra_published_at"
 
 /**
  * Lists one page of a collection's published documents as the store answers them, of the fields

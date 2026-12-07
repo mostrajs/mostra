@@ -168,7 +168,7 @@ A singleton takes neither key, because an editor edits its sections from their c
 A column is one of:
 
 - **`{ field, label?, sortable? }`** - a field's value, drawn by the field's type. A select shows the label of its option, and a relationship the title of its target. `label` replaces the field's label as the heading, and `sortable: false` keeps an editor from sorting by the column.
-- **`{ system, label? }`** - a column the plugin provides: `id`, `status`, `published_version`, `created_at` or `updated_at`. `label` replaces the plugin's heading.
+- **`{ system, label? }`** - a column the plugin provides: `id`, `mostra_status`, `mostra_published_version`, `created_at` or `updated_at`. `label` replaces the plugin's heading.
 
 The table keeps the filter values in the URL. The values a filter offers depend on the field:
 
@@ -199,7 +199,7 @@ Without `admin.table`, the table shows:
 - A `defaultSort` with a direction other than `asc` or `desc`.
 - A `pageSize` that is not a whole number from 1 to 100.
 - A filter that is not a `select` or `boolean` field.
-- A filter named `q`, `order`, `status` or `offset`.
+- A filter named `q`, `order` or `offset`.
 - A filter given twice.
 - An `admin.edit` other than `"page"` or `"drawer"`: `admin "edit" needs "page" or "drawer"`.
 - A drawer for a collection with `drafts: true`: `admin "edit" "drawer" takes no "drafts: true", as a drawer shows no status and cannot publish`.

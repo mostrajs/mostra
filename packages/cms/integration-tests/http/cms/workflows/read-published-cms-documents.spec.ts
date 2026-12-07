@@ -46,8 +46,8 @@ medusaIntegrationTestRunner({
           title,
           slug: title.toLowerCase().replace(/ /g, "-"),
           notes: "Simmer",
-          status: "published",
-          published_at: new Date(),
+          mostra_status: "published",
+          mostra_published_at: new Date(),
         },
       ])
 
@@ -85,7 +85,7 @@ medusaIntegrationTestRunner({
           title: "Bean stew",
           sections: [],
         })
-        expect(byId.result.document).not.toHaveProperty("status")
+        expect(byId.result.document).not.toHaveProperty("mostra_status")
         expect(bySlug.result).toEqual(byId.result)
       })
 

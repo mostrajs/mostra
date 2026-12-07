@@ -71,43 +71,43 @@ const recipe = {
   id: "trec_1",
   title: "Soup",
   slug: "soup",
-  status: "published",
-  published_at: "2026-11-18T10:00:00.000Z",
-  created_by: "user_1",
-  updated_by: "user_2",
+  mostra_status: "published",
+  mostra_published_at: "2026-11-18T10:00:00.000Z",
+  mostra_created_by: "user_1",
+  mostra_updated_by: "user_2",
   notes: "Season to taste",
   cover: "cover.jpg",
   gallery: ["b.png", "gone.png", "a.png"],
   summary: JSON.stringify(richTextOf("Warm")),
   metadata: null,
   ...SYSTEM,
-  areas: [{ id: "tsec_1", name: "sections", parent_id: null }],
+  areas: [{ id: "tsec_1", mostra_name: "sections", mostra_parent_id: null }],
   sections: [
     {
       id: "tstep_1",
-      block_type: "step",
+      mostra_block_type: "step",
       heading: "Cut",
-      rank: 0,
-      area_id: "tsec_1",
+      mostra_rank: 0,
+      mostra_area_id: "tsec_1",
       ...SYSTEM,
       tips: [
         {
           id: "ttip_1",
-          block_type: "tip",
+          mostra_block_type: "tip",
           text: "Sharp",
-          rank: 0,
-          area_id: "tsec_2",
+          mostra_rank: 0,
+          mostra_area_id: "tsec_2",
           ...SYSTEM,
         },
       ],
     },
     {
       id: "tcall_1",
-      block_type: "callout",
+      mostra_block_type: "callout",
       body: JSON.stringify(richTextOf("Hot")),
       image: "callout.jpg",
-      rank: 1,
-      area_id: "tsec_1",
+      mostra_rank: 1,
+      mostra_area_id: "tsec_1",
       ...SYSTEM,
     },
   ],
@@ -120,7 +120,7 @@ describe("buildStoreDocument", () => {
         id: "trec_1",
         title: "Soup",
         slug: "soup",
-        published_at: "2026-11-18T10:00:00.000Z",
+        mostra_published_at: "2026-11-18T10:00:00.000Z",
         updated_at: "2026-11-18T10:00:00.000Z",
         cover: fileOf("cover.jpg"),
         gallery: [fileOf("b.png"), fileOf("a.png")],
@@ -129,13 +129,13 @@ describe("buildStoreDocument", () => {
         sections: [
           {
             id: "tstep_1",
-            block_type: "step",
+            mostra_block_type: "step",
             heading: "Cut",
-            tips: [{ id: "ttip_1", block_type: "tip", text: "Sharp" }],
+            tips: [{ id: "ttip_1", mostra_block_type: "tip", text: "Sharp" }],
           },
           {
             id: "tcall_1",
-            block_type: "callout",
+            mostra_block_type: "callout",
             body: richTextOf("Hot"),
             image: fileOf("callout.jpg"),
           },
@@ -162,9 +162,9 @@ describe("buildStoreDocument", () => {
     ).toEqual([
       {
         id: "tstep_1",
-        block_type: "step",
+        mostra_block_type: "step",
         heading: "Cut",
-        tips: [{ id: "ttip_1", block_type: "tip", text: "Sharp" }],
+        tips: [{ id: "ttip_1", mostra_block_type: "tip", text: "Sharp" }],
       },
     ])
     expect(
@@ -173,7 +173,11 @@ describe("buildStoreDocument", () => {
         select(["sections.callout.image"])
       ).sections
     ).toEqual([
-      { id: "tcall_1", block_type: "callout", image: fileOf("callout.jpg") },
+      {
+        id: "tcall_1",
+        mostra_block_type: "callout",
+        image: fileOf("callout.jpg"),
+      },
     ])
   })
 
@@ -235,7 +239,7 @@ describe("buildStoreDocument", () => {
         {
           ...recipe,
           sections: [
-            { ...recipe.sections[0], allowed: false },
+            { ...recipe.sections[0], mostra_allowed: false },
             recipe.sections[1],
           ],
         },
@@ -252,7 +256,13 @@ describe("buildStoreDocument", () => {
   it("leaves the document it is given untouched", () => {
     buildStoreDocument(buildReadDocument(recipe, media), WHOLE)
 
-    expect(recipe).toMatchObject({ status: "published", cover: "cover.jpg" })
-    expect(recipe.sections[0]).toMatchObject({ rank: 0, area_id: "tsec_1" })
+    expect(recipe).toMatchObject({
+      mostra_status: "published",
+      cover: "cover.jpg",
+    })
+    expect(recipe.sections[0]).toMatchObject({
+      mostra_rank: 0,
+      mostra_area_id: "tsec_1",
+    })
   })
 })

@@ -52,7 +52,7 @@ An editor runs each action from the document's page, as [Publishing](./user-guid
   - the unique values against the other documents
   - the document's relationships
 - **Publish changes** does the same for the draft that waits to be published.
-- **Unpublish** takes the document off the storefront. The status becomes draft, `published_at` is cleared, and the history records an `unpublish`. If a draft waits to be published, the Admin keeps editing that draft.
+- **Unpublish** takes the document off the storefront. The status becomes draft, `mostra_published_at` is cleared, and the history records an `unpublish`. If a draft waits to be published, the Admin keeps editing that draft.
 - **Discard changes** returns the document to its published content, so the newest published version becomes the one the Admin edits. Nothing is deleted. The discarded drafts stay in the history, and the next version you save is numbered after them.
 - **Delete** takes the document off the storefront and deletes it, with its areas, blocks, and versions. The Admin cannot bring it back.
 

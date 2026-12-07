@@ -165,7 +165,7 @@ export const createCmsDocumentWorkflow = createWorkflow(
         ({ input, document }): DocumentCreatedEventData => ({
           collection: input.collection,
           id: document.id,
-          status: document.status,
+          status: document.mostra_status,
         })
       ),
     })

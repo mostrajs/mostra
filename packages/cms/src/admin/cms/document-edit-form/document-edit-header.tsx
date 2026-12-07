@@ -38,7 +38,7 @@ export const DocumentEditHeader = ({
   onStale,
 }: DocumentEditHeaderProps) => {
   const { t } = useAdminTranslation()
-  const published = document.status === "published"
+  const published = document.mostra_status === "published"
   const savesDraft = collection.drafts && published
   const title = collection.admin.useAsTitle
     ? content[collection.admin.useAsTitle]

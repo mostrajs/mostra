@@ -11,7 +11,7 @@ export type Config = {
   collections: CollectionConfig[]
   /**
    * The block types areas may hold; none when left out. The area model needs no key: it is the target
-   * of the `areas` relation of what holds areas and of each block's `area`.
+   * of the `mostra_areas` relation of what holds areas and of each block's `mostra_area`.
    */
   blocks?: BlockConfig[]
   /** Needed by any media field. */

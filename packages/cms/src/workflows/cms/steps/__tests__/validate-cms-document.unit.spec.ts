@@ -109,7 +109,7 @@ describe("validateCmsDocumentStep", () => {
         {},
         undefined,
         undefined,
-        { id: "ttag_1", name: "Spicy", status: "draft" },
+        { id: "ttag_1", name: "Spicy", mostra_status: "draft" },
         undefined,
         undefined,
         "tag"
@@ -151,10 +151,10 @@ describe("validateCmsDocumentStep", () => {
 
   it("refuses the shape with a line per problem", async () => {
     await expect(
-      runStep({ notes: "Simmer", servings: "four", status: "published" })
+      runStep({ notes: "Simmer", servings: "four", mostra_status: "published" })
     ).rejects.toMatchObject({
       type: "invalid_data",
-      message: expect.stringContaining("status: Unknown field"),
+      message: expect.stringContaining("mostra_status: Unknown field"),
     })
   })
 
@@ -196,7 +196,7 @@ describe("validateCmsDocumentStep", () => {
   it("checks an edit over the stored values", async () => {
     const stored = {
       id: "trec_1",
-      status: "draft",
+      mostra_status: "draft",
       title: "Soup",
       slug: "soup",
       notes: "Simmer",
@@ -230,7 +230,12 @@ describe("validateCmsDocumentStep", () => {
     }
 
     for (const cover of [JSON.stringify(document), "Plain\ntext"]) {
-      const stored = { id: "trec_1", status: "draft", notes: "Simmer", cover }
+      const stored = {
+        id: "trec_1",
+        mostra_status: "draft",
+        notes: "Simmer",
+        cover,
+      }
 
       await expect(
         runStep({ title: "Soup" }, {}, config, false, stored)
@@ -239,7 +244,7 @@ describe("validateCmsDocumentStep", () => {
   })
 
   it("requires the fields a publish needs for a publish", async () => {
-    const stored = { id: "trec_1", status: "draft", notes: "Simmer" }
+    const stored = { id: "trec_1", mostra_status: "draft", notes: "Simmer" }
 
     await expect(
       runStep({}, {}, undefined, false, stored, "publish")
@@ -272,7 +277,7 @@ describe("validateCmsDocumentStep", () => {
   it("requires the fields a publish needs on a save of a published document", async () => {
     const stored = {
       id: "trec_1",
-      status: "published",
+      mostra_status: "published",
       title: "Soup",
       notes: "Simmer",
     }
@@ -283,7 +288,7 @@ describe("validateCmsDocumentStep", () => {
     await expect(
       runStep({ title: null }, {}, undefined, false, {
         ...stored,
-        status: "draft",
+        mostra_status: "draft",
       })
     ).resolves.toMatchObject({ output: { errors: [] } })
   })
@@ -291,11 +296,11 @@ describe("validateCmsDocumentStep", () => {
   describe("areas", () => {
     const stored = {
       id: "trec_1",
-      status: "draft",
+      mostra_status: "draft",
       notes: "Simmer",
       sections: [
-        { id: "tstep_1", block_type: "step", heading: "Chop" },
-        { id: "tcall_1", block_type: "callout", body: "Hot" },
+        { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+        { id: "tcall_1", mostra_block_type: "callout", body: "Hot" },
       ],
     }
 
@@ -315,8 +320,8 @@ describe("validateCmsDocumentStep", () => {
       await expect(
         runStep({}, {}, undefined, false, stored, undefined, {
           sections: [
-            { id: "tstep_1", block_type: "step", heading: "Chop" },
-            { block_type: "callout", body: buildRichText("New") },
+            { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+            { mostra_block_type: "callout", body: buildRichText("New") },
           ],
         })
       ).resolves.toMatchObject({ output: { errors: [] } })
@@ -325,7 +330,7 @@ describe("validateCmsDocumentStep", () => {
     it("refuses a block's field of the wrong type at its path", async () => {
       await expect(
         runStep({}, {}, undefined, false, stored, undefined, {
-          sections: [{ block_type: "step", heading: 3 }],
+          sections: [{ mostra_block_type: "step", heading: 3 }],
         })
       ).rejects.toMatchObject({
         type: "invalid_data",
@@ -342,7 +347,7 @@ describe("validateCmsDocumentStep", () => {
           message: "Describe the image",
         })
       const areas = {
-        sections: [{ block_type: "callout", image: "med_1" }],
+        sections: [{ mostra_block_type: "callout", image: "med_1" }],
       }
 
       await expect(
@@ -366,7 +371,7 @@ describe("validateCmsDocumentStep", () => {
           stored,
           undefined,
           {
-            sections: [{ id: "tcall_1", block_type: "callout" }],
+            sections: [{ id: "tcall_1", mostra_block_type: "callout" }],
           }
         )
       ).resolves.toMatchObject({ output: { errors: [] } })
@@ -383,8 +388,8 @@ describe("validateCmsDocumentStep", () => {
           undefined,
           {
             sections: [
-              { id: "tstep_1", block_type: "step", heading: "Chop" },
-              { id: "tcall_9", block_type: "callout" },
+              { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+              { id: "tcall_9", mostra_block_type: "callout" },
             ],
           }
         )
@@ -398,8 +403,8 @@ describe("validateCmsDocumentStep", () => {
       await expect(
         runStep({}, {}, undefined, false, stored, undefined, {
           sections: [
-            { id: "tstep_1", block_type: "step", heading: "Chop" },
-            { id: "tstep_1", block_type: "step", heading: "Stir" },
+            { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+            { id: "tstep_1", mostra_block_type: "step", heading: "Stir" },
           ],
         })
       ).rejects.toMatchObject({
@@ -414,9 +419,11 @@ describe("validateCmsDocumentStep", () => {
           sections: [
             {
               id: "tstep_1",
-              block_type: "step",
+              mostra_block_type: "step",
               heading: "Chop",
-              tips: [{ id: "tstep_1", block_type: "step", heading: "Chop" }],
+              tips: [
+                { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+              ],
             },
           ],
         })
@@ -430,8 +437,8 @@ describe("validateCmsDocumentStep", () => {
       await expect(
         runStep({}, {}, undefined, false, stored, undefined, {
           sections: [
-            { block_type: "step", heading: "Chop" },
-            { block_type: "step", heading: "Stir" },
+            { mostra_block_type: "step", heading: "Chop" },
+            { mostra_block_type: "step", heading: "Stir" },
           ],
         })
       ).resolves.toMatchObject({ output: { errors: [] } })
@@ -441,8 +448,8 @@ describe("validateCmsDocumentStep", () => {
       await expect(
         runStep({}, {}, undefined, true, stored, undefined, {
           sections: [
-            { id: "tstep_1", block_type: "step", heading: "Chop" },
-            { id: "tstep_1", block_type: "step", heading: "Stir" },
+            { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+            { id: "tstep_1", mostra_block_type: "step", heading: "Stir" },
           ],
         })
       ).resolves.toMatchObject({
@@ -462,32 +469,32 @@ describe("validateCmsDocumentStep", () => {
       config.blocks![0].areas!.tips.blocks = ["tip"]
       const nested = {
         id: "trec_1",
-        status: "draft",
+        mostra_status: "draft",
         notes: "Simmer",
         sections: [
           {
             id: "tstep_1",
-            block_type: "step",
-            tips: [{ id: "tstep_2", block_type: "step" }],
+            mostra_block_type: "step",
+            tips: [{ id: "tstep_2", mostra_block_type: "step" }],
           },
-          { id: "tstep_3", block_type: "step", tips: [] },
+          { id: "tstep_3", mostra_block_type: "step", tips: [] },
         ],
       }
-      const keptStep = { id: "tstep_2", block_type: "step" }
+      const keptStep = { id: "tstep_2", mostra_block_type: "step" }
 
       await expect(
         runStep({}, {}, config, false, nested, undefined, {
           sections: [
-            { id: "tstep_1", block_type: "step", tips: [keptStep] },
-            { id: "tstep_3", block_type: "step", tips: [] },
+            { id: "tstep_1", mostra_block_type: "step", tips: [keptStep] },
+            { id: "tstep_3", mostra_block_type: "step", tips: [] },
           ],
         })
       ).resolves.toMatchObject({ output: { errors: [] } })
       await expect(
         runStep({}, {}, config, false, nested, undefined, {
           sections: [
-            { id: "tstep_1", block_type: "step", tips: [] },
-            { id: "tstep_3", block_type: "step", tips: [keptStep] },
+            { id: "tstep_1", mostra_block_type: "step", tips: [] },
+            { id: "tstep_3", mostra_block_type: "step", tips: [keptStep] },
           ],
         })
       ).rejects.toMatchObject({
@@ -498,7 +505,7 @@ describe("validateCmsDocumentStep", () => {
     it("refuses an unknown block type sent as an id and a type", async () => {
       await expect(
         runStep({}, {}, undefined, false, stored, undefined, {
-          sections: [{ id: "tstep_1", block_type: "video" }],
+          sections: [{ id: "tstep_1", mostra_block_type: "video" }],
         })
       ).rejects.toMatchObject({
         message: "sections.0: This block type is not allowed here",
@@ -508,7 +515,7 @@ describe("validateCmsDocumentStep", () => {
     it("checks the areas a document holds itself, as a publish of a snapshot sends them", async () => {
       await expect(
         runStep(
-          { sections: [{ id: "tcall_9", block_type: "callout" }] },
+          { sections: [{ id: "tcall_9", mostra_block_type: "callout" }] },
           {},
           buildConfigWithoutCallouts(),
           false,
@@ -573,7 +580,9 @@ describe("validateCmsDocumentStep, on media", () => {
     await expect(
       runMediaStep({
         document: { notes: "Simmer", cover: "lost.jpg" },
-        areas: { sections: [{ block_type: "callout", image: "gone.jpg" }] },
+        areas: {
+          sections: [{ mostra_block_type: "callout", image: "gone.jpg" }],
+        },
       })
     ).rejects.toMatchObject({
       type: "invalid_data",

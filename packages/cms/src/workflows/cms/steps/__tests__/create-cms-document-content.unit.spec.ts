@@ -29,7 +29,7 @@ type CreatedIds = { key: string; ids: string[] }[]
  */
 const createTestModuleService = () => ({
   createTestRecipes: jest.fn(async (rows: Record<string, unknown>[]) =>
-    rows.map((row) => ({ ...row, status: "draft" }))
+    rows.map((row) => ({ ...row, mostra_status: "draft" }))
   ),
   deleteTestRecipes: jest.fn(async (_ids: string[]) => undefined),
   createTestSections: jest.fn(async (rows: Record<string, unknown>[]) => rows),

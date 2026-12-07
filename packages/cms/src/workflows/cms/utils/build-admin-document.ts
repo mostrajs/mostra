@@ -20,7 +20,7 @@ import type {
 export const hasUnpublishedChanges = (
   row: DocumentRow,
   latest?: Pick<CmsVersionRecord, "status"> | null
-): boolean => row.status === "published" && latest?.status === "draft"
+): boolean => row.mostra_status === "published" && latest?.status === "draft"
 
 /**
  * Describes a document for the Admin's table: its row, whether a draft waits to be published, and the
@@ -48,26 +48,28 @@ export const buildAdminListedDocument = (
 
   return {
     ...document,
-    has_unpublished_changes: hasUnpublishedChanges(document, latest),
-    published_version:
-      document.status === "published" ? (published?.version ?? null) : null,
+    mostra_has_unpublished_changes: hasUnpublishedChanges(document, latest),
+    mostra_published_version:
+      document.mostra_status === "published"
+        ? (published?.version ?? null)
+        : null,
   }
 }
 
 /**
- * Leaves out of a document its area rows under `areas`, which only a save needs.
+ * Leaves out of a document its area rows under `mostra_areas`, which only a save needs.
  *
  * @param row - The document as read.
  * @returns The document without them.
  */
 const omitAreaRows = ({
-  areas: _areas,
+  mostra_areas: _areas,
   ...document
 }: DocumentRow): DocumentRow => document
 
 /**
- * Leaves out of each block of a document, at any depth, what only a save needs: its `rank` and
- * `area_id`, as the Admin reads a block's position from its place in its area.
+ * Leaves out of each block of a document, at any depth, what only a save needs: its `mostra_rank` and
+ * `mostra_area_id`, as the Admin reads a block's position from its place in its area.
  *
  * @param document - The document, with its areas under their names.
  * @param placement - Where the document holds its blocks.
@@ -80,7 +82,7 @@ const omitBlockPlaces = (
   mapDocumentBlocks(
     placement,
     document,
-    ({ rank: _rank, area_id: _areaId, ...block }) => block
+    ({ mostra_rank: _rank, mostra_area_id: _areaId, ...block }) => block
   )
 
 /**
@@ -98,7 +100,7 @@ export const buildAdminDocumentRead = (
 ): AdminDocumentRead => ({
   document: {
     ...omitAreaRows(row),
-    has_unpublished_changes: hasUnpublishedChanges(row, latest),
+    mostra_has_unpublished_changes: hasUnpublishedChanges(row, latest),
   },
   latest_version: latest
     ? {
@@ -114,8 +116,8 @@ export const buildAdminDocumentRead = (
 })
 
 /**
- * Finishes what the Admin reads, once the media are read: the row without each block's `rank` and
- * `area_id`, at any depth, and, in the row and in the latest version's snapshot, which the form edits,
+ * Finishes what the Admin reads, once the media are read: the row without each block's `mostra_rank` and
+ * `mostra_area_id`, at any depth, and, in the row and in the latest version's snapshot, which the form edits,
  * the media records in place of their values and each `richtext` value as its document. The media read
  * carries where the document holds its blocks and those fields, which the read before it did not know.
  *

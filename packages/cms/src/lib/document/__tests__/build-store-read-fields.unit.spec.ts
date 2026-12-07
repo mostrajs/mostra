@@ -30,24 +30,24 @@ describe("buildStoreReadFields", () => {
     expect(
       readFieldsOf(["sections.step.heading", "sections.step.tips.tip.text"])
     ).toEqual([
-      "areas.id",
-      "areas.name",
-      "areas.parent_id",
-      "areas.steps.area_id",
-      "areas.steps.heading",
-      "areas.steps.id",
-      "areas.steps.rank",
-      "areas.tips.area_id",
-      "areas.tips.id",
-      "areas.tips.rank",
-      "areas.tips.text",
       "id",
+      "mostra_areas.id",
+      "mostra_areas.mostra_name",
+      "mostra_areas.mostra_parent_id",
+      "mostra_areas.steps.heading",
+      "mostra_areas.steps.id",
+      "mostra_areas.steps.mostra_area_id",
+      "mostra_areas.steps.mostra_rank",
+      "mostra_areas.tips.id",
+      "mostra_areas.tips.mostra_area_id",
+      "mostra_areas.tips.mostra_rank",
+      "mostra_areas.tips.text",
     ])
   })
 
   it("does not read a block type no path names", () => {
     expect(readFieldsOf(["sections.callout.image"])).not.toContain(
-      "areas.steps.id"
+      "mostra_areas.steps.id"
     )
   })
 })

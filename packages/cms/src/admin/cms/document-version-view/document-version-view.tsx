@@ -110,11 +110,11 @@ export const DocumentVersionView = ({
     ((blocks ?? []) as SubmittedBlock[])
       .map((block) => {
         const type = collection.blocks.find(
-          ({ slug }) => slug === block.block_type
+          ({ slug }) => slug === block.mostra_block_type
         )
         const summaryField = type && findSummaryField(type)
         const summary = summaryField ? block[summaryField.name] : undefined
-        const label = type?.labels.singular ?? block.block_type
+        const label = type?.labels.singular ?? block.mostra_block_type
         const held = (type?.areas ?? []).flatMap((area) => {
           const list = listBlocks(block[area.name])
 
@@ -156,7 +156,7 @@ export const DocumentVersionView = ({
     }
 
     await restore.mutateAsync(
-      { base_version: baseVersion },
+      { mostra_base_version: baseVersion },
       {
         onSuccess: () => {
           toast.success(
