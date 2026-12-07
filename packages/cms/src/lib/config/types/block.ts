@@ -8,7 +8,7 @@ export type BlockConfig = ContentTypeConfig & {
   }
   /**
    * Areas inside the block, by name, whose items are blocks of the types each lists. Each is stored as
-   * an area row whose `parent_id` is the block's id; the block's model needs no relation for it.
+   * an area row whose `mostra_parent_id` is the block's id; the block's model needs no relation for it.
    */
   areas?: Record<string, AreaConfig>
 }

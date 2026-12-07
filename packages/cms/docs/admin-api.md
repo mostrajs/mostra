@@ -9,7 +9,7 @@ The routes sit under `/admin`, so Medusa requires an admin user on every request
 > [!NOTE]
 > [Authentication](https://docs.medusajs.com/api/admin#authentication) in Medusa's reference shows each way to authenticate, with cURL and the JS SDK. From your own Admin code, `sdk.client.fetch` of the [JS SDK](https://docs.medusajs.com/resources/js-sdk) sends the session for you.
 
-A write stores the admin user's id as `created_by`, `updated_by`, and the author of the version. When a secret API key makes the write, the key's id stands there instead.
+A write stores the admin user's id as `mostra_created_by`, `mostra_updated_by`, and the author of the version. When a secret API key makes the write, the key's id stands there instead.
 
 ## Pagination
 
@@ -97,7 +97,7 @@ Lists one page of the collection's documents, drafts included, without their are
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `q` | string | - | Searches the columns marked `.searchable()`, with Medusa's free-text search. |
-| `status` | `draft` or `published` | - | Lists the documents of that status only. |
+| `mostra_status` | `draft` or `published` | - | Lists the documents of that status only. |
 | `id` | string, one or several | - | Lists the documents of these ids only. |
 | `filters[<field>]` | string, one or several, or a boolean | - | Lists the documents whose field holds one of the values. Every `select`, `relationship`, and `boolean` field is a filter. |
 | `order` | string | `-updated_at` | A scalar column to sort by, with `-` in front for descending order. |
@@ -106,7 +106,7 @@ Lists one page of the collection's documents, drafts included, without their are
 
 **Responses**
 
-`200` answers `{ documents, count, limit, offset }`. Each document is its row, as [Get a document](#get-a-document) describes it, without its areas, and with `published_version`, the number of the version that is live.
+`200` answers `{ documents, count, limit, offset }`. Each document is its row, as [Get a document](#get-a-document) describes it, without its areas, and with `mostra_published_version`, the number of the version that is live.
 
 - **`400`** for a `limit` over 100, for an `order` that is not a scalar column or holds rich text, and for any other key.
 - **`401`**, **`404`** for an unknown collection, and **`500`** for a config that breaks a rule.
@@ -118,19 +118,19 @@ const { documents, count } = await sdk.client.fetch<{
   documents: { id: string; [column: string]: unknown }[]
   count: number
 }>("/admin/cms/collections/page/documents", {
-  query: { status: "published", order: "-updated_at", limit: 10 },
+  query: { mostra_status: "published", order: "-updated_at", limit: 10 },
 })
 ```
 
 ```bash tab="cURL"
-curl "http://localhost:9000/admin/cms/collections/page/documents?status=published&limit=10" \
+curl "http://localhost:9000/admin/cms/collections/page/documents?mostra_status=published&limit=10" \
   -H "Authorization: Bearer {jwt_token}"
 ```
 
 ```json tab="Result"
 {
   "documents": [
-    { "id": "cntpage_01JD8Q0Z4V7K", "status": "published", "title": "About us", "has_unpublished_changes": false, "published_version": 3 }
+    { "id": "cntpage_01JD8Q0Z4V7K", "mostra_status": "published", "title": "About us", "mostra_has_unpublished_changes": false, "mostra_published_version": 3 }
   ],
   "count": 1,
   "limit": 10,
@@ -175,7 +175,7 @@ curl -X POST "http://localhost:9000/admin/cms/collections/page/documents" \
 
 ```json tab="Result"
 {
-  "document": { "id": "cntpage_01JD8Q0Z4V7K", "status": "draft", "title": "About us", "slug": "about-us" },
+  "document": { "id": "cntpage_01JD8Q0Z4V7K", "mostra_status": "draft", "title": "About us", "slug": "about-us" },
   "latest_version": { "id": "cmsver_01JD8Q7F", "version": 1, "status": "draft", "change_type": "save" }
 }
 ```
@@ -190,7 +190,7 @@ Returns one document, drafts included, with its latest version. Workflow: `getCm
 
 `200` answers `{ document, latest_version }`:
 
-- **`document`** is the stored row, with every column of the model and `has_unpublished_changes`. A media field comes as its record, and each area as its blocks, as on the [Store API](./store-api.md#get-a-document). For a published document with changes waiting, the row holds the published content, and `latest_version.snapshot` the changes.
+- **`document`** is the stored row, with every column of the model and `mostra_has_unpublished_changes`. A media field comes as its record, and each area as its blocks, as on the [Store API](./store-api.md#get-a-document). For a published document with changes waiting, the row holds the published content, and `latest_version.snapshot` the changes.
 - **`latest_version`** is the version an editor now edits, with its `snapshot`, or `null` in a collection without drafts. It is a `CmsVersionRecord`, exported from `@mostrajs/cms/workflows`:
 
 ```ts
@@ -231,16 +231,16 @@ curl "http://localhost:9000/admin/cms/collections/page/documents/cntpage_01JD8Q0
 {
   "document": {
     "id": "cntpage_01JD8Q0Z4V7K",
-    "status": "published",
-    "published_at": "2026-11-20T10:00:00.000Z",
-    "created_by": "user_01JD8P1A",
-    "updated_by": "user_01JD8P1A",
+    "mostra_status": "published",
+    "mostra_published_at": "2026-11-20T10:00:00.000Z",
+    "mostra_created_by": "user_01JD8P1A",
+    "mostra_updated_by": "user_01JD8P1A",
     "created_at": "2026-11-19T09:00:00.000Z",
     "updated_at": "2026-11-21T08:30:00.000Z",
-    "has_unpublished_changes": true,
+    "mostra_has_unpublished_changes": true,
     "title": "About us",
     "cover": { "id": "team-01JD8Q2W.png", "url": "https://cdn.example.com/team-01JD8Q2W.png" },
-    "sections": [{ "id": "cnthero_01JD8Q5B", "block_type": "hero", "heading": "Who we are" }]
+    "sections": [{ "id": "cnthero_01JD8Q5B", "mostra_block_type": "hero", "heading": "Who we are" }]
   },
   "latest_version": { "id": "cmsver_01JD8Q7F", "version": 4, "status": "draft", "change_type": "save" }
 }
@@ -258,14 +258,14 @@ The document's fields and areas by name, as for a create, up to 2 MB, and:
 
 | Field | Type | Description |
 |---|---|---|
-| `base_version` | number or `null` | The number of the version you edited, as [Edit conflicts](./drafts.md#edit-conflicts) explains. `null` for a document without versions. |
+| `mostra_base_version` | number or `null` | The number of the version you edited, as [Edit conflicts](./drafts.md#edit-conflicts) explains. `null` for a document without versions. |
 
 **Responses**
 
 `200` answers `{ document, latest_version }`.
 
 - **`400`** for a body that does not fit the collection, with a line per problem.
-- **`400`** for a `base_version` that is not the latest version, with the message that names the newer version.
+- **`400`** for a `mostra_base_version` that is not the latest version, with the message that names the newer version.
 - **`404`** for a deleted or unknown document.
 - **`422`** for a unique value another document holds.
 - **`401`**, **`404`** for an unknown collection, and **`500`** for a config that breaks a rule.
@@ -275,7 +275,7 @@ The document's fields and areas by name, as for a create, up to 2 MB, and:
 ```ts tab="JS SDK"
 await sdk.client.fetch("/admin/cms/collections/page/documents/cntpage_01JD8Q0Z4V7K", {
   method: "POST",
-  body: { title: "About the team", base_version: 4 },
+  body: { title: "About the team", mostra_base_version: 4 },
 })
 ```
 
@@ -283,12 +283,12 @@ await sdk.client.fetch("/admin/cms/collections/page/documents/cntpage_01JD8Q0Z4V
 curl -X POST "http://localhost:9000/admin/cms/collections/page/documents/cntpage_01JD8Q0Z4V7K" \
   -H "Authorization: Bearer {jwt_token}" \
   -H "Content-Type: application/json" \
-  --data '{ "title": "About the team", "base_version": 4 }'
+  --data '{ "title": "About the team", "mostra_base_version": 4 }'
 ```
 
 ```json tab="Result"
 {
-  "document": { "id": "cntpage_01JD8Q0Z4V7K", "status": "published", "has_unpublished_changes": true },
+  "document": { "id": "cntpage_01JD8Q0Z4V7K", "mostra_status": "published", "mostra_has_unpublished_changes": true },
   "latest_version": { "id": "cmsver_01JD8Q8G", "version": 5, "status": "draft", "change_type": "save" }
 }
 ```
@@ -334,7 +334,7 @@ Publishes the latest version. Workflow: `publishCmsDocumentWorkflow`.
 
 | Field | Type | Description |
 |---|---|---|
-| `base_version` | number or `null` | The number of the version you edited. |
+| `mostra_base_version` | number or `null` | The number of the version you edited. |
 
 **Responses**
 
@@ -342,7 +342,7 @@ Publishes the latest version. Workflow: `publishCmsDocumentWorkflow`.
 
 - **`400`** for an empty field that publishing requires, with a line per field.
 - **`400`** for a document with nothing new to publish, with `Document "<id>" is already published`.
-- **`400`** for a `base_version` that is not the latest version.
+- **`400`** for a `mostra_base_version` that is not the latest version.
 - **`422`** for a unique value another document holds.
 - **`401`**, **`404`** for an unknown collection or document, and **`500`** for a config that breaks a rule.
 
@@ -351,7 +351,7 @@ Publishes the latest version. Workflow: `publishCmsDocumentWorkflow`.
 ```ts tab="JS SDK"
 await sdk.client.fetch("/admin/cms/collections/page/documents/cntpage_01JD8Q0Z4V7K/publish", {
   method: "POST",
-  body: { base_version: 5 },
+  body: { mostra_base_version: 5 },
 })
 ```
 
@@ -359,12 +359,12 @@ await sdk.client.fetch("/admin/cms/collections/page/documents/cntpage_01JD8Q0Z4V
 curl -X POST "http://localhost:9000/admin/cms/collections/page/documents/cntpage_01JD8Q0Z4V7K/publish" \
   -H "Authorization: Bearer {jwt_token}" \
   -H "Content-Type: application/json" \
-  --data '{ "base_version": 5 }'
+  --data '{ "mostra_base_version": 5 }'
 ```
 
 ```json tab="Result"
 {
-  "document": { "id": "cntpage_01JD8Q0Z4V7K", "status": "published", "has_unpublished_changes": false },
+  "document": { "id": "cntpage_01JD8Q0Z4V7K", "mostra_status": "published", "mostra_has_unpublished_changes": false },
   "latest_version": { "id": "cmsver_01JD8Q9H", "version": 6, "status": "published", "change_type": "publish" }
 }
 ```
@@ -397,7 +397,7 @@ curl -X POST "http://localhost:9000/admin/cms/collections/page/documents/cntpage
 
 ```json tab="Result"
 {
-  "document": { "id": "cntpage_01JD8Q0Z4V7K", "status": "draft", "published_at": null },
+  "document": { "id": "cntpage_01JD8Q0Z4V7K", "mostra_status": "draft", "mostra_published_at": null },
   "latest_version": { "id": "cmsver_01JD8QAJ", "version": 7, "status": "draft", "change_type": "unpublish" }
 }
 ```
@@ -412,14 +412,14 @@ Returns a published document to its published content. The drafts stay in the hi
 
 | Field | Type | Description |
 |---|---|---|
-| `base_version` | number or `null` | The number of the version you edited. |
+| `mostra_base_version` | number or `null` | The number of the version you edited. |
 
 **Responses**
 
 `200` answers `{ document, latest_version }`.
 
 - **`400`** for a document without unpublished changes, with `Document "<id>" has no unpublished changes to discard`.
-- **`400`** for a `base_version` that is not the latest version.
+- **`400`** for a `mostra_base_version` that is not the latest version.
 - **`401`**, **`404`** for an unknown collection or document, and **`500`** for a config that breaks a rule.
 
 **Example**
@@ -427,7 +427,7 @@ Returns a published document to its published content. The drafts stay in the hi
 ```ts tab="JS SDK"
 await sdk.client.fetch("/admin/cms/collections/page/documents/cntpage_01JD8Q0Z4V7K/discard", {
   method: "POST",
-  body: { base_version: 5 },
+  body: { mostra_base_version: 5 },
 })
 ```
 
@@ -435,12 +435,12 @@ await sdk.client.fetch("/admin/cms/collections/page/documents/cntpage_01JD8Q0Z4V
 curl -X POST "http://localhost:9000/admin/cms/collections/page/documents/cntpage_01JD8Q0Z4V7K/discard" \
   -H "Authorization: Bearer {jwt_token}" \
   -H "Content-Type: application/json" \
-  --data '{ "base_version": 5 }'
+  --data '{ "mostra_base_version": 5 }'
 ```
 
 ```json tab="Result"
 {
-  "document": { "id": "cntpage_01JD8Q0Z4V7K", "status": "published", "has_unpublished_changes": false },
+  "document": { "id": "cntpage_01JD8Q0Z4V7K", "mostra_status": "published", "mostra_has_unpublished_changes": false },
   "latest_version": { "id": "cmsver_01JD8Q7F", "version": 4, "status": "published", "change_type": "publish" }
 }
 ```
@@ -566,14 +566,14 @@ Saves the version's content as a new draft version, as [Restoring a version](./d
 
 | Field | Type | Description |
 |---|---|---|
-| `base_version` | number or `null` | The number of the version you edited. |
+| `mostra_base_version` | number or `null` | The number of the version you edited. |
 
 **Responses**
 
 `200` answers `{ document, latest_version }`.
 
 - **`400`** for content that no longer fits the collection.
-- **`400`** for a `base_version` that is not the latest version.
+- **`400`** for a `mostra_base_version` that is not the latest version.
 - **`404`** for an unknown document or version.
 - **`401`**, **`404`** for an unknown collection, and **`500`** for a config that breaks a rule.
 
@@ -582,7 +582,7 @@ Saves the version's content as a new draft version, as [Restoring a version](./d
 ```ts tab="JS SDK"
 await sdk.client.fetch(
   "/admin/cms/collections/page/documents/cntpage_01JD8Q0Z4V7K/versions/cmsver_01JD8Q6E/restore",
-  { method: "POST", body: { base_version: 4 } }
+  { method: "POST", body: { mostra_base_version: 4 } }
 )
 ```
 
@@ -590,12 +590,12 @@ await sdk.client.fetch(
 curl -X POST "http://localhost:9000/admin/cms/collections/page/documents/cntpage_01JD8Q0Z4V7K/versions/cmsver_01JD8Q6E/restore" \
   -H "Authorization: Bearer {jwt_token}" \
   -H "Content-Type: application/json" \
-  --data '{ "base_version": 4 }'
+  --data '{ "mostra_base_version": 4 }'
 ```
 
 ```json tab="Result"
 {
-  "document": { "id": "cntpage_01JD8Q0Z4V7K", "has_unpublished_changes": true },
+  "document": { "id": "cntpage_01JD8Q0Z4V7K", "mostra_has_unpublished_changes": true },
   "latest_version": { "id": "cmsver_01JD8QBK", "version": 5, "change_type": "restore", "restored_from": 3 }
 }
 ```

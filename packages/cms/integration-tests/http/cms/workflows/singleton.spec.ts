@@ -75,7 +75,7 @@ medusaIntegrationTestRunner({
 
       expect(result.document).toMatchObject({
         title: "Main",
-        status: "published",
+        mostra_status: "published",
       })
       expect(await listSettingsTitles()).toEqual(["Main"])
     })

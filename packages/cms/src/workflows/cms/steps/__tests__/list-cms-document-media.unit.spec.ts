@@ -58,7 +58,7 @@ describe("listCmsDocumentMediaStep", () => {
       {
         cover: "cover.jpg",
         gallery: ["a.png", "cover.jpg"],
-        sections: [{ block_type: "callout", image: "callout.jpg" }],
+        sections: [{ mostra_block_type: "callout", image: "callout.jpg" }],
       },
     ])
 
@@ -84,11 +84,11 @@ describe("listCmsDocumentMediaStep", () => {
       {
         sections: [
           {
-            block_type: "step",
+            mostra_block_type: "step",
             tips: [
               {
-                block_type: "step",
-                tips: [{ block_type: "callout", image: "deep.jpg" }],
+                mostra_block_type: "step",
+                tips: [{ mostra_block_type: "callout", image: "deep.jpg" }],
               },
             ],
           },

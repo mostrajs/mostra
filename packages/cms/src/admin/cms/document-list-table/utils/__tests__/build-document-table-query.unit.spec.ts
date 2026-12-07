@@ -4,13 +4,18 @@ describe("buildDocumentTableQuery", () => {
   it("reads the search, the order, the status the table writes as JSON and the page", () => {
     expect(
       buildDocumentTableQuery(
-        { q: "soup", order: "-updated_at", status: '"draft"', offset: "20" },
+        {
+          q: "soup",
+          order: "-updated_at",
+          mostra_status: '"draft"',
+          offset: "20",
+        },
         20
       )
     ).toEqual({
       q: "soup",
       order: "-updated_at",
-      status: "draft",
+      mostra_status: "draft",
       limit: 20,
       offset: 20,
     })
@@ -31,7 +36,7 @@ describe("buildDocumentTableQuery", () => {
     expect(buildDocumentTableQuery({}, 10)).toEqual({
       q: undefined,
       order: undefined,
-      status: undefined,
+      mostra_status: undefined,
       limit: 10,
       offset: 0,
     })

@@ -1,3 +1,4 @@
+import { AREAS_RELATION } from "../area/constants/area-relations"
 import { prepareAreas } from "../area/prepare-areas"
 import { prepareConfigText } from "../config/prepare-config-text"
 import { prepareLabels } from "../config/prepare-labels"
@@ -13,6 +14,7 @@ import { validateRelationshipTargets } from "./validate-relationship-targets"
 import { validateSingleton } from "./validate-singleton"
 import { validateEditMode } from "./validate-edit-mode"
 import { validateTableColumns } from "./validate-table-columns"
+import { validateColumnNames } from "../model/validate-column-names"
 import { validateColumnTypes } from "../model/validate-column-types"
 import { validateDmlModel } from "../model/validate-dml-model"
 import { describeModel } from "../model/describe-model"
@@ -65,6 +67,7 @@ export const prepareCollection = (
   validateEditMode(config, path)
   validateColumnTypes(description, DOCUMENT_COLUMN_TYPES, path)
   validateStatusColumn(description, path)
+  validateColumnNames(description, [...DOCUMENT_COLUMNS, AREAS_RELATION], path)
 
   const prepared = prepareFields(
     description,

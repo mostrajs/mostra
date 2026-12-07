@@ -1,11 +1,11 @@
 /**
  * A block as a body sends it: the values of its fields, and its id when it is stored. A stale block is
- * sent as `{ id, block_type }` only.
+ * sent as `{ id, mostra_block_type }` only.
  */
 export type SubmittedBlock = {
   id?: string
   /** The block type's slug. */
-  block_type: string
+  mostra_block_type: string
   [column: string]: unknown
 }
 

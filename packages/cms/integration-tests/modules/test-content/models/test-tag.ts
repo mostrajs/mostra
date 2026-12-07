@@ -6,10 +6,10 @@ export const TestTag = model
     name: model.text().searchable(),
     slug: model.text().nullable(),
     description: model.text().nullable(),
-    status: model.enum(["draft", "published"]).default("draft"),
-    published_at: model.dateTime().nullable(),
-    created_by: model.text().nullable(),
-    updated_by: model.text().nullable(),
+    mostra_status: model.enum(["draft", "published"]).default("draft"),
+    mostra_published_at: model.dateTime().nullable(),
+    mostra_created_by: model.text().nullable(),
+    mostra_updated_by: model.text().nullable(),
   })
   .indexes([
     {

@@ -100,7 +100,7 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
           collection: input.collection,
           id: input.id,
           action: "discard",
-          status: stored.status,
+          status: stored.mostra_status,
         })
       ),
     })

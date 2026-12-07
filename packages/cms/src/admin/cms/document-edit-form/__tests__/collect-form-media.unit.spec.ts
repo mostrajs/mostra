@@ -25,8 +25,8 @@ describe("collectFormMedia", () => {
         cover: fileOf("cover.png"),
         gallery: [fileOf("a.png"), null],
         sections: [
-          { block_type: "step", heading: "Cut" },
-          { block_type: "callout", image: fileOf("callout.png") },
+          { mostra_block_type: "step", heading: "Cut" },
+          { mostra_block_type: "callout", image: fileOf("callout.png") },
         ],
       })
     ).toEqual([fileOf("cover.png"), fileOf("a.png"), fileOf("callout.png")])

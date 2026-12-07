@@ -49,9 +49,9 @@ export const DocumentStatusSection = ({
   const prompt = usePrompt()
   const publish = useDocumentStatus(collection, document.id, "publish")
   const unpublish = useDocumentStatus(collection, document.id, "unpublish")
-  const published = document.status === "published"
+  const published = document.mostra_status === "published"
   // A draft publishes as a whole; a published document only when a newer draft waits.
-  const canPublish = !published || document.has_unpublished_changes
+  const canPublish = !published || document.mostra_has_unpublished_changes
 
   /**
    * Publishes the stored document once the editor confirms.
@@ -69,7 +69,7 @@ export const DocumentStatusSection = ({
     }
 
     await publish.mutateAsync(
-      { base_version: baseVersion },
+      { mostra_base_version: baseVersion },
       {
         onSuccess: () => {
           toast.success(t("documents.publishing.published"))
@@ -112,7 +112,7 @@ export const DocumentStatusSection = ({
         <Heading level="h2">{t("documents.publishing.title")}</Heading>
         {!published ? (
           <StatusBadge color="grey">{t("documents.status.draft")}</StatusBadge>
-        ) : document.has_unpublished_changes ? (
+        ) : document.mostra_has_unpublished_changes ? (
           <StatusBadge color="orange">
             {t("documents.status.publishedWithChanges")}
           </StatusBadge>

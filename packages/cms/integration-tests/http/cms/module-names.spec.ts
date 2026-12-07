@@ -22,7 +22,7 @@ medusaIntegrationTestRunner({
           input: {
             collection: "recipe",
             actor_id: "user_1",
-            document: { title: "Soup" },
+            document: { title: "Soup", notes: "Simmer" },
           },
         })
 

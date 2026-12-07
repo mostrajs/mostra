@@ -15,7 +15,7 @@ import { getRegistry } from "../../lib/registry/get-registry"
  * Checks what needs no read; unique values and the rest are the workflow's. A field the workflow fills
  * from its `from` column is not required here, since the workflow checks it once filled. On a route
  * with `:id` the body edits a stored document and may leave fields out, so only the required fields
- * whose keys it holds are required, and `base_version`, the version the editor's form showed, travels
+ * whose keys it holds are required, and `mostra_base_version`, the version the editor's form showed, travels
  * beside the columns as a whole number or `null`; the workflow checks the document as it will be. Runs
  * after
  * `ensureCollection`, so the collection is known.
@@ -31,7 +31,7 @@ export const verifyDocumentBody = (
 ) => {
   try {
     const { collection } = getCollection(req.scope, req.params.collection)
-    const { base_version: baseVersion, ...document } = (req.body ??
+    const { mostra_base_version: baseVersion, ...document } = (req.body ??
       {}) as Record<string, unknown>
 
     if (
@@ -42,7 +42,7 @@ export const verifyDocumentBody = (
     ) {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,
-        "base_version: Expected a whole number or null"
+        "mostra_base_version: Expected a whole number or null"
       )
     }
 

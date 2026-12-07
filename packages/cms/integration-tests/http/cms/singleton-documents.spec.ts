@@ -58,7 +58,7 @@ medusaIntegrationTestRunner({
       const id = created.data.document.id
       const updated = await api.post(
         `/admin/cms/collections/settings/documents/${id}`,
-        { featured_note: "Free delivery", base_version: null },
+        { featured_note: "Free delivery", mostra_base_version: null },
         admin
       )
       const read = await api.get("/store/cms/settings?limit=1", store)

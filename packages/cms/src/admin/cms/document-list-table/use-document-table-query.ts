@@ -4,7 +4,7 @@ import { buildDocumentTableQuery } from "./utils/build-document-table-query"
 import type { TableConfig } from "../../../lib/config/types/table"
 
 /** The parameters a documents table keeps in the URL beside its field filters. */
-const TABLE_PARAMS = ["q", "order", "status", "offset"]
+const TABLE_PARAMS = ["q", "order", "mostra_status", "offset"]
 
 /**
  * Reads a documents table's state from the URL, where the dashboard's `DataTable` keeps it, under the
@@ -27,7 +27,7 @@ export const useDocumentTableQuery = (
     {
       q: params.q,
       order: params.order,
-      status: params.status,
+      mostra_status: params.mostra_status,
       offset: params.offset,
       filters: Object.fromEntries(
         filterNames.map((name) => [name, params[name]])

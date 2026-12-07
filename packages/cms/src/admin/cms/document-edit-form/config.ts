@@ -22,7 +22,7 @@ const buildBlockDefaults = (
   block: Record<string, unknown>,
   { area, type }: BlockPlace<ClientBlock>
 ): Record<string, unknown> => {
-  const kept = { id: block.id, block_type: block.block_type }
+  const kept = { id: block.id, mostra_block_type: block.mostra_block_type }
 
   if (!type || !area.blocks.includes(type.slug)) {
     return kept
@@ -156,6 +156,6 @@ export const buildUpdatePayload = (
     ...Object.fromEntries(
       Object.entries(values).filter(([key]) => !unchangedAreas.includes(key))
     ),
-    base_version: baseVersion,
+    mostra_base_version: baseVersion,
   }
 }

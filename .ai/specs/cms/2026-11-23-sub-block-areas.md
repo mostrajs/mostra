@@ -341,6 +341,9 @@ module, and hidden at `maxDepth`, checked in the Admin by the user.
 
 ## Short Tracker
 
+- The plugin's names in a host's models and in the APIs have the prefix `mostra_` from
+  [sub-column-prefix](./2026-12-07-sub-column-prefix.md) on (2026-12-07): `mostra_status`, `mostra_rank`,
+  `mostra_block_type` and the rest of its tables. The text here keeps the names it was built with.
 - `done` - Phase 1 / P1.1 and P1.2 in the plugin: typecheck, admin typecheck, lint, format and unit
   tests pass; the three HTTP files wait for the user to run.
 - `done` - Phase 1 / P1.3: the first host's `grid` and `grid_item` declare `areas`, pushed through yalc;

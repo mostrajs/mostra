@@ -27,8 +27,8 @@ const runStep = async (
     document: {
       values: { title: "Soup", notes: "Simmer" },
       areas: {},
-      created_by: "user_1",
-      updated_by: "user_1",
+      mostra_created_by: "user_1",
+      mostra_updated_by: "user_1",
     },
   }
 ): Promise<DocumentWrite> => {
@@ -62,8 +62,8 @@ describe("prepareCmsWriteStep", () => {
               id: expect.stringMatching(/^trec_/),
               title: "Soup",
               notes: "Simmer",
-              created_by: "user_1",
-              updated_by: "user_1",
+              mostra_created_by: "user_1",
+              mostra_updated_by: "user_1",
             },
           ],
         },
@@ -76,7 +76,7 @@ describe("prepareCmsWriteStep", () => {
   it("leaves the status to the column's default", async () => {
     const [row] = (await runStep()).create[0].rows
 
-    expect(row).not.toHaveProperty("status")
+    expect(row).not.toHaveProperty("mostra_status")
   })
 
   it("publishes a new document of a collection without drafts", async () => {
@@ -86,16 +86,16 @@ describe("prepareCmsWriteStep", () => {
         document: {
           values: { name: "Spicy", description: "Hot" },
           areas: {},
-          created_by: "user_1",
-          updated_by: "user_1",
+          mostra_created_by: "user_1",
+          mostra_updated_by: "user_1",
         },
       })
     ).create[0].rows
 
     expect(row).toMatchObject({
       id: expect.stringMatching(/^ttag_/),
-      status: "published",
-      published_at: expect.any(Date),
+      mostra_status: "published",
+      mostra_published_at: expect.any(Date),
     })
   })
 
@@ -103,16 +103,20 @@ describe("prepareCmsWriteStep", () => {
     const [row] = (
       await runStep({
         collection: "tag",
-        document: { values: { name: "Mild" }, areas: {}, updated_by: "user_1" },
-        stored: { id: "ttag_1", name: "Spicy", status: "draft" },
+        document: {
+          values: { name: "Mild" },
+          areas: {},
+          mostra_updated_by: "user_1",
+        },
+        stored: { id: "ttag_1", name: "Spicy", mostra_status: "draft" },
       })
     ).update[0].rows
 
     expect(row).toMatchObject({
       id: "ttag_1",
       name: "Mild",
-      status: "published",
-      published_at: expect.any(Date),
+      mostra_status: "published",
+      mostra_published_at: expect.any(Date),
     })
   })
 
@@ -120,19 +124,27 @@ describe("prepareCmsWriteStep", () => {
     const [row] = (
       await runStep({
         collection: "tag",
-        document: { values: { name: "Mild" }, areas: {}, updated_by: "user_1" },
-        stored: { id: "ttag_1", name: "Spicy", status: "published" },
+        document: {
+          values: { name: "Mild" },
+          areas: {},
+          mostra_updated_by: "user_1",
+        },
+        stored: { id: "ttag_1", name: "Spicy", mostra_status: "published" },
       })
     ).update[0].rows
 
-    expect(row).not.toHaveProperty("status")
-    expect(row).not.toHaveProperty("published_at")
+    expect(row).not.toHaveProperty("mostra_status")
+    expect(row).not.toHaveProperty("mostra_published_at")
   })
 
   it("updates an edited document's values and editor, and creates nothing", async () => {
     const write = await runStep({
       stored: { id: "trec_1", title: "Soup", notes: "Simmer" },
-      document: { values: { notes: null }, areas: {}, updated_by: "user_2" },
+      document: {
+        values: { notes: null },
+        areas: {},
+        mostra_updated_by: "user_2",
+      },
     })
 
     expect(write).toEqual({
@@ -140,7 +152,7 @@ describe("prepareCmsWriteStep", () => {
       update: [
         {
           key: "TestRecipe",
-          rows: [{ id: "trec_1", notes: null, updated_by: "user_2" }],
+          rows: [{ id: "trec_1", notes: null, mostra_updated_by: "user_2" }],
         },
       ],
       delete: [],

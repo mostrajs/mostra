@@ -22,7 +22,7 @@ describe("listStoreColumns", () => {
   it("answers the document's columns, metadata and the public fields of a model with metadata", () => {
     expect(listStoreColumns(FIELDS, true)).toEqual([
       "id",
-      "published_at",
+      "mostra_published_at",
       "updated_at",
       "metadata",
       "title",
@@ -33,7 +33,7 @@ describe("listStoreColumns", () => {
   it("leaves metadata out for a model without it", () => {
     expect(listStoreColumns(FIELDS, false)).toEqual([
       "id",
-      "published_at",
+      "mostra_published_at",
       "updated_at",
       "title",
       "slug",

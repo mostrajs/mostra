@@ -1,6 +1,47 @@
 # Models
 
-This page explains what the plugin expects of the data models in your content module. It covers the module, table names, the columns the plugin writes, ids, content columns, `metadata`, unique values, and migrations. [Relationships](./relationships.md) covers relations between collections. [Blocks and areas](./blocks.md) explains blocks and areas, and [Fields](./fields.md) explains the config of a field.
+This page explains what the plugin expects of the data models in your content module. It covers what each model needs, the module, table names, the columns the plugin writes, reserved names, ids, content columns, `metadata`, unique values, and migrations. [Relationships](./relationships.md) covers relations between collections. [Blocks and areas](./blocks.md) explains blocks and areas, and [Fields](./fields.md) explains the config of a field.
+
+## Model requirements
+
+The plugin needs the columns and relations below. If a model lacks one of them, the plugin [refuses the config](./getting-started.md#config-errors).
+
+| Model | Columns | Helper | What else it needs | Details |
+|---|---|---|---|---|
+| A collection | `mostra_status`, `mostra_published_at`, `mostra_created_by`, `mostra_updated_by` | `collectionColumns()` | - | [Collection models](#collection-models) |
+| A collection with areas | The columns of a collection | `collectionColumns()` | A `hasMany` named `mostra_areas` that cascades deletes | [Collections with areas](./blocks.md#collections-with-areas) |
+| A block type | `mostra_rank` | `blockColumns()` | A `belongsTo` named `mostra_area` | [Block types](./blocks.md#block-types) |
+| The area model, only when you use blocks | `mostra_name`, `mostra_parent_id` | `areaColumns()` | Its relations to collections and block types, and a check on the owner columns | [Area model checks](./blocks.md#area-model-checks) |
+
+Each of these models also needs an `id` with a prefix of its own, as [Id prefixes](#id-prefixes) explains.
+
+> [!NOTE]
+> The columns are required. The helpers are optional. A helper adds the columns of one kind of model, and you can write the same columns by hand instead. The plugin checks the columns, not how you wrote them.
+
+### Column helpers
+
+`@mostrajs/cms` exports the three helpers. You spread a helper into the model, beside your own columns:
+
+```ts
+// src/modules/content/models/content-tag.ts
+import { model } from "@medusajs/framework/utils"
+import { collectionColumns } from "@mostrajs/cms"
+
+export const ContentTag = model.define("content_tag", {
+  id: model.id({ prefix: "cnttag" }).primaryKey(),
+  name: model.text().searchable().nullable(),
+  // mostra_status, mostra_published_at, mostra_created_by, mostra_updated_by
+  ...collectionColumns(),
+})
+```
+
+- **What a helper adds** - only the columns in the table above.
+- **What stays in your model** - the `id`, the relations, the cascades, the checks, and the indexes. They name your own models and prefixes.
+- **Switching between a helper and columns by hand** - the columns are the same, so the database does not change.
+
+### Your own columns
+
+You choose all other columns. `title`, `slug`, and `metadata` in the examples are not required. [Content columns](#content-columns) explains the rules for columns of your own.
 
 ## Module and service
 
@@ -56,11 +97,11 @@ Each key of `MedusaService({ ... })` must be the DML name of the model in Pascal
 
 Name your tables as you like. The examples in these docs start with `content_`, which keeps content apart from Medusa's own tables. The plugin does not ask for a prefix.
 
-Table names that start with `mostra_` belong to Mostra. The plugin keeps its own tables under that prefix, such as `mostra_cms_version`, which holds versions. The model of a collection, the model of a block type, and the area model cannot use it.
+A table name cannot start with `mostra_`, as [Reserved names](#reserved-names) explains. The plugin keeps its own tables under that prefix, such as `mostra_cms_version`, which holds versions.
 
 ### Table name errors
 
-When one of these models has a table that starts with `mostra_`, Medusa does not start. The error names the model:
+When a collection, a block type, or the area model has a table that starts with `mostra_`, Medusa does not start. The error names the model:
 
 ```text
 The CMS config is invalid: collection "page": the table "mostra_page" of MostraPage starts with "mostra_", a prefix that belongs to Mostra. Give the table a name of your own
@@ -70,24 +111,26 @@ The plugin checks the name that Medusa gives the table in the database. So `mode
 
 ## Collection models
 
-The model of a collection holds the content columns of its documents and four columns that the plugin writes itself:
+The model of a collection holds the content columns of its documents and four columns that the plugin writes itself. `collectionColumns()` adds the four. To write them by hand instead, use the DML in the table:
 
 | Column | DML | What the plugin writes |
 |---|---|---|
-| `status` | `model.enum(["draft", "published"])`, default `"draft"` | `draft` or `published`, as you publish and unpublish the document |
-| `published_at` | `model.dateTime().nullable()` | When the document was last published, or `null` while it is unpublished |
-| `created_by` | `model.text().nullable()` | The id of the admin user who created the document |
-| `updated_by` | `model.text().nullable()` | The id of the admin user who last saved the document |
+| `mostra_status` | `model.enum(["draft", "published"]).default("draft")` | `draft` or `published`, as you publish and unpublish the document |
+| `mostra_published_at` | `model.dateTime().nullable()` | When the document was last published, or `null` while it is unpublished |
+| `mostra_created_by` | `model.text().nullable()` | The id of the admin user who created the document |
+| `mostra_updated_by` | `model.text().nullable()` | The id of the admin user who last saved the document |
 
 What to know about these columns:
 
 - **Every collection has them, with drafts or without.** In a collection without drafts, the plugin writes each document as `published` right away.
 - **They are not fields.** If you list one of them in `fields`, the plugin refuses the config.
-- **The enum must hold exactly `draft` and `published`.**
+- **All four are required, with the types above.** If a column is missing or has another type, the plugin refuses the config with an error such as `collection "page": needs a "mostra_status" enum column`.
+- **The enum must hold exactly `draft` and `published`.** Otherwise the error is `collection "page": "mostra_status" must be an enum of draft and published`.
 
 ```ts
 // src/modules/content/models/content-page.ts
 import { model } from "@medusajs/framework/utils"
+import { collectionColumns } from "@mostrajs/cms"
 import { ContentCategory } from "./content-category"
 
 export const ContentPage = model
@@ -100,10 +143,8 @@ export const ContentPage = model
     category: model
       .belongsTo(() => ContentCategory, { mappedBy: "pages" })
       .nullable(),
-    status: model.enum(["draft", "published"]).default("draft"),
-    published_at: model.dateTime().nullable(),
-    created_by: model.text().nullable(),
-    updated_by: model.text().nullable(),
+    // mostra_status, mostra_published_at, mostra_created_by, mostra_updated_by
+    ...collectionColumns(),
   })
   .indexes([
     {
@@ -115,7 +156,52 @@ export const ContentPage = model
   ])
 ```
 
-The model of a block type has a column of its own instead, `rank`. The area model has `name` and `parent_id`. [Blocks and areas](./blocks.md) explains both.
+The model of a block type has a column of its own instead, `mostra_rank`. The area model has `mostra_name` and `mostra_parent_id`. [Blocks and areas](./blocks.md) explains both.
+
+## Reserved names
+
+Every name that starts with `mostra_` belongs to Mostra. The plugin's columns and relations in your models have this prefix, and so do the keys it adds to documents and blocks in the APIs. A later version can add more such names. Your own names never meet them, as long as none of yours starts with `mostra_`.
+
+The rule covers:
+
+- **Tables** of your content models
+- **Columns and relations** of your content models
+- **Areas** in the config
+
+A name without the prefix is yours, apart from Medusa's own columns and [`metadata`](#metadata). A collection can have a field named `status`, and a block type can have one named `rank` or `block_type`.
+
+> [!WARNING]
+> Do not write the `mostra_` columns from your own code. The plugin cannot stop a write through your module's service. Such a write can publish a document without a version, or put a block in the wrong place. Use the [workflows](./workflows.md) instead.
+
+### Names in your models
+
+| Model | Names |
+|---|---|
+| A collection | `mostra_status`, `mostra_published_at`, `mostra_created_by`, `mostra_updated_by`, and the relation `mostra_areas` |
+| A block type | `mostra_rank`, and the relation `mostra_area` with its column `mostra_area_id` |
+| The area model | `mostra_name`, `mostra_parent_id` |
+
+### Names in requests and answers
+
+The APIs use the names of the columns. They also use these keys, which are not columns:
+
+| Key | Where | What it holds |
+|---|---|---|
+| `mostra_block_type` | A block, in every API and in a stored version | The slug of the block type |
+| `mostra_allowed` | A block, in the Admin API | `false` when its area no longer takes the block type. Otherwise the block has no such key |
+| `mostra_has_unpublished_changes` | A document, in the Admin API | Whether a draft waits to be published |
+| `mostra_published_version` | A document in a list, in the Admin API | The number of the version that is live |
+| `mostra_base_version` | The body of a save, a publish, a discard, and a restore, in the Admin API | The number of the version you edited |
+
+### Reserved name errors
+
+The plugin refuses a `mostra_` name that it does not use on that kind of model:
+
+```text
+collection "page": "mostra_color" of ContentPage starts with "mostra_", a prefix that belongs to Mostra. Give it a name of your own
+```
+
+An area in the config gets the same kind of error: `area "mostra_sections" starts with "mostra_", a prefix that belongs to Mostra. Give it a name of your own`. [Table name errors](#table-name-errors) shows the error of a table.
 
 ## Id prefixes
 
@@ -218,6 +304,8 @@ npx medusa db:migrate
 
 The first time it runs, `db:migrate` also creates the plugin's own table, `mostra_cms_version`, which holds versions. After you upgrade the plugin, run `db:migrate` again, because a new version can change that table.
 
+A new version can also change the columns of a [helper](#column-helpers). Your models change with it, so its release note asks you to run `db:generate` and `db:migrate`.
+
 ### Checking a migration
 
 Read each generated migration before you run it:
@@ -231,11 +319,11 @@ Each kind of content below lists what changes in the model and in the config. Af
 
 | To add | In the model | In the config |
 |---|---|---|
-| A collection | Add a new model with an id prefix of its own and the columns `status`, `published_at`, `created_by`, and `updated_by`. Add the model to your module's service. | Add an entry to `collections`, with `admin.sections`. |
-| A collection with blocks | Add the model as for a collection, plus `areas: model.hasMany(...)` to the area model and `.cascades({ delete: ["areas"] })`. On the area model, add a nullable `belongsTo` back to the collection. Its foreign key is the owner column. Name the owner column in the check of the area model, and add a unique index on the owner column and `name`. | Add `areas` to the entry, each area naming its block types, and place each area in a section. |
+| A collection | Add a new model with an id prefix of its own and `...collectionColumns()`. Add the model to your module's service. | Add an entry to `collections`, with `admin.sections`. |
+| A collection with blocks | Add the model as for a collection, plus `mostra_areas: model.hasMany(...)` to the area model and `.cascades({ delete: ["mostra_areas"] })`. On the area model, add a nullable `belongsTo` back to the collection. Its foreign key is the owner column. Name the owner column in the check of the area model, and add a unique index on the owner column and `mostra_name`. | Add `areas` to the entry, each area naming its block types, and place each area in a section. |
 | A relation | Add a nullable `belongsTo` on the model that points, and a `hasMany` on its target, as [Model relations](./relationships.md#model-relations) explains. | Add a `relationship` field on the foreign key, such as `category_id`, with `relationTo`. |
-| A block type | Add a new model with an id prefix, `rank`, and `area: model.belongsTo(...)` to the area model. On the area model, add a `hasMany` to the new model and list it in `.cascades()`. | Add an entry to `blocks`, and add its slug to the `blocks` of each area that takes the block type. |
-| Areas in a block | The model of the block needs no change. On the area model, add the unique index on `parent_id` and `name`. You add this index only once. | Add `areas` to the block, each area naming its block types. |
+| A block type | Add a new model with an id prefix, `...blockColumns()`, and `mostra_area: model.belongsTo(...)` to the area model. On the area model, add a `hasMany` to the new model and list it in `.cascades()`. | Add an entry to `blocks`, and add its slug to the `blocks` of each area that takes the block type. |
+| Areas in a block | The model of the block needs no change. On the area model, add the unique index on `mostra_parent_id` and `mostra_name`. You add this index only once. | Add `areas` to the block, each area naming its block types. |
 | A media field | Add a nullable `model.text()` for one file, or a `model.array()` for several. | Add a field of `type: "media"` with `stores`, and `multiple: true` on an array. Set `media.provider` once per config. |
 
 [Blocks and areas](./blocks.md) explains the area model and the block types, and [Media](./media/index.md) explains media providers.

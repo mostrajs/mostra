@@ -16,9 +16,9 @@ import type { Registry } from "../registry/types/registry"
 export type DocumentSubmission = {
   values: Record<string, unknown>
   /** Set for a new document only; an edit keeps the stored author. */
-  created_by?: string
+  mostra_created_by?: string
   /** Left out by a write that keeps the stored editor, as a publish does. */
-  updated_by?: string
+  mostra_updated_by?: string
   /** Each area the body holds, under its name; an area left out is kept as stored. */
   areas?: Record<string, SubmittedBlock[]>
 }
@@ -138,16 +138,16 @@ const prepareDocumentRow = (
   stored: Record<string, unknown> | undefined,
   submitted: DocumentSubmission
 ): Record<string, unknown> => {
-  const { created_by, updated_by } = submitted
+  const { mostra_created_by, mostra_updated_by } = submitted
   const values = prepareStoredValues(collection.fields, submitted.values)
 
   if (stored) {
-    return updated_by === undefined
+    return mostra_updated_by === undefined
       ? { id: documentId, ...values }
-      : { id: documentId, ...values, updated_by }
+      : { id: documentId, ...values, mostra_updated_by }
   }
 
-  return { id: documentId, ...values, created_by, updated_by }
+  return { id: documentId, ...values, mostra_created_by, mostra_updated_by }
 }
 
 /** What writing a document's areas needs at every depth, and what it collects on the way. */
@@ -180,8 +180,8 @@ const formatAreaKey = (parentId: string | null, name: string): string =>
 
 /**
  * Decides how one submitted block's row is written. A block whose id and type match a stored block of
- * the document, at any depth, is updated with its values, its position as `rank` and its area; a stale
- * one, which carries no values, with its `rank` only, and keeps its area: `validate-cms-document` lets
+ * the document, at any depth, is updated with its values, its position as `mostra_rank` and its area; a stale
+ * one, which carries no values, with its `mostra_rank` only, and keeps its area: `validate-cms-document` lets
  * a stale block through only where it is stored, so the area it is submitted in is its own. Any other
  * block is new, with an id from its model's prefix, so a changed type makes a new block. Its areas
  * are no columns, and are left out.
@@ -200,8 +200,8 @@ const prepareBlockRow = (
   block: SubmittedBlock,
   rank: number
 ): BlockRowWrite => {
-  const { id, block_type, ...columns } = block
-  const { key, idPrefix, areas, fields } = registry.blocks[block_type]
+  const { id, mostra_block_type, ...columns } = block
+  const { key, idPrefix, areas, fields } = registry.blocks[mostra_block_type]
   const values = prepareStoredValues(
     fields,
     Object.fromEntries(
@@ -212,27 +212,27 @@ const prepareBlockRow = (
   )
   const known = id === undefined ? undefined : storedBlocks.get(id)
 
-  if (known?.block.block_type !== block_type) {
+  if (known?.block.mostra_block_type !== mostra_block_type) {
     return {
       action: "create",
       key,
       row: {
         id: generateEntityId(undefined, idPrefix),
         ...values,
-        rank,
-        area_id: areaId,
+        mostra_rank: rank,
+        mostra_area_id: areaId,
       },
     }
   }
 
-  if (!area.blocks.includes(block_type)) {
-    return { action: "update", key, row: { id, rank } }
+  if (!area.blocks.includes(mostra_block_type)) {
+    return { action: "update", key, row: { id, mostra_rank: rank } }
   }
 
   return {
     action: "update",
     key,
-    row: { id, ...values, rank, area_id: areaId },
+    row: { id, ...values, mostra_rank: rank, mostra_area_id: areaId },
   }
 }
 
@@ -261,8 +261,8 @@ const pushAreaWrite = (
     areaId = generateEntityId(undefined, areaModel.idPrefix)
     pushRow(write.create, areaModel.key, {
       id: areaId,
-      name: area.name,
-      parent_id: parentId,
+      mostra_name: area.name,
+      mostra_parent_id: parentId,
       [context.ownerColumn]: context.documentId,
     })
   }
@@ -283,7 +283,7 @@ const pushAreaWrite = (
 
     pushRow(action === "create" ? context.blockCreates : write.update, key, row)
 
-    for (const blockArea of registry.blocks[block.block_type].areas) {
+    for (const blockArea of registry.blocks[block.mostra_block_type].areas) {
       const held = block[blockArea.name]
 
       if (Array.isArray(held)) {
@@ -325,7 +325,7 @@ const pushRemovedBlockDeletes = (
   }
 
   for (const row of context.storedRows) {
-    if (row.parent_id !== null && removedIds.has(row.parent_id)) {
+    if (row.mostra_parent_id !== null && removedIds.has(row.mostra_parent_id)) {
       pushDeletedId(write.delete, registry.area!.key, row.id)
     }
   }
@@ -375,7 +375,7 @@ const pushAreasWrite = (
     registry,
     documentId,
     ownerColumn,
-    storedRows: (stored?.areas ?? []) as DocumentAreaRow[],
+    storedRows: (stored?.mostra_areas ?? []) as DocumentAreaRow[],
     storedBlocks: new Map(
       storedList.map((placed) => [placed.block.id as string, placed])
     ),

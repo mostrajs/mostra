@@ -111,12 +111,12 @@ export const useDocumentColumns = (
           return columnHelper.accessor("id", {
             header: column.label ?? t("fields.id"),
           })
-        case "status":
-          return columnHelper.accessor("status", {
+        case "mostra_status":
+          return columnHelper.accessor("mostra_status", {
             header: column.label ?? t("fields.status"),
             cell: ({ getValue, row }) =>
               getValue() === "published" ? (
-                row.original.has_unpublished_changes ? (
+                row.original.mostra_has_unpublished_changes ? (
                   <StatusBadge color="orange">
                     {t("documents.status.publishedWithChanges")}
                   </StatusBadge>
@@ -135,8 +135,8 @@ export const useDocumentColumns = (
             sortAscLabel: t("filters.sorting.alphabeticallyAsc"),
             sortDescLabel: t("filters.sorting.alphabeticallyDesc"),
           })
-        case "published_version":
-          return columnHelper.accessor("published_version", {
+        case "mostra_published_version":
+          return columnHelper.accessor("mostra_published_version", {
             header: column.label ?? t("documents.columns.publishedVersion"),
             cell: ({ getValue }) => {
               const version = getValue()

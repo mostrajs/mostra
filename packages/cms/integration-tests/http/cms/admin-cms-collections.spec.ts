@@ -235,6 +235,11 @@ medusaIntegrationTestRunner({
         expect(body.features).toEqual([
           { key: "bold", props: {} },
           { key: "italic", props: {} },
+          { key: "underline", props: {} },
+          { key: "strikethrough", props: {} },
+          { key: "inlineCode", props: {} },
+          { key: "subscript", props: {} },
+          { key: "superscript", props: {} },
           {
             key: "heading",
             props: { enabledHeadingSizes: ["h2", "h3", "h4"] },
@@ -251,6 +256,9 @@ medusaIntegrationTestRunner({
               },
             },
           },
+          { key: "markdownShortcuts", props: {} },
+          { key: "fullScreen", props: {} },
+          { key: "dragHandle", props: {} },
         ])
         expect(body).not.toHaveProperty("headings")
         expect(body).not.toHaveProperty("linkPolicy")

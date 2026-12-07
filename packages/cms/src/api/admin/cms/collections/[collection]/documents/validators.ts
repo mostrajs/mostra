@@ -10,7 +10,7 @@ export const AdminGetCmsDocumentsParams = z.object({
       value === undefined || Array.isArray(value) ? value : [value]
     ),
   q: z.string().optional(),
-  status: z.enum(["draft", "published"]).optional(),
+  mostra_status: z.enum(["draft", "published"]).optional(),
   order: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(DOCUMENTS_PAGE_SIZE),
   offset: z.coerce.number().int().min(0).default(0),

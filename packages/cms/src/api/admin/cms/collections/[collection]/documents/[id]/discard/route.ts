@@ -10,10 +10,10 @@ import type { AdminCmsDocumentBaseVersionType } from "../validators"
  * its history.
  *
  * @param req - The request, with the collection and the document's id in its params, and the
- * `base_version` the editor's form showed as its body.
+ * `mostra_base_version` the editor's form showed as its body.
  * @param res - The response.
  * @throws `NOT_FOUND` for an unknown or deleted document, as a 404; `NOT_ALLOWED` for a document with
- * nothing to discard or a stale `base_version`, as a 400.
+ * nothing to discard or a stale `mostra_base_version`, as a 400.
  */
 export const POST = async (
   req: AuthenticatedMedusaRequest<AdminCmsDocumentBaseVersionType>,
@@ -23,7 +23,7 @@ export const POST = async (
     input: {
       collection: req.params.collection,
       id: req.params.id,
-      base_version: req.validatedBody.base_version,
+      base_version: req.validatedBody.mostra_base_version,
     },
   })
 

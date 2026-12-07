@@ -78,8 +78,8 @@ const findSlugColumn = (
 
 /**
  * Reads one document of a collection by its id or its slug, with its own columns, its area rows under
- * `areas` with their `id`, `name` and `parent_id` only, which a save needs, and its areas under their
- * names, as `buildDocumentAreas` builds them, so each block is held once.
+ * `mostra_areas` with their `id`, `mostra_name` and `mostra_parent_id` only, which a save needs, and its
+ * areas under their names, as `buildDocumentAreas` builds them, so each block is held once.
  *
  * Reads the database unless `cache` is set. A cached read is tagged with the collection's list tag
  * beside the tags of what it found, so a document not found yet is cleared once one is written.
@@ -90,7 +90,7 @@ const findSlugColumn = (
  * document's own columns are read. With `fields`, only what they select is read, through
  * `buildStoreSelection` and `buildStoreReadFields`, and `with_areas` is theirs to say.
  *
- * An area row whose `parent_id` names no block the read holds - one left behind by a row deleted
+ * An area row whose `mostra_parent_id` names no block the read holds - one left behind by a row deleted
  * outside the plugin, of a block type no longer configured, or past `maxDepth` - is left out, and logged
  * once at `warn`; a read of selected fields leaves such rows out without a word, as the block types it
  * does not read hold some.
@@ -112,10 +112,10 @@ export const getCmsDocumentStep = createStep(
     const fields = selection ? buildStoreReadFields(registry, selection) : ["*"]
 
     if (withAreas && !selection) {
-      fields.push("areas.*")
+      fields.push("mostra_areas.*")
 
       for (const block of Object.values(registry.blocks)) {
-        fields.push(`areas.${block.relation}.*`)
+        fields.push(`mostra_areas.${block.relation}.*`)
       }
     }
 
@@ -123,7 +123,7 @@ export const getCmsDocumentStep = createStep(
       ...(input.slug !== undefined
         ? { [findSlugColumn(collection, input.collection)]: input.slug }
         : { id: input.id }),
-      ...(input.status ? { status: input.status } : {}),
+      ...(input.status ? { mostra_status: input.status } : {}),
     }
     const { data } = await container
       .resolve(ContainerRegistrationKeys.QUERY)
@@ -156,8 +156,12 @@ export const getCmsDocumentStep = createStep(
 
     const read: DocumentRow = {
       ...document,
-      areas: (document.areas as DocumentAreaRow[]).map(
-        ({ id, name, parent_id }) => ({ id, name, parent_id })
+      mostra_areas: (document.mostra_areas as DocumentAreaRow[]).map(
+        ({ id, mostra_name, mostra_parent_id }) => ({
+          id,
+          mostra_name,
+          mostra_parent_id,
+        })
       ),
       ...buildDocumentAreas(registry, collection, document),
     }
@@ -166,8 +170,9 @@ export const getCmsDocumentStep = createStep(
         ({ block }) => block.id
       )
     )
-    const unheld = (read.areas as DocumentAreaRow[]).filter(
-      ({ parent_id }) => parent_id !== null && !heldIds.has(parent_id)
+    const unheld = (read.mostra_areas as DocumentAreaRow[]).filter(
+      ({ mostra_parent_id }) =>
+        mostra_parent_id !== null && !heldIds.has(mostra_parent_id)
     )
 
     if (unheld.length && !selection) {

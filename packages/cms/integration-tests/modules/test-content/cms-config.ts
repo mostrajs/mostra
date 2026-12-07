@@ -49,9 +49,10 @@ export const buildTestConfig = (): Config => ({
         table: {
           columns: [
             { field: "title" },
-            { system: "status" },
+            { system: "mostra_status" },
             { system: "updated_at" },
           ],
+          filters: ["status"],
         },
         // Every field and area in a section: the media beside the rest, the blocks in a card of their own.
         sections: [
@@ -65,6 +66,7 @@ export const buildTestConfig = (): Config => ({
               "vegan",
               "cooked_at",
               "difficulty",
+              "status",
               "labels",
               "notes",
               "summary",
@@ -113,6 +115,14 @@ export const buildTestConfig = (): Config => ({
           options: [
             { value: "easy", label: "Easy" },
             { value: "hard", label: "Hard" },
+          ],
+        },
+        status: {
+          type: "select",
+          label: "Kitchen status",
+          options: [
+            { value: "tested", label: "Tested" },
+            { value: "draft", label: "First try" },
           ],
         },
         labels: { type: "text_list", label: "Labels" },
@@ -248,6 +258,7 @@ export const buildTestConfig = (): Config => ({
           label: "Text",
           serverPublishValidation: z.string(),
         },
+        block_type: { type: "text", label: "Own block type" },
       },
     },
   ],

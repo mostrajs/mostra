@@ -44,14 +44,14 @@ describe("parseRichTextValues", () => {
         {
           id: "page_1",
           summary: stored,
-          sections: [{ id: "hero_1", block_type: "hero", body: stored }],
+          sections: [{ id: "hero_1", mostra_block_type: "hero", body: stored }],
         },
         PLACEMENT
       )
     ).toEqual({
       id: "page_1",
       summary: DOCUMENT,
-      sections: [{ id: "hero_1", block_type: "hero", body: DOCUMENT }],
+      sections: [{ id: "hero_1", mostra_block_type: "hero", body: DOCUMENT }],
     })
   })
 

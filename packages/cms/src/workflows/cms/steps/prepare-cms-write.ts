@@ -21,10 +21,10 @@ export type PrepareCmsWriteInput = {
  *
  * A new document's id is generated here, with the model's prefix, so a retry of the workflow writes the
  * same id; its status is left to the column's default, a draft. An edit updates the values the body
- * holds and `updated_by`, and leaves every other column as stored.
+ * holds and `mostra_updated_by`, and leaves every other column as stored.
  *
  * In a collection without drafts every write is live: a new document, and a draft row left from before
- * drafts were turned off, are written `published` with `published_at` now, the time taken here so a
+ * drafts were turned off, are written `published` with `mostra_published_at` now, the time taken here so a
  * retry writes the same one. The status is added after the validation, whose schema refuses it in a
  * body.
  */
@@ -35,14 +35,15 @@ export const prepareCmsWriteStep = createStep(
     const documentId = input.stored
       ? (input.stored.id as string)
       : generateEntityId(undefined, collection.idPrefix)
-    const publishes = !collection.drafts && input.stored?.status !== "published"
+    const publishes =
+      !collection.drafts && input.stored?.mostra_status !== "published"
     const document = publishes
       ? {
           ...input.document,
           values: {
             ...input.document.values,
-            status: "published",
-            published_at: new Date(),
+            mostra_status: "published",
+            mostra_published_at: new Date(),
           },
         }
       : input.document

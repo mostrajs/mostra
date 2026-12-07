@@ -38,7 +38,7 @@ const listAreaBlocks = <Type extends ShapeBlock>(
       }
 
       const path = `${prefix}${area.name}.${index}`
-      const type = findShapeBlock(shape.blocks, block.block_type)
+      const type = findShapeBlock(shape.blocks, block.mostra_block_type)
 
       return [
         { block, path, area, type, parent },

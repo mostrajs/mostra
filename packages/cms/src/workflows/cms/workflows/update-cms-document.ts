@@ -116,7 +116,8 @@ export const updateCmsDocumentWorkflow = createWorkflow(
     const savedRow = when(
       "save-cms-draft",
       { stored, options },
-      ({ stored, options }) => !options.drafts || stored.status !== "published"
+      ({ stored, options }) =>
+        !options.drafts || stored.mostra_status !== "published"
     ).then(() => {
       // A slug sent empty is built from the source the document will have, sent or stored.
       const current = transform({ input, stored }, ({ input, stored }) => ({
@@ -187,7 +188,8 @@ export const updateCmsDocumentWorkflow = createWorkflow(
     const savedDraft = when(
       "save-cms-published-draft",
       { stored, options },
-      ({ stored, options }) => options.drafts && stored.status === "published"
+      ({ stored, options }) =>
+        options.drafts && stored.mostra_status === "published"
     ).then(() => {
       // The draft builds on the latest version, which may hold changes the row does not show yet.
       const base = transform({ stored, latest }, ({ stored, latest }) => ({
@@ -261,7 +263,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
           collection: input.collection,
           id: input.id,
           action: options.drafts ? (input.change_type ?? "save") : "publish",
-          status: (savedRow ?? stored).status,
+          status: (savedRow ?? stored).mostra_status,
         })
       ),
     })

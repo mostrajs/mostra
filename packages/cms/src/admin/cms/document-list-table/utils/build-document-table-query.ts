@@ -6,7 +6,7 @@ export type DocumentTableParams = {
   q?: string
   order?: string
   /** The status filter's value, which the table writes as JSON. */
-  status?: string
+  mostra_status?: string
   offset?: string
   /**
    * The field filters' values, by field: a select's as a JSON list, a boolean's as the text the
@@ -69,7 +69,7 @@ const buildTableFilters = (
  * @returns The query.
  */
 export const buildDocumentTableQuery = (
-  { q, order, status, offset, filters }: DocumentTableParams,
+  { q, order, mostra_status, offset, filters }: DocumentTableParams,
   pageSize: number,
   defaultSort?: TableConfig["defaultSort"]
 ): AdminDocumentsQuery => {
@@ -81,7 +81,7 @@ export const buildDocumentTableQuery = (
       order ??
       (defaultSort &&
         `${defaultSort.direction === "desc" ? "-" : ""}${defaultSort.column}`),
-    status: status ? JSON.parse(status) : undefined,
+    mostra_status: mostra_status ? JSON.parse(mostra_status) : undefined,
     limit: pageSize,
     offset: offset ? Number(offset) : 0,
     ...(tableFilters && { filters: tableFilters }),

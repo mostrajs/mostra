@@ -75,11 +75,12 @@ const buildBlockSnapshot = (
   block: Record<string, unknown>,
   area: RegistryArea
 ): Record<string, unknown> => {
-  const { id, block_type } = block as SubmittedBlock
-  const kept = id === undefined ? { block_type } : { id, block_type }
-  const type = registry.blocks[block_type]
+  const { id, mostra_block_type } = block as SubmittedBlock
+  const kept =
+    id === undefined ? { mostra_block_type } : { id, mostra_block_type }
+  const type = registry.blocks[mostra_block_type]
 
-  if (!type || !area.blocks.includes(block_type)) {
+  if (!type || !area.blocks.includes(mostra_block_type)) {
     return kept
   }
 
@@ -128,9 +129,9 @@ export const prepareCmsVersionSnapshotStep = createStep(
       (block, { path, area }) => {
         if (
           input.restored &&
-          !area.blocks.includes(block.block_type as string)
+          !area.blocks.includes(block.mostra_block_type as string)
         ) {
-          leftOutBlocks.push(`${path} (${block.block_type})`)
+          leftOutBlocks.push(`${path} (${block.mostra_block_type})`)
           return null
         }
 

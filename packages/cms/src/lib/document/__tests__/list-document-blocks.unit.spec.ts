@@ -29,10 +29,14 @@ const SHAPE: DocumentShape = {
 
 describe("listDocumentBlocks", () => {
   it("lists every block three levels deep, each before its areas' blocks, with its place", () => {
-    const hero = { id: "hero_1", block_type: "hero" }
-    const item = { id: "item_1", block_type: "grid_item", content: [hero] }
-    const grid = { id: "grid_1", block_type: "grid", items: [item] }
-    const last = { block_type: "hero" }
+    const hero = { id: "hero_1", mostra_block_type: "hero" }
+    const item = {
+      id: "item_1",
+      mostra_block_type: "grid_item",
+      content: [hero],
+    }
+    const grid = { id: "grid_1", mostra_block_type: "grid", items: [item] }
+    const last = { mostra_block_type: "hero" }
 
     const listed = listDocumentBlocks(SHAPE, { sections: [grid, last] })
 
@@ -79,8 +83,8 @@ describe("listDocumentBlocks", () => {
   it("lists a block of a type the shape does not know without going into it", () => {
     const unknown = {
       id: "x_1",
-      block_type: "gone",
-      items: [{ id: "item_1", block_type: "grid_item" }],
+      mostra_block_type: "gone",
+      items: [{ id: "item_1", mostra_block_type: "grid_item" }],
     }
 
     expect(
@@ -92,7 +96,7 @@ describe("listDocumentBlocks", () => {
     expect(listDocumentBlocks(SHAPE, {})).toEqual([])
     expect(
       listDocumentBlocks(SHAPE, {
-        sections: [{ id: "grid_1", block_type: "grid" }, null, "text"],
+        sections: [{ id: "grid_1", mostra_block_type: "grid" }, null, "text"],
       }).map(({ path }) => path)
     ).toEqual(["sections.0"])
   })

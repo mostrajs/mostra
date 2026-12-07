@@ -49,7 +49,7 @@ export const prepareCmsStoreDocumentsStep = createStep(
 
     for (const document of input.documents) {
       const left = listDocumentBlocks(input.media.placement, document).filter(
-        ({ block }) => block.allowed === false
+        ({ block }) => block.mostra_allowed === false
       )
 
       if (left.length) {

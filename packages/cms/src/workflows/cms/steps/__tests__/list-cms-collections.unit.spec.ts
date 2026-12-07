@@ -86,7 +86,7 @@ describe("listCmsCollectionsStep", () => {
         table: {
           columns: [
             { field: "title" },
-            { system: "status" },
+            { system: "mostra_status" },
             { system: "updated_at" },
           ],
         },

@@ -17,7 +17,7 @@ describe("buildDocumentValue", () => {
         sections: [
           {
             id: "blk_1",
-            block_type: "hero",
+            mostra_block_type: "hero",
             title: "Sale",
             cta_href: "/offer",
           },
@@ -47,7 +47,7 @@ describe("buildDocumentValue", () => {
   it("gives a block of a type the collection does not know no fields", () => {
     expect(
       buildDocumentValue(collection, {
-        sections: [{ block_type: "gone", title: "Old" }],
+        sections: [{ mostra_block_type: "gone", title: "Old" }],
       }).areas.sections
     ).toEqual([{ type: "gone", fields: {}, areas: {} }])
   })

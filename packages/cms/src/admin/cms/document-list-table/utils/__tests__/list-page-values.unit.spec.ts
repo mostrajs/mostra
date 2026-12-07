@@ -10,7 +10,7 @@ import type { DocumentRow } from "../../../../../workflows/cms/types/document"
  */
 const documentOf = (id: string, value: unknown): DocumentRow => ({
   id,
-  status: "published",
+  mostra_status: "published",
   updated_at: "2026-11-23",
   target_id: value,
 })

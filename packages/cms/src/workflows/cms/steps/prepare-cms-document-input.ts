@@ -27,7 +27,7 @@ export type PrepareCmsDocumentInputInput = {
  * or else the stored one; a slug the body leaves out stays as stored.
  *
  * Authorship comes from the actor and is kept apart from the values, which hold only what the editor may
- * write: a new document gets `created_by` and `updated_by`, an edit `updated_by` alone. The areas the
+ * write: a new document gets `mostra_created_by` and `mostra_updated_by`, an edit `mostra_updated_by` alone. The areas the
  * body holds are kept apart too, as they are written to their own rows.
  */
 export const prepareCmsDocumentInputStep = createStep(
@@ -65,15 +65,15 @@ export const prepareCmsDocumentInputStep = createStep(
       return new StepResponse<PreparedDocument>({
         values,
         areas,
-        updated_by: input.actor_id,
+        mostra_updated_by: input.actor_id,
       })
     }
 
     return new StepResponse<PreparedDocument>({
       values,
       areas,
-      created_by: input.actor_id,
-      updated_by: input.actor_id,
+      mostra_created_by: input.actor_id,
+      mostra_updated_by: input.actor_id,
     })
   }
 )

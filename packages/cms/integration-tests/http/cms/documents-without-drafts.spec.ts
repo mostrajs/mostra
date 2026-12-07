@@ -57,7 +57,7 @@ medusaIntegrationTestRunner({
       expect(created.status).toBe(200)
       expect(created.data.document).toMatchObject({
         name: "Spicy",
-        status: "published",
+        mostra_status: "published",
       })
       expect(created.data.latest_version).toBeNull()
       expect(list.data.documents.map(({ name }) => name)).toEqual(["Spicy"])
@@ -70,7 +70,7 @@ medusaIntegrationTestRunner({
 
       await api.post(
         `/admin/cms/collections/tag/documents/${id}`,
-        { name: "Mild", base_version: null },
+        { name: "Mild", mostra_base_version: null },
         admin
       )
       const after = await api.get(`/store/cms/tag/${id}`, store)
@@ -80,12 +80,12 @@ medusaIntegrationTestRunner({
     })
 
     it.each([
-      ["POST", "publish", { base_version: null }],
+      ["POST", "publish", { mostra_base_version: null }],
       ["POST", "unpublish", {}],
-      ["POST", "discard", { base_version: null }],
+      ["POST", "discard", { mostra_base_version: null }],
       ["GET", "versions", undefined],
       ["GET", "versions/cmsver_1", undefined],
-      ["POST", "versions/cmsver_1/restore", { base_version: null }],
+      ["POST", "versions/cmsver_1/restore", { mostra_base_version: null }],
     ])("answers 400 to %s .../%s on a tag", async (method, path, body) => {
       const created = await createTag({ name: "Spicy", description: "Hot" })
       const url = `/admin/cms/collections/tag/documents/${created.data.document.id}/${path}`

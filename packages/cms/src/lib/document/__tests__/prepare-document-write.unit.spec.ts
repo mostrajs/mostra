@@ -63,25 +63,42 @@ const buildRegistryWithoutCallouts = (): Registry => {
  *
  * @param areaRows - The area rows, with their block rows under their relations.
  * @param fromRegistry - The registry the read resolves areas with.
- * @returns The recipe, with its area rows under `areas` and its areas under their names.
+ * @returns The recipe, with its area rows under `mostra_areas` and its areas under their names.
  */
 const buildStored = (
   areaRows: Record<string, unknown>[] = [
     {
       id: "tsec_1",
-      name: "sections",
-      parent_id: null,
+      mostra_name: "sections",
+      mostra_parent_id: null,
       recipe_id: "trec_1",
       steps: [
-        { id: "tstep_1", heading: "Chop", rank: 0, area_id: "tsec_1" },
-        { id: "tstep_2", heading: "Cook", rank: 2, area_id: "tsec_1" },
+        {
+          id: "tstep_1",
+          heading: "Chop",
+          mostra_rank: 0,
+          mostra_area_id: "tsec_1",
+        },
+        {
+          id: "tstep_2",
+          heading: "Cook",
+          mostra_rank: 2,
+          mostra_area_id: "tsec_1",
+        },
       ],
-      callouts: [{ id: "tcall_1", body: HOT_JSON, rank: 1, area_id: "tsec_1" }],
+      callouts: [
+        {
+          id: "tcall_1",
+          body: HOT_JSON,
+          mostra_rank: 1,
+          mostra_area_id: "tsec_1",
+        },
+      ],
     },
   ],
   fromRegistry: Registry = registry
 ): Record<string, unknown> => {
-  const document = { id: "trec_1", title: "Soup", areas: areaRows }
+  const document = { id: "trec_1", title: "Soup", mostra_areas: areaRows }
 
   return {
     ...document,
@@ -103,7 +120,7 @@ const buildEdit = (
   areas?: Record<string, SubmittedBlock[]>
 ): DocumentSubmission => ({
   values: { title: "Broth" },
-  updated_by: "user_2",
+  mostra_updated_by: "user_2",
   areas,
 })
 
@@ -132,8 +149,8 @@ describe("prepareDocumentWrite", () => {
   it("creates a new document's row with its values and authorship", () => {
     const write = planSave(undefined, {
       values: { title: "Soup" },
-      created_by: "user_1",
-      updated_by: "user_1",
+      mostra_created_by: "user_1",
+      mostra_updated_by: "user_1",
     })
 
     expect(write).toEqual({
@@ -144,8 +161,8 @@ describe("prepareDocumentWrite", () => {
             {
               id: "trec_1",
               title: "Soup",
-              created_by: "user_1",
-              updated_by: "user_1",
+              mostra_created_by: "user_1",
+              mostra_updated_by: "user_1",
             },
           ],
         },
@@ -163,7 +180,7 @@ describe("prepareDocumentWrite", () => {
       update: [
         {
           key: "TestRecipe",
-          rows: [{ id: "trec_1", title: "Broth", updated_by: "user_2" }],
+          rows: [{ id: "trec_1", title: "Broth", mostra_updated_by: "user_2" }],
         },
       ],
       delete: [],
@@ -175,9 +192,9 @@ describe("prepareDocumentWrite", () => {
       buildStored(),
       buildEdit({
         sections: [
-          { id: "tstep_2", block_type: "step", heading: "Cook" },
-          { id: "tcall_1", block_type: "callout", body: HOT },
-          { id: "tstep_1", block_type: "step", heading: "Chop" },
+          { id: "tstep_2", mostra_block_type: "step", heading: "Cook" },
+          { id: "tcall_1", mostra_block_type: "callout", body: HOT },
+          { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
         ],
       })
     )
@@ -187,18 +204,35 @@ describe("prepareDocumentWrite", () => {
     expect(write.update).toEqual([
       {
         key: "TestRecipe",
-        rows: [{ id: "trec_1", title: "Broth", updated_by: "user_2" }],
+        rows: [{ id: "trec_1", title: "Broth", mostra_updated_by: "user_2" }],
       },
       {
         key: "TestStep",
         rows: [
-          { id: "tstep_2", heading: "Cook", rank: 0, area_id: "tsec_1" },
-          { id: "tstep_1", heading: "Chop", rank: 2, area_id: "tsec_1" },
+          {
+            id: "tstep_2",
+            heading: "Cook",
+            mostra_rank: 0,
+            mostra_area_id: "tsec_1",
+          },
+          {
+            id: "tstep_1",
+            heading: "Chop",
+            mostra_rank: 2,
+            mostra_area_id: "tsec_1",
+          },
         ],
       },
       {
         key: "TestCallout",
-        rows: [{ id: "tcall_1", body: HOT_JSON, rank: 1, area_id: "tsec_1" }],
+        rows: [
+          {
+            id: "tcall_1",
+            body: HOT_JSON,
+            mostra_rank: 1,
+            mostra_area_id: "tsec_1",
+          },
+        ],
       },
     ])
   })
@@ -208,9 +242,9 @@ describe("prepareDocumentWrite", () => {
       buildStored(),
       buildEdit({
         sections: [
-          { id: "tstep_1", block_type: "step", heading: "Chop" },
-          { id: "tcall_1", block_type: "step", heading: "Rest" },
-          { id: "tstep_2", block_type: "step", heading: "Cook" },
+          { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+          { id: "tcall_1", mostra_block_type: "step", heading: "Rest" },
+          { id: "tstep_2", mostra_block_type: "step", heading: "Cook" },
         ],
       })
     )
@@ -222,8 +256,8 @@ describe("prepareDocumentWrite", () => {
           {
             id: expect.stringMatching(/^tstep_/),
             heading: "Rest",
-            rank: 1,
-            area_id: "tsec_1",
+            mostra_rank: 1,
+            mostra_area_id: "tsec_1",
           },
         ],
       },
@@ -237,17 +271,22 @@ describe("prepareDocumentWrite", () => {
       [
         {
           id: "tsec_1",
-          name: "sections",
-          parent_id: null,
+          mostra_name: "sections",
+          mostra_parent_id: null,
           recipe_id: "trec_1",
           callouts: [
-            { id: "tcall_1", body: HOT_JSON, rank: 0, area_id: "tsec_1" },
+            {
+              id: "tcall_1",
+              body: HOT_JSON,
+              mostra_rank: 0,
+              mostra_area_id: "tsec_1",
+            },
           ],
         },
         {
           id: "tsec_2",
-          name: "aside",
-          parent_id: null,
+          mostra_name: "aside",
+          mostra_parent_id: null,
           recipe_id: "trec_1",
         },
       ],
@@ -258,7 +297,7 @@ describe("prepareDocumentWrite", () => {
       stored,
       buildEdit({
         sections: [],
-        aside: [{ id: "tcall_1", block_type: "callout", body: HOT }],
+        aside: [{ id: "tcall_1", mostra_block_type: "callout", body: HOT }],
       }),
       withAside
     )
@@ -267,7 +306,14 @@ describe("prepareDocumentWrite", () => {
     expect(write.delete).toEqual([])
     expect(write.update[1]).toEqual({
       key: "TestCallout",
-      rows: [{ id: "tcall_1", body: HOT_JSON, rank: 0, area_id: "tsec_2" }],
+      rows: [
+        {
+          id: "tcall_1",
+          body: HOT_JSON,
+          mostra_rank: 0,
+          mostra_area_id: "tsec_2",
+        },
+      ],
     })
   })
 
@@ -276,10 +322,10 @@ describe("prepareDocumentWrite", () => {
       buildStored(),
       buildEdit({
         sections: [
-          { id: "tstep_1", block_type: "step", heading: "Chop" },
-          { id: "tcall_1", block_type: "callout", body: HOT },
-          { id: "tstep_2", block_type: "step", heading: "Cook" },
-          { id: "tstep_9", block_type: "step", heading: "Serve" },
+          { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+          { id: "tcall_1", mostra_block_type: "callout", body: HOT },
+          { id: "tstep_2", mostra_block_type: "step", heading: "Cook" },
+          { id: "tstep_9", mostra_block_type: "step", heading: "Serve" },
         ],
       })
     )
@@ -291,8 +337,8 @@ describe("prepareDocumentWrite", () => {
           {
             id: expect.stringMatching(/^tstep_/),
             heading: "Serve",
-            rank: 3,
-            area_id: "tsec_1",
+            mostra_rank: 3,
+            mostra_area_id: "tsec_1",
           },
         ],
       },
@@ -306,8 +352,8 @@ describe("prepareDocumentWrite", () => {
       buildStored(),
       buildEdit({
         sections: [
-          { id: "tstep_1", block_type: "step", heading: "Chop" },
-          { id: "tcall_1", block_type: "callout", body: HOT },
+          { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+          { id: "tcall_1", mostra_block_type: "callout", body: HOT },
         ],
       })
     )
@@ -332,9 +378,9 @@ describe("prepareDocumentWrite", () => {
       buildStored(undefined, withoutCallouts),
       buildEdit({
         sections: [
-          { id: "tcall_1", block_type: "callout" },
-          { id: "tstep_1", block_type: "step", heading: "Chop" },
-          { id: "tstep_2", block_type: "step", heading: "Cook" },
+          { id: "tcall_1", mostra_block_type: "callout" },
+          { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+          { id: "tstep_2", mostra_block_type: "step", heading: "Cook" },
         ],
       }),
       withoutCallouts
@@ -343,19 +389,19 @@ describe("prepareDocumentWrite", () => {
     expect(write.delete).toEqual([])
     expect(write.update).toContainEqual({
       key: "TestCallout",
-      rows: [{ id: "tcall_1", rank: 0 }],
+      rows: [{ id: "tcall_1", mostra_rank: 0 }],
     })
   })
 
   it("creates a new document with blocks, parents first", () => {
     const write = planSave(undefined, {
       values: { title: "Soup" },
-      created_by: "user_1",
-      updated_by: "user_1",
+      mostra_created_by: "user_1",
+      mostra_updated_by: "user_1",
       areas: {
         sections: [
-          { block_type: "step", heading: "Chop" },
-          { block_type: "callout", body: HOT },
+          { mostra_block_type: "step", heading: "Chop" },
+          { mostra_block_type: "callout", body: HOT },
         ],
       },
     })
@@ -370,8 +416,8 @@ describe("prepareDocumentWrite", () => {
     expect(write.create[1].rows).toEqual([
       {
         id: expect.stringMatching(/^tsec_/),
-        name: "sections",
-        parent_id: null,
+        mostra_name: "sections",
+        mostra_parent_id: null,
         recipe_id: "trec_1",
       },
     ])
@@ -379,16 +425,16 @@ describe("prepareDocumentWrite", () => {
       {
         id: expect.stringMatching(/^tstep_/),
         heading: "Chop",
-        rank: 0,
-        area_id: areaId,
+        mostra_rank: 0,
+        mostra_area_id: areaId,
       },
     ])
     expect(write.create[3].rows).toEqual([
       {
         id: expect.stringMatching(/^tcall_/),
         body: HOT_JSON,
-        rank: 1,
-        area_id: areaId,
+        mostra_rank: 1,
+        mostra_area_id: areaId,
       },
     ])
     expect(write.update).toEqual([])
@@ -402,12 +448,12 @@ describe("prepareDocumentWrite", () => {
       buildStored(undefined, withAside),
       buildEdit({
         sections: [
-          { block_type: "step", heading: "Plate" },
-          { id: "tstep_1", block_type: "step", heading: "Chop" },
-          { id: "tcall_1", block_type: "callout", body: HOT },
-          { id: "tstep_2", block_type: "step", heading: "Cook" },
+          { mostra_block_type: "step", heading: "Plate" },
+          { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+          { id: "tcall_1", mostra_block_type: "callout", body: HOT },
+          { id: "tstep_2", mostra_block_type: "step", heading: "Cook" },
         ],
-        aside: [{ block_type: "callout", body: TIP }],
+        aside: [{ mostra_block_type: "callout", body: TIP }],
       }),
       withAside
     )
@@ -420,15 +466,15 @@ describe("prepareDocumentWrite", () => {
     expect(write.create[0].rows).toEqual([
       {
         id: expect.stringMatching(/^tsec_/),
-        name: "aside",
-        parent_id: null,
+        mostra_name: "aside",
+        mostra_parent_id: null,
         recipe_id: "trec_1",
       },
     ])
     expect(write.create[2].rows[0]).toMatchObject({
       body: TIP_JSON,
-      rank: 0,
-      area_id: write.create[0].rows[0].id,
+      mostra_rank: 0,
+      mostra_area_id: write.create[0].rows[0].id,
     })
   })
 })
@@ -443,25 +489,53 @@ const buildNestedStored = (): Record<string, unknown> =>
   buildStored([
     {
       id: "tsec_1",
-      name: "sections",
-      parent_id: null,
+      mostra_name: "sections",
+      mostra_parent_id: null,
       recipe_id: "trec_1",
-      steps: [{ id: "tstep_1", heading: "Chop", rank: 0, area_id: "tsec_1" }],
+      steps: [
+        {
+          id: "tstep_1",
+          heading: "Chop",
+          mostra_rank: 0,
+          mostra_area_id: "tsec_1",
+        },
+      ],
     },
     {
       id: "tsec_2",
-      name: "tips",
-      parent_id: "tstep_1",
+      mostra_name: "tips",
+      mostra_parent_id: "tstep_1",
       recipe_id: "trec_1",
-      tips: [{ id: "ttip_1", text: "Sharp", rank: 0, area_id: "tsec_2" }],
-      steps: [{ id: "tstep_2", heading: "Halve", rank: 1, area_id: "tsec_2" }],
+      tips: [
+        {
+          id: "ttip_1",
+          text: "Sharp",
+          mostra_rank: 0,
+          mostra_area_id: "tsec_2",
+        },
+      ],
+      steps: [
+        {
+          id: "tstep_2",
+          heading: "Halve",
+          mostra_rank: 1,
+          mostra_area_id: "tsec_2",
+        },
+      ],
     },
     {
       id: "tsec_3",
-      name: "tips",
-      parent_id: "tstep_2",
+      mostra_name: "tips",
+      mostra_parent_id: "tstep_2",
       recipe_id: "trec_1",
-      tips: [{ id: "ttip_2", text: "Slow", rank: 0, area_id: "tsec_3" }],
+      tips: [
+        {
+          id: "ttip_2",
+          text: "Slow",
+          mostra_rank: 0,
+          mostra_area_id: "tsec_3",
+        },
+      ],
     },
   ])
 
@@ -491,14 +565,14 @@ describe("prepareDocumentWrite, on areas", () => {
   it("creates a new step's tips: the step's id first, its area's row under it, area rows before blocks", () => {
     const write = planSave(undefined, {
       values: { title: "Soup" },
-      created_by: "user_1",
-      updated_by: "user_1",
+      mostra_created_by: "user_1",
+      mostra_updated_by: "user_1",
       areas: {
         sections: [
           {
-            block_type: "step",
+            mostra_block_type: "step",
             heading: "Chop",
-            tips: [{ block_type: "tip", text: "Sharp" }],
+            tips: [{ mostra_block_type: "tip", text: "Sharp" }],
           },
         ],
       },
@@ -509,19 +583,22 @@ describe("prepareDocumentWrite, on areas", () => {
 
     expect(step).not.toHaveProperty("tips")
     expect(areaRows).toEqual([
-      expect.objectContaining({ name: "sections", parent_id: null }),
+      expect.objectContaining({
+        mostra_name: "sections",
+        mostra_parent_id: null,
+      }),
       {
         id: expect.stringMatching(/^tsec_/),
-        name: "tips",
-        parent_id: step.id,
+        mostra_name: "tips",
+        mostra_parent_id: step.id,
         recipe_id: "trec_1",
       },
     ])
     expect(tip).toEqual({
       id: expect.stringMatching(/^ttip_/),
       text: "Sharp",
-      rank: 0,
-      area_id: areaRows[1].id,
+      mostra_rank: 0,
+      mostra_area_id: areaRows[1].id,
     })
     expect(write.create.map(({ key }) => key)).toEqual([
       "TestRecipe",
@@ -538,16 +615,18 @@ describe("prepareDocumentWrite, on areas", () => {
         sections: [
           {
             id: "tstep_1",
-            block_type: "step",
+            mostra_block_type: "step",
             heading: "Chop",
             tips: [
               {
                 id: "tstep_2",
-                block_type: "step",
+                mostra_block_type: "step",
                 heading: "Halve",
-                tips: [{ id: "ttip_2", block_type: "tip", text: "Slower" }],
+                tips: [
+                  { id: "ttip_2", mostra_block_type: "tip", text: "Slower" },
+                ],
               },
-              { id: "ttip_1", block_type: "tip", text: "Sharp" },
+              { id: "ttip_1", mostra_block_type: "tip", text: "Sharp" },
             ],
           },
         ],
@@ -556,8 +635,13 @@ describe("prepareDocumentWrite, on areas", () => {
 
     expect(rowsOf(write.create, "TestSection")).toEqual([])
     expect(rowsOf(write.update, "TestTip")).toEqual([
-      { id: "ttip_2", text: "Slower", rank: 0, area_id: "tsec_3" },
-      { id: "ttip_1", text: "Sharp", rank: 1, area_id: "tsec_2" },
+      {
+        id: "ttip_2",
+        text: "Slower",
+        mostra_rank: 0,
+        mostra_area_id: "tsec_3",
+      },
+      { id: "ttip_1", text: "Sharp", mostra_rank: 1, mostra_area_id: "tsec_2" },
     ])
     expect(write.delete).toEqual([])
   })
@@ -569,12 +653,17 @@ describe("prepareDocumentWrite, on areas", () => {
         sections: [
           {
             id: "tstep_1",
-            block_type: "step",
+            mostra_block_type: "step",
             heading: "Chop",
             tips: [
-              { id: "ttip_1", block_type: "tip", text: "Sharp" },
-              { id: "ttip_2", block_type: "tip", text: "Slow" },
-              { id: "tstep_2", block_type: "step", heading: "Halve", tips: [] },
+              { id: "ttip_1", mostra_block_type: "tip", text: "Sharp" },
+              { id: "ttip_2", mostra_block_type: "tip", text: "Slow" },
+              {
+                id: "tstep_2",
+                mostra_block_type: "step",
+                heading: "Halve",
+                tips: [],
+              },
             ],
           },
         ],
@@ -582,8 +671,8 @@ describe("prepareDocumentWrite, on areas", () => {
     )
 
     expect(rowsOf(write.update, "TestTip")).toEqual([
-      { id: "ttip_1", text: "Sharp", rank: 0, area_id: "tsec_2" },
-      { id: "ttip_2", text: "Slow", rank: 1, area_id: "tsec_2" },
+      { id: "ttip_1", text: "Sharp", mostra_rank: 0, mostra_area_id: "tsec_2" },
+      { id: "ttip_2", text: "Slow", mostra_rank: 1, mostra_area_id: "tsec_2" },
     ])
     expect(write.delete).toEqual([])
   })
@@ -595,14 +684,16 @@ describe("prepareDocumentWrite, on areas", () => {
         sections: [
           {
             id: "tstep_1",
-            block_type: "step",
+            mostra_block_type: "step",
             heading: "Chop",
-            tips: [{ id: "tstep_2", block_type: "step", heading: "Halve" }],
+            tips: [
+              { id: "tstep_2", mostra_block_type: "step", heading: "Halve" },
+            ],
           },
           {
-            block_type: "step",
+            mostra_block_type: "step",
             heading: "Serve",
-            tips: [{ block_type: "tip", text: "Warm plates" }],
+            tips: [{ mostra_block_type: "tip", text: "Warm plates" }],
           },
         ],
       })
@@ -610,7 +701,10 @@ describe("prepareDocumentWrite, on areas", () => {
     const newStep = rowsOf(write.create, "TestStep")[0]
 
     expect(rowsOf(write.create, "TestSection")).toEqual([
-      expect.objectContaining({ name: "tips", parent_id: newStep.id }),
+      expect.objectContaining({
+        mostra_name: "tips",
+        mostra_parent_id: newStep.id,
+      }),
     ])
     // tstep_2 kept its tips, whose key the body left out.
     expect(deletedOf(write, "TestTip")).toEqual(["ttip_1"])
@@ -634,11 +728,11 @@ describe("prepareDocumentWrite, on areas", () => {
         sections: [
           {
             id: "tstep_1",
-            block_type: "step",
+            mostra_block_type: "step",
             heading: "Chop",
             tips: [
-              { id: "ttip_1", block_type: "tip", text: "Sharp" },
-              { id: "ttip_2", block_type: "tip", text: "Slow" },
+              { id: "ttip_1", mostra_block_type: "tip", text: "Sharp" },
+              { id: "ttip_2", mostra_block_type: "tip", text: "Slow" },
             ],
           },
         ],
@@ -646,8 +740,8 @@ describe("prepareDocumentWrite, on areas", () => {
     )
 
     expect(rowsOf(write.update, "TestTip")).toEqual([
-      { id: "ttip_1", text: "Sharp", rank: 0, area_id: "tsec_2" },
-      { id: "ttip_2", text: "Slow", rank: 1, area_id: "tsec_2" },
+      { id: "ttip_1", text: "Sharp", mostra_rank: 0, mostra_area_id: "tsec_2" },
+      { id: "ttip_2", text: "Slow", mostra_rank: 1, mostra_area_id: "tsec_2" },
     ])
     expect(write.delete).toEqual([
       { key: "TestStep", ids: ["tstep_2"] },
@@ -659,7 +753,7 @@ describe("prepareDocumentWrite, on areas", () => {
     const write = planSave(
       buildNestedStored(),
       buildEdit({
-        sections: [{ id: "tstep_1", block_type: "callout", body: HOT }],
+        sections: [{ id: "tstep_1", mostra_block_type: "callout", body: HOT }],
       })
     )
 
@@ -678,24 +772,28 @@ describe("prepareDocumentWrite, on areas", () => {
         [
           {
             id: "tsec_1",
-            name: "sections",
-            parent_id: null,
+            mostra_name: "sections",
+            mostra_parent_id: null,
             recipe_id: "trec_1",
-            steps: [{ id: "tstep_1", rank: 0, area_id: "tsec_1" }],
+            steps: [
+              { id: "tstep_1", mostra_rank: 0, mostra_area_id: "tsec_1" },
+            ],
           },
           {
             id: "tsec_2",
-            name: "tips",
-            parent_id: "tstep_1",
+            mostra_name: "tips",
+            mostra_parent_id: "tstep_1",
             recipe_id: "trec_1",
-            steps: [{ id: "tstep_2", rank: 0, area_id: "tsec_2" }],
+            steps: [
+              { id: "tstep_2", mostra_rank: 0, mostra_area_id: "tsec_2" },
+            ],
           },
           {
             id: "tsec_3",
-            name: "tips",
-            parent_id: "tstep_2",
+            mostra_name: "tips",
+            mostra_parent_id: "tstep_2",
             recipe_id: "trec_1",
-            tips: [{ id: "ttip_1", rank: 0, area_id: "tsec_3" }],
+            tips: [{ id: "ttip_1", mostra_rank: 0, mostra_area_id: "tsec_3" }],
           },
         ],
         narrowed
@@ -704,8 +802,8 @@ describe("prepareDocumentWrite, on areas", () => {
         sections: [
           {
             id: "tstep_1",
-            block_type: "step",
-            tips: [{ id: "tstep_2", block_type: "step" }],
+            mostra_block_type: "step",
+            tips: [{ id: "tstep_2", mostra_block_type: "step" }],
           },
         ],
       }),
@@ -713,8 +811,8 @@ describe("prepareDocumentWrite, on areas", () => {
     )
 
     expect(rowsOf(write.update, "TestStep")).toEqual([
-      { id: "tstep_1", rank: 0, area_id: "tsec_1" },
-      { id: "tstep_2", rank: 0 },
+      { id: "tstep_1", mostra_rank: 0, mostra_area_id: "tsec_1" },
+      { id: "tstep_2", mostra_rank: 0 },
     ])
     expect(write.delete).toEqual([])
   })
@@ -772,11 +870,11 @@ describe("prepareDocumentWrite, on rich text", () => {
         values: { title: "Soup" },
         areas: {
           sections: [
-            { block_type: "callout", body: document },
+            { mostra_block_type: "callout", body: document },
             {
-              block_type: "step",
+              mostra_block_type: "step",
               heading: "Chop",
-              tips: [{ block_type: "step", heading: "Halve" }],
+              tips: [{ mostra_block_type: "step", heading: "Halve" }],
             },
           ],
         },

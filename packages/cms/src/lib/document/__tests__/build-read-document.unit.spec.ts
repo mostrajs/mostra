@@ -52,7 +52,7 @@ const recipe = {
   sections: [
     {
       id: "tcall_1",
-      block_type: "callout",
+      mostra_block_type: "callout",
       body: JSON.stringify(richTextOf("Hot")),
       image: "callout.jpg",
     },
@@ -70,7 +70,7 @@ describe("buildReadDocument", () => {
       sections: [
         {
           id: "tcall_1",
-          block_type: "callout",
+          mostra_block_type: "callout",
           body: richTextOf("Hot"),
           image: fileOf("callout.jpg"),
         },

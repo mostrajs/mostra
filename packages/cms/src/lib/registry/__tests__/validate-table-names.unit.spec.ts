@@ -24,16 +24,16 @@ const buildConfig = ({
   const define = model.define as (name: DefineName, schema: any) => any
   const Page = define.call(model, collection, {
     id: model.id({ prefix: "tpage" }).primaryKey(),
-    areas: model.hasMany(() => Area, { mappedBy: "page" }),
+    mostra_areas: model.hasMany(() => Area, { mappedBy: "page" }),
   })
   const Area = define.call(model, area, {
     id: model.id({ prefix: "tarea" }).primaryKey(),
-    page: model.belongsTo(() => Page, { mappedBy: "areas" }).nullable(),
-    blocks: model.hasMany(() => Block, { mappedBy: "area" }),
+    page: model.belongsTo(() => Page, { mappedBy: "mostra_areas" }).nullable(),
+    blocks: model.hasMany(() => Block, { mappedBy: "mostra_area" }),
   })
   const Block = define.call(model, block, {
     id: model.id({ prefix: "tblock" }).primaryKey(),
-    area: model.belongsTo(() => Area, { mappedBy: "blocks" }),
+    mostra_area: model.belongsTo(() => Area, { mappedBy: "blocks" }),
   })
 
   return {

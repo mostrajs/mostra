@@ -111,7 +111,8 @@ so the entry names everything the session changed; the version keeps its number.
 ### Stale edits
 
 The single read's `latest_version` adds `updated_at`. Every save, autosave, publish, restore and discard
-sends `base_version` and `base_updated_at`; an overwrite changes `updated_at`, so a colleague's form on
+sends `mostra_base_version` and `mostra_base_updated_at`, which the routes hand to the workflows as
+`base_version` and `base_updated_at`; an overwrite changes `updated_at`, so a colleague's form on
 the same number is refused. A document without versions sends `null` for both.
 
 ### Alternatives Considered
@@ -140,13 +141,14 @@ the same number is refused. A document without versions sends `null` for both.
 ### Admin API
 
 - `GET /admin/cms/collections` - each collection's projection adds `autosave: { delay } | false`.
-- `POST .../documents/:id` - the body gains `autosave?: boolean` and `base_updated_at`, beside
-  `base_version`; `autosave` on a collection without it answers 400.
+- `POST .../documents/:id` - the body gains `mostra_autosave?: boolean` and
+  `mostra_base_updated_at`, beside `mostra_base_version`, as they stand among the document's fields
+  ([sub-column-prefix](./2026-12-07-sub-column-prefix.md)); `mostra_autosave` on a collection without it answers 400.
 - `POST .../publish`, `.../versions/:version_id/restore`, `.../discard` - the body gains
-  `base_updated_at`.
+  `mostra_base_updated_at`.
 - `latest_version` adds `updated_at` and `autosave`; the history's versions add `autosave` and
   `updated_at`.
-- A stale `base_updated_at` answers 400 with the stale message, as a stale `base_version` does.
+- A stale `mostra_base_updated_at` answers 400 with the stale message, as a stale `mostra_base_version` does.
 
 ## UI/UX
 
@@ -231,7 +233,7 @@ migration.
 2. **P1.2 - The session and the stale check**
    - **Outcome:** `prepare-cms-version-write`, `update-cms-version`, the branches of
      `create-cms-document-version`, `autosave` through `update-cms-document` and its route,
-     `base_updated_at` on every write route.
+     `mostra_base_updated_at` on every write route.
    - **Areas:** `src/workflows/cms/`, `src/api/admin/cms/`
    - **Verification:** step tests of both steps, invoke and compensate for the write; workflow and HTTP
      tests of the edge cases above.
@@ -239,7 +241,7 @@ migration.
 ### Phase 2
 
 1. **P2.1 - Autosave on the document page**
-   - **Outcome:** the timer, the validity check, the indicator, `base_updated_at` in every write, the
+   - **Outcome:** the timer, the validity check, the indicator, `mostra_base_updated_at` in every write, the
      "Autosaving" mark in the history.
    - **Areas:** `src/admin/cms/`, `src/admin/hooks/`
    - **Verification:** the user's walkthrough.

@@ -18,20 +18,19 @@ pnpm add @mostrajs/cms
 
 ## First collection
 
-**1. A module with your content models.** Each collection's model carries the columns the plugin writes: `status`, `published_at`, `created_by`, and `updated_by`. [Models](./models.md) covers what else a model needs.
+**1. A module with your content models.** Each collection's model carries four columns that the plugin writes. `collectionColumns()` adds them, and you add the rest. [Models](./models.md) covers what else a model needs.
 
 ```typescript
 // src/modules/content/index.ts
 import { MedusaService, Module, model } from "@medusajs/framework/utils"
+import { collectionColumns } from "@mostrajs/cms"
 
 export const ContentPage = model.define("content_page", {
   id: model.id({ prefix: "cntpage" }).primaryKey(),
   title: model.text().nullable(),
   slug: model.text().nullable(),
-  status: model.enum(["draft", "published"]).default("draft"),
-  published_at: model.dateTime().nullable(),
-  created_by: model.text().nullable(),
-  updated_by: model.text().nullable(),
+  // mostra_status, mostra_published_at, mostra_created_by, mostra_updated_by
+  ...collectionColumns(),
 })
 
 class ContentModuleService extends MedusaService({ ContentPage }) {}

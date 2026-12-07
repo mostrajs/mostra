@@ -17,7 +17,7 @@ const buildDefaultTable = (
     config.admin?.useAsTitle
       ? { field: config.admin.useAsTitle }
       : { system: "id" },
-    ...(config.drafts === true ? [{ system: "status" as const }] : []),
+    ...(config.drafts === true ? [{ system: "mostra_status" as const }] : []),
     { system: "updated_at" },
   ],
 })

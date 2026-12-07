@@ -7,13 +7,13 @@ export const TestCallout = model
     body: model.text().nullable(),
     image: model.text().nullable(),
     metadata: model.json().nullable(),
-    area: model.belongsTo(() => TestSection, { mappedBy: "callouts" }),
-    rank: model.number().default(0),
+    mostra_area: model.belongsTo(() => TestSection, { mappedBy: "callouts" }),
+    mostra_rank: model.number().default(0),
   })
   .indexes([
     {
       name: "IDX_test_callout_area_id_rank",
-      on: ["area_id", "rank"],
+      on: ["mostra_area_id", "mostra_rank"],
       where: "deleted_at IS NULL",
     },
   ])

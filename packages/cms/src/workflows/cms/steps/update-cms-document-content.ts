@@ -43,7 +43,7 @@ const indexStoredRows = (
   new Map(
     [
       stored,
-      ...((stored.areas ?? []) as DocumentAreaRow[]),
+      ...((stored.mostra_areas ?? []) as DocumentAreaRow[]),
       ...listDocumentBlocks(
         buildDocumentShape(registry, collection),
         stored

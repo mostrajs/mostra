@@ -50,7 +50,7 @@ const validateWrite = (
     input,
   }: {
     collection: string
-    document: { id: string; status: string } | null
+    document: { id: string; mostra_status: string } | null
     input: { collection: string; change_type?: string }
   }
 ) => {
@@ -58,7 +58,7 @@ const validateWrite = (
     workflow,
     collection,
     document_id: document?.id ?? null,
-    document_status: document?.status ?? null,
+    document_status: document?.mostra_status ?? null,
     change_type: input.change_type ?? null,
   })
 
@@ -305,7 +305,7 @@ medusaIntegrationTestRunner({
         expect.objectContaining({ workflow: "publish", document_id: id }),
       ])
       expect(listCmsEventNames()).toEqual([])
-      expect((await getRecipe(id)).document.status).toBe("draft")
+      expect((await getRecipe(id)).document.mostra_status).toBe("draft")
     })
 
     it("refuses an unpublish, leaving the recipe published", async () => {
@@ -322,7 +322,9 @@ medusaIntegrationTestRunner({
         }),
       ])
       expect(listCmsEventNames()).toEqual([])
-      expect((await getRecipe(recipe.id)).document.status).toBe("published")
+      expect((await getRecipe(recipe.id)).document.mostra_status).toBe(
+        "published"
+      )
     })
 
     it("refuses a delete, leaving the recipe live", async () => {

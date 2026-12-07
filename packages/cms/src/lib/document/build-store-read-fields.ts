@@ -54,7 +54,7 @@ export const buildStoreReadFields = (
     ...(Object.keys(selection.areas).length ? AREA_ROW_FIELDS : []),
     ...[...columns].flatMap(([slug, fields]) =>
       [...fields].map(
-        (field) => `areas.${registry.blocks[slug].relation}.${field}`
+        (field) => `mostra_areas.${registry.blocks[slug].relation}.${field}`
       )
     ),
   ]

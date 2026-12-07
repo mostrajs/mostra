@@ -5,7 +5,7 @@ export type RegistryAreaModel = {
   idPrefix: string
 }
 
-/** How a collection's documents reach their areas: through their `areas`, and back by the owner column. */
+/** How a collection's documents reach their areas: through their `mostra_areas`, and back by the owner column. */
 export type RegistryAreaLink = {
   /** The area model's column holding the document's id. */
   ownerColumn: string

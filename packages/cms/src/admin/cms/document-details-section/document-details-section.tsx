@@ -63,7 +63,7 @@ export const DocumentDetailsSection = ({
         value={
           <AuthorshipValue
             date={document.created_at as string}
-            userId={document.created_by as string}
+            userId={document.mostra_created_by as string}
           />
         }
       />
@@ -73,16 +73,18 @@ export const DocumentDetailsSection = ({
           <AuthorshipValue
             date={latestVersion?.created_at ?? document.updated_at}
             userId={
-              (latestVersion?.created_by ?? document.updated_by) as string
+              (latestVersion?.created_by ??
+                document.mostra_updated_by) as string
             }
           />
         }
       />
-      {document.status === "published" && document.published_at ? (
+      {document.mostra_status === "published" &&
+      document.mostra_published_at ? (
         <SectionRow
           title={t("documents.details.published")}
           value={getFullDate({
-            date: document.published_at as string,
+            date: document.mostra_published_at as string,
             includeTime: true,
           })}
         />

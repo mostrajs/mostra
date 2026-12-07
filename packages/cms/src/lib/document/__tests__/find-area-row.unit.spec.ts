@@ -1,8 +1,8 @@
 import { findAreaRow } from "../find-area-row"
 
 const ROWS = [
-  { id: "tsec_2", name: "sections", parent_id: "tstep_1" },
-  { id: "tsec_1", name: "sections", parent_id: null },
+  { id: "tsec_2", mostra_name: "sections", mostra_parent_id: "tstep_1" },
+  { id: "tsec_1", mostra_name: "sections", mostra_parent_id: null },
 ]
 
 describe("findAreaRow", () => {

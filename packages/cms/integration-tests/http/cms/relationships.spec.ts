@@ -120,7 +120,7 @@ medusaIntegrationTestRunner({
 
         const updated = await post(
           `settings/documents/${created.data.document.id}`,
-          { featured_recipe_id: recipeId, base_version: null }
+          { featured_recipe_id: recipeId, mostra_base_version: null }
         )
 
         expect(updated.status).toBe(400)
@@ -205,7 +205,7 @@ medusaIntegrationTestRunner({
 
         const updated = await post(`recipe/documents/${id}`, {
           related_recipe_id: id,
-          base_version: 1,
+          mostra_base_version: 1,
         })
 
         expect(updated.status).toBe(200)
@@ -215,16 +215,16 @@ medusaIntegrationTestRunner({
       it("refuses at its publish a draft pointing at a recipe deleted since", async () => {
         const relatedId = await createDraftRecipe("Pea soup")
         const id = await createRecipe()
-        await post(`recipe/documents/${id}/publish`, { base_version: 1 })
+        await post(`recipe/documents/${id}/publish`, { mostra_base_version: 1 })
         const saved = await post(`recipe/documents/${id}`, {
           related_recipe_id: relatedId,
-          base_version: 2,
+          mostra_base_version: 2,
         })
 
         await content.softDeleteTestRecipes([relatedId])
 
         const published = await post(`recipe/documents/${id}/publish`, {
-          base_version: 3,
+          mostra_base_version: 3,
         })
 
         expect(saved.status).toBe(200)
@@ -239,7 +239,7 @@ medusaIntegrationTestRunner({
         const id = await createRecipe({ related_recipe_id: relatedId })
         await post(`recipe/documents/${id}`, {
           related_recipe_id: null,
-          base_version: 1,
+          mostra_base_version: 1,
         })
         const first = (
           await api.get(
@@ -252,7 +252,7 @@ medusaIntegrationTestRunner({
 
         const restored = await post(
           `recipe/documents/${id}/versions/${first.id}/restore`,
-          { base_version: 2 }
+          { mostra_base_version: 2 }
         )
 
         expect(restored.status).toBe(400)

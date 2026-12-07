@@ -35,7 +35,7 @@ export const useDocumentFilters = ({
     () => [
       ...(status
         ? [
-            filterHelper.accessor("status", {
+            filterHelper.accessor("mostra_status", {
               type: "radio",
               label: t("fields.status"),
               options: [

@@ -10,10 +10,12 @@ import type { DocumentAreaRow } from "./types/document-areas"
  * @returns The row, or nothing when the area has none yet.
  */
 export const findAreaRow = <
-  Row extends Pick<DocumentAreaRow, "name" | "parent_id">,
+  Row extends Pick<DocumentAreaRow, "mostra_name" | "mostra_parent_id">,
 >(
   rows: Row[],
   name: string,
   parentId: string | null = null
 ): Row | undefined =>
-  rows.find((row) => row.name === name && row.parent_id === parentId)
+  rows.find(
+    (row) => row.mostra_name === name && row.mostra_parent_id === parentId
+  )

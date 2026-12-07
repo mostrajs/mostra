@@ -87,7 +87,14 @@ describe("prepareStoreQuery", () => {
 
   it("answers a list's public columns, 20 from the first, without the areas or a hidden field", async () => {
     expect(await prepare(list)).toEqual({
-      fields: ["id", "metadata", "published_at", "slug", "title", "updated_at"],
+      fields: [
+        "id",
+        "metadata",
+        "mostra_published_at",
+        "slug",
+        "title",
+        "updated_at",
+      ],
       pagination: { skip: 0, take: 20, order: undefined },
     })
   })
@@ -96,7 +103,7 @@ describe("prepareStoreQuery", () => {
     expect((await prepare(retrieve)).fields).toEqual([
       "id",
       "metadata",
-      "published_at",
+      "mostra_published_at",
       "sections",
       "slug",
       "title",
@@ -140,7 +147,7 @@ describe("prepareStoreQuery", () => {
       (await prepare(list, { fields: "+*sections,-metadata" })).fields
     ).toEqual([
       "id",
-      "published_at",
+      "mostra_published_at",
       "sections.*",
       "slug",
       "title",

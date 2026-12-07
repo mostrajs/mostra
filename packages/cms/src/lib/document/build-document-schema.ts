@@ -490,7 +490,7 @@ const buildBlockSchema = (
       z,
       z.strictObject({
         id: z.string().optional(),
-        block_type: z.literal(block.slug),
+        mostra_block_type: z.literal(block.slug),
         ...buildFieldShape(z, fields),
         ...Object.fromEntries(
           block.areas.map((area) => [
@@ -513,7 +513,7 @@ const buildBlockSchema = (
 
 /**
  * Builds the schema of an area: a list of blocks, each checked by the schema of its
- * `block_type`. A type the area does not allow may only be sent as `{ id, block_type }`, which keeps a
+ * `mostra_block_type`. A type the area does not allow may only be sent as `{ id, mostra_block_type }`, which keeps a
  * stored block in its place; whether that id is stored in the area is the server's check. An area past
  * `maxDepth` takes no blocks. `publish` adds the area's `minRows` and `maxRows`.
  *
@@ -538,13 +538,16 @@ const buildAreaSchema = (
       .filter(({ slug }) => area.blocks.includes(slug))
       .map((block) => [block.slug, buildBlockSchema(context, block, level)])
   )
-  const keptBlock = z.strictObject({ id: z.string(), block_type: z.string() })
+  const keptBlock = z.strictObject({
+    id: z.string(),
+    mostra_block_type: z.string(),
+  })
   const item = z
-    .looseObject({ block_type: z.string() })
+    .looseObject({ mostra_block_type: z.string() })
     .superRefine((block, refinement) => {
-      const result = (schemas.get(block.block_type) ?? keptBlock).safeParse(
-        block
-      )
+      const result = (
+        schemas.get(block.mostra_block_type) ?? keptBlock
+      ).safeParse(block)
 
       for (const issue of result.error?.issues ?? []) {
         refinement.addIssue({ ...issue })

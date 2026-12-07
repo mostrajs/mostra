@@ -19,8 +19,8 @@ const STEP_AT_DEPTH = { fields: ["heading"], areas: {} }
 
 describe("buildStoreSelection", () => {
   it("takes the document's public columns, id always", () => {
-    expect(select(["title", "metadata", "published_at"])).toEqual({
-      columns: ["id", "title", "metadata", "published_at"],
+    expect(select(["title", "metadata", "mostra_published_at"])).toEqual({
+      columns: ["id", "title", "metadata", "mostra_published_at"],
       areas: {},
       paths: [],
     })
@@ -54,7 +54,7 @@ describe("buildStoreSelection", () => {
 
     expect(Object.keys(sections)).toEqual(["step", "callout"])
     expect(sections.step.areas.tips.tip).toEqual({
-      fields: ["text"],
+      fields: ["text", "block_type"],
       areas: {},
     })
 

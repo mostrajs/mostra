@@ -128,8 +128,8 @@ can issue one (main spec D12).
 |---|---|---|
 | `GET /store/cms/:collection/draft/:id` | `x-cms-preview-token`; `fields` | `{ document }` with areas, `Cache-Control: no-store` |
 
-`document` has the shape of a published read, plus `status` and `has_unpublished_changes`, so a
-storefront can label the preview. 401 for any token failure; 404 for a document deleted since the token
+`document` has the shape of a published read, plus `mostra_status` and
+`mostra_has_unpublished_changes`, so a storefront can label the preview. 401 for any token failure; 404 for a document deleted since the token
 was issued; `store: false` collections answer 404.
 
 ## UI/UX

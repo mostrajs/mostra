@@ -19,7 +19,7 @@ export type PrepareCmsPublishInput = {
 
 /**
  * Decides the calls that publish a document, through `prepareDocumentWrite`: an update of its row with
- * the latest version's fields, its status set to `published` and `published_at` to now, and its areas
+ * the latest version's fields, its status set to `published` and `mostra_published_at` to now, and its areas
  * written as the snapshot holds them, so a block added in a draft is created and one removed is
  * deleted. The editor stored on the row is kept.
  *
@@ -35,7 +35,7 @@ export const prepareCmsPublishStep = createStep(
     const { collection } = getCollection(container, input.collection)
 
     if (
-      input.stored.status === "published" &&
+      input.stored.mostra_status === "published" &&
       input.latest?.status !== "draft"
     ) {
       throw new MedusaError(
@@ -56,7 +56,11 @@ export const prepareCmsPublishStep = createStep(
         input.stored.id,
         input.stored,
         {
-          values: { ...values, status: "published", published_at: new Date() },
+          values: {
+            ...values,
+            mostra_status: "published",
+            mostra_published_at: new Date(),
+          },
           areas,
         }
       )

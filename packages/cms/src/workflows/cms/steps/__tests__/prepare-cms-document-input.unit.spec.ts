@@ -122,8 +122,8 @@ describe("prepareCmsDocumentInputStep", () => {
     expect(prepared).toEqual({
       values: { notes: "Simmer" },
       areas: {},
-      created_by: "user_1",
-      updated_by: "user_1",
+      mostra_created_by: "user_1",
+      mostra_updated_by: "user_1",
     })
   })
 
@@ -137,7 +137,7 @@ describe("prepareCmsDocumentInputStep", () => {
     expect(prepared).toEqual({
       values: { notes: "Simmer" },
       areas: {},
-      updated_by: "user_1",
+      mostra_updated_by: "user_1",
     })
   })
 
@@ -163,7 +163,7 @@ describe("prepareCmsDocumentInputStep", () => {
   })
 
   it("keeps the areas the body holds apart from the values", async () => {
-    const sections = [{ block_type: "step", heading: "Chop" }]
+    const sections = [{ mostra_block_type: "step", heading: "Chop" }]
 
     const prepared = await runStep({ notes: "Simmer", sections })
 
