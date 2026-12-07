@@ -25,8 +25,8 @@
       "sourceType": "github"
     },
     "codee-medusa-admin-dashboard": {
-      "commit": "3e75cefecbec981c0c9e7f81491f685ece7a3132",
-      "computedHash": "57bfd3094bc530c31df4e56bc6818c7f65952cce260d5d9d47e2089505a85e63",
+      "commit": "00613a10e724c50cdb210d19f8d7381b5f7695b4",
+      "computedHash": "13156453516da0b5e796328ec04ebf58b80aa1eac190b2648f077f474697dc90",
       "installMode": "copy",
       "skillPath": "frameworks/medusa/codee-medusa-admin-dashboard/SKILL.md",
       "source": "codee-sh/codee-skills",
@@ -49,16 +49,16 @@
       "sourceType": "github"
     },
     "codee-medusa-plugin-delivery": {
-      "commit": "7f38fe6c4c3646da219153b88949ff3d879c64b3",
-      "computedHash": "274e1e493b310ec0a8dd1d4b59186e4f97803084b1175d35323de42aaca3a31c",
+      "commit": "00613a10e724c50cdb210d19f8d7381b5f7695b4",
+      "computedHash": "fe378b0197987ba5ce1275a412e25b35affe0d4a038730365f0446fc394f747c",
       "installMode": "copy",
       "skillPath": "frameworks/medusa/codee-medusa-plugin-delivery/SKILL.md",
       "source": "codee-sh/codee-skills",
       "sourceType": "github"
     },
     "codee-medusa-plugin-docs": {
-      "commit": "2ab05b06e313e8a1b77cd23548674a9b3585f6d6",
-      "computedHash": "ec446f34ecd5f6b1a60fd7e0f9f312d82aebb24f87f883eaaa7821015e26e578",
+      "commit": "00613a10e724c50cdb210d19f8d7381b5f7695b4",
+      "computedHash": "d41f36ae7737786ec298d8b11daf4e9087a6a8b738e319db50d6cb2b599d6d9a",
       "installMode": "copy",
       "skillPath": "frameworks/medusa/codee-medusa-plugin-docs/SKILL.md",
       "source": "codee-sh/codee-skills",
@@ -161,8 +161,8 @@
       "sourceType": "github"
     },
     "codee-ts-code-conventions": {
-      "commit": "7f38fe6c4c3646da219153b88949ff3d879c64b3",
-      "computedHash": "098259b9b2a1be7890beb49193a5476744893ceaeaa22db1b2a4329c7258929e",
+      "commit": "00613a10e724c50cdb210d19f8d7381b5f7695b4",
+      "computedHash": "854a98719896bb2f08dc58cd95ef4dbe890f25777aa8747518210cb8f57dc50d",
       "installMode": "copy",
       "skillPath": "general/codee-ts-code-conventions/SKILL.md",
       "source": "codee-sh/codee-skills",
