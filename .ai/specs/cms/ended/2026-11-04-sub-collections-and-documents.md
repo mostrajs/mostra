@@ -1,9 +1,9 @@
 # CMS Collections and Documents
 
 **Date:** 2026-11-04
-**Status:** in_progress
+**Status:** done
 **Area:** backend | admin
-**Related:** [main-spec](./2026-11-04-main-spec.md)
+**Related:** [main-spec](../2026-11-04-main-spec.md)
 
 > Folder: `.ai/specs/cms/`
 > Filename: `2026-11-04-sub-collections-and-documents.md`
@@ -34,7 +34,7 @@ the first host project; the plugin names none of them.
 ## Current State and Evidence
 
 - Built in this repository (Phase 0, sub-phase 1.0, P1a.1 to P1a.5, P1c.1 and P1c.2), in the layout of
-  [sub-lib-cleanup](./ended/2026-11-10-sub-lib-cleanup.md): `src/lib/` by domain - `config/` (the config
+  [sub-lib-cleanup](./2026-11-10-sub-lib-cleanup.md): `src/lib/` by domain - `config/` (the config
   types, `defineConfig`), `model/` (`describeModel`), `field/`, `area/`, `block/`, `collection/` (each
   with its `types.ts`, its `prepare-` and `validate-` functions), `registry/` (`prepareRegistry`,
   `validateConfig`, `getRegistry`, `getCollection`) and `document/` (the document schema, its errors,
@@ -50,17 +50,17 @@ the first host project; the plugin names none of them.
   API.
 - The generated `listAndCount<Plural>` takes `q` and searches the `.searchable()` columns with
   `ilike`, word by word; a model without one ignores it
-  ([lesson](../../lessons/a-generated-list-method-searches-with-q.md)). The dashboard's `DataTable`
+  ([lesson](../../../lessons/a-generated-list-method-searches-with-q.md)). The dashboard's `DataTable`
   writes a filter to the URL as JSON
-  ([lesson](../../lessons/a-datatable-filter-reaches-the-url-as-json.md)), and calls `rowHref` with
+  ([lesson](../../../lessons/a-datatable-filter-reaches-the-url-as-json.md)), and calls `rowHref` with
   its own row, whose only field is `id`
-  ([lesson](../../lessons/datatable-rowhref-gets-the-table-row-not-the-data.md)).
+  ([lesson](../../../lessons/datatable-rowhref-gets-the-table-row-not-the-data.md)).
 - A write that breaks a unique index answers 400: `dbErrorMapper` turns the violation into
   `INVALID_DATA` ("... already exists"), not `DUPLICATE_ERROR`
-  ([lesson](../../lessons/a-unique-index-violation-answers-400-not-422.md)); so a 422 needs the value
+  ([lesson](../../../lessons/a-unique-index-violation-answers-400-not-422.md)); so a 422 needs the value
   checked before the write. Medusa's `toHandle` keeps letters outside ASCII (`Żurek` gives `żurek`),
   which the slug format refuses; `normalizeSlug` drops the diacritics instead
-  ([lesson](../../lessons/medusa-tohandle-keeps-letters-outside-ascii.md)).
+  ([lesson](../../../lessons/medusa-tohandle-keeps-letters-outside-ascii.md)).
 - Medusa facts with their source lines are in the main spec's Evidence: `Model.parse()` and
   `property.parse()` describe every column and relation; `.cascades()`, `.checks()` and partial
   `.indexes()` exist on DML entities; generated method names come from the model key through `pluralize`;
@@ -76,11 +76,11 @@ the first host project; the plugin names none of them.
   in `message`. Errors from `body-parser` keep their status, such as 413
   (`getHttpResponseFromError`, same file).
 - Cache: a cached empty `query.graph` result carries no tag
-  ([lesson](../../lessons/an-empty-cached-query-result-carries-no-tags.md)); module events reach the cache
+  ([lesson](../../../lessons/an-empty-cached-query-result-carries-no-tags.md)); module events reach the cache
   only after the workflow
-  ([lesson](../../lessons/module-events-invalidate-the-cache-only-after-the-workflow.md)); the Redis
+  ([lesson](../../../lessons/module-events-invalidate-the-cache-only-after-the-workflow.md)); the Redis
   provider does not overwrite a live key
-  ([lesson](../../lessons/clear-a-cache-key-before-rewriting-it.md)).
+  ([lesson](../../../lessons/clear-a-cache-key-before-rewriting-it.md)).
 - Store reads (main spec D20): `@medusajs/framework` 2.21.2 exports `prepareListQuery` from
   `@medusajs/framework/http`. `prepareListQuery(validated, { defaults, allowed, isList })` parses
   `fields`, drops what `allowed` does not cover without an error (`dist/http/utils/get-query-config.js`)
@@ -98,14 +98,14 @@ the first host project; the plugin names none of them.
   replaces the list ([Manage Relationships](https://docs.medusajs.com/learn/fundamentals/data-models/manage-relationships#manage-many-to-many-relationship));
   an empty array detaches all (`dist/dal/mikro-orm/mikro-orm-repository.js:187-228`).
 - A model's key in `MedusaService({ ... })` has to be the PascalCase of its DML name
-  ([lesson](../../lessons/a-model-key-in-medusaservice-must-match-its-dml-name.md)).
+  ([lesson](../../../lessons/a-model-key-in-medusaservice-must-match-its-dml-name.md)).
 - Medusa loads a module's models only from the top of its `models/` folder
-  ([lesson](../../lessons/medusa-loads-models-only-from-the-top-of-the-models-folder.md)).
+  ([lesson](../../../lessons/medusa-loads-models-only-from-the-top-of-the-models-folder.md)).
 - A soft delete and a restore walk cascades with `withDeleted: true`, so a restore also brings back rows
-  deleted long before it ([lesson](../../lessons/a-cascading-restore-brings-back-rows-deleted-earlier.md)).
+  deleted long before it ([lesson](../../../lessons/a-cascading-restore-brings-back-rows-deleted-earlier.md)).
 - A soft delete refuses a cycle of cascades across models: `page -> area -> grid -> item -> area` throws
   `Circular dependency detected` (checked by running `mikroOrmUpdateDeletedAtRecursively`, 2.21.2;
-  [lesson](../../lessons/a-cycle-of-cascades-makes-every-soft-delete-throw.md)). So no block cascades
+  [lesson](../../../lessons/a-cycle-of-cascades-makes-every-soft-delete-throw.md)). So no block cascades
   to the area model, and an area inside one is not tied to it by a relation (main spec D26).
 - `Model.parse()` returns `checks` and `indexes` as given, with `name` and `expression`, and `unique` and
   `where` (checked by running it on a DML model, 2.21.2). A partial unique index with a raw `where` on
@@ -502,7 +502,7 @@ and checks with 1c. The table is the target mapping:
 | `array` | list of texts |
 | `text` / `array` with `type: "media"` | media picker |
 | `text` / `array` with `type: "combobox"` and `options: { hook }` | a commerce reference, or any record a hook of the host's Admin finds (main spec D18) |
-| `text` with `type: "richtext"` | Lexical editor; the value is a Lexical document ([sub-rich-text](./2026-11-17-sub-rich-text.md)) |
+| `text` with `type: "richtext"` | Lexical editor; the value is a Lexical document ([sub-rich-text](../2026-11-17-sub-rich-text.md)) |
 | `text` / `enum` with `type: "select"`, `text` / `enum` / `array` with `type: "combobox"` | one value, or several with `multiple`, from its `options` (main spec D18) |
 | `belongsTo`, or `manyToMany` with `pivotTable`, to a registered collection | a document picker named `<relation>_id` / `<singular relation>_ids`, or an options field when it has `options`; populated in the store API |
 | `hasMany` to a registered collection, `manyToMany` without `pivotTable` | the other side of a relation: structure, not a field |
@@ -575,7 +575,7 @@ Each later step or sub-phase adds the resolution and the rules of its keys:
   field or an area (user, 2026-11-09); a block's slug fields checked as a collection's (a text column,
   a text `from`, a `serverTransform` that is a function), and each field's `serverValidation` and slug function built
   by `prepareFields` for collections and blocks alike and recorded on the block as on the collection
-  ([sub-lib-cleanup](./ended/2026-11-10-sub-lib-cleanup.md) D5, user, 2026-11-10);
+  ([sub-lib-cleanup](./2026-11-10-sub-lib-cleanup.md) D5, user, 2026-11-10);
 - **1d** - repeaters (main spec D32): each a block's area, checked as an area is by `prepareAreas` - its
   `blocks` configured block types, its name neither a column of the block's model nor `areas`; recorded
   on the block as `repeaters`; `maxDepth` a positive whole number, 4 when left out, recorded on the
@@ -740,7 +740,7 @@ error.
 Reworked on 2026-11-12 (main spec D18): no options are resolved on the server. Three field types pick
 from options; each takes a listed `{ value, label }[]` set, and the two marked below a hook of the host's
 Admin, named as `options: { hook }` and registered as
-[sub-admin-extension-registry](./ended/2026-11-12-sub-admin-extension-registry.md) describes:
+[sub-admin-extension-registry](./2026-11-12-sub-admin-extension-registry.md) describes:
 
 | Type | Column | Hook | Admin input |
 |---|---|---|---|
@@ -759,7 +759,7 @@ Admin, named as `options: { hook }` and registered as
 
 ### Rich text
 
-Moved to [sub-rich-text](./2026-11-17-sub-rich-text.md), which takes over sub-phase 1g (user,
+Moved to [sub-rich-text](../2026-11-17-sub-rich-text.md), which takes over sub-phase 1g (user,
 2026-11-17).
 
 ### Media
@@ -1132,7 +1132,7 @@ merges the translations of the application and every plugin into one namespace.
   column or, with `position: "side"`, in the side column above the created and updated section; one
   form spans them all. The create modal shows each section with a field it shows as a subheading after
   the other fields, side sections last. `admin.groups` was renamed `admin.sections` by
-  [sub-form-layout](./ended/2026-11-11-sub-form-layout.md), which owns the form's layout from then on.
+  [sub-form-layout](./2026-11-11-sub-form-layout.md), which owns the form's layout from then on.
 - Fields render one by one in the config's order (main spec D28, D30, D31), each through
   `ManagerFormField` (`src/admin/components/manager-form-fields/`, first copied from the host project as
   `ManagerFields`, rebuilt on the dashboard's `Form` parts; user, 2026-11-11) with the description
@@ -1184,7 +1184,7 @@ merges the translations of the application and every plugin into one namespace.
 - A store read is one `query.graph` through the document's `areas`, so it loads the blocks of each
   selected type from the whole document - every area and repeater - and the selection drops the ones
   outside it in memory. Query cannot narrow it in that call: a filter on `areas` narrows the documents,
-  not the rows of the relation ([lesson](../../lessons/a-query-filter-on-a-relation-narrows-the-parents-not-the-relation.md)).
+  not the rows of the relation ([lesson](../../../lessons/a-query-filter-on-a-relation-narrows-the-parents-not-the-relation.md)).
   Accepted (user, 2026-11-18): the common store read, a whole page by its slug, uses every block it
   loads; a list reads the document's own fields for its cards rather than a block; and narrowing would
   take a query per level of areas, from the area entity, with a cache entry each. A collection may have
@@ -1291,7 +1291,7 @@ tables stay unused until the user drops them with the module's migration down.
 - [ ] **1f** With `FileMediaProvider`, an image is uploaded into a single field and several files into a
       `multiple` field, and shown from `retrieve` in order after a reload; a failed upload leaves no
       file. Editing `metadata` is not in 1f (user, 2026-11-10).
-- [ ] **1g** Moved to [sub-rich-text](./2026-11-17-sub-rich-text.md).
+- [ ] **1g** Moved to [sub-rich-text](../2026-11-17-sub-rich-text.md).
 - [ ] **1h** A published page is read through the store API by id, by slug and in a list, with its blocks
       in order, their repeaters, media, `metadata` and rich text; a draft and a deleted page are never served;
       `store: false` answers 404.
@@ -1332,7 +1332,7 @@ here serves any collection.
 | **1c Blocks in an area** | Blocks and the area model in the registry; `buildDocumentAreas`, `prepareDocumentWrite`, the write steps and their undo for blocks without lists; areas in the schema and the Admin, `areas` in `admin.groups`; areas in the version snapshot and its `changed_fields`; from the closed `sub-versions-and-drafts`, a check that block ids survive a publish and later saves, and that a restore skips a block type no longer configured | Blocks added, reordered and removed in the Admin, and shown in order after a reload |
 | **1d Repeaters and depth** | A block's `repeaters` - areas inside it whose items are blocks of the types each lists (main spec D32) - in the registry, the read, the schema, the write, media, versions and the Admin, where a `BlocksField` of the form toolkit renders areas and repeaters alike (D31); `maxDepth`; deleting a block removes what its repeaters hold. `lists`, `ListConfig` and the block's `areas` leave the config types; the host's grid moves its items to block types, with models and migrations the user makes. 1e merged into it (user, 2026-11-16) | A grid with items of two block types edited and reloaded; a hero in a grid item's repeater edited, then the grid deleted and its items gone |
 | **1f Media** (built after 1c, before 1d and 1e; the `metadata` editor left out for now; user, 2026-11-10) | `AbstractCmsMediaProvider` and `FileMediaProvider`, `media.provider` in the registry, the upload and search routes, media read through `retrieve` for the Admin, the media components and picker | An image uploaded and shown after a reload |
-| **1g Rich text** | Moved to [sub-rich-text](./2026-11-17-sub-rich-text.md) (user, 2026-11-17) | - |
+| **1g Rich text** | Moved to [sub-rich-text](../2026-11-17-sub-rich-text.md) (user, 2026-11-17) | - |
 | **1h Store reads** | `list-published-cms-documents` and `get-published-cms-document`; `clear-cms-cache` in every write workflow; the three store routes with `limit` and `offset`, newest published first; cached reads with the list tag; `prepare-cms-store-documents` with areas, repeaters, media, `metadata` and rich text; from the closed `sub-versions-and-drafts`, a check that a save of a published document leaves the store's answer unchanged until the draft is published | A published page with blocks, a grid, an image and formatted text is served by id, by slug and in a list; a draft never is |
 | **1i Proof and README** | A temporary second collection added and removed with no plugin change; the README, with the section on drafts, history, restore and discard moved here from `sub-versions-and-drafts` P3.3 (user, 2026-11-09), and a project's middleware on `/store/cms/*` requiring a customer and forcing a filter (user, 2026-11-17); the store routes' HTTP tests of `store: false` and of a collection without a slug, which wait for this second collection (user, 2026-11-18) | The second collection works; a search of `src` finds no collection name |
 
@@ -1365,18 +1365,18 @@ number is kept so the later phases keep theirs.
 
 | Sub-phase | Goal |
 |---|---|
-| **5a Introspection and writes** | Moved to [sub-relations](./2026-11-22-sub-relations.md) (2026-11-22) |
+| **5a Introspection and writes** | Moved to [sub-relations](../2026-11-22-sub-relations.md) (2026-11-22) |
 | **5b `drafts: false`** | The events of main spec D38 first; live on creation and at each save, `publish` and `unpublish` refused; from the closed `sub-versions-and-drafts`, no versions for such a collection |
 | **5c Pickers and search** | Moved to `sub-relations` (2026-11-22); a commerce reference stays a combobox fed by a hook (main spec D18; user, 2026-11-12) |
 | **5d Store reads** | Moved to `sub-relations` (2026-11-22) |
 
-Brought forward for [sub-singletons](./ended/2026-11-18-sub-singletons.md) (user, 2026-11-18): **5b** before its
+Brought forward for [sub-singletons](./2026-11-18-sub-singletons.md) (user, 2026-11-18): **5b** before its
 Phase 1, as a singleton requires `drafts: false`. **5a, 5c and 5d** moved to
-[sub-relations](./2026-11-22-sub-relations.md) (user, 2026-11-22), whose Phase 1 - a `belongsTo` to
+[sub-relations](../2026-11-22-sub-relations.md) (user, 2026-11-22), whose Phase 1 - a `belongsTo` to
 another collection, the check that an id is a live document of the target, and the read of what
 references a document - comes before `sub-singletons`' Phase 3; the refusal of an unpublish or a delete
 of a referenced document is the host's, through a hook of
-[sub-workflow-hooks](./ended/2026-11-22-sub-workflow-hooks.md), and the plugin's picker waits for
+[sub-workflow-hooks](./2026-11-22-sub-workflow-hooks.md), and the plugin's picker waits for
 `sub-admin-building-blocks`.
 
 The read of references, `list-cms-references` (user, 2026-11-18), is specified in `sub-relations`, P1b.2.
@@ -1396,7 +1396,7 @@ Done: the repository, its scripts and agent rules, the yalc link, the config typ
 `describeModel`, `prepareRegistry` (collections only, from the DML models the config passes; the rules of
 blocks, lists, nesting and media come with 1c-1f), `getRegistry`, the `cms` module and
 `GET /admin/cms/health`, each with unit tests; their files are in the layout of
-[sub-lib-cleanup](./ended/2026-11-10-sub-lib-cleanup.md).
+[sub-lib-cleanup](./2026-11-10-sub-lib-cleanup.md).
 
 ### Sub-phase 1a - Pages through the API
 
@@ -2259,7 +2259,7 @@ publishable key answers 400 before the plugin's middlewares run, and the HTTP te
 tags are `<Type>:<id>` and `<Type>:list:*`, `<Type>` read from the id's prefix
 (`@medusajs/caching` `dist/utils/parser.js`), and an `updated` operation adds the list tag
 (`buildAffectedCacheKeys`). Query names a module's model by its DML name in PascalCase, which is the
-collection's `key` ([lesson](../../lessons/a-model-key-in-medusaservice-must-match-its-dml-name.md)), so
+collection's `key` ([lesson](../../../lessons/a-model-key-in-medusaservice-must-match-its-dml-name.md)), so
 a collection's list tag is `<key>:list:*`.
 
 1. **P1h.1 - Cached reads in the read steps**
@@ -2273,7 +2273,7 @@ a collection's list tag is `<key>:list:*`.
      `status`) and `cache?: boolean`; with `cache`
      it passes `{ cache: { enable: true, tags: [buildCollectionCacheTag(collection)], computeAutomaticTags: true } }`,
      so a document not found is cached under the list tag too
-     ([lesson](../../lessons/an-empty-cached-query-result-carries-no-tags.md)). `list-cms-documents` reads
+     ([lesson](../../../lessons/an-empty-cached-query-result-carries-no-tags.md)). `list-cms-documents` reads
      through `query.graph` with `pagination: { skip, take, order }` and the count from its `metadata`,
      takes `cache` alike, and keeps `q`, `status`, `order` and its `INVALID_DATA` on an
      unknown column. `listAndCount<Plural>` goes, so there is one read path; if `q` does not reach the
@@ -2311,7 +2311,7 @@ a collection's list tag is `<key>:list:*`.
 3. **P1h.3 - `clear-cms-cache` in the writes**
    - **Outcome:** a write clears what the store cached of the document and its collection's lists before
      the workflow ends, as module events reach the cache only after it
-     ([lesson](../../lessons/module-events-invalidate-the-cache-only-after-the-workflow.md)).
+     ([lesson](../../../lessons/module-events-invalidate-the-cache-only-after-the-workflow.md)).
    - **Areas:** `src/workflows/cms/steps/clear-cms-cache.ts` (new), the workflows `create-`, `update-`
      (its draft branch), `publish-`, `unpublish-` and `delete-cms-document`.
    - **Changes:** the step takes `{ collection, write }` and clears the tags `computeTags` gives for
@@ -2522,7 +2522,7 @@ The rest of 2b - `text`, `enum` and options - is written when it is next.
 
 Brought forward before 1b of `sub-admin-extension-registry` and before 1d (user, 2026-11-12): a block
 picking up to three products. Built on the combobox of
-[sub-admin-extension-registry](./ended/2026-11-12-sub-admin-extension-registry.md) and on what a `media`
+[sub-admin-extension-registry](./2026-11-12-sub-admin-extension-registry.md) and on what a `media`
 field already does with `multiple` and `max`. Order is the order chosen; reordering waits for the
 relationship picker, an addition after the registry (user, 2026-11-12).
 
@@ -2594,7 +2594,7 @@ check pass.
 
 ### Sub-phase 5b - `drafts: false`
 
-Brought forward for [sub-singletons](./ended/2026-11-18-sub-singletons.md) (user, 2026-11-18). What exists: drafts
+Brought forward for [sub-singletons](./2026-11-18-sub-singletons.md) (user, 2026-11-18). What exists: drafts
 are always on - the row's `status` and `mostra_cms_version` rows for every collection. `create-cms-document` writes
 a draft row and records version 1; `update-cms-document` writes the row of a draft (`save-cms-draft`) and
 only a draft version for a published document (`save-cms-published-draft`); publish, unpublish, discard,
@@ -2729,7 +2729,7 @@ and format check pass.
 
 ### Sub-phases 5a, 5c and 5d - relations
 
-Moved to [sub-relations](./2026-11-22-sub-relations.md) on 2026-11-22 (user), with the decisions, the
+Moved to [sub-relations](../2026-11-22-sub-relations.md) on 2026-11-22 (user), with the decisions, the
 failure scenarios and the steps of the `belongsTo` slice, reviewed here first; `manyToMany` and the
 store's populated relations are its later phases.
 
@@ -2738,8 +2738,18 @@ store's populated relations are its later phases.
 The detail of each step is in the Implementation Plan and the commits; this tracker keeps the state, the
 decisions and what broke a contract. Compacted on 2026-11-12 (user).
 
+- `done` - Closed on 2026-12-09 (user). The work left open moved out of this sub-spec:
+  - 1i: the docs already cover drafts, history, restore and discard (`packages/cms/docs/drafts.md`) and a
+    project's middleware on `/store/cms/*` (`docs/store-api.md`). The proof with a second collection and
+    the store tests of `store: false` and of a collection without a slug moved to
+    [sub-second-collection-proof](../2026-12-09-sub-second-collection-proof.md).
+  - 2c, 3b, 3c and the `changed_fields` decision below moved to the main spec's Implementation Order.
+  - Phase 6 is done: `@mostrajs/cms` 0.1.0 went to npm on 2026-11-26, through the release flow of
+    `SDLC.md`.
+  - The main spec's decisions in full moved here, to the last section.
+
 - The plugin's names in a host's models and in the APIs have the prefix `mostra_` from
-  [sub-column-prefix](./2026-12-07-sub-column-prefix.md) on (2026-12-07): `mostra_status`, `mostra_rank`,
+  [sub-column-prefix](../2026-12-07-sub-column-prefix.md) on (2026-12-07): `mostra_status`, `mostra_rank`,
   `mostra_block_type` and the rest of its tables. The text here keeps the names it was built with.
 - `done` - Field config keys by where they work (main spec D33, user, 2026-11-12): `serverValidation`,
   `serverTransform`, and the hints under a field's `admin`; the plugin's 435 unit tests, typecheck,
@@ -2760,7 +2770,7 @@ decisions and what broke a contract. Compacted on 2026-11-12 (user).
   write, media and versions, and `BlocksField` in the toolkit with `AreaBlocks` in the CMS; 579 unit
   tests, 103 HTTP tests, typecheck, admin typecheck, lint and format pass. The test module's migration
   needed the owner index added by hand, as `db:generate` does not diff a changed `where`
-  ([lesson](../../lessons/db-generate-misses-a-changed-where-of-a-partial-index.md)). The host: grid
+  ([lesson](../../../lessons/db-generate-misses-a-changed-where-of-a-partial-index.md)). The host: grid
   items are the `grid_item` block in the grid's `items` repeater, migrated by the user; its config test
   passes, and its typecheck reports only `product-variants.spec.ts`, failing before 1d. The user's
   walkthrough (2026-11-16): items of two levels saved and published with their ids, `minRows` refusing
@@ -2804,7 +2814,7 @@ decisions and what broke a contract. Compacted on 2026-11-12 (user).
   filterable field that is not a boolean, hidden, or a block's is refused at startup. 811 unit tests,
   147 HTTP tests, typecheck, admin typecheck, lint and format check pass. Committed in `2e23606`.
 - `dropped` - Phase 4 and P2b.2 (user, 2026-11-18): exclusive flags and scopes, with what was built of
-  4a; the homepage moves to a collection's settings, in [sub-singletons](./ended/2026-11-18-sub-singletons.md).
+  4a; the homepage moves to a collection's settings, in [sub-singletons](./2026-11-18-sub-singletons.md).
 - `done` - 5b, brought forward for `sub-singletons` (user, 2026-11-18), steps written
   2026-11-18. P5b.1 done (2026-11-18): `DocumentEvents` holds `created`, `updated` and `deleted` with their
   data types; create, save, restore (through the save), publish, unpublish, discard and delete each emit
@@ -2827,7 +2837,7 @@ decisions and what broke a contract. Compacted on 2026-11-12 (user).
   Phase 1, 2026-11-22).
 - `done` - P5b.6's walkthrough (user, 2026-12-02), in the host's first collection without drafts: the page settings of
   `sub-singletons`, its Phase 1b.
-- `pending`, decided 2026-11-18 (user) for 2a and 2b - the Store API's config: a collection's
+- `done`, decided 2026-11-18 (user) for 2a and 2b, built in P2a.1 and P2b.1 - the Store API's config: a collection's
   `store?: false | { list?, retrieve? }`, parts of Medusa's `QueryConfig`; a field's
   `store?: { hidden?, filterable? }`, `filterable` moved there from the field's top level; `allowed`
   derived from the fields, never configured (main spec D20).
@@ -2840,11 +2850,12 @@ decisions and what broke a contract. Compacted on 2026-11-12 (user).
   a self-review, not independent): store workflows cached by default and exported, tests of steps and
   workflows added, middlewares tested through their routes only, a project's middleware tested in the
   project, `limit` kept at 100; rich text (1g) moved to
-  [sub-rich-text](./2026-11-17-sub-rich-text.md). Phase 3 is rewritten on the
-  registry of [sub-admin-extension-registry](./ended/2026-11-12-sub-admin-extension-registry.md), with no loader
+  [sub-rich-text](../2026-11-17-sub-rich-text.md). Phase 3 is rewritten on the
+  registry of [sub-admin-extension-registry](./2026-11-12-sub-admin-extension-registry.md), with no loader
   (main spec D18, 2026-11-12); 5c builds no references route (1c of that sub-spec, 2026-11-13).
-- `pending`, deferred (user, 2026-11-10) - a block saved without a key the read holds as `null` counts
-  as a change in `changed_fields`; comparing a missing key as `null` waits for a decision.
+- Moved to the main spec's Implementation Order (2026-12-09), deferred (user, 2026-11-10) - a block saved
+  without a key the read holds as `null` counts as a change in `changed_fields`; comparing a missing key
+  as `null` waits for a decision.
 - `done` - Phase 0 and sub-phase 1.0: the repository, the yalc link, config types, introspection, the
   registry and the health route.
 - `done` - 1a, pages in the Admin (exit gate 2026-11-09): collections and documents listed, created,
@@ -2854,11 +2865,11 @@ decisions and what broke a contract. Compacted on 2026-11-12 (user).
   unique value answered with its first free `-<n>` form; a slug filled from its source and locked on the
   document page (`lockOnEdit`, `true` by default); events named by `DocumentEvents`; the documents
   table's "Published version" column.
-- `done` - 1b, versions and drafts: [sub-versions-and-drafts](./ended/2026-11-06-sub-versions-and-drafts.md) closed on 2026-11-09; its checks
+- `done` - 1b, versions and drafts: [sub-versions-and-drafts](./2026-11-06-sub-versions-and-drafts.md) closed on 2026-11-09; its checks
   that need blocks, the store API or `drafts: false` moved to 1c, 1h and 5b.
 - `done` - 1c, blocks in an area (exit gate 2026-11-10): P1c.1 to P1c.7 built, the HTTP tests passed in
   a run, the user added, reordered, removed and published blocks in the host project, and the review of
-  1c was fixed. [sub-lib-cleanup](./ended/2026-11-10-sub-lib-cleanup.md) regrouped `src/lib/` between
+  1c was fixed. [sub-lib-cleanup](./2026-11-10-sub-lib-cleanup.md) regrouped `src/lib/` between
   P1c.2 and P1c.3. Decided: the registry reads the area model from the `areas` and `area` relations
   (main spec D4, D6); it throws at the first problem through `buildConfigError`; a version's snapshot
   keeps each area as a write body holds it, so `rank`, `area_id` and timestamps are no change; a block
@@ -2878,7 +2889,551 @@ decisions and what broke a contract. Compacted on 2026-11-12 (user).
   `list-cms-collections` answers `{ collections, media }`, and the exported `MediaTarget` type changed.
   `dropped` - P1f.7, editing `metadata` (user, 2026-11-10); `TestCallout.metadata` stays unused.
 - `done` - The form layout - sections, groups, rows, collapsibles and tabs - went to
-  [sub-form-layout](./ended/2026-11-11-sub-form-layout.md) (2026-11-11), which renamed `admin.groups` to
+  [sub-form-layout](./2026-11-11-sub-form-layout.md) (2026-11-11), which renamed `admin.groups` to
   `admin.sections`; the steps above keep `admin.groups` as built.
-- `done` - A block's `repeaters` became `areas` in [sub-block-areas](./2026-11-23-sub-block-areas.md)
+- `done` - A block's `repeaters` became `areas` in [sub-block-areas](../2026-11-23-sub-block-areas.md)
   (2026-11-23); the steps above keep `repeaters` as built.
+
+## Short Changelog
+
+- 2026-12-09 - Closed (user). The Short Tracker says where the open work went, and the main spec's decisions in full moved to the last section.
+
+## Decisions of the main spec, as of 2026-12-09
+
+The main spec held these decisions in full until 2026-12-09, when it became a short map of the module
+(user). Their text is kept here word for word, because 0.0.1 built most of them. The main spec keeps each
+decision in a few lines, and a later change goes to the sub-spec that makes it. D12 and D15 moved to
+[sub-cms-permissions](../2026-12-09-sub-cms-permissions.md), D34 to the
+[navigation main spec](../../navigation/2026-12-09-main-spec.md), and D35 to
+[sub-entity-bound-collections](../2026-12-09-sub-entity-bound-collections.md).
+
+- **D3. Content lives in columns, never in a JSON blob (user, 2026-11-04).** Every text, number, date,
+  option or reference of a document or block is a column, because Medusa's Translation module translates
+  only `model.text().translatable()` properties (`packages/core/utils/src/dml/properties/text.ts:80`,
+  since 2.13) and Medusa's filters and `.searchable()` work on columns. `model.json()` columns are not
+  editable through the CMS, with one exception: `metadata`, which holds presentation settings and no
+  content (2026-11-07, user).
+- **D4. Blocks hang off an area model with foreign keys (variant B, user, 2026-11-04).**
+  - Each block type is a model with one `belongsTo` named `mostra_area` to the project's area
+    model (`mostra_area_id`) and a `mostra_rank` column. A repeatable list inside a block is a child model with `belongsTo` to the block and a
+    `rank` column.
+  - The area model (`content_area`, with `mostra_name` and `mostra_parent_id`) has one nullable `belongsTo` per
+    collection that has areas, a `CHECK` that exactly one is set, one `hasMany` per block type, and
+    `.cascades()` over its blocks. Each collection has `mostra_areas: hasMany(Area)` with a cascade. The names
+    `mostra_areas` and `mostra_area` are fixed, as the plugin's column names are, so the registry finds the area model
+    through them (user, 2026-11-10). The prefix `mostra_` is reserved for the plugin's names (user, 2026-12-07,
+    [sub-column-prefix](../2026-12-07-sub-column-prefix.md)).
+  - Result: foreign keys from every row up to its document, Medusa's soft-delete cascade down the whole
+    chain, one `query.graph` per document read, filters across the relations, and two places to touch
+    when a collection or a block type is added - the new model and the area model.
+  - Alternatives weighed with the user: relations from every block to every collection (variant A: no
+    extra table, but an edit in every block for each new collection and in every collection for each new
+    block) and polymorphic owner columns on the blocks (variant C: no extra table, no edits, no foreign
+    keys - the Translation module's `reference` / `reference_id` pattern). B was chosen for
+    database-enforced integrity at the cost of one small table.
+- **D5. Block storage is plain functions (user, 2026-11-08).** Reading a document's areas and preparing a
+  save are plain functions of the plugin (`buildDocumentAreas`, `prepareDocumentWrite`), with no storage interface;
+  the save is applied by one write step per kind of call, each with its own compensation (user,
+  2026-11-09). The first design put them behind an interface so that a
+  later switch to variant C stayed possible; D26 removed the reason, and an interface with one
+  implementation is code to maintain for nothing.
+- **D6. Registration in config, introspection for the rest (user, 2026-11-04).** The host project's
+  config registers collections and blocks by DML model, all in the one module it names, passed to the
+  plugin as its `options` (the model replaced the entity name on 2026-11-08, user: a module service read
+  inside a workflow step hides its class statics, so the models cannot come from the service). The plugin reads each model's DML schema (`Model.parse()`, `property.parse()`:
+  type, nullable, enum choices, relations) and derives the Admin field, the validation and the API shape.
+  The config states only what DML cannot say: labels, which text column is a slug, which `_id` column is
+  a media field or a commerce reference, publish-required fields, which block types each area accepts,
+  the options of an options field (D18) and the fields a store request may filter on (D20). The area
+  model is not among them: DML says it, as the target of the `areas` and `area`
+  relations (D4; user, 2026-11-10). What the Admin needs is plain data; a field's `serverValidation` and
+  a slug's `serverTransform` are functions that stay in the backend, and code the Admin runs - an options
+  hook - is named in the config and registered in the host's Admin (D18, D33). The Admin never reads the config
+  itself, only the projection `GET /admin/cms/collections` builds from it.
+- **D7. Document state is model properties (user, 2026-11-04).** A collection model has columns of its
+  own, checked by the registry: `mostra_status` (`draft` | `published`), `mostra_published_at`,
+  `mostra_created_by`, `mostra_updated_by`. They got the prefix on 2026-12-07 (user,
+  [sub-column-prefix](../2026-12-07-sub-column-prefix.md)).
+- **D8. The published state lives on the row.** Until versions ship (D13), saving a published document
+  changes live content at once. Versions come right after sub-phase 1a (D22), so this holds only for
+  the documents saved between 1a and them.
+- **D9. References.**
+  - A `belongsTo` or `manyToMany` from a collection to another **registered collection** (a blog post's
+    categories and tags) is a relation the Admin edits with a picker and the store API returns populated
+    one level, published documents only. The Admin and the projection carry it as ids under
+    `<relation>_id` / `<singular relation>_ids` (`category_id`, `category_ids`, `tag_ids`), the naming
+    Medusa's product module uses; the store API returns the documents under the relation's name
+    (`categories`, `tags`), the same rule as media fields.
+  - Only the owning side is a field: the `belongsTo`, or the `manyToMany` side with `pivotTable`. The
+    other side (`posts` on a category) exists because DML requires it and is structure, never edited or
+    returned.
+  - The default picker searches the target collection by its `useAsTitle`. A relation may instead carry
+    `options`, the same field type as D18, for a short or narrowed list with its own labels.
+  - A media field is a text column marked in the config, holding what the media provider stores for a
+    file (D29), and its record comes from that provider. The read-only module link per column that this
+    bullet first prescribed is replaced by D29 (user, 2026-11-10).
+  - A commerce entity (product, category, product collection) is an `_id` column marked in the config and
+    stays an id: populating it would bypass the visibility its own routes apply.
+- **D10. Lists carry no blocks by default.** A store list returns documents without their areas, and a
+  single document, by id or by slug, with all of them. Either reaches the areas `fields` names (D20), one
+  by one: a list of products' documents asks for `*teaser`, a page found by a filter for `*sections`,
+  in one request. A list that names an area takes at most 50 documents; listing a blog
+  without areas never reads block tables (user, 2026-11-16).
+- **D11. Names.** Plugin routes `/admin/cms/...` and `/store/cms/...`, Admin route `/app/cms`, label
+  **Content**, collection slugs from the config. Medusa owns "collection" (product collections,
+  `/admin/collections`); the CMS uses the word only under `/cms`. Id prefixes must be unique across the
+  registered models: the Caching Module recognises an entity by its prefix. Responses use the models' own
+  column names, snake_case.
+- **D13. Versions go to one plugin table, later.** `mostra_cms_version` (`collection`, `document_id`, `version`,
+  `snapshot`, `status`, `latest`, `created_by`), a full snapshot per version (user, 2026-11-06), a
+  static model of the plugin with its own migration. A snapshot is history, not live content, so JSON
+  there does not contradict D3.
+- **D14. One validation schema from the client projection.** A pure builder turns a collection's
+  projection (introspected fields plus config) into a Zod schema that collects every error with its path.
+  It takes `z` as an argument, so the backend passes `@medusajs/framework/zod` and the Admin its own Zod,
+  and the file imports nothing from Node or the framework: the Admin bundle cannot load Node modules.
+- **D16. Its own repository, developed through yalc (user, 2026-11-06).** The plugin is
+  `@mostrajs/cms`, in its own repository, built with `medusa plugin:build`.
+  - It owns no table until versions (D13); its small `cms` module only holds the config from its
+    options. It imports nothing from a host project and reaches the project's models through the
+    container.
+  - While unpublished, a host project reaches it through Medusa's local plugin flow: `medusa
+plugin:publish`, `plugin:add` and `plugin:develop`, which run on yalc.
+  - Publication to npm is a step of its own, on the maintainer's decision.
+- **D17. The CMS is independent of any storefront (user, 2026-11-04).** The store API is a generic,
+  documented contract; it carries no storefront's component names or mapping. A storefront's integration
+  belongs to its own project.
+  - Amended 2026-11-29 (user): the plugin ships the rendering of its own rich text format - a core in
+    `./shared` free of any framework and a React adapter in `./shared/rich-text/renderers/react` - which takes a host's components
+    for any node. A host's blocks, layout and data stay its own, and the store API keeps serving data,
+    not HTML. Detail in [sub-storefront-rendering](./2026-11-29-sub-storefront-rendering.md).
+- **D18. Option fields with project-supplied values (user, 2026-11-05; reworked 2026-11-12).**
+  - A field type says how the options are picked: `select`, a dropdown of the few options its config
+    lists, on a text or an enum column; `combobox`, searched as the editor types, on a text column, or with
+    `multiple: true` several values on an array column; `checkboxes`, every option shown at once, on an
+    array column, for short lists.
+  - `options` is a `{ value, label }[]` list or, on a `combobox` or `checkboxes`, `{ hook: "<name>" }`: a
+    React hook the host registers under that name in its own Admin
+    ([sub-admin-extension-registry](./2026-11-12-sub-admin-extension-registry.md)), which fetches the
+    options in the browser from any source - Medusa's API, the project's routes, a constant - and maps
+    the data to options itself. The CMS adds no options route and proxies nothing.
+  - The plugin ships its own hooks the same way, under names starting with `mostra:`, which belong to
+    the plugin alone: `mostra:products` and `mostra:product-categories`, each a file in
+    `src/admin/extensions/` a host can copy
+    ([sub-medusa-fields](../2026-12-05-sub-medusa-fields.md), user, 2026-12-06).
+  - A listed set is checked on a write; a hook's values are checked as texts only, as the server never
+    sees the hook's source. The store API returns the stored values and, when the field is `filterable`
+    (D20), filters on them.
+  - The plugin gives the values no meaning. Whether a value hides content - a market on a page - is the
+    storefront's decision (D17), so the store API stays public.
+  - Rejected (user, 2026-11-12): options as a function of the Medusa container resolved on the server (no
+    search, no pages, run on every projection), `GET /admin/cms/references/:target` (the CMS a proxy of
+    every source), `type: "options"` with an `input` (a type per behaviour reads the same as the other
+    field types), `multiselect` (a combobox of several values).
+- **D19. One shape for every content type (user, 2026-11-06).** Collections and blocks share one core:
+  `slug`, `model`, `labels`, `fields`; the config names their one `module`. A collection adds `admin`, `store`,
+  `drafts`, `areas`; a block adds `repeaters` (D32). Block types are declared once and a collection
+  picks them through `areas`. A key of `fields` is a column or a relation's id key, and says whether the
+  field is required always or at publish (sub-spec, 2026-11-09), so a
+  relation is configured like any other field. `drafts: false` makes a dictionary collection (categories,
+  tags) published from its creation, with no Publish step.
+  - Amended 2026-11-24 (user): drafts are opt-in, `drafts: true`.
+    A collection without the key is live from its creation, as most of a host's collections - settings,
+    dictionaries, a market's homepage - need no Publish step; a singleton and a drawer-edited collection
+    refuse `drafts: true` rather than need `drafts: false`.
+- **D20. Store reads follow Medusa's query conventions (user, 2026-11-06).**
+  - `fields` has the syntax of Medusa's API and SDK: `title,slug` replaces the defaults, `+x` adds, `-x`
+    removes, `*rel` or `rel.*` selects a whole relation, `rel.name` one field of it. A field that is not
+    public, or deeper than one level (D9), is left out without an error, as Medusa does. `order` is the
+    same, defaulting to `-published_at`. The plugin parses both with Medusa's `validateAndTransformQuery`,
+    given the schema and query config the registry builds per collection, as both depend on the config
+    (user, 2026-11-17); the routes read `req.queryConfig` and `req.filterableFields` as Medusa's do.
+  - Access is the project's (user, 2026-11-17): the store API checks no customer, and a project's
+    middleware on `/store/cms/*`, which Medusa runs before the plugin's, may require one or force a
+    filter; the plugin reads the query only after it.
+  - What a client can select is a closed list, like Medusa's strict `allowed` (2.21.0): the public
+    columns and relations, each media field with its record whole (D29), and what the project
+    opens with Medusa's `allowFields`. A field is public unless its config says `store: { hidden: true }`,
+    in a collection or a block; the plugin derives `allowed` from the fields and never takes it from the
+    config, so what a field shows in the store is said beside the field (user, 2026-11-18). A path that
+    is no field of the config, such as a project's own link, the project opens with `allowFields`. An area and its blocks are selected as Medusa selects
+    nested relations, by a path of the area, the block type and the field, through repeaters to
+    `maxDepth`: `*sections` the whole area, `sections.hero.*` its hero blocks, `sections.hero.title` one
+    field of them, `sections.grid.items.grid_item.title` one field inside a repeater (user, 2026-11-18,
+    replacing "an area is selected whole"). A block always comes with its `id` and `mostra_block_type`,
+    in `mostra_rank` order, and a block type the selection does not name is left out. The paths are part of
+    `allowed`, which the registry derives, so the read loads only the block types and fields named.
+  - Filters are opt-in: `store: { filterable: true }` on a field makes it a query parameter of the
+    collection's list; any other parameter answers 400. There is no separate route for a flag or a lookup.
+  - **The Store API's config has Medusa's shape (user, 2026-11-18).** A field's `store` holds what the
+    field does in the Store API (`hidden`, `filterable`), as its `admin` holds what it does in the Admin
+    (D33). A collection's `store` is `false`, which keeps it out of the store, or `{ list?, retrieve? }`,
+    each a part of Medusa's `QueryConfig` - `defaults`, `defaultLimit`, `storeRelationsLimit` - as
+    Medusa's own `listProductQueryConfig` and `retrieveProductQueryConfig` are; left out, a list
+    defaults to every public field but the areas, and a single document to every public field with
+    them.
+  - Three deliberate differences from Medusa: an area's path names the area and the block type, not
+    the block relations, because those are storage detail; a list that names an area takes at most 50
+    documents (D10); a commerce reference stays an id (D9).
+- **D21. Withdrawn: exclusive flags and scopes (user, 2026-11-18).** A boolean `type: "exclusive"` held
+  by one published document per cell of its `scope` fields, such as a page's `is_homepage`, and values
+  unique per cell of a compound unique index, were dropped before release: a homepage taken from another
+  page at a publish, cells with a default value and a most-specific pick are rules an editor cannot see.
+  A unique value, a slug included, is unique in its collection. Which page is a homepage is to be held by
+  a collection's settings, specified next. The number is kept so the decisions after it keep theirs.
+- **D22. Delivery in numbered versions (user, 2026-11-06).** Plugin versions are the milestones: 0.0.1 is
+  `sub-collections-and-documents`, 0.0.2 `sub-versions-and-drafts`, 0.0.3 `sub-draft-read`, 0.0.4
+  `sub-cms-translations`. A version is finished when its sub-spec's phases are done and verified in a host
+  project; it says nothing about publication (D16). Work order (user, 2026-11-09): `sub-versions-and-drafts`
+  is built right after sub-phase 1a of `sub-collections-and-documents` and before its blocks (1c), so
+  blocks, lists and nesting are written into versions from the start rather than added to them later;
+  0.0.1 is finished only with its last sub-phase, so 0.0.2 is finished before it.
+- **D23. Plain `MedusaService`, Medusa's compensation (user, 2026-11-06).** The host project's module
+  extends `MedusaService` like any other, and a save calls its generated methods from a workflow step,
+  each its own transaction. A failed write answers `StepResponse.permanentFailure` with what was written,
+  and the step's compensation undoes it, as for any later failure. One transaction through a plugin base
+  class was dropped: more code and a module unlike the others, for a failure that another save repairs.
+- **D24. Pages are the base (user, 2026-11-06).** 0.0.1 starts with one collection, `page`, and every
+  mechanism a collection needs. The plugin names no collection, so each later collection is a model and a
+  config entry. Each sub-phase ends in something that runs.
+- **D25. Rich text is a field type, stored as Lexical JSON in a text column (user, 2026-11-07).**
+  `fields: { body: { type: "richtext" } }` works on any `model.text()` column, with no model change. The
+  Admin edits it with Lexical; the column holds the editor's document as a JSON string, because
+  translations cover `text` columns only (D3). The store API returns the document as an object and each
+  storefront renders its nodes (D17), so no HTML is stored or served.
+  - Rejected: `model.json()`, which cannot be translated and breaks D3; HTML in a `text`
+    column, which is the simplest to render but must be sanitised and gives no control of its structure.
+  - A `richtext` column is not `searchable`: a search would match the document's node names.
+  - Amended 2026-11-17 (user): what the editor offers is named **features**, defaults under the config's
+    `richText` and a field's own `features` replacing or extending them; the server checks a document
+    against its field's features. Translations are edited in the plugin's Admin, as Medusa's screen would
+    show the JSON. Detail in [sub-rich-text](../2026-11-17-sub-rich-text.md).
+  - Amended 2026-11-20 (user): a feature carries its options - the plugin's factories, such as
+    `HeadingFeature({ enabledHeadingSizes })` and `LinkFeature({ linkPolicy })`, return plain data under
+    the common CMS keys; `headings` and a field's `linkPolicy` move into their features, and of two
+    features with one key the last wins. Detail in
+    [sub-rich-text-features](./2026-11-20-sub-rich-text-features.md).
+  - Amended 2026-11-29 (user): the document the store API serves is the plugin's rich text format, not
+    Lexical's: the node set the features define, documented, growing only by addition, and checked at
+    every save by `validateRichText`. Lexical stays the one editor and writes it; a storefront renders it
+    with the plugin's renderers (D17), and a feature that adds a node adds its rendering in the same
+    change. Detail in [sub-storefront-rendering](./2026-11-29-sub-storefront-rendering.md).
+- **D26. Areas are flat and nest through `mostra_parent_id` (user, 2026-11-07).** Any block can hold
+  areas - its `repeaters` (D32) - in any combination, through the config, with no model change. Every area, at any
+  depth, keeps its foreign key to the document, and `content_area.mostra_parent_id` names the block it
+  sits in, `null` at the top. Cascades stay document -> areas -> blocks, one read loads every level, and
+  the tree is built in memory.
+  - The place is an id, not a path, so ids survive a reorder, and blocks need no new column.
+  - Rejected: a foreign key from the area to the row, because a cycle of cascades makes every soft delete
+    throw (`detectCircularDependency`) and each new holder would add a column; a `path` column on every
+    block, which is one column per model and is rewritten by every move.
+  - `mostra_parent_id` has no foreign key, as it can name any table, but unlike variant C (D4) the lifetime of
+    every row still hangs on foreign keys up to the document. Deleting a block deletes the areas under
+    it in the plugin.
+  - `maxDepth` (default 4) bounds the data, so a block may be allowed inside itself.
+- **D27. A save writes everything it is sent (user, 2026-11-08).** A save updates every document and
+  block it carries, at any depth, with all their values, creates the ones that are new, and soft-deletes the
+  stored ones it no longer carries. It does not compare values to find what changed. Generated methods
+  take arrays, so a save is one call per model and operation, not one per row.
+  - Rejected: a diff of each row's values (more code for fewer written columns, which nothing needs at
+    ~20 blocks), and deleting the whole tree and inserting it again (twice the writes,
+    and a moment where the document has no blocks, because the two calls cannot share a transaction).
+- **D28. The form shows only the fields the config lists, in its order (user, 2026-11-10).** A model's
+  `fields` in the config are its form: a column not listed is no field, so the Admin does not show it and
+  a write refuses it, and the fields keep the config's order. The registry refuses a listed name that is
+  not a column, a system or CMS column, `metadata`, a column of a kind the Admin does not edit, and a
+  column the model requires that the config leaves out, as no write could fill it. `hidden` is gone.
+  Nothing about a field is read from the model either: each field states its `type` and `label`, a
+  column the database requires states `required: "always"`, and a select lists its `options` as
+  `{ value, label }` on a text column; the model is only checked against them - the type fits the
+  column, and on an enum column the options fit its values (user, 2026-11-10). Every listed field is
+  public in the store API unless it says `store: { hidden: true }` (D20, user, 2026-11-18).
+  - Rejected: every column a field unless `hidden: true` (a new column reaches the editor unasked, and
+    the form follows the model's column order); a type, a requirement or choices inferred from the
+    column (the config would not say what the form does).
+- **D29. Media through a media provider, over Medusa's File Module (user, 2026-11-10).** Replaces the
+  read-only links of D9.
+  - Two layers. Where a file is stored is Medusa's: the File Module with its file provider (S3, local),
+    set up in the host project's `medusa-config.ts` as usual. The plugin has no storage option. On top
+    of it sits the plugin's **media provider**, which says how a file is uploaded, how a record is read
+    and whether it can be searched.
+  - A media provider is a class extending `AbstractCmsMediaProvider`, exported by the plugin and
+    modelled on Medusa's providers: a constructor `(container, options)`, `static identifier`,
+    `static validateOptions(options)` and a `maxFileSize` getter, the largest upload its options allow,
+    which the upload route and the Admin ask an instance for. Its methods are `retrieve`, `upload`, `delete` and an
+    optional `list`. The CMS calls them from its steps and checks, places and limits what they answer; a
+    provider only talks to its source - the File Module, or the module of another plugin or of the
+    project.
+  - The config names it as `media: { provider: { resolve: ProviderClass, options } }`, `resolve` being
+    the imported class. There is no implicit default: without `media.provider` a config cannot have a
+    media field. The plugin creates the instance inside the step that uses it, with that step's
+    container, so a provider resolves modules as a step does. A provider cannot be a module provider of
+    the CMS module, loaded once into its container as Medusa loads the File Module's: modules are
+    isolated, and a provider reaches other modules.
+  - The plugin ships `FileMediaProvider`, which a host project imports and names to work with Medusa
+    alone: `createFiles`, `retrieveFile` and `deleteFiles` of the File Module, answering what they
+    answer, and no `list`, because the File Module lists files by id only. A host project with a media
+    library of its own, such as an asset module with renditions and search, writes its own provider over
+    it, with `list`, and names it instead; that module still stores its files through the File Module.
+  - The first version ships `FileMediaProvider` only; a provider over the first host project's asset
+    module comes later, as its own step (user, 2026-11-10).
+  - **One file or several, by the column** (user, 2026-11-10): a media field holds one file on a text
+    column, or several on an `array` column (`model.array()`) with `multiple: true` in the config, which
+    grants the right to upload several, in the array's order, up to an optional `max`. The CMS keeps no
+    table of its own, neither of media nor of links between content and media.
+    - Rejected: a links table in the CMS (`<owner>, field, value, rank`), whose point would be a foreign
+      key to a media collection, which a provider's records cannot have; a media
+      library in the plugin, which would duplicate a host project's asset module. A media library as a
+      plugin of its own may come later, behind the provider.
+  - **The config says what a media field stores** (user, 2026-11-10): `stores: "id" | "url"` puts the
+    record's id or URL in the column. A provider lists what it can read back (`static stores`), and the
+    registry refuses a field it cannot serve.
+  - **A read returns the record in place of the value**, under the column's own name
+    (user, 2026-11-10): the column keeps its text (or array of texts), a write sends that text, and a
+    read answers the record (or the records, in order) built by `retrieve` at read time. Nothing about
+    the record is stored. A column named `image` reads as `image.url`.
+    - Rejected: the record next to the value under a key of its own (`as` in the config, or the column's
+      name without `_id`), which needs a second name per field and a registry check against collisions.
+  - A record is `CmsMedia`: `id` and `url` always, `filename`, `mime_type`, `size` and `thumbnail_url`
+    when the provider knows them, and whatever else the provider adds. The File Module answers
+    `{ id, url }` only, so the Admin works from those two: the name from the URL's last segment, the URL
+    as the thumbnail.
+  - What a provider answers is what its backend answers, and the store API returns the record whole, so
+    the provider decides what is public; `fields` selects a media key but not paths inside it (user,
+    2026-11-10). On S3, `FileMediaProvider` answers a signed URL valid for an hour, as Medusa's own
+    `retrieveFile` does; the README says so, and a project that needs lasting URLs names a provider that
+    stores them.
+  - The plugin reads media through `retrieve`, once per read and kind of value with the values of every
+    media field the read holds, document and blocks alike, and does not cache them; a provider caches
+    its own (user, 2026-11-10). A host project's read-only links for media fields are removed.
+  - The Admin's picker uploads and, when the provider has `list`, searches. It deletes nothing: removing
+    an image clears the field. `delete` only compensates an upload whose workflow failed after it.
+  - The picker, its library modal and its drop zone are the plugin's own components, started from the
+    first host project's asset library, as ManagerFields was; the host project keeps its own for its
+    other screens.
+  - Rejected: a read-only link per media field (the first D9). One link file per column in the host
+    project, the plugin tied to one module's record through `media.entity` and `allowedFields`, and no
+    way for the plugin to upload.
+- **D30. Fields render one by one, through `ManagerFormFields` (user, 2026-11-11).** `ManagerFields`
+  becomes `ManagerFormFields`: one set of generic fields shared by the plugins and projects that build
+  forms, rebuilt in this plugin first and ported to the others later.
+  - It stays on react-hook-form, which the dashboard itself uses, and renders each field through the
+    dashboard's `Form` parts: `Form.Field`, `Form.Item`, `Form.Label` (with `optional`), `Form.Hint`,
+    `Form.Control` and `Form.ErrorMessage`. A field of its own and a `Form.Field` of the form's own
+    look the same, and a form using it sits inside the dashboard's `Form` or a route modal's `Form`.
+  - `ManagerFormField` renders one field and `ManagerFormFields` a list of them. A form with fields of
+    its own renders field by field in its own order, calling `ManagerFormField` for the generic ones;
+    there is no custom type with a render function.
+  - The CMS form renders each field in the config's order (D28) through `ManagerFormField`, a date and
+    a media field included (D31). What belongs to one field - the slug lock, the taken-value
+    suggestion - shows under it.
+  - Rejected: dropping `ManagerFields` and rendering every CMS field through `Form.Field` (the component
+    serves forms in other plugins and projects; user, 2026-11-11); `ManagerFields` first and the other
+    kinds after it (the form loses the config's order).
+- **D31. A form toolkit in `src/admin/components/`, apart from the CMS (user, 2026-11-11).** What builds
+  a form's content - `ManagerFormFields` with every field type, the media components,
+  `StackedModalShell`, `ChipInput` - lives in `src/admin/components/` and imports nothing of the CMS:
+  not `src/lib/`, `src/api/`, `src/workflows/`, `src/admin/cms/` or `src/admin/hooks/api/`, which a lint
+  rule refuses. It is the base other plugins take. It stays in this plugin until a second plugin uses
+  it, and then becomes a package, a production dependency decided at that point.
+  - It holds a form's content only: its fields, their inputs and their layout - the sections, rows,
+    groups, collapsibles, tabs and component nodes `FormLayout` draws them in, each through a renderer
+    the form gives. The container, the schema, the default values and the save stay with the form.
+  - `ManagerFormField` renders a `date` with `DatePicker` and a `media` field with the picker for one
+    file or the list for several.
+  - A media field learns where its files come from through a `MediaSource` the form hands to
+    `MediaFieldsProvider`: the upload limit, whether the library can be searched, its page size, and
+    the hook that reads one page. Its records are `MediaRecord`s (`id`, `url`, `filename`, `mime_type`,
+    `size`, `thumbnail_url`). The form keeps the records and the chosen files with
+    `useMediaRecordStore`, and uploads the files in its own save with `usePendingMediaUpload`, given
+    the upload. The CMS's source reads `GET /admin/cms/media`, and its upload is `POST /admin/cms/media`.
+  - `sectionFormFields` is an add-on: it lays named items out in sections, in the `main` or the `side`
+    column. The columns are Medusa's `LayoutComposer`, and how a section looks is the form's.
+  - Its copy sits under one top-level key, `managerFormFields`, shared by every plugin that ships the
+    toolkit, not under `cms`: the same texts merge into Medusa's one namespace, and one version of the
+    toolkit keeps them the same.
+  - A `blocks` field - a list of typed items, each with its own fields - comes with 1d, for areas and
+    repeaters alike (D32).
+  - Rejected: a save pipeline in the toolkit (a save differs from form to form; user, 2026-11-11); a
+    sections component that renders the cards (Medusa lays the columns out; user, 2026-11-11); a
+    package now (one consumer).
+- **D32. Repeaters are a block's areas, and their items are blocks (user, 2026-11-12).** A block's
+  repeated items can differ: a grid holds cards and images, each type with its own fields. So a block
+  has `repeaters` - areas inside it, configured as an area is (`label`, `blocks`, `minRows`, `maxRows`) -
+  and each item is a block of a type the repeater lists. A repeater of one type is the plain repeated row.
+  `repeaters` replaces both of a block's earlier keys, `lists` and `areas`; a collection keeps `areas`.
+  - One `blocks` list in the config: no separate kind of block for repeaters. Where a type may go is what
+    each area's or repeater's `blocks` lists, so a type meant for a grid's items never reaches a page's
+    sections unless they list it, and a type may serve both.
+  - Repeaters stay on blocks: a document that needs repeated items gets a block with a repeater in one of
+    its areas, not a repeater of its own. Blocks are what makes a document's content open-ended.
+  - Storage and reads are those of areas (D4, D26): the area model with `mostra_parent_id` set to the block, one
+    table per block type. The planned Admin is unchanged.
+  - Rejected: `lists`, rows of one child model per block (a second mechanism next to areas, one shape per
+    list); a repeater of fixed rows alongside a repeater of blocks (two ways to the same result); repeater
+    UI options - collapsed rows, layouts, button labels - for now (user, 2026-11-12).
+  - Amended 2026-11-23 (user): a block's `repeaters` are named `areas`, as a collection's are, since they
+    are one mechanism; a block's sections may place its areas, and a block with sections lays out every
+    field in them. Storage and reads are unchanged. Detail in
+    [sub-block-areas](../2026-11-23-sub-block-areas.md).
+- **D33. Where a field's config works (user, 2026-11-12).** Every key of a field belongs to one group,
+  and its place in the config says which:
+
+  | Group                              | Keys                                                                                 | Where it works                                                                                                                                                             |
+  | ---------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Data rules, plain data, at the top | `type`, `label`, `options`, `from`, `multiple`, `max`                                | The server enforces them on every write; the Admin gets them in the projection and mirrors them for the editor - a required mark, a fourth option disabled.                |
+  | Server functions, named `server*`  | `serverValidation` and `serverPublishValidation` (Zod), `serverTransform` (a slug's) | The server only; the Admin shows `serverValidation`'s messages from the validation it asks for while the editor types, and builds a slug itself only with `normalizeSlug`. |
+  | Admin code, named                  | `options: { hook }`                                                                  | The host registers the code in its own Admin; the server checks the value's type only.                                                                                     |
+  | Editor hints, under `admin`        | `description`, `recommendedLength`, `placeholderFrom`, `lockOnEdit`, `mimeTypes`     | The Admin only; the server never checks a value against them.                                                                                                              |
+  - The server is the source of truth: every rule that guards data runs there, and the Admin repeats it
+    only to spare the editor a refused save. A hook's values are the one exception, checked as texts.
+  - A rule the Admin must act on - disable an option, block an input - is a data rule (`max`); a rule a
+    message is enough for is `serverValidation`.
+  - The registry still checks the hints when the config is resolved - `placeholderFrom` names another
+    text field - as a check of the config, not of a value. The projection stays flat.
+  - Rejected: `clientValidation` (no function reaches the Admin, and a rule the server does not hold is
+    no rule); the hints at the top beside the data rules (the config does not say they are hints).
+  - Amended 2026-11-14 (user): `required` left the data rules. Whether a field must be filled comes from
+    its schemas: one whose `serverValidation` refuses an empty value is required at every save, one whose
+    `serverPublishValidation` refuses it is required to publish, and a field with neither may stay empty.
+    The registry works the word out and the projection carries it as `required: "always" | "publish"`,
+    so the Admin still marks a required field and checks it without asking the server
+    ([sub-admin-field-components](./2026-11-13-sub-admin-field-components.md), 1b).
+  - Amended 2026-11-20 (user): `accept` left the data rules. The server cannot hold a field's file
+    types on a save - a stored record need not carry its type, and the upload route knows no field - so
+    the picker was the only check. The rule splits by where it holds: the media provider's `mimeTypes`, which the server enforces on upload beside `maxFileSize`, and
+    a field's `admin.mimeTypes`, an editor hint narrowing the provider's types in the picker
+    ([sub-media-mime-types](./2026-11-20-sub-media-mime-types.md)). Both take `type/*`; a provider
+    without `mimeTypes` takes any type.
+  - Amended 2026-12-02 (user): a rich text feature that owns no node and no format, such as
+    `fullScreen`, works in the editor only. It sits in `features` beside the data rules, as Payload keeps
+    editor-only features in its one list, and the server checks nothing for it
+    ([sub-rich-text](../2026-11-17-sub-rich-text.md), 3j). The items of the editor's "Actions" menu stay
+    editor hints under `admin.actions`.
+  - Amended 2026-12-03 (user): a rich text field has no `admin.actions`. The Markdown view is the
+    feature `markdownView`, and the editor's "Actions" menu holds the items of the field's features
+    ([sub-rich-text](../2026-11-17-sub-rich-text.md), 3m).
+
+  - Deferred (user, 2026-11-17): grouping a field type's own settings - `options`, `multiple`, `max`,
+    `accept`, `stores`, `from`, `linkPolicy` - in one object of the field, so they read apart from the
+    keys every field has. Not now: the field union already keeps each type's keys to that type, the
+    top-level place is this decision's rule for a data rule, and doing it for every type is a breaking
+    change of every host's config, to be decided in a sub-spec of its own. `url` keeps `linkPolicy` at
+    the top level until then.
+- **D36. Input safety: refuse at the input, never rewrite text (user, 2026-11-17).** Every value a save
+  takes passes the field's checks in `buildDocumentSchema`, the one place the server and the Admin's live
+  validation share; the plugin removes nothing from text. Medusa has no such helper in core: queries bind
+  values through MikroORM, routes check shapes with Zod, and its one URL check, `safeHttpUrl`
+  (`@medusajs/medusa` 2.22.7 `dist/api/utils/common-validators/common.js`), is internal and guards only
+  order tracking URLs. A CMS that outputs HTML can sanitise URLs there and store a link's URL nearly as
+  typed; this plugin outputs JSON to storefronts it does not control, so it refuses at the input.
+  - **SQL** is covered by MikroORM's bound parameters: no escaping of values, and no raw SQL built from
+    them.
+  - **Control characters:** a text value - `text`, `textarea`, `slug`, a select's or a combobox's value,
+    a `text_list` item, rich text - holding `U+0000` is refused at its path; PostgreSQL refuses it in a
+    `text` column, which would answer 500. Other control characters are refused too, except tab, line
+    feed and carriage return in `textarea` and rich text.
+  - **URLs:** a `url` field type on a text column, and rich text's links, check a value against a link
+    policy (`protocols`, `relative`), `http`, `https`, `mailto` and `tel` with relative URLs by default.
+    A `url` field takes the config's top-level `linkPolicy`, or its own over it; rich text sets its own
+    in its link feature, `LinkFeature({ linkPolicy })`, over the default and not over the config's, and
+    a policy for every rich text field goes in `richText.features` (amended 2026-11-20, user,
+    [sub-rich-text-features](./2026-11-20-sub-rich-text-features.md)). A relative URL starts with `/`, `#` or `?`;
+    `//host`, a URL with a space or a control character, and any other scheme, `javascript:` and
+    `data:` included, are refused. A URL kept in a plain `text` field is not checked: a host moves it to
+    `url`.
+  - **HTML** is not removed from text: `a < b` is content. Text is escaped where it is shown - React in
+    the Admin, the storefront's renderer - and the package exports `sanitizeUrl`, the same policy as a
+    function that answers `#` for a refused URL, for a renderer to apply to stored links, so a URL saved
+    before a policy narrowed is safe too.
+  - **Rich text** keeps only the nodes and formats of its field's features ([sub-rich-text](../2026-11-17-sub-rich-text.md)),
+    and refuses an unknown node.
+- **D37. Singletons and nesting in the Admin (user, 2026-11-18).** A collection may be a singleton,
+  `singleton: true` with `drafts: false`: at most one document, never deleted, no areas, shown in the
+  Admin as independent cards, one per form section, each with its own **Edit** drawer, and a widget zone
+  for a host's own cards. A collection may name an `admin.parent`: it leaves the **Content** list and shows
+  under its parent - a header button of a list collection's table, a table section on a singleton's page.
+  Both are Admin placement and one-document rules over an ordinary collection: the same model rules,
+  fields, workflows, routes and store API, rather than a separate globals path. Areas stay for content
+  (D4). Detail in [sub-singletons](./2026-11-18-sub-singletons.md).
+  - Amended 2026-11-22 (user): `admin.parent` gives way to one `admin.structure` at the config's root,
+    which holds in one place the **Content** list, the nesting and each page's entries, filtered
+    tables among them, generated from the collections when left out. A host adds to a CMS page with
+    Medusa's widgets. Detail in [sub-admin-building-blocks](./2026-11-22-sub-admin-building-blocks.md);
+    `parent` stays until its Phase 2.
+  - Amended 2026-11-24: `admin.parent` removed in 2b of `sub-admin-building-blocks`; a collection is a
+    node of `admin.structure`, with a page of its own, or a `table` entry of another page, and its rows
+    open their page or a drawer as its `admin.edit` says.
+  - Amended 2026-11-24 (user): `admin.routes` replaces `admin.structure` in 2f of
+    `sub-admin-building-blocks`. A route has a `slug`, its page's address `/cms/<slug>`, and the
+    collection its page shows; the tree's top level is **Content**, in its order. A collection is on one
+    route at most, or in a singleton's `table` section, which 2e put in the collection's
+    `admin.sections` in place of a node's page entries; a collection on no route has no page and no
+    address.
+  - Amended 2026-11-24 (user): a route shows `collections`, always a list, one or several, each drawn
+    as its kind does, in place of a separate view kind (2g). A document stands at
+    `/cms/<route>/<collection>/<id>`, and every route's page shares one widget zone,
+    `cms.route.details`.
+- **D38. Events: created, updated, deleted (user, 2026-11-18).** One event per write, named as Medusa names
+  its own: `cms.document.created` `{ collection, id, status }`, `cms.document.updated` `{ collection, id,
+  action, status }` with `action` `save`, `publish`, `unpublish`, `restore` or `discard`, and
+  `cms.document.deleted` `{ collection, id }`. A save in a collection without drafts, a singleton's
+  included, is `publish`: it changes what the store serves. A subscriber - a storefront's revalidation -
+  reads that from the event alone, whatever the collection's config. Facts only, no snapshot of the
+  content; a field such as the slug may be added later. Replaces `cms.document.published` and
+  `unpublished`; the plugin is not published yet, so no bridge is kept (user, 2026-11-18). Detail in `sub-collections-and-documents`, Events.
+- **D39. The config's Admin texts are keys of one namespace, when it names one (user, 2026-11-20).**
+  `admin: { translationNs }` in the config makes every text it gives the Admin a key in that i18next
+  namespace, translated by the host's `src/admin/i18n/index.ts`, as Medusa treats a route's `label` and
+  `translationNs`; without it, the texts are plain. The Admin translates the collection list where it
+  enters, so the form toolkit stays generic (D31). Server messages an editor sees quote no config label.
+  Content in other languages stays `sub-cms-translations`. Detail in
+  [sub-admin-text-translations](./2026-11-20-sub-admin-text-translations.md). Its texts-as-keys give way
+  to text functions (D40).
+- **D40. A config value is a value or a function of one params object (user, 2026-11-20).** A key that
+  opts in takes `ConfigValue<TValue, TParams>`: a value, or a function run once on the server at start,
+  whose result the registry keeps. Every function takes one object, so a later parameter breaks none:
+  `features` takes `{ defaultFeatures }` and `admin.actions` `{ defaultActions }`, the defaults named after
+  the key. A text is a string, shown as written, or a function given `{ t }`, whose `t` names a translation the Admin resolves in the editor's language. Admin code is
+  still named in the config and registered in the Admin, as `options: { hook }`. Detail in
+  [sub-config-value-functions](./2026-11-20-sub-config-value-functions.md).
+  - Amended 2026-11-20 (user): a `richtext` field's `features` takes
+    `{ defaultFeatures, rootFeatures }` - the built-in features and the config's `richText.features` - and
+    the config's `richText.features` takes a function of `{ defaultFeatures }` too. Detail in
+    [sub-rich-text-features](./2026-11-20-sub-rich-text-features.md).
+- **D41. The CMS's Admin is the plugin's: the config fills it, a host adds to it (user, 2026-11-22).**
+  Medusa lets a host add widgets to its pages, while the dashboard's own sections stay its own: it builds
+  its views its way, and the rest adapts. The CMS is a layer of its own and takes the same stance on its
+  pages.
+  - **A CMS's layout, for content.** The screens edit content: pages, posts, settings, menus. The plugin
+    builds no Admin screen for anything else; products, orders and the rest of the commerce keep
+    Medusa's own. Where content belongs to a Medusa record (D35), the CMS's blocks show it beside the
+    record's screen and neither build nor replace that screen.
+  - **The config says what a page or a form holds and how it is grouped; how it is drawn is the
+    plugin's**, the same in every project. A collection's add and edit forms always look like the
+    CMS's form, whether they open over a page or fill it.
+  - **A host adds, never removes or replaces.** Its cards are Medusa widgets in the CMS's zones; one
+    value in a table is a field's `Cell`, one input in a form a component node. A different drawing is a
+    page of the host's own, built from the plugin's exported blocks. Replacing a whole
+    list or edit view is left out.
+  - **Every write stays the plugin's.** The server checks every save, whatever sent it, and a form's
+    state, checks and save stay in the plugin's form, whatever draws around it.
+  - **The config orders a page; an editor arranges only widgets** (user, 2026-11-22). The dashboard's
+    `LayoutComposer` makes an entry an editor moves and hides of every element a page puts in it, so the
+    CMS draws its pages in a layout of its own, made with Medusa's `defineLayoutConfig`, which draws the
+    CMS's blocks itself and leaves its columns' widgets to the editor. Widgets are moved and hidden as on
+    any Medusa page. The fallbacks, should the layout fail its gate, are in
+    [sub-admin-building-blocks](./2026-11-22-sub-admin-building-blocks.md), "Order on a page".
+
+  | The plugin's, fixed | Open to the config | Open to a host's code |
+  |---|---|---|
+  | The **Content** page, `/cms`, and its table of collections | Which collections it lists, in which order | - |
+  | A list page's own table: its header, **Create**, search, the status filter, pages, row links | Its columns (`admin.table`), how its rows are edited (`admin.edit`), its header buttons (`actions`), the tables after it | A widget in the list's zone; a field's `Cell` |
+  | A singleton's page: a card per section, each with **Edit** | The cards' order and column, the tables after them | A widget in the singleton's zone; a field's `Cell` |
+  | A table: order, pages, URL state, row actions, deletes | Its collection, label, filter, columns and their cells | A field's `Cell` |
+  | The document page: its header with **Save**, the status, the history, the version view, the stale-version alert | The form's fields and sections | A widget in the document's zone; a field's component node |
+  | The add and edit forms: their modal or drawer, header and footer, how a section, a tab, a row and each field type look, state, checks, media, uploads and save | Which fields, in which sections, tabs and rows, with which validation | A field's component node, an options hook |
+  | Routes, breadcrumbs, the writes and their checks | The nesting | A `validate` hook on the server |
+
+  The config's keys for the nesting, the pages and their tables, the widget zones and the cell are in
+  [sub-admin-building-blocks](./2026-11-22-sub-admin-building-blocks.md).
