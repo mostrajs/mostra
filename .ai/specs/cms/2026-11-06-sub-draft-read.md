@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-06
 **Status:** review
+**Task:** MOS-17
 **Area:** backend | admin
 **Related:** [main-spec](./2026-11-04-main-spec.md),
 [sub-versions-and-drafts](./ended/2026-11-06-sub-versions-and-drafts.md)
@@ -260,4 +261,4 @@ updated.
 
 ## Short Tracker
 
-- `pending` - Phase 1 / P1.1: starts once 0.0.2 is complete and this sub-spec is approved.
+- `pending` - Phase 1 / P1.1, once this sub-spec is approved

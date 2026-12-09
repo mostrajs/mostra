@@ -1,16 +1,16 @@
 # Rich Text
 
 **Date:** 2026-11-17
-**Status:** active
+**Status:** done
 **Area:** backend | admin
-**Related:** [main-spec](./2026-11-04-main-spec.md),
-[sub-collections-and-documents](./ended/2026-11-04-sub-collections-and-documents.md),
-[sub-cms-translations](./2026-11-06-sub-cms-translations.md),
-[sub-rich-text-features](./ended/2026-11-20-sub-rich-text-features.md),
-[sub-storefront-rendering](./ended/2026-11-29-sub-storefront-rendering.md),
-[sub-rich-text-blocks](./2026-11-29-sub-rich-text-blocks.md)
+**Related:** [main-spec](../2026-11-04-main-spec.md),
+[sub-collections-and-documents](./2026-11-04-sub-collections-and-documents.md),
+[sub-cms-translations](../2026-11-06-sub-cms-translations.md),
+[sub-rich-text-features](./2026-11-20-sub-rich-text-features.md),
+[sub-storefront-rendering](./2026-11-29-sub-storefront-rendering.md),
+[sub-rich-text-blocks](../2026-11-29-sub-rich-text-blocks.md)
 
-> Folder: `.ai/specs/cms/`
+> Folder: `.ai/specs/cms/ended/`
 > Filename: `2026-11-17-sub-rich-text.md`
 
 ## TLDR
@@ -161,7 +161,7 @@ User, 2026-12-02, after the review of the rich text domain:
 - **The folder's shared constants go to `constants.ts`,** as its shared types go to `types.ts`: the
   depth limit, Lexical's format bits, which the format features take, and the message of an
   unreadable node. A constant one file uses stays in it, as where each node type may sit stays in the
-  check's walk. [sub-code-layout](./ended/2026-12-02-sub-code-layout.md) splits both files into `constants/`
+  check's walk. [sub-code-layout](./2026-12-02-sub-code-layout.md) splits both files into `constants/`
   and `types/`, one file per subject (user, 2026-12-02).
 - **The check splits by its rules, in `validate/`,** a unit read through its entry as `render/` is:
   the walk, a text node's rules, an element's attributes, and which features own a node.
@@ -184,7 +184,7 @@ User, 2026-12-01, answering the open questions of Phase 3:
 - **No floating toolbar** over a selection. The fixed toolbar stays the one place a control lives, in
   full screen too. Markdown shortcuts stay in (3b).
 - **No tables and no embeds now.** A video or a map comes as a host's block through `BlocksFeature`
-  ([sub-rich-text-blocks](./2026-11-29-sub-rich-text-blocks.md)), so the plugin keeps no iframe policy.
+  ([sub-rich-text-blocks](../2026-11-29-sub-rich-text-blocks.md)), so the plugin keeps no iframe policy.
   Tables are not planned in Phase 3, as `@lexical/table` brings a cell menu, merged cells and a
   renderer of its own.
 - **Payload's keys and factories:** `underline`, `strikethrough`, `inlineCode`, `subscript`,
@@ -204,7 +204,7 @@ User, 2026-11-20:
 - **Features carry their options, in the common CMS shape:** factories such as `HeadingFeature({
   enabledHeadingSizes })` and `LinkFeature({ linkPolicy })`, with that shape's keys and
   `{ defaultFeatures, rootFeatures }`; `headings` and a field's `linkPolicy` move into their features.
-  Specified in [sub-rich-text-features](./ended/2026-11-20-sub-rich-text-features.md). Features, Config
+  Specified in [sub-rich-text-features](./2026-11-20-sub-rich-text-features.md). Features, Config
   and Contracts below show that shape (2026-12-02).
 
 User, 2026-11-16 and 2026-11-17:
@@ -215,7 +215,7 @@ User, 2026-11-16 and 2026-11-17:
   (`@medusajs/translation` 2.22.7 `dist/models/translation.js:32`); a `json` column cannot be translated.
 - **Store output:** the Lexical document as an object; no HTML is built or stored. The README gives a
   small React renderer. (Replaced by the renderers of
-  [sub-storefront-rendering](./ended/2026-11-29-sub-storefront-rendering.md), `RichText` and
+  [sub-storefront-rendering](./2026-11-29-sub-storefront-rendering.md), `RichText` and
   `formatHtml`.)
 - **Features:** global defaults under the config's top-level `richText`, beside `media` and `maxDepth`;
   a field replaces or extends them; the server checks a document against its field's features.
@@ -225,7 +225,7 @@ User, 2026-11-16 and 2026-11-17:
 - **Input safety** follows main spec D36: a document is refused at the input, never rewritten; its
   links follow the config's one `linkPolicy`, shared with the `url` field type of `sub-input-safety`.
 - **Translations** are edited in the plugin's Admin, a document in one language at a time, with the same
-  editor per language ([sub-cms-translations](./2026-11-06-sub-cms-translations.md)); Medusa's
+  editor per language ([sub-cms-translations](../2026-11-06-sub-cms-translations.md)); Medusa's
   **Settings -> Translations** would show the stored JSON.
 
 User, 2026-11-17, with the steps of 1b:
@@ -307,7 +307,7 @@ needs them would store HTML or Markdown in a `textarea`, unchecked and unrendere
   yet.
 - `sub-collections-and-documents`, "Rich text" and sub-phase 1g, written before features - moved here
   and rewritten; 1g there points here.
-- [sub-cms-translations](./2026-11-06-sub-cms-translations.md), Current State - Medusa applies a
+- [sub-cms-translations](../2026-11-06-sub-cms-translations.md), Current State - Medusa applies a
   translation only when its `typeof` matches the stored value's: a translated document is a string, as
   the base value is.
 - The document routes take bodies up to 2 MB
@@ -334,7 +334,7 @@ For Phase 3 (read 2026-11-29):
 - `node_modules/@medusajs/dashboard/dist` and `@medusajs/ui/dist` hold `fixed inset-0`, `z-50`,
   `bg-ui-bg-base`, `max-w-[720px]` and `mx-auto`, and no `overscroll-*` class, so a class of that kind
   is never generated in a host's Admin
-  ([lesson](../../lessons/the-admin-styles-no-class-only-the-plugin-uses.md)).
+  ([lesson](../../../lessons/the-admin-styles-no-class-only-the-plugin-uses.md)).
 - `@medusajs/ui` 4.2.14 `dist/esm/components/drawer/drawer.js` - the Drawer's content is `fixed`, at
   most 560 px wide, and slides in with `slide-in-from-right-1/2`, a `transform` that lasts while the
   animation runs. A `fixed` element is placed against the viewport unless an ancestor has a
@@ -362,7 +362,7 @@ For Phase 3 (read 2026-11-29):
   and dialogs, and nodes such as images, polls, Excalidraw drawings, sticky notes and equations, live in
   its own source (`packages/lexical-playground/` of `facebook/lexical`). A published package gives a
   node and its commands; the controls are the plugin's to build.
-- [sub-storefront-rendering](./ended/2026-11-29-sub-storefront-rendering.md), ended, released in 0.1.3 - the format
+- [sub-storefront-rendering](./2026-11-29-sub-storefront-rendering.md), ended, released in 0.1.3 - the format
   grows only by addition, each new node type or format bit with a feature. Its render tree names the
   node types and the marks it renders, `bold` and `italic` among the marks only, and turns a `list` whose
   `listType` is neither `bullet` nor `number` into `kind: "unknown"`; a host that renders by hand reads
@@ -574,7 +574,7 @@ document at the edges only:
   - `constants.ts`: `EDITOR_THEME`, the classes of what the editor renders, `EDITOR_STYLES`, the rules
     of the plugin's own classes where the dashboard holds none (italic, underline with strikethrough,
     the lists' markers and the last paragraph's margin,
-    [lesson](../../lessons/the-admin-styles-no-class-only-the-plugin-uses.md)), and
+    [lesson](../../../lessons/the-admin-styles-no-class-only-the-plugin-uses.md)), and
     `HISTORY_MAX_DEPTH`
   - `extensions/`, the root extension and the guard
   - `hooks/`, the full-screen state, Escape and focus loop, and `utils/`, their helpers and the editor's
@@ -922,7 +922,7 @@ link. The page reads in this order:
 The Markdown view is a row of the Features table, off by default (3m).
 
 Later, beside the page (user, 2026-12-03), taken over by
-[sub-docs-structure](./ended/2026-12-03-sub-docs-structure.md), which settles the open question with a page of
+[sub-docs-structure](./2026-12-03-sub-docs-structure.md), which settles the open question with a page of
 its own, `docs/drafts.md`:
 
 - **The page keeps the name "Rich text"** and may be rebuilt when needed. The editor's four tools sit
@@ -965,7 +965,7 @@ the key.
   `kind: "unknown"`.
 - **Open before the steps of 3d:** how a checklist item shows its box in the Admin, as Lexical's theme
   gives a class only and the playground draws the box in CSS of its own, which no class of the dashboard
-  holds ([lesson](../../lessons/the-admin-styles-no-class-only-the-plugin-uses.md)); and which `HorizontalRuleNode` is registered, `@lexical/extension`'s with its
+  holds ([lesson](../../../lessons/the-admin-styles-no-class-only-the-plugin-uses.md)); and which `HorizontalRuleNode` is registered, `@lexical/extension`'s with its
   extension, never both, as both carry the type `horizontalrule`.
 
 #### What Phase 3 leaves out
@@ -1108,20 +1108,21 @@ plain text.
   `dependencies` for 3b; `@lexical/extension` moved from `devDependencies` to `dependencies` for 3d, as
   the bundler leaves it out of the Admin bundle and a host does not install a development dependency.
   3a and 3c need no package.
-- 3c and 3d need [sub-storefront-rendering](./ended/2026-11-29-sub-storefront-rendering.md) 1c, the render
+- 3c and 3d need [sub-storefront-rendering](./2026-11-29-sub-storefront-rendering.md) 1c, the render
   core and the React adapter, which each of them extends (New features, Rendering).
 
 ## Acceptance Criteria
 
-- [ ] `type: "richtext"` on a text column gives a Lexical editor with no model change; formatted text is
+- [x] `type: "richtext"` on a text column gives a Lexical editor with no model change; formatted text is
       saved, reloaded, published and restored.
-- [ ] A field's features decide its toolbar, its paste and what a save accepts; a document outside them
-      answers 400 at the field's path.
-- [ ] Global `richText` sets every field's defaults, and a field's list or function changes them.
-- [ ] A failed save writes back the stored text; a save that changes nothing leaves the field out of
+- [x] A field's features decide its toolbar, its paste and what a save accepts; a document outside them
+      answers 400 at the field's path. The paste covers Markdown (3b). The filter of a pasted HTML
+      document is 1e's and moved to the main spec.
+- [x] Global `richText` sets every field's defaults, and a field's list or function changes them.
+- [x] A failed save writes back the stored text; a save that changes nothing leaves the field out of
       `changed_fields`.
-- [ ] A page without a `richtext` field loads no Lexical.
-- [ ] Phase 3: the editor opens over the whole Admin and closes with its text, selection and history
+- [x] A page without a `richtext` field loads no Lexical.
+- [x] Phase 3: the editor opens over the whole Admin and closes with its text, selection and history
       kept; Markdown shortcuts apply only the field's features; a field whose actions hold the Markdown
       view is edited as Markdown and saves the document its Markdown makes; each new feature is offered
       and saved only in a field that has it, and the plugin's renderers draw its nodes and marks.
@@ -1134,26 +1135,28 @@ plain text.
 | **1b The field** | Config and registry with features, `src/shared/rich-text/`, the schema, the write, the Admin read, versions, the 1a editor on the field | Bold text saved, reloaded, published and restored |
 | **1c Extension API** | The editor on `LexicalExtensionComposer`, `RichTextExtension` and `HistoryExtension`, with no deprecated or legacy Lexical API left | The description edits, bolds, undoes and saves as before |
 | **1d Toolbar** | Each feature's extensions and controls, the format guard, undo and redo, the block type menu, lists, the link popover | Headings, lists, quotes and links edited; Cmd+U and a feature the field lacks do nothing |
-| **1e Paste and versions** | The paste filter on pasted nodes, the version view as plain text | A paste from a word processor keeps only the field's features; a version lists its text |
+| **1e Paste and versions** (moved to the main spec) | The paste filter on pasted nodes, the version view as plain text | A paste from a word processor keeps only the field's features; a version lists its text |
 | **2 Store** | The object in the store read, with `sub-collections-and-documents` 1h; the renderers of `sub-storefront-rendering` | A storefront renders a page's rich text |
 | **3a Full screen** | The full-screen mode | A long description edited over the whole Admin, Escape closing it and not the Drawer |
 | **3b Markdown shortcuts** | `MarkdownShortcutsExtension` from the field's features; `@lexical/markdown` | `## `, `- `, `> ` and `**bold**` typed into a heading, a list, a quote and bold text |
 | **3c Text formats** | Underline, strikethrough, inline code, subscript, superscript in the defaults (Settled, 2026-12-01), rendered by the core; after `sub-storefront-rendering` 1c | A field given them formats, saves and renders; one without them refuses each |
 | **3d Horizontal rule** | `horizontalRule`, outside the defaults (Settled, 2026-12-01); the checklist dropped (Settled, 2026-12-03); `@lexical/extension` in `dependencies` | A rule inserted, saved and rendered |
-| **3e Images** (deferred) | Images from the media library | An image inserted and rendered |
-| **3f Commerce links** (deferred) | Links to products and categories | A product link inserted and rendered |
+| **3e Images** (moved to the main spec) | Images from the media library | An image inserted and rendered |
+| **3f Commerce links** (moved to the main spec) | Links to products and categories | A product link inserted and rendered |
 | **3h Moving paragraphs** | A drag handle beside each top-level block, through `DraggableBlockPlugin_EXPERIMENTAL` of `@lexical/react` (Settled, 2026-12-02) | A paragraph, a heading, a list and a quote dragged above and below each other |
 | **3i Markdown view** | `admin.actions` with `MarkdownViewAction()`, off by default, `EditorItem` for the toolbar and the "Actions" menu, the field edited as Markdown in a text area, read back into the document when the view opens and at each change, with the rich text controls disabled but full screen (Settled, 2026-12-02), after 3h | The view turned on for a field, a description switched to Markdown, edited, saved and reloaded as rich text, and superscript gone after the switch and back with one Cmd+Z |
 | **3j Editor features** | `markdownShortcuts`, `fullScreen` and `dragHandle` as features in the defaults, read by the editor (Settled, 2026-12-02, after the review of 3i), after the commits of 3i | A field on the defaults works as before, and one with `features: [BoldFeature()]` has no shortcuts, full screen or drag handle |
 | **3l Editor feature registry** | `EDITOR_FEATURES` and `EDITOR_ACTIONS`, one entry per feature and action with its extensions, items, block types, Markdown and plugins, gathered by the editor (Settled, 2026-12-03), after 3j | The editor works as before: formats, headings, lists, links, shortcuts, the Markdown view, full screen and the drag handle |
 | **3m The Markdown view as a feature** | `markdownView` with `MarkdownViewFeature()`, off by default, and `admin.actions` removed (Settled, 2026-12-03, after the review of 3l), after 3l's commits | A field with `MarkdownViewFeature()` opens the Markdown view from the "Actions" menu, and a field on the defaults shows no menu |
 | **3k Rich text docs** | `docs/rich-text.md` with the Features table (Settled, 2026-12-02, after the review of 3i, and 2026-12-03, after the review of 3l) | A developer finds every feature, its factory and its default, in one place |
-| **3g A host's own features** (deferred) | Through the Admin extension registry, with a host's own toolbar actions; a host's blocks come with `BlocksFeature` of [sub-rich-text-blocks](./2026-11-29-sub-rich-text-blocks.md) | A host's feature in the toolbar |
+| **3g A host's own features** (moved to the main spec) | Through the Admin extension registry, with a host's own toolbar actions; a host's blocks come with `BlocksFeature` of [sub-rich-text-blocks](../2026-11-29-sub-rich-text-blocks.md) | A host's feature in the toolbar |
 | **4a The rich text entry** | `@mostrajs/cms/shared/rich-text` with the shorter names, `constants.ts`, the check split in `validate/` (Settled, 2026-12-02) | A storefront renders and checks rich text through the new entry |
 
 Later sub-phases get their steps when they are next. 3a, 3b, 3c, 3h, 3i, 3j, 3k, 3l, 3m and 4a are
 done: the user's walkthrough in the host passed for 3b, 3h, 3i, 3j, 3l and 3m (2026-12-03), and 3k's
 reading of the page. 3d is done too (2026-12-03), so Phase 3 is done but the deferred 3e, 3f and 3g.
+The sub-spec closed on 2026-12-09. The deferred 1e, 3e, 3f and 3g moved to the main spec's
+Implementation Order, each to become a sub-spec of its own when it is taken up.
 
 ## Implementation Plan
 
@@ -2003,7 +2006,7 @@ saves and reloads it, and finds no button in a field on the defaults.
   Lexical; admin typecheck, typecheck, lint and format pass. The user's walkthrough in the host: the
   editor shows in a hero's card, bolds and undoes, and its chunk loads only when the card opens. Under
   `yarn dev` the host takes Lexical from the plugin's `node_modules`, with nothing installed in the host
-  ([lesson](../../lessons/yarn-dev-serves-the-plugin-admin-from-its-source.md)); the built bundle's way,
+  ([lesson](../../../lessons/yarn-dev-serves-the-plugin-admin-from-its-source.md)); the built bundle's way,
   where a host installs it with the plugin, is checked in Phase 6a of `sub-collections-and-documents`.
   The probe switch is reverted.
 - `done` - **1b, the field** (steps approved and exit gate passed 2026-11-17). 735 unit tests and 112
@@ -2011,7 +2014,7 @@ saves and reloads it, and finds no button in a field on the defaults.
   an edit parses a stored rich text; an empty document is `null` in a version too; the fixture change
   moved the callout tests to documents; and the snapshot step compares values with `deepEqualObj`, as a
   `jsonb` snapshot comes back with its keys reordered and made an unchanged document count as changed
-  ([lesson](../../lessons/jsonb-does-not-keep-the-order-of-keys.md)). The host's `image_text.description`
+  ([lesson](../../../lessons/jsonb-does-not-keep-the-order-of-keys.md)). The host's `image_text.description`
   is `richtext`, its typecheck failing only in `product-variants.spec.ts` as before; the user's
   walkthrough: bold text saved, reloaded, published, an older version restored, and an emptied editor
   stored as `null`; the column holds the document's JSON and a version the document as an object.
@@ -2042,20 +2045,24 @@ saves and reloads it, and finds no button in a field on the defaults.
   carries `aria-expanded`; the selection state kept when nothing the toolbar shows changed; the lint
   rule for `./editor/` scoped to the rich text field; "must describe an object" and "an array" in the
   schema message. 747 unit tests, typecheck, admin typecheck, lint and format pass.
-- `pending`, deferred (user, 2026-11-17) - **1e, the paste and the version view**; with it, the
-  editor's smaller additions the review of 1d named: nested lists with Tab (`TabIndentationExtension`),
-  arrow keys across the toolbar (`useLexicalRovingTabIndexRef`), shortcuts in the buttons' hints, and a
-  button removing the formatting a field refuses. Until then a pasted document may need cleaning by
-  hand (Risks).
+- `dropped` - **1e, the paste and the version view**, deferred (user, 2026-11-17) and moved to the main
+  spec's Implementation Order (2026-12-09). With it go the editor's smaller additions the review of 1d
+  named: nested lists with Tab (`TabIndentationExtension`), arrow keys across the toolbar
+  (`useLexicalRovingTabIndexRef`), shortcuts in the buttons' hints, and a button removing the
+  formatting a field refuses. Until then a pasted document may need cleaning by hand (Risks).
 - `done` - **Phase 2, the store** (exit gate, user, 2026-12-02): the document as an object in the store read is built, with
   `sub-collections-and-documents` 1h - the store answers each `richtext` field as its document
   (`build-store-document.unit.spec.ts`, checked 2026-11-21). The renderers came with
-  [sub-storefront-rendering](./ended/2026-11-29-sub-storefront-rendering.md), released in 0.1.3. Left:
+  [sub-storefront-rendering](./2026-11-29-sub-storefront-rendering.md), released in 0.1.3. Left:
   nothing; the user's walkthrough: a storefront renders a page's rich text.
-- `in_progress` - **Phase 3, the editor's next additions** (user, 2026-11-29). Its open questions are
+- `done` - **Phase 3, the editor's next additions** (user, 2026-11-29). Its open questions are
   answered (user, 2026-12-01, Settled). 3c is done: P3c.5's walkthrough in the host passes (user,
   2026-12-02), released in 0.2.0. 3b, 3h, 3i, 3j, 3l and 3m pass the user's walkthrough in the host
-  (2026-12-03), and 3k its reading. Next: 3d, once `@lexical/extension` is in `dependencies`.
+  (2026-12-03), and 3k its reading. 3d is done (2026-12-03). The deferred 3e, 3f and 3g moved to the
+  main spec's Implementation Order (2026-12-09).
+- `done` - **closed** (user, 2026-12-09). Every sub-phase but the deferred ones is built and verified.
+  1e, 3e, 3f and 3g are items of the main spec's Implementation Order, and a host's blocks are
+  [sub-rich-text-blocks](../2026-11-29-sub-rich-text-blocks.md).
 - `done` - **3i, the Markdown view.** Its steps are written (2026-12-02), with the two Settled
   groups of 3i. Nothing blocks the view, and a visit to it is one undo step. The view is an action in
   `admin.actions`, off by default, and the toolbar and the menu take `EditorItem`. The review of the
@@ -2072,7 +2079,7 @@ saves and reloads it, and finds no button in a field on the defaults.
   `openMarkdownView` and `applyMarkdown` in `richtext-editor/markdown-view/`, both updates `discrete`, so
   the text area and the document change together. Eight unit tests, six of them on a headless editor.
   Found on the way: `HistoryExtension` is off where there is no `window`, so the test turns it on
-  ([lesson](../../lessons/lexical-history-is-off-where-there-is-no-window.md)); and in a field with
+  ([lesson](../../../lessons/lexical-history-is-off-where-there-is-no-window.md)); and in a field with
   `italic` but not `bold`, `**bold**` turns into plain text rather than staying as its Markdown. The gate
   passes, with 1329 unit tests.
 - `done` - 3i / P3i.3 (2026-12-02). The rename in a commit of its own, then `EditorItem`,
@@ -2232,7 +2239,7 @@ saves and reloads it, and finds no button in a field on the defaults.
   findings applied: the popovers above the full-screen layer, the classes a host's Admin holds, the
   blocks' new sub-spec, `patch` changesets, Payload's keys as Open Question 6, the rendering after
   `sub-storefront-rendering` 1c. Not an independent review.
-- `done` - A block's `repeaters` became `areas` in [sub-block-areas](./2026-11-23-sub-block-areas.md)
+- `done` - A block's `repeaters` became `areas` in [sub-block-areas](../2026-11-23-sub-block-areas.md)
   (2026-11-23); the steps above keep `repeaters` as built.
 - `done` - after the review of 3h (user, 2026-12-02): the handle is `DragHandle` in `drag-handle/`, and
   the docs, the label's key and the changeset leave out "block", which names a CMS block in this

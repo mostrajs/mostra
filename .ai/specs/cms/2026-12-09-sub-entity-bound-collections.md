@@ -2,6 +2,7 @@
 
 **Date:** 2026-12-09
 **Status:** draft
+**Task:** MOS-19
 **Area:** backend | admin
 **Related:** [main-spec](./2026-11-04-main-spec.md), D35, D9, D10 and D20
 

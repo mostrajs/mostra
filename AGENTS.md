@@ -246,6 +246,19 @@ waiting to be asked. `SKILL.md` specifies which references to load for a given s
 
 ---
 
+## Spec Tasks
+
+Every sub-spec has a `**Task:**` line, with an id such as `MOS-12`. A main spec has one only while its
+module has no sub-spec. The agent runs `taskforce` at these moments, with `<spec>` as the path of the spec:
+
+| Moment | The agent |
+|---|---|
+| A new spec is written | Runs `taskforce add <spec>` and writes the id it prints into `**Task:**` |
+| The first step of a spec's plan starts | Runs `taskforce status <spec> in_progress` |
+| A spec moves to `ended/` | Asks the user whether its task is finished. On a yes, runs `taskforce status <spec> closed` |
+
+---
+
 ## Project Structure
 
 ```

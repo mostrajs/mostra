@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-23
 **Status:** active
+**Task:** MOS-13
 **Area:** cross-cutting
 **Related:** [main-spec](./2026-11-04-main-spec.md),
 [sub-admin-building-blocks](./ended/2026-11-22-sub-admin-building-blocks.md)
@@ -25,6 +26,10 @@ It also brings two things a collection's sections already have to a block's sect
   config saying so.
 
 Storage, the store API and saved versions do not change.
+
+From [sub-column-prefix](./2026-12-07-sub-column-prefix.md) on (2026-12-07), the plugin's names in a host's
+models and in the APIs have the prefix `mostra_`: `mostra_status`, `mostra_rank`, `mostra_block_type` and
+the rest of its tables. The text here keeps the names it was built with.
 
 ## Problem
 
@@ -313,6 +318,7 @@ module, and hidden at `maxDepth`, checked in the Admin by the user.
      beside the block's other refused configs; every existing unit test passing under the new name;
      `yarn test:unit`, `yarn typecheck`, `yarn typecheck:admin`, `yarn lint`, `yarn format:check`; a
      search for `repeater` in `src/` finds only the refusal and its test case.
+   - **Verified:** typecheck, admin typecheck, lint, format check and unit tests pass (2026-11-23).
 
 2. **P1.2 - The integration tests and the docs**
    - **Outcome:** the HTTP tests assert `blocks[].areas` and keep every other assertion; `README.md`, the
@@ -329,6 +335,8 @@ module, and hidden at `maxDepth`, checked in the Admin by the user.
    - **Verification:** the three files named for the user to run, one at a time
      (`yarn test:integration:http`); a search for `repeater` in `integration-tests/`, `README.md` and
      `.ai/lessons/` returns nothing; `yarn lessons:check` passes.
+   - **Verified:** `admin-cms-collections` (9), `admin-cms-documents` (103) and `store-cms-documents` (23)
+     pass, run one at a time (user, 2026-11-23).
 
 3. **P1.3 - The first host's config**
    - **Outcome:** `grid` and `grid_item` declare `areas`.
@@ -338,17 +346,11 @@ module, and hidden at `maxDepth`, checked in the Admin by the user.
    - **Changes:** two keys renamed, one comment reworded.
    - **Verification:** after a `yalc` push, the host's `src/cms/__tests__/cms-config.unit.spec.ts`
      passes; the user starts the host, opens a page with a grid, saves it, and reads it from the store.
+   - **Verified:** pushed through yalc, the host's `cms-config.unit.spec.ts` passes, and its typecheck
+     shows no CMS error. In the first host, a page with a grid opens, saves and reads from the store
+     (user, 2026-11-23).
 
 ## Short Tracker
 
-- The plugin's names in a host's models and in the APIs have the prefix `mostra_` from
-  [sub-column-prefix](./2026-12-07-sub-column-prefix.md) on (2026-12-07): `mostra_status`, `mostra_rank`,
-  `mostra_block_type` and the rest of its tables. The text here keeps the names it was built with.
-- `done` - Phase 1 / P1.1 and P1.2 in the plugin: typecheck, admin typecheck, lint, format and unit
-  tests pass; the three HTTP files wait for the user to run.
-- `done` - Phase 1 / P1.3: the first host's `grid` and `grid_item` declare `areas`, pushed through yalc;
-  its `cms-config.unit.spec.ts` passes, and its typecheck shows no CMS error.
-- `done` - Phase 1 exit gate (2026-11-23): `admin-cms-collections` (9), `admin-cms-documents` (103) and
-  `store-cms-documents` (23) pass, run one at a time; in the first host a page with a grid opened,
-  saved and read from the store (user).
-- `pending` - Phase 2 or Phase 3, on the user's word.
+- `done` - Phase 1
+- `pending` - Phase 2 or Phase 3, on the user's word

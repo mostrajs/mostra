@@ -2,6 +2,7 @@
 
 **Date:** 2026-12-06
 **Status:** active
+**Task:** MOS-50
 **Area:** backend
 **Related:** [main-spec](./2026-11-04-main-spec.md) (D13),
 [sub-config-start-check](./2026-11-21-sub-config-start-check.md)
@@ -331,12 +332,14 @@ finds nothing to change, and the demo host works after `db:migrate`.
      - `.snapshot-medusa-cms.json` gets the new names.
    - **Verification:** the unit tests of the five steps and `yarn typecheck` pass. The generator, run on a
      copy of the module outside the repository, creates no migration.
+   - **Verified:** its checks pass, and the generator finds no changes (2026-12-06).
 
 2. **P1a.2 - Query test**
    - **Outcome:** proof that Query reads a version under the new name.
    - **Areas:** `packages/cms/integration-tests/http/cms/module-names.spec.ts`
    - **Changes:** a test that creates a document and reads its version with `query.graph`.
    - **Verification:** the user runs the test.
+   - **Verified:** the test passes in the user's run of the integration tests (user).
 
 3. **P1a.3 - Migration check with data**
    - **Outcome:** proof that the rename keeps the rows and the rules.
@@ -347,6 +350,8 @@ finds nothing to change, and the demo host works after `db:migrate`.
      refused after each run. `pg_indexes` and `pg_constraint` hold the expected names. The user then runs
      `yarn test:integration:modules`, and `yarn test:integration:http` for `admin-cms-documents.spec.ts`
      and `workflows/drafts-off.spec.ts`.
+   - **Verified:** on the test database with data, `up`, `down` and `up` kept the rows and the rules
+     (2026-12-06). The user's integration tests pass (user).
 
 ### Sub-phase 1b - Reserved prefix
 
@@ -357,6 +362,7 @@ finds nothing to change, and the demo host works after `db:migrate`.
    - **Verification:** `validate-table-names.unit.spec.ts` covers a collection, a block type, the area
      model, the spellings of "Edge Cases", and a config with another problem. A case in
      `prepare-registry.unit.spec.ts` shows the call.
+   - **Verified:** its checks pass (2026-12-06).
 
 2. **P1b.2 - Start check**
    - **Outcome:** Medusa stops at start with the same message.
@@ -364,6 +370,7 @@ finds nothing to change, and the demo host works after `db:migrate`.
    - **Changes:** the loader, `loaders` in `Module(CMS_MODULE, ...)`, and `CmsModuleOptions` in `types/`.
    - **Verification:** a unit test of the loader with a good config, a refused one and none. The module,
      loaded through Medusa on the test database with a refused config, fails with the message.
+   - **Verified:** its checks pass (2026-12-06).
 
 ### Sub-phase 1c - Docs
 
@@ -380,6 +387,7 @@ finds nothing to change, and the demo host works after `db:migrate`.
      - The main spec (D13), `sub-autosave` and `sub-collections-and-documents` say `mostra_cms_version`.
    - **Verification:** links and anchors resolve, and a search for `cms_version` finds only what the
      acceptance criteria allow.
+   - **Verified:** its checks pass (2026-12-06).
 
 2. **P1c.2 - Gate**
    - **Outcome:** Phase 1 is ready for the user's review.
@@ -387,6 +395,7 @@ finds nothing to change, and the demo host works after `db:migrate`.
    - **Changes:** none.
    - **Verification:** `yarn lint`, `yarn typecheck`, `yarn typecheck:admin`, `yarn format:check`,
      `yarn test:unit` and `yarn lessons:check`.
+   - **Verified:** the gate passes (2026-12-06).
 
 ### Phase 2
 
@@ -401,6 +410,7 @@ finds nothing to change, and the demo host works after `db:migrate`.
      - `get-registry.unit.spec.ts` and `get-media-provider.unit.spec.ts` use `CMS_MODULE` in place of `"cms"`.
    - **Verification:** `yarn test:unit` and `yarn typecheck`. The generator, run on a copy of the module,
      reads the renamed snapshot and creates no migration.
+   - **Verified:** its checks pass.
 
 2. **P2.2 - A host's own `cms` module**
    - **Outcome:** proof that the two modules do not replace each other.
@@ -410,6 +420,7 @@ finds nothing to change, and the demo host works after `db:migrate`.
      and calls a CMS route.
    - **Verification:** the user runs the new test, then `yarn test:integration:http` and
      `yarn test:integration:modules`.
+   - **Verified:** the user's integration tests pass (user).
 
 3. **P2.3 - Changeset**
    - **Outcome:** one release note says what an upgrade asks for.
@@ -421,6 +432,7 @@ finds nothing to change, and the demo host works after `db:migrate`.
      - The prefix `mostra_` is reserved. A content model on such a table needs another table name.
    - **Verification:** read against `codee-medusa-plugin-delivery`, `references/changesets.md`. The gate of
      P1c.2 passes again.
+   - **Verified:** read against `references/changesets.md`, and the gate passes.
 
 4. **P2.4 - Demo host**
    - **Outcome:** the upgrade works on a database in use.
@@ -431,9 +443,9 @@ finds nothing to change, and the demo host works after `db:migrate`.
 
 ## Short Tracker
 
-- `done` - Phase 1, and P2.1 to P2.3. The user ran the integration tests.
-- `in_progress` - P2.4: the migration, saving and publishing are confirmed in the demo host's database. A
-  restore is not: no version of type `restore` is recorded there.
+- `done` - Phase 1, and P2.1 to P2.3
+- `in_progress` - P2.4: restore an older version in the demo host. The migration, saving and publishing are
+  confirmed there, but no version of type `restore` is recorded yet.
 
 ## Short Changelog
 
@@ -443,7 +455,6 @@ finds nothing to change, and the demo host works after `db:migrate`.
 - 2026-12-06 - No joiner config (user): the generated methods follow the model's new name.
 - 2026-12-06 - The prefix is for tables and what Medusa ties to them, and the rest has none (user). The model
   constant becomes `MostraCmsVersion`.
-- 2026-12-06 - Approved and built (user). The migration was checked on the test database with data: `up`,
-  `down` and `up` kept the rows and the rules, and the generator found no changes.
+- 2026-12-06 - Approved and built (user).
 - 2026-12-06 - Checked on the demo host (user): the migration kept its 2909 versions, and saving and
-  publishing a page work. The integration tests pass (user).
+  publishing a page work.

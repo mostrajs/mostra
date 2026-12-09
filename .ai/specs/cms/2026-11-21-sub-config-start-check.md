@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-21
 **Status:** review
+**Task:** MOS-14
 **Area:** backend
 **Related:** [main-spec](./2026-11-04-main-spec.md),
 [sub-lib-structure-review](./ended/2026-11-21-sub-lib-structure-review.md)
@@ -73,4 +74,4 @@ about a config: every check throws.
 
 ## Short Tracker
 
-- `pending` - Q1 and Q2; then the rest of the spec, after `sub-lib-structure-review` is done.
+- `pending` - answer Q1 and Q2, then write the rest of the spec, after `sub-model-columns`

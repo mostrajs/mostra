@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-09
 **Status:** review
+**Task:** MOS-12
 **Area:** backend | admin
 **Related:** [main-spec](./2026-11-04-main-spec.md),
 [sub-versions-and-drafts](./ended/2026-11-06-sub-versions-and-drafts.md)
@@ -248,5 +249,4 @@ migration.
 
 ## Short Tracker
 
-- `pending` - Phase 1 / P1.1: waits for `sub-versions-and-drafts` to close and this sub-spec's
-  approval.
+- `pending` - Phase 1 / P1.1, once this sub-spec is approved

@@ -2,6 +2,7 @@
 
 **Date:** 2026-12-07
 **Status:** active
+**Task:** MOS-44
 **Area:** backend | admin
 **Related:** [main-spec](./2026-11-04-main-spec.md) (D4, D7),
 [sub-table-prefix](./2026-12-06-sub-table-prefix.md), [sub-model-columns](./2026-12-06-sub-model-columns.md)
@@ -333,6 +334,7 @@ tests. The release also waits for `sub-model-columns`.
    - **Verification:** `yarn typecheck`, `yarn typecheck:admin`, `yarn lint` and `yarn test:unit`. A search for each
      old name in `packages/cms/src` leaves only versions, events, arguments of workflows and texts. Each hit is
      read.
+   - **Verified:** its checks pass (2026-12-07).
 
 2. **P1a.2 - Stored versions**
    - **Outcome:** versions saved before the upgrade have the new key.
@@ -340,6 +342,8 @@ tests. The release also waits for `sub-model-columns`.
    - **Changes:** the migration of "Stored versions", with the user's permission.
    - **Verification:** on a database of its own on the Postgres of `docker-compose.test.yml`: versions with nested
      blocks, an empty area and a text that holds `"block_type":`, compared after `up`, `down` and `up`.
+   - **Verified:** the migration ran in Postgres 16: nested blocks renamed, a text with `"block_type":` unchanged,
+     and the rows equal after `down` (2026-12-07).
 
 3. **P1a.3 - Test database**
    - **Outcome:** proof on a database.
@@ -347,6 +351,9 @@ tests. The release also waits for `sub-model-columns`.
    - **Changes:** the user runs `yarn test:db:generate`. The test module has no data to keep, so its generated
      migration can drop and add columns.
    - **Verification:** the user runs `yarn test:integration:http` and `yarn test:integration:modules`.
+   - **Verified:** all 228 HTTP tests and 5 module tests pass (user). Two HTTP tests that were out of date before
+     this spec are fixed: `module-names.spec.ts` left out the required `notes`, and `admin-cms-collections.spec.ts`
+     had an old list of the default rich text features.
 
 ### Sub-phase 1b - Reserved prefix
 
@@ -356,6 +363,7 @@ tests. The release also waits for `sub-model-columns`.
    - **Changes:** the files of "Reserved prefix", and the call in `prepareRegistry`.
    - **Verification:** `validate-column-names.unit.spec.ts` covers each kind of model, a relation, a foreign key, an
      area, and the names that are free now: `status`, `rank`, `name`, `block_type` and an area `areas`.
+   - **Verified:** its checks pass (2026-12-07).
 
 2. **P1b.2 - A host's own `status` and `block_type`**
    - **Outcome:** proof that the freed names work.
@@ -364,6 +372,7 @@ tests. The release also waits for `sub-model-columns`.
    - **Changes:** a select field `status` with choices of its own, listed in the table's filters, and a text field
      `block_type` on a block type. The user runs `yarn test:db:generate` again.
    - **Verification:** the tests save, publish and read both, and filter by `status`. The user runs both files.
+   - **Verified:** both files pass in the user's run of P1a.3 (user).
 
 ### Sub-phase 1c - Docs and rules
 
@@ -378,6 +387,7 @@ tests. The release also waits for `sub-model-columns`.
      - The steps of the upgrade stay out of the docs (user, 2026-12-07): the changeset alone has them.
    - **Verification:** links and anchors resolve. A search for the old names finds only versions, events and
      workflow arguments.
+   - **Verified:** its checks pass (2026-12-07).
 
 2. **P1c.2 - Repository rules and specs**
    - **Outcome:** a later column follows the rule.
@@ -386,6 +396,7 @@ tests. The release also waits for `sub-model-columns`.
      D4 and D7 of the main spec, and what is still to build in the active specs, take the new names,
      `sub-publish-schedule` included.
    - **Verification:** read against this spec.
+   - **Verified:** read against this spec (2026-12-07).
 
 ### Sub-phase 1d - Demo host
 
@@ -397,6 +408,10 @@ tests. The release also waits for `sub-model-columns`.
      scripts. The migration is written by hand only with the user's permission, as an exception to "Never create
      or run migrations". The user runs it.
    - **Verification:** the rows compared before `up`, after `up`, after `down` and after `up` again.
+   - **Verified:** the demo host has the new names in its models, config, Admin hook, scripts and storefront. Its
+     migration renames, in place of the generated one, which emptied the authors of 501 product pages on a copy.
+     After the user ran it, every row and every version is equal to the snapshot taken before, and the Store API
+     answers the homepage with its nested blocks (user).
 
 2. **P1d.2 - Walkthrough**
    - **Outcome:** the demo host works on its own database.
@@ -404,6 +419,7 @@ tests. The release also waits for `sub-model-columns`.
    - **Changes:** none.
    - **Verification:** the user opens a page with nested blocks, reorders them, saves a draft, publishes it, restores
      an older version, filters the table by status, and opens the page in the storefront.
+   - **Verified:** the user walked through the demo host, and it works (user, 2026-12-07).
 
 The changeset is `.changeset/mostra-name-prefix.md`, a `minor`, written early because it is the only place with the
 steps of the upgrade (user, 2026-12-07). It starts with the breaking change, and gives the new names, the steps, an
@@ -413,18 +429,8 @@ reads the status of a page change.
 
 ## Short Tracker
 
-- `done` - P1a.1, P1a.2 and P1b.1. The migration of P1a.2 ran in Postgres 16: nested blocks renamed, a text with
-  `"block_type":` unchanged, and the rows equal after `down`.
-- `done` - P1c.1 and P1c.2.
-- `done` - P1a.3 and P1b.2: all 228 HTTP tests and 5 module tests pass. Two HTTP tests were out of date before this
-  spec, and are fixed: `module-names.spec.ts` left out the required `notes`, and `admin-cms-collections.spec.ts` had
-  an old list of the default rich text features.
-- `done` - P1d.1: the demo host has the new names in its models, config, Admin hook, scripts and storefront. Its
-  migration renames, in place of the generated one, which emptied the authors of 501 product pages on a copy. After
-  the user ran it, every row and every version is equal to the snapshot taken before, and the Store API answers the
-  homepage with its nested blocks.
-- `done` - P1d.2: the user walked through the demo host, and it works (2026-12-07).
-- `pending` - the release `0.3.0`, then the first host, on the user's word.
+- `done` - Phase 1 (1a to 1d)
+- `pending` - the release `0.3.0`, then the first host, on the user's word
 
 ## Short Changelog
 
