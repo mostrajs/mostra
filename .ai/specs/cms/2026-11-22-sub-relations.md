@@ -4,7 +4,7 @@
 **Status:** active
 **Area:** backend | admin
 **Related:** [main-spec](./2026-11-04-main-spec.md) (D9, D21),
-[sub-collections-and-documents](./2026-11-04-sub-collections-and-documents.md) (its Phase 5),
+[sub-collections-and-documents](./ended/2026-11-04-sub-collections-and-documents.md) (its Phase 5),
 [sub-singletons](./ended/2026-11-18-sub-singletons.md) (its Phase 3),
 [sub-admin-building-blocks](./ended/2026-11-22-sub-admin-building-blocks.md)
 

@@ -1,7 +1,7 @@
 # Admin Table Cells and Columns
 
 **Date:** 2026-11-24
-**Status:** pending
+**Status:** review
 **Area:** admin
 **Related:** [main-spec](./2026-11-04-main-spec.md),
 [sub-admin-building-blocks](./ended/2026-11-22-sub-admin-building-blocks.md),

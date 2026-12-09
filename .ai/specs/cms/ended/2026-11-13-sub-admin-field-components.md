@@ -1,7 +1,7 @@
 # Admin Field Components
 
 **Date:** 2026-11-13
-**Status:** done 2026-11-16 - approved by the user 2026-11-13, closed with 1g
+**Status:** done
 **Area:** admin | backend
 **Related:** [main-spec](../2026-11-04-main-spec.md),
 [sub-admin-extension-registry](./2026-11-12-sub-admin-extension-registry.md) (the registry this
@@ -948,3 +948,8 @@ a model's fields, with the host's own code as its examples.
   components, reading the document and rules over a model's fields, with the host's `cms-extensions.ts`,
   `cta-link.tsx` and `image_text` rule as examples; the `cta-link` example leaves out the host's JSDoc and
   its `OFFER_WORD` constant. Closed by the user on 2026-11-16, which closes the sub-spec.
+
+## Short Changelog
+
+- 2026-11-13 - Approved (user).
+- 2026-11-16 - Closed with 1g.

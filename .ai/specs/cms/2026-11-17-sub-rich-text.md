@@ -1,10 +1,10 @@
 # Rich Text
 
 **Date:** 2026-11-17
-**Status:** in_progress
+**Status:** active
 **Area:** backend | admin
 **Related:** [main-spec](./2026-11-04-main-spec.md),
-[sub-collections-and-documents](./2026-11-04-sub-collections-and-documents.md),
+[sub-collections-and-documents](./ended/2026-11-04-sub-collections-and-documents.md),
 [sub-cms-translations](./2026-11-06-sub-cms-translations.md),
 [sub-rich-text-features](./ended/2026-11-20-sub-rich-text-features.md),
 [sub-storefront-rendering](./ended/2026-11-29-sub-storefront-rendering.md),

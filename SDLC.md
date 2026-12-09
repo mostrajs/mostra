@@ -56,12 +56,16 @@ Branches:
 - A topic branch is named after what it delivers to the package, the feature or the fix, never after
   the spec work along the way. A feature's decisions, steps and tracker go on the feature's branch:
   `feat/rich-text-formats`, not `docs/rich-text-phase-3-decisions`. A `docs/` branch holds a change of
-  docs or specs alone, such as closing specs that are done.
+  docs or specs alone.
 
 A topic branch reaches `develop` through a PR: `yarn pr:create` opens it, titled with the branch's first
 commit subject - a conventional commit - and with `.ai/pr-description.md` from
 `codee-generate-pr-description` as its body when it exists. The template in
 `.github/PULL_REQUEST_TEMPLATE.md` asks for What, Why, How and Testing.
+
+The PR's title names what the branch delivers, the feature or the fix, never a spec, a sub-spec, a phase
+or a spec's close: a spec closes inside the PR of its work. The branch's first commit subject becomes the
+title, so it follows the same rule. A `docs/` PR that changes specs alone names the change it makes to them.
 
 A branch with a user-facing change carries one changeset, whose text becomes the release note. It is
 written once, when the person says the PR is about to open, not with each commit or spec step. It is

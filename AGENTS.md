@@ -67,10 +67,10 @@ rules are in [CODE_REVIEW.md](CODE_REVIEW.md).
 - **MUST record non-obvious findings** as one kebab-case record in `.ai/lessons/` plus one row in the
   [.ai/lessons.md](.ai/lessons.md) catalog. Route the task through the catalog and open only the records
   that match; never bulk-read `.ai/lessons/`.
-- **MUST commit a rename before the content change.** git records a file that is renamed *and* heavily
-  edited as `RM`, and past a similarity threshold it records a delete plus an add, which makes the content
-  diff unreadable. Check `git status --short` shows `R` and not `RM` before committing the rename. A file of
-  one line whose line changes is never detected as a rename:
+- **MUST keep a moved file recorded as a rename.** A move and its edits may share one commit. After
+  `git add`, `git status --short` must show the file as `R`, not as `D` plus `A`. When it shows `D` plus
+  `A`, the edit is too large for git to see the rename: commit the move alone first, then the edit. A file
+  of one line whose line changes is never detected as a rename:
   [git-loses-the-rename-of-a-one-line-file-whose-line-changes](.ai/lessons/git-loses-the-rename-of-a-one-line-file-whose-line-changes.md).
 - **MUST keep one authoritative source per topic.** A rule or a convention is explained in full in exactly
   one file; every other file carries the trigger and a link to it.

@@ -1,7 +1,7 @@
 # Admin Extension Registry and Option Hooks
 
 **Date:** 2026-11-12
-**Status:** done 2026-11-13 - approved by the user 2026-11-12, closed with phase 1
+**Status:** done
 **Area:** admin | backend
 **Related:** [main-spec](../2026-11-04-main-spec.md),
 [sub-collections-and-documents](../2026-11-04-sub-collections-and-documents.md) (Phase 3, sub-phase 5c),
@@ -530,3 +530,8 @@ the hook's result carries no state of that query. A `Combobox` shows nothing for
 - `done` - The last checks of 1b, by the user in the host (2026-11-13): a block saved while its sources
   fail keeps the held values; the chips of a disabled combobox remove nothing. With them, the fix of the
   block card's second line above a section that opens it (`6ce187c`) is confirmed.
+
+## Short Changelog
+
+- 2026-11-12 - Approved (user).
+- 2026-11-13 - Closed with Phase 1.
