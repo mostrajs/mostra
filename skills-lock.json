@@ -143,8 +143,8 @@
       "sourceType": "github"
     },
     "codee-spec-writing": {
-      "commit": "c3999c31ef1309694b26530d94e1359cc96e78dc",
-      "computedHash": "9a7f1d8fbf9f286add86f1aaf77a4f426922e66ea17a08d89a562fb55b244d0c",
+      "commit": "45c2e0575584214df3a7c09b1529094dc1de6968",
+      "computedHash": "2ef0cf93662836adf0b8d60b60e9fab82146d3d553661642f038ff13bace486a",
       "skillPath": "general/codee-spec-writing/SKILL.md",
       "source": "codee-sh/codee-skills",
       "sourceType": "github"
