@@ -256,6 +256,7 @@ typecheck, lint and format check pass; then one walkthrough in the host closes b
    - **Verification:** `describe-model` unit tests - the default key, a camelCase relation name, a
      `foreignKeyName`, and the key absent from `columns`. `yarn test:unit`, `yarn typecheck`, `yarn lint`,
      `yarn format:check`.
+   - **Verified:** 1028 unit tests, typecheck, admin typecheck, lint and format check pass (2026-11-22).
 
 2. **P1a.2 - `relationship` in the config, the registry and the projection**
    - **Outcome:** a `relationship` field on a `belongsTo`'s key reaches `GET /admin/cms/collections` with
@@ -286,6 +287,8 @@ typecheck, lint and format check pass; then one walkthrough in the host closes b
      `columns`, `defaultColumns` and `useAsTitle`; a `build-document-schema` test of the value; a
      `list-cms-collections` test of `relationTo` and the hook. `yarn test:unit`, `yarn typecheck`,
      `yarn typecheck:admin`, `yarn lint`, `yarn format:check`.
+   - **Verified:** 1028 unit tests, typecheck, admin typecheck, lint and format check pass (2026-11-22). The
+     field's checks are built in `validate-relationship-field`, and `""` is refused.
 
 3. **P1a.3 - The test module's relation** (the user's migration)
    - **Areas:** `integration-tests/modules/test-content/models/` - `TestSettings.featured_recipe`, a nullable
@@ -297,6 +300,8 @@ typecheck, lint and format check pass; then one walkthrough in the host closes b
      version, a restore and a reference to itself. The relation is generic, so these prove it for every pair.
    - **Verification:** `yarn typecheck`, `yarn lint`, `yarn format:check`; the user's
      `yarn test:db:generate` and migration; `yarn test:integration:http` passes.
+   - **Verified:** the user's `Migration20261122143614` runs. 188 HTTP tests, typecheck, lint and format
+     check pass (2026-11-22).
 
 **Exit gate of 1a:** P1a.1 to P1a.3 done and their checks passing.
 
@@ -319,6 +324,8 @@ typecheck, lint and format check pass; then one walkthrough in the host closes b
      a recipe pointing at itself accepted, a published recipe's draft pointing at a recipe deleted since
      refused at its publish, and a restore of a version whose related recipe is gone refused. `yarn test:unit`, `yarn test:integration:http`, `yarn typecheck`,
      `yarn typecheck:admin`, `yarn lint`, `yarn format:check`.
+   - **Verified:** 1037 unit tests, 197 HTTP tests (`integration-tests/http/cms/relationships.spec.ts`
+     among them), typecheck, admin typecheck, lint and format check pass (2026-11-22).
 
 2. **P1b.2 - The references of a document**
    - **Outcome:** `GET /admin/cms/collections/:collection/documents/:id/references` answers
@@ -340,9 +347,18 @@ typecheck, lint and format check pass; then one walkthrough in the host closes b
      and another recipe point at, and a delete of it passing as today; an HTTP test of the route and its
      404. `yarn test:unit`, `yarn test:integration:http`, `yarn typecheck`, `yarn typecheck:admin`,
      `yarn lint`, `yarn format:check`.
+   - **Verified:** 1041 unit tests, typecheck, admin typecheck, lint and format check pass.
+     `integration-tests/http/cms/relationships.spec.ts` and `integration-tests/http/cms/workflows/references.spec.ts`
+     pass in the user's run (user, 2026-11-22).
 
 **Exit gate of 1b:** P1b.1 and P1b.2 done and their checks passing; with `sub-workflow-hooks`,
 `sub-singletons`' Phase 3 may start, and its walkthrough closes Phase 1.
+
+- **Verified:** the user's walkthrough in the host passes, with `sub-singletons`' Phase 3: the homepage
+  fields' relations drawn by the `pages` hook, a save naming a deleted page refused at its field, and the
+  host's `validate` handler (`src/workflows/hooks/validate-cms-documents.ts`) refusing an unpublish and a
+  delete of a homepage page while another page passes (user, 2026-11-22). Committed in `8888f31`,
+  `80aca67` and `3393f0d`.
 
 ### Phases 2 to 4
 
@@ -350,33 +366,17 @@ Written when each is next, by its goal above.
 
 ## Short Tracker
 
-- `done` - the spec. Moved from the relation slice of
-  `sub-collections-and-documents` (5a, 5c) on 2026-11-22, with the user's decisions of the same day;
-  reviewed there twice (a single reviewer): three high and six medium findings, then one high and two
-  medium, applied; the sub-spec reviewed on its own the same day, four medium findings applied, approved
-  by the user without a further review. The plugin's refusal of P1b.2 replaced by the read of references
-  and its route, the refusal the host's through `sub-workflow-hooks` (user, 2026-11-22); reviewed after
-  the change, one high and three medium findings applied.
-- `done` - Phase 1 (2026-11-22). 1a: P1a.1 built: `foreignKey` through `getForeignKey`. P1a.2 built:
-  `type: "relationship"`, the key a column of the collection from `foreignKeyColumns`, the checks of
-  `validate-relationship-field` (field) and `validate-relationship-targets` (collection, with the
-  required `belongsTo`), the refusal on a block, `""` refused, and in the Admin a hook's combobox or a
-  text input. P1a.3: `TestSettings.featured_recipe` and `TestRecipe.related_recipe` with their
-  `hasMany`, and both fields in the test config; the user's `Migration20261122143614`. 1028 unit tests,
-  188 HTTP tests, typecheck, admin typecheck, lint and format check pass. 1a done. P1b.1 built
-  (2026-11-22): `list-cms-related-documents` before `validate-cms-document` in create, both branches of
-  update, publish and the `validate` workflow, `findMissingRelations` refusing an id with no live
-  document; HTTP tests in `integration-tests/http/cms/relationships.spec.ts`. 1037 unit tests, 197 HTTP
-  tests, typecheck, admin typecheck, lint and format check pass. P1b.2 built (2026-11-22): the step and
-  the workflow `list-cms-references`, `GET .../documents/:id/references` with its matcher in
-  `[id]/middlewares.ts`; 1041 unit tests, typecheck, admin typecheck, lint and format check pass; the
-  HTTP tests - `integration-tests/http/cms/relationships.spec.ts` and
-  `integration-tests/http/cms/workflows/references.spec.ts` - passed in the user's run (2026-11-22). The
-  user's walkthrough in the host passed (2026-11-22), with `sub-singletons`' Phase 3: the homepage fields
-  relations drawn by the `pages` hook, a save naming a deleted page refused at its field, and the host's
-  `validate` handler (`src/workflows/hooks/validate-cms-documents.ts`) refusing an unpublish and a delete of a
-  homepage page while another page passes. Committed (`8888f31`, `80aca67`, `3393f0d`).
-- `pending` - **next**: Phase 2, the plugin's picker, after 2a of `sub-admin-building-blocks` and Q1;
-  Phases 3 and 4 by their goals.
-- `pending` - Phase 2's picker also draws a table's relationship filter an editor picks, which 2d of
-  [sub-admin-building-blocks](./ended/2026-11-22-sub-admin-building-blocks.md) leaves to it (2026-11-24).
+- `done` - Phase 1 (1a and 1b)
+- `pending` - Phase 2: the plugin's picker, once Q1 is answered. It also draws the relationship filter of a
+  table, which 2d of [sub-admin-building-blocks](./ended/2026-11-22-sub-admin-building-blocks.md) leaves to
+  it.
+- `pending` - Phases 3 and 4, by their goals
+
+## Short Changelog
+
+- 2026-11-22 - Moved from the relation slice of `sub-collections-and-documents` (5a, 5c). Reviewed four
+  times by one reviewer, every finding applied, and approved by the user.
+- 2026-11-22 - The plugin's refusal in P1b.2 replaced by the read of references and its route. The refusal
+  is the host's, through `sub-workflow-hooks` (user).
+- 2026-11-24 - Phase 2's picker takes the relationship filter of a table from 2d of
+  `sub-admin-building-blocks`.

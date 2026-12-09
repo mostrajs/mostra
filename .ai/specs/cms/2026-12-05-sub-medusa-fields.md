@@ -265,6 +265,7 @@ form and a table, with `multiple` on one.
    - **Verification:** unit tests beside the existing hook checks in
      `src/lib/registry/__tests__/prepare-registry.unit.spec.ts`, for both refusals and for a shipped name,
      then `yarn test:unit` and `yarn typecheck`.
+   - **Verified:** typecheck, admin typecheck, lint, format check and unit tests pass (2026-12-06).
 
 2. **P1.2 - The prefix in the registry**
    - **Outcome:** a host cannot register a `mostra:` name, and the plugin can.
@@ -273,6 +274,7 @@ form and a table, with `multiple` on one.
      `defineBuiltInOptionsHook` beside them, not exported from the entry's `index.ts`.
    - **Verification:** unit tests: a host's `mostra:` hook and component are refused and logged, in
      either order against the plugin's, and a host's own name still registers.
+   - **Verified:** typecheck, admin typecheck, lint, format check and unit tests pass (2026-12-06).
 
 3. **P1.3 - The two hooks**
    - **Outcome:** `mostra:products` and `mostra:product-categories` registered at the Admin's start, and
@@ -283,6 +285,8 @@ form and a table, with `multiple` on one.
    - **Verification:** a unit test that the registration sets both names, a lint run
      that refuses a deep import placed in an extension on purpose and then removed, then
      `yarn typecheck:admin`, `yarn lint` and `yarn format:check`.
+   - **Verified:** typecheck, admin typecheck, lint, format check and unit tests pass. The lint rule
+     refused a deep import put in a hook on purpose (2026-12-06).
 
 4. **P1.4 - Docs and changeset**
    - **Outcome:** a host finds the built-in hooks, and the release note names them.
@@ -291,6 +295,7 @@ form and a table, with `multiple` on one.
      prefix that belongs to the plugin, how a host copies a hook under its own name, and the refused names. D18 says the plugin ships these two and still
      adds no route. A patch changeset, written when the PR is about to open.
    - **Verification:** every link resolves, and `yarn changeset status` lists `@mostrajs/cms` as a patch.
+   - **Verified:** the page and D18 are written (2026-12-06). The changeset is written when the PR opens.
 
 5. **P1.5 - Walkthrough in the first host**
    - **Outcome:** the feature works in a real Admin.
@@ -299,25 +304,24 @@ form and a table, with `multiple` on one.
      `mostra:product-categories`.
    - **Verification:** the user's walkthrough: search, the next page, a stored value's label after a
      reload, the table's column, and Medusa refusing `mostra:product`.
+   - **Verified:** in the demo project, in place of the first host (user). Its three fields of products
+     and categories moved from the demo's own hooks to `mostra:products` and `mostra:product-categories`,
+     and the demo's two copies of them were removed. The user picked products on a product page and in a
+     featured products block, and categories in a category tiles block, with their labels after a reload.
+     The demo's config test passes on the pushed build. Not walked through: Medusa refusing
+     `mostra:product` at start, which the unit tests cover (user, 2026-12-06).
 
 ## Short Tracker
 
-- `done` - P1.1 to P1.4 (2026-12-06): the names and the server's check, the prefix in the registry,
-  both hooks in `src/admin/extensions/` registered from the CMS's root page, the lint rule on the
-  extensions' imports, `docs/options/index.md` and D18. Typecheck, admin typecheck, lint, format and unit
-  tests pass. The lint rule refused a deep import put in a hook on purpose. The changeset waits for the
-  PR.
-- `done` - P1.5 (2026-12-06), in the demo project instead of the first host (user): its three fields of
-  products and categories moved from the demo's own hooks to `mostra:products` and
-  `mostra:product-categories`, and the demo's two copies of them were removed. The user picked products
-  on a product page and in a featured products block, and categories in a category tiles block, with
-  their labels after a reload. The demo's config test passes on the pushed build. Not walked through:
-  Medusa refusing `mostra:product` at start, which the unit tests cover.
-- `done` - the built-in hooks moved from a section of `docs/options/index.md` to a page of their own,
-  `docs/options/built-in-hooks.md`, so the site's sidebar names them (user, 2026-12-06). The site lists the page
-  in its `meta.json` after the release.
-- `done` - the page became "Options hooks", `docs/options/hooks.md`, a child of "Select and combobox" (user,
-  2026-12-06). It holds the built-in hooks and the sections on writing a hook, moved from
-  `docs/options/index.md`, with the hooks' server checks and errors. `docs/options/index.md` keeps the listed
-  options, their server checks and their config errors.
-- `pending` - Phase 1 exit gate: PR #42 merged and released.
+- `done` - P1.1 to P1.5
+- `pending` - Phase 1 exit gate: PR #42 merged and released
+- `pending` - after the release: the docs site lists `docs/options/hooks.md` in its `meta.json`
+
+## Short Changelog
+
+- 2026-12-06 - P1.5 runs in the demo project in place of the first host (user).
+- 2026-12-06 - The built-in hooks leave `docs/options/index.md` for a page of their own, so the site's
+  sidebar names them. The page becomes "Options hooks", `docs/options/hooks.md`, a child of "Select and
+  combobox", with the sections on writing a hook and the hooks' server checks and errors.
+  `docs/options/index.md` keeps the listed options, their server checks and their config errors (user).
+

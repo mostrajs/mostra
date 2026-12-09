@@ -373,6 +373,7 @@ of Phases 1 and 2 is merged into `develop`.
      buildable at this commit, and P1.2 restores it on the same branch.
    - **Verification:** `git status --short` shows only `R` before the commit, and
      `git diff --cached -M --stat` shows no content change.
+   - **Verified:** its checks pass.
 
 2. **P1.2 - The root workspace**
    - **Outcome:** the root is a workspace whose scripts run every package.
@@ -382,6 +383,8 @@ of Phases 1 and 2 is merged into `develop`.
      and "Ignore files" describe. The user runs `yarn install` and moves `.env`.
    - **Verification:** the gate at the root, `bash -n scripts/check-pack.sh`, and, with `yarn dev`
      stopped, the user's `yarn build && yarn pack:check`.
+   - **Verified:** the gate passes through the root's scripts. The user's
+     `yarn build && yarn pack:check` passes, and `pack:check` fails on a missing file (user).
 
 3. **P1.3 - The workflows**
    - **Outcome:** the release checks each package's tarball, the docs site rebuilds only on a CMS
@@ -398,6 +401,7 @@ of Phases 1 and 2 is merged into `develop`.
    - **Changes:** as "Agent rules and documents" describes, the Skill Router's paths included.
    - **Verification:** every rule of the old file found once in the two new ones, and every link in
      both resolves.
+   - **Verified:** every relative link resolves. The move of `AGENTS.md` has a commit of its own.
 
 2. **P2.2 - Process and docs**
    - **Outcome:** `SDLC.md`, `CONTRIBUTING.md` and the CMS's development and test docs name the
@@ -407,6 +411,7 @@ of Phases 1 and 2 is merged into `develop`.
    - **Changes:** as "Agent rules and documents" describes.
    - **Verification:** `yarn lessons:check`, and a search for `mostrajs/cms` and root-relative `src/`
      paths across the documents.
+   - **Verified:** every relative link resolves.
 
 ### Phase 3
 
@@ -426,7 +431,8 @@ of Phases 1 and 2 is merged into `develop`.
 ## Changelog
 
 - 2026-12-06 - The npm trusted publisher is replaced right before the next release PR, not after the
-  rename: npm validates a new connection only by a publish within 2 days (user).
+  rename: npm validates a new connection only by a publish within 2 days (user). The connection made
+  today is left to lapse.
 - 2026-12-06 - No release of its own: the move adds no changeset, and the next CMS release is the first
   from the workspace (user). P1.4 dropped.
 - 2026-12-06 - `.gitignore` needs no change: the migrations rule was `.prettierignore`'s, which moves
@@ -436,13 +442,7 @@ of Phases 1 and 2 is merged into `develop`.
 
 ## Short Tracker
 
-- `done` - Phase 1: the move, the root workspace and its `yarn.lock`, and the workflows. The gate passes
-  through the root's scripts, and the user's `yarn build && yarn pack:check` passes. `pack:check` fails
-  on a missing file.
-- `done` - Phase 2: `AGENTS.md` split (the move in its own commit), `SDLC.md`, `CONTRIBUTING.md` and the
-  CMS's development and tests pages. Every relative link resolves.
-- `done` - the GitHub rename to `mostrajs/mostra` (user).
-- `pending` - the PR of Phases 1 and 2 into `develop`.
-- `pending` - Phase 3 / P3.1: the change in `mostra-docs`, before the next release PR is merged.
-- `pending` - the user replaces the npm trusted publisher right before the next release PR is merged.
-  A connection made on 2026-12-06 waits for validation until 2026-12-08 and is left to lapse.
+- `done` - Phases 1 and 2, and the GitHub rename to `mostrajs/mostra`
+- `pending` - the PR of Phases 1 and 2 into `develop`, which shows P1.3's label
+- `pending` - Phase 3 / P3.1: the change in `mostra-docs`, before the next release PR is merged
+- `pending` - the user replaces the npm trusted publisher right before the next release PR is merged

@@ -265,6 +265,7 @@ test of P1a.2.
      checks. `prepare-registry.unit.spec.ts` gets the missing cases of a reserved column listed in `fields`:
      `mostra_published_at`, `mostra_created_by` and `mostra_updated_by` of a collection, and `mostra_rank` of a
      block type.
+   - **Verified:** its checks pass.
 
 2. **P1a.2 - Test models on the helpers**
    - **Outcome:** proof that the helpers work with relations, areas and drafts on a database, and that they
@@ -277,6 +278,9 @@ test of P1a.2.
    - **Verification:** `yarn typecheck` and `yarn test:unit`, whose registry tests read these models through
      `buildTestConfig`. The user runs `yarn test:db:generate`, which creates no migration,
      and `yarn test:integration:http` for `admin-cms-documents.spec.ts`.
+   - **Verified:** the test models use the helpers, and the unit and integration tests pass. That a change to
+     a helper needs no migration is not shown yet: the test module's migration of the same day also holds the
+     new names.
 
 ### Sub-phase 1b - Docs
 
@@ -295,12 +299,14 @@ test of P1a.2.
      - The first step of `getting-started.md` and the checklist in `models.md` name the helpers.
    - **Verification:** links and anchors resolve. A search in `docs/` for `mostra_published_at: model`,
      `mostra_parent_id: model` and `mostra_rank: model` finds nothing, because the tables and the text hold the DML.
+   - **Verified:** its checks pass.
 
 2. **P1b.2 - Repository rule**
    - **Outcome:** a contributor knows that the columns of a helper are a host's schema.
    - **Areas:** `packages/cms/AGENTS.md`, "Plugin Contract"
    - **Changes:** the rule of "Data Model and Persistence" on a changed column and its changeset.
    - **Verification:** read against this spec.
+   - **Verified:** read against this spec.
 
 3. **P1b.3 - Gate**
    - **Outcome:** Phase 1 is ready for the user's review.
@@ -308,13 +314,13 @@ test of P1a.2.
    - **Changes:** none. The changeset is written when the PR is about to open, per `SDLC.md`.
    - **Verification:** `yarn lint`, `yarn typecheck`, `yarn typecheck:admin`, `yarn format:check` and
      `yarn test:unit`.
+   - **Verified:** the gate passes.
 
 ## Short Tracker
 
-- `done` - P1a.1, P1b.1 and P1b.2.
-- `done` - P1a.2 and P1b.3: the test models use the helpers, and the unit and integration tests pass.
-- `pending` - the check that a change to a helper needs no migration: the test module's migration of the same day also
-  holds the new names. The next `yarn test:db:generate` shows it, when it creates nothing.
+- `done` - P1a.1, P1a.2 and P1b.1 to P1b.3
+- `pending` - Phase 1 exit gate: show that a change to a helper needs no migration. The next
+  `yarn test:db:generate` shows it, when it creates nothing.
 
 ## Short Changelog
 

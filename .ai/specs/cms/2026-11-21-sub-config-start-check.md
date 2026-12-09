@@ -73,4 +73,4 @@ about a config: every check throws.
 
 ## Short Tracker
 
-- `pending` - Q1 and Q2; then the rest of the spec, after `sub-lib-structure-review` is done.
+- `pending` - answer Q1 and Q2, then write the rest of the spec, after `sub-model-columns`

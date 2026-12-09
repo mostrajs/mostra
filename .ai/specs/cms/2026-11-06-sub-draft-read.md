@@ -260,4 +260,4 @@ updated.
 
 ## Short Tracker
 
-- `pending` - Phase 1 / P1.1: starts once 0.0.2 is complete and this sub-spec is approved.
+- `pending` - Phase 1 / P1.1, once this sub-spec is approved

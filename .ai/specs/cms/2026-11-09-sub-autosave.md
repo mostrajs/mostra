@@ -248,5 +248,4 @@ migration.
 
 ## Short Tracker
 
-- `pending` - Phase 1 / P1.1: waits for `sub-versions-and-drafts` to close and this sub-spec's
-  approval.
+- `pending` - Phase 1 / P1.1, once this sub-spec is approved
