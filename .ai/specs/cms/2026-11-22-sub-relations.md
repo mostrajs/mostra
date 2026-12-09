@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-22
 **Status:** active
+**Task:** MOS-31
 **Area:** backend | admin
 **Related:** [main-spec](./2026-11-04-main-spec.md) (D9, D21),
 [sub-collections-and-documents](./ended/2026-11-04-sub-collections-and-documents.md) (its Phase 5),

@@ -2,6 +2,7 @@
 
 **Date:** 2026-12-07
 **Status:** active
+**Task:** MOS-44
 **Area:** backend | admin
 **Related:** [main-spec](./2026-11-04-main-spec.md) (D4, D7),
 [sub-table-prefix](./2026-12-06-sub-table-prefix.md), [sub-model-columns](./2026-12-06-sub-model-columns.md)

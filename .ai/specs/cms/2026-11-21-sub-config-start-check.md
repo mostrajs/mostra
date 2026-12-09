@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-21
 **Status:** review
+**Task:** MOS-14
 **Area:** backend
 **Related:** [main-spec](./2026-11-04-main-spec.md),
 [sub-lib-structure-review](./ended/2026-11-21-sub-lib-structure-review.md)

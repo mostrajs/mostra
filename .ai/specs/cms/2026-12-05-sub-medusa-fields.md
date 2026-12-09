@@ -2,6 +2,7 @@
 
 **Date:** 2026-12-05
 **Status:** active
+**Task:** MOS-22
 **Area:** admin | backend
 **Related:** [main-spec](./2026-11-04-main-spec.md) (D9, D18, D33),
 [sub-relations](./2026-11-22-sub-relations.md) (its Q1 and Phase 2),

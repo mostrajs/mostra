@@ -2,6 +2,7 @@
 
 **Date:** 2026-12-06
 **Status:** active
+**Task:** MOS-50
 **Area:** backend
 **Related:** [main-spec](./2026-11-04-main-spec.md) (D13),
 [sub-config-start-check](./2026-11-21-sub-config-start-check.md)

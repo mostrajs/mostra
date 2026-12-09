@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-09
 **Status:** review
+**Task:** MOS-12
 **Area:** backend | admin
 **Related:** [main-spec](./2026-11-04-main-spec.md),
 [sub-versions-and-drafts](./ended/2026-11-06-sub-versions-and-drafts.md)

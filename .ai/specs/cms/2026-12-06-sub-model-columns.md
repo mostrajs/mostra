@@ -2,6 +2,7 @@
 
 **Date:** 2026-12-06
 **Status:** active
+**Task:** MOS-47
 **Area:** backend
 **Related:** [main-spec](./2026-11-04-main-spec.md) (D4, D7)
 

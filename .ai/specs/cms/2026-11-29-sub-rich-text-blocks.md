@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-29
 **Status:** review
+**Task:** MOS-32
 **Area:** cross-cutting
 **Related:** [main-spec](./2026-11-04-main-spec.md), [sub-rich-text](./ended/2026-11-17-sub-rich-text.md),
 [sub-storefront-rendering](./ended/2026-11-29-sub-storefront-rendering.md)

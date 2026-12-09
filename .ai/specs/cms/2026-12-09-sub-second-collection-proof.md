@@ -2,6 +2,7 @@
 
 **Date:** 2026-12-09
 **Status:** draft
+**Task:** MOS-48
 **Area:** backend
 **Related:** [main-spec](./2026-11-04-main-spec.md), D1 and D24
 
