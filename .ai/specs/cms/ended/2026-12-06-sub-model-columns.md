@@ -1,10 +1,10 @@
 # Model Columns Helpers
 
 **Date:** 2026-12-06
-**Status:** active
+**Status:** done
 **Task:** MOS-47
 **Area:** backend
-**Related:** [main-spec](./2026-11-04-main-spec.md) (D4, D7)
+**Related:** [main-spec](../2026-11-04-main-spec.md) (D4, D7)
 
 > Folder: `.ai/specs/cms/`
 > Filename: `2026-12-06-sub-model-columns.md`
@@ -319,9 +319,7 @@ test of P1a.2.
 
 ## Short Tracker
 
-- `done` - P1a.1, P1a.2 and P1b.1 to P1b.3
-- `pending` - Phase 1 exit gate: show that a change to a helper needs no migration. The next
-  `yarn test:db:generate` shows it, when it creates nothing.
+- `done` - Phase 1, released in 0.3.0
 
 ## Short Changelog
 
@@ -334,3 +332,5 @@ test of P1a.2.
 - 2026-12-07 - Waits for `sub-column-prefix` (user): every column of the plugin gets the prefix `mostra_`.
 - 2026-12-07 - The columns take the names of `sub-column-prefix`, and both go into one release.
 - 2026-12-07 - Built, with the docs and the rule (user's approval of `sub-column-prefix`).
+- 2026-12-10 - Done: released in 0.3.0, and `yarn test:db:generate` creates no migration for the test models on
+  the helpers (user).

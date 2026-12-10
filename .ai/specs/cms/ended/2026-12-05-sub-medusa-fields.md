@@ -1,13 +1,13 @@
 # Ready-made Fields for Medusa Data
 
 **Date:** 2026-12-05
-**Status:** active
+**Status:** done
 **Task:** MOS-22
 **Area:** admin | backend
-**Related:** [main-spec](./2026-11-04-main-spec.md) (D9, D18, D33),
-[sub-relations](./2026-11-22-sub-relations.md) (its Q1 and Phase 2),
-[sub-admin-extension-registry](./ended/2026-11-12-sub-admin-extension-registry.md),
-[sub-admin-field-components](./ended/2026-11-13-sub-admin-field-components.md)
+**Related:** [main-spec](../2026-11-04-main-spec.md) (D9, D18, D33),
+[sub-relations](../2026-11-22-sub-relations.md) (its Q1 and Phase 2),
+[sub-admin-extension-registry](./2026-11-12-sub-admin-extension-registry.md),
+[sub-admin-field-components](./2026-11-13-sub-admin-field-components.md)
 
 > Folder: `.ai/specs/cms/`
 > Filename: `2026-12-05-sub-medusa-fields.md`
@@ -314,9 +314,7 @@ form and a table, with `multiple` on one.
 
 ## Short Tracker
 
-- `done` - P1.1 to P1.5
-- `pending` - Phase 1 exit gate: PR #42 merged and released
-- `pending` - after the release: the docs site lists `docs/options/hooks.md` in its `meta.json`
+- `done` - Phase 1, released in 0.2.3
 
 ## Short Changelog
 
@@ -325,4 +323,6 @@ form and a table, with `multiple` on one.
   sidebar names them. The page becomes "Options hooks", `docs/options/hooks.md`, a child of "Select and
   combobox", with the sections on writing a hook and the hooks' server checks and errors.
   `docs/options/index.md` keeps the listed options, their server checks and their config errors (user).
+- 2026-12-10 - Done: released in 0.2.3, and the docs site lists `docs/options/hooks.md` and shows the feature as
+  available.
 

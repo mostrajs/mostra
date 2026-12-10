@@ -74,4 +74,4 @@ about a config: every check throws.
 
 ## Short Tracker
 
-- `pending` - answer Q1 and Q2, then write the rest of the spec, after `sub-model-columns`
+- `pending` - answer Q1 and Q2, then write the rest of the spec

@@ -1,11 +1,11 @@
 # Table Prefix of the Mostra Packages
 
 **Date:** 2026-12-06
-**Status:** active
+**Status:** done
 **Task:** MOS-50
 **Area:** backend
-**Related:** [main-spec](./2026-11-04-main-spec.md) (D13),
-[sub-config-start-check](./2026-11-21-sub-config-start-check.md)
+**Related:** [main-spec](../2026-11-04-main-spec.md) (D13),
+[sub-config-start-check](../2026-11-21-sub-config-start-check.md)
 
 > Folder: `.ai/specs/cms/`
 > Filename: `2026-12-06-sub-table-prefix.md`
@@ -71,7 +71,7 @@ The module key has the same problem. A host's own module under `cms` replaces th
 - `dist/modules-sdk/loaders/container-loader-factory.js` - the container registers the service under the
   model's name. With `define("mostra_cms_version")` that is `mostraCmsVersionService`. So the key must become
   `MostraCmsVersion`, or every generated method fails on its first call. The lesson is
-  [a-model-key-in-medusaservice-must-match-its-dml-name](../../lessons/a-model-key-in-medusaservice-must-match-its-dml-name.md).
+  [a-model-key-in-medusaservice-must-match-its-dml-name](../../../lessons/a-model-key-in-medusaservice-must-match-its-dml-name.md).
 - Checked on the installed packages, with a stub in place of the database. With
   `define("mostra_cms_version")` and the key `MostraCmsVersion`, Query finds `mostra_cms_version` and
   `mostra_cms_versions` and calls `listMostraCmsVersions`. A link gets the key `mostra_cms_version_id` and
@@ -151,7 +151,7 @@ relation, because `prepareRegistry` reports both. So the loader adds one reason 
 other. It compares `tableNameWithoutSchema` of `parseEntityName`.
 
 The loader does not build the registry. Checking the whole config at start stays with
-[sub-config-start-check](./2026-11-21-sub-config-start-check.md), whose loader later replaces this one.
+[sub-config-start-check](../2026-11-21-sub-config-start-check.md), whose loader later replaces this one.
 
 ### Alternatives considered
 
@@ -440,12 +440,12 @@ finds nothing to change, and the demo host works after `db:migrate`.
    - **Changes:** none in its code. The user backs up its database and runs `npx medusa db:migrate`.
    - **Verification:** the user opens a document with a history, saves a draft, publishes it and restores
      an older version.
+   - **Verified:** the migration kept the demo host's 2909 versions, and saving, publishing and restoring an
+     older version work there (user).
 
 ## Short Tracker
 
-- `done` - Phase 1, and P2.1 to P2.3
-- `in_progress` - P2.4: restore an older version in the demo host. The migration, saving and publishing are
-  confirmed there, but no version of type `restore` is recorded yet.
+- `done` - Phases 1 and 2, released in 0.2.4
 
 ## Short Changelog
 
@@ -458,3 +458,4 @@ finds nothing to change, and the demo host works after `db:migrate`.
 - 2026-12-06 - Approved and built (user).
 - 2026-12-06 - Checked on the demo host (user): the migration kept its 2909 versions, and saving and
   publishing a page work.
+- 2026-12-10 - Done: restoring an older version works on the demo host (user).
