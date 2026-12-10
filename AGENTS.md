@@ -237,25 +237,13 @@ waiting to be asked. `SKILL.md` specifies which references to load for a given s
   replace a project's, repository's or client's name with the host's role (see "MUST name a project that
   uses the plugin by its role"): the repository goes public without its history, so its files carry no
   such name.
+- **Every spec has a `**Task:**` line.** The agent keeps the task in step with taskforce.
 - Keep the active spec's status, implementation plan, tracker, risks, and changelog synchronized with
   implementation.
 - Split a phase into sub-phases (`1a`, `1b`, ...). Each is a few steps and ends in something the user can
   try; write the detailed steps of a sub-phase only when it is next, and list later ones by their goal.
 - `codee-spec-writing` is the source of truth for document types, naming, templates, required sections,
   phasing, and tracker shape.
-
----
-
-## Spec Tasks
-
-Every sub-spec has a `**Task:**` line, with an id such as `MOS-12`. A main spec has one only while its
-module has no sub-spec. The agent runs `taskforce` at these moments, with `<spec>` as the path of the spec:
-
-| Moment | The agent |
-|---|---|
-| A new spec is written | Runs `taskforce add <spec>` and writes the id it prints into `**Task:**` |
-| The first step of a spec's plan starts | Runs `taskforce status <spec> in_progress` |
-| A spec moves to `ended/` | Asks the user whether its task is finished. On a yes, runs `taskforce status <spec> closed` |
 
 ---
 
