@@ -255,5 +255,5 @@ packages/
 .ai/               - specs by module folder, lessons, agent config
 .changeset/        - the changesets of every package
 .github/           - CI, PR labels and the release workflow
-scripts/  tools/   - the PR script, the pack check and the lessons check
+scripts/  tools/   - the PR script, the docs PR comment, the pack check and the lessons check
 ```

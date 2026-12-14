@@ -1,0 +1,27 @@
+name: Docs site
+
+# The docs site (mostra-docs) builds its CMS pages from packages/cms/docs/ on develop, so a push that
+# changes them rebuilds it through the site's Cloudflare deploy hook. SDLC.md "Docs" says when a page
+# is merged.
+
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - "packages/cms/docs/**"
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rebuild the docs site
+        env:
+          DOCS_DEPLOY_HOOK: ${{ secrets.DOCS_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error -X POST "$DOCS_DEPLOY_HOOK"

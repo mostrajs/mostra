@@ -85,6 +85,29 @@ A change that renames files carries the rename in its own commit, before the con
 
 An agent commits only when the person asks it to, and says where the change went.
 
+### Docs
+
+The docs site, `mostrajs.com`, builds the CMS pages from `packages/cms/docs/` on `develop`. A page is
+live as soon as it is merged, so the docs of a change wait for the release that ships it:
+
+| The change | Its docs | Merged |
+|---|---|---|
+| A feature, from `feat/<name>` | A PR from `docs/feat-<name>` | After the release that ships the feature |
+| A fix that changes what a host sees, from `fix/<name>` | A PR from `docs/fix-<name>` | After the release that ships the fix |
+| A page wrong about what is already released | A PR from `docs/<name>` | When it is ready |
+| A page of a feature not released yet | A commit on the branch of that feature's docs | With the feature's docs |
+
+The PR of the feature or the fix changes nothing in `packages/cms/docs/`. A docs PR needs no changeset
+and no release.
+
+The branch name pairs the two PRs. `docs/feat-<name>` pairs with the newest PR from `feat/<name>`, and
+`docs/fix-<name>` with the newest PR from `fix/<name>`, so an older PR of a reused name never counts.
+On such a branch, `yarn pr:create` links the paired PR in the body. After a release,
+`scripts/comment-ready-docs-prs.sh` comments on each open docs PR whose paired PR is merged.
+
+`.github/workflows/docs-site.yml` rebuilds the site on every push to `develop` that changes
+`packages/cms/docs/`.
+
 ## Validation gate
 
 Every change passes the full gate before it lands, run at the root, which runs each script in every
@@ -108,7 +131,7 @@ The CMS's are in [CONTRIBUTING.md](CONTRIBUTING.md#testing-the-cms).
 `.github/workflows/release.yml` releases from `develop`; nobody versions, tags or publishes by hand.
 
 **At most two releases a week**, unless something is urgent. A change that only touches the docs gets no
-release of its own. It reaches the docs site with the next release of `@mostrajs/cms`.
+release, as the docs site builds from `develop` ([Docs](#docs)).
 
 1. While `develop` has changesets, every push opens or rewrites one PR, `chore: release`, from
    `changeset-release/develop`. For each package with changesets, it holds the next version in the
@@ -121,8 +144,9 @@ release of its own. It reaches the docs site with the next release of `@mostrajs
 3. The merge leaves `develop` without changesets, so the workflow builds every package, checks each
    tarball with `yarn pack:check`, and publishes to npm each version npm does not have yet, through
    trusted publishing (OIDC, with provenance). For each, it tags `@mostrajs/<package>@<version>` and
-   creates the GitHub release of that name, whose body is the version's `CHANGELOG.md` section. A release
-   of `@mostrajs/cms` also rebuilds the docs site.
+   creates the GitHub release of that name, whose body is the version's `CHANGELOG.md` section.
+4. The workflow comments "Ready to merge" on each open docs PR whose feature or fix is now released
+   ([Docs](#docs)). The maintainer merges them, and each merge rebuilds the docs site.
 
 A push to `develop` with no changesets runs the same job, which builds and checks every package and
 publishes nothing, as every version is already on npm.

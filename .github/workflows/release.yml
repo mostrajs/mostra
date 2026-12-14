@@ -90,6 +90,8 @@ jobs:
     permissions:
       contents: write
       id-token: write
+      # The comment on each docs PR whose feature or fix is released.
+      pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -120,10 +122,11 @@ jobs:
         id: publish
         uses: changesets/action/publish@v2
 
-      # The docs site (mostra-docs) builds its CMS pages from the latest @mostrajs/cms release tag, so
-      # a release of the CMS rebuilds it through the site's Cloudflare deploy hook.
-      - name: Rebuild the docs site
-        if: steps.publish.outputs.published == 'true' && contains(fromJSON(steps.publish.outputs.published-packages).*.name, '@mostrajs/cms')
+      # SDLC.md "Docs": a docs PR waits for the release of its feature or fix.
+      - name: Comment on the docs PRs ready to merge
+        if: steps.publish.outputs.published == 'true'
         env:
-          DOCS_DEPLOY_HOOK: ${{ secrets.DOCS_DEPLOY_HOOK }}
-        run: curl --fail --silent --show-error -X POST "$DOCS_DEPLOY_HOOK"
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PUBLISHED_PACKAGES: ${{ steps.publish.outputs.published-packages }}
+        run: bash scripts/comment-ready-docs-prs.sh
