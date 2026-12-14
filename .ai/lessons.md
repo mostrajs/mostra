@@ -56,6 +56,7 @@ durable rule.
 - [git loses the rename of a one-line file whose line changes](lessons/git-loses-the-rename-of-a-one-line-file-whose-line-changes.md) - area:tooling,admin; topic:tooling
 - [prettier --write during yarn dev can compile an empty file](lessons/prettier-write-during-yarn-dev-can-compile-an-empty-file.md) - area:tooling; topic:tooling
 - [prettier on integration-tests rewrites the test module's migrations](lessons/prettier-on-integration-tests-rewrites-the-test-migrations.md) - area:tooling,testing; topic:tooling,migrations
+- [A test database container of another Compose project blocks test:db:up](lessons/a-test-db-container-of-another-compose-project-blocks-test-db-up.md) - area:tooling,testing; topic:tooling,testing,database
 - [yalc publish pushes the build yarn dev last compiled](lessons/yalc-publish-pushes-the-build-yarn-dev-last-compiled.md) - area:tooling; topic:tooling
 - [yarn dev serves the plugin Admin from its source](lessons/yarn-dev-serves-the-plugin-admin-from-its-source.md) - area:tooling,admin; topic:tooling
 - [yarn dev can load a second dashboard into the host's Admin](lessons/yarn-dev-can-load-a-second-dashboard-into-the-host-admin.md) - area:tooling,admin; topic:tooling

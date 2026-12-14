@@ -120,6 +120,53 @@ describe("FileMediaProvider", () => {
     })
   })
 
+  it("builds each URL from publicUrl and the key, encoded per segment, with no File Module call", async () => {
+    const fileModule = buildFileModule([])
+
+    await expect(
+      buildProvider(fileModule, {
+        publicUrl: "https://cdn.example.com/",
+      }).retrieve(["a.jpg", "team/our photo.jpg"])
+    ).resolves.toEqual([
+      { id: "a.jpg", url: "https://cdn.example.com/a.jpg" },
+      {
+        id: "team/our photo.jpg",
+        url: "https://cdn.example.com/team/our%20photo.jpg",
+      },
+    ])
+    expect(fileModule.retrieveFile).not.toHaveBeenCalled()
+  })
+
+  it("builds each URL with a publicUrl function", async () => {
+    const fileModule = buildFileModule([])
+
+    await expect(
+      buildProvider(fileModule, {
+        publicUrl: (key) => `https://images.example.com/w=800/${key}`,
+      }).retrieve(["a.jpg"])
+    ).resolves.toEqual([
+      { id: "a.jpg", url: "https://images.example.com/w=800/a.jpg" },
+    ])
+    expect(fileModule.retrieveFile).not.toHaveBeenCalled()
+  })
+
+  it("answers an upload with the URL publicUrl builds", async () => {
+    const fileModule = buildFileModule([])
+
+    await expect(
+      buildProvider(fileModule, {
+        publicUrl: "https://cdn.example.com",
+      }).upload({
+        filename: "photo.jpg",
+        mimeType: "image/jpeg",
+        content: Buffer.from("image bytes"),
+      })
+    ).resolves.toMatchObject({
+      id: "photo-01.jpg",
+      url: "https://cdn.example.com/photo-01.jpg",
+    })
+  })
+
   it("deletes a file by its key", async () => {
     const fileModule = buildFileModule([])
 
@@ -171,5 +218,40 @@ describe("FileMediaProvider", () => {
 
   it("accepts options without maxFileSize", () => {
     expect(() => FileMediaProvider.validateOptions({})).not.toThrow()
+  })
+
+  it("refuses a publicUrl that is neither an address nor a function", () => {
+    expect(() =>
+      FileMediaProvider.validateOptions({ publicUrl: "cdn.example.com" })
+    ).toThrow('"publicUrl" must be an http or https address')
+  })
+
+  it("accepts a publicUrl address and a publicUrl function", () => {
+    expect(() =>
+      FileMediaProvider.validateOptions({
+        publicUrl: "https://cdn.example.com",
+      })
+    ).not.toThrow()
+    expect(() =>
+      FileMediaProvider.validateOptions({
+        publicUrl: (encodedKey: string) => encodedKey,
+      })
+    ).not.toThrow()
+  })
+
+  it.each([
+    ["photo.png", "photo.png"],
+    ["Photo #1.JPG", "photo-1.jpg"],
+    ["Zdjęcie zespołu.png", "zdjecie-zespolu.png"],
+    ["archive.tar.gz", "archive-tar.gz"],
+    ["#?!.pdf", "file.pdf"],
+    ["README", "readme"],
+    [".env", "env"],
+  ])("normalizes the filename %p to %p by default", (filename, normalized) => {
+    const fileModule = buildFileModule([])
+
+    expect(buildProvider(fileModule).normalizeFilename(filename)).toBe(
+      normalized
+    )
   })
 })

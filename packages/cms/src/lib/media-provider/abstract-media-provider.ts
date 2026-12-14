@@ -1,4 +1,6 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
+import { normalizeSlug } from "../../shared/slug/normalize-slug"
+import { FALLBACK_FILENAME } from "./constants/file-name"
 import type { Media, MediaUpload, MediaStore } from "./types/media"
 import type { MediaList, MediaListQuery } from "./types/media-list"
 
@@ -75,6 +77,27 @@ export abstract class AbstractMediaProvider<
   }
 
   /**
+   * Brings an upload's filename to the form the provider stores, before the CMS calls `upload`. By
+   * default the name becomes a slug and the extension lowercase, so a file key holds no space, `#` or
+   * `?`: `Zdjęcie #1.JPG` becomes `zdjecie-1.jpg`, and a name with nothing left becomes `file`. A
+   * provider overrides it to keep another form.
+   *
+   * @param filename - The name of the file the Admin uploaded.
+   * @returns The name `upload` receives.
+   */
+  normalizeFilename(filename: string): string {
+    const dot = filename.lastIndexOf(".")
+    // A dot that starts the name, as in `.env`, starts no extension.
+    const hasExtension = dot > 0
+    const name =
+      normalizeSlug(hasExtension ? filename.slice(0, dot) : filename) ||
+      FALLBACK_FILENAME
+    const extension = hasExtension ? normalizeSlug(filename.slice(dot + 1)) : ""
+
+    return extension ? `${name}.${extension}` : name
+  }
+
+  /**
    * Reads the records of stored values.
    *
    * @param values - The values media fields hold.
@@ -86,7 +109,7 @@ export abstract class AbstractMediaProvider<
   /**
    * Stores a file.
    *
-   * @param file - The file the Admin uploaded.
+   * @param file - The file the Admin uploaded, its name as `normalizeFilename` gave it.
    * @returns Its record.
    */
   abstract upload(file: MediaUpload): Promise<Media>
