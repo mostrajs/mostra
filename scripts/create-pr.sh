@@ -6,6 +6,8 @@ set -euo pipefail
 # otherwise the summaries of the branch's changesets.
 # Requires: an origin remote and an authenticated gh CLI.
 # The title is the branch's first commit subject, a conventional commit, unless PR_TITLE is set.
+# On docs/feat-<name> or docs/fix-<name>, the body opens with a link to the newest PR from feat/<name>
+# or fix/<name>, the change whose docs it holds (SDLC.md, "Docs").
 # Usage: yarn pr:create   (BASE_BRANCH and PR_TITLE override the defaults)
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -71,6 +73,19 @@ else
     echo "## Testing"
     echo "- Describe what was run."
   } > "$BODY_FILE"
+fi
+
+if [[ "$CURRENT_BRANCH" =~ ^docs/(feat|fix)-(.+)$ ]]; then
+  PAIR_BRANCH="${BASH_REMATCH[1]}/${BASH_REMATCH[2]}"
+  PAIR_NUMBER="$(gh pr list --head "$PAIR_BRANCH" --state all --limit 100 --json number,createdAt \
+    --jq 'sort_by(.createdAt) | last | .number // empty')"
+  if [[ -n "$PAIR_NUMBER" ]]; then
+    BODY="$(cat "$BODY_FILE")"
+    printf 'Docs of #%s. Merge after the release that ships it.\n\n%s\n' "$PAIR_NUMBER" "$BODY" > "$BODY_FILE"
+    echo "Linked #${PAIR_NUMBER}, the newest PR from ${PAIR_BRANCH}."
+  else
+    echo "Warning: no PR from ${PAIR_BRANCH} yet. The release workflow pairs them by branch name all the same." >&2
+  fi
 fi
 
 gh pr create \

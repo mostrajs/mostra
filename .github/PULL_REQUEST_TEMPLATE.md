@@ -17,4 +17,5 @@
 ## Checklist
 
 - [ ] A changeset is added (`yarn changeset`), or the PR says why it needs none
+- [ ] The docs of a feature or a fix are in a PR from `docs/feat-<name>` or `docs/fix-<name>`, merged after its release (SDLC.md, "Docs"), or the PR says why it needs none
 - [ ] The gate passes: `yarn lint`, `yarn typecheck`, `yarn typecheck:admin`, `yarn format:check`, `yarn test:unit`
