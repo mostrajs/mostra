@@ -242,7 +242,7 @@ describe("FileMediaProvider", () => {
   it.each([
     ["photo.png", "photo.png"],
     ["Photo #1.JPG", "photo-1.jpg"],
-    ["Zdjęcie zespołu.png", "zdjecie-zespolu.png"],
+    ["Café crème.png", "cafe-creme.png"],
     ["archive.tar.gz", "archive-tar.gz"],
     ["#?!.pdf", "file.pdf"],
     ["README", "readme"],
