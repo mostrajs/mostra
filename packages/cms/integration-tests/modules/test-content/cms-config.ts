@@ -3,6 +3,7 @@ import { FileMediaProvider } from "../../../src/lib/media-provider/file-media-pr
 import { TEST_CONTENT_MODULE } from "./index"
 import {
   TestCallout,
+  TestFaq,
   TestRecipe,
   TestSettings,
   TestSettingsLink,
@@ -197,6 +198,31 @@ export const buildTestConfig = (): Config => ({
           relationTo: "recipe",
           label: "Featured recipe",
         },
+      },
+    },
+    {
+      // A singleton with areas, edited on its page with one save, live at once.
+      slug: "faq",
+      model: TestFaq,
+      singleton: true,
+      labels: { singular: "FAQ", plural: "FAQ" },
+      admin: {
+        useAsTitle: "title",
+        edit: "page",
+        sections: [
+          {
+            key: "faq",
+            label: "FAQ",
+            fields: ["title"],
+            areas: ["questions"],
+          },
+        ],
+      },
+      fields: {
+        title: { type: "text", label: "Title", serverValidation: z.string() },
+      },
+      areas: {
+        questions: { label: "Questions", blocks: ["tip"] },
       },
     },
     {

@@ -58,8 +58,9 @@ const defineDocumentModel = (
   })
 
 /**
- * Builds the test config with the recipe's model replaced, its one field the model's `title`, and
- * without the settings' relationship to the recipe, whose model it no longer is.
+ * Builds the test config with the recipe's model replaced, its one field the model's `title`, without
+ * the settings' relationship to the recipe, whose model it no longer is, and without the FAQ, so no
+ * collection has areas.
  *
  * @param documentModel - The model the recipe collection uses.
  * @returns The config.
@@ -68,6 +69,7 @@ const configWithModel = (
   documentModel: ReturnType<typeof defineDocumentModel>
 ): Config => {
   const config = buildTestConfig()
+  config.collections = config.collections.filter(({ slug }) => slug !== "faq")
   config.collections[0] = {
     slug: "recipe",
     model: documentModel,
@@ -83,6 +85,25 @@ const configWithModel = (
   settingsSection.fields = settingsSection.fields.filter(
     (item) => item !== "featured_recipe_id"
   )
+
+  return config
+}
+
+/**
+ * Builds the test config with the recipe, which has areas, made a singleton without drafts and without
+ * a table, edited as given.
+ *
+ * @param edit - The recipe's `admin.edit`, left out when `undefined`.
+ * @returns The config.
+ */
+const buildRecipeSingletonConfig = (
+  edit: "page" | "drawer" | undefined
+): Config => {
+  const config = buildTestConfig()
+  const recipe = config.collections[0]
+  recipe.singleton = true
+  recipe.drafts = false
+  recipe.admin = { ...recipe.admin, table: undefined, edit }
 
   return config
 }
@@ -185,13 +206,60 @@ describe("prepareRegistry", () => {
     expect(registry.collections.settings.singleton).toBe(true)
   })
 
-  it("refuses a singleton with areas", () => {
-    const config = buildTestConfig()
-    config.collections[0].singleton = true
-    config.collections[0].drafts = false
+  it("prepares a singleton with areas edited on its page", () => {
+    const recipe = prepareRegistry(buildRecipeSingletonConfig("page"))
+      .collections.recipe
+
+    expect(recipe.singleton).toBe(true)
+    expect(recipe.admin.edit).toBe("page")
+    expect(recipe.areas.map(({ name }) => name)).toEqual(["sections"])
+  })
+
+  it.each([
+    ["no edit mode", undefined],
+    ["the drawer", "drawer" as const],
+  ])("refuses a singleton with areas and %s", (_name, edit) => {
+    expect(errorOf(buildRecipeSingletonConfig(edit))).toContain(
+      'collection "recipe": a singleton with areas needs admin "edit" "page", as a drawer has no blocks'
+    )
+  })
+
+  it("refuses a singleton edited on its page with drafts", () => {
+    const config = buildRecipeSingletonConfig("page")
+    config.collections[0].drafts = true
 
     expect(errorOf(config)).toContain(
-      'collection "recipe": a singleton cannot have areas'
+      'collection "recipe": a singleton takes no "drafts: true"'
+    )
+  })
+
+  it.each(["page" as const, "drawer" as const])(
+    "refuses a section without a label in a singleton edited in %s mode",
+    (edit) => {
+      const config = buildTestConfig()
+      const settings = config.collections.find(
+        ({ slug }) => slug === "settings"
+      )!
+      const section = settings.admin.sections[0] as LayoutSectionConfig
+      settings.admin = {
+        ...settings.admin,
+        edit,
+        sections: [{ ...section, label: undefined }],
+      }
+
+      expect(errorOf(config)).toContain(
+        `collection "settings": a singleton's admin section [0] needs a "label", which titles the section`
+      )
+    }
+  )
+
+  it("refuses an unknown edit mode on a singleton", () => {
+    const config = buildTestConfig()
+    const settings = config.collections.find(({ slug }) => slug === "settings")!
+    settings.admin = { ...settings.admin, edit: "modal" as never }
+
+    expect(errorOf(config)).toContain(
+      'collection "settings": admin "edit" needs "page" or "drawer"'
     )
   })
 
@@ -232,18 +300,37 @@ describe("prepareRegistry", () => {
     )
   })
 
-  it.each([
-    ["an edit mode", { edit: "drawer" as const }],
-    ["a table", { table: { columns: [{ field: "title" }] } }],
-  ])("refuses a singleton with %s", (_name, admin) => {
-    const config = buildTestConfig()
-    const settings = config.collections.find(({ slug }) => slug === "settings")!
-    settings.admin = { ...settings.admin, ...admin }
+  it.each([undefined, "page" as const, "drawer" as const])(
+    "refuses a singleton with a table, its edit mode %s",
+    (edit) => {
+      const config = buildTestConfig()
+      const settings = config.collections.find(
+        ({ slug }) => slug === "settings"
+      )!
+      settings.admin = {
+        ...settings.admin,
+        edit,
+        table: { columns: [{ field: "title" }] },
+      }
 
-    expect(errorOf(config)).toContain(
-      'collection "settings": a singleton takes no admin "edit" or "table"'
-    )
-  })
+      expect(errorOf(config)).toContain(
+        'collection "settings": a singleton takes no admin "table", as it has no table'
+      )
+    }
+  )
+
+  it.each(["page" as const, "drawer" as const])(
+    "edits a singleton in %s mode when its config names it",
+    (edit) => {
+      const config = buildTestConfig()
+      const settings = config.collections.find(
+        ({ slug }) => slug === "settings"
+      )!
+      settings.admin = { ...settings.admin, edit }
+
+      expect(prepareRegistry(config).collections.settings.admin.edit).toBe(edit)
+    }
+  )
 
   it("edits a collection's rows on their page and gives it the default table when the config names neither", () => {
     const config = buildTestConfig()
@@ -265,7 +352,7 @@ describe("prepareRegistry", () => {
       columns: [{ field: "name" }, { system: "updated_at" }],
     })
     expect(settings.admin).not.toHaveProperty("table", expect.anything())
-    expect(settings.admin.edit).toBeUndefined()
+    expect(settings.admin.edit).toBe("drawer")
   })
 
   it("titles the default table's rows by their id without useAsTitle", () => {
@@ -3768,6 +3855,7 @@ const putTagUnderRecipe = (config: Config): void => {
         label: "Settings",
         collections: ["settings", "settings_link"],
       },
+      { slug: "faq", collections: ["faq"] },
     ],
   }
 }
@@ -3829,7 +3917,7 @@ describe("prepareRegistry, on header actions", () => {
           actions: [{ type: "create" }],
         }
       },
-      'collection "settings": a singleton takes no admin "actions", as its page has no header',
+      'collection "settings": a singleton takes no admin "actions", as it has no table',
     ],
     [
       "a function that throws",

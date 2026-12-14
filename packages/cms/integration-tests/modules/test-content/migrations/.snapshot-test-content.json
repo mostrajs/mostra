@@ -28,6 +28,183 @@
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "mostra_status": {
+          "name": "mostra_status",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "'draft'",
+          "comment": null,
+          "enumItems": [
+            "draft",
+            "published"
+          ],
+          "mappedType": "enum"
+        },
+        "mostra_published_at": {
+          "name": "mostra_published_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "mostra_created_by": {
+          "name": "mostra_created_by",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "mostra_updated_by": {
+          "name": "mostra_updated_by",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamptz",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        }
+      },
+      "name": "test_faq",
+      "schema": "public",
+      "indexes": [
+        {
+          "keyName": "IDX_test_faq_deleted_at",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_test_faq_deleted_at\" ON \"test_faq\" (\"deleted_at\") WHERE deleted_at IS NULL"
+        },
+        {
+          "keyName": "test_faq_pkey",
+          "columnNames": [
+            "id"
+          ],
+          "composite": false,
+          "constraint": true,
+          "primary": true,
+          "unique": true
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {},
+      "nativeEnums": {}
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
           "nullable": true,
           "unique": false,
           "length": null,
@@ -506,6 +683,22 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "faq_id": {
+          "name": "faq_id",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamptz",
@@ -568,6 +761,15 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_test_section_recipe_id\" ON \"test_section\" (\"recipe_id\") WHERE deleted_at IS NULL"
         },
         {
+          "keyName": "IDX_test_section_faq_id",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE INDEX IF NOT EXISTS \"IDX_test_section_faq_id\" ON \"test_section\" (\"faq_id\") WHERE deleted_at IS NULL"
+        },
+        {
           "keyName": "IDX_test_section_deleted_at",
           "columnNames": [],
           "composite": false,
@@ -584,6 +786,15 @@
           "primary": false,
           "unique": false,
           "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_test_section_recipe_id_name_unique\" ON \"test_section\" (\"recipe_id\", \"mostra_name\") WHERE recipe_id IS NOT NULL AND mostra_parent_id IS NULL AND deleted_at IS NULL"
+        },
+        {
+          "keyName": "IDX_test_section_faq_id_name_unique",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_test_section_faq_id_name_unique\" ON \"test_section\" (\"faq_id\", \"mostra_name\") WHERE faq_id IS NOT NULL AND mostra_parent_id IS NULL AND deleted_at IS NULL"
         },
         {
           "keyName": "IDX_test_section_parent_id_name_unique",
@@ -608,8 +819,8 @@
       "checks": [
         {
           "name": "CHK_owner",
-          "expression": "num_nonnulls(recipe_id) = 1",
-          "definition": "check ((num_nonnulls(recipe_id) = 1))"
+          "expression": "num_nonnulls(recipe_id, faq_id) = 1",
+          "definition": "check ((num_nonnulls(recipe_id, faq_id) = 1))"
         }
       ],
       "foreignKeys": {
@@ -623,6 +834,19 @@
             "id"
           ],
           "referencedTableName": "public.test_recipe",
+          "deleteRule": "cascade",
+          "updateRule": "cascade"
+        },
+        "test_section_faq_id_foreign": {
+          "constraintName": "test_section_faq_id_foreign",
+          "columnNames": [
+            "faq_id"
+          ],
+          "localTableName": "public.test_section",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "public.test_faq",
           "deleteRule": "cascade",
           "updateRule": "cascade"
         }

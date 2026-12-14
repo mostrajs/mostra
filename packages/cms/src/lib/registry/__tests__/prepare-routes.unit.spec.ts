@@ -19,7 +19,8 @@ const LINKS_TABLE = {
 }
 
 /**
- * Builds the test config with the given routes, or none.
+ * Builds the test config with the given routes, or none. Given routes, the config leaves the FAQ out,
+ * so the routes need not reach it.
  *
  * @param routes - The routes; the test config's own when left out, none when `null`.
  * @returns The config.
@@ -33,6 +34,7 @@ const configWith = (
     delete config.admin!.routes
   } else if (routes !== undefined) {
     config.admin = { ...config.admin, routes }
+    config.collections = config.collections.filter(({ slug }) => slug !== "faq")
   }
 
   return config
@@ -93,6 +95,7 @@ describe("prepareRoutes", () => {
       ["recipe", "Recipes", undefined, ["recipe"], []],
       ["tag", "Tags", undefined, ["tag"], []],
       ["settings", "Settings", undefined, ["settings"], []],
+      ["faq", "FAQ", undefined, ["faq"], []],
       ["settings_link", "Links", undefined, ["settings_link"], []],
     ])
     expect(registry.collections.recipe.admin.route).toBe("recipe")

@@ -64,7 +64,7 @@ export const prepareCollection = (
     .map(({ name }) => name)
 
   validateSingleton(config, path)
-  validateEditMode(config, path)
+  const edit = validateEditMode(config, path)
   validateColumnTypes(description, DOCUMENT_COLUMN_TYPES, path)
   validateStatusColumn(description, path)
   validateColumnNames(description, [...DOCUMENT_COLUMNS, AREAS_RELATION], path)
@@ -131,7 +131,7 @@ export const prepareCollection = (
     admin: {
       useAsTitle: admin.useAsTitle,
       table: prepareCollectionTable(config, translationNs, path),
-      edit: config.singleton ? undefined : (admin.edit ?? "page"),
+      edit,
       description:
         admin.description === undefined
           ? undefined

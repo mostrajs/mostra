@@ -67,8 +67,8 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
     useAsTitle?: string
     /** The documents table, the default filled in; none for a singleton. */
     table?: TableConfig<TText>
-    /** Where a row is edited, `"page"` when left out; none for a singleton. */
-    edit?: "page" | "drawer"
+    /** Where a document is edited, the default filled in: `"page"` for a list, `"drawer"` for a singleton. */
+    edit: "page" | "drawer"
     description?: TText
     /** The form's sections, with their position filled in. */
     sections: RegistryLayoutSection<TText>[]

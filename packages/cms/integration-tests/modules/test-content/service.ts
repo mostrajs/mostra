@@ -1,6 +1,7 @@
 import { MedusaService } from "@medusajs/framework/utils"
 import {
   TestCallout,
+  TestFaq,
   TestRecipe,
   TestSection,
   TestSettings,
@@ -23,4 +24,5 @@ export default class TestContentModuleService extends MedusaService({
   TestTag,
   TestSettings,
   TestSettingsLink,
+  TestFaq,
 }) {}

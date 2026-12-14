@@ -86,7 +86,7 @@ const validateAction = (
 }
 
 /**
- * Checks that a singleton names no actions, as its page has no header.
+ * Checks that a singleton names no actions, as it has no table whose header holds them.
  *
  * @param configured - The config's `admin.actions`.
  * @param path - Where the config sits, for error messages.
@@ -95,7 +95,7 @@ const validateAction = (
 const validateSingletonActions = (configured: unknown, path: string): void => {
   if (configured) {
     throw buildConfigError(
-      `${path}: a singleton takes no admin "actions", as its page has no header`
+      `${path}: a singleton takes no admin "actions", as it has no table`
     )
   }
 }
@@ -133,7 +133,7 @@ const validateActions = (
 /**
  * Resolves the buttons in the header of a collection's table: for a list collection, its defaults - a
  * `route` button per child of its route, then **Create** - or the config's `actions`, a list replacing them or a
- * function of them, run once; for a singleton, none, as its page has no header.
+ * function of them, run once; for a singleton, none, as it has no table.
  *
  * @param config - The collection's config.
  * @param children - The slugs of the routes under the collection's, when its route shows it alone.

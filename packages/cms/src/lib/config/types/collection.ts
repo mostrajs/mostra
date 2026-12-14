@@ -52,8 +52,8 @@ export type CollectionConfig = ContentTypeConfig & {
    */
   drafts?: boolean
   /**
-   * `true` keeps the collection to one document, which cannot be deleted. A singleton has no areas and
-   * no drafts.
+   * `true` keeps the collection to one document, which cannot be deleted. A singleton has no drafts,
+   * and has areas only with `admin.edit` `"page"`.
    */
   singleton?: true
   /** `false` keeps the collection out of the store API; an object sets its store routes. */
@@ -81,10 +81,11 @@ export type CollectionConfig = ContentTypeConfig & {
      */
     table?: TableConfig
     /**
-     * Where a row of the collection's tables is edited: `"page"`, its document's page, by default, or
-     * `"drawer"`, a drawer over the table, saved live, which takes no drafts and no areas. A
-     * singleton takes none; a collection with `"page"` needs a route in `admin.routes`, as its rows
-     * open a page of its own.
+     * Where a document is edited: `"page"`, its document's page, or `"drawer"`, a drawer saved live,
+     * which takes no drafts and no areas. A list's rows open on `"page"` by default, or in a drawer over
+     * the table. A singleton's sections open in a drawer each by default, from their cards, or all
+     * together on `"page"`, the singleton's page, with one **Save**. A collection with `"page"` needs a
+     * route in `admin.routes`, as its documents open a page of their own.
      *
      * @example
      * edit: "drawer"
@@ -95,7 +96,7 @@ export type CollectionConfig = ContentTypeConfig & {
      * The buttons in the header of the collection's table: a list, which replaces the defaults, or a
      * function of the defaults, run once at start - a `route` button per child of its route in
      * `admin.routes`, in order, then `create`.
-     * A singleton takes none, as its page has no header.
+     * A singleton takes none, as it has no table.
      *
      * @example
      * actions: ({ defaultActions }) => [
@@ -106,9 +107,10 @@ export type CollectionConfig = ContentTypeConfig & {
     actions?: DefaultsValue<CollectionAction[], "defaultActions">
     /**
      * The sections of the collection's form, at least one: every field and every area sits in exactly
-     * one of them. A document's page draws a card per section under its header, and a singleton a card
-     * per section, each in its column, on the route that shows it. Other collections' tables stand on
-     * routes, `admin.routes`, not here.
+     * one of them. A document's page draws a card per section under its header. A singleton edited in
+     * drawers draws a card per section, each in its column, on the route that shows it. Every section
+     * of a singleton needs a `label`, which titles it in either mode. Other collections' tables stand
+     * on routes, `admin.routes`, not here.
      *
      * @example
      * sections: [

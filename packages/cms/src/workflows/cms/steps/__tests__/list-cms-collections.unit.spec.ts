@@ -26,6 +26,7 @@ const createTestModuleService = (count: number) => ({
   listAndCountTestTags: jest.fn(async () => [[], 0]),
   listAndCountTestSettings: jest.fn(async () => [[], 0]),
   listAndCountTestSettingsLinks: jest.fn(async () => [[], 0]),
+  listAndCountTestFaqs: jest.fn(async () => [[], 0]),
 })
 
 /**

@@ -86,6 +86,7 @@ const collectionOf = (): CollectionWithCount<ClientText> => ({
     table: {
       columns: [{ field: "title", label: tr("recipe.title") }],
     },
+    edit: "page",
     description: tr("recipe.description"),
     route: "recipe",
     actions: [
