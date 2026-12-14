@@ -12,7 +12,7 @@ Each media field shows a drop zone. Drag a file onto it, or click it to browse. 
 
 The file uploads when you save the document. If the upload fails, the field shows **Could not upload the file. Try again.**, and the document is not saved. If the save fails for another reason after the upload, save again: the file is already uploaded.
 
-The file keeps a cleaned name: lowercase letters without accents, digits and hyphens. `Zdjęcie #1.JPG` becomes `zdjecie-1.jpg`, and you find it in the library by that name.
+The file keeps a cleaned name: lowercase letters without accents, digits and hyphens. `Café photo #1.JPG` becomes `cafe-photo-1.jpg`, and you find it in the library by that name.
 
 ## Choosing from the library
 

@@ -124,7 +124,7 @@ Saving does not check the file type, as a stored file need not carry one.
 In the Admin, each media field shows a drop zone, and a library when the provider can be searched. [Media](../user-guide/media.md) in the user guide shows both. What sets them:
 
 - **Types and size.** The drop zone takes the types of the field's `admin.mimeTypes` and the provider's `maxFileSize`, and refuses any other file before uploading it.
-- **Uploads on save.** The Admin uploads a file when the editor saves the document, before it sends the document. If saving fails after the upload, the file stays in storage, and the next save uses it without uploading it again. The plugin cleans the file's name before the upload, so `Zdjęcie #1.JPG` is stored as `zdjecie-1.jpg`.
+- **Uploads on save.** The Admin uploads a file when the editor saves the document, before it sends the document. If saving fails after the upload, the file stays in storage, and the next save uses it without uploading it again. The plugin cleans the file's name before the upload, so `Café photo #1.JPG` is stored as `cafe-photo-1.jpg`.
 - **The library** shows when the provider has a `list` method. It lists the provider's records of the field's types, with a preview from `thumbnail_url`, or from `url` without one.
 
 [Admin API](../admin-api.md#media) lists the routes the picker uses.

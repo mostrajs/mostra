@@ -51,7 +51,7 @@ The plugin creates the provider in each workflow step that needs it, and passes 
 
 `FileMediaProvider` stores files through Medusa's File Module and has no table of its own. A field that uses it holds the file key from the File Module, so the field takes `stores: "id"` only.
 
-Before it stores a file, the plugin cleans the file's name, so the key holds no space, `#` or `?`. `Zdjęcie #1.JPG` is stored as `zdjecie-1.jpg`, with the suffix the file provider adds. [Provider members](#provider-members) explains `normalizeFilename`, which does it.
+Before it stores a file, the plugin cleans the file's name, so the key holds no space, `#` or `?`. `Café photo #1.JPG` is stored as `cafe-photo-1.jpg`, with the suffix the file provider adds. [Provider members](#provider-members) explains `normalizeFilename`, which does it.
 
 | Option | Type | Default | Description |
 |---|---|---|---|
@@ -137,7 +137,7 @@ Extend `AbstractMediaProvider` and name your class in the config.
 | `constructor(container, options)` | Inherited. Keeps the step's container as `this.container` and the options as `this.options`. Resolve the modules you need from `this.container`. |
 | `get maxFileSize()` | The largest upload, in bytes. Required. The upload route and the Admin's drop zone use it. |
 | `get mimeTypes()` | The MIME types an upload may have, exact or `type/*`. The default, `undefined`, accepts any type. |
-| `normalizeFilename(filename)` | Cleans the name of an uploaded file before the plugin calls `upload`. By default, the name becomes lowercase ASCII letters, digits and hyphens, and the extension lowercase: `Zdjęcie #1.JPG` becomes `zdjecie-1.jpg`, and a name with nothing left becomes `file`. Override it to keep another form. |
+| `normalizeFilename(filename)` | Cleans the name of an uploaded file before the plugin calls `upload`. By default, the name becomes lowercase ASCII letters, digits and hyphens, and the extension lowercase: `Café photo #1.JPG` becomes `cafe-photo-1.jpg`, and a name with nothing left becomes `file`. Override it to keep another form. |
 | `retrieve(values, by)` | Reads the records whose `id` or `url` is among `values`. `by` says which of the two, from the field's `stores`. Return the records in any order, and leave out the values you found no record for. |
 | `upload(file)` | Stores a `MediaUpload` and returns the record of the stored file. The plugin has already checked `mimeTypes` and `maxFileSize`, and cleaned the file's name with `normalizeFilename`. |
 | `delete(media)` | Removes what `upload` stored. The plugin calls it only to undo an upload when the upload's workflow fails. |
