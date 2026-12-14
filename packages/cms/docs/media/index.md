@@ -11,7 +11,7 @@ When the Admin or the Store API reads a document, the plugin asks the provider f
 Media has two layers, and you set up each one in its own place:
 
 - **The provider**, set by `media.provider` in your config, decides what a field can store. It uploads a file, reads records back, and searches them when it can. The plugin ships `FileMediaProvider`, and you can write your own.
-- **The storage** is up to the provider. `FileMediaProvider` hands files to Medusa's File Module. The file provider that your `medusa-config.ts` sets up for the File Module decides where the files end up, such as a local folder or S3.
+- **The storage** is up to the provider. `FileMediaProvider` hands files to Medusa's File Module. The file provider that your `medusa-config.ts` sets up for the File Module decides where the files end up, such as a local folder or S3. With S3, a file's URL is signed and expires. If your files are public, give `FileMediaProvider` a `publicUrl`, an address or a function, and the URL never changes. [`FileMediaProvider` public URLs](./providers.md#filemediaprovider-public-urls) explains it.
 
 ## Adding a media field
 
@@ -124,7 +124,7 @@ Saving does not check the file type, as a stored file need not carry one.
 In the Admin, each media field shows a drop zone, and a library when the provider can be searched. [Media](../user-guide/media.md) in the user guide shows both. What sets them:
 
 - **Types and size.** The drop zone takes the types of the field's `admin.mimeTypes` and the provider's `maxFileSize`, and refuses any other file before uploading it.
-- **Uploads on save.** The Admin uploads a file when the editor saves the document, before it sends the document. If saving fails after the upload, the file stays in storage, and the next save uses it without uploading it again.
+- **Uploads on save.** The Admin uploads a file when the editor saves the document, before it sends the document. If saving fails after the upload, the file stays in storage, and the next save uses it without uploading it again. The plugin cleans the file's name before the upload, so `Zdjęcie #1.JPG` is stored as `zdjecie-1.jpg`.
 - **The library** shows when the provider has a `list` method. It lists the provider's records of the field's types, with a preview from `thumbnail_url`, or from `url` without one.
 
 [Admin API](../admin-api.md#media) lists the routes the picker uses.
