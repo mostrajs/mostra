@@ -12,9 +12,9 @@ export type CreateCmsMediaInput = {
 }
 
 /**
- * Stores a file through the config's media provider and answers its record. Refuses a file of a type
- * outside the provider's `mimeTypes`, when it has them, and one over its `maxFileSize`, for a caller that
- * skips the route's parser.
+ * Stores a file through the config's media provider, under the name its `normalizeFilename` gives, and
+ * answers its record. Refuses a file of a type outside the provider's `mimeTypes`, when it has them, and
+ * one over its `maxFileSize`, for a caller that skips the route's parser.
  *
  * Compensation: the provider's `delete` removes the stored file.
  *
@@ -43,7 +43,7 @@ export const createCmsMediaStep = createStep(
     }
 
     const media = await provider.upload({
-      filename: input.filename,
+      filename: provider.normalizeFilename(input.filename),
       mimeType: input.mimeType,
       content,
     })

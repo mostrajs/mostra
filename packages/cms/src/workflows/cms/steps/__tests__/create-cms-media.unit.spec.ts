@@ -89,6 +89,24 @@ describe("createCmsMediaStep", () => {
     )
   })
 
+  it("stores the file under the name the provider's normalizeFilename gives", async () => {
+    const { container, fileModule } = buildContainer()
+
+    const { output } = await invoke(
+      {
+        filename: "Photo #1.PNG",
+        mimeType: "image/png",
+        content: Buffer.from("png bytes").toString("base64"),
+      },
+      { container }
+    )
+
+    expect(fileModule.createFiles).toHaveBeenCalledWith(
+      expect.objectContaining({ filename: "photo-1.png" })
+    )
+    expect(output.filename).toBe("photo-1.png")
+  })
+
   it("refuses a file over the provider's limit", async () => {
     const { container, fileModule } = buildContainer()
 

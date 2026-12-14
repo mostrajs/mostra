@@ -1,6 +1,8 @@
 import type { IFileModuleService } from "@medusajs/framework/types"
 import { MedusaError, Modules } from "@medusajs/framework/utils"
 import { isMimeTypeList } from "./is-mime-type-list"
+import { isPublicUrl } from "./is-public-url"
+import { formatPublicUrl, type PublicUrl } from "./format-public-url"
 import { AbstractMediaProvider } from "./abstract-media-provider"
 import type { Media, MediaUpload, MediaStore } from "./types/media"
 import { DEFAULT_MAX_FILE_SIZE } from "./constants/file-size"
@@ -11,29 +13,38 @@ export type FileMediaProviderOptions = {
   maxFileSize?: number
   /** The MIME types an upload may have, exact or `type/*`; any type when left out. */
   mimeTypes?: string[]
+  /**
+   * Where the files are public, for URLs that never change: an `http` or `https` address the file key
+   * is appended to, or a function that builds the URL from the key, encoded per segment. Left out, URLs
+   * come from the file provider, on S3 signed URLs that expire.
+   */
+  publicUrl?: PublicUrl
 }
 
 /**
  * The plugin's media provider over Medusa's File Module, with no table of its own: a media field holds
- * the file's key, and a record is what the File Module answers, `{ id, url }`. It cannot be searched,
- * because the File Module lists files only by key.
+ * the file's key, and a record is `{ id, url }`, its id the key. It cannot be searched, because the File
+ * Module lists files only by key.
  *
- * Its URLs are the file provider's: on S3, signed URLs that expire, as Medusa's own `retrieveFile`
- * answers them.
+ * With `publicUrl`, a URL is built from the key and never changes, with no call to the File Module.
+ * Without it, URLs are the file provider's, as Medusa's own `retrieveFile` answers them: on S3, signed
+ * URLs that expire and change on every read.
  */
 export class FileMediaProvider extends AbstractMediaProvider<FileMediaProviderOptions> {
   static identifier = "file"
   static stores: MediaStore[] = ["id"]
 
   /**
-   * Checks that `maxFileSize`, when given, is a positive number, and `mimeTypes` a list of MIME types.
+   * Checks that `maxFileSize`, when given, is a positive number, `mimeTypes` a list of MIME types, and
+   * `publicUrl` an address or a function.
    *
    * @param options - The config's `media.provider.options`.
-   * @throws When `maxFileSize` is not a positive number, or `mimeTypes` is empty or holds anything but a
-   * MIME type or a `type/*`.
+   * @throws When `maxFileSize` is not a positive number, `mimeTypes` is empty or holds anything but a
+   * MIME type or a `type/*`, or `publicUrl` is neither a function nor an `http` or `https` address
+   * without a query or a fragment.
    */
   static validateOptions(options: Record<string, unknown>): void {
-    const { maxFileSize, mimeTypes } = options
+    const { maxFileSize, mimeTypes, publicUrl } = options
 
     if (
       maxFileSize !== undefined &&
@@ -53,6 +64,13 @@ export class FileMediaProvider extends AbstractMediaProvider<FileMediaProviderOp
         `${FileMediaProvider.identifier} media provider: "mimeTypes" must list MIME types, such as "image/png" or "image/*"`
       )
     }
+
+    if (publicUrl !== undefined && !isPublicUrl(publicUrl)) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        `${FileMediaProvider.identifier} media provider: "publicUrl" must be an http or https address without a query or a fragment, or a function that takes the file key`
+      )
+    }
   }
 
   /** The options' `maxFileSize`, or 10 MB. */
@@ -66,9 +84,10 @@ export class FileMediaProvider extends AbstractMediaProvider<FileMediaProviderOp
   }
 
   /**
-   * Reads each file by its key. The File Module checks one key at a time, and a local file provider
-   * throws for a missing file, so the keys are read apart and a missing one is left out; a provider
-   * that does not check, such as S3, answers every key.
+   * Reads each file by its key. With `publicUrl`, builds each URL from its key and answers every key,
+   * as nothing is read. Without it, asks the File Module, which checks one key at a time; a local file
+   * provider throws for a missing file, so the keys are read apart and a missing one is left out, and a
+   * provider that does not check, such as S3, answers every key.
    *
    * Takes no `by`: the registry refuses a field that stores URLs with this provider.
    *
@@ -76,6 +95,15 @@ export class FileMediaProvider extends AbstractMediaProvider<FileMediaProviderOp
    * @returns The files found.
    */
   async retrieve(values: string[]): Promise<Media[]> {
+    const { publicUrl } = this.options
+
+    if (publicUrl) {
+      return values.map((key) => ({
+        id: key,
+        url: formatPublicUrl(publicUrl, key),
+      }))
+    }
+
     const fileModule = this.container.resolve<IFileModuleService>(Modules.FILE)
 
     const files = await Promise.all(
@@ -104,10 +132,12 @@ export class FileMediaProvider extends AbstractMediaProvider<FileMediaProviderOp
    * sends it.
    *
    * @param file - The file the Admin uploaded.
-   * @returns The File Module's key and URL, with the upload's name, type and size.
+   * @returns The File Module's key, with the URL `retrieve` answers for it under `publicUrl` or else the
+   * File Module's, and the upload's name, type and size.
    */
   async upload(file: MediaUpload): Promise<Media> {
     const fileModule = this.container.resolve<IFileModuleService>(Modules.FILE)
+    const { publicUrl } = this.options
 
     const { id, url } = await fileModule.createFiles({
       filename: file.filename,
@@ -118,7 +148,7 @@ export class FileMediaProvider extends AbstractMediaProvider<FileMediaProviderOp
 
     return {
       id,
-      url,
+      url: publicUrl ? formatPublicUrl(publicUrl, id) : url,
       filename: file.filename,
       mime_type: file.mimeType,
       size: file.content.length,
