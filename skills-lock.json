@@ -48,15 +48,15 @@
       "sourceType": "github"
     },
     "codee-medusa-plugin-delivery": {
-      "commit": "860e173d18c04cd5fcbed3be488b9e23e1dc094a",
-      "computedHash": "7d0f9b7a3a1cf9182ca2eb5ffa9cd54dbb193fc959fb48deafb933344d62d8c6",
+      "commit": "ba01eb7c1bd4f0724ae9de130bcf7bc87aa8e93a",
+      "computedHash": "4bfdf74bb77c4f8d9111a1b57a1e20c439dc484fae58c208819ce57c54c85ffb",
       "skillPath": "frameworks/medusa/codee-medusa-plugin-delivery/SKILL.md",
       "source": "codee-sh/codee-skills",
       "sourceType": "github"
     },
     "codee-medusa-plugin-docs": {
-      "commit": "6a8167bb7875a3c920cb99df911dc1b422a1f335",
-      "computedHash": "f389b4f96048aad92957a785e4db768e95eea8ab51acd68123b27e41fe4b6753",
+      "commit": "ba01eb7c1bd4f0724ae9de130bcf7bc87aa8e93a",
+      "computedHash": "bf8e40608b7465c8e971815f5ac2a27d264cbe46fcabc141c24fb1770868b972",
       "installMode": "copy",
       "skillPath": "frameworks/medusa/codee-medusa-plugin-docs/SKILL.md",
       "source": "codee-sh/codee-skills",
@@ -182,8 +182,8 @@
       "sourceType": "github"
     },
     "codee-writing-style": {
-      "commit": "860e173d18c04cd5fcbed3be488b9e23e1dc094a",
-      "computedHash": "76e304db09361c1cbee0d61f237c036c0693240d1861804dd336f65a27f141c7",
+      "commit": "ba01eb7c1bd4f0724ae9de130bcf7bc87aa8e93a",
+      "computedHash": "21822245f5511fbb9db87464a34a8900ae6213c05a09e2589f3048e95c46372d",
       "installMode": "copy",
       "skillPath": "general/codee-writing-style/SKILL.md",
       "source": "codee-sh/codee-skills",
@@ -246,16 +246,16 @@
       "sourceType": "github"
     },
     "mcloud-variables": {
-      "commit": "91734f2d0f9e6add65161885e15aefacb2252f0a",
-      "computedHash": "762074cb18cb538d7d7d62aef047f2e9a3ac75f07e8ca8ee1308e1103ad5f9c6",
+      "commit": "5744fc05282bf1f502c41358659c31d30564b39d",
+      "computedHash": "8c2338f2bdb77f152c5a5b20f127309a930a30e97608b316008f22f98df82d2a",
       "installMode": "copy",
       "skillPath": "plugins/medusa-cloud/skills/mcloud-variables/SKILL.md",
       "source": "medusajs/medusa-agent-skills",
       "sourceType": "github"
     },
     "using-medusa-cloud": {
-      "commit": "91734f2d0f9e6add65161885e15aefacb2252f0a",
-      "computedHash": "9ebaeac2d8b38a6f9e00761b42ddd36ae841435cdc10d4cf20efd71a368605ac",
+      "commit": "5744fc05282bf1f502c41358659c31d30564b39d",
+      "computedHash": "84c38f675fe8c4e927af4252de56f54bce97b3d642168a22313052f244e54a0f",
       "installMode": "copy",
       "skillPath": "plugins/medusa-cloud/skills/using-medusa-cloud/SKILL.md",
       "source": "medusajs/medusa-agent-skills",
