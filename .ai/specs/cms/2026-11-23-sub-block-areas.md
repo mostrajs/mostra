@@ -27,7 +27,7 @@ It also brings two things a collection's sections already have to a block's sect
 
 Storage, the store API and saved versions do not change.
 
-From [sub-column-prefix](./2026-12-07-sub-column-prefix.md) on (2026-12-07), the plugin's names in a host's
+From [sub-column-prefix](./ended/2026-12-07-sub-column-prefix.md) on (2026-12-07), the plugin's names in a host's
 models and in the APIs have the prefix `mostra_`: `mostra_status`, `mostra_rank`, `mostra_block_type` and
 the rest of its tables. The text here keeps the names it was built with.
 

@@ -53,13 +53,13 @@ rules are in [CODE_REVIEW.md](CODE_REVIEW.md).
   names must not meet theirs. What Medusa derives from the table's model has the prefix too: the model
   constant and its file, the service key, the generated methods, the Query and link names. Code has
   none: steps, workflows and their input, a service's own methods, types, routes and events. Why:
-  [sub-table-prefix](.ai/specs/cms/2026-12-06-sub-table-prefix.md).
+  [sub-table-prefix](.ai/specs/cms/ended/2026-12-06-sub-table-prefix.md).
 - **MUST start every name a package puts among a host's fields with `mostra_`,** with no package name after it: a
   column or a relation of a host's model, and a key of a document or a block in a request or an answer, such as
   `mostra_status` and `mostra_block_type`. A host cannot use the prefix, and the CMS refuses a table, a column, a
   relation or an area that does. New data goes to a table of the package first. It becomes a column of the
   host's model only when a list filters or orders by it, and is required only when the host turns its feature
-  on. Why: [sub-column-prefix](.ai/specs/cms/2026-12-07-sub-column-prefix.md).
+  on. Why: [sub-column-prefix](.ai/specs/cms/ended/2026-12-07-sub-column-prefix.md).
 - **MUST NOT cache or copy data only to avoid re-reading it.** Read a field where it is needed instead of
   building a map or buffer of values that already sit in memory; keep extra state only when the logic
   needs it (dedupe, collision detection, an index a diff walks).

@@ -1,10 +1,10 @@
 # One Prefix for the Plugin's Names in Content
 
 **Date:** 2026-12-07
-**Status:** active
+**Status:** done
 **Task:** MOS-44
 **Area:** backend | admin
-**Related:** [main-spec](./2026-11-04-main-spec.md) (D4, D7),
+**Related:** [main-spec](../2026-11-04-main-spec.md) (D4, D7),
 [sub-table-prefix](./2026-12-06-sub-table-prefix.md), [sub-model-columns](./2026-12-06-sub-model-columns.md)
 
 > Folder: `.ai/specs/cms/`
@@ -429,8 +429,7 @@ reads the status of a page change.
 
 ## Short Tracker
 
-- `done` - Phase 1 (1a to 1d)
-- `pending` - the release `0.3.0`, then the first host, on the user's word
+- `done` - Phase 1, released in 0.3.0
 
 ## Short Changelog
 
@@ -445,3 +444,4 @@ reads the status of a page change.
   The constants and the check sit in `config/`, `area/` and `model/`, not in `registry/`. `sub-table-prefix` was
   already released in `0.2.4`, so this release has its own changeset.
 - 2026-12-07 - The steps of the upgrade are in the release note only, not in the docs (user).
+- 2026-12-10 - Done: released in 0.3.0 (user). The first host's move goes to the main spec's Implementation Order.

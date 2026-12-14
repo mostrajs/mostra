@@ -144,7 +144,7 @@ the same number is refused. A document without versions sends `null` for both.
 - `GET /admin/cms/collections` - each collection's projection adds `autosave: { delay } | false`.
 - `POST .../documents/:id` - the body gains `mostra_autosave?: boolean` and
   `mostra_base_updated_at`, beside `mostra_base_version`, as they stand among the document's fields
-  ([sub-column-prefix](./2026-12-07-sub-column-prefix.md)); `mostra_autosave` on a collection without it answers 400.
+  ([sub-column-prefix](./ended/2026-12-07-sub-column-prefix.md)); `mostra_autosave` on a collection without it answers 400.
 - `POST .../publish`, `.../versions/:version_id/restore`, `.../discard` - the body gains
   `mostra_base_updated_at`.
 - `latest_version` adds `updated_at` and `autosave`; the history's versions add `autosave` and
