@@ -79,7 +79,7 @@ export abstract class AbstractMediaProvider<
   /**
    * Brings an upload's filename to the form the provider stores, before the CMS calls `upload`. By
    * default the name becomes a slug and the extension lowercase, so a file key holds no space, `#` or
-   * `?`: `Zdjęcie #1.JPG` becomes `zdjecie-1.jpg`, and a name with nothing left becomes `file`. A
+   * `?`: `Café photo #1.JPG` becomes `cafe-photo-1.jpg`, and a name with nothing left becomes `file`. A
    * provider overrides it to keep another form.
    *
    * @param filename - The name of the file the Admin uploaded.
