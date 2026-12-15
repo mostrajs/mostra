@@ -3,6 +3,7 @@ import { validateFieldSections } from "./validate-field-sections"
 import { validateScopeKeys } from "./validate-scope-keys"
 import { validateSectionKeys } from "./validate-section-keys"
 import { prepareLayoutTexts } from "./prepare-layout-texts"
+import { prepareSectionEdit } from "./prepare-section-edit"
 import type { RegistryField } from "../field/types/field"
 import type { ValidationScopeMode } from "../config/types/collection"
 import type { LayoutSectionConfig } from "../config/types/layout"
@@ -45,7 +46,7 @@ const validateOwnSections = (
  * @param editing - The collection's edit mode, its default filled in, and whether it is a singleton.
  * @param translationNs - The config's `admin.translationNs`.
  * @param path - Where the config sits, for error messages.
- * @returns The sections, in the main column unless placed on the side, each in the collection's mode.
+ * @returns The sections, in the main column unless placed on the side, each with how it is edited.
  * @throws When the collection has no sections, or at the first section that does not fit.
  */
 export const prepareFieldSections = (
@@ -83,7 +84,6 @@ export const prepareFieldSections = (
   return prepared.map((section) => ({
     ...section,
     position: section.position ?? "main",
-    edit: editing.edit,
-    sharesPage: editing.singleton && editing.edit === "page",
+    ...prepareSectionEdit(section, editing),
   }))
 }

@@ -7,38 +7,62 @@ const ERROR_TITLE = "An error occurred"
 test.describe(
   "the addresses of a singleton's sections",
   {
-    annotation: { type: "spec", description: "sub-section-edit-mode, E6" },
+    annotation: {
+      type: "spec",
+      description: "sub-section-edit-mode, E1 and E6",
+    },
   },
   () => {
     test("a section edited in a drawer opens by the address of its drawer alone", async ({
       page,
     }) => {
-      await test.step("its drawer opens with its own fields", async () => {
-        await page.goto("/app/cms/settings/sections/settings/note/edit")
+      await test.step("its drawer opens with its own field", async () => {
+        await page.goto("/app/cms/settings/sections/settings/main/edit")
         const drawer = page.getByRole("dialog")
         await expect(
-          drawer.getByRole("textbox", { name: /^Featured note/ })
-        ).toBeVisible()
-        await expect(
           drawer.getByRole("textbox", { name: /^Title/ })
-        ).toBeHidden()
+        ).toBeVisible()
+        await expect(drawer.getByRole("textbox")).toHaveCount(1)
       })
 
       await test.step("it has no page of its own", async () => {
-        await page.goto("/app/cms/settings/settings/singleton/note")
-        await expect(page.getByText(ERROR_TITLE)).toBeVisible()
-      })
-
-      await test.step("the singleton has no page", async () => {
-        await page.goto("/app/cms/settings/settings/singleton")
+        await page.goto("/app/cms/settings/settings/singleton/main")
         await expect(page.getByText(ERROR_TITLE)).toBeVisible()
       })
     })
 
-    test("a section that shares the singleton's page opens by the address of that page alone", async ({
+    test("a section on its own page opens by the address of that page alone", async ({
       page,
     }) => {
-      await test.step("the singleton's page opens with every section", async () => {
+      await test.step("its page opens with its own field", async () => {
+        await page.goto("/app/cms/settings/settings/singleton/note")
+        await expect(
+          page.getByRole("textbox", { name: /^Featured note/ })
+        ).toBeVisible()
+        await expect(page.getByRole("textbox")).toHaveCount(1)
+      })
+
+      await test.step("it has no drawer", async () => {
+        await page.goto("/app/cms/settings/sections/settings/note/edit")
+        await expect(page.getByText(ERROR_TITLE)).toBeVisible()
+      })
+    })
+
+    test("the singleton's page has only the sections that share it", async ({
+      page,
+    }) => {
+      await test.step("the section without a mode of its own is there, and the others are not", async () => {
+        await page.goto("/app/cms/settings/settings/singleton")
+        await expect(
+          page.getByRole("heading", { name: "Recipe", exact: true, level: 2 })
+        ).toBeVisible()
+        await expect(page.getByRole("textbox", { name: /^Title/ })).toBeHidden()
+        await expect(
+          page.getByRole("textbox", { name: /^Featured note/ })
+        ).toBeHidden()
+      })
+
+      await test.step("without a mode on any section, all of them are there", async () => {
         await page.goto("/app/cms/faq/faq/singleton")
         await expect(
           page.getByRole("textbox", { name: /^Title/ })
@@ -48,14 +72,14 @@ test.describe(
         ).toBeVisible()
       })
 
-      await test.step("it has no page of its own", async () => {
-        await page.goto("/app/cms/faq/faq/singleton/questions")
-        await expect(page.getByText(ERROR_TITLE)).toBeVisible()
-      })
-
-      await test.step("it has no drawer", async () => {
-        await page.goto("/app/cms/faq/sections/faq/faq/edit")
-        await expect(page.getByText(ERROR_TITLE)).toBeVisible()
+      await test.step("such a section has no page of its own and no drawer", async () => {
+        for (const address of [
+          "/app/cms/faq/faq/singleton/questions",
+          "/app/cms/faq/sections/faq/faq/edit",
+        ]) {
+          await page.goto(address)
+          await expect(page.getByText(ERROR_TITLE)).toBeVisible()
+        }
       })
     })
 

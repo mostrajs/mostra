@@ -55,8 +55,7 @@ export type CollectionConfig = ContentTypeConfig & {
    */
   drafts?: boolean
   /**
-   * `true` keeps the collection to one document, which cannot be deleted. A singleton has no drafts,
-   * and has areas only with `admin.edit` `"page"`.
+   * `true` keeps the collection to one document, which cannot be deleted. A singleton has no drafts.
    */
   singleton?: true
   /**
@@ -95,11 +94,12 @@ export type CollectionConfig = ContentTypeConfig & {
      */
     table?: TableConfig
     /**
-     * Where a document is edited: `"page"`, its document's page, or `"drawer"`, a drawer saved live,
-     * which takes no drafts and no areas. A list's rows open on `"page"` by default, or in a drawer over
-     * the table. A singleton's sections open in a drawer each by default, from their cards, or all
-     * together on `"page"`, the singleton's page, with one **Save**. A collection with `"page"` needs a
-     * route in `admin.routes`, as its documents open a page of their own.
+     * Where a document is edited. A list's rows open on `"page"` by default, each document's own page, or
+     * in a `"drawer"` over the table, saved live, which takes no drafts and no areas. For a singleton it
+     * is the mode of the sections that name no `edit` of their own: a `"drawer"` each by default, from
+     * their cards, or all together on `"page"`, the singleton's page, with one **Save**. A section with
+     * areas never opens in a drawer: under `"drawer"` it opens on a page of its own. A collection with
+     * `"page"` needs a route in `admin.routes`, as its documents open a page of their own.
      *
      * @example
      * edit: "drawer"
@@ -121,10 +121,10 @@ export type CollectionConfig = ContentTypeConfig & {
     actions?: DefaultsValue<CollectionAction[], "defaultActions">
     /**
      * The sections of the collection's form, at least one: every field and every area sits in exactly
-     * one of them. A document's page draws a card per section under its header. A singleton edited in
-     * drawers draws a card per section, each in its column, on the route that shows it. Every section
-     * of a singleton needs a `label`, which titles it in either mode. Other collections' tables stand
-     * on routes, `admin.routes`, not here.
+     * one of them. A document's page draws a card per section under its header. A singleton draws a card
+     * per section, each in its column, on the route that shows it, and each opens as its `edit` says.
+     * Every section of a singleton needs a `label`, which titles it in either mode. Other collections'
+     * tables stand on routes, `admin.routes`, not here.
      *
      * @example
      * sections: [

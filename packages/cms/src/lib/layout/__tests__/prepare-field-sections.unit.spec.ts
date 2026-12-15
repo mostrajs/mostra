@@ -46,30 +46,6 @@ describe("prepareFieldSections", () => {
     ])
   })
 
-  it.each<["page" | "drawer", boolean]>([
-    ["drawer", false],
-    ["page", true],
-  ])(
-    "gives every section of a singleton edited in %s mode that mode, and says whether they share its page",
-    (edit, sharesPage) => {
-      const config = buildTestConfig()
-      const settings = config.collections.find(
-        ({ slug }) => slug === "settings"
-      )!
-      settings.admin = { ...settings.admin, edit }
-
-      const { sections } = prepareRegistry(config).collections.settings.admin
-
-      expect(sections.length).toBeGreaterThan(1)
-      expect(
-        sections.every(
-          (section) =>
-            section.edit === edit && section.sharesPage === sharesPage
-        )
-      ).toBe(true)
-    }
-  )
-
   it.each(["page", "drawer"] as const)(
     "gives a list's sections its %s mode, and no shared page",
     (edit) => {

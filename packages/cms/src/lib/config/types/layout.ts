@@ -97,11 +97,14 @@ export type LayoutItemConfig<TText = ConfigText> =
 
 /** A section of the Admin's form that lays the document's fields and areas out; it stores nothing. */
 export type LayoutSectionConfig<TText = ConfigText> = {
-  /** The name the section goes by, unique among the collection's sections. */
+  /**
+   * The name the section goes by, unique among the collection's sections. A singleton's section has it
+   * in its address, so it takes lowercase letters, digits, `_` and `-` only.
+   */
   key: string
   /**
    * The section's heading. A section without one draws its fields with no heading, such as the one
-   * section of a small form; a singleton's sections need one, as it titles their card and drawer.
+   * section of a small form; a singleton's sections need one, as it titles their card and their form.
    */
   label?: TText
   description?: TText
@@ -111,10 +114,21 @@ export type LayoutSectionConfig<TText = ConfigText> = {
   areas?: string[]
   /** `main`, the form's main column, or `side`, the column beside it; `main` when left out. */
   position?: "main" | "side"
+  /**
+   * Where a singleton's section is edited, in place of the singleton's `admin.edit`: `"drawer"`, or
+   * `"page"`, a page of its own with its own **Save**. Left out, the section takes `admin.edit`: its
+   * drawer, or the singleton's page, which it shares with the other sections that leave it out. A section
+   * with areas takes no `"drawer"`, and left out under a drawer it opens on a page of its own. A list's
+   * section takes none, as a list's document is edited whole.
+   *
+   * @example
+   * edit: "page"
+   */
+  edit?: "page" | "drawer"
 }
 
 /** A section of a block's card, under the card's other fields: it holds fields only. */
 export type LayoutBlockSectionConfig<TText = ConfigText> = Omit<
   LayoutSectionConfig<TText>,
-  "key" | "areas" | "position" | "label"
+  "key" | "areas" | "position" | "edit" | "label"
 > & { label: TText }

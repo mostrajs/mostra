@@ -4,7 +4,7 @@ import type { LayoutSectionConfig } from "../../config/types/layout"
 export type RegistryLayoutSection<TText = ClientText> =
   LayoutSectionConfig<TText> & {
     position: "main" | "side"
-    /** What **Edit** of the section opens. A section of a list has its collection's mode, which nothing reads. */
+    /** Where the section is edited. A section of a list has its collection's mode, which nothing reads. */
     edit: "page" | "drawer"
     /** Whether the section is edited on the singleton's page, together with the others that share it. */
     sharesPage: boolean

@@ -18,6 +18,8 @@ import { validateSingleton } from "./validate-singleton"
 import { validateEditMode } from "./validate-edit-mode"
 import { listEditPlaces } from "./list-edit-places"
 import { validateDocumentScope } from "./validate-document-scope"
+import { validateRequiredColumns } from "./validate-required-columns"
+import { validateSectionEdits } from "./validate-section-edits"
 import { validateScopeMode } from "./validate-scope-mode"
 import { validateScopeRules } from "./validate-scope-rules"
 import { validateTableColumns } from "./validate-table-columns"
@@ -126,6 +128,9 @@ export const prepareCollection = (
     translationNs,
     path
   )
+
+  validateSectionEdits(config, path)
+
   const requiredColumns = rowColumns
     .filter(
       (column) =>
@@ -140,11 +145,15 @@ export const prepareCollection = (
   )
 
   if (config.singleton) {
-    validateScopeRules(schemas.model, validationScopes, path)
-  }
+    const places = listEditPlaces(sections)
 
-  if (config.singleton && validationScope === "document") {
-    validateDocumentScope(fields, areas, listEditPlaces(sections, edit), path)
+    validateScopeRules(schemas.model, validationScopes, path)
+
+    if (validationScope === "document") {
+      validateDocumentScope(fields, areas, places, path)
+    }
+
+    validateRequiredColumns(requiredColumns, places, path)
   }
 
   const storeColumns = listStoreColumns(

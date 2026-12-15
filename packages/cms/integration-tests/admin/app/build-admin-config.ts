@@ -88,6 +88,44 @@ const buildFaqWithSections = (faq: CollectionConfig): CollectionConfig => ({
 })
 
 /**
+ * Edits each field of the settings in a section of its own, each in its own way: the title in a drawer, the
+ * note on a page of its own, and the recipe on the page of the singleton.
+ *
+ * @param settings - The settings' config.
+ * @returns The config with three sections.
+ */
+const buildSettingsWithEdits = (
+  settings: CollectionConfig
+): CollectionConfig => ({
+  ...settings,
+  admin: {
+    ...settings.admin,
+    edit: "page",
+    sections: [
+      { key: "main", label: "Settings", fields: ["title"], edit: "drawer" },
+      {
+        key: "note",
+        label: "Note",
+        fields: ["featured_note"],
+        position: "side",
+        edit: "page",
+      },
+      { key: "recipe", label: "Recipe", fields: ["featured_recipe_id"] },
+    ],
+  },
+})
+
+/** What changes in the config of a collection, by its slug. */
+const CHANGES: Record<
+  string,
+  (collection: CollectionConfig) => CollectionConfig
+> = {
+  recipe: buildRecipeWithTabs,
+  faq: buildFaqWithSections,
+  settings: buildSettingsWithEdits,
+}
+
+/**
  * Builds the config the browser tests of the Admin run on: the one of the unit and the HTTP tests, with
  * the forms those tests do not need.
  *
@@ -98,14 +136,8 @@ export const buildAdminConfig = (): Config => {
 
   return {
     ...config,
-    collections: config.collections.map((collection) => {
-      if (collection.slug === "recipe") {
-        return buildRecipeWithTabs(collection)
-      }
-
-      return collection.slug === "faq"
-        ? buildFaqWithSections(collection)
-        : collection
-    }),
+    collections: config.collections.map(
+      (collection) => CHANGES[collection.slug]?.(collection) ?? collection
+    ),
   }
 }

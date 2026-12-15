@@ -91,19 +91,16 @@ const configWithModel = (
 
 /**
  * Builds the test config with the recipe, which has areas, made a singleton without drafts and without
- * a table, edited as given.
+ * a table, edited on its page.
  *
- * @param edit - The recipe's `admin.edit`, left out when `undefined`.
  * @returns The config.
  */
-const buildRecipeSingletonConfig = (
-  edit: "page" | "drawer" | undefined
-): Config => {
+const buildRecipeSingletonConfig = (): Config => {
   const config = buildTestConfig()
   const recipe = config.collections[0]
   recipe.singleton = true
   recipe.drafts = false
-  recipe.admin = { ...recipe.admin, table: undefined, edit }
+  recipe.admin = { ...recipe.admin, table: undefined, edit: "page" }
 
   return config
 }
@@ -207,25 +204,16 @@ describe("prepareRegistry", () => {
   })
 
   it("prepares a singleton with areas edited on its page", () => {
-    const recipe = prepareRegistry(buildRecipeSingletonConfig("page"))
-      .collections.recipe
+    const recipe = prepareRegistry(buildRecipeSingletonConfig()).collections
+      .recipe
 
     expect(recipe.singleton).toBe(true)
     expect(recipe.admin.edit).toBe("page")
     expect(recipe.areas.map(({ name }) => name)).toEqual(["sections"])
   })
 
-  it.each([
-    ["no edit mode", undefined],
-    ["the drawer", "drawer" as const],
-  ])("refuses a singleton with areas and %s", (_name, edit) => {
-    expect(errorOf(buildRecipeSingletonConfig(edit))).toContain(
-      'collection "recipe": a singleton with areas needs admin "edit" "page", as a drawer has no blocks'
-    )
-  })
-
   it("refuses a singleton edited on its page with drafts", () => {
-    const config = buildRecipeSingletonConfig("page")
+    const config = buildRecipeSingletonConfig()
     config.collections[0].drafts = true
 
     expect(errorOf(config)).toContain(

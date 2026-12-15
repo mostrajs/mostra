@@ -1,21 +1,23 @@
 import { listValidationScopes } from "../layout/list-validation-scopes"
 import type { RegistryLayoutSection } from "../layout/types/layout-section"
-import type { PreparedCollection } from "./types/collection"
 
 /**
  * Lists the places a singleton's sections are edited in, each by the fields and areas its form sends
- * together: a place per section in drawers, and one for all of them on the singleton's page.
+ * together: one for the sections that share the singleton's page, and one per section with a drawer or a
+ * page of its own.
  *
  * @param sections - The singleton's sections, checked.
- * @param edit - The singleton's `admin.edit`, its default filled in.
  * @returns Per place, the names of its fields and areas.
  */
 export const listEditPlaces = (
-  sections: Pick<RegistryLayoutSection, "fields" | "areas">[],
-  edit: PreparedCollection["admin"]["edit"]
+  sections: Pick<RegistryLayoutSection, "fields" | "areas" | "sharesPage">[]
 ): string[][] => {
-  const forms =
-    edit === "page" ? [sections] : sections.map((section) => [section])
+  const shared = sections.filter(({ sharesPage }) => sharesPage)
+  const alone = sections.filter(({ sharesPage }) => !sharesPage)
+  const forms = [
+    ...(shared.length ? [shared] : []),
+    ...alone.map((section) => [section]),
+  ]
 
   // A form sends every part of its sections, so its names are those of one scope over them all.
   return forms.flatMap((form) =>

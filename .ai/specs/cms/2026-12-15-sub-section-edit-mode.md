@@ -962,9 +962,12 @@ every tab, so a save is never less strict than the config says.
      makes the three checks of a section's mode and the check of a singleton's key. `validateEditMode`
      keeps the check of areas in a drawer for a list alone. `listEditPlaces` follows each section's mode,
      and the check of the required columns uses it. The JSDoc of `admin.edit` and `singleton` follows.
+     `prepareSectionEdit` in `src/lib/layout/` works out `edit` and `sharesPage` of one section. The settings of
+     the browser tests get a section in a drawer, one on its own page and one on the singleton's page.
    - **Verification:** registry unit tests: each cell of the table in "Contracts", and each error. A list's
      section keeps any key. The FAQ of the test module, whose title is `NOT NULL`, still starts. A browser test
      of a section on its own page: the card that opens it, its save, and the singleton's page without it.
+   - **Verified:** 2026-12-15, the unit tests, both typechecks and all 30 browser tests pass.
 
 4. **P4.4 - The walkthrough in the first host**
    - **Outcome:** its product page settings edit shipping and returns in a drawer, and the FAQ on its own page.
@@ -1000,8 +1003,8 @@ every tab, so a save is never less strict than the config says.
 - `done` - Phase 1 and Phase 2
 - `done` - Phase 3 / P3.1 to P3.3
 - `pending` - Phase 3 / P3.4: the walkthrough of the cards and the marks in the first host
-- `done` - Phase 4 / P4.1 and P4.2: a section's mode in the registry, and the page of a section
-- `pending` - Phase 4 / P4.3: `edit` on a section, and what the start refuses
+- `done` - Phase 4 / P4.1 to P4.3
+- `in_progress` - Phase 4 / P4.4: the first host's config is changed and works in general (user, 2026-12-15). The rows of the edge cases are not confirmed one by one
 
 ## Short Changelog
 
