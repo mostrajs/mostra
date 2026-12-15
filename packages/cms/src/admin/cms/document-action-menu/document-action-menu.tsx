@@ -19,6 +19,8 @@ type DocumentActionMenuProps = {
   document: AdminDocument
   /** The number of the version the form edits, sent with a discard. */
   baseVersion: number | null
+  /** Called once the draft is discarded, as the form then holds outdated values. */
+  onDiscarded: () => void
   /** Called with the message of a discard from an outdated form. */
   onStale: (message: string) => void
 }
@@ -28,13 +30,14 @@ type DocumentActionMenuProps = {
  * which returns it to its published content and keeps the draft in the history, and **Delete**, each
  * behind a confirmation. A deleted document's page goes back to the table.
  *
- * @param props - The collection, the document, the form's version, and the callback for an outdated
- * form.
+ * @param props - The collection, the document, the form's version, and the callbacks for a discard and
+ * for an outdated form.
  */
 export const DocumentActionMenu = ({
   collection,
   document,
   baseVersion,
+  onDiscarded,
   onStale,
 }: DocumentActionMenuProps) => {
   const { t } = useAdminTranslation()
@@ -67,6 +70,7 @@ export const DocumentActionMenu = ({
       {
         onSuccess: () => {
           toast.success(t("documents.discard.success"))
+          onDiscarded()
         },
         onError: (error) => {
           if (isStaleVersionMessage(error.message)) {

@@ -4,6 +4,7 @@ import type { ClientCollection } from "../../../lib/collection/types/collection"
 import { buildDocumentSchema } from "../../../lib/document/build-document-schema"
 import { mapDocumentBlocks } from "../../../lib/document/map-document-blocks"
 import { buildFieldDefaults } from "../common/utils/build-field-defaults"
+import { normalizeEmptyValue } from "../common/utils/normalize-empty-value"
 import type { DocumentFormValues } from "../common/types/document-form"
 import type { BlockPlace } from "../../../lib/document/types/document-shape"
 import type { DocumentSchemaMode } from "../../../lib/document/types/document-schema"
@@ -62,15 +63,6 @@ export const buildEditDefaults = (
 }
 
 /**
- * Turns an emptied input into `null`, which clears its column whatever its kind.
- *
- * @param value - The input's value.
- * @returns `null` for an empty text or an empty list, the value otherwise.
- */
-const emptyValueToNull = (value: unknown): unknown =>
-  value === "" || (Array.isArray(value) && value.length === 0) ? null : value
-
-/**
  * Sends every emptied input as `null`, the document's and its blocks' at any depth, and keeps each
  * area a list, an empty one included.
  *
@@ -89,7 +81,7 @@ const emptyToNull =
             column,
             type?.areas.some(({ name }) => name === column)
               ? value
-              : emptyValueToNull(value),
+              : normalizeEmptyValue(value),
           ])
         )
     )
@@ -99,7 +91,7 @@ const emptyToNull =
         key,
         collection.areas.some(({ name }) => name === key)
           ? value
-          : emptyValueToNull(value),
+          : normalizeEmptyValue(value),
       ])
     )
   }
@@ -107,7 +99,7 @@ const emptyToNull =
 /**
  * Builds the form's schema from the collection's schema, the one the server checks, over the fields and
  * areas the form edits: `shape` for a draft, `publish` for a published document, which keeps what its
- * publish required.
+ * publish required. An optional validation scope passes empty or complete, as on the server.
  *
  * @param collection - The document's collection, reduced to what the form edits.
  * @param mode - The schema's mode.
@@ -121,46 +113,33 @@ export const buildEditSchema = (
   z.object({
     document: z.preprocess(
       emptyToNull(collection),
-      // The form leaves out the fields it does not show, so only those it holds are required.
-      buildDocumentSchema(z, collection, { mode, partial: true })
+      // The form hands over only the part to check, so only the fields it holds are required.
+      buildDocumentSchema(z, collection, {
+        mode,
+        partial: true,
+        scopes: collection.validationScopes,
+      })
     ),
   }) as unknown as z.ZodType<DocumentFormValues, DocumentFormValues>
 
 /**
- * Builds the body of a save: the values to send without the areas left as they opened, so the server
- * keeps their rows as they are, and the number of the version the form edits.
+ * Builds the body of a save: the values to send and the number of the version the form edits.
  *
- * @param collection - The document's collection, reduced to what the form edits.
  * @param values - The values to send, the chosen files uploaded.
- * @param current - The form's values as the editor left them.
- * @param defaults - The values the form opened with.
  * @param baseVersion - The number of the version the form edits; `null` for a document without versions.
  * @returns The body.
  */
 export const buildUpdatePayload = (
-  collection: ClientCollection,
   values: Record<string, unknown>,
-  current: Record<string, unknown>,
-  defaults: Record<string, unknown>,
   baseVersion: number | null
-): Record<string, unknown> => {
-  const unchangedAreas = collection.areas
-    .map(({ name }) => name)
-    .filter(
-      (name) => JSON.stringify(current[name]) === JSON.stringify(defaults[name])
-    )
-
-  return {
-    ...Object.fromEntries(
-      Object.entries(values).filter(([key]) => !unchangedAreas.includes(key))
-    ),
-    mostra_base_version: baseVersion,
-  }
-}
+): Record<string, unknown> => ({
+  ...values,
+  mostra_base_version: baseVersion,
+})
 
 /**
  * Builds the body of a document's first save: its values without the fields left empty, so their
- * columns keep their defaults, and with every area, an empty one included.
+ * columns keep their defaults.
  *
  * @param values - The values to send, the chosen files uploaded.
  * @returns The body.

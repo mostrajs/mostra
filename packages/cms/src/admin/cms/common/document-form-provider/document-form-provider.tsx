@@ -25,6 +25,13 @@ type DocumentFormContextValue = {
   documentId?: string
   /** Per field, the value the form wrote itself last, shared by the slug fill and the check. */
   autoFilled: MutableRefObject<Record<string, string>>
+  /**
+   * Picks the fields the live validation checks out of the form's, or `undefined` for none. Left out,
+   * as in the create form, it checks every field.
+   */
+  pickCheckedFields?: (
+    fields: Record<string, unknown>
+  ) => Record<string, unknown> | undefined
   /** Called with whether a unique field's current value is taken. */
   onTakenChange: (column: string, taken: boolean) => void
   /** Called with the server errors the live validation shows now. */
@@ -60,6 +67,7 @@ export const DocumentFormProvider = ({
   collection,
   documentId,
   autoFilled,
+  pickCheckedFields,
   onTakenChange,
   onServerErrorsChange,
   wholeCollection,
@@ -72,6 +80,7 @@ export const DocumentFormProvider = ({
       collection,
       documentId,
       autoFilled,
+      pickCheckedFields,
       onTakenChange,
       onServerErrorsChange,
     }),
@@ -80,6 +89,7 @@ export const DocumentFormProvider = ({
       collection,
       documentId,
       autoFilled,
+      pickCheckedFields,
       onTakenChange,
       onServerErrorsChange,
     ]

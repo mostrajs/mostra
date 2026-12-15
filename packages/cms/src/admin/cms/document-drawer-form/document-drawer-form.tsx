@@ -1,4 +1,3 @@
-import { zodResolver } from "@hookform/resolvers/zod"
 import { Button, Drawer, Heading, Text, toast } from "@medusajs/ui"
 import { useQueryClient } from "@tanstack/react-query"
 import { useMemo } from "react"
@@ -27,9 +26,9 @@ import { collectFormMedia } from "../document-edit-form/collect-form-media"
 import {
   buildCreatePayload,
   buildEditDefaults,
-  buildEditSchema,
   buildUpdatePayload,
 } from "../document-edit-form/config"
+import { useChangedScopes } from "../document-edit-form/hooks/use-changed-scopes"
 import type { AdminDocument } from "../../../workflows/cms/types/admin-document"
 
 type DocumentDrawerFormProps = {
@@ -48,9 +47,12 @@ type DocumentDrawerFormProps = {
 }
 
 /**
- * Edits sections of a document without drafts in a drawer and checks and saves their fields alone, live
- * at once: the first save of a singleton creates the document with them, a later one updates it. Several
- * sections show under their headings, the side ones last, and a single one under the drawer's own.
+ * Edits sections of a document without drafts in a drawer and saves them live at once: the first save of
+ * a singleton creates the document with them, a later one updates it. Several sections show under their
+ * headings, the side ones last, and a single one under the drawer's own.
+ *
+ * It checks and sends the validation scopes the editor changed, or every field it shows when nothing
+ * changed.
  *
  * The fields, the live validation and the media work as in the document form. A save the server refuses
  * shows each error on its field, and the rest in a toast that names their places. A first save refused
@@ -83,10 +85,6 @@ export const DocumentDrawerForm = ({
     return [...main, ...side]
   }, [formCollection, fields])
 
-  const resolver = useMemo(
-    () => zodResolver(buildEditSchema(formCollection, "shape")),
-    [formCollection]
-  )
   const initialMedia = useMemo(
     () => (document ? collectFormMedia(formCollection, document) : []),
     [formCollection, document]
@@ -100,11 +98,15 @@ export const DocumentDrawerForm = ({
     () => buildEditDefaults(collection, document ?? {}).document,
     [collection, document]
   )
+  const { resolver, autoFilled, pickCheckedFields } = useChangedScopes(
+    formCollection,
+    defaultValues.document
+  )
   const form = useForm<DocumentFormValues>({ resolver, defaultValues })
   const { mediaRecords, mediaSource, uploadPending, isUploading } =
     useDocumentFormMedia(form, initialMedia)
   const isSaving = create.isPending || update.isPending || isUploading
-  const { autoFilled, onServerErrorsChange, onTakenChange, blockSave } =
+  const { onServerErrorsChange, onTakenChange, blockSave } =
     useDocumentFormChecks(form)
 
   /**
@@ -133,7 +135,7 @@ export const DocumentDrawerForm = ({
       return
     }
 
-    // The chosen files are uploaded first, and the section sent with their stored values.
+    // The chosen files are uploaded first, and the changes sent with their stored values.
     const values = await uploadPending(formValues)
 
     if (!values) {
@@ -149,16 +151,10 @@ export const DocumentDrawerForm = ({
     }
 
     if (document) {
-      await update.mutateAsync(
-        buildUpdatePayload(
-          formCollection,
-          values,
-          form.getValues("document"),
-          defaultValues.document,
-          null
-        ),
-        { onSuccess, onError }
-      )
+      await update.mutateAsync(buildUpdatePayload(values, null), {
+        onSuccess,
+        onError,
+      })
       return
     }
 
@@ -187,6 +183,7 @@ export const DocumentDrawerForm = ({
         storedValues={storedValues}
         documentId={document?.id}
         autoFilled={autoFilled}
+        pickCheckedFields={pickCheckedFields}
         onTakenChange={onTakenChange}
         onServerErrorsChange={onServerErrorsChange}
       >

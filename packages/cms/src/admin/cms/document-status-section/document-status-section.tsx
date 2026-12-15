@@ -8,7 +8,10 @@ import {
   usePrompt,
 } from "@medusajs/ui"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
-import { useDocumentStatus } from "../../hooks/api/documents/documents"
+import {
+  type AdminDocumentResponse,
+  useDocumentStatus,
+} from "../../hooks/api/documents/documents"
 import type { AdminDocument } from "../../../workflows/cms/types/admin-document"
 
 type DocumentStatusSectionProps = {
@@ -20,8 +23,12 @@ type DocumentStatusSectionProps = {
   baseVersion: number | null
   /** Whether the form holds changes not saved yet, which a publish would leave out. */
   hasUnsavedChanges: boolean
+  /** Called with the answer of a publish, whose version the form edits from then on. */
+  onPublished: (response: AdminDocumentResponse) => void
   /** Called with the message of a publish the server refused, to show its lines on the fields. */
   onPublishRefused: (message: string) => void
+  /** Called once the document is unpublished, which makes a new version of its latest content. */
+  onUnpublished: () => void
 }
 
 /**
@@ -36,14 +43,16 @@ type DocumentStatusSectionProps = {
  * sends the version's number, so a colleague's newer draft is not published unseen.
  *
  * @param props - The collection, the document, whether the form holds unsaved changes, and the
- * callback for a refused publish.
+ * callbacks for a publish, a refused one and an unpublish.
  */
 export const DocumentStatusSection = ({
   collection,
   document,
   baseVersion,
   hasUnsavedChanges,
+  onPublished,
   onPublishRefused,
+  onUnpublished,
 }: DocumentStatusSectionProps) => {
   const { t } = useAdminTranslation()
   const prompt = usePrompt()
@@ -71,8 +80,9 @@ export const DocumentStatusSection = ({
     await publish.mutateAsync(
       { mostra_base_version: baseVersion },
       {
-        onSuccess: () => {
+        onSuccess: (response) => {
           toast.success(t("documents.publishing.published"))
+          onPublished(response)
         },
         onError: (error) => onPublishRefused(error.message),
       }
@@ -97,6 +107,7 @@ export const DocumentStatusSection = ({
     await unpublish.mutateAsync(undefined, {
       onSuccess: () => {
         toast.success(t("documents.publishing.unpublished"))
+        onUnpublished()
       },
       onError: (error) => {
         toast.error(t("documents.publishing.unpublishFailed"), {

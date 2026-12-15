@@ -62,8 +62,9 @@ export type CollectionConfig = ContentTypeConfig & {
   /**
    * What a save checks together: the required fields and the areas of each validation scope it changes.
    * `"section"`, the default, makes every section a scope, without the tabs, collapsibles and groups
-   * that set `validationScope: true`. `"document"` makes the whole document one scope, so every save
-   * needs all of it. A publish and the create of a list's document check the whole document either way.
+   * that set `validationScope: true`, each of which passes empty or complete. `"document"` makes the
+   * whole document one scope, so every save needs all of it. A publish and the create of a list's
+   * document check the whole document either way.
    *
    * @example
    * validationScope: "document"

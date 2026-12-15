@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button, FocusModal, Heading, Text, toast } from "@medusajs/ui"
-import { useMemo } from "react"
+import { useMemo, useRef } from "react"
 import { useForm } from "react-hook-form"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import type { ClientCollection } from "../../../lib/collection/types/collection"
@@ -71,7 +71,9 @@ export const DocumentCreateForm = ({
   const { mediaRecords, mediaSource, uploadPending, isUploading } =
     useDocumentFormMedia(form, [])
   const isSaving = isPending || isUploading
-  const { autoFilled, onServerErrorsChange, onTakenChange, blockSave } =
+  // Per field, the value the form wrote itself last, so the editor's own typing can be told apart.
+  const autoFilled = useRef<Record<string, string>>({})
+  const { onServerErrorsChange, onTakenChange, blockSave } =
     useDocumentFormChecks(form)
 
   const onSubmit = form.handleSubmit(async ({ document }) => {

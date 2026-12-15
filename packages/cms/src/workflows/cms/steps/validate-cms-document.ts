@@ -205,7 +205,8 @@ const findUnsentAreaErrors = (
  * holds.
  *
  * With `submitted`, a save checks only the validation scopes the body touches, each whole: its fields,
- * its areas, and, in a singleton, the number of blocks stored in an area the body leaves out. A slug the
+ * its areas, and, in a singleton, the number of blocks stored in an area the body leaves out. An optional
+ * scope, such as a tab with `validationScope`, passes when the save leaves all of it empty. A slug the
  * server filled in is checked alone, and a singleton's create needs the columns the model requires. A
  * field outside them blocks nothing, whatever it holds, though the collection's rules read it. The whole
  * document is checked without `submitted`, for a new document of a list, and in a collection whose
@@ -260,6 +261,7 @@ export const validateCmsDocumentStep = createStep(
     const shapeErrors = findDocumentErrors(registry, collection, checked, {
       mode,
       checked: names,
+      scopes: names && collection.validationScopes,
     })
     const unsentAreaErrors =
       mode === "publish"

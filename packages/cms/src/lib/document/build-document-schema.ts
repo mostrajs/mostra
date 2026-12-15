@@ -16,6 +16,7 @@ import { DEFAULT_LINK_POLICY } from "../../shared/sanitize/constants/link-policy
 import { REQUIRED_MESSAGE } from "./constants/document-schema"
 import type { DocumentSchemaMode } from "./types/document-schema"
 import type { FieldSchemas, ModelSchemas } from "../field/types/field-schemas"
+import type { ValidationScope } from "../layout/types/validation-scope"
 
 /** How `buildDocumentSchema` checks a document. */
 export type DocumentSchemaOptions = {
@@ -36,6 +37,11 @@ export type DocumentSchemaOptions = {
    * outside them has no check of its own, not even of its type.
    */
   checked?: string[]
+  /**
+   * The collection's validation scopes, for a save: the fields of an `optional` one are not required
+   * while all of them are empty. Left out, as at a publish, every required field is.
+   */
+  scopes?: ValidationScope[]
   /**
    * The collection's schemas: each field's and its own `serverValidation` and `serverPublishValidation`. Only the
    * server has them; the Admin leaves them out, checks a field's word, and asks the server to validate
@@ -77,6 +83,8 @@ type FieldRules = {
   checked?: string[]
   /** Whether a model's rule is left out at a field outside `checked`. */
   skipUnchecked?: boolean
+  /** The document's validation scopes, whose `optional` ones may be left empty. */
+  scopes?: ValidationScope[]
   /** The model's schemas, on the server; left out in the Admin, where a field's word decides. */
   schemas?: ModelSchemas
 }
@@ -225,6 +233,41 @@ const isFilled = (field: AnyField, value: unknown): boolean =>
   !(field.kind === "richtext" && isDocument(value) && isDocumentEmpty(value))
 
 /**
+ * Tells whether a field is in an optional validation scope whose fields are all empty, so a save does
+ * not require it. A switch that is off counts as empty, as it has no other empty state.
+ *
+ * @param scopes - The document's validation scopes.
+ * @param fields - The document's fields.
+ * @param name - The field's name.
+ * @param document - The document's values.
+ * @returns Whether the whole scope is left empty.
+ */
+const isInEmptyScope = (
+  scopes: ValidationScope[],
+  fields: AnyField[],
+  name: string,
+  document: Record<string, unknown>
+): boolean => {
+  const scope = scopes.find(
+    ({ names, optional }) => optional && names.includes(name)
+  )
+
+  return (
+    scope !== undefined &&
+    fields
+      .filter((field) => scope.names.includes(field.name))
+      .every((field) => {
+        const value = document[field.name]
+
+        return (
+          !isFilled(field, value) ||
+          (field.kind === "boolean" && value === false)
+        )
+      })
+  )
+}
+
+/**
  * Tells whether a name is one of those to check.
  *
  * @param checked - The names to check, or `undefined` for every name.
@@ -363,7 +406,8 @@ const findFieldMessage = (
 /**
  * Adds to an object's schema the check of each field that a type cannot say, as `findFieldMessage`
  * makes it, so a missing value is reported next to the type errors of the other fields. A field a
- * partial body leaves out is not checked, nor is one outside `checked`.
+ * partial body leaves out is not checked, nor is one outside `checked` or in an optional validation
+ * scope left empty.
  *
  * @param z - The Zod instance of the caller.
  * @param schema - The object's schema, its fields' shape included.
@@ -385,7 +429,8 @@ const addFieldRules = (
           (document: Record<string, unknown>) =>
             (rules.partial && !(field.name in document)) ||
             findFieldMessage(z, field, document[field.name], rules) ===
-              undefined,
+              undefined ||
+            isInEmptyScope(rules.scopes ?? [], fields, field.name, document),
           {
             path: [field.name],
             error: (issue) =>
@@ -626,7 +671,7 @@ const buildAreaSchema = (
  * field's word. An area key absent from the body is not checked; a block is checked whole,
  * its areas at any depth down to `maxDepth` included, `partial` and `checked` reaching only the
  * document's own keys. Only the fields and areas in `checked` are checked, and the collection's rules
- * still read the others.
+ * still read the others. With `scopes`, an optional validation scope passes empty or complete.
  *
  * @param z - The Zod instance of the caller: the backend's or the Admin's.
  * @param collection - The fields, the areas with the block types they reach, `maxDepth` and whether it
@@ -642,6 +687,7 @@ export const buildDocumentSchema = (
     beforeFill = false,
     partial = false,
     checked,
+    scopes,
     schemas,
     blockSchemas,
   }: DocumentSchemaOptions
@@ -653,6 +699,7 @@ export const buildDocumentSchema = (
     partial,
     checked,
     skipUnchecked: singleton,
+    scopes,
     schemas,
   }
   const context: AreaContext = {

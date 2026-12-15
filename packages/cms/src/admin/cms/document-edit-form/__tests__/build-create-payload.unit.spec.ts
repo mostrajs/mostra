@@ -7,7 +7,7 @@ describe("buildCreatePayload", () => {
     ).toEqual({ title: "Help", vegan: false })
   })
 
-  it("keeps every area, an empty one included", () => {
+  it("keeps every area it gets, an empty one included", () => {
     expect(
       buildCreatePayload({
         title: "Help",

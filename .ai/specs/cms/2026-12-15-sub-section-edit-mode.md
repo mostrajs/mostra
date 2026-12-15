@@ -140,7 +140,10 @@ Paths are written from `packages/cms/`.
 - A save passes while a scope the editor did not change has a required field empty. In a collection without
   drafts the document is live at once, without that field.
 - Once the editor changes one field of a scope, every required field of that scope has to be filled.
-  Emptying a required field is such a change, so a filled required field cannot be emptied later.
+  Emptying a required field is such a change, so a filled required field of a section cannot be emptied
+  later.
+- A tab, a collapsible or a group with `validationScope: true` passes empty or complete: a save may empty all
+  of it, and refuses it only while some of it is filled and a required field is not.
 - A save is one write. When one scope is refused, nothing is saved, and the errors of every changed scope
   show at once.
 - With `validationScope: "document"` on the collection, every save needs the whole document, as today.
@@ -150,8 +153,9 @@ Paths are written from `packages/cms/`.
 **What tells the editor**
 
 - An error shows at its field. A tab that is not open and a closed collapsible count the errors inside.
-- A card says when its section is incomplete. In the form, so does the tab or the collapsible that is a
-  scope of its own.
+- A card says when its section is incomplete. In the form, so does a tab or a collapsible that is a scope of
+  its own and is filled in part.
+- Such a part names the fields it needs once anything in it is filled.
 
 ## Proposed Solution
 
@@ -251,6 +255,13 @@ Paths are written from `packages/cms/`.
     its config.
   - Rejected: Zod's own `pick()` on a host's schema. It throws on a schema with a rule, and the plugin
     already builds the document's schema from its fields.
+  - **Such a part passes empty or complete (user, 2026-12-15, after the walkthrough).** A tab nobody filled
+    passes a save of another tab, so the same tab has to pass once the editor emptied it. A switch that is
+    off counts as empty. A part that holds a column the model requires never passes empty, as no row can be
+    written. A section has no such choice, or a page could lose its title and its slug together. A publish
+    and the create of a list's document still need every required field.
+    - Rejected: `serverPublishValidation` in the host. A collection without drafts has the same problem, as
+      each of its saves is checked as a publish.
   - A block is checked whole, and a layout node of a block takes no `validationScope`. Scopes inside a block
     are left for later.
 - **E16. An error names its field, and the config gives the place (2026-12-15).** The answer of a save and of
@@ -264,9 +275,20 @@ Paths are written from `packages/cms/`.
   - A scope is sent whole, its empty fields as `null`, so the server sees what the editor sees.
   - When nothing changed, the form checks and sends everything it shows. A drawer's **Save** is never
     disabled, and an untouched form with an empty required field must not pass.
-- **E18. A scope that can wait says so (user, 2026-12-15).** A tab or a collapsible that is a scope of its
-  own shows "Incomplete" while it misses something, as no save will report it. A part without a scope of
-  its own needs no mark, as its section's save reports it.
+- **E18. A part that is a scope of its own says what it needs (user, 2026-12-15, rewritten after the
+  walkthrough).** Such a part passes empty or complete (E15), so whether a field is required depends on
+  the fields beside it. The form says so in three ways, never with the word "scope":
+  - A hint under the description of the tab, the collapsible or the group names the required fields by their
+    labels. It shows in a part with a required field and at least one other field.
+  - The label of such a required field says "(Required to publish)" while the whole part is empty, or
+    "(Optional)" in a collection without drafts. Once something in the part is filled, the label has no
+    suffix, as of any required field.
+  - A tab or a collapsible shows "Incomplete" while something in it is filled and a required field is not. An
+    empty part has no mark, as it is a valid state.
+  - Any other part and a section need no hint. Their required fields are always required, the label says so,
+    and a refused save shows the error and the count. The create form shows none of the three, as a create
+    needs every required field.
+  - Rejected: the hint alone. The label beside it would still call the field required in an empty part.
 
 ### The save's check
 
@@ -289,6 +311,8 @@ has `validationScope: true`. Nothing is stored yet.
 | `title` | `product` without **Delivery** | saved without `days` |
 | `title`, `note` | `product` without **Delivery**, and **Delivery** | 400 at `days`, nothing is saved |
 | `note`, once `days` is stored | **Delivery** | saved |
+| `note` and `days` as `null`, once both are stored | **Delivery** | saved, as all of it is empty |
+| `days` as `null`, while `note` is stored | **Delivery** | 400 at `days` |
 
 Without the key on **Delivery**, the body with `title` alone gets 400 at `days`.
 
@@ -304,6 +328,10 @@ Without the key on **Delivery**, the body with `title` alone gets 400 at `days`.
   filled slug joins the checked names, and so do the required columns on a create.
 - `buildDocumentSchema` takes `checked`, those names. A field outside them has no check of its own,
   neither of its type nor of its schemas, so a stored value that no longer fits blocks no other scope.
+- A scope of a part carries `optional: true`, unless the model requires one of its columns.
+  `buildDocumentSchema` takes the scopes as `scopes` at a save, and requires no field of an optional scope
+  whose fields are all empty. The server and the form run the same code. `verifyDocumentBody` sees the
+  body alone, so it lets an emptied field pass, and the step decides over the stored values.
 - Scopes have no order. The fields of every touched scope are checked first. Once they all fit, the rules
   over several fields run, with an empty field as `null`. In a singleton, an issue at a field outside
   `checked` is dropped (E8). The rule of a publish runs after the rule of every save unless an issue of the
@@ -312,7 +340,7 @@ Without the key on **Delivery**, the body with `title` alone gets 400 at `days`.
   `partial`, as it checks an edit, and leaves the rest to the step.
 - `createCmsDocumentWorkflow` and `updateCmsDocumentWorkflow` take the names from their `document`, so a
   host's code that calls a workflow meets the same rules as the API. A restore sends the whole snapshot,
-  so it is checked whole.
+  so every scope is checked.
 
 **The live validation** has the same rule, or it would stop a save the server accepts.
 `validateCmsDocumentWorkflow` passes `submitted` too. With an `id`, it checks the sent values over the
@@ -345,7 +373,13 @@ What the server checks, whatever the client:
   compares them with the values the form opened with or last saved. The form's resolver, its body and the
   live validation all use it, so none of them reports a scope the save would not send. After a save, the
   form takes the saved values as its defaults.
-- An area inside a changed scope is still sent only when its own blocks changed, as today.
+- The document's form stays open after its own save and publish, with the open tab, the open blocks and what
+  the editor typed meanwhile. It takes the version's number, a filled slug and the ids of its new blocks from
+  the answer. Reading the document again changes none of these, so a save after a colleague's is refused. The
+  form opens anew after a restore, a discard, an unpublish and **Reload**.
+- An area is checked and sent only when its own blocks changed, also when nothing else in the form did.
+- After a save, a slug the server filled goes into the form, unless the editor typed one meanwhile. From
+  then on it counts as the editor's and follows its source no more, as after a reload.
 - `useDocumentValue` gives a host's component the whole document: the values of the form, over the stored
   values of the sections the form does not show. So a component can show or hide its field by a field of
   another section, as that section was last saved. `DocumentFormProvider` takes the whole collection and
@@ -356,8 +390,10 @@ What the server checks, whatever the client:
   of `slug: ...`. This can happen to a slug the server filled in another section (E14).
   `describeErrorPlace` finds the labels in the whole collection. It names a label the section and the
   field share once, and places an error in a block at the document's area.
-- A tab and a collapsible show "Incomplete" by the form's values (E18). The toolkit draws the mark, and the
-  form tells it which parts are incomplete, so the toolkit learns nothing about documents. The count of
+- A tab and a collapsible show "Incomplete" by the form's values (E18). The toolkit draws the mark and the
+  hint, and the form tells it which parts are incomplete and which fields a part needs, so the toolkit
+  learns nothing about documents. Only a part whose scope carries `optional: true` gets them. The form tells
+  an empty part by the code the check uses. The count of
   errors takes its place when there are errors. The create form of a list shows no mark, as a create is
   checked whole.
 - A section in the registry carries `edit`, filled in, and `sharesPage`, which is `true` when the
@@ -488,9 +524,12 @@ the stored `document`.
 ## UI/UX
 
 - A card shows a badge while its section has a required field empty, or an area with fewer blocks than its
-  `minRows`: "Incomplete", in Polish "Niekompletna".
-- A tab and a collapsible that are scopes of their own show the same, in Polish "Niekompletne", beside their
-  label.
+  `minRows`: "Incomplete", in Polish "Niekompletna". A required field of a part that is a scope of its own
+  counts only while something in that part is filled.
+- A tab and a collapsible that are scopes of their own show the same while they are filled in part, in
+  Polish "Niekompletne", beside their label.
+- The hint of such a part (E18): "If you fill in anything here, also fill in: SEO description", in Polish
+  "Jeśli wypełnisz tu cokolwiek, uzupełnij też: Opis SEO". Several fields are separated by commas.
 - A card's row of an area shows its number of blocks, "2 blocks", in every plural form Polish has, and
   the dash of an empty value without blocks.
 - The header of the singleton's page, its note and its **Save** stay as they are, and a section's page has
@@ -504,13 +543,19 @@ the stored `document`.
 | A save of section B with its required field empty | 400 at the field, nothing is written | HTTP test |
 | A save of section B that leaves out its required field, never filled before | 400 at the field | HTTP test, for the first save and a later one |
 | The same save once the field is stored | passes, the stored value stays | HTTP test |
-| A field of the section, while a tab that is a scope of its own misses a required field | passes, and the tab shows "Incomplete" | unit test of the step, Admin walkthrough |
+| A field of the section, while a tab that is a scope of its own misses a required field | passes. The tab shows "Incomplete" when something in it is filled | unit test of the step, Admin walkthrough |
 | A field of one tab, while another tab of the same scope misses a required field | 400 at that field, and its tab shows the count | unit test of the step, Admin walkthrough |
 | An optional field filled in a tab that is a scope of its own, its required field empty | 400 at the required field | unit test of the step, Admin walkthrough |
+| A tab that is a scope of its own, emptied field by field, each save after the other | passes once the whole tab is empty, and is refused while an optional field is left without the required one | unit tests of the step and of the form's schema, Admin walkthrough |
+| The first optional field filled in an empty tab that is a scope of its own | the required field's label loses "(Required to publish)", and the tab shows "Incomplete" | unit test of the helper, Admin walkthrough |
+| The same tab empty at a publish | 400 at its required field | unit test of the step |
 | A change undone before the save | its scope is not sent | unit test of `pickChangedScopes` |
 | **Save** of a drawer where nothing changed | the form checks and sends everything it shows | unit test of `pickChangedScopes` |
 | Two changed scopes, one of them refused | nothing is written, and the errors of both show | HTTP test |
 | A second save of the same page, without a reload | only what changed since the first one is sent | unit test of `pickChangedScopes`, Admin walkthrough |
+| A value typed while a save runs, or before the page reads the document again | it stays, and the next save sends it | Admin browser test |
+| A new block changed after its first save, without a reload | it is saved under the id the first save gave it | unit test of `listNewBlockIds`, Admin browser test |
+| A colleague saves right after the editor's own save | the editor's next save is refused and keeps what they typed. **Reload** opens the colleague's version | Admin browser test |
 | A collapsible with the key inside a tab with the key | two scopes, each field in the nearest one | registry unit test |
 | Any save with `validationScope: "document"` | the whole document is checked | unit test of the step |
 | An error at a field the form does not show | a toast with the section's and the field's label | unit test of `describeErrorPlace` |
@@ -595,7 +640,8 @@ block each other. The host moves such a singleton to `admin.edit: "page"` and fi
   field it names. In a list it refuses every save that breaks it.
 - [ ] The live validation shows no error the save would not give.
 - [ ] Every section has its card, with its values and the badge while it is incomplete. A tab and a collapsible
-  that are scopes of their own show the same.
+  that are scopes of their own show the same while they are filled in part.
+- [ ] A part that is a scope of its own names the fields it needs, and their labels say when they are required.
 - [ ] A list, with drafts and without, in a drawer and on its page, looks as before and saves every change.
 - [ ] Medusa does not start with a config this spec refuses, and the message says what to change.
 - [ ] The docs describe `edit` on a section and `validationScope`, and that the store may read an incomplete document.
@@ -793,6 +839,9 @@ every tab, so a save is never less strict than the config says.
    - **Verification:** unit tests of `pickChangedScopes`: a change, a change undone, nothing changed, a
      chosen file, a changed block, a slug the form filled and one the editor typed. Unit tests of the schema:
      an unchanged scope with an empty required field passes, a changed one does not.
+   - **Verified:** 2026-12-15, the unit tests and `yarn typecheck:admin` pass. Measured in Node on a document
+     of 200 blocks and 459 kB: one check of the form took 6.6 ms before, and takes 7.3 ms after a change of
+     the title and 13.8 ms after a change of a block.
 
 6. **P2.6 - The live validation of the changed scopes**
    - **Outcome:** no error of an unchanged scope stops a save.
@@ -800,6 +849,7 @@ every tab, so a save is never less strict than the config says.
    - **Changes:** the check sends what `pickChangedScopes` gives, and nothing while nothing changed. The
      create form sends every field, as today.
    - **Verification:** `yarn typecheck:admin`, and the walkthrough of P2.7.
+   - **Verified:** 2026-12-15, `yarn typecheck:admin` passes. The walkthrough is P2.7.
 
 7. **P2.7 - The walkthrough of the scopes**
    - **Outcome:** a save needs what the config says, in every kind of form.
@@ -808,7 +858,16 @@ every tab, so a save is never less strict than the config says.
      - without the key, a save of one tab shows the count on the other
      - with the key on the second tab, the first one saves alone
      - an optional field filled in the second tab asks for its required field
+     - the second tab emptied whole saves
      - a list's document: a title typed while the slug is empty, and two saves without a reload
+   - **Changes:** the walkthrough found that a save opened the document's form anew: a block closed, the first
+     tab came back, and text typed right after the save was lost. The form now stays open ("The Admin").
+     `listNewBlockIds` and `applyNewBlockIds` in `document-edit-form/` give its new blocks their ids.
+   - **Verified:** 2026-12-15, by the browser tests in `packages/cms/integration-tests/admin/` in place of a
+     second walkthrough in the host. They cover both lists above, and all 22 pass. The six that describe an open
+     form failed before the fix.
+   - **Open:** a select cannot be emptied once an option is picked, so a part with its own scope that has a
+     select never passes empty again (E15). The browser tests use a text in its place.
 
 ### Phase 3
 
@@ -828,20 +887,24 @@ every tab, so a save is never less strict than the config says.
      `SingletonPageCard` goes away.
    - **Verification:** the translations' unit test and `yarn typecheck:admin`.
 
-3. **P3.3 - The mark of a tab and a collapsible**
+3. **P3.3 - The hint, the labels and the mark of a part**
    - **Outcome:** E18.
-   - **Areas:** `layout-tabs/`, `layout-collapsible/` and `i18n/json/` in
-     `src/admin/components/manager-form-fields/`, and `src/admin/cms/common/document-form-layout/`.
-   - **Changes:** the toolkit's parts draw the mark for the names the form calls incomplete. The form uses
-     `isFilled`, as the card does, so the card and the tab agree once the form is saved.
-   - **Verification:** a unit test of the helper that finds an incomplete part, the translations' unit test,
-     and `yarn typecheck:admin`.
+   - **Areas:** `layout-tabs/`, `layout-collapsible/`, `layout-group/` and `i18n/json/` in
+     `src/admin/components/manager-form-fields/`, `src/admin/cms/common/document-form-layout/`, and the check
+     of an empty scope, moved out of `build-document-schema.ts` beside `is-filled.ts`.
+   - **Changes:** the toolkit's parts draw the hint, and a tab and a collapsible the mark, for what the form
+     tells them. The label of a required field follows whether its part is empty. The form uses the check of
+     an empty scope and `isFilled`, as the card does, so the card and the tab agree once the form is saved.
+     Only the part and the labels render again when a field changes, not the whole form.
+   - **Verification:** unit tests of the helper that describes a part, empty, filled in part and complete, with
+     drafts and without, the translations' unit test, and `yarn typecheck:admin`.
 
 4. **P3.4 - The walkthrough of the cards and the marks**
    - **Outcome:** the cards are right in both modes, and the marks agree with them.
    - **Verification:** the user opens a route with a singleton in drawers, one with a singleton on its
-     page, and one with a singleton beside a list. No singleton of the first host has a required field, so
-     the user gives one a `serverValidation` for the walkthrough and removes it after P4.4.
+     page, and one with a singleton beside a list. The first host's singletons have required fields since
+     P2.7. In its pages, the user fills in and empties the SEO tab, a scope of its own, and sees the hint, the
+     label and the mark follow. The SEO tab of its product pages, without the key, shows none of them.
 
 ### Phase 4
 
@@ -908,8 +971,8 @@ every tab, so a save is never less strict than the config says.
 
 ## Short Tracker
 
-- `done` - Phase 1 and 2a
-- `pending` - Phase 2 / P2.5: the changed scopes
+- `done` - Phase 1 and Phase 2
+- `pending` - Phase 3 / P3.1: what a card shows
 
 ## Short Changelog
 
@@ -917,3 +980,5 @@ every tab, so a save is never less strict than the config says.
 - 2026-12-15 - Review: the config gives what a save checks, for lists too, and the client names nothing (E7, E10). Rules take `null` (E12), areas count (E13), a slug follows its source (E14), and an error names its field alone (E16).
 - 2026-12-15 - Scope: `validationScope` sets what is checked together (E15), a form sends the changed scopes (E17), and a scope that can wait is marked (E18).
 - 2026-12-15 - Review: five phases, the server first and the config last.
+- 2026-12-15 - Walkthrough: a part that is a scope of its own passes empty or complete (E15), and says what it needs by a hint, its labels and the mark (E18).
+- 2026-12-15 - P2.7: the document's form stays open after its own save and publish, and remembers the version its values come from.

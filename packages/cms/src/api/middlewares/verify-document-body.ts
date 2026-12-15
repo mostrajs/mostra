@@ -16,7 +16,8 @@ import { getRegistry } from "../../lib/registry/get-registry"
  * from its `from` column is not required here, since the workflow checks it once filled. On a route
  * with `:id`, the body edits a stored document and may leave fields out, and so may the first save of a
  * singleton, so only the required fields whose keys the body holds are required here, and the workflow
- * checks the rest of each validation scope the body touches. On a route with `:id`,
+ * checks the rest of each validation scope the body touches. An empty field of an optional scope passes
+ * while the body holds no other value of it, as the stored ones are not read yet. On a route with `:id`,
  * `mostra_base_version`, the version the editor's form showed, travels beside the columns as a whole
  * number or `null`. Runs after `ensureCollection`, so the collection is known.
  *
@@ -46,13 +47,15 @@ export const verifyDocumentBody = (
       )
     }
 
+    const partial = Boolean(req.params.id) || collection.singleton
     const errors = findDocumentErrors(
       getRegistry(req.scope),
       collection,
       req.params.id ? document : req.body,
       {
         beforeFill: true,
-        partial: Boolean(req.params.id) || collection.singleton,
+        partial,
+        scopes: partial ? collection.validationScopes : undefined,
       }
     )
 

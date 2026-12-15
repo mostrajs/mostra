@@ -1,6 +1,7 @@
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
 import { prepareRegistry } from "../../../../lib/registry/prepare-registry"
+import { pickChangedScopes } from "../../common/utils/pick-changed-scopes"
 import { pickFormSections } from "../../common/utils/pick-form-sections"
 import {
   buildCreatePayload,
@@ -99,8 +100,8 @@ describe("the form of one section of a document", () => {
     const defaults = buildEditDefaults(heading, stored).document
     const values = { ...defaults, title: "Questions" }
 
-    expect(buildUpdatePayload(heading, values, values, defaults, null)).toEqual(
-      { title: "Questions", mostra_base_version: null }
-    )
+    expect(
+      buildUpdatePayload(pickChangedScopes(heading, values, defaults, {}), null)
+    ).toEqual({ title: "Questions", mostra_base_version: null })
   })
 })

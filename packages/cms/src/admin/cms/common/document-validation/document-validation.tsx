@@ -35,12 +35,20 @@ const withoutPendingMedia = (value: unknown): unknown => {
  * checks their blocks as the editor types, and the save checks them on the server, so the check stays the
  * size of the document's own fields and typing in a block does not start it.
  *
+ * An edit checks the fields of the validation scopes the editor changed, as a save does, and asks nothing
+ * while none changed. A change undone takes its errors away. The create form checks every field.
+ *
  * It sits inside the form's `DocumentFormProvider`, which hands it the form, the collection, the edited
  * document's id, and where the errors it shows are reported.
  */
 export const DocumentValidation = () => {
-  const { form, collection, documentId, onServerErrorsChange } =
-    useDocumentForm()
+  const {
+    form,
+    collection,
+    documentId,
+    pickCheckedFields,
+    onServerErrorsChange,
+  } = useDocumentForm()
   const names = useMemo(
     () => collection.fields.map(({ name }) => name),
     [collection.fields]
@@ -56,31 +64,36 @@ export const DocumentValidation = () => {
   const marked = useRef<string[]>([])
 
   useEffect(() => {
-    const timeout = setTimeout(
-      () =>
-        setChecked(
+    const timeout = setTimeout(() => {
+      const fields = Object.fromEntries(
+        names.map((name, index) => [name, values[index]])
+      )
+      const picked = pickCheckedFields ? pickCheckedFields(fields) : fields
+
+      setChecked(
+        picked &&
           Object.fromEntries(
-            names.map((name, index) => [
+            Object.entries(picked).map(([name, value]) => [
               name,
-              withoutPendingMedia(values[index]),
+              withoutPendingMedia(value),
             ])
           )
-        ),
-      CHECK_DELAY
-    )
+      )
+    }, CHECK_DELAY)
 
     return () => clearTimeout(timeout)
-  }, [names, values])
+  }, [names, values, pickCheckedFields])
 
   const { data } = useDocumentErrors(collection.slug, checked, documentId)
 
   useEffect(() => {
-    if (!data || !checked) {
+    // The answer is on its way.
+    if (checked && !data) {
       return
     }
 
-    const shown = data.errors.filter(({ path }) => {
-      const value = checked[path]
+    const shown = (checked ? data!.errors : []).filter(({ path }) => {
+      const value = checked![path]
 
       return (
         path &&

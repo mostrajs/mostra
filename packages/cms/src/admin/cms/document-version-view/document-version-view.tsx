@@ -31,6 +31,8 @@ type DocumentVersionViewProps = {
   hasUnsavedChanges: boolean
   /** Goes back to the form of the latest version. */
   onBack: () => void
+  /** Called once the version is restored, as the form then holds outdated values. */
+  onRestored: () => void
   /** Called with the message of a restore from an outdated form. */
   onStale: (message: string) => void
 }
@@ -44,7 +46,7 @@ type DocumentVersionViewProps = {
  * nothing to restore.
  *
  * @param props - The collection, the document and version ids, the form's version and state, and the
- * callbacks to go back and to report an outdated form.
+ * callbacks to go back, for a restore, and to report an outdated form.
  */
 export const DocumentVersionView = ({
   collection,
@@ -53,6 +55,7 @@ export const DocumentVersionView = ({
   baseVersion,
   hasUnsavedChanges,
   onBack,
+  onRestored,
   onStale,
 }: DocumentVersionViewProps) => {
   const { t } = useAdminTranslation()
@@ -139,7 +142,7 @@ export const DocumentVersionView = ({
   const formatBlocks = (blocks: unknown): string => listBlocks(blocks) || "—"
 
   /**
-   * Restores the version once the editor confirms, then goes back to the form.
+   * Restores the version once the editor confirms.
    */
   const onRestore = async () => {
     const confirmed = await prompt({
@@ -164,7 +167,7 @@ export const DocumentVersionView = ({
               version: version?.version,
             })
           )
-          onBack()
+          onRestored()
         },
         onError: (error) => {
           if (isStaleVersionMessage(error.message)) {

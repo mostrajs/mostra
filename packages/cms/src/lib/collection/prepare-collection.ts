@@ -125,7 +125,18 @@ export const prepareCollection = (
     translationNs,
     path
   )
-  const validationScopes = listValidationScopes(sections, validationScope)
+  const requiredColumns = rowColumns
+    .filter(
+      (column) =>
+        isRequiredByModel(column) &&
+        fields.some(({ name }) => name === column.name)
+    )
+    .map(({ name }) => name)
+  const validationScopes = listValidationScopes(
+    sections,
+    validationScope,
+    requiredColumns
+  )
 
   if (config.singleton) {
     validateScopeRules(schemas.model, validationScopes, path)
@@ -171,13 +182,7 @@ export const prepareCollection = (
     areas,
     validationScope,
     validationScopes,
-    requiredColumns: rowColumns
-      .filter(
-        (column) =>
-          isRequiredByModel(column) &&
-          fields.some(({ name }) => name === column.name)
-      )
-      .map(({ name }) => name),
+    requiredColumns,
     areaLink,
     storeColumns,
     adminListFilters: prepareAdminListFilters(fields),

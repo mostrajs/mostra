@@ -882,10 +882,51 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
         stored,
       })
     ).toEqual([])
+  })
+
+  it("takes a tab that is a scope of its own once the save leaves all of it empty", async () => {
+    expect(
+      await listSaveErrors("recipe", buildRecipeConfig(), {
+        document: { servings: null, status: null },
+        stored: { ...stored, servings: 4 },
+      })
+    ).toEqual([])
     expect(
       await listSaveErrors("recipe", buildRecipeConfig(), {
         document: { status: null },
         stored,
+      })
+    ).toEqual([])
+  })
+
+  it("refuses a required field emptied while a stored one of its tab stays filled", async () => {
+    expect(
+      await listSaveErrors("recipe", buildRecipeConfig(), {
+        document: { status: null },
+        stored: { ...stored, servings: 4 },
+      })
+    ).toEqual(["status: Required"])
+  })
+
+  it("refuses a section left empty, as only a part with the key may be", async () => {
+    const config = buildRecipeConfig((recipe) => {
+      Object.assign(recipe.fields!.cover, { serverValidation: z.string() })
+    })
+
+    expect(
+      await listSaveErrors("recipe", config, {
+        document: { cover: null, gallery: null },
+        stored: { ...stored, cover: "cover.png" },
+      })
+    ).toEqual(["cover: Required"])
+  })
+
+  it("needs an empty tab that is a scope of its own for a publish", async () => {
+    expect(
+      await listSaveErrors("recipe", buildRecipeConfig(), {
+        document: {},
+        stored: incomplete,
+        submitted: undefined,
       })
     ).toEqual(["status: Required"])
   })

@@ -1161,6 +1161,52 @@ describe("buildDocumentSchema, on the checked names", () => {
     ).toEqual(["sections.0.heading"])
   })
 
+  it("takes an optional scope empty or complete, a switch that is off as empty", () => {
+    const scopes = [
+      { names: ["notes", "vegan", "labels"], optional: true as const },
+    ]
+
+    expect(
+      areaErrorsOf({ notes: null, vegan: false, labels: [] }, { scopes })
+    ).toEqual([])
+    expect(areaErrorsOf({ notes: "Simmer", vegan: true }, { scopes })).toEqual(
+      []
+    )
+    expect(
+      pathsOf(areaErrorsOf({ notes: null, vegan: true }, { scopes }))
+    ).toEqual(["notes"])
+  })
+
+  it("takes the emptied fields of an optional scope in a body that leaves the others out", () => {
+    const scopes = [{ names: ["notes", "servings"], optional: true as const }]
+
+    expect(
+      areaErrorsOf({ notes: null }, { scopes, partial: true, beforeFill: true })
+    ).toEqual([])
+    expect(
+      pathsOf(
+        areaErrorsOf(
+          { notes: null, servings: 2 },
+          { scopes, partial: true, beforeFill: true }
+        )
+      )
+    ).toEqual(["notes"])
+  })
+
+  it("requires a field of a scope that is not optional, and checks the types of an empty one", () => {
+    expect(
+      pathsOf(areaErrorsOf({ notes: null }, { scopes: [{ names: ["notes"] }] }))
+    ).toEqual(["notes"])
+    expect(
+      pathsOf(
+        areaErrorsOf(
+          { notes: [] },
+          { scopes: [{ names: ["notes"], optional: true }] }
+        )
+      )
+    ).toEqual(["notes"])
+  })
+
   it("checks nothing but the keys when no name is given", () => {
     expect(areaErrorsOf({ servings: "four" }, { checked: [] })).toEqual([])
   })

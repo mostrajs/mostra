@@ -131,7 +131,8 @@ export const useDocument = (
 /**
  * Creates a draft document of a collection.
  *
- * On success the document lists are read again, and so is the collection list, whose counts changed.
+ * On success the answer is kept as the document's own read, so a page that then shows the document does not
+ * wait for it. The document lists are read again, and so is the collection list, whose counts changed.
  *
  * @param collection - The collection's slug.
  * @returns The mutation of `POST /admin/cms/collections/:collection/documents`.
@@ -145,7 +146,11 @@ export const useCreateDocument = (collection: string) => {
         `/admin/cms/collections/${collection}/documents`,
         { method: "POST", body: document }
       ),
-    onSuccess: () => {
+    onSuccess: (response) => {
+      queryClient.setQueryData(
+        documentsQueryKeys.detail(response.document.id),
+        response
+      )
       queryClient.invalidateQueries({ queryKey: documentsQueryKeys.lists() })
       queryClient.invalidateQueries({
         queryKey: collectionsQueryKeys.lists(),
@@ -342,7 +347,8 @@ export const useDocumentVersion = (
 /**
  * Restores a version as the document's latest, or discards a published document's draft.
  *
- * On success the document, its history and the document lists are read again.
+ * On success the answer is kept as the document's read, so a form opened anew has its values at once. The
+ * history and the document lists are read again.
  *
  * @param collection - The collection's slug.
  * @param id - The document's id.
@@ -362,10 +368,8 @@ export const useDocumentVersionAction = (
         `/admin/cms/collections/${collection}/documents/${id}/${path}`,
         { method: "POST", body }
       ),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: documentsQueryKeys.detail(id),
-      })
+    onSuccess: (response) => {
+      queryClient.setQueryData(documentsQueryKeys.detail(id), response)
       queryClient.invalidateQueries({
         queryKey: documentVersionsQueryKeys.lists(),
       })

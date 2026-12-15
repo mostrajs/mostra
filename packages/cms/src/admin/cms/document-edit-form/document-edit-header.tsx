@@ -16,6 +16,8 @@ type DocumentEditHeaderProps = {
   isSaving: boolean
   /** Whether the editor changed anything since the form opened or was saved. */
   isDirty: boolean
+  /** Called once the draft is discarded, as the form then holds outdated values. */
+  onDiscarded: () => void
   /** Called with the message of an action from an outdated form. */
   onStale: (message: string) => void
 }
@@ -28,7 +30,8 @@ type DocumentEditHeaderProps = {
  * refuses.
  *
  * @param props - The collection, the document's row and the content the form edits, the version it
- * edits, whether a save runs and anything changed, and the callback for an outdated form.
+ * edits, whether a save runs and anything changed, and the callbacks for a discard and for an outdated
+ * form.
  */
 export const DocumentEditHeader = ({
   collection,
@@ -37,6 +40,7 @@ export const DocumentEditHeader = ({
   baseVersion,
   isSaving,
   isDirty,
+  onDiscarded,
   onStale,
 }: DocumentEditHeaderProps) => {
   const { t } = useAdminTranslation()
@@ -76,6 +80,7 @@ export const DocumentEditHeader = ({
             collection={collection}
             document={document}
             baseVersion={baseVersion}
+            onDiscarded={onDiscarded}
             onStale={onStale}
           />
         )}

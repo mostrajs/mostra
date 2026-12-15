@@ -1,4 +1,5 @@
 import { Spinner } from "@medusajs/icons"
+import { useState } from "react"
 import { useParams } from "react-router-dom"
 import { SINGLETON_ID } from "../../../../../../admin-extensions/constants/singleton-id"
 import { useSingletonDocuments } from "../../../../../cms/common/hooks/use-singleton-documents"
@@ -15,6 +16,9 @@ import { useDocument } from "../../../../../hooks/api/documents/documents"
  * the empty values before its first save. Any other id names a document of a list. Both reads run on
  * every render, each turned off for the other case.
  *
+ * The form stays open while the page reads the document again, as after a save. It opens anew for another
+ * document, and when the form asks for it.
+ *
  * An unknown document fails its request with a 404, which reaches the dashboard's error boundary.
  *
  * @throws The requests' errors, and an error for a collection the route does not show as a list, or as
@@ -23,6 +27,9 @@ import { useDocument } from "../../../../../hooks/api/documents/documents"
 const DocumentPage = () => {
   const { slug, collection: name, id } = useParams()
   const isSingleton = id === SINGLETON_ID
+  // How many times the form asked to open anew, part of its key.
+  const [reopened, setReopened] = useState(0)
+  const onReopen = () => setReopened((count) => count + 1)
   const route = useRoute(slug!)
   const collection = route.data?.collections.find(
     (candidate) =>
@@ -71,11 +78,12 @@ const DocumentPage = () => {
 
     return (
       <DocumentEditForm
-        // The first save opens the form anew under the document's id, with the values it saved.
-        key={document?.id ?? SINGLETON_ID}
+        // Without the document's id, as the first save, which gives it, keeps the form open.
+        key={`${collection.slug}-${reopened}`}
         collection={collection}
         document={document}
         latestVersion={null}
+        onReopen={onReopen}
         aside={
           document && (
             <DocumentDetailsSection document={document} latestVersion={null} />
@@ -89,11 +97,12 @@ const DocumentPage = () => {
 
   return (
     <DocumentEditForm
-      // A new latest version opens the form anew: after a save, a publish, or a reload.
-      key={`${document.id}-${latest_version?.version ?? "row"}`}
+      // Without the version's number, as a save and a publish keep the form open.
+      key={`${document.id}-${reopened}`}
       collection={collection}
       document={document}
       latestVersion={latest_version}
+      onReopen={onReopen}
       aside={
         <DocumentDetailsSection
           document={document}

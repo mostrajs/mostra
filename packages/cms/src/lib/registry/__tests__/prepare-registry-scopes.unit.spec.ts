@@ -152,6 +152,32 @@ describe("prepareRegistry, on validation scopes", () => {
     expect(collapsible).toEqual(["notes"])
   })
 
+  it("lets a save leave a part with the key empty, unless the model requires one of its columns", () => {
+    const { recipe } = prepareRegistry(
+      configWithLayout([
+        "title",
+        {
+          type: "group",
+          label: "Numbers",
+          validationScope: true,
+          fields: ["servings", "vegan"],
+        },
+        {
+          type: "group",
+          label: "Notes",
+          validationScope: true,
+          fields: ["notes"],
+        },
+      ])
+    ).collections
+
+    expect(recipe.validationScopes.slice(0, 3)).toEqual([
+      { names: ["title"] },
+      { names: ["servings", "vegan"], optional: true },
+      { names: ["notes"] },
+    ])
+  })
+
   it("takes a group with the key out, its row and its component node included", () => {
     const [section, group] = scopesOf(
       configWithLayout([

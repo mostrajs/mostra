@@ -38,7 +38,7 @@ const pushScopeNames = (
         continue
       }
 
-      const own: ValidationScope = { names: [] }
+      const own: ValidationScope = { names: [], optional: true }
       scopes.push(own)
       pushScopeNames(part.fields, own, scopes)
     }
@@ -51,11 +51,14 @@ const pushScopeNames = (
  *
  * @param sections - The collection's sections, checked, with every field and area in one of them.
  * @param mode - What the collection checks together.
+ * @param requiredColumns - The fields whose column the model requires, which keep a part from being
+ * left empty; none when left out.
  * @returns The scopes, each with a name at least.
  */
 export const listValidationScopes = (
   sections: Pick<RegistryLayoutSection, "fields" | "areas">[],
-  mode: ValidationScopeMode
+  mode: ValidationScopeMode,
+  requiredColumns: string[] = []
 ): ValidationScope[] => {
   const scopes: ValidationScope[] = []
 
@@ -68,5 +71,11 @@ export const listValidationScopes = (
 
   return mode === "document"
     ? [{ names: scopes.flatMap(({ names }) => names) }]
-    : scopes.filter(({ names }) => names.length)
+    : scopes
+        .filter(({ names }) => names.length)
+        .map(({ names, optional }) =>
+          optional && !names.some((name) => requiredColumns.includes(name))
+            ? { names, optional }
+            : { names }
+        )
 }
