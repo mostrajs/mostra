@@ -15,7 +15,7 @@ test.describe(
         title: "Risotto",
         notes: "Keep stirring",
         servings: 2,
-        status: "Tested",
+        status: "tested",
       })
       await page.goto(`/app/cms/recipe/recipe/${id}`)
 
@@ -39,7 +39,7 @@ test.describe(
 
         expect(await saveDocument(page)).toEqual({
           servings: 4,
-          status: "Tested",
+          status: "tested",
           mostra_base_version: expect.any(Number),
         })
       })

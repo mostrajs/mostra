@@ -866,8 +866,11 @@ every tab, so a save is never less strict than the config says.
    - **Verified:** 2026-12-15, by the browser tests in `packages/cms/integration-tests/admin/` in place of a
      second walkthrough in the host. They cover both lists above, and all 22 pass. The six that describe an open
      form failed before the fix.
-   - **Open:** a select cannot be emptied once an option is picked, so a part with its own scope that has a
-     select never passes empty again (E15). The browser tests use a text in its place.
+   - **After it:** a select can be emptied with **Clear**, the last option of its list (user, 2026-12-15), so a
+     part with its own scope that has a select can be emptied again (E15). `admin.clearable` of a select and a
+     combobox sets whether the editor can empty it. Left out, they can when the column takes `null`, as the
+     write fails on any other. With `true` on such a column, Medusa does not start. With `false`, such a part
+     cannot be emptied again, which is the host's choice.
 
 ### Phase 3
 
@@ -958,7 +961,9 @@ every tab, so a save is never less strict than the config says.
      fields"), `docs/validation.md` ("Rule timing", "Rule input"), `docs/field-components.md`
      (`useDocumentValue`), `docs/forms.md` (the nodes' keys, "Values out of sight"),
      `docs/events-and-hooks.md` (the body a hook gets), `docs/store-api.md`,
-     `docs/admin-api.md`, `docs/workflows.md`, `docs/user-guide/`.
+     `docs/admin-api.md`, `docs/workflows.md`, `docs/user-guide/`. `docs/options/index.md` ("Emptying the
+     field") says that a field with `clearable: false` keeps its part with `validationScope` from being emptied
+     again.
    - **Verification:** `yarn format:check`, and a review with `codee-medusa-plugin-docs`.
 
 2. **P5.2 - The changeset**
@@ -982,3 +987,4 @@ every tab, so a save is never less strict than the config says.
 - 2026-12-15 - Review: five phases, the server first and the config last.
 - 2026-12-15 - Walkthrough: a part that is a scope of its own passes empty or complete (E15), and says what it needs by a hint, its labels and the mark (E18).
 - 2026-12-15 - P2.7: the document's form stays open after its own save and publish, and remembers the version its values come from.
+- 2026-12-15 - A select can be emptied with **Clear**, and `admin.clearable` sets it for a select and a combobox, so a part that is a scope of its own can be left empty again (E15).

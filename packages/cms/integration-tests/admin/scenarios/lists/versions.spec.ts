@@ -20,7 +20,7 @@ test.describe(
       const { id } = await createDocument(page.request, "recipe", {
         title: "Paella",
         notes: "Do not stir",
-        status: "Tested",
+        status: "tested",
       })
       const title = page.getByRole("textbox", { name: /^Title/ })
       const reload = page.getByRole("button", { name: "Reload" })
@@ -73,7 +73,7 @@ test.describe(
       const { id } = await createDocument(page.request, "recipe", {
         title: "Gazpacho",
         notes: "Chill it",
-        status: "Tested",
+        status: "tested",
       })
       await updateDocument(page.request, "recipe", id, {
         title: "Hot gazpacho",
@@ -110,7 +110,7 @@ test.describe(
       const { id } = await createDocument(page.request, "recipe", {
         title: "Tiramisu",
         notes: "Use cold coffee",
-        status: "Tested",
+        status: "tested",
       })
       await publishDocument(page.request, "recipe", id, 1)
       await updateDocument(page.request, "recipe", id, {
@@ -154,7 +154,7 @@ test.describe(
       const { id } = await createDocument(page.request, "recipe", {
         title: "Ratatouille",
         notes: "Slice thinly",
-        status: "Tested",
+        status: "tested",
       })
       await publishDocument(page.request, "recipe", id, 1)
       const unpublish = page.getByRole("button", {

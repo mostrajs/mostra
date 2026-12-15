@@ -49,6 +49,8 @@ export type Field<TText = string> = {
    * the hook of the host's Admin that gives them.
    */
   options?: FieldOption<TText>[] | OptionsHookSource
+  /** Whether the editor can empty a select or a combobox once it has a value. */
+  clearable?: boolean
   /** The source column of a slug. */
   from?: string
   /** The collection a relationship's id names a document of. */

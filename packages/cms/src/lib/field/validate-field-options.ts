@@ -6,14 +6,15 @@ import { validateOptionsHook } from "./validate-options-hook"
 import type { OptionsFieldConfig } from "./types/field-config"
 
 /**
- * Checks a select's or a combobox's options. Only a combobox takes them from a hook: a select shows its
- * few options in a dropdown, with no search and no pages.
+ * Checks a select's or a combobox's options, and that a field with `admin.clearable` has a column that
+ * takes `null`. Only a combobox takes its options from a hook: a select shows its few options in a
+ * dropdown, with no search and no pages.
  *
  * @param column - The field's column.
  * @param override - The field's config.
  * @param name - The field's name.
  * @param path - Where the config sits, for error messages.
- * @throws At the first problem of its options.
+ * @throws At the first problem of its options, or at a field that cannot be emptied.
  */
 export const validateFieldOptions = (
   column: ModelColumn,
@@ -22,6 +23,12 @@ export const validateFieldOptions = (
   path: string
 ): void => {
   const { options } = override
+
+  if (override.admin?.clearable && !column.nullable) {
+    throw buildConfigError(
+      `${path}: ${override.type} "${name}" takes admin.clearable only on a nullable column`
+    )
+  }
 
   if (!isOptionsHookSource(options)) {
     validateListedOptions(column, { ...override, options }, name, path)

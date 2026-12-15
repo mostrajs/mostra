@@ -52,6 +52,11 @@ export type ManagerFormFieldConfig = {
   disabled?: boolean
   /** With `select`, and with `combobox` when no source is named: the options, or groups of them. */
   options?: SelectOption[] | SelectGroupOption[]
+  /**
+   * With `select` and `combobox`: `false` hides what empties the field, **Clear** under a select's options
+   * and a combobox's clear button.
+   */
+  clearable?: boolean
   /** With `combobox`: the name of the source its options come from, shown when no hook is given. */
   optionsSource?: string
   /** With `combobox`: several values, as a list, shown as chips. */

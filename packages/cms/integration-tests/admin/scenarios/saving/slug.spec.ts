@@ -14,7 +14,7 @@ test.describe(
       const { id } = await createDocument(page.request, "recipe", {
         title: "Soup",
         notes: "Simmer",
-        status: "Tested",
+        status: "tested",
       })
       const slug = page.getByRole("textbox", { name: /^Slug/ })
       await page.goto(`/app/cms/recipe/recipe/${id}`)

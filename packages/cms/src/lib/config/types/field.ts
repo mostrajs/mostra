@@ -118,10 +118,22 @@ export type OptionsHookSource = {
   hook: string
 }
 
+/** The editor's hints of a select or a combobox. */
+export type OptionsFieldAdminConfig = FieldAdminConfig & {
+  /**
+   * Whether the editor can empty the field once it has a value: with **Clear** in a select's list, and
+   * with a combobox's clear button. Left out, they can when the column is `.nullable()`. `true` needs such
+   * a column. Unused with `multiple`, whose values are removed one by one, and when a component node draws
+   * the field.
+   */
+  clearable?: boolean
+}
+
 /** A field that takes one of the few options its config lists, picked from a dropdown. */
 type SelectField = FieldBase & {
   type: "select"
   options: FieldOption[]
+  admin?: OptionsFieldAdminConfig
 }
 
 /**
@@ -132,6 +144,7 @@ type SelectField = FieldBase & {
 type ComboboxField = FieldBase & {
   type: "combobox"
   options: FieldOption[] | OptionsHookSource
+  admin?: OptionsFieldAdminConfig
   /** Several values, on an array column, in the order the editor chose them. */
   multiple?: boolean
   /** With `multiple`, the most values the field holds; the Admin offers no more once it holds them. */

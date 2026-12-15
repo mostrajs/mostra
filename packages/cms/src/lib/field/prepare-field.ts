@@ -91,6 +91,9 @@ export const prepareField = (
       : override.type === "relationship"
         ? override.options
         : undefined,
+  ...((override.type === "select" || override.type === "combobox") && {
+    clearable: override.admin?.clearable ?? column.nullable,
+  }),
   ...(override.type === "relationship" && { relationTo: override.relationTo }),
   from: override.type === "slug" ? override.from : undefined,
   transform:

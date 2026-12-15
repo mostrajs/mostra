@@ -21,14 +21,13 @@ test.describe(
         await modal.getByRole("tab", { name: "Notes" }).click()
         await modal.getByRole("textbox", { name: /^Notes/ }).fill("Stew slowly")
         await modal.getByRole("tab", { name: "Kitchen" }).click()
-        await modal
-          .getByRole("textbox", { name: /^Kitchen status/ })
-          .fill("Tested")
+        await modal.getByRole("combobox", { name: /^Kitchen status/ }).click()
+        await page.getByRole("option", { name: "Tested" }).click()
 
         expect(await saveDocument(page, modal, "Create")).toEqual({
           title: "Goulash",
           notes: "Stew slowly",
-          status: "Tested",
+          status: "tested",
         })
       })
 
@@ -64,7 +63,7 @@ test.describe(
       const { id } = await createDocument(page.request, "recipe", {
         title: "Pancakes",
         notes: "Rest the batter",
-        status: "Tested",
+        status: "tested",
         sections: [{ mostra_block_type: "step", heading: "Mix" }],
       })
 
@@ -96,7 +95,7 @@ test.describe(
       const { id } = await createDocument(page.request, "recipe", {
         title: "Lasagna",
         notes: "Rest before serving",
-        status: "Tested",
+        status: "tested",
       })
       await publishDocument(page.request, "recipe", id, 1)
       const kitchenTab = page.getByRole("tab", { name: "Kitchen" })

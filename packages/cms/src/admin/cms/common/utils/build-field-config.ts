@@ -41,6 +41,7 @@ export const buildFieldConfig = (field: Field): ManagerFormFieldConfig => {
     description: field.description,
     required: field.required,
     options: listedOptions?.map(({ value, label }) => ({ value, name: label })),
+    clearable: field.clearable,
     ...(field.kind === "combobox" &&
       field.multiple && { multiple: true, maxItems: field.max }),
   }

@@ -16,7 +16,7 @@ test.describe(
       const { id } = await createDocument(page.request, "recipe", {
         title: "Ramen",
         notes: "Rest the dough",
-        status: "Tested",
+        status: "tested",
         sections: [{ mostra_block_type: "step", heading: "Boil" }],
       })
       const kitchenTab = page.getByRole("tab", { name: "Kitchen" })
@@ -55,7 +55,7 @@ test.describe(
       await test.step("save the typed value from the version just saved", async () => {
         expect(await saveDocument(page)).toEqual({
           servings: 3,
-          status: "Tested",
+          status: "tested",
           mostra_base_version: 2,
         })
       })
@@ -68,7 +68,7 @@ test.describe(
         title: "Pho",
         notes: "Char the onion",
         servings: 2,
-        status: "Tested",
+        status: "tested",
       })
       const servings = page.getByRole("spinbutton", { name: /^Servings/ })
       await page.goto(`/app/cms/recipe/recipe/${id}`)
@@ -90,7 +90,7 @@ test.describe(
         await expect(servings).toHaveValue("6")
         expect(await saveDocument(page)).toEqual({
           servings: 6,
-          status: "Tested",
+          status: "tested",
           mostra_base_version: 2,
         })
       })
@@ -100,7 +100,7 @@ test.describe(
       const { id } = await createDocument(page.request, "recipe", {
         title: "Dumplings",
         notes: "Fold tightly",
-        status: "Tested",
+        status: "tested",
       })
       const heading = page.getByRole("textbox", { name: /^Heading/ })
       await page.goto(`/app/cms/recipe/recipe/${id}`)

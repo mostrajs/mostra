@@ -8,8 +8,7 @@ const OTHER_TABS_FIELDS = ["notes", "servings", "status"]
 
 /**
  * Lays the recipe's first section out in three tabs: **Basics**, **Notes** with a required field, and
- * **Kitchen**, a validation scope of its own with an optional field and a required one. The status is a
- * text here, as a select cannot be emptied once an editor picked an option.
+ * **Kitchen**, a validation scope of its own with an optional field and a required select.
  *
  * @param recipe - The recipe's config.
  * @returns The config with the tabs.
@@ -21,8 +20,6 @@ const buildRecipeWithTabs = (recipe: CollectionConfig): CollectionConfig => {
     ...recipe,
     admin: {
       ...recipe.admin,
-      // Without the filter by status, which takes a field with options.
-      table: undefined,
       sections: [
         {
           ...section,
@@ -53,8 +50,13 @@ const buildRecipeWithTabs = (recipe: CollectionConfig): CollectionConfig => {
       ...recipe.fields,
       servings: { type: "number", label: "Servings" },
       status: {
-        type: "text",
+        type: "select",
         label: "Kitchen status",
+        options: [
+          { value: "tested", label: "Tested" },
+          { value: "draft", label: "First try" },
+        ],
+        admin: { clearable: true },
         serverValidation: z.string(),
       },
     },

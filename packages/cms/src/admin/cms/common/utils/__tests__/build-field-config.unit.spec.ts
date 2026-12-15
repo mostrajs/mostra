@@ -84,6 +84,12 @@ describe("buildFieldConfig", () => {
     ).toEqual([{ value: "left", name: "Left" }])
   })
 
+  it("passes whether the editor can empty the field", () => {
+    expect(
+      buildFieldConfig(fieldOf({ kind: "select", clearable: false })).clearable
+    ).toBe(false)
+  })
+
   it("gives a combobox whose options a hook gives the hook registered under its name", () => {
     const useProducts: OptionsHook = () => ({
       options: [{ value: "prod_1", label: "Shirt" }],

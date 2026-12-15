@@ -20,7 +20,7 @@ test.describe(
       const { id } = await createDocument(page.request, "recipe", {
         title: "Bread",
         notes: "Knead",
-        status: "Tested",
+        status: "tested",
       })
       const saves: Request[] = []
       const notesTab = page.getByRole("tab", { name: /^Notes/ })
@@ -50,7 +50,7 @@ test.describe(
       const { id } = await createDocument(page.request, "recipe", {
         title: "Salad",
         notes: "Serve cold",
-        status: "Tested",
+        status: "tested",
       })
       await updateDocument(page.request, "recipe", id, {
         status: null,
@@ -61,8 +61,8 @@ test.describe(
       await test.step("the tab is empty", async () => {
         await page.getByRole("tab", { name: "Kitchen" }).click()
         await expect(
-          page.getByRole("textbox", { name: /^Kitchen status/ })
-        ).toHaveValue("")
+          page.getByRole("combobox", { name: /^Kitchen status/ })
+        ).toHaveText("Select")
       })
 
       await test.step("change the title in the first tab and save", async () => {
@@ -81,7 +81,7 @@ test.describe(
       const { id } = await createDocument(page.request, "recipe", {
         title: "Curry",
         notes: "Toast the spices",
-        status: "Tested",
+        status: "tested",
       })
       await updateDocument(page.request, "recipe", id, {
         status: null,
@@ -112,14 +112,15 @@ test.describe(
         title: "Omelette",
         notes: "Low heat",
         servings: 2,
-        status: "Tested",
+        status: "tested",
       })
       await page.goto(`/app/cms/recipe/recipe/${id}`)
 
       await test.step("empty both of its fields", async () => {
         await page.getByRole("tab", { name: "Kitchen" }).click()
         await page.getByRole("spinbutton", { name: /^Servings/ }).fill("")
-        await page.getByRole("textbox", { name: /^Kitchen status/ }).fill("")
+        await page.getByRole("combobox", { name: /^Kitchen status/ }).click()
+        await page.getByRole("option", { name: "Clear" }).click()
       })
 
       await test.step("save, and both are sent empty", async () => {

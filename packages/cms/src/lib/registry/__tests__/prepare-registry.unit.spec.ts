@@ -577,6 +577,37 @@ describe("prepareRegistry", () => {
     })
   })
 
+  it("lets a select or a combobox be emptied when its column takes null", () => {
+    const config = buildTestConfig()
+    config.collections[0].fields!.cover = {
+      type: "combobox",
+      label: "Cover",
+      options: { hook: "covers" },
+    }
+    const { fields } = prepareRegistry(config).collections.recipe
+    const field = (name: string) => fields.find((each) => each.name === name)
+
+    expect(field("status")).toMatchObject({ kind: "select", clearable: true })
+    expect(field("cover")).toMatchObject({ kind: "combobox", clearable: true })
+    expect(field("difficulty")).toMatchObject({ clearable: false })
+  })
+
+  it("takes from the config that a field cannot be emptied", () => {
+    const config = buildTestConfig()
+    config.collections[0].fields!.cover = {
+      type: "combobox",
+      label: "Cover",
+      options: { hook: "covers" },
+      admin: { clearable: false },
+    }
+
+    expect(
+      prepareRegistry(config).collections.recipe.fields.find(
+        ({ name }) => name === "cover"
+      )
+    ).toMatchObject({ clearable: false })
+  })
+
   it("keeps the hook a combobox on a text column takes its options from", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.cover = {
@@ -1704,6 +1735,18 @@ describe("prepareRegistry", () => {
         }
       },
       'select "difficulty" offers "medium", which its column does not allow',
+    ],
+    [
+      "a clearable select on a column that takes no null",
+      (config) => {
+        config.collections[0].fields!.difficulty = {
+          type: "select",
+          label: "Difficulty",
+          options: [{ value: "easy", label: "Easy" }],
+          admin: { clearable: true },
+        }
+      },
+      'select "difficulty" takes admin.clearable only on a nullable column',
     ],
     [
       "a select taking its options from a hook",

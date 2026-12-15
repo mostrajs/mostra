@@ -40,8 +40,6 @@ Paths are written from `packages/cms/`, except those in `node_modules/`.
   | `faq` | a singleton with areas, edited on its page |
 
   None has a tab with `validationScope`, and the `faq` holds its title and its questions in one section.
-- `src/admin/components/manager-form-fields/fields/select-field/select-field.tsx` - a select has no way to empty
-  it once an option is picked.
 - `@medusajs/test-utils`, `dist/medusa-test-runner-utils/config.js` - turns the Admin off, so
   `medusaIntegrationTestRunner` cannot serve it.
 - `@medusajs/utils`, `dist/common/get-resolved-plugins.js` - Medusa takes `src/admin` of the folder it runs in
@@ -226,10 +224,9 @@ such as a file name or `--headed`, and `test:admin:report`, which opens the repo
      `packages/cms/medusa-config.ts`, `app/start-app.sh`.
    - **Changes:** `buildAdminConfig` takes `buildTestConfig()` and lays out the recipe's first section in three
      tabs. **Basics** has the fields the other two leave. **Notes** has the required `notes`. **Kitchen** has
-     `validationScope: true`, with `servings` and a required `status`, which is a text here, as a select cannot
-     be emptied. The questions of the `faq` get a section of their own. `medusa-config.ts` uses the config
-     when the script sets `MOSTRA_ADMIN_TESTS`. The shared config stays as it is, as unit and HTTP tests
-     read its layouts. No model changes, so there is no migration.
+     `validationScope: true`, with `servings` and a required `status`, a select. The questions of the `faq`
+     get a section of their own. `medusa-config.ts` uses the config when the script sets
+     `MOSTRA_ADMIN_TESTS`. The shared config stays as it is, as unit and HTTP tests read its layouts. No model changes, so there is no migration.
    - **Verification:** the app starts and the recipe shows the three tabs. `yarn test:unit` passes unchanged.
 
 2. **P2.2 - The scenarios of the changed scopes**
@@ -260,3 +257,4 @@ such as a file name or `--headed`, and `test:admin:report`, which opens the repo
 
 - 2026-12-15 - Written: Playwright on the plugin's test app, a new database for each run and no seed.
 - 2026-12-15 - The scenarios in three groups (B6), each naming its spec (B7), and the rules that keep them current (B8).
+- 2026-12-15 - The status of the recipe is a select again, as a select can be emptied with **Clear**.

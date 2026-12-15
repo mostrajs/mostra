@@ -165,7 +165,7 @@ const HookCombobox = ({
       onSearchValueChange={onSearchValueChange}
       fetchNextPage={fetchNextPage}
       isFetchingNextPage={isFetchingNextPage}
-      allowClear
+      allowClear={config.clearable !== false}
       disabled={config.disabled}
     />
   )
@@ -177,7 +177,8 @@ const HookCombobox = ({
  * searches itself, or the ones the hook its config gives. A held value the listed options lack shows as
  * an unknown value the editor can remove. With a source named and no hook for it, or a hook that fails
  * or throws, the field is disabled, shows what it holds and says why. The hook's combobox is keyed by
- * its source, so the hook it calls never changes between renders.
+ * its source, so the hook it calls never changes between renders. One value can be cleared unless
+ * `clearable` is `false`.
  *
  * @param props - The field, its binding to the form, and what `Form.Control` hands it.
  */
@@ -240,7 +241,7 @@ export const ComboboxField = ({
       name={field.name}
       onBlur={field.onBlur}
       options={limitOptions(listed, binding.chosen, config.maxItems)}
-      allowClear
+      allowClear={config.clearable !== false}
       disabled={config.disabled}
     />
   )
