@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 import { createDocument } from "../../utils/api/create-document"
+import { publishDocument } from "../../utils/api/publish-document"
 import { saveDocument } from "../../utils/page/save-document"
 
 test.describe(
@@ -85,6 +86,65 @@ test.describe(
             },
           ],
           mostra_base_version: expect.any(Number),
+        })
+      })
+    })
+
+    test("a publish keeps the form open, and the next draft builds on it", async ({
+      page,
+    }) => {
+      const { id } = await createDocument(page.request, "recipe", {
+        title: "Lasagna",
+        notes: "Rest before serving",
+        status: "Tested",
+      })
+      await publishDocument(page.request, "recipe", id, 1)
+      const kitchenTab = page.getByRole("tab", { name: "Kitchen" })
+      const heading = page.getByRole("textbox", { name: /^Heading/ })
+      await page.goto(`/app/cms/recipe/recipe/${id}`)
+
+      await test.step("add a block in a draft of the published document", async () => {
+        await kitchenTab.click()
+        await page.getByRole("button", { name: "Add block" }).click()
+        await page.getByRole("menuitem", { name: "Step" }).click()
+        await heading.fill("Layer")
+
+        expect(await saveDocument(page, page, "Save draft")).toMatchObject({
+          sections: [{ mostra_block_type: "step", heading: "Layer" }],
+          mostra_base_version: 2,
+        })
+      })
+
+      await test.step("publish the draft", async () => {
+        const publish = page.getByRole("button", { name: "Publish changes" })
+
+        await publish.click()
+        await page
+          .getByRole("alertdialog")
+          .getByRole("button", { name: "Publish", exact: true })
+          .click()
+        // The page has read the published version.
+        await expect(publish).toBeHidden()
+      })
+
+      await test.step("the tab and the block are still open", async () => {
+        await expect(kitchenTab).toHaveAttribute("aria-selected", "true")
+        await expect(heading).toHaveValue("Layer")
+      })
+
+      await test.step("change the block and save it under the id the publish gave it", async () => {
+        await heading.fill("Bake")
+
+        expect(await saveDocument(page, page, "Save draft")).toEqual({
+          sections: [
+            {
+              id: expect.any(String),
+              mostra_block_type: "step",
+              heading: "Bake",
+              tips: [],
+            },
+          ],
+          mostra_base_version: 4,
         })
       })
     })

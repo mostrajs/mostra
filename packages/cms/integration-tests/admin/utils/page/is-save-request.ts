@@ -1,7 +1,5 @@
 import type { Request } from "@playwright/test"
-
-/** The path of a document's create and of its edit, and of no other route under it. */
-const SAVE_PATH = /^\/admin\/cms\/collections\/[^/]+\/documents(\/[^/]+)?$/
+import { DOCUMENT_PATH } from "./constants/document-path"
 
 /**
  * Tells whether a request saves a document.
@@ -10,4 +8,5 @@ const SAVE_PATH = /^\/admin\/cms\/collections\/[^/]+\/documents(\/[^/]+)?$/
  * @returns Whether it is a create or an edit.
  */
 export const isSaveRequest = (request: Request): boolean =>
-  request.method() === "POST" && SAVE_PATH.test(new URL(request.url()).pathname)
+  request.method() === "POST" &&
+  DOCUMENT_PATH.test(new URL(request.url()).pathname)
