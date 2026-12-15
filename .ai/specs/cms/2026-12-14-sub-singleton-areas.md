@@ -416,6 +416,7 @@ tests of 1a pass. The walkthrough of 1b passes in the first host.
      document is `null`. The status, history and version view stay behind drafts, which a singleton has
      none of.
    - **Verification:** `yarn typecheck:admin`, `yarn test:unit`, and the walkthrough of P1.9.
+   - **Verified:** 2026-12-15, the user's walkthrough in the first host.
 
 7. **P1.7 - The document page serves a singleton edited on its page**
    - **Outcome:** `/cms/<route>/<collection>/singleton` opens the singleton's form, with its document
@@ -427,6 +428,7 @@ tests of 1a pass. The walkthrough of 1b passes in the first host.
      details section shows once the document exists. Any other `[id]` finds a list, as today. Both reads
      run on every render, each turned off for the other case.
    - **Verification:** `yarn typecheck:admin`, and the walkthrough of P1.9.
+   - **Verified:** 2026-12-15, the user's walkthrough in the first host.
 
 8. **P1.8 - The route's page and the section's drawer**
    - **Outcome:** a route's page shows a singleton edited on its page as one card, and the drawer of a
@@ -438,6 +440,7 @@ tests of 1a pass. The walkthrough of 1b passes in the first host.
      route's order, in place of the section cards. The drawer's page finds only a singleton with
      `edit: "drawer"`, and the error boundary takes any other.
    - **Verification:** `yarn typecheck:admin`, and the walkthrough of P1.9.
+   - **Verified:** 2026-12-15, the user's walkthrough in the first host.
 
 9. **P1.9 - The walkthrough in the first host**
    - **Outcome:** an editor fills a singleton's areas on its page in the first host.
@@ -449,6 +452,7 @@ tests of 1a pass. The walkthrough of 1b passes in the first host.
      and `yalc publish --push --no-scripts`, while the user's `yarn dev` runs.
    - **Verification:** the user opens the singleton from its route's card, saves it for the first time
      with blocks, saves it again, and opens a section's drawer address to see the error boundary.
+   - **Verified:** 2026-12-15, the user confirmed P1.6 to P1.8 in the first host.
 
 10. **P1.10 - What the walkthrough found in a document without drafts (user, 2026-12-15)**
    - **Outcome:** in a collection without drafts, the Admin marks and checks a block's field that a
@@ -462,24 +466,23 @@ tests of 1a pass. The walkthrough of 1b passes in the first host.
      alone by the same editor does not do.
    - **Verification:** the unit tests of the helper and of both steps, and an HTTP case in
      `singleton-documents.spec.ts` that saves the FAQ's questions alone.
+   - **Verified:** 2026-12-15, the user ran `singleton-documents.spec.ts`, and it passed.
 
 #### 1c Docs and release
 
-Detailed once 1b is done. Goal: `docs/collections.md` ("Singletons", "Singleton errors"),
-`docs/admin.md` (the edit modes and their errors, and the address of a singleton's page built with
-`SINGLETON_ID`), `docs/blocks.md` (the error list), and a changeset for `@mostrajs/cms` that names the
-new export.
+Moved to [sub-section-edit-mode](./2026-12-15-sub-section-edit-mode.md), Phase 5 (user, 2026-12-15): both
+sub-specs go out in one pull request, so the docs and the changeset are written once. That sub-spec also
+changes S2 and S7 here: the mode is set per section, and each section has its card.
 
 ## Short Tracker
 
 - `done` - 1a: P1.1 to P1.3
-- `done` - 1b: P1.4 and P1.5
-- `blocked` - Phase 1 / 1b / P1.6 to P1.8: written and checked, waiting for the walkthrough of P1.9
-- `blocked` - Phase 1 / 1b / P1.9: the page opens in the host, waiting for the rest of the walkthrough
-- `blocked` - Phase 1 / 1b / P1.10: written and checked, waiting for the HTTP test the user runs
+- `done` - 1b: P1.4 to P1.10
+- `pending` - Phase 1 / 1c: the docs and the changeset, in Phase 5 of `sub-section-edit-mode`
 
 ## Short Changelog
 
 - 2026-12-14 - Written from a store's feedback of 2026-12-13: `admin.edit` on a singleton (S1), areas with `"page"` (S2), no drafts (S3), the first save creates (S4), `singleton` in place of the id (S5), what a singleton still refuses (S6), a card on the route's page (S7).
 - 2026-12-14 - Review: a refused first save shows **Reload** (S4), `SINGLETON_ID` is exported to hosts (S8), and the breadcrumbs stay those of a document page.
 - 2026-12-15 - Scope: the walkthrough added P1.10, the required fields of blocks without drafts and `updated_at` at every save.
+- 2026-12-15 - Scope: the docs and the changeset moved to `sub-section-edit-mode`, which sets the mode per section.
