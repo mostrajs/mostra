@@ -869,8 +869,9 @@ every tab, so a save is never less strict than the config says.
    - **After it:** a select can be emptied with **Clear**, the last option of its list (user, 2026-12-15), so a
      part with its own scope that has a select can be emptied again (E15). `admin.clearable` of a select and a
      combobox sets whether the editor can empty it. Left out, they can when the column takes `null`, as the
-     write fails on any other. With `true` on such a column, Medusa does not start. With `false`, such a part
-     cannot be emptied again, which is the host's choice.
+     write fails on any other. With `true` on such a column, the config is invalid. With `false`, such a part
+     cannot be emptied again, which is the host's choice. An option with an empty value is refused too, as
+     `Select` throws on it.
 
 ### Phase 3
 

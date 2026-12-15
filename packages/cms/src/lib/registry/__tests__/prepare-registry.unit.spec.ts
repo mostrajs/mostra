@@ -1712,6 +1712,20 @@ describe("prepareRegistry", () => {
       'select "difficulty" needs options',
     ],
     [
+      "a select with an option of an empty value",
+      (config) => {
+        config.collections[0].fields!.status = {
+          type: "select",
+          label: "Status",
+          options: [
+            { value: "", label: "None" },
+            { value: "tested", label: "Tested" },
+          ],
+        }
+      },
+      'select "status" has an option with an empty value; admin.clearable lets the editor empty the field',
+    ],
+    [
       "a select repeating an option",
       (config) => {
         config.collections[0].fields!.difficulty = {

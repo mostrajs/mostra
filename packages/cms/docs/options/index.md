@@ -78,6 +78,7 @@ On every save, the server accepts only the values the config lists. With `multip
 Medusa does not start when a field's options break any of these rules:
 
 - A field with an empty list: `<type> "<name>" needs options`.
+- An option with an empty value: `<type> "<name>" has an option with an empty value; admin.clearable lets the editor empty the field`.
 - A value listed twice: `<type> "<name>" repeats an option`.
 - `admin.clearable: true` on a column that is not `.nullable()`: `<type> "<name>" takes admin.clearable only on a nullable column`.
 - A value that the enum column does not hold: `<type> "<name>" offers "<value>", which its column does not allow`.

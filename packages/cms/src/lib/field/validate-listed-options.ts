@@ -4,8 +4,8 @@ import type { ModelColumn } from "../model/types/model-description"
 import type { OptionsFieldConfig } from "./types/field-config"
 
 /**
- * Checks the options a field's config lists: at least one, each value once, and on an enum column only
- * values the enum holds.
+ * Checks the options a field's config lists: at least one, none with an empty value, as that is a field
+ * without one, each value once, and on an enum column only values the enum holds.
  *
  * @param column - The field's column.
  * @param override - The field's config, with its options listed.
@@ -24,6 +24,12 @@ export const validateListedOptions = (
 
   if (!values.length) {
     throw buildConfigError(`${path}: ${field} needs options`)
+  }
+
+  if (values.some((value) => !value)) {
+    throw buildConfigError(
+      `${path}: ${field} has an option with an empty value; admin.clearable lets the editor empty the field`
+    )
   }
 
   if (new Set(values).size !== values.length) {
