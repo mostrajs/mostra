@@ -1,6 +1,8 @@
 import path from "path"
 import { defineConfig, Modules } from "@medusajs/framework/utils"
 import { CMS_MODULE } from "./src/modules/cms"
+import { buildAdminConfig } from "./integration-tests/admin/app/build-admin-config"
+import { buildViteConfig } from "./integration-tests/admin/app/build-vite-config"
 import { buildTestConfig } from "./integration-tests/modules/test-content/cms-config"
 
 /**
@@ -13,6 +15,8 @@ export default defineConfig({
   featureFlags: {
     caching: true,
   },
+  // The HTTP tests turn the Admin off, so only its browser tests read this.
+  admin: { vite: buildViteConfig },
   projectConfig: {
     http: {
       adminCors: "",
@@ -37,7 +41,12 @@ export default defineConfig({
     },
     [CMS_MODULE]: {
       resolve: "./src/modules/cms",
-      options: { config: buildTestConfig() },
+      options: {
+        // The browser tests of the Admin lay out some of the test models' forms their own way.
+        config: process.env.MOSTRA_ADMIN_TESTS
+          ? buildAdminConfig()
+          : buildTestConfig(),
+      },
     },
   },
 })

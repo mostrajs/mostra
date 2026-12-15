@@ -1,6 +1,6 @@
 # Lessons
 
-This catalog indexes 39 focused lessons. Route the task first, then read only
+This catalog indexes 40 focused lessons. Route the task first, then read only
 records whose modules, areas, or topics match the work.
 
 ## How to use this catalog
@@ -52,6 +52,7 @@ durable rule.
 
 ## tooling
 
+- [Vite reloads the Admin when it finds a new package](lessons/vite-reloads-the-admin-when-it-finds-a-new-package.md) - area:tooling,testing,admin; topic:testing,tooling
 - [A host's Vite serves its own stale copy of admin-extensions](lessons/a-host-vite-serves-its-own-stale-copy-of-admin-extensions.md) - module:cms; area:tooling,admin; topic:tooling
 - [git loses the rename of a one-line file whose line changes](lessons/git-loses-the-rename-of-a-one-line-file-whose-line-changes.md) - area:tooling,admin; topic:tooling
 - [prettier --write during yarn dev can compile an empty file](lessons/prettier-write-during-yarn-dev-can-compile-an-empty-file.md) - area:tooling; topic:tooling

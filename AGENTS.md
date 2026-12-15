@@ -182,13 +182,19 @@ Run them at the root. Each runs the script of the same name in every package tha
 - When a check fails for a reason that predates the change, report it explicitly.
 - HTTP and workflow integration tests run in the package's folder, manually, when a step's verification
   asks for them, and the user runs them (user, 2026-11-22): a full `yarn test:integration:http` takes
-  minutes. The agent does not run `yarn test:integration:http`, `:modules` or `yarn test:db:up` on its
-  own. It names in its report the test files the step needs and the command, and runs one only when the
-  user asks for it, a single file over the whole suite. `yarn test:db:up` and `yarn test:db:down` run at
-  the root, and `yarn test:db:generate` is the user's. Unit tests stay the agent's routine check. The
-  CMS's test app is `packages/cms/medusa-config.ts`, with the test module in
+  minutes. The agent does not run `yarn test:integration:http`, `:modules`, `yarn test:admin` or
+  `yarn test:db:up` on its own. It names in its report the test files the step needs and the command, and
+  runs one only when the user asks for it, a single file over the whole suite. `yarn test:db:up` and
+  `yarn test:db:down` run at the root, and `yarn test:db:generate` is the user's. Unit tests stay the
+  agent's routine check. The CMS's test app is `packages/cms/medusa-config.ts`, with the test module in
   `packages/cms/integration-tests/modules/test-content/`. How to run and extend its tests is in
   [CONTRIBUTING.md](CONTRIBUTING.md#testing-the-cms).
+- A change of how a form of the Admin behaves changes, adds or deletes its scenario in
+  `packages/cms/integration-tests/admin/` in the same change (user, 2026-12-15). Where a scenario goes and
+  what it is called is in its [README](packages/cms/integration-tests/admin/README.md).
+- `yarn test:admin` passes before a PR that changes `packages/cms/src/admin/` is opened (user, 2026-12-15).
+  CI does not run it, so the agent asks the user to run it, or for a word to run it itself, and reports the
+  result.
 
 ---
 

@@ -65,6 +65,8 @@
     "test:unit": "TEST_TYPE=unit jest --silent --runInBand",
     "test:integration:http": "TEST_TYPE=integration:http NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit",
     "test:integration:modules": "TEST_TYPE=integration:modules NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit",
+    "test:admin": "playwright test --config integration-tests/admin/playwright.config.ts",
+    "test:admin:report": "playwright show-report integration-tests/admin/.output/report",
     "test:db:generate": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres medusa db:generate testContent",
     "prepublishOnly": "medusa plugin:build",
     "pack:check": "bash ../../scripts/check-pack.sh .medusa/server/src/lib/index.js .medusa/server/src/admin/index.js"
@@ -80,6 +82,7 @@
     "@medusajs/medusa": "2.22.7",
     "@medusajs/test-utils": "2.22.7",
     "@medusajs/ui": "4.2.14",
+    "@playwright/test": "^1.66.0",
     "@swc/core": "^1.15.47",
     "@swc/jest": "^0.2.39",
     "@types/jest": "^29.5.14",
