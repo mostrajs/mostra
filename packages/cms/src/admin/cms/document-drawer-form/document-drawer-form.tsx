@@ -23,6 +23,7 @@ import type {
 import { setServerErrors } from "../common/utils/set-server-errors"
 import { collectFormMedia } from "../document-edit-form/collect-form-media"
 import {
+  buildCreatePayload,
   buildEditDefaults,
   buildEditSchema,
   buildUpdatePayload,
@@ -143,22 +144,16 @@ export const DocumentDrawerForm = ({
       return
     }
 
-    // An emptied field is sent as `null`; a new document leaves it out, so its column keeps its default.
-    await create.mutateAsync(
-      Object.fromEntries(
-        Object.entries(values).filter(([, value]) => value !== null)
-      ),
-      {
-        onSuccess,
-        onError: (error) => {
-          // Another editor may have saved first: the page reads the document, which the next save updates.
-          queryClient.invalidateQueries({
-            queryKey: documentsQueryKeys.lists(),
-          })
-          onError(error)
-        },
-      }
-    )
+    await create.mutateAsync(buildCreatePayload(values), {
+      onSuccess,
+      onError: (error) => {
+        // Another editor may have saved first: the page reads the document, which the next save updates.
+        queryClient.invalidateQueries({
+          queryKey: documentsQueryKeys.lists(),
+        })
+        onError(error)
+      },
+    })
   })
 
   return (

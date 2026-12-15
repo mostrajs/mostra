@@ -6,8 +6,8 @@ import type { AdminDocument } from "../../../workflows/cms/types/admin-document"
 
 type DocumentEditHeaderProps = {
   collection: ClientCollection
-  /** The document's row, as the store reads it. */
-  document: AdminDocument
+  /** The document's row, as the store reads it; `null` before a singleton's first save. */
+  document: AdminDocument | null
   /** What the form edits: the latest version's content, or the row for a document without versions. */
   content: Record<string, unknown>
   /** The number of the version the form edits; `null` for a document without versions. */
@@ -24,6 +24,8 @@ type DocumentEditHeaderProps = {
  * The header of a document's form: the document's title, or the collection's name while it has none, a
  * note that a published document's save is a draft, **Save** or **Save draft**, which waits for a change,
  * and the action menu. Without drafts every save is live, so the note says so and the button is **Save**.
+ * A singleton has no action menu: without drafts it would hold **Delete** alone, which a singleton
+ * refuses.
  *
  * @param props - The collection, the document's row and the content the form edits, the version it
  * edits, whether a save runs and anything changed, and the callback for an outdated form.
@@ -38,7 +40,7 @@ export const DocumentEditHeader = ({
   onStale,
 }: DocumentEditHeaderProps) => {
   const { t } = useAdminTranslation()
-  const published = document.mostra_status === "published"
+  const published = document?.mostra_status === "published"
   const savesDraft = collection.drafts && published
   const title = collection.admin.useAsTitle
     ? content[collection.admin.useAsTitle]
@@ -69,12 +71,14 @@ export const DocumentEditHeader = ({
         >
           {savesDraft ? t("documents.edit.saveDraft") : t("actions.save")}
         </Button>
-        <DocumentActionMenu
-          collection={collection}
-          document={document}
-          baseVersion={baseVersion}
-          onStale={onStale}
-        />
+        {!collection.singleton && document && (
+          <DocumentActionMenu
+            collection={collection}
+            document={document}
+            baseVersion={baseVersion}
+            onStale={onStale}
+          />
+        )}
       </div>
     </div>
   )

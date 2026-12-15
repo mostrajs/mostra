@@ -220,17 +220,18 @@ export const useDocumentStatus = (
 }
 
 /**
- * Reads a document again, as after a colleague saved a newer version.
+ * Reads a document again, as after a colleague saved a newer version. A document that does not exist
+ * yet, a singleton's before its first save, is found again through the document lists.
  *
- * @param id - The document's id.
- * @returns A function that marks the document's query stale, so the page reads it again.
+ * @param id - The document's id, left out before the document exists.
+ * @returns A function that marks the document's query stale, or the lists', so the page reads it again.
  */
-export const useRefreshDocument = (id: string) => {
+export const useRefreshDocument = (id?: string) => {
   const queryClient = useQueryClient()
 
   return () =>
     queryClient.invalidateQueries({
-      queryKey: documentsQueryKeys.detail(id),
+      queryKey: id ? documentsQueryKeys.detail(id) : documentsQueryKeys.lists(),
     })
 }
 

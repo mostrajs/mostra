@@ -1,5 +1,7 @@
 import { Spinner } from "@medusajs/icons"
 import { useParams } from "react-router-dom"
+import { SINGLETON_ID } from "../../../../../../admin-extensions/constants/singleton-id"
+import { useSingletonDocuments } from "../../../../../cms/common/hooks/use-singleton-documents"
 import { DocumentDetailsSection } from "../../../../../cms/document-details-section"
 import { DocumentEditForm } from "../../../../../cms/document-edit-form"
 import { useRoute } from "../../../../../hooks/use-route"
@@ -9,34 +11,54 @@ import { useDocument } from "../../../../../hooks/api/documents/documents"
  * A document's page, at `/cms/<route>/<collection>/<id>`: its fields in sections with **Save**, the
  * collection's sections in either column, and when and by whom it was created and changed on the side.
  *
+ * With `SINGLETON_ID` in place of the id, the page edits a singleton edited on its page: its document, or
+ * the empty values before its first save. Any other id names a document of a list. Both reads run on
+ * every render, each turned off for the other case.
+ *
  * An unknown document fails its request with a 404, which reaches the dashboard's error boundary.
  *
- * @throws The requests' errors, and an error for a collection that is no list of the route, for the
- * dashboard's error boundary.
+ * @throws The requests' errors, and an error for a collection the route does not show as a list, or as
+ * a singleton edited on its page, for the dashboard's error boundary.
  */
 const DocumentPage = () => {
   const { slug, collection: name, id } = useParams()
+  const isSingleton = id === SINGLETON_ID
   const route = useRoute(slug!)
   const collection = route.data?.collections.find(
-    (candidate) => candidate.slug === name && !candidate.singleton
+    (candidate) =>
+      candidate.slug === name &&
+      (isSingleton
+        ? candidate.singleton && candidate.admin.edit === "page"
+        : !candidate.singleton)
   )
-  const { data, isError, error } = useDocument(name!, id!, {
-    enabled: Boolean(collection),
+  const list = useDocument(name!, id!, {
+    enabled: Boolean(collection) && !isSingleton,
   })
+  const singleton = useSingletonDocuments(
+    collection && isSingleton ? [collection.slug] : []
+  )
 
   if (route.isError) {
     throw route.error
   }
 
   if (route.isSuccess && !collection) {
-    throw new Error(`Page "${slug}" holds no list "${name}"`)
+    throw new Error(
+      isSingleton
+        ? `Page "${slug}" holds no singleton "${name}" edited on its page`
+        : `Page "${slug}" holds no list "${name}"`
+    )
   }
 
-  if (isError) {
-    throw error
+  if (list.isError) {
+    throw list.error
   }
 
-  if (!collection || !data) {
+  if (singleton.isError) {
+    throw singleton.error
+  }
+
+  if (!collection || (isSingleton ? !singleton.documents : !list.data)) {
     return (
       <div className="flex justify-center py-16">
         <Spinner className="text-ui-fg-interactive animate-spin" />
@@ -44,17 +66,38 @@ const DocumentPage = () => {
     )
   }
 
+  if (isSingleton) {
+    const document = singleton.documents![collection.slug]
+
+    return (
+      <DocumentEditForm
+        // The first save opens the form anew under the document's id, with the values it saved.
+        key={document?.id ?? SINGLETON_ID}
+        collection={collection}
+        document={document}
+        latestVersion={null}
+        aside={
+          document && (
+            <DocumentDetailsSection document={document} latestVersion={null} />
+          )
+        }
+      />
+    )
+  }
+
+  const { document, latest_version } = list.data!
+
   return (
     <DocumentEditForm
       // A new latest version opens the form anew: after a save, a publish, or a reload.
-      key={`${data.document.id}-${data.latest_version?.version ?? "row"}`}
+      key={`${document.id}-${latest_version?.version ?? "row"}`}
       collection={collection}
-      document={data.document}
-      latestVersion={data.latest_version}
+      document={document}
+      latestVersion={latest_version}
       aside={
         <DocumentDetailsSection
-          document={data.document}
-          latestVersion={data.latest_version}
+          document={document}
+          latestVersion={latest_version}
         />
       }
     />

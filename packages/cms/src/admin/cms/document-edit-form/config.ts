@@ -159,3 +159,17 @@ export const buildUpdatePayload = (
     mostra_base_version: baseVersion,
   }
 }
+
+/**
+ * Builds the body of a document's first save: its values without the fields left empty, so their
+ * columns keep their defaults, and with every area, an empty one included.
+ *
+ * @param values - The values to send, the chosen files uploaded.
+ * @returns The body.
+ */
+export const buildCreatePayload = (
+  values: Record<string, unknown>
+): Record<string, unknown> =>
+  Object.fromEntries(
+    Object.entries(values).filter(([, value]) => value !== null)
+  )

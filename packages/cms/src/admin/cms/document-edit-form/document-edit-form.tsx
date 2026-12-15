@@ -5,12 +5,10 @@ import { type ReactNode, useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import type { ClientCollection } from "../../../lib/collection/types/collection"
+import { SINGLETON_EXISTS_MESSAGE } from "../../../lib/collection/constants/singleton"
 import { isStaleVersionMessage } from "../../../lib/document/stale-version"
 import { MediaFieldsProvider } from "../../components/media"
-import {
-  useRefreshDocument,
-  useUpdateDocument,
-} from "../../hooks/api/documents/documents"
+import { useRefreshDocument } from "../../hooks/api/documents/documents"
 import { DocumentHistorySection } from "../document-history-section"
 import { DocumentStatusSection } from "../document-status-section"
 import { DocumentVersionView } from "../document-version-view"
@@ -28,12 +26,9 @@ import { setServerErrors } from "../common/utils/set-server-errors"
 import type { DocumentFormValues } from "../common/types/document-form"
 import { useDocumentFormMedia } from "../common/hooks/use-document-form-media"
 import { useDocumentFormChecks } from "../common/hooks/use-document-form-checks"
-import {
-  buildEditDefaults,
-  buildEditSchema,
-  buildUpdatePayload,
-} from "./config"
+import { buildEditDefaults, buildEditSchema } from "./config"
 import { DocumentEditHeader } from "./document-edit-header"
+import { useDocumentSave } from "./hooks/use-document-save"
 import { DocumentSectionCard } from "./document-section-card"
 import { StaleVersionAlert } from "./stale-version-alert"
 import type { DocumentWidgetData } from "../../../admin-extensions/types/widget-data"
@@ -44,8 +39,8 @@ import type {
 
 type DocumentEditFormProps = {
   collection: ClientCollection
-  /** The document's row, as the store reads it. */
-  document: AdminDocument
+  /** The document's row, as the store reads it; `null` before a singleton's first save. */
+  document: AdminDocument | null
   /** Its latest version, which the form edits; `null` for a document without versions. */
   latestVersion: AdminLatestVersion | null
   /** The sections the page adds to the side column, after the side sections of the config. */
@@ -78,6 +73,10 @@ type DocumentEditFormProps = {
  * The history in the side column lists the versions; picking one shows it read-only in place of the
  * form, which stays mounted with what the editor typed, until **Back to latest** or a restore.
  *
+ * Before a singleton's first save the form starts from the empty values, its **Save** creates the
+ * document, and the page draws no widgets. A create refused as another editor saved first shows the
+ * server's message with **Reload**, keeping what the editor typed until then.
+ *
  * @param props - The collection, the document's row and latest version, and the page's other side
  * sections.
  */
@@ -88,10 +87,7 @@ export const DocumentEditForm = ({
   aside,
 }: DocumentEditFormProps) => {
   const { t } = useAdminTranslation()
-  const { mutateAsync, isPending } = useUpdateDocument(
-    collection.slug,
-    document.id
-  )
+  const { save, isPending } = useDocumentSave(collection, document)
   const fields = collection.fields
   const { main: mainSections, side: sideSections } = useMemo(
     () => sectionDocumentFields(collection, fields, collection.areas),
@@ -107,7 +103,7 @@ export const DocumentEditForm = ({
   )
 
   const baseVersion = latestVersion?.version ?? null
-  const refresh = useRefreshDocument(document.id)
+  const refresh = useRefreshDocument(document?.id)
   // The server's message for a save or publish from an outdated form, until the editor reloads.
   const [staleMessage, setStaleMessage] = useState<string>()
   // The version picked in the history, shown read-only in place of the form until the editor goes back.
@@ -116,7 +112,7 @@ export const DocumentEditForm = ({
   const formSections = viewedVersionId ? "hidden" : "contents"
   // The form edits the latest version; a document without versions is its row.
   const content = useMemo(
-    () => ({ ...document, ...(latestVersion?.snapshot ?? {}) }),
+    () => ({ ...(document ?? {}), ...(latestVersion?.snapshot ?? {}) }),
     [document, latestVersion]
   )
   // The fields a publish needs are checked at publish, so a save checks the shape alone.
@@ -153,14 +149,13 @@ export const DocumentEditForm = ({
       return
     }
 
-    await mutateAsync(
-      buildUpdatePayload(
-        collection,
-        values,
-        form.getValues("document"),
-        defaultValues.document,
-        baseVersion
-      ),
+    await save(
+      values,
+      {
+        current: form.getValues("document"),
+        defaults: defaultValues.document,
+        baseVersion,
+      },
       {
         onSuccess: () => {
           toast.success(t("documents.edit.success"))
@@ -168,7 +163,10 @@ export const DocumentEditForm = ({
           form.reset(undefined, { keepValues: true })
         },
         onError: (error) => {
-          if (isStaleVersionMessage(error.message)) {
+          if (
+            isStaleVersionMessage(error.message) ||
+            error.message === SINGLETON_EXISTS_MESSAGE
+          ) {
             setStaleMessage(error.message)
             return
           }
@@ -236,7 +234,7 @@ export const DocumentEditForm = ({
       <DocumentFormProvider
         form={form}
         collection={collection}
-        documentId={document.id}
+        documentId={document?.id}
         autoFilled={autoFilled}
         onTakenChange={onTakenChange}
         onServerErrorsChange={onServerErrorsChange}
@@ -253,7 +251,7 @@ export const DocumentEditForm = ({
                       onReload={refresh}
                     />
                   )}
-                  {viewedVersionId && (
+                  {viewedVersionId && document && (
                     <DocumentVersionView
                       collection={collection}
                       documentId={document.id}
@@ -285,7 +283,7 @@ export const DocumentEditForm = ({
               side: (
                 <>
                   {/* Without drafts every save is live: no status to publish, no history to show. */}
-                  {collection.drafts && (
+                  {collection.drafts && document && (
                     <DocumentStatusSection
                       collection={collection.slug}
                       document={document}
@@ -297,7 +295,7 @@ export const DocumentEditForm = ({
                   <div className={formSections}>
                     {sideSections.map(renderSection)}
                   </div>
-                  {collection.drafts && (
+                  {collection.drafts && document && (
                     <DocumentHistorySection
                       collection={collection}
                       documentId={document.id}
@@ -314,7 +312,12 @@ export const DocumentEditForm = ({
               widgetsZonePrefix="cms.document.details"
               preferredLayoutId="cms:two-column"
               hasOutlet={false}
-              data={{ collection, document } satisfies DocumentWidgetData}
+              // A host's widgets read the document, so they wait for its first save.
+              disableWidgets={!document}
+              data={
+                document &&
+                ({ collection, document } satisfies DocumentWidgetData)
+              }
               sections={{ main: null, side: null }}
             />
           </PageBlocksContext.Provider>

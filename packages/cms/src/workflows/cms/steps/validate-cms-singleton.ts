@@ -1,5 +1,6 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
+import { SINGLETON_EXISTS_MESSAGE } from "../../../lib/collection/constants/singleton"
 import { getCollection } from "../../../lib/registry/get-collection"
 
 export type ValidateCmsSingletonInput = {
@@ -37,7 +38,7 @@ export const validateCmsSingletonStep = createStep(
     if (input.count) {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
-        "This collection holds one document, which already exists. Edit it instead."
+        SINGLETON_EXISTS_MESSAGE
       )
     }
 

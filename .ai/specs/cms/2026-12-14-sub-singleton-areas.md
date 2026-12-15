@@ -382,20 +382,72 @@ tests of 1a pass. The walkthrough of 1b passes in the first host.
 
 #### 1b The singleton's page
 
-Detailed once 1a is done. Goal, as "Architecture" describes it:
+4. **P1.4 - `SINGLETON_ID` for the plugin and the hosts**
+   - **Outcome:** the word of a singleton's address lives in one constant, which hosts import (S8).
+   - **Areas:** `src/admin-extensions/constants/singleton-id.ts` (new), `src/admin-extensions/index.ts`.
+   - **Changes:** `SINGLETON_ID = "singleton"`, with its JSDoc naming the address it builds. The entry
+     exports it beside its other exports.
+   - **Verification:** `yarn typecheck:admin`. A constant carries no logic to test.
+   - **Verified:** 2026-12-14, `yarn typecheck:admin`.
 
-- the document page at `src/admin/routes/cms/[slug]/[collection]/[id]/page.tsx` reading `singleton`
-  through `SINGLETON_ID`, and keying the form by it before the first save
-- `DocumentEditForm` with `document: null`, `useDocumentSave`, and `buildCreatePayload` shared with
-  `DocumentDrawerForm`
-- a refused first save shown in `StaleVersionAlert`, with its **Reload**
-- no action menu for a singleton, and `disableWidgets` before the first save
-- the drawer of a section open only for a singleton with `edit: "drawer"`
-- the singleton's card on the route's page (S7)
-- `SINGLETON_ID` exported from `@mostrajs/cms/admin-extensions` (S8)
+5. **P1.5 - The body of a first save, and the message of an existing singleton**
+   - **Outcome:** the drawer and the page send the same create body, and the Admin tells a refused
+     first save by one constant the server writes.
+   - **Areas:** `src/admin/cms/document-edit-form/config.ts`,
+     `src/admin/cms/document-drawer-form/document-drawer-form.tsx`,
+     `src/lib/collection/constants/singleton.ts` (new), `src/workflows/cms/steps/validate-cms-singleton.ts`.
+   - **Changes:** `buildCreatePayload(values)` leaves out the fields that are `null`, so their columns
+     keep their defaults, and keeps every area. The drawer takes its create body from it.
+     `SINGLETON_EXISTS_MESSAGE` holds the step's message for a create while the document exists.
+   - **Verification:** `src/admin/cms/document-edit-form/__tests__/build-create-payload.unit.spec.ts`.
+     `validate-cms-singleton.unit.spec.ts` keeps passing. `yarn test:unit`.
+   - **Verified:** 2026-12-14, `yarn test:unit` (1446 passed), `yarn typecheck`, `yarn lint`.
 
-Verified by unit tests of `buildCreatePayload` and any other new util, and a walkthrough in the first
-host.
+6. **P1.6 - `DocumentEditForm` from `null`**
+   - **Outcome:** the form edits a document that does not exist yet, and its first save creates it.
+   - **Areas:** `src/admin/cms/document-edit-form/document-edit-form.tsx`, `document-edit-header.tsx`,
+     `hooks/use-document-save.ts` (new), `src/admin/hooks/api/documents/documents.ts`.
+   - **Changes:** `document: AdminDocument | null`. `useDocumentSave` sends a create with
+     `buildCreatePayload` while the document is `null`, and an update with `buildUpdatePayload` once
+     it exists. A create refused with `SINGLETON_EXISTS_MESSAGE` shows `StaleVersionAlert`.
+     `useRefreshDocument` takes no id for a document that does not exist, and then reads the document
+     lists again, where a singleton finds its document. The header draws no action menu for a singleton,
+     and reads no status from a `null` document. `LayoutComposer` takes `disableWidgets` while the
+     document is `null`. The status, history and version view stay behind drafts, which a singleton has
+     none of.
+   - **Verification:** `yarn typecheck:admin`, `yarn test:unit`, and the walkthrough of P1.9.
+
+7. **P1.7 - The document page serves a singleton edited on its page**
+   - **Outcome:** `/cms/<route>/<collection>/singleton` opens the singleton's form, with its document
+     or before its first save.
+   - **Areas:** `src/admin/routes/cms/[slug]/[collection]/[id]/page.tsx`.
+   - **Changes:** with `[id]` equal to `SINGLETON_ID`, the page finds a singleton with `edit: "page"`
+     that the route shows, reads it through `useSingletonDocuments`, and renders `DocumentEditForm` keyed
+     by the document's id, or by `SINGLETON_ID` before the first save, with `latestVersion` `null`. The
+     details section shows once the document exists. Any other `[id]` finds a list, as today. Both reads
+     run on every render, each turned off for the other case.
+   - **Verification:** `yarn typecheck:admin`, and the walkthrough of P1.9.
+
+8. **P1.8 - The route's page and the section's drawer**
+   - **Outcome:** a route's page shows a singleton edited on its page as one card, and the drawer of a
+     section opens only for a singleton edited in drawers.
+   - **Areas:** `src/admin/cms/route-page/singleton-page-card.tsx` (new), `route-page.tsx`,
+     `src/admin/routes/cms/[slug]/@sections/[singleton]/[section]/edit/page.tsx`.
+   - **Changes:** `SingletonPageCard` shows the singleton's singular label, its description when it has
+     one, and **Edit**, which opens its page. The route's page draws it in the main column, in the
+     route's order, in place of the section cards. The drawer's page finds only a singleton with
+     `edit: "drawer"`, and the error boundary takes any other.
+   - **Verification:** `yarn typecheck:admin`, and the walkthrough of P1.9.
+
+9. **P1.9 - The walkthrough in the first host**
+   - **Outcome:** an editor fills a singleton's areas on its page in the first host.
+   - **Areas:** the first host's backend: a singleton with areas, its model, the relation on its area
+     model, and its config. The host's own spec and rules govern that change. The user generates and
+     runs its migration.
+   - **Changes:** the plugin reaches the host through `npx tsc -p tsconfig.json --emitDeclarationOnly`
+     and `yalc publish --push --no-scripts`, while the user's `yarn dev` runs.
+   - **Verification:** the user opens the singleton from its route's card, saves it for the first time
+     with blocks, saves it again, and opens a section's drawer address to see the error boundary.
 
 #### 1c Docs and release
 
@@ -407,7 +459,9 @@ new export.
 ## Short Tracker
 
 - `done` - 1a: P1.1 to P1.3
-- `pending` - Phase 1 / 1b: detail its steps, then the singleton's page
+- `done` - 1b: P1.4 and P1.5
+- `blocked` - Phase 1 / 1b / P1.6 to P1.8: written and checked, waiting for the walkthrough of P1.9
+- `blocked` - Phase 1 / 1b / P1.9: the singleton with areas the first host gets, which the user chooses
 
 ## Short Changelog
 

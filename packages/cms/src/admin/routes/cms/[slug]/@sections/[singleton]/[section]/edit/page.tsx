@@ -8,18 +8,21 @@ import { buildPath } from "../../../../../../../cms/common/utils/build-path"
 import { useRoute } from "../../../../../../../hooks/use-route"
 
 /**
- * The drawer over a route's page that edits one section of a singleton the route shows, the singleton
- * and the section named in its address. The page under it draws once its route is known, so the
- * singleton is known when the drawer opens.
+ * The drawer over a route's page that edits one section of a singleton the route shows and edits in
+ * drawers, the singleton and the section named in its address. The page under it draws once its route
+ * is known, so the singleton is known when the drawer opens.
  *
- * @throws The request's error, and an error for a singleton the route does not show or a section it does
- * not have, for the dashboard's error boundary.
+ * @throws The request's error, and an error for a singleton the route does not show, one edited on its
+ * page, or a section it does not have, for the dashboard's error boundary.
  */
 const SingletonSectionEditPage = () => {
   const { slug, singleton, section } = useParams()
   const route = useRoute(slug!)
   const collection = route.data?.collections.find(
-    (candidate) => candidate.slug === singleton && candidate.singleton
+    (candidate) =>
+      candidate.slug === singleton &&
+      candidate.singleton &&
+      candidate.admin.edit === "drawer"
   )
   const { documents, isError, error } = useSingletonDocuments(
     collection ? [collection.slug] : []

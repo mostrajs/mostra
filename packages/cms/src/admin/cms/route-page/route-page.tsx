@@ -9,6 +9,7 @@ import { PageBlocksContext } from "../page-layout/page-blocks-context"
 import { listSectionCards } from "../page-sections/utils/list-section-cards"
 import { RouteListTable } from "../route-list-table"
 import { useSingletonDocuments } from "../common/hooks/use-singleton-documents"
+import { SingletonPageCard } from "./singleton-page-card"
 import { SingletonSectionCard } from "./singleton-section-card"
 import { ListEntry } from "./list-entry"
 import type { RouteWidgetData } from "../../../admin-extensions/types/widget-data"
@@ -21,8 +22,9 @@ type RoutePageProps = {
 
 /**
  * A route's page in the CMS's two columns: its collections in order, a list as its table in its entry's
- * column and a singleton as its sections in their own columns, its cards showing its document or each
- * field's empty value before the first save; on a route that is not one list alone, the routes under it
+ * column, a singleton edited in drawers as its sections in their own columns, its cards showing its
+ * document or each field's empty value before the first save, and a singleton edited on its page as one
+ * card in the main column, which opens that page; on a route that is not one list alone, the routes under it
  * after them; and a host's widgets in `cms.route.details` and `.side`, which Customize Layout arranges
  * alone. A route of one list keeps the routes under it as its table's buttons.
  *
@@ -88,6 +90,18 @@ export const RoutePage = ({ route, collections }: RoutePageProps) => {
                 entry={entry}
                 collection={collection}
                 alone={alone}
+              />,
+            ]
+          : []
+      }
+
+      if (collection.admin.edit === "page") {
+        return position === "main"
+          ? [
+              <SingletonPageCard
+                key={entry.key}
+                route={route.slug}
+                singleton={collection}
               />,
             ]
           : []
