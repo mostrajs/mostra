@@ -171,6 +171,17 @@ describe("listCmsCollectionsStep", () => {
     ])
   })
 
+  it("carries what a save checks together, without the columns the model requires", async () => {
+    const collections = await runStep(createTestModuleService(0))
+    const settings = collections.find(({ slug }) => slug === "settings")!
+
+    expect(settings.validationScopes).toEqual([
+      { names: ["title", "featured_recipe_id"] },
+      { names: ["featured_note"] },
+    ])
+    expect(settings).not.toHaveProperty("requiredColumns")
+  })
+
   it("carries how deep the areas may nest", async () => {
     const config = buildTestConfig()
     config.maxDepth = 2

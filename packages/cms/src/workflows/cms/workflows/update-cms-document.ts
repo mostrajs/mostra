@@ -57,6 +57,10 @@ export type UpdateCmsDocumentInput = {
  * of any document, checked as a publish and live at once, records no version and reads none: versions
  * left from before drafts were turned off stay stored and unread.
  *
+ * A save checks the validation scopes `document` touches, each whole, over the stored values, so an
+ * empty required field of another scope does not refuse it. With `validationScope: "document"` every
+ * save checks the whole document.
+ *
  * Step order:
  *   1. getCmsCollectionStep - reads whether the collection has drafts
  *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`
@@ -113,6 +117,10 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       document: stored,
     })
 
+    const submitted = transform({ input }, ({ input }) =>
+      Object.keys(input.document)
+    )
+
     const savedRow = when(
       "save-cms-draft",
       { stored, options },
@@ -152,6 +160,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         collection: input.collection,
         document: prepared.values,
         areas: prepared.areas,
+        submitted,
         taken,
         stored,
         media,
@@ -219,6 +228,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         collection: input.collection,
         document: prepared.values,
         areas: prepared.areas,
+        submitted,
         taken: {},
         stored: base,
         mode: "shape",

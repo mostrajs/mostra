@@ -1,9 +1,13 @@
 import {
   createWorkflow,
   transform,
+  when,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
+import { getCmsCollectionStep } from "../steps/get-cms-collection"
+import { getCmsDocumentStep } from "../steps/get-cms-document"
 import { listCmsTakenValuesStep } from "../steps/list-cms-taken-values"
+import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsDocumentInputStep } from "../steps/prepare-cms-document-input"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
 import { listCmsRelatedDocumentsStep } from "../steps/list-cms-related-documents"
@@ -16,7 +20,10 @@ export type ValidateCmsDocumentWorkflowInput = {
   actor_id: string
   /** The document's columns, as the editor has them so far. */
   document: Record<string, unknown>
-  /** The document being edited, whose own unique values are not taken. */
+  /**
+   * The document being edited. The columns are checked over its stored values, as a save checks them, and
+   * its own unique values are not taken.
+   */
   id?: string
 }
 
@@ -24,12 +31,22 @@ export type ValidateCmsDocumentWorkflowInput = {
  * Checks a document as a save would, without writing it, and returns every problem, so the Admin can
  * show the server's rules - the fields' `serverValidation` schemas among them - while the editor types.
  *
+ * With an `id`, the columns are checked over what the form edits: the stored row, or, with drafts, the
+ * latest version's content over it, checked for its shape as the save of a draft is. The validation
+ * scopes the columns touch are checked, each whole, and no other, except that a new document of a list
+ * and a collection with `validationScope: "document"` are checked whole.
+ *
  * Step order:
- *   1. listCmsTakenValuesStep - reads the unique values live documents already hold
- *   2. prepareCmsDocumentInputStep - fills empty slugs, as a save would
- *   3. listCmsDocumentMediaStep - reads the media records the submitted values name
- *   4. listCmsRelatedDocumentsStep - reads the live documents the submitted relationships name
- *   5. validateCmsDocumentStep - lists the problems of the shape, the media values without a record, the
+ *   1. getCmsCollectionStep - reads whether the collection has drafts
+ *   2. when("get-cms-edited-document"), with an `id`: getCmsDocumentStep - reads the stored row with its
+ *      areas, or throws `NOT_FOUND`
+ *   3. when("get-cms-edited-version"), with an `id` and drafts: listCmsVersionsStep - reads the latest
+ *      version with its snapshot
+ *   4. listCmsTakenValuesStep - reads the unique values live documents already hold
+ *   5. prepareCmsDocumentInputStep - fills empty slugs, as a save would
+ *   6. listCmsDocumentMediaStep - reads the media records the submitted values name
+ *   7. listCmsRelatedDocumentsStep - reads the live documents the submitted relationships name
+ *   8. validateCmsDocumentStep - lists the problems of the shape, the media values without a record, the
  *      relationships naming no live document and the taken values
  *
  * It runs no write step, so it has nothing to compensate.
@@ -37,9 +54,40 @@ export type ValidateCmsDocumentWorkflowInput = {
 export const validateCmsDocumentWorkflow = createWorkflow(
   "validate-cms-document",
   (input: ValidateCmsDocumentWorkflowInput) => {
+    const options = getCmsCollectionStep({ collection: input.collection })
+    const row = when(
+      "get-cms-edited-document",
+      { input },
+      ({ input }) => input.id !== undefined
+    ).then(() =>
+      getCmsDocumentStep({
+        collection: input.collection,
+        id: input.id as string,
+      })
+    )
+    const latestList = when(
+      "get-cms-edited-version",
+      { input, options },
+      ({ input, options }) => input.id !== undefined && options.drafts
+    ).then(() =>
+      listCmsVersionsStep({
+        collection: input.collection,
+        document_id: input.id as string,
+        latest: true,
+        with_snapshot: true,
+      })
+    )
+    const stored = transform({ row, latestList }, ({ row, latestList }) =>
+      row ? { ...row, ...(latestList?.versions[0]?.snapshot ?? {}) } : undefined
+    )
+    // A slug sent empty is built from the source the document will have, sent or stored.
+    const current = transform({ input, stored }, ({ input, stored }) => ({
+      ...stored,
+      ...input.document,
+    }))
     const taken = listCmsTakenValuesStep({
       collection: input.collection,
-      document: input.document,
+      document: current,
       id: input.id,
     })
     const prepared = prepareCmsDocumentInputStep({
@@ -47,6 +95,7 @@ export const validateCmsDocumentWorkflow = createWorkflow(
       actor_id: input.actor_id,
       document: input.document,
       taken,
+      stored,
     })
     const media = listCmsDocumentMediaStep({
       collection: input.collection,
@@ -62,7 +111,14 @@ export const validateCmsDocumentWorkflow = createWorkflow(
       collection: input.collection,
       document: prepared.values,
       areas: prepared.areas,
+      submitted: transform({ input }, ({ input }) =>
+        Object.keys(input.document)
+      ),
       taken,
+      stored,
+      mode: transform({ options }, ({ options }) =>
+        options.drafts ? ("shape" as const) : undefined
+      ),
       report: true,
       media,
       related,

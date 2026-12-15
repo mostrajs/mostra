@@ -3,7 +3,9 @@ import { prepareAreas } from "../area/prepare-areas"
 import { prepareConfigText } from "../config/prepare-config-text"
 import { prepareLabels } from "../config/prepare-labels"
 import { validateAreaLink } from "../area/validate-area-link"
+import { listValidationScopes } from "../layout/list-validation-scopes"
 import { prepareFieldSections } from "../layout/prepare-field-sections"
+import { isRequiredByModel } from "../field/is-required-by-model"
 import { prepareFields } from "../field/prepare-fields"
 import { prepareLiveFields } from "../field/prepare-live-fields"
 import { validateStatusColumn } from "./validate-status-column"
@@ -14,6 +16,10 @@ import { prepareStoreQuery, type StoreQueryInput } from "./prepare-store-query"
 import { validateRelationshipTargets } from "./validate-relationship-targets"
 import { validateSingleton } from "./validate-singleton"
 import { validateEditMode } from "./validate-edit-mode"
+import { listEditPlaces } from "./list-edit-places"
+import { validateDocumentScope } from "./validate-document-scope"
+import { validateScopeMode } from "./validate-scope-mode"
+import { validateScopeRules } from "./validate-scope-rules"
 import { validateTableColumns } from "./validate-table-columns"
 import { validateColumnNames } from "../model/validate-column-names"
 import { validateColumnTypes } from "../model/validate-column-types"
@@ -66,6 +72,7 @@ export const prepareCollection = (
 
   validateSingleton(config, path)
   const edit = validateEditMode(config, path)
+  const validationScope = validateScopeMode(config, path)
   validateColumnTypes(description, DOCUMENT_COLUMN_TYPES, path)
   validateStatusColumn(description, path)
   validateColumnNames(description, [...DOCUMENT_COLUMNS, AREAS_RELATION], path)
@@ -109,6 +116,25 @@ export const prepareCollection = (
     areas.length && areaModel
       ? validateAreaLink(description, areaModel, path)
       : undefined
+  const sections = prepareFieldSections(
+    fields,
+    areas.map(({ name }) => name),
+    unique,
+    admin.sections,
+    validationScope,
+    translationNs,
+    path
+  )
+  const validationScopes = listValidationScopes(sections, validationScope)
+
+  if (config.singleton) {
+    validateScopeRules(schemas.model, validationScopes, path)
+  }
+
+  if (config.singleton && validationScope === "document") {
+    validateDocumentScope(fields, areas, listEditPlaces(sections, edit), path)
+  }
+
   const storeColumns = listStoreColumns(
     fields,
     description.columns.some(({ name }) => name === "metadata")
@@ -135,14 +161,7 @@ export const prepareCollection = (
               translationNs,
               `${path}: admin description`
             ),
-      sections: prepareFieldSections(
-        fields,
-        areas.map(({ name }) => name),
-        unique,
-        admin.sections,
-        translationNs,
-        path
-      ),
+      sections,
     },
     columns,
     unique,
@@ -150,6 +169,15 @@ export const prepareCollection = (
     schemas,
     slugTransforms,
     areas,
+    validationScope,
+    validationScopes,
+    requiredColumns: rowColumns
+      .filter(
+        (column) =>
+          isRequiredByModel(column) &&
+          fields.some(({ name }) => name === column.name)
+      )
+      .map(({ name }) => name),
     areaLink,
     storeColumns,
     adminListFilters: prepareAdminListFilters(fields),

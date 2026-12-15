@@ -7,7 +7,10 @@ import {
   type ValidateCmsDocumentInput,
   validateCmsDocumentStep,
 } from "../validate-cms-document"
+import type { CollectionConfig } from "../../../../lib/config/types/collection"
 import type { Config } from "../../../../lib/config/types/config"
+import type { LayoutTabConfig } from "../../../../lib/config/types/layout"
+import type { DocumentError } from "../../../../lib/document/types/document-errors"
 import type { TakenValues } from "../../types/taken-values"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
@@ -191,6 +194,17 @@ describe("validateCmsDocumentStep", () => {
       type: "duplicate_error",
       message: 'slug: "soup" is used by another document',
     })
+  })
+
+  it("leaves a stored unique value the body does not send out of the taken ones", async () => {
+    await expect(
+      runStep({ title: "Pie" }, { slug: ["soup"] }, undefined, false, {
+        id: "trec_1",
+        mostra_status: "draft",
+        slug: "soup",
+        notes: "Simmer",
+      })
+    ).resolves.toMatchObject({ output: { errors: [] } })
   })
 
   it("checks an edit over the stored values", async () => {
@@ -627,7 +641,12 @@ describe("validateCmsDocumentStep, on relationships", () => {
     ) => Promise<{ output: { errors: unknown[] } }>
 
     return invoke(
-      { collection: "settings", taken: {}, ...input },
+      {
+        collection: "settings",
+        taken: {},
+        submitted: Object.keys(input.document),
+        ...input,
+      },
       { container }
     )
   }
@@ -666,5 +685,476 @@ describe("validateCmsDocumentStep, on relationships", () => {
         message: 'The document "trec_gone" was not found',
       },
     ])
+  })
+})
+
+describe("validateCmsDocumentStep, on validation scopes", () => {
+  /** What a test sets of the step's input; `submitted` is the names of the document and the areas. */
+  type ScopeInput = Pick<ValidateCmsDocumentInput, "document"> &
+    Partial<ValidateCmsDocumentInput>
+
+  /**
+   * Runs the step as a save does, with the names the body holds.
+   *
+   * @param collection - The collection's slug.
+   * @param config - The CMS config, its registry built for this run.
+   * @param input - The values and what else the step takes.
+   * @returns The errors, as one line each.
+   */
+  const listSaveErrors = async (
+    collection: string,
+    config: Config,
+    input: ScopeInput
+  ): Promise<string[]> => {
+    const container = {
+      resolve: jest.fn((registrationName: string) => {
+        if (registrationName === CMS_MODULE) {
+          return { getConfig: () => config }
+        }
+        throw new Error(`Unexpected dependency: ${registrationName}`)
+      }),
+    }
+    let step = validateCmsDocumentStep
+
+    jest.isolateModules(() => {
+      step = require("../validate-cms-document").validateCmsDocumentStep
+    })
+
+    const invoke = step as unknown as (
+      stepInput: ValidateCmsDocumentInput,
+      context: { container: typeof container }
+    ) => Promise<{ output: { errors: DocumentError[] } }>
+    const { output } = await invoke(
+      {
+        collection,
+        taken: {},
+        submitted: Object.keys({ ...input.document, ...input.areas }),
+        report: true,
+        ...input,
+      },
+      { container }
+    )
+
+    return output.errors.map(({ path, message }) => `${path}: ${message}`)
+  }
+
+  /**
+   * Builds the test config with the recipe a singleton without drafts, whose sections are a title beside
+   * a tab of its required status, its media, its blocks, and the rest of its fields.
+   *
+   * @param change - Changes the recipe's config in place.
+   * @returns The config.
+   */
+  const buildRecipeConfig = (
+    change: (
+      recipe: CollectionConfig,
+      delivery: LayoutTabConfig
+    ) => void = () => undefined
+  ): Config => {
+    const config = buildTestConfig()
+    const recipe = config.collections[0]
+    const delivery: LayoutTabConfig = {
+      label: "Delivery",
+      validationScope: true,
+      fields: ["servings", "status"],
+    }
+
+    recipe.singleton = true
+    recipe.drafts = false
+    Object.assign(recipe.fields!.status, { serverValidation: z.string() })
+    recipe.admin = {
+      edit: "page",
+      sections: [
+        {
+          key: "product",
+          label: "Product",
+          fields: [
+            {
+              type: "tabs",
+              tabs: [{ label: "Basics", fields: ["title"] }, delivery],
+            },
+          ],
+        },
+        { key: "media", label: "Media", fields: ["cover", "gallery"] },
+        {
+          key: "content",
+          label: "Content",
+          fields: ["difficulty"],
+          areas: ["sections"],
+        },
+        {
+          key: "rest",
+          label: "Rest",
+          fields: [
+            "slug",
+            "vegan",
+            "cooked_at",
+            "notes",
+            "labels",
+            "summary",
+            "related_recipe_id",
+          ],
+        },
+      ],
+    }
+    change(recipe, delivery)
+
+    return config
+  }
+
+  /**
+   * Builds the test config with the settings changed.
+   *
+   * @param change - Changes the settings' config in place.
+   * @returns The config.
+   */
+  const buildSettingsConfig = (
+    change: (settings: CollectionConfig) => void
+  ): Config => {
+    const config = buildTestConfig()
+    change(config.collections.find(({ slug }) => slug === "settings")!)
+
+    return config
+  }
+
+  /**
+   * Builds a rule over the settings' title, note and recipe that never passes.
+   *
+   * @param path - The path of its issue.
+   * @returns The rule.
+   */
+  const buildFailingRule = (path: string[]) =>
+    z
+      .object({
+        title: z.string().nullable(),
+        featured_note: z.string().nullable(),
+        featured_recipe_id: z.string().nullable(),
+      })
+      .refine(() => false, { path, message: "Broken rule" })
+
+  /** A saved recipe with every required field filled. */
+  const stored = {
+    id: "trec_1",
+    mostra_status: "published",
+    title: "Soup",
+    notes: "Simmer",
+    status: "tested",
+  }
+
+  /** The same recipe without its required status. */
+  const incomplete = { ...stored, status: null }
+
+  it("saves a section while a tab that is a scope of its own misses its required field", async () => {
+    expect(
+      await listSaveErrors("recipe", buildRecipeConfig(), {
+        document: { title: "Pie" },
+        stored: incomplete,
+      })
+    ).toEqual([])
+  })
+
+  it("refuses the same save when the tab is part of its section's scope", async () => {
+    const config = buildRecipeConfig((_recipe, delivery) => {
+      delete delivery.validationScope
+    })
+
+    expect(
+      await listSaveErrors("recipe", config, {
+        document: { title: "Pie" },
+        stored: incomplete,
+      })
+    ).toEqual(["status: Required"])
+  })
+
+  it("refuses an optional field of a scope whose required field is empty", async () => {
+    expect(
+      await listSaveErrors("recipe", buildRecipeConfig(), {
+        document: { title: "Pie", servings: 4 },
+        stored: incomplete,
+      })
+    ).toEqual(["status: Required"])
+  })
+
+  it("takes a required field of the scope the body leaves out from the stored document", async () => {
+    expect(
+      await listSaveErrors("recipe", buildRecipeConfig(), {
+        document: { servings: 4 },
+        stored,
+      })
+    ).toEqual([])
+    expect(
+      await listSaveErrors("recipe", buildRecipeConfig(), {
+        document: { status: null },
+        stored,
+      })
+    ).toEqual(["status: Required"])
+  })
+
+  it("checks no field of a scope the body does not touch, its type included", async () => {
+    expect(
+      await listSaveErrors("recipe", buildRecipeConfig(), {
+        document: { title: "Pie" },
+        stored: { ...stored, status: "removed" },
+      })
+    ).toEqual([])
+    expect(
+      await listSaveErrors("recipe", buildRecipeConfig(), {
+        document: { servings: 4 },
+        stored: { ...stored, status: "removed" },
+      })
+    ).toEqual([expect.stringContaining("status: ")])
+  })
+
+  it.each([
+    ["a field", { title: "Soup" }],
+    ["nothing", {}],
+  ])(
+    "checks the whole document at a save of %s with the document as one scope",
+    async (_name, document) => {
+      const config = buildRecipeConfig((recipe, delivery) => {
+        recipe.validationScope = "document"
+        delete delivery.validationScope
+      })
+
+      expect(
+        await listSaveErrors("recipe", config, {
+          document,
+          stored: incomplete,
+        })
+      ).toEqual(["status: Required"])
+    }
+  )
+
+  it("creates a singleton from an empty body, unless a column the model requires is missing", async () => {
+    expect(
+      await listSaveErrors("settings", buildTestConfig(), { document: {} })
+    ).toEqual([])
+    expect(
+      await listSaveErrors("faq", buildTestConfig(), { document: {} })
+    ).toEqual(["title: Required"])
+  })
+
+  it("requires a column the model requires at a create, whatever scope the body touches", async () => {
+    const config = buildTestConfig()
+    config.collections.find(({ slug }) => slug === "faq")!.admin.sections = [
+      { key: "title", label: "Title", fields: ["title"] },
+      { key: "faq", label: "FAQ", fields: [], areas: ["questions"] },
+    ]
+
+    expect(
+      await listSaveErrors("faq", config, {
+        document: {},
+        areas: { questions: [] },
+      })
+    ).toEqual(["title: Required"])
+  })
+
+  it("saves one field of a list's document while another scope misses a required field", async () => {
+    expect(
+      await listSaveErrors("tag", buildTestConfig(), {
+        document: { name: "Mild" },
+        stored: { id: "ttag_1", name: "Spicy", mostra_status: "published" },
+      })
+    ).toEqual([])
+  })
+
+  it("checks a new document of a list whole, whatever the body names", async () => {
+    expect(
+      await listSaveErrors("tag", buildTestConfig(), {
+        document: { name: "Mild" },
+      })
+    ).toEqual(["description: Required"])
+  })
+
+  it("checks a slug the server filled by its own field, without the rest of its scope", async () => {
+    const config = buildRecipeConfig((recipe) => {
+      recipe.fields!.vegan = {
+        type: "boolean",
+        label: "Vegan",
+        serverValidation: z.boolean(),
+      }
+    })
+    const submitted = ["title"]
+
+    expect(
+      await listSaveErrors("recipe", config, {
+        document: { title: "Soup", slug: "soup" },
+        submitted,
+        stored,
+      })
+    ).toEqual([])
+    expect(
+      await listSaveErrors("recipe", config, {
+        document: { title: "Soup", slug: "Not a slug" },
+        submitted,
+        stored,
+      })
+    ).toEqual(["slug: Use lowercase letters, digits and hyphens"])
+  })
+
+  describe("the blocks of an area the body leaves out", () => {
+    const sections = [{ id: "tstep_1", mostra_block_type: "step" }]
+
+    /**
+     * Sets how many blocks the recipe's area takes.
+     *
+     * @param recipe - The recipe's config.
+     */
+    const limitArea = (recipe: CollectionConfig) => {
+      Object.assign(recipe.areas!.sections, { minRows: 1, maxRows: 2 })
+    }
+
+    it("refuses too few or too many of them in a touched scope of a singleton", async () => {
+      const config = buildRecipeConfig(limitArea)
+      const document = { difficulty: "easy" }
+
+      expect(
+        await listSaveErrors("recipe", config, {
+          document: { ...document, notes: "Simmer" },
+          submitted: ["difficulty"],
+        })
+      ).toEqual(["sections: Add at least 1 block"])
+      expect(
+        await listSaveErrors("recipe", config, {
+          document,
+          stored: { ...stored, sections: [] },
+        })
+      ).toEqual(["sections: Add at least 1 block"])
+      expect(
+        await listSaveErrors("recipe", config, {
+          document,
+          stored: {
+            ...stored,
+            sections: [...sections, ...sections, ...sections],
+          },
+        })
+      ).toEqual(["sections: Keep at most 2 blocks"])
+    })
+
+    it("takes the stored number when it fits, without checking the blocks again", async () => {
+      expect(
+        await listSaveErrors("recipe", buildRecipeConfig(limitArea), {
+          document: { difficulty: "easy" },
+          stored: { ...stored, sections },
+        })
+      ).toEqual([])
+    })
+
+    it("leaves them to the save of their own scope", async () => {
+      expect(
+        await listSaveErrors("recipe", buildRecipeConfig(limitArea), {
+          document: { title: "Pie" },
+          stored: { ...stored, sections: [] },
+        })
+      ).toEqual([])
+    })
+
+    it("does not count them in a list, whose create form shows no areas", async () => {
+      const config = buildRecipeConfig((recipe) => {
+        limitArea(recipe)
+        delete recipe.singleton
+      })
+
+      expect(
+        await listSaveErrors("recipe", config, {
+          document: { difficulty: "easy" },
+          stored: { ...stored, sections: [] },
+        })
+      ).toEqual([])
+    })
+  })
+
+  describe("the rules over several fields", () => {
+    it("refuses a save by a rule inside its scope while another scope is incomplete", async () => {
+      const config = buildSettingsConfig((settings) => {
+        settings.serverValidation = z
+          .object({
+            title: z.string().nullable(),
+            featured_recipe_id: z.string().nullable(),
+          })
+          .refine(
+            ({ title, featured_recipe_id }) => !featured_recipe_id || title,
+            { path: ["title"], message: "Name the recipe" }
+          )
+      })
+
+      expect(
+        await listSaveErrors("settings", config, {
+          document: { featured_recipe_id: "trec_1" },
+        })
+      ).toEqual(["title: Name the recipe"])
+    })
+
+    it("reads the stored fields of another scope, and refuses at a field of the touched one", async () => {
+      const config = buildTestConfig()
+      const document = { title: "Featured" }
+
+      expect(await listSaveErrors("settings", config, { document })).toEqual([
+        "title: Write the featured note first",
+      ])
+      expect(
+        await listSaveErrors("settings", config, {
+          document,
+          stored: { id: "tset_1", featured_note: "Free delivery" },
+        })
+      ).toEqual([])
+    })
+
+    it("leaves an error at a field of another scope to that scope's save", async () => {
+      const config = buildSettingsConfig((settings) => {
+        settings.serverValidation = buildFailingRule(["featured_note"])
+      })
+
+      expect(
+        await listSaveErrors("settings", config, {
+          document: { title: "Main" },
+        })
+      ).toEqual([])
+      expect(
+        await listSaveErrors("settings", config, {
+          document: { featured_note: "Free delivery" },
+          stored: { id: "tset_1", title: "Main" },
+        })
+      ).toEqual(["featured_note: Broken rule"])
+    })
+
+    it("refuses at a field of another scope in a list", async () => {
+      const config = buildSettingsConfig((settings) => {
+        delete settings.singleton
+        settings.serverValidation = buildFailingRule(["featured_note"])
+      })
+
+      expect(
+        await listSaveErrors("settings", config, {
+          document: { title: "Main" },
+          stored: { id: "tset_1" },
+        })
+      ).toEqual(["featured_note: Broken rule"])
+    })
+
+    it("refuses every save by a rule that names no field", async () => {
+      const config = buildSettingsConfig((settings) => {
+        settings.serverValidation = buildFailingRule([])
+      })
+
+      expect(
+        await listSaveErrors("settings", config, {
+          document: { title: "Main" },
+        })
+      ).toEqual([": Broken rule"])
+    })
+
+    it("runs the rule of a publish when the error of the first rule waits for another scope", async () => {
+      const config = buildSettingsConfig((settings) => {
+        settings.serverValidation = buildFailingRule(["featured_note"])
+        settings.serverPublishValidation = buildFailingRule(["title"])
+      })
+
+      expect(
+        await listSaveErrors("settings", config, {
+          document: { title: "Main" },
+        })
+      ).toEqual(["title: Broken rule"])
+    })
   })
 })

@@ -1,6 +1,7 @@
 import { buildConfigError } from "../config/build-config-error"
 import { describeText } from "../config/describe-text"
 import { validateFieldSections } from "../layout/validate-field-sections"
+import { validateScopeKeys } from "../layout/validate-scope-keys"
 import { prepareLayoutTexts } from "../layout/prepare-layout-texts"
 import type { RegistryField } from "../field/types/field"
 import type { ClientText } from "../config/types/text"
@@ -36,7 +37,8 @@ const validateBlockSectionKeys = (
  * @param translationNs - The config's `admin.translationNs`.
  * @param path - Where the config sits, for error messages.
  * @returns The sections as the config lists them, their texts prepared.
- * @throws At the first section that does not fit, a JS config's `position` or `areas` included.
+ * @throws At the first section that does not fit, a JS config's `position` or `areas` included, or at a
+ * `validationScope` inside one, as a block is checked whole.
  */
 export const prepareBlockSections = (
   fields: RegistryField[],
@@ -61,6 +63,7 @@ export const prepareBlockSections = (
     { fields: [], areas: [] },
     path
   )
+  validateScopeKeys(prepared, "block", path)
 
   return prepared
 }

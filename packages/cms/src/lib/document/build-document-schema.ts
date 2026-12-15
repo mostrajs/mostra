@@ -2,6 +2,7 @@ import type { z as zod } from "@medusajs/framework/zod"
 import type { RegistryArea } from "../area/types/area"
 import type { ClientBlock } from "../block/types/block"
 import type { ClientCollection } from "../collection/types/collection"
+import { formatAreaCountMessage } from "./format-area-count-message"
 import { isOptionsHookSource } from "../field/is-options-hook-source"
 import { buildTextSchema } from "../../shared/sanitize/build-text-schema"
 import { validateUrl } from "../../shared/sanitize/validate-url"
@@ -31,6 +32,11 @@ export type DocumentSchemaOptions = {
    */
   partial?: boolean
   /**
+   * The names of the document's fields and areas to check, every one when left out. A field or an area
+   * outside them has no check of its own, not even of its type.
+   */
+  checked?: string[]
+  /**
    * The collection's schemas: each field's and its own `serverValidation` and `serverPublishValidation`. Only the
    * server has them; the Admin leaves them out, checks a field's word, and asks the server to validate
    * the rest.
@@ -55,6 +61,8 @@ type SchemaBlock = Pick<ClientBlock<unknown>, "slug" | "fields" | "areas">
  * reach, and how deep they may nest - 1, the document's own areas only, when left out.
  */
 type SchemaCollection = Pick<ClientCollection<unknown>, "fields"> & {
+  /** Whether a rule's issue at a field outside `checked` waits for the save that checks the field. */
+  singleton?: boolean
   areas?: RegistryArea<unknown>[]
   blocks?: SchemaBlock[]
   maxDepth?: number
@@ -65,6 +73,10 @@ type FieldRules = {
   mode: DocumentSchemaOptions["mode"]
   beforeFill: boolean
   partial: boolean
+  /** The fields to check, by name; every one when left out, as a block's are. */
+  checked?: string[]
+  /** Whether a model's rule is left out at a field outside `checked`. */
+  skipUnchecked?: boolean
   /** The model's schemas, on the server; left out in the Admin, where a field's word decides. */
   schemas?: ModelSchemas
 }
@@ -213,17 +225,35 @@ const isFilled = (field: AnyField, value: unknown): boolean =>
   !(field.kind === "richtext" && isDocument(value) && isDocumentEmpty(value))
 
 /**
- * Builds the shape of an object's fields, each optional and nullable.
+ * Tells whether a name is one of those to check.
+ *
+ * @param checked - The names to check, or `undefined` for every name.
+ * @param name - The name of a field or an area.
+ * @returns Whether it is checked.
+ */
+const isChecked = (checked: string[] | undefined, name: string): boolean =>
+  !checked || checked.includes(name)
+
+/**
+ * Builds the shape of an object's fields, each optional and nullable. A field that is not checked takes
+ * any value.
  *
  * @param z - The Zod instance of the caller.
  * @param fields - The editable fields.
+ * @param checked - The fields to check, or `undefined` for every field.
  * @returns The shape, by field name.
  */
-const buildFieldShape = (z: Zod, fields: AnyField[]): zod.ZodRawShape =>
+const buildFieldShape = (
+  z: Zod,
+  fields: AnyField[],
+  checked?: string[]
+): zod.ZodRawShape =>
   Object.fromEntries(
     fields.map((field) => [
       field.name,
-      buildValueSchema(z, field).nullable().optional(),
+      isChecked(checked, field.name)
+        ? buildValueSchema(z, field).nullable().optional()
+        : z.unknown().optional(),
     ])
   )
 
@@ -333,7 +363,7 @@ const findFieldMessage = (
 /**
  * Adds to an object's schema the check of each field that a type cannot say, as `findFieldMessage`
  * makes it, so a missing value is reported next to the type errors of the other fields. A field a
- * partial body leaves out is not checked.
+ * partial body leaves out is not checked, nor is one outside `checked`.
  *
  * @param z - The Zod instance of the caller.
  * @param schema - The object's schema, its fields' shape included.
@@ -347,26 +377,29 @@ const addFieldRules = (
   fields: AnyField[],
   rules: FieldRules
 ): ObjectSchema => {
-  return fields.reduce(
-    (current, field) =>
-      current.refine(
-        (document: Record<string, unknown>) =>
-          (rules.partial && !(field.name in document)) ||
-          findFieldMessage(z, field, document[field.name], rules) === undefined,
-        {
-          path: [field.name],
-          error: (issue) =>
-            findFieldMessage(
-              z,
-              field,
-              (issue.input as Record<string, unknown>)[field.name],
-              rules
-            ),
-          when: isObjectPayload,
-        }
-      ),
-    schema
-  )
+  return fields
+    .filter(({ name }) => isChecked(rules.checked, name))
+    .reduce(
+      (current, field) =>
+        current.refine(
+          (document: Record<string, unknown>) =>
+            (rules.partial && !(field.name in document)) ||
+            findFieldMessage(z, field, document[field.name], rules) ===
+              undefined,
+          {
+            path: [field.name],
+            error: (issue) =>
+              findFieldMessage(
+                z,
+                field,
+                (issue.input as Record<string, unknown>)[field.name],
+                rules
+              ),
+            when: isObjectPayload,
+          }
+        ),
+      schema
+    )
 }
 
 /**
@@ -396,11 +429,13 @@ const buildRuleValues = (
 
 /**
  * Adds to an object's schema its model's own rules over its fields together: the one of every save,
- * then, at a publish and only when the first passes, the one of a publish. A rule runs once no issue
- * sits at one of the model's fields, so a field is reported once, and beside the issues of anything
- * else, a block's included. An issue whose path starts with a field lands at that field; any other at
- * the object. The rules need the values once the server filled them, so a `beforeFill` check leaves them
- * to the server's later check, and a `partial` one the document's rules, a block being checked whole.
+ * then, at a publish and only when no issue of the first stays, the one of a publish. A rule runs once
+ * no checked field of the model has an issue, so a field is reported once, and beside the issues of
+ * anything else, a block's included. It gets every field, those outside `checked` too. An issue whose
+ * path starts with a field lands at that field; any other at the object. With `skipUnchecked`, an issue
+ * at a field outside `checked` is left out. The rules need the values once the server filled them, so a
+ * `beforeFill` check leaves them to the server's later check, and a `partial` one the document's rules,
+ * a block being checked whole.
  *
  * @param schema - The object's schema, its field rules included.
  * @param fields - The model's fields.
@@ -410,10 +445,11 @@ const buildRuleValues = (
 const addModelRules = (
   schema: ObjectSchema,
   fields: AnyField[],
-  { mode, beforeFill, partial, schemas }: FieldRules
+  { mode, beforeFill, partial, checked, skipUnchecked, schemas }: FieldRules
 ): ObjectSchema => {
-  const checked = listModeSchemas(mode, schemas?.model)
-  const modelRules = checked.filter((rule) => rule !== undefined)
+  const modelRules = listModeSchemas(mode, schemas?.model).filter(
+    (rule) => rule !== undefined
+  )
   /**
    * Tells whether an issue's first path key names one of the fields, so the issue goes to that field.
    *
@@ -422,6 +458,14 @@ const addModelRules = (
    */
   const isField = (key: PropertyKey | undefined) =>
     fields.some(({ name }) => name === key)
+  /**
+   * Tells whether an issue waits for another save, the one that checks the field it is at.
+   *
+   * @param key - The issue's first path key.
+   * @returns Whether the issue is left out.
+   */
+  const isSkipped = (key: PropertyKey | undefined) =>
+    Boolean(skipUnchecked) && isField(key) && !isChecked(checked, String(key))
 
   if (!modelRules.length || beforeFill || partial) {
     return schema
@@ -432,17 +476,19 @@ const addModelRules = (
       const ruleValues = buildRuleValues(fields, values)
 
       for (const rule of modelRules) {
-        const result = rule.safeParse(ruleValues)
+        const issues = (rule.safeParse(ruleValues).error?.issues ?? []).filter(
+          (issue) => !isSkipped(issue.path[0])
+        )
 
-        if (!result.success) {
-          for (const issue of result.error.issues) {
-            context.addIssue({
-              code: "custom",
-              path: isField(issue.path[0]) ? [issue.path[0]] : [],
-              message: issue.message,
-            })
-          }
+        for (const issue of issues) {
+          context.addIssue({
+            code: "custom",
+            path: isField(issue.path[0]) ? [issue.path[0]] : [],
+            message: issue.message,
+          })
+        }
 
+        if (issues.length) {
           return
         }
       }
@@ -558,21 +604,14 @@ const buildAreaSchema = (
     return z.array(item)
   }
 
-  /**
-   * Names blocks in the number a message counts.
-   *
-   * @param count - How many blocks.
-   * @returns `block` or `blocks`.
-   */
-  const formatBlockWord = (count: number) => (count === 1 ? "block" : "blocks")
   const min = area.minRows
   const max = area.maxRows
   const withMin = min
-    ? z.array(item).min(min, `Add at least ${min} ${formatBlockWord(min)}`)
+    ? z.array(item).min(min, formatAreaCountMessage("minRows", min))
     : z.array(item)
 
   return max
-    ? withMin.max(max, `Keep at most ${max} ${formatBlockWord(max)}`)
+    ? withMin.max(max, formatAreaCountMessage("maxRows", max))
     : withMin
 }
 
@@ -585,12 +624,13 @@ const buildAreaSchema = (
  * is reported next to the type errors of the other fields: the server runs the fields' schemas, an empty
  * value as `null` with `Required` unless a schema says otherwise, and the Admin, which has none, a
  * field's word. An area key absent from the body is not checked; a block is checked whole,
- * its areas at any depth down to `maxDepth` included, `partial` reaching only the document's own
- * keys.
+ * its areas at any depth down to `maxDepth` included, `partial` and `checked` reaching only the
+ * document's own keys. Only the fields and areas in `checked` are checked, and the collection's rules
+ * still read the others.
  *
  * @param z - The Zod instance of the caller: the backend's or the Admin's.
- * @param collection - The fields, the areas with the block types they reach, and `maxDepth`, that the
- * schema reads.
+ * @param collection - The fields, the areas with the block types they reach, `maxDepth` and whether it
+ * is a singleton, that the schema reads.
  * @param options - How the document is checked, as `DocumentSchemaOptions` describes.
  * @returns The schema.
  */
@@ -601,12 +641,20 @@ export const buildDocumentSchema = (
     mode,
     beforeFill = false,
     partial = false,
+    checked,
     schemas,
     blockSchemas,
   }: DocumentSchemaOptions
 ): zod.ZodType => {
-  const { fields } = collection
-  const rules = { mode, beforeFill, partial, schemas }
+  const { fields, singleton } = collection
+  const rules = {
+    mode,
+    beforeFill,
+    partial,
+    checked,
+    skipUnchecked: singleton,
+    schemas,
+  }
   const context: AreaContext = {
     z,
     blocks: collection.blocks ?? [],
@@ -618,14 +666,16 @@ export const buildDocumentSchema = (
   const areas = Object.fromEntries(
     (collection.areas ?? []).map((area) => [
       area.name,
-      buildAreaSchema(context, area, 1).optional(),
+      isChecked(checked, area.name)
+        ? buildAreaSchema(context, area, 1).optional()
+        : z.unknown().optional(),
     ])
   )
 
   return addModelRules(
     addFieldRules(
       z,
-      z.strictObject({ ...buildFieldShape(z, fields), ...areas }),
+      z.strictObject({ ...buildFieldShape(z, fields, checked), ...areas }),
       fields,
       rules
     ),

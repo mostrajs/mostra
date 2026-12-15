@@ -23,8 +23,9 @@ export type PrepareCmsDocumentInputInput = {
  * Each empty slug field is filled from its source column through the field's `serverTransform`, with the first
  * of `<slug>`, `<slug>-2`, `<slug>-3` that `taken` does not hold; it stays empty when the source gives
  * no slug. The validation after this step checks a built slug against the slug format too. A submitted
- * slug is kept as it is. On an edit, only a slug the body sends empty is filled, from the body's source
- * or else the stored one; a slug the body leaves out stays as stored.
+ * slug is kept as it is. On an edit, a slug the body sends empty is filled from the body's source or else
+ * the stored one. A slug the body leaves out is filled when it is stored empty and the body has its
+ * source; otherwise it stays as stored.
  *
  * Authorship comes from the actor and is kept apart from the values, which hold only what the editor may
  * write: a new document gets `mostra_created_by` and `mostra_updated_by`, an edit `mostra_updated_by` alone. The areas the
@@ -43,11 +44,16 @@ export const prepareCmsDocumentInputStep = createStep(
         continue
       }
 
-      if (input.stored && !(field.name in values)) {
+      const from = field.from ?? ""
+
+      if (
+        input.stored &&
+        !(field.name in values) &&
+        (input.stored[field.name] || !(from in values))
+      ) {
         continue
       }
 
-      const from = field.from ?? ""
       const source = from in values ? values[from] : input.stored?.[from]
       const base =
         typeof source === "string"

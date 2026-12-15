@@ -161,7 +161,9 @@ export const buildTestConfig = (): Config => ({
       admin: {
         useAsTitle: "name",
         sections: [
-          { key: "tag", label: "Tag", fields: ["name", "slug", "description"] },
+          { key: "tag", label: "Tag", fields: ["name"] },
+          // A section of its own, so a save of the name checks no description.
+          { key: "details", label: "Details", fields: ["slug", "description"] },
         ],
       },
       fields: {
@@ -186,13 +188,30 @@ export const buildTestConfig = (): Config => ({
           {
             key: "main",
             label: "Settings",
-            fields: ["title", "featured_note", "featured_recipe_id"],
+            fields: ["title", "featured_recipe_id"],
           },
+          // A section of its own, with a required field the first one is saved without.
+          { key: "note", label: "Note", fields: ["featured_note"] },
         ],
       },
+      // A rule over both sections, whose error belongs to the first one.
+      serverValidation: z
+        .object({
+          title: z.string().nullable(),
+          featured_note: z.string().nullable(),
+        })
+        .refine(
+          ({ title, featured_note }) =>
+            title !== "Featured" || featured_note !== null,
+          { path: ["title"], message: "Write the featured note first" }
+        ),
       fields: {
         title: { type: "text", label: "Title" },
-        featured_note: { type: "textarea", label: "Featured note" },
+        featured_note: {
+          type: "textarea",
+          label: "Featured note",
+          serverPublishValidation: z.string(),
+        },
         featured_recipe_id: {
           type: "relationship",
           relationTo: "recipe",

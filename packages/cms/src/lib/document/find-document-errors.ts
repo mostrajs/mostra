@@ -18,8 +18,8 @@ import type { Registry } from "../registry/types/registry"
  * @param registry - The resolved registry, whose blocks the areas allow.
  * @param collection - The collection the document belongs to; its fields' schemas are applied.
  * @param document - The submitted values, with the areas the body holds.
- * @param options - `mode`, `beforeFill` and `partial`, as `DocumentSchemaOptions` describes; `mode`
- * is `shape` when left out.
+ * @param options - `mode`, `beforeFill`, `partial` and `checked`, as `DocumentSchemaOptions`
+ * describes; `mode` is `shape` when left out.
  * @returns One error per problem, empty when the values fit.
  */
 export const findDocumentErrors = (
@@ -36,6 +36,7 @@ export const findDocumentErrors = (
     z,
     {
       fields: collection.fields,
+      singleton: collection.singleton,
       areas: collection.areas,
       blocks,
       maxDepth: registry.maxDepth,

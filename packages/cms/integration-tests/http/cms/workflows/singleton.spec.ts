@@ -2,6 +2,7 @@ import type { IEventBusModuleService, Message } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { createCmsDocumentWorkflow } from "../../../../src/workflows/cms/workflows/create-cms-document"
+import { updateCmsDocumentWorkflow } from "../../../../src/workflows/cms/workflows/update-cms-document"
 import { deleteCmsDocumentWorkflow } from "../../../../src/workflows/cms/workflows/delete-cms-document"
 import { TEST_CONTENT_MODULE } from "../../../modules/test-content"
 import type TestContentModuleService from "../../../modules/test-content/service"
@@ -10,7 +11,8 @@ jest.setTimeout(60 * 1000)
 
 /**
  * The writes of a singleton, the test module's settings: the first create passes, a second create and a
- * delete are refused with nothing written and no event emitted.
+ * delete are refused with nothing written and no event emitted. A host's code that calls a workflow
+ * meets the same check by section as the routes.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
  */
@@ -78,6 +80,40 @@ medusaIntegrationTestRunner({
         mostra_status: "published",
       })
       expect(await listSettingsTitles()).toEqual(["Main"])
+    })
+
+    it("refuses a first create whose section misses its required field, writing nothing", async () => {
+      await expect(
+        createCmsDocumentWorkflow(getContainer()).run({
+          input: {
+            collection: "settings",
+            actor_id: "user_1",
+            document: { title: "Main", featured_note: null },
+          },
+        })
+      ).rejects.toMatchObject({
+        type: "invalid_data",
+        message: "featured_note: Required",
+      })
+      expect(await listSettingsTitles()).toEqual([])
+      expect(listCmsEventNames()).toEqual([])
+    })
+
+    it("updates one section while the other misses its required field", async () => {
+      const { result } = await createSettings("Main")
+      const updated = await updateCmsDocumentWorkflow(getContainer()).run({
+        input: {
+          collection: "settings",
+          id: result.document.id,
+          actor_id: "user_1",
+          document: { title: "Changed" },
+        },
+      })
+
+      expect(updated.result.document).toMatchObject({
+        title: "Changed",
+        featured_note: null,
+      })
     })
 
     it("refuses a second settings document, writing nothing", async () => {

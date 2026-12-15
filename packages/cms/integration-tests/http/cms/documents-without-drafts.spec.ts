@@ -4,6 +4,8 @@ import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { buildCollectionCacheTag } from "../../../src/lib/cache/build-collection-cache-tag"
 import { createAdminHeaders } from "../../utils/admin"
 import { createStoreHeaders } from "../../utils/store"
+import { TEST_CONTENT_MODULE } from "../../modules/test-content"
+import type TestContentModuleService from "../../modules/test-content/service"
 
 jest.setTimeout(60 * 1000)
 
@@ -15,7 +17,8 @@ type ResponseError = { response: { status: number; data: { message: string } } }
 /**
  * The routes of a collection without drafts, the test module's tags: a create answers a published
  * document the store lists at once, a save changes what the store answers at once, a create without
- * what a publish needs is refused, and the routes of drafts and versions answer 400.
+ * what a publish needs is refused, a save needs only the required fields of the sections it changes,
+ * and the routes of drafts and versions answer 400.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
  */
@@ -97,6 +100,59 @@ medusaIntegrationTestRunner({
       expect(response.data.message).toBe(
         "Drafts and versions are off for this collection, so changes go live when saved."
       )
+    })
+
+    describe("a tag stored without its required description", () => {
+      let id: string
+
+      beforeEach(async () => {
+        const [tag] = await getContainer()
+          .resolve<TestContentModuleService>(TEST_CONTENT_MODULE)
+          .createTestTags([{ name: "Spicy", slug: "spicy" }])
+        id = tag.id
+      })
+
+      /**
+       * Saves the tag through the Admin.
+       *
+       * @param body - The columns to save.
+       * @returns The response.
+       */
+      const updateTag = (body: Record<string, unknown>) =>
+        api
+          .post(
+            `/admin/cms/collections/tag/documents/${id}`,
+            { ...body, mostra_base_version: null },
+            admin
+          )
+          .catch((error: ResponseError) => error.response) as Promise<{
+          status: number
+          data: Record<string, any>
+        }>
+
+      it("saves the name, which is in another section", async () => {
+        const updated = await updateTag({ name: "Mild" })
+
+        expect(updated.status).toBe(200)
+        expect(updated.data.document).toMatchObject({
+          name: "Mild",
+          description: null,
+        })
+      })
+
+      it("refuses the slug alone, which is in the description's section, until the description is stored", async () => {
+        const refused = await updateTag({ slug: "mild" })
+        await updateTag({ description: "Hot" })
+        const saved = await updateTag({ slug: "mild" })
+
+        expect(refused.status).toBe(400)
+        expect(refused.data.message).toBe("description: Required")
+        expect(saved.status).toBe(200)
+        expect(saved.data.document).toMatchObject({
+          slug: "mild",
+          description: "Hot",
+        })
+      })
     })
 
     it("refuses a tag without what a publish needs", async () => {

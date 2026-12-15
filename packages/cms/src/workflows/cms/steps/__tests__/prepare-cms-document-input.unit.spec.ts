@@ -152,6 +152,27 @@ describe("prepareCmsDocumentInputStep", () => {
     expect(values.slug).toBe("soup-2")
   })
 
+  it("fills a slug stored empty when the edit sends its source", async () => {
+    const { values } = await runStep(
+      { title: "Pie" },
+      { slug: ["pie"] },
+      undefined,
+      { id: "trec_1", title: null, slug: null }
+    )
+
+    expect(values).toEqual({ title: "Pie", slug: "pie-2" })
+  })
+
+  it("leaves a slug stored empty when the edit sends no source for it", async () => {
+    const { values } = await runStep({ notes: "Simmer" }, {}, undefined, {
+      id: "trec_1",
+      title: "Soup",
+      slug: null,
+    })
+
+    expect(values).toEqual({ notes: "Simmer" })
+  })
+
   it("leaves a slug the edit does not send as stored", async () => {
     const { values } = await runStep({ title: "Pie" }, {}, undefined, {
       id: "trec_1",

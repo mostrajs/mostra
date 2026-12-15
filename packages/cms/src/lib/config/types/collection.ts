@@ -44,6 +44,9 @@ export type CollectionStoreConfig = {
   retrieve?: Pick<QueryConfig<unknown>, "defaults" | "storeRelationsLimit">
 }
 
+/** How a collection's fields and areas are split into what a save checks together. */
+export type ValidationScopeMode = "section" | "document"
+
 export type CollectionConfig = ContentTypeConfig & {
   /**
    * `true` turns drafts and versions on: a save keeps a draft and records a version, and **Publish**
@@ -56,6 +59,16 @@ export type CollectionConfig = ContentTypeConfig & {
    * and has areas only with `admin.edit` `"page"`.
    */
   singleton?: true
+  /**
+   * What a save checks together: the required fields and the areas of each validation scope it changes.
+   * `"section"`, the default, makes every section a scope, without the tabs, collapsibles and groups
+   * that set `validationScope: true`. `"document"` makes the whole document one scope, so every save
+   * needs all of it. A publish and the create of a list's document check the whole document either way.
+   *
+   * @example
+   * validationScope: "document"
+   */
+  validationScope?: ValidationScopeMode
   /** `false` keeps the collection out of the store API; an object sets its store routes. */
   store?: false | CollectionStoreConfig
   admin: {

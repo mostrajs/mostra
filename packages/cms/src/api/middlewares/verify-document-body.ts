@@ -14,11 +14,11 @@ import { getRegistry } from "../../lib/registry/get-registry"
  *
  * Checks what needs no read; unique values and the rest are the workflow's. A field the workflow fills
  * from its `from` column is not required here, since the workflow checks it once filled. On a route
- * with `:id` the body edits a stored document and may leave fields out, so only the required fields
- * whose keys it holds are required, and `mostra_base_version`, the version the editor's form showed, travels
- * beside the columns as a whole number or `null`; the workflow checks the document as it will be. Runs
- * after
- * `ensureCollection`, so the collection is known.
+ * with `:id`, the body edits a stored document and may leave fields out, and so may the first save of a
+ * singleton, so only the required fields whose keys the body holds are required here, and the workflow
+ * checks the rest of each validation scope the body touches. On a route with `:id`,
+ * `mostra_base_version`, the version the editor's form showed, travels beside the columns as a whole
+ * number or `null`. Runs after `ensureCollection`, so the collection is known.
  *
  * @param req - The request, whose body is checked against the `:collection` param.
  * @param _res - The response; the error handler writes it.
@@ -50,7 +50,10 @@ export const verifyDocumentBody = (
       getRegistry(req.scope),
       collection,
       req.params.id ? document : req.body,
-      { beforeFill: true, partial: Boolean(req.params.id) }
+      {
+        beforeFill: true,
+        partial: Boolean(req.params.id) || collection.singleton,
+      }
     )
 
     if (errors.length) {

@@ -58,6 +58,7 @@ const buildClientCollection = (
     unique,
     fields,
     areas,
+    validationScopes,
   }: RegistryCollection,
   { blocks, maxDepth }: Registry
 ): ClientCollection<ClientText> => ({
@@ -72,6 +73,7 @@ const buildClientCollection = (
   unique,
   fields,
   areas,
+  validationScopes,
   blocks: listReachableBlocks(areas, blocks).map((block) =>
     buildClientBlock(block, drafts)
   ),

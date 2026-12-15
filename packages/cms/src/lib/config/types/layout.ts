@@ -11,6 +11,11 @@ export type LayoutGroupConfig<TText = ConfigText> = {
   type: "group"
   label: TText
   description?: TText
+  /**
+   * `true` makes the group a validation scope of its own: a save checks its fields together, apart from
+   * the rest of the section. Left out, they are checked with what is around it. A block takes none.
+   */
+  validationScope?: true
   fields: (string | LayoutRowConfig | LayoutComponentConfig<TText>)[]
 }
 
@@ -40,6 +45,11 @@ export type LayoutCollapsibleConfig<TText = ConfigText> = {
   description?: TText
   /** Closed when the form opens; open when left out. */
   initCollapsed?: boolean
+  /**
+   * `true` makes the collapsible a validation scope of its own: a save checks its fields together, apart from
+   * the rest of the section. Left out, they are checked with what is around it. A block takes none.
+   */
+  validationScope?: true
   fields: (
     | string
     | LayoutGroupConfig<TText>
@@ -52,6 +62,11 @@ export type LayoutCollapsibleConfig<TText = ConfigText> = {
 export type LayoutTabConfig<TText = ConfigText> = {
   label: TText
   description?: TText
+  /**
+   * `true` makes the tab a validation scope of its own: a save checks its fields together, apart from
+   * the rest of the section. Left out, they are checked with what is around it. A block takes none.
+   */
+  validationScope?: true
   fields: (
     | string
     | LayoutGroupConfig<TText>

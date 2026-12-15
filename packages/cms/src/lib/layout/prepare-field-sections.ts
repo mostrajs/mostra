@@ -1,8 +1,10 @@
 import { buildConfigError } from "../config/build-config-error"
 import { validateFieldSections } from "./validate-field-sections"
+import { validateScopeKeys } from "./validate-scope-keys"
 import { validateSectionKeys } from "./validate-section-keys"
 import { prepareLayoutTexts } from "./prepare-layout-texts"
 import type { RegistryField } from "../field/types/field"
+import type { ValidationScopeMode } from "../config/types/collection"
 import type { LayoutSectionConfig } from "../config/types/layout"
 import type { RegistryLayoutSection } from "./types/layout-section"
 
@@ -38,6 +40,7 @@ const validateOwnSections = (
  * @param areas - The names of its areas.
  * @param unique - The fields a unique index covers alone.
  * @param sections - Its `admin.sections`.
+ * @param validationScope - What a save of the collection checks together.
  * @param translationNs - The config's `admin.translationNs`.
  * @param path - Where the config sits, for error messages.
  * @returns The sections, in the main column unless placed on the side.
@@ -48,6 +51,7 @@ export const prepareFieldSections = (
   areas: string[],
   unique: string[],
   sections: LayoutSectionConfig[],
+  validationScope: ValidationScopeMode,
   translationNs: string | undefined,
   path: string
 ): RegistryLayoutSection[] => {
@@ -71,6 +75,7 @@ export const prepareFieldSections = (
     path
   )
   validateSectionKeys(prepared, path)
+  validateScopeKeys(prepared, validationScope, path)
 
   return prepared.map((section) => ({
     ...section,

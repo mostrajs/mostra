@@ -1124,3 +1124,92 @@ describe("buildDocumentSchema, on areas", () => {
     ).toEqual(["sections.0.tips"])
   })
 })
+
+describe("buildDocumentSchema, on the checked names", () => {
+  it("checks the fields and areas it is given, and takes any value of the others", () => {
+    const document = {
+      title: "Soup",
+      servings: "four",
+      notes: "",
+      sections: "none",
+    }
+
+    expect(areaErrorsOf(document, { checked: ["title"] })).toEqual([])
+    expect(
+      pathsOf(areaErrorsOf(document, { checked: ["title", "servings"] }))
+    ).toEqual(["servings"])
+    expect(
+      pathsOf(areaErrorsOf(document, { checked: ["notes", "sections"] }))
+    ).toEqual(["sections", "notes"])
+  })
+
+  it("takes a document without the other fields, and refuses an unknown key", () => {
+    expect(areaErrorsOf({ title: "Soup" }, { checked: ["title"] })).toEqual([])
+    expect(
+      areaErrorsOf({ title: "Soup", nope: 1 }, { checked: ["title"] })
+    ).toEqual([{ path: "nope", message: "Unknown field" }])
+  })
+
+  it("checks a block of a checked area whole", () => {
+    expect(
+      pathsOf(
+        areaErrorsOf(
+          { sections: [{ mostra_block_type: "step" }] },
+          { checked: ["sections"], mode: "publish" }
+        )
+      )
+    ).toEqual(["sections.0.heading"])
+  })
+
+  it("checks nothing but the keys when no name is given", () => {
+    expect(areaErrorsOf({ servings: "four" }, { checked: [] })).toEqual([])
+  })
+
+  describe("with a rule over several fields", () => {
+    /**
+     * Validates a document by a rule whose one issue is at the notes.
+     *
+     * @param singleton - Whether the collection is a singleton.
+     * @param checked - The names to check.
+     * @returns The errors.
+     */
+    const ruleErrorsOf = (singleton: boolean, checked: string[]) =>
+      areaErrorsOf(
+        { title: "Soup" },
+        {
+          checked,
+          schemas: {
+            fields: {},
+            model: {
+              save: z
+                .object({ title: z.string(), notes: z.string().nullable() })
+                .refine(({ notes }) => notes !== null, {
+                  path: ["notes"],
+                  message: "Write the notes",
+                }),
+            },
+          },
+        },
+        (config) => {
+          const [recipeConfig] = config.collections
+          recipeConfig.drafts = false
+          recipeConfig.admin = { ...recipeConfig.admin, table: undefined }
+          Object.assign(recipeConfig, singleton && { singleton })
+          Object.assign(recipeConfig.admin, singleton && { edit: "page" })
+        }
+      )
+
+    it("runs it on every field, an unchecked one included", () => {
+      expect(ruleErrorsOf(true, ["title", "notes"])).toEqual([
+        { path: "notes", message: "Write the notes" },
+      ])
+    })
+
+    it("leaves its issue at an unchecked field out in a singleton alone", () => {
+      expect(ruleErrorsOf(true, ["title"])).toEqual([])
+      expect(ruleErrorsOf(false, ["title"])).toEqual([
+        { path: "notes", message: "Write the notes" },
+      ])
+    })
+  })
+})

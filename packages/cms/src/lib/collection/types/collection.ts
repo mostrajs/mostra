@@ -4,11 +4,15 @@ import type { ClientBlock } from "../../block/types/block"
 import type { ClientText } from "../../config/types/text"
 import type { Labels } from "../../config/types/content-type"
 import type { TableConfig } from "../../config/types/table"
-import type { CollectionAction } from "../../config/types/collection"
+import type {
+  CollectionAction,
+  ValidationScopeMode,
+} from "../../config/types/collection"
 import type { RegistryAreaLink } from "../../area/types/area-model"
 import type { StoreQuery } from "./store-query"
 import type { PreparedFields } from "../../field/types/prepared-fields"
 import type { RegistryLayoutSection } from "../../layout/types/layout-section"
+import type { ValidationScope } from "../../layout/types/validation-scope"
 
 /**
  * What the Admin is told about a collection: what its table and form show and check, with every block
@@ -29,6 +33,8 @@ export type ClientCollection<TText = string> = Pick<
   | "fields"
   | "areas"
 > & {
+  /** What a save checks together, as the registry holds it. */
+  validationScopes?: ValidationScope[]
   blocks: ClientBlock<TText>[]
   /** How many levels of areas a document can nest: its own areas are level 1. */
   maxDepth: number
@@ -78,6 +84,12 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
   /** The columns a unique index covers alone, which a write must keep free among live documents. */
   unique: string[]
   areas: RegistryArea<TText>[]
+  /** What the config says a save checks together, the default filled in. */
+  validationScope: ValidationScopeMode
+  /** The validation scopes, with every field and area in exactly one of them. */
+  validationScopes: ValidationScope[]
+  /** The fields whose column the model requires, which a create needs whatever scope they are in. */
+  requiredColumns: string[]
   /** How the documents reach their areas; only for a collection with areas. */
   areaLink?: RegistryAreaLink
   /**

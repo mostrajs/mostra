@@ -52,7 +52,8 @@ export type CreateCmsDocumentInput = {
  *   7. listCmsRelatedDocumentsStep - reads the live documents the submitted relationships name
  *   8. validateCmsDocumentStep - checks the shape, the areas included, refuses a taken unique value, a
  *      media value without a record and a relationship naming no live document; as a publish without
- *      drafts
+ *      drafts. A list's document is checked whole, a singleton's by the validation scopes `document`
+ *      touches and the columns the model requires
  *   9. prepareCmsWriteStep - generates the ids and decides the create calls, `published` without drafts
  *   10. the `validate` hook - a host's handler, given the input, the collection and `document: null`,
  *       refuses the create by throwing; a no-op without one
@@ -111,6 +112,9 @@ export const createCmsDocumentWorkflow = createWorkflow(
       collection: input.collection,
       document: prepared.values,
       areas: prepared.areas,
+      submitted: transform({ input }, ({ input }) =>
+        Object.keys(input.document)
+      ),
       taken,
       media,
       related,
