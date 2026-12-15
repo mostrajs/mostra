@@ -49,8 +49,8 @@
       "sourceType": "github"
     },
     "codee-medusa-plugin-delivery": {
-      "commit": "071cb7f5c39ca201183705cc34c03a25f787b404",
-      "computedHash": "4bfdf74bb77c4f8d9111a1b57a1e20c439dc484fae58c208819ce57c54c85ffb",
+      "commit": "22861420035717f1eb22b462c997ba50e4c2738d",
+      "computedHash": "9bd3de16f0e419404786057a1e7ae6b2be042f8ab5451dd8109daa3a9c18c641",
       "installMode": "copy",
       "skillPath": "frameworks/medusa/codee-medusa-plugin-delivery/SKILL.md",
       "source": "codee-sh/codee-skills",
@@ -160,16 +160,16 @@
       "sourceType": "github"
     },
     "codee-ts-code-conventions": {
-      "commit": "071cb7f5c39ca201183705cc34c03a25f787b404",
-      "computedHash": "9b74eacc1677f08510b560d5e79d64c78488d0653d95e8df3c3ca4447fdb8ec5",
+      "commit": "22861420035717f1eb22b462c997ba50e4c2738d",
+      "computedHash": "14a7c93130e39cf07b713daefb75c7015ddc7d9baa3320343d67e739a6d733e3",
       "installMode": "copy",
       "skillPath": "general/codee-ts-code-conventions/SKILL.md",
       "source": "codee-sh/codee-skills",
       "sourceType": "github"
     },
     "codee-ui-copy": {
-      "commit": "7f38fe6c4c3646da219153b88949ff3d879c64b3",
-      "computedHash": "986488e643cdabeed9741fdd1cf27a02123727df48e28f3dc6cf09b9754df739",
+      "commit": "22861420035717f1eb22b462c997ba50e4c2738d",
+      "computedHash": "b43ded3e21ea5ee67b2ef9e95d91edffd0bf60399cf26501e86c290077cd91eb",
       "installMode": "copy",
       "skillPath": "general/codee-ui-copy/SKILL.md",
       "source": "codee-sh/codee-skills",
@@ -180,14 +180,6 @@
       "computedHash": "75be97d6aaefe33a3d853dc93c8064c010cbf170ed1c07db80f7d7d6d2917aaa",
       "installMode": "copy",
       "skillPath": "general/codee-writing-questions/SKILL.md",
-      "source": "codee-sh/codee-skills",
-      "sourceType": "github"
-    },
-    "codee-writing-style": {
-      "commit": "ba01eb7c1bd4f0724ae9de130bcf7bc87aa8e93a",
-      "computedHash": "21822245f5511fbb9db87464a34a8900ae6213c05a09e2589f3048e95c46372d",
-      "installMode": "copy",
-      "skillPath": "general/codee-writing-style/SKILL.md",
       "source": "codee-sh/codee-skills",
       "sourceType": "github"
     },
