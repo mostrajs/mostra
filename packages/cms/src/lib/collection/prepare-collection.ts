@@ -5,6 +5,7 @@ import { prepareLabels } from "../config/prepare-labels"
 import { validateAreaLink } from "../area/validate-area-link"
 import { prepareFieldSections } from "../layout/prepare-field-sections"
 import { prepareFields } from "../field/prepare-fields"
+import { prepareLiveFields } from "../field/prepare-live-fields"
 import { validateStatusColumn } from "./validate-status-column"
 import { listStoreColumns } from "./list-store-columns"
 import { prepareCollectionTable } from "./prepare-collection-table"
@@ -90,16 +91,10 @@ export const prepareCollection = (
     path
   )
 
-  // Without drafts every write is live, so a field a publish needs is needed at every save; the Admin,
-  // which has no schemas, reads it from `required`.
   const fields =
-    config.drafts !== true
-      ? prepared.fields.map((field) =>
-          field.required === "publish"
-            ? { ...field, required: "always" as const }
-            : field
-        )
-      : prepared.fields
+    config.drafts === true
+      ? prepared.fields
+      : prepareLiveFields(prepared.fields)
   const areas = prepareAreas(
     config.areas,
     description,

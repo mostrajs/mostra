@@ -21,7 +21,9 @@ export type PrepareCmsWriteInput = {
  *
  * A new document's id is generated here, with the model's prefix, so a retry of the workflow writes the
  * same id; its status is left to the column's default, a draft. An edit updates the values the body
- * holds and `mostra_updated_by`, and leaves every other column as stored.
+ * holds, `mostra_updated_by` and `updated_at`, and leaves every other column as stored. Medusa moves
+ * `updated_at` only when another column of the row changes, which a save of blocks alone by the same
+ * editor does not do, so the edit sets it.
  *
  * In a collection without drafts every write is live: a new document, and a draft row left from before
  * drafts were turned off, are written `published` with `mostra_published_at` now, the time taken here so a
@@ -37,16 +39,15 @@ export const prepareCmsWriteStep = createStep(
       : generateEntityId(undefined, collection.idPrefix)
     const publishes =
       !collection.drafts && input.stored?.mostra_status !== "published"
-    const document = publishes
-      ? {
-          ...input.document,
-          values: {
-            ...input.document.values,
-            mostra_status: "published",
-            mostra_published_at: new Date(),
-          },
-        }
-      : input.document
+    const now = new Date()
+    const values = {
+      ...input.document.values,
+      ...(input.stored && { updated_at: now }),
+      ...(publishes && {
+        mostra_status: "published",
+        mostra_published_at: now,
+      }),
+    }
 
     return new StepResponse<DocumentWrite>(
       prepareDocumentWrite(
@@ -54,7 +55,7 @@ export const prepareCmsWriteStep = createStep(
         collection,
         documentId,
         input.stored,
-        document
+        { ...input.document, values }
       )
     )
   }

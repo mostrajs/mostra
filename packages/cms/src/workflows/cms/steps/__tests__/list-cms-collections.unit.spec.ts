@@ -134,6 +134,21 @@ describe("listCmsCollectionsStep", () => {
     expect(recipe.blocks[0]).not.toHaveProperty("areaColumn")
   })
 
+  it("requires a block's publish field at every save without drafts, and at a publish with them", async () => {
+    const collections = await runStep(createTestModuleService(0))
+    const listTipFields = (slug: string) =>
+      collections
+        .find((collection) => collection.slug === slug)!
+        .blocks.find((block) => block.slug === "tip")!.fields
+
+    expect(listTipFields("faq")).toContainEqual(
+      expect.objectContaining({ name: "text", required: "always" })
+    )
+    expect(listTipFields("recipe")).toContainEqual(
+      expect.objectContaining({ name: "text", required: "publish" })
+    )
+  })
+
   it("describes a block type once when several areas allow it", async () => {
     const config = buildTestConfig()
     config.collections[0].areas!.extras = {

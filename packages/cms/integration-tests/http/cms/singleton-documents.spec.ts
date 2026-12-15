@@ -204,6 +204,21 @@ medusaIntegrationTestRunner({
         ])
       })
 
+      it("moves the update time on a save of the questions alone by the same editor", async () => {
+        const created = await createFaq({
+          title: "Help",
+          questions: [{ mostra_block_type: "tip", text: "Ships in two days" }],
+        })
+        const { id, updated_at } = created.data.document
+        const updated = await updateFaq(id, {
+          questions: [{ mostra_block_type: "tip", text: "Free returns" }],
+        })
+
+        expect(
+          new Date(updated.data.document.updated_at).getTime()
+        ).toBeGreaterThan(new Date(updated_at).getTime())
+      })
+
       it("answers 400 to a second create", async () => {
         await createFaq({ title: "Help" })
         const second = await createFaq({ title: "Second" })

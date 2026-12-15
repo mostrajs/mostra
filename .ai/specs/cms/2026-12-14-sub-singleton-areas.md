@@ -441,13 +441,27 @@ tests of 1a pass. The walkthrough of 1b passes in the first host.
 
 9. **P1.9 - The walkthrough in the first host**
    - **Outcome:** an editor fills a singleton's areas on its page in the first host.
-   - **Areas:** the first host's backend: a singleton with areas, its model, the relation on its area
-     model, and its config. The host's own spec and rules govern that change. The user generates and
+   - **Areas:** the first host's backend: its product page settings get a `faq` area of
+     `accordion_item` blocks, with the block's model, the relation on the area model, and the config. Its
+     site settings stay in the drawer. The host's own rules govern that change. The user generates and
      runs its migration.
    - **Changes:** the plugin reaches the host through `npx tsc -p tsconfig.json --emitDeclarationOnly`
      and `yalc publish --push --no-scripts`, while the user's `yarn dev` runs.
    - **Verification:** the user opens the singleton from its route's card, saves it for the first time
      with blocks, saves it again, and opens a section's drawer address to see the error boundary.
+
+10. **P1.10 - What the walkthrough found in a document without drafts (user, 2026-12-15)**
+   - **Outcome:** in a collection without drafts, the Admin marks and checks a block's field that a
+     publish needs as required at every save. Every save of a document moves its `updated_at`.
+   - **Areas:** `src/lib/field/prepare-live-fields.ts`, `src/lib/collection/prepare-collection.ts`,
+     `src/workflows/cms/steps/list-cms-collections.ts`, `src/workflows/cms/steps/prepare-cms-write.ts`.
+   - **Changes:** `prepareLiveFields` holds what `prepareCollection` did for a collection's own fields,
+     and the Admin's description of a block type uses it too. The label said "(Required to publish)"
+     where nothing is published, and only the server refused the empty field. An edit's write sets
+     `updated_at`, as Medusa moves it only when another column of the row changes, which a save of blocks
+     alone by the same editor does not do.
+   - **Verification:** the unit tests of the helper and of both steps, and an HTTP case in
+     `singleton-documents.spec.ts` that saves the FAQ's questions alone.
 
 #### 1c Docs and release
 
@@ -461,9 +475,11 @@ new export.
 - `done` - 1a: P1.1 to P1.3
 - `done` - 1b: P1.4 and P1.5
 - `blocked` - Phase 1 / 1b / P1.6 to P1.8: written and checked, waiting for the walkthrough of P1.9
-- `blocked` - Phase 1 / 1b / P1.9: the singleton with areas the first host gets, which the user chooses
+- `blocked` - Phase 1 / 1b / P1.9: the page opens in the host, waiting for the rest of the walkthrough
+- `blocked` - Phase 1 / 1b / P1.10: written and checked, waiting for the HTTP test the user runs
 
 ## Short Changelog
 
 - 2026-12-14 - Written from a store's feedback of 2026-12-13: `admin.edit` on a singleton (S1), areas with `"page"` (S2), no drafts (S3), the first save creates (S4), `singleton` in place of the id (S5), what a singleton still refuses (S6), a card on the route's page (S7).
 - 2026-12-14 - Review: a refused first save shows **Reload** (S4), `SINGLETON_ID` is exported to hosts (S8), and the breadcrumbs stay those of a document page.
+- 2026-12-15 - Scope: the walkthrough added P1.10, the required fields of blocks without drafts and `updated_at` at every save.

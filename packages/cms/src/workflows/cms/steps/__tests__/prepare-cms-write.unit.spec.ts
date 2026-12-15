@@ -152,10 +152,42 @@ describe("prepareCmsWriteStep", () => {
       update: [
         {
           key: "TestRecipe",
-          rows: [{ id: "trec_1", notes: null, mostra_updated_by: "user_2" }],
+          rows: [
+            {
+              id: "trec_1",
+              notes: null,
+              mostra_updated_by: "user_2",
+              updated_at: expect.any(Date),
+            },
+          ],
         },
       ],
       delete: [],
+    })
+  })
+
+  it("moves the update time of a document whose blocks alone are saved", async () => {
+    const [row] = (
+      await runStep({
+        collection: "faq",
+        stored: {
+          id: "tfaq_1",
+          title: "Help",
+          mostra_status: "published",
+          mostra_updated_by: "user_1",
+        },
+        document: {
+          values: {},
+          areas: { questions: [{ mostra_block_type: "tip", text: "Returns" }] },
+          mostra_updated_by: "user_1",
+        },
+      })
+    ).update[0].rows
+
+    expect(row).toEqual({
+      id: "tfaq_1",
+      mostra_updated_by: "user_1",
+      updated_at: expect.any(Date),
     })
   })
 })
