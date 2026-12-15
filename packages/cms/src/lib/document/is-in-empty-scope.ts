@@ -1,0 +1,38 @@
+import type { AnyField } from "../field/types/field"
+import type { ValidationScope } from "../layout/types/validation-scope"
+import { isFilled } from "./is-filled"
+
+/**
+ * Tells whether a field is in an optional validation scope whose fields are all empty, so a save does
+ * not require it. A switch that is off counts as empty, as it has no other empty state.
+ *
+ * @param scopes - The document's validation scopes.
+ * @param fields - The document's fields.
+ * @param name - The field's name.
+ * @param document - The document's values.
+ * @returns Whether the whole scope is left empty.
+ */
+export const isInEmptyScope = (
+  scopes: ValidationScope[],
+  fields: AnyField[],
+  name: string,
+  document: Record<string, unknown>
+): boolean => {
+  const scope = scopes.find(
+    ({ names, optional }) => optional && names.includes(name)
+  )
+
+  return (
+    scope !== undefined &&
+    fields
+      .filter((field) => scope.names.includes(field.name))
+      .every((field) => {
+        const value = document[field.name]
+
+        return (
+          !isFilled(field, value) ||
+          (field.kind === "boolean" && value === false)
+        )
+      })
+  )
+}

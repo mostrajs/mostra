@@ -878,27 +878,31 @@ every tab, so a save is never less strict than the config says.
 1. **P3.1 - What a card shows**
    - **Outcome:** a section's card has its areas, and says whether the section is complete.
    - **Areas:** `src/admin/cms/page-sections/utils/list-section-cards.ts`, a new
-     `src/admin/cms/page-sections/utils/is-section-complete.ts`, and `src/lib/document/is-filled.ts`, moved
-     out of `build-document-schema.ts`.
-   - **Changes:** a section card carries its areas, and a section of areas alone gets a card.
-   - **Verification:** unit tests of `listSectionCards`, `isSectionComplete` and `isFilled`.
+     `src/admin/cms/page-sections/utils/is-section-complete.ts`, and `is-filled.ts` and
+     `is-in-empty-scope.ts` in `src/lib/document/`, moved out of `build-document-schema.ts`.
+   - **Changes:** a section card carries its areas, and a section of areas alone gets a card. The card tells an
+     empty scope by the code the check uses, so `isInEmptyScope` moves here and not in P3.3.
+   - **Verification:** unit tests of `listSectionCards`, `isSectionComplete`, `isFilled` and `isInEmptyScope`.
+   - **Verified:** 2026-12-15, the unit tests pass.
 
 2. **P3.2 - The cards on the route's page**
    - **Outcome:** E5.
    - **Areas:** `src/admin/cms/route-page/`, `src/admin/i18n/json/`.
    - **Changes:** `SingletonSectionCard` takes the address its **Edit** opens, and draws a row per area and
      the badge. The address follows the singleton's `admin.edit`: the drawer, or the singleton's page.
-     `SingletonPageCard` goes away.
-   - **Verification:** the translations' unit test and `yarn typecheck:admin`.
+     `SingletonPageCard` goes away. `buildSectionEditPath` in `route-page/utils/` builds the address.
+   - **Verification:** the translations' unit test, a unit test of `buildSectionEditPath`,
+     `yarn typecheck:admin`, and the browser tests of the singletons: the cards of both modes, the badge
+     before and after a save, and the page **Edit** opens.
+   - **Verified:** 2026-12-15, the unit tests, `yarn typecheck:admin` and all 24 browser tests pass.
 
 3. **P3.3 - The hint, the labels and the mark of a part**
    - **Outcome:** E18.
    - **Areas:** `layout-tabs/`, `layout-collapsible/`, `layout-group/` and `i18n/json/` in
-     `src/admin/components/manager-form-fields/`, `src/admin/cms/common/document-form-layout/`, and the check
-     of an empty scope, moved out of `build-document-schema.ts` beside `is-filled.ts`.
+     `src/admin/components/manager-form-fields/`, and `src/admin/cms/common/document-form-layout/`.
    - **Changes:** the toolkit's parts draw the hint, and a tab and a collapsible the mark, for what the form
-     tells them. The label of a required field follows whether its part is empty. The form uses the check of
-     an empty scope and `isFilled`, as the card does, so the card and the tab agree once the form is saved.
+     tells them. The label of a required field follows whether its part is empty. The form uses
+     `isInEmptyScope` and `isFilled`, as the card does, so the card and the tab agree once the form is saved.
      Only the part and the labels render again when a field changes, not the whole form.
    - **Verification:** unit tests of the helper that describes a part, empty, filled in part and complete, with
      drafts and without, the translations' unit test, and `yarn typecheck:admin`.
@@ -978,7 +982,8 @@ every tab, so a save is never less strict than the config says.
 ## Short Tracker
 
 - `done` - Phase 1 and Phase 2
-- `pending` - Phase 3 / P3.1: what a card shows
+- `done` - Phase 3 / P3.1 and P3.2
+- `pending` - Phase 3 / P3.3: the hint, the labels and the mark of a part
 
 ## Short Changelog
 

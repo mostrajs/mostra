@@ -3,11 +3,11 @@ import type { RegistryArea } from "../area/types/area"
 import type { ClientBlock } from "../block/types/block"
 import type { ClientCollection } from "../collection/types/collection"
 import { formatAreaCountMessage } from "./format-area-count-message"
+import { isFilled } from "./is-filled"
+import { isInEmptyScope } from "./is-in-empty-scope"
 import { isOptionsHookSource } from "../field/is-options-hook-source"
 import { buildTextSchema } from "../../shared/sanitize/build-text-schema"
 import { validateUrl } from "../../shared/sanitize/validate-url"
-import { isDocument } from "../../shared/rich-text/utils/is-document"
-import { isDocumentEmpty } from "../../shared/rich-text/utils/is-document-empty"
 import { validateDocument } from "../../shared/rich-text/validate/validate-document"
 import { DEFAULT_FEATURES } from "../../shared/rich-text/features/constants/default-features"
 import type { AnyField } from "../field/types/field"
@@ -215,56 +215,6 @@ const buildValueSchema = (z: Zod, field: AnyField): zod.ZodType => {
         }
       })
   }
-}
-
-/**
- * Tells whether a value counts as filled in for a required field.
- *
- * @param field - The field.
- * @param value - The submitted value.
- * @returns Whether it is neither missing, null, an empty text, an empty list nor, for a `richtext`
- * field, a document without text.
- */
-const isFilled = (field: AnyField, value: unknown): boolean =>
-  value !== undefined &&
-  value !== null &&
-  value !== "" &&
-  !(Array.isArray(value) && value.length === 0) &&
-  !(field.kind === "richtext" && isDocument(value) && isDocumentEmpty(value))
-
-/**
- * Tells whether a field is in an optional validation scope whose fields are all empty, so a save does
- * not require it. A switch that is off counts as empty, as it has no other empty state.
- *
- * @param scopes - The document's validation scopes.
- * @param fields - The document's fields.
- * @param name - The field's name.
- * @param document - The document's values.
- * @returns Whether the whole scope is left empty.
- */
-const isInEmptyScope = (
-  scopes: ValidationScope[],
-  fields: AnyField[],
-  name: string,
-  document: Record<string, unknown>
-): boolean => {
-  const scope = scopes.find(
-    ({ names, optional }) => optional && names.includes(name)
-  )
-
-  return (
-    scope !== undefined &&
-    fields
-      .filter((field) => scope.names.includes(field.name))
-      .every((field) => {
-        const value = document[field.name]
-
-        return (
-          !isFilled(field, value) ||
-          (field.kind === "boolean" && value === false)
-        )
-      })
-  )
 }
 
 /**

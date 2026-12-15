@@ -6,12 +6,13 @@ import type { RegistryRoute } from "../../../lib/registry/types/route"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import { buildFieldDefaults } from "../common/utils/build-field-defaults"
 import { PageBlocksContext } from "../page-layout/page-blocks-context"
+import { isSectionComplete } from "../page-sections/utils/is-section-complete"
 import { listSectionCards } from "../page-sections/utils/list-section-cards"
 import { RouteListTable } from "../route-list-table"
 import { useSingletonDocuments } from "../common/hooks/use-singleton-documents"
-import { SingletonPageCard } from "./singleton-page-card"
 import { SingletonSectionCard } from "./singleton-section-card"
 import { ListEntry } from "./list-entry"
+import { buildSectionEditPath } from "./utils/build-section-edit-path"
 import type { RouteWidgetData } from "../../../admin-extensions/types/widget-data"
 
 type RoutePageProps = {
@@ -22,11 +23,10 @@ type RoutePageProps = {
 
 /**
  * A route's page in the CMS's two columns: its collections in order, a list as its table in its entry's
- * column, a singleton edited in drawers as its sections in their own columns, its cards showing its
- * document or each field's empty value before the first save, and a singleton edited on its page as one
- * card in the main column, which opens that page; on a route that is not one list alone, the routes under it
- * after them; and a host's widgets in `cms.route.details` and `.side`, which Customize Layout arranges
- * alone. A route of one list keeps the routes under it as its table's buttons.
+ * column, and a singleton as a card per section, each in its section's column, with the values of its
+ * document or each field's empty value before the first save; on a route that is not one list alone, the
+ * routes under it after them; and a host's widgets in `cms.route.details` and `.side`, which Customize
+ * Layout arranges alone. A route of one list keeps the routes under it as its table's buttons.
  *
  * @param props - The route and its collections.
  * @throws The singletons' requests' error, for the dashboard's error boundary.
@@ -95,27 +95,20 @@ export const RoutePage = ({ route, collections }: RoutePageProps) => {
           : []
       }
 
-      if (collection.admin.edit === "page") {
-        return position === "main"
-          ? [
-              <SingletonPageCard
-                key={entry.key}
-                route={route.slug}
-                singleton={collection}
-              />,
-            ]
-          : []
-      }
-
       const values =
         documents[collection.slug] ?? buildFieldDefaults(collection.fields)
 
       return cards[collection.slug][position].map((card) => (
         <SingletonSectionCard
           key={`${entry.key}:${card.key}`}
-          singleton={collection.slug}
           card={card}
           values={values}
+          isComplete={isSectionComplete(
+            card,
+            collection.validationScopes,
+            values
+          )}
+          editPath={buildSectionEditPath(route.slug, collection, card.key)}
         />
       ))
     })

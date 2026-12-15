@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import { getSectionCard } from "../../utils/page/get-section-card"
 import { openSection } from "../../utils/page/open-section"
 import { saveDocument } from "../../utils/page/save-document"
 
@@ -8,14 +9,22 @@ test.describe(
   {
     annotation: {
       type: "spec",
-      description: "sub-section-edit-mode, E2 and E3",
+      description: "sub-section-edit-mode, E2, E3 and E5",
     },
   },
   () => {
     test("each section is saved alone, the first time too", async ({
       page,
     }) => {
+      const settings = getSectionCard(page, "Settings")
+      const note = getSectionCard(page, "Note")
       await page.goto("/app/cms/settings")
+
+      await test.step("only the card with an empty required field is incomplete", async () => {
+        await expect(note.getByText("Incomplete")).toBeVisible()
+        await expect(settings).toBeVisible()
+        await expect(settings.getByText("Incomplete")).toBeHidden()
+      })
 
       await test.step("save the first section, which creates the document", async () => {
         const drawer = await openSection(page, "Settings")
@@ -25,7 +34,11 @@ test.describe(
         await expect(drawer).toBeHidden()
       })
 
-      await test.step("save the second section", async () => {
+      await test.step("save the second section, still incomplete", async () => {
+        await expect(
+          settings.getByText("Kitchen", { exact: true })
+        ).toBeVisible()
+        await expect(note.getByText("Incomplete")).toBeVisible()
         const drawer = await openSection(page, "Note")
         await drawer
           .getByRole("textbox", { name: /^Featured note/ })
@@ -38,11 +51,14 @@ test.describe(
         await expect(drawer).toBeHidden()
       })
 
-      await test.step("the cards show both", async () => {
-        await expect(page.getByText("Kitchen", { exact: true })).toBeVisible()
+      await test.step("the cards show both, and neither is incomplete", async () => {
         await expect(
-          page.getByText("Try the soup", { exact: true })
+          settings.getByText("Kitchen", { exact: true })
         ).toBeVisible()
+        await expect(
+          note.getByText("Try the soup", { exact: true })
+        ).toBeVisible()
+        await expect(page.getByText("Incomplete")).toBeHidden()
       })
     })
   }

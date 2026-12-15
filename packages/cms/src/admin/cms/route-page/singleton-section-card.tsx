@@ -1,28 +1,33 @@
 import { ActionMenu, SectionRow } from "@medusajs/dashboard/components"
 import { PencilSquare } from "@medusajs/icons"
-import { Container, Heading, Text } from "@medusajs/ui"
+import { Container, Heading, StatusBadge, Text } from "@medusajs/ui"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import { DocumentFieldValue } from "../common/document-field-value"
+import { EMPTY_FIELD_VALUE } from "../common/utils/format-field-value"
 import type { SectionCard } from "../page-sections/utils/list-section-cards"
 
 type SingletonSectionCardProps = {
-  /** The slug of the singleton whose section the card is, which its drawer's address names. */
-  singleton: string
   card: SectionCard
   /** The values shown: the document's, or each field's empty value before the first save. */
   values: Record<string, unknown>
+  /** Whether the section has all it needs; the card says so when it has not. */
+  isComplete: boolean
+  /** The Admin path **Edit** opens: the section's drawer, or the singleton's page. */
+  editPath: string
 }
 
 /**
- * Shows one section of a singleton read-only: its label and description with **Edit**, which opens the
- * section's drawer, then a row per field with its value by its kind.
+ * Shows one section of a singleton read-only: its label and description with **Edit** and, while
+ * something it needs is missing, a badge, then a row per field with its value by its kind and a row per
+ * area with its number of blocks.
  *
- * @param props - The singleton, the card and the values it shows.
+ * @param props - The card, the values it shows, whether the section is complete, and where it is edited.
  */
 export const SingletonSectionCard = ({
-  singleton,
   card,
   values,
+  isComplete,
+  editPath,
 }: SingletonSectionCardProps) => {
   const { t } = useAdminTranslation()
 
@@ -37,19 +42,24 @@ export const SingletonSectionCard = ({
             </Text>
           )}
         </div>
-        <ActionMenu
-          groups={[
-            {
-              actions: [
-                {
-                  icon: <PencilSquare />,
-                  label: t("actions.edit"),
-                  to: `sections/${singleton}/${card.key}/edit`,
-                },
-              ],
-            },
-          ]}
-        />
+        <div className="flex items-center gap-x-4">
+          {!isComplete && (
+            <StatusBadge color="orange">{t("sections.incomplete")}</StatusBadge>
+          )}
+          <ActionMenu
+            groups={[
+              {
+                actions: [
+                  {
+                    icon: <PencilSquare />,
+                    label: t("actions.edit"),
+                    to: editPath,
+                  },
+                ],
+              },
+            ]}
+          />
+        </div>
       </div>
       {card.fields.map((field) => (
         <SectionRow
@@ -60,6 +70,19 @@ export const SingletonSectionCard = ({
           }
         />
       ))}
+      {card.areas.map(({ name, label }) => {
+        const count = ((values[name] ?? []) as unknown[]).length
+
+        return (
+          <SectionRow
+            key={name}
+            title={label}
+            value={
+              count ? t("sections.blockCount", { count }) : EMPTY_FIELD_VALUE
+            }
+          />
+        )
+      })}
     </Container>
   )
 }

@@ -3,6 +3,11 @@
   "routes": {
     "children": "Subpages"
   },
+  "sections": {
+    "incomplete": "Incomplete",
+    "blockCount_one": "{{count}} block",
+    "blockCount_other": "{{count}} blocks"
+  },
   "collections": {
     "fields": {
       "name": "Name",

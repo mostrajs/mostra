@@ -1,0 +1,69 @@
+import type { Field } from "../../../../../lib/field/types/field"
+import { isSectionComplete } from "../is-section-complete"
+
+const title: Field = {
+  name: "title",
+  label: "Title",
+  kind: "text",
+  searchable: false,
+  required: "always",
+}
+const note: Field = {
+  name: "note",
+  label: "Note",
+  kind: "text",
+  searchable: false,
+}
+const days: Field = {
+  name: "days",
+  label: "Days",
+  kind: "number",
+  searchable: false,
+  required: "always",
+}
+const questions = { name: "questions", label: "Questions", blocks: ["tip"] }
+
+describe("isSectionComplete", () => {
+  it("needs every required field, and no other", () => {
+    const card = { fields: [title, note], areas: [] }
+    const scopes = [{ names: ["title", "note"] }]
+
+    expect(isSectionComplete(card, scopes, { title: "", note: "Hi" })).toBe(
+      false
+    )
+    expect(isSectionComplete(card, scopes, { title: "Help", note: "" })).toBe(
+      true
+    )
+  })
+
+  it("needs a required field of an optional scope only while the scope is filled in part", () => {
+    const card = { fields: [title, note, days], areas: [] }
+    const scopes = [
+      { names: ["title"] },
+      { names: ["note", "days"], optional: true as const },
+    ]
+
+    expect(
+      isSectionComplete(card, scopes, { title: "Help", note: null, days: null })
+    ).toBe(true)
+    expect(
+      isSectionComplete(card, scopes, { title: "Help", note: "Hi", days: null })
+    ).toBe(false)
+    expect(
+      isSectionComplete(card, scopes, { title: "Help", note: "Hi", days: 0 })
+    ).toBe(true)
+  })
+
+  it("needs as many blocks in an area as its minRows, none before the first save", () => {
+    const scopes = [{ names: ["questions"] }]
+    const card = { fields: [], areas: [{ ...questions, minRows: 1 }] }
+
+    expect(isSectionComplete(card, scopes, {})).toBe(false)
+    expect(
+      isSectionComplete(card, scopes, { questions: [{ id: "ttip_01" }] })
+    ).toBe(true)
+    expect(
+      isSectionComplete({ fields: [], areas: [questions] }, scopes, {})
+    ).toBe(true)
+  })
+})

@@ -1,0 +1,30 @@
+import { isFilled } from "../../../../lib/document/is-filled"
+import { isInEmptyScope } from "../../../../lib/document/is-in-empty-scope"
+import type { ValidationScope } from "../../../../lib/layout/types/validation-scope"
+import type { SectionCard } from "./list-section-cards"
+
+/**
+ * Tells whether a singleton's section has all it needs: a value in every required field, and as many
+ * blocks in each area as its `minRows`. A required field of an optional validation scope, such as a tab
+ * with `validationScope`, counts only while something in that scope is filled, as at a save.
+ *
+ * @param card - The section's card, with its fields and areas.
+ * @param scopes - The singleton's validation scopes.
+ * @param values - The stored document's values, or each field's empty value before the first save.
+ * @returns Whether nothing is missing.
+ */
+export const isSectionComplete = (
+  { fields, areas }: Pick<SectionCard, "fields" | "areas">,
+  scopes: ValidationScope[],
+  values: Record<string, unknown>
+): boolean =>
+  fields.every(
+    (field) =>
+      !field.required ||
+      isFilled(field, values[field.name]) ||
+      isInEmptyScope(scopes, fields, field.name, values)
+  ) &&
+  areas.every(
+    ({ name, minRows = 0 }) =>
+      ((values[name] ?? []) as unknown[]).length >= minRows
+  )

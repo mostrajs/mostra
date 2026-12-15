@@ -75,4 +75,33 @@ describe("listSectionCards", () => {
 
     expect([...main, ...side].map(({ key }) => key)).toEqual(["main"])
   })
+
+  it("gives a section its areas, and a section of areas alone its card", () => {
+    const config = buildTestConfig()
+    const faq = config.collections.find(({ slug }) => slug === "faq")!
+    faq.admin!.sections = [
+      { key: "faq", label: "FAQ", fields: ["title"] },
+      {
+        key: "questions",
+        label: "Questions",
+        fields: [],
+        areas: ["questions"],
+      },
+    ]
+
+    const { main } = listSectionCards(
+      prepareRegistry(config).collections.faq as unknown as ClientCollection
+    )
+
+    expect(
+      main.map(({ key, fields, areas }) => ({
+        key,
+        fields: fields.map(({ name }) => name),
+        areas: areas.map(({ name }) => name),
+      }))
+    ).toEqual([
+      { key: "faq", fields: ["title"], areas: [] },
+      { key: "questions", fields: [], areas: ["questions"] },
+    ])
+  })
 })

@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test"
 import { addRequestGate } from "../../utils/page/add-request-gate"
+import { clickSectionEdit } from "../../utils/page/click-section-edit"
+import { getSectionCard } from "../../utils/page/get-section-card"
 import { saveDocument } from "../../utils/page/save-document"
 
 // The FAQ has one document for the whole run, so no other file writes to it.
@@ -8,15 +10,34 @@ test.describe(
   {
     annotation: [
       { type: "spec", description: "sub-singleton-areas" },
-      { type: "spec", description: "sub-section-edit-mode, E17" },
+      { type: "spec", description: "sub-section-edit-mode, E5 and E17" },
     ],
   },
   () => {
-    test("a question is saved after the title without a reload", async ({
+    test("a question is saved after the title without a reload, and the cards show both", async ({
       page,
     }) => {
-      await page.goto("/app/cms/faq/faq/singleton")
+      const faqCard = getSectionCard(page, "FAQ")
+      const questionsCard = getSectionCard(page, "Questions")
       const question = page.getByRole("textbox", { name: /^Text/ })
+
+      await test.step("each section has a card, incomplete without its title or its question", async () => {
+        await page.goto("/app/cms/faq")
+        await expect(faqCard.getByText("Incomplete")).toBeVisible()
+        await expect(questionsCard.getByText("Incomplete")).toBeVisible()
+        await expect(
+          questionsCard.getByText("—", { exact: true })
+        ).toBeVisible()
+      })
+
+      await test.step("Edit of a card opens the singleton's page, with every section", async () => {
+        await clickSectionEdit(page, "Questions")
+        await expect(page).toHaveURL(/\/app\/cms\/faq\/faq\/singleton$/)
+        await expect(
+          page.getByRole("button", { name: "Add block" })
+        ).toBeVisible()
+      })
+
       await page.getByRole("textbox", { name: /^Title/ }).fill("Questions")
       const openGate = await addRequestGate(page, "GET")
 
@@ -71,6 +92,17 @@ test.describe(
           "Questions"
         )
         await expect(page.getByText("Do you deliver abroad?")).toHaveCount(1)
+      })
+
+      await test.step("the cards show the title and the number of questions, and are complete", async () => {
+        await page.goto("/app/cms/faq")
+        await expect(
+          faqCard.getByText("Questions", { exact: true })
+        ).toBeVisible()
+        await expect(
+          questionsCard.getByText("1 block", { exact: true })
+        ).toBeVisible()
+        await expect(page.getByText("Incomplete")).toBeHidden()
       })
     })
   }

@@ -1,4 +1,5 @@
 import { collectLayoutNames } from "../../../components/manager-form-fields/layout/utils/collect-layout-names"
+import type { RegistryArea } from "../../../../lib/area/types/area"
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
 import type { Field } from "../../../../lib/field/types/field"
 import {
@@ -7,8 +8,8 @@ import {
 } from "../../common/utils/section-document-fields"
 
 /**
- * One card of a singleton on its route's page: a section of the singleton's form, and the fields it
- * shows in order, read-only.
+ * One card of a singleton on its route's page: a section of the singleton's form, and the fields and
+ * areas it shows in order, read-only.
  */
 export type SectionCard = {
   /** The section's `key`. */
@@ -17,10 +18,12 @@ export type SectionCard = {
   label?: string
   description?: string
   fields: Field[]
+  areas: RegistryArea<string>[]
 }
 
 /**
- * Lays a collection's fields out as cards, one per `details` section of its form, each in its column.
+ * Lays a collection's fields and areas out as cards, one per section of its form, each in its column. A
+ * section of areas alone has its card too.
  *
  * @param collection - The collection.
  * @returns The cards of the main column and of the side column, in the sections' order.
@@ -28,10 +31,15 @@ export type SectionCard = {
 export const listSectionCards = (
   collection: ClientCollection
 ): { main: SectionCard[]; side: SectionCard[] } => {
-  const { main, side } = sectionDocumentFields(collection, collection.fields)
+  const { main, side } = sectionDocumentFields(
+    collection,
+    collection.fields,
+    collection.areas
+  )
 
   /**
-   * Turns a section of the form into its card, with the fields its layout holds, in the order shown.
+   * Turns a section of the form into its card, with the fields its layout holds and its areas, in the
+   * order shown.
    *
    * @param section - The section.
    * @returns The card.
@@ -43,6 +51,7 @@ export const listSectionCards = (
     fields: collectLayoutNames(section.layout).flatMap((name) =>
       collection.fields.filter((field) => field.name === name)
     ),
+    areas: section.areas,
   })
 
   return { main: main.map(toCard), side: side.map(toCard) }

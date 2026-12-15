@@ -64,7 +64,8 @@ const buildRecipeWithTabs = (recipe: CollectionConfig): CollectionConfig => {
 }
 
 /**
- * Puts the questions of the FAQ in a section of their own, so a save of one sends no title.
+ * Puts the questions of the FAQ in a section of their own, so a save of one sends no title, and asks for
+ * at least one question.
  *
  * @param faq - The FAQ's config.
  * @returns The config with two sections.
@@ -83,6 +84,7 @@ const buildFaqWithSections = (faq: CollectionConfig): CollectionConfig => ({
       },
     ],
   },
+  areas: { questions: { ...faq.areas!.questions, minRows: 1 } },
 })
 
 /**

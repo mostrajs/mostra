@@ -3,6 +3,13 @@
   "routes": {
     "children": "Podstrony"
   },
+  "sections": {
+    "incomplete": "Niekompletna",
+    "blockCount_one": "{{count}} blok",
+    "blockCount_few": "{{count}} bloki",
+    "blockCount_many": "{{count}} bloków",
+    "blockCount_other": "{{count}} bloku"
+  },
   "collections": {
     "fields": {
       "name": "Nazwa",
