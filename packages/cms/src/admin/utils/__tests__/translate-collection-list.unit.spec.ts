@@ -133,6 +133,7 @@ const collectionOf = (): CollectionWithCount<ClientText> => ({
     }),
   ],
   areas: [{ name: "sections", label: tr("recipe.sections"), blocks: ["step"] }],
+  validationScopes: [{ names: ["title", "difficulty", "sections"] }],
   blocks: [blockOf()],
   maxDepth: 4,
 })

@@ -353,8 +353,9 @@ What the server checks, whatever the client:
   `buildEditDefaults` first, so a component reads one shape, whichever section a field is in.
 - An error shows at its field, and the tab or the closed collapsible around it counts it, as today. When
   the form does not show the field, the toast names the place by its labels, "SEO, Address: ..." in place
-  of `slug: ...`. `describeErrorPlace` finds them in the whole collection. This can happen to a slug the
-  server filled in another section (E14).
+  of `slug: ...`. This can happen to a slug the server filled in another section (E14).
+  `describeErrorPlace` finds the labels in the whole collection. It names a label the section and the
+  field share once, and places an error in a block at the document's area.
 - A tab and a collapsible show "Incomplete" by the form's values (E18). The toolkit draws the mark, and the
   form tells it which parts are incomplete, so the toolkit learns nothing about documents. The count of
   errors takes its place when there are errors. The create form of a list shows no mark, as a create is
@@ -461,7 +462,7 @@ Start errors:
 Each section edited alone is one place, and the sections that share the singleton's page are one together.
 
 The projection: `ClientCollection` carries `validationScopes`, and every section of its `admin.sections`
-carries `edit` and `sharesPage`. Until P2.1, `validationScopes` is optional in the type.
+carries `edit` and `sharesPage`.
 
 The Admin addresses:
 
@@ -750,6 +751,7 @@ every tab, so a save is never less strict than the config says.
      Phase 1 left it optional, as it changed nothing in `src/admin/`.
    - **Verification:** unit tests of `pickFormSections`, with every section, one section, and an area left
      out, and of the bodies and the schema built from its result. `yarn typecheck:admin`.
+   - **Verified:** 2026-12-15, the unit tests and `yarn typecheck:admin` pass.
 
 2. **P2.2 - A component reads the whole document**
    - **Outcome:** `useDocumentValue` reads a field of a section the form does not show.
@@ -759,6 +761,7 @@ every tab, so a save is never less strict than the config says.
      describes. The create form has no stored document.
    - **Verification:** unit tests of `buildDocumentValue`: a media field and a date of another section have
      the shape of the form's own, and the form's value wins over the stored one.
+   - **Verified:** 2026-12-15, the unit tests and `yarn typecheck:admin` pass.
 
 3. **P2.3 - The place of an error outside the form**
    - **Outcome:** an editor reads where an error is, even when the form does not show the field (E16).
@@ -768,6 +771,7 @@ every tab, so a save is never less strict than the config says.
      of the section and the field.
    - **Verification:** unit tests of `describeErrorPlace`: a field of a section, one inside a tab, one
      of a block, and a path no field has.
+   - **Verified:** 2026-12-15, the unit tests and `yarn typecheck:admin` pass.
 
 4. **P2.4 - The walkthrough of the sections**
    - **Outcome:** nothing an editor does today broke.
@@ -776,6 +780,7 @@ every tab, so a save is never less strict than the config says.
      - a list's document without drafts, on its page and in a row's drawer
      - a singleton in drawers: the first save of one section, then of the other
      - a singleton on its page: a save of a field, then of a block
+   - **Verified:** 2026-12-15, the user walked through the list in the first host, and everything worked.
 
 #### 2b A form sends the changed scopes
 
@@ -903,8 +908,8 @@ every tab, so a save is never less strict than the config says.
 
 ## Short Tracker
 
-- `done` - Phase 1: P1.1 to P1.5
-- `pending` - Phase 2 / P2.1: a form of some of the sections
+- `done` - Phase 1 and 2a
+- `pending` - Phase 2 / P2.5: the changed scopes
 
 ## Short Changelog
 

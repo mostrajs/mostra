@@ -40,7 +40,7 @@ type DocumentCreateFormProps = {
  * the editor pauses typing it, until the editor changes the slug, and is sent as shown. Each unique field
  * is checked against the live documents once the editor pauses: a taken value the form filled in moves
  * to its first free `-<n>` form, and one the editor typed blocks the save, with that form offered. A
- * save the server refuses shows each error on its field, and the rest in a toast. The collection's
+ * save the server refuses shows each error on its field, and the rest in a toast that names their places. The collection's
  * sections show in order, the side ones last, each under its heading when it has one.
  *
  * @param props - The collection the document belongs to, what to do with the new document, and the
@@ -100,7 +100,8 @@ export const DocumentCreateForm = ({
         const general = setServerErrors(
           form,
           error.message,
-          fields.map(({ name }) => name)
+          fields.map(({ name }) => name),
+          collection
         )
 
         if (general.length) {
@@ -121,6 +122,7 @@ export const DocumentCreateForm = ({
       <DocumentFormProvider
         form={form}
         collection={collection}
+        wholeCollection={collection}
         autoFilled={autoFilled}
         onTakenChange={onTakenChange}
         onServerErrorsChange={onServerErrorsChange}

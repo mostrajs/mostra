@@ -25,7 +25,7 @@ type SaveState = {
  * Saves a document's form: a create while the document does not exist, a singleton's before its first
  * save, and an update once it does, each with the body it takes.
  *
- * @param collection - The document's collection.
+ * @param collection - The document's collection, reduced to what the form edits.
  * @param document - The document, `null` before it exists.
  * @returns `save`, which sends the values with the form's state and the mutation's options, and whether
  * a save runs.

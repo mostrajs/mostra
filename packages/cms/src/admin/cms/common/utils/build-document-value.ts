@@ -49,20 +49,24 @@ const toBlockValue = (
 /**
  * Turns a document form's values into the document a component reads: the document's fields and each
  * area's blocks, with their areas at any depth. It is the one place that knows how the form holds
- * them.
+ * them. A field or an area the form does not hold comes from the stored values, so a component reads
+ * the whole document.
  *
- * @param collection - The collection the document belongs to.
+ * @param collection - The collection the document belongs to, whole.
  * @param document - The form's `document` values.
+ * @param storedValues - The stored document's values, in the form's shape; none for a new document.
  * @returns The document as a component reads it.
  */
 export const buildDocumentValue = (
   collection: ClientCollection,
-  document: Record<string, unknown>
+  document: Record<string, unknown>,
+  storedValues: Record<string, unknown> = {}
 ): DocumentValue => {
-  const blocks = mapDocumentBlocks(collection, document, toBlockValue)
+  const values = { ...storedValues, ...document }
+  const blocks = mapDocumentBlocks(collection, values, toBlockValue)
 
   return {
-    fields: pickFields(collection.fields, document),
+    fields: pickFields(collection.fields, values),
     areas: Object.fromEntries(
       collection.areas.map(({ name }) => [
         name,

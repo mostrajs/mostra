@@ -6,7 +6,6 @@ import { mapDocumentBlocks } from "../../../lib/document/map-document-blocks"
 import { buildFieldDefaults } from "../common/utils/build-field-defaults"
 import type { DocumentFormValues } from "../common/types/document-form"
 import type { BlockPlace } from "../../../lib/document/types/document-shape"
-import type { Field } from "../../../lib/field/types/field"
 import type { DocumentSchemaMode } from "../../../lib/document/types/document-schema"
 
 /**
@@ -41,21 +40,20 @@ const buildBlockDefaults = (
  * Turns a stored document into the values its form starts from: its fields' values and each area's
  * blocks at any depth, an area without blocks as an empty list.
  *
- * @param collection - The document's collection.
- * @param fields - The form's fields.
+ * @param collection - The document's collection, reduced to what the form edits, or whole for the values
+ * of the whole document.
  * @param document - The document as the server returns it, or its latest version's content.
  * @returns The form's values.
  */
 export const buildEditDefaults = (
   collection: ClientCollection,
-  fields: Field[],
   document: Record<string, unknown>
 ): DocumentFormValues => {
   const blocks = mapDocumentBlocks(collection, document, buildBlockDefaults)
 
   return {
     document: {
-      ...buildFieldDefaults(fields, document),
+      ...buildFieldDefaults(collection.fields, document),
       ...Object.fromEntries(
         collection.areas.map(({ name }) => [name, blocks[name] ?? []])
       ),
@@ -107,11 +105,11 @@ const emptyToNull =
   }
 
 /**
- * Builds the form's schema from the collection's schema, the one the server checks, over the fields the
- * form shows and the collection's areas: `shape` for a draft, `publish` for a published document, which
- * keeps what its publish required.
+ * Builds the form's schema from the collection's schema, the one the server checks, over the fields and
+ * areas the form edits: `shape` for a draft, `publish` for a published document, which keeps what its
+ * publish required.
  *
- * @param collection - The collection the document belongs to.
+ * @param collection - The document's collection, reduced to what the form edits.
  * @param mode - The schema's mode.
  * @returns The schema.
  */
@@ -132,7 +130,7 @@ export const buildEditSchema = (
  * Builds the body of a save: the values to send without the areas left as they opened, so the server
  * keeps their rows as they are, and the number of the version the form edits.
  *
- * @param collection - The document's collection.
+ * @param collection - The document's collection, reduced to what the form edits.
  * @param values - The values to send, the chosen files uploaded.
  * @param current - The form's values as the editor left them.
  * @param defaults - The values the form opened with.

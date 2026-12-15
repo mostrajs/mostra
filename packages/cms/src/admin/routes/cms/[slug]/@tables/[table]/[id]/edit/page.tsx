@@ -1,11 +1,9 @@
 import { RouteDrawer } from "@medusajs/dashboard/components"
 import { Heading } from "@medusajs/ui"
-import { useMemo } from "react"
 import { useParams } from "react-router-dom"
 import { DocumentDrawerRouteForm } from "../../../../../../../cms/document-drawer-form"
 import { buildPath } from "../../../../../../../cms/common/utils/build-path"
 import { findPageTable } from "../../../../../../../cms/common/utils/find-page-table"
-import { listSectionCards } from "../../../../../../../cms/page-sections/utils/list-section-cards"
 import { useDocument } from "../../../../../../../hooks/api/documents/documents"
 import { useCollection } from "../../../../../../../hooks/use-collection"
 import { useRoute } from "../../../../../../../hooks/use-route"
@@ -13,8 +11,8 @@ import { useAdminTranslation } from "../../../../../../../hooks/use-admin-transl
 
 /**
  * The drawer over a route's page that edits a row of one of the page's tables, named by its key, of a
- * drawer-edited collection: the collection's whole form, its sections laid out as a singleton's cards
- * are, saved live, and back to the page.
+ * drawer-edited collection: the collection's whole form, every section of it, saved live, and back to
+ * the page.
  *
  * @throws The requests' errors, and an error for a key under which the page shows no table or for a
  * collection that is not edited in a drawer, for the dashboard's error boundary.
@@ -29,15 +27,6 @@ const TableDocumentEditPage = () => {
   const document = useDocument(tableSlug ?? "", id!, {
     enabled: Boolean(tableSlug),
   })
-  const sections = useMemo(() => {
-    if (!table.data) {
-      return undefined
-    }
-
-    const { main, side } = listSectionCards(table.data)
-
-    return [...main, ...side]
-  }, [table.data])
 
   if (route.isError) {
     throw route.error
@@ -65,10 +54,9 @@ const TableDocumentEditPage = () => {
           </Heading>
         </RouteDrawer.Title>
       </RouteDrawer.Header>
-      {table.data && sections && document.data && (
+      {table.data && document.data && (
         <DocumentDrawerRouteForm
           collection={table.data}
-          sections={sections}
           document={document.data.document}
           successPath={buildPath(slug)}
         />

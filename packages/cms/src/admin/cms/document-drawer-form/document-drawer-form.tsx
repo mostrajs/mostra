@@ -20,6 +20,8 @@ import type {
   DocumentFormFrame,
   DocumentFormValues,
 } from "../common/types/document-form"
+import { pickFormSections } from "../common/utils/pick-form-sections"
+import { sectionDocumentFields } from "../common/utils/section-document-fields"
 import { setServerErrors } from "../common/utils/set-server-errors"
 import { collectFormMedia } from "../document-edit-form/collect-form-media"
 import {
@@ -28,13 +30,15 @@ import {
   buildEditSchema,
   buildUpdatePayload,
 } from "../document-edit-form/config"
-import type { SectionCard } from "../page-sections/utils/list-section-cards"
 import type { AdminDocument } from "../../../workflows/cms/types/admin-document"
 
 type DocumentDrawerFormProps = {
   collection: ClientCollection
-  /** The sections the drawer edits, in order: one card of a singleton, or every section of a row. */
-  sections: SectionCard[]
+  /**
+   * The keys of the sections the form edits, the same array across renders. Left out, the form edits
+   * every section.
+   */
+  sections?: string[]
   /** The document, `null` before a singleton's first save. */
   document: AdminDocument | null
   /** Called once the document is saved; the shell closes the drawer. */
@@ -44,16 +48,17 @@ type DocumentDrawerFormProps = {
 }
 
 /**
- * Edits sections of a document without drafts in a drawer and saves their fields alone, live at once:
- * the first save of a singleton creates the document with them, a later one updates it. Several
- * sections show under their headings, a single one under the drawer's own. The fields, the live
- * validation and the media work as in the document form; a save the server refuses shows each error on
- * its field, and the rest in a toast. A first save refused because the document exists - another editor
- * saved first - reads the page again, so the next save updates it. It reads no route: the shell around
- * it opens and closes the drawer.
+ * Edits sections of a document without drafts in a drawer and checks and saves their fields alone, live
+ * at once: the first save of a singleton creates the document with them, a later one updates it. Several
+ * sections show under their headings, the side ones last, and a single one under the drawer's own.
  *
- * @param props - The collection, the sections, the document, what to do after a save, and the form's
- * frame.
+ * The fields, the live validation and the media work as in the document form. A save the server refuses
+ * shows each error on its field, and the rest in a toast that names their places. A first save refused
+ * because the document exists - another editor saved first - reads the page again, so the next save
+ * updates it. It reads no route: the shell around it opens and closes the drawer.
+ *
+ * @param props - The collection, the sections' keys, the document, what to do after a save, and the
+ * form's frame.
  */
 export const DocumentDrawerForm = ({
   collection,
@@ -66,22 +71,34 @@ export const DocumentDrawerForm = ({
   const queryClient = useQueryClient()
   const create = useCreateDocument(collection.slug)
   const update = useUpdateDocument(collection.slug, document?.id ?? "")
-  const fields = useMemo(
-    () => sections.flatMap((section) => section.fields),
-    [sections]
+  // The sections the form edits, with the fields and areas they hold.
+  const formCollection = useMemo(
+    () => pickFormSections(collection, sections),
+    [collection, sections]
   )
+  const { fields } = formCollection
+  const shownSections = useMemo(() => {
+    const { main, side } = sectionDocumentFields(formCollection, fields)
+
+    return [...main, ...side]
+  }, [formCollection, fields])
 
   const resolver = useMemo(
-    () => zodResolver(buildEditSchema(collection, "shape")),
-    [collection]
+    () => zodResolver(buildEditSchema(formCollection, "shape")),
+    [formCollection]
   )
   const initialMedia = useMemo(
-    () => (document ? collectFormMedia(collection, document) : []),
-    [collection, document]
+    () => (document ? collectFormMedia(formCollection, document) : []),
+    [formCollection, document]
   )
   const defaultValues = useMemo(
-    () => buildEditDefaults(collection, fields, document ?? {}),
-    [collection, fields, document]
+    () => buildEditDefaults(formCollection, document ?? {}),
+    [formCollection, document]
+  )
+  // The whole document as last saved, which a host's component reads beside the form's own values.
+  const storedValues = useMemo(
+    () => buildEditDefaults(collection, document ?? {}).document,
+    [collection, document]
   )
   const form = useForm<DocumentFormValues>({ resolver, defaultValues })
   const { mediaRecords, mediaSource, uploadPending, isUploading } =
@@ -99,7 +116,8 @@ export const DocumentDrawerForm = ({
     const general = setServerErrors(
       form,
       error.message,
-      fields.map(({ name }) => name)
+      fields.map(({ name }) => name),
+      collection
     )
 
     if (general.length) {
@@ -133,7 +151,7 @@ export const DocumentDrawerForm = ({
     if (document) {
       await update.mutateAsync(
         buildUpdatePayload(
-          collection,
+          formCollection,
           values,
           form.getValues("document"),
           defaultValues.document,
@@ -164,7 +182,9 @@ export const DocumentDrawerForm = ({
     >
       <DocumentFormProvider
         form={form}
-        collection={collection}
+        collection={formCollection}
+        wholeCollection={collection}
+        storedValues={storedValues}
         documentId={document?.id}
         autoFilled={autoFilled}
         onTakenChange={onTakenChange}
@@ -180,9 +200,9 @@ export const DocumentDrawerForm = ({
               <Text size="small" className="text-ui-fg-subtle">
                 {t("documents.edit.liveOnSaveNote")}
               </Text>
-              {sections.map((section) => (
+              {shownSections.map((section) => (
                 <div key={section.key} className="flex flex-col gap-y-4">
-                  {sections.length > 1 &&
+                  {shownSections.length > 1 &&
                     (section.label || section.description) && (
                       <div className="flex flex-col gap-y-1">
                         {section.label && (
@@ -195,10 +215,7 @@ export const DocumentDrawerForm = ({
                         )}
                       </div>
                     )}
-                  <DocumentFormLayout
-                    fields={section.fields}
-                    layout={section.layout}
-                  />
+                  <DocumentFormLayout fields={fields} layout={section.layout} />
                 </div>
               ))}
             </Drawer.Body>

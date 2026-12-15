@@ -32,9 +32,8 @@ export type ClientCollection<TText = string> = Pick<
   | "unique"
   | "fields"
   | "areas"
+  | "validationScopes"
 > & {
-  /** What a save checks together, as the registry holds it. */
-  validationScopes?: ValidationScope[]
   blocks: ClientBlock<TText>[]
   /** How many levels of areas a document can nest: its own areas are level 1. */
   maxDepth: number

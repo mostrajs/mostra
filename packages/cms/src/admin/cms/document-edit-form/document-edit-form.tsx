@@ -22,6 +22,7 @@ import {
   type DocumentFieldSection,
   sectionDocumentFields,
 } from "../common/utils/section-document-fields"
+import { pickFormSections } from "../common/utils/pick-form-sections"
 import { setServerErrors } from "../common/utils/set-server-errors"
 import type { DocumentFormValues } from "../common/types/document-form"
 import { useDocumentFormMedia } from "../common/hooks/use-document-form-media"
@@ -39,6 +40,11 @@ import type {
 
 type DocumentEditFormProps = {
   collection: ClientCollection
+  /**
+   * The keys of the sections the form edits, the same array across renders. Left out, the form edits
+   * every section.
+   */
+  sections?: string[]
   /** The document's row, as the store reads it; `null` before a singleton's first save. */
   document: AdminDocument | null
   /** Its latest version, which the form edits; `null` for a document without versions. */
@@ -50,16 +56,18 @@ type DocumentEditFormProps = {
 /**
  * Edits a document's own fields on its page and saves them, laid out in the page's two columns.
  *
- * A header of its own holds the title and **Save**; under it each of the collection's sections, which
- * hold every field and area, is a card of its own, in the main column or on the side, with the areas it
- * names after its fields. One form spans the sections.
+ * A header of its own holds the title and **Save**. Under it each section the form edits is a card of
+ * its own, in the main column or on the side, with the areas it names after its fields. One form spans
+ * these sections, and checks and sends nothing of the others. The header and a host's widgets get the
+ * whole collection.
  *
  * Sends every field it shows, an emptied one as `null`, and each area whose blocks the editor changed;
  * an area left as it opened is not sent, so the server keeps it as stored. The slug, the taken-value check and the live
  * validation work as in the create modal, with the document's id sent along so its own values are not
  * taken; a stored slug counts as the editor's, so it follows its source only once emptied. A save the
- * server refuses shows each error on its field, and the rest in a toast. **Save** waits for a change. A
- * slug is locked until the editor unlocks it, unless its field turns the lock off.
+ * server refuses shows each error on its field, and the rest in a toast that names their places.
+ * **Save** waits for a change. A slug is locked until the editor unlocks it, unless its field turns the
+ * lock off.
  *
  * The form edits the latest version: its fields come from the version's snapshot, or from the row for a
  * document without versions, and a save sends the version's number back as `mostra_base_version`. A published
@@ -77,29 +85,32 @@ type DocumentEditFormProps = {
  * document, and the page draws no widgets. A create refused as another editor saved first shows the
  * server's message with **Reload**, keeping what the editor typed until then.
  *
- * @param props - The collection, the document's row and latest version, and the page's other side
- * sections.
+ * @param props - The collection, the sections' keys, the document's row and latest version, and the
+ * page's other side sections.
  */
 export const DocumentEditForm = ({
   collection,
+  sections,
   document,
   latestVersion,
   aside,
 }: DocumentEditFormProps) => {
   const { t } = useAdminTranslation()
-  const { save, isPending } = useDocumentSave(collection, document)
-  const fields = collection.fields
+  // The sections the form edits, with the fields and areas they hold.
+  const formCollection = useMemo(
+    () => pickFormSections(collection, sections),
+    [collection, sections]
+  )
+  const { fields, areas } = formCollection
+  const { save, isPending } = useDocumentSave(formCollection, document)
   const { main: mainSections, side: sideSections } = useMemo(
-    () => sectionDocumentFields(collection, fields, collection.areas),
-    [collection, fields]
+    () => sectionDocumentFields(formCollection, fields, areas),
+    [formCollection, fields, areas]
   )
   // What a server error's path can land on: the fields the form shows and the areas.
   const formNames = useMemo(
-    () => [
-      ...fields.map(({ name }) => name),
-      ...collection.areas.map(({ name }) => name),
-    ],
-    [collection, fields]
+    () => [...fields, ...areas].map(({ name }) => name),
+    [fields, areas]
   )
 
   const baseVersion = latestVersion?.version ?? null
@@ -117,17 +128,22 @@ export const DocumentEditForm = ({
   )
   // The fields a publish needs are checked at publish, so a save checks the shape alone.
   const resolver = useMemo(
-    () => zodResolver(buildEditSchema(collection, "shape")),
-    [collection]
+    () => zodResolver(buildEditSchema(formCollection, "shape")),
+    [formCollection]
   )
   // The records the read holds in place of media values, which the pickers show.
   const initialMedia = useMemo(
-    () => collectFormMedia(collection, content),
-    [collection, content]
+    () => collectFormMedia(formCollection, content),
+    [formCollection, content]
   )
   const defaultValues = useMemo(
-    () => buildEditDefaults(collection, fields, content),
-    [collection, fields, content]
+    () => buildEditDefaults(formCollection, content),
+    [formCollection, content]
+  )
+  // The whole document as last saved, which a host's component reads beside the form's own values.
+  const storedValues = useMemo(
+    () => buildEditDefaults(collection, content).document,
+    [collection, content]
   )
   const form = useForm<DocumentFormValues>({ resolver, defaultValues })
   const { mediaRecords, mediaSource, uploadPending, isUploading } =
@@ -171,7 +187,12 @@ export const DocumentEditForm = ({
             return
           }
 
-          const general = setServerErrors(form, error.message, formNames)
+          const general = setServerErrors(
+            form,
+            error.message,
+            formNames,
+            collection
+          )
 
           if (general.length) {
             toast.error(t("documents.edit.failed"), {
@@ -194,7 +215,7 @@ export const DocumentEditForm = ({
       return
     }
 
-    const general = setServerErrors(form, message, formNames)
+    const general = setServerErrors(form, message, formNames, collection)
 
     toast.error(t("documents.publishing.publishFailed"), {
       description: general.length ? general.join("\n") : undefined,
@@ -233,7 +254,9 @@ export const DocumentEditForm = ({
     >
       <DocumentFormProvider
         form={form}
-        collection={collection}
+        collection={formCollection}
+        wholeCollection={collection}
+        storedValues={storedValues}
         documentId={document?.id}
         autoFilled={autoFilled}
         onTakenChange={onTakenChange}

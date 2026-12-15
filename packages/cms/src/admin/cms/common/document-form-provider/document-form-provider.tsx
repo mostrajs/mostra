@@ -16,6 +16,7 @@ import type { DocumentSource } from "../../../../admin-extensions/types/document
 /** What the fields of one document form share. */
 type DocumentFormContextValue = {
   form: UseFormReturn<DocumentFormValues>
+  /** The collection, reduced to the sections the form edits. */
   collection: ClientCollection
   /**
    * The document being edited, whose own unique values are not taken. With it, a slug whose field has
@@ -31,6 +32,13 @@ type DocumentFormContextValue = {
 }
 
 type DocumentFormProviderProps = DocumentFormContextValue & {
+  /** The collection with every section, which `useDocumentValue` reads the document by. */
+  wholeCollection: ClientCollection
+  /**
+   * The values of the stored document in the form's shape, which `useDocumentValue` reads for the
+   * sections the form does not show. Left out for a new document.
+   */
+  storedValues?: Record<string, unknown>
   children: ReactNode
 }
 
@@ -39,11 +47,13 @@ const DocumentFormContext = createContext<DocumentFormContextValue | null>(null)
 /**
  * Hands a document form's fields and its live validation the form, the collection, the edited document's
  * id, and what the live checks share. Every value is stable across the form's renders, so the fields reading it render only
- * when one of them changes. It also hands a host's components the document through the context
- * `useDocumentValue` reads, which every copy of `admin-extensions` shares.
+ * when one of them changes. It also hands a host's components the whole document, the form's values
+ * over the stored ones, through the context `useDocumentValue` reads, which every copy of
+ * `admin-extensions` shares.
  *
  * @param props - The form, the collection, the edited document's id, the values the form wrote, the
- * callbacks for taken values and server errors, and the form's content.
+ * callbacks for taken values and server errors, the whole collection, the stored values, and the form's
+ * content.
  */
 export const DocumentFormProvider = ({
   form,
@@ -52,6 +62,8 @@ export const DocumentFormProvider = ({
   autoFilled,
   onTakenChange,
   onServerErrorsChange,
+  wholeCollection,
+  storedValues,
   children,
 }: DocumentFormProviderProps) => {
   const value = useMemo(
@@ -81,9 +93,13 @@ export const DocumentFormProvider = ({
           callback: () => onChange(),
         }),
       getDocument: () =>
-        buildDocumentValue(collection, form.getValues("document")),
+        buildDocumentValue(
+          wholeCollection,
+          form.getValues("document"),
+          storedValues
+        ),
     }),
-    [form, collection]
+    [form, wholeCollection, storedValues]
   )
   const DocumentContext = getDocumentContext()
 

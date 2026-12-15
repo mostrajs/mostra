@@ -3,6 +3,6 @@ import type { DocumentValue } from "./document-value"
 export type DocumentSource = {
   /** Calls `onChange` on every change of the form's values; returns what stops it. */
   subscribe: (onChange: () => void) => () => void
-  /** The form's values now, as a component reads them. */
+  /** The document now, the form's values over the stored ones, as a component reads it. */
   getDocument: () => DocumentValue
 }

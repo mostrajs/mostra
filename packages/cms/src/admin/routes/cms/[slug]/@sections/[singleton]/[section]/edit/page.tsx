@@ -1,5 +1,6 @@
 import { RouteDrawer } from "@medusajs/dashboard/components"
 import { Heading } from "@medusajs/ui"
+import { useMemo } from "react"
 import { useParams } from "react-router-dom"
 import { listSectionCards } from "../../../../../../../cms/page-sections/utils/list-section-cards"
 import { useSingletonDocuments } from "../../../../../../../cms/common/hooks/use-singleton-documents"
@@ -28,6 +29,8 @@ const SingletonSectionEditPage = () => {
     collection ? [collection.slug] : []
   )
   const document = collection && documents?.[collection.slug]
+  // The same array across renders, as the form builds its schema and defaults from it.
+  const sections = useMemo(() => [section!], [section])
   const cards = collection && listSectionCards(collection)
   const card =
     cards && [...cards.main, ...cards.side].find(({ key }) => key === section)
@@ -57,7 +60,7 @@ const SingletonSectionEditPage = () => {
       {collection && card && document !== undefined && (
         <DocumentDrawerRouteForm
           collection={collection}
-          sections={[card]}
+          sections={sections}
           document={document}
           successPath={buildPath(slug)}
         />

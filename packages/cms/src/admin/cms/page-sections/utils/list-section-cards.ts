@@ -1,4 +1,3 @@
-import type { LayoutItemConfig } from "../../../components/manager-form-fields/layout/types/layout-config"
 import { collectLayoutNames } from "../../../components/manager-form-fields/layout/utils/collect-layout-names"
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
 import type { Field } from "../../../../lib/field/types/field"
@@ -8,18 +7,16 @@ import {
 } from "../../common/utils/section-document-fields"
 
 /**
- * One card of a page: a `details` section of a collection's form, and the fields it shows in order. A
- * singleton's page draws it read-only, and a row's drawer edits it.
+ * One card of a singleton on its route's page: a section of the singleton's form, and the fields it
+ * shows in order, read-only.
  */
 export type SectionCard = {
   /** The section's `key`. */
   key: string
-  /** The section's heading: always a singleton's; a row's section may have none. */
+  /** The section's heading, which a singleton's section always has. */
   label?: string
   description?: string
   fields: Field[]
-  /** How the section lays its fields out. */
-  layout: LayoutItemConfig[]
 }
 
 /**
@@ -46,7 +43,6 @@ export const listSectionCards = (
     fields: collectLayoutNames(section.layout).flatMap((name) =>
       collection.fields.filter((field) => field.name === name)
     ),
-    layout: section.layout,
   })
 
   return { main: main.map(toCard), side: side.map(toCard) }

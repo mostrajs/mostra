@@ -1,4 +1,5 @@
 import type { ClientCollection } from "../../../../../lib/collection/types/collection"
+import { buildEditDefaults } from "../../../document-edit-form/config"
 import { buildDocumentValue } from "../build-document-value"
 
 /** A collection of two fields and one area, whose area takes a hero block. */
@@ -50,5 +51,62 @@ describe("buildDocumentValue", () => {
         sections: [{ mostra_block_type: "gone", title: "Old" }],
       }).areas.sections
     ).toEqual([{ type: "gone", fields: {}, areas: {} }])
+  })
+
+  describe("with the values of a stored document", () => {
+    /** A collection whose form shows the title alone, its other fields and its area in other sections. */
+    const whole = {
+      fields: [
+        { name: "title", kind: "text" },
+        { name: "cover", kind: "media", stores: "id" },
+        { name: "cooked_at", kind: "date" },
+      ],
+      areas: [{ name: "sections", blocks: ["hero"] }],
+      blocks: [
+        { slug: "hero", fields: [{ name: "title", kind: "text" }], areas: [] },
+      ],
+    } as unknown as ClientCollection
+    const storedValues = buildEditDefaults(whole, {
+      title: "Soup",
+      cover: { id: "cover.png", url: "http://localhost/static/cover.png" },
+      cooked_at: "2026-12-01T10:00:00.000Z",
+      sections: [{ id: "blk_1", mostra_block_type: "hero", title: "Sale" }],
+    }).document
+
+    it("gives a media field, a date and an area of another section in the form's own shape", () => {
+      const { fields, areas } = buildDocumentValue(
+        whole,
+        { title: "Soup" },
+        storedValues
+      )
+
+      expect(fields.cover).toBe("cover.png")
+      expect(fields.cooked_at).toEqual(new Date("2026-12-01T10:00:00.000Z"))
+      expect(areas.sections).toEqual([
+        { type: "hero", fields: { title: "Sale" }, areas: {} },
+      ])
+    })
+
+    it("gives the form's value over the stored one, an emptied one included", () => {
+      expect(
+        buildDocumentValue(whole, { title: "Stew" }, storedValues).fields.title
+      ).toBe("Stew")
+      expect(
+        buildDocumentValue(whole, { title: "" }, storedValues).fields.title
+      ).toBe("")
+    })
+
+    it("gives another section's fields empty before the first save", () => {
+      expect(
+        buildDocumentValue(
+          whole,
+          { title: "Soup" },
+          buildEditDefaults(whole, {}).document
+        )
+      ).toEqual({
+        fields: { title: "Soup", cover: "", cooked_at: null },
+        areas: { sections: [] },
+      })
+    })
   })
 })
