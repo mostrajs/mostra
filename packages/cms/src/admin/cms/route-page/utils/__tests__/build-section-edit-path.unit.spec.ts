@@ -1,26 +1,33 @@
 import { buildSectionEditPath } from "../build-section-edit-path"
 
-/**
- * Builds a singleton as the path reads it.
- *
- * @param edit - Its `admin.edit`.
- * @returns The singleton.
- */
-const singletonWith = (edit: "page" | "drawer") => ({
-  slug: "footer",
-  admin: { edit, sections: [], route: "settings", actions: [] },
-})
-
 describe("buildSectionEditPath", () => {
-  it("opens the section's drawer of a singleton edited in drawers", () => {
+  it("opens the drawer of a section edited in one", () => {
     expect(
-      buildSectionEditPath("settings", singletonWith("drawer"), "contact")
+      buildSectionEditPath("settings", "footer", {
+        key: "contact",
+        edit: "drawer",
+        sharesPage: false,
+      })
     ).toBe("/cms/settings/sections/footer/contact/edit")
   })
 
-  it("opens the singleton's page for every section of one edited on its page", () => {
+  it("opens the singleton's page for a section that shares it", () => {
     expect(
-      buildSectionEditPath("settings", singletonWith("page"), "contact")
+      buildSectionEditPath("settings", "footer", {
+        key: "contact",
+        edit: "page",
+        sharesPage: true,
+      })
     ).toBe("/cms/settings/footer/singleton")
+  })
+
+  it("opens a section's own page", () => {
+    expect(
+      buildSectionEditPath("settings", "footer", {
+        key: "contact",
+        edit: "page",
+        sharesPage: false,
+      })
+    ).toBe("/cms/settings/footer/singleton/contact")
   })
 })

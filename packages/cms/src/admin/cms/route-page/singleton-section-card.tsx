@@ -12,7 +12,7 @@ type SingletonSectionCardProps = {
   values: Record<string, unknown>
   /** Whether the section has all it needs; the card says so when it has not. */
   isComplete: boolean
-  /** The Admin path **Edit** opens: the section's drawer, or the singleton's page. */
+  /** The Admin path **Edit** opens: the section's drawer or page, or the singleton's page. */
   editPath: string
 }
 

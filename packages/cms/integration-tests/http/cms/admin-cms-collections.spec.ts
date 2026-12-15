@@ -176,8 +176,18 @@ medusaIntegrationTestRunner({
         expect(adminOf("settings")).toMatchObject({
           route: "settings",
           sections: [
-            { key: "main", position: "main" },
-            { key: "note", position: "main" },
+            {
+              key: "main",
+              position: "main",
+              edit: "drawer",
+              sharesPage: false,
+            },
+            {
+              key: "note",
+              position: "main",
+              edit: "drawer",
+              sharesPage: false,
+            },
           ],
         })
         expect(

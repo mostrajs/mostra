@@ -760,14 +760,18 @@ describe("prepareRegistry", () => {
         label: "Cooking",
         fields: ["servings", "cooked_at"],
         position: "main",
+        edit: "page",
+        sharesPage: false,
       },
       {
         key: "labels",
         label: "Labels",
         fields: ["labels"],
         position: "side",
+        edit: "page",
+        sharesPage: false,
       },
-      { ...rest, position: "main" },
+      { ...rest, position: "main", edit: "page", sharesPage: false },
     ])
   })
 
@@ -802,6 +806,8 @@ describe("prepareRegistry", () => {
       label: "Cooking",
       fields,
       position: "main",
+      edit: "page",
+      sharesPage: false,
     })
   })
 
@@ -847,6 +853,8 @@ describe("prepareRegistry", () => {
       label: "Cooking",
       fields,
       position: "main",
+      edit: "page",
+      sharesPage: false,
     })
   })
 
@@ -878,6 +886,8 @@ describe("prepareRegistry", () => {
       label: "Cooking",
       fields,
       position: "main",
+      edit: "page",
+      sharesPage: false,
     })
   })
 
@@ -925,6 +935,8 @@ describe("prepareRegistry", () => {
       label: "Cooking",
       fields,
       position: "main",
+      edit: "page",
+      sharesPage: false,
     })
   })
 
@@ -2508,6 +2520,8 @@ describe("prepareRegistry, on blocks and areas", () => {
       fields: [],
       areas: ["sections"],
       position: "main",
+      edit: "page",
+      sharesPage: false,
     })
   })
 

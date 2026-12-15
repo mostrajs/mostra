@@ -76,6 +76,20 @@ describe("listSectionCards", () => {
     expect([...main, ...side].map(({ key }) => key)).toEqual(["main"])
   })
 
+  it("tells each card how its section is edited", () => {
+    const { main } = listSectionCards(
+      settingsWith([
+        {
+          key: "main",
+          label: "Settings",
+          fields: ["title", "featured_note", "featured_recipe_id"],
+        },
+      ])
+    )
+
+    expect(main[0]).toMatchObject({ edit: "drawer", sharesPage: false })
+  })
+
   it("gives a section its areas, and a section of areas alone its card", () => {
     const config = buildTestConfig()
     const faq = config.collections.find(({ slug }) => slug === "faq")!

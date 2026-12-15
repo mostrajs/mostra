@@ -122,6 +122,7 @@ export const prepareCollection = (
     unique,
     admin.sections,
     validationScope,
+    { edit, singleton: config.singleton === true },
     translationNs,
     path
   )

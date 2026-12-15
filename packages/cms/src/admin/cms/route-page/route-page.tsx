@@ -108,7 +108,7 @@ export const RoutePage = ({ route, collections }: RoutePageProps) => {
             collection.validationScopes,
             values
           )}
-          editPath={buildSectionEditPath(route.slug, collection, card.key)}
+          editPath={buildSectionEditPath(route.slug, collection.slug, card)}
         />
       ))
     })

@@ -75,7 +75,7 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
     /** Where a document is edited, the default filled in: `"page"` for a list, `"drawer"` for a singleton. */
     edit: "page" | "drawer"
     description?: TText
-    /** The form's sections, with their position filled in. */
+    /** The form's sections, with their position and how each is edited filled in. */
     sections: RegistryLayoutSection<TText>[]
   }
   /** The model's scalar columns, system and CMS ones included: what a list shows and orders by. */

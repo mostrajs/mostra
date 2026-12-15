@@ -99,6 +99,8 @@ const collectionOf = (): CollectionWithCount<ClientText> => ({
         key: "main",
         label: "Main",
         position: "main",
+        edit: "page",
+        sharesPage: false,
         fields: [
           { type: "row", fields: ["title", "difficulty"] },
           {

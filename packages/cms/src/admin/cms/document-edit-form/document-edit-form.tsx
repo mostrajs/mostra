@@ -48,6 +48,8 @@ type DocumentEditFormProps = {
    * every section.
    */
   sections?: string[]
+  /** Whether every section is shown in the main column, whatever its `position`. */
+  inMainColumn?: boolean
   /** The document's row, as the store reads it; `null` before a singleton's first save. */
   document: AdminDocument | null
   /** Its latest version, which the form edits; `null` for a document without versions. */
@@ -62,9 +64,9 @@ type DocumentEditFormProps = {
  * Edits a document's own fields on its page and saves them, laid out in the page's two columns.
  *
  * A header of its own holds the title and **Save**. Under it each section the form edits is a card of
- * its own, in the main column or on the side, with the areas it names after its fields. One form spans
- * these sections, and checks and sends nothing of the others. The header and a host's widgets get the
- * whole collection.
+ * its own, in the main column or on the side, with the areas it names after its fields. With
+ * `inMainColumn`, all of them are in the main column. One form spans these sections, and checks and sends
+ * nothing of the others. The header and a host's widgets get the whole collection.
  *
  * Checks and sends the validation scopes the editor changed, each with every field, an emptied one as
  * `null`, and each area whose blocks the editor changed. An area left as it was is not sent, so the
@@ -98,12 +100,14 @@ type DocumentEditFormProps = {
  * document, and the page draws no widgets. A create refused as another editor saved first shows the
  * server's message with **Reload**, keeping what the editor typed until then.
  *
- * @param props - The collection, the sections' keys, the document's row and latest version, the page's
- * other side sections, and the callback that opens the form anew.
+ * @param props - The collection, the sections' keys and whether they all take the main column, the
+ * document's row and latest version, the page's other side sections, and the callback that opens the form
+ * anew.
  */
 export const DocumentEditForm = ({
   collection,
   sections,
+  inMainColumn = false,
   document,
   latestVersion,
   aside,
@@ -117,10 +121,13 @@ export const DocumentEditForm = ({
   )
   const { fields, areas } = formCollection
   const { save, isPending } = useDocumentSave(collection, document)
-  const { main: mainSections, side: sideSections } = useMemo(
-    () => sectionDocumentFields(formCollection, fields, areas),
-    [formCollection, fields, areas]
-  )
+  const { main: mainSections, side: sideSections } = useMemo(() => {
+    const { main, side } = sectionDocumentFields(formCollection, fields, areas)
+
+    return inMainColumn
+      ? { main: [...main, ...side], side: [] }
+      : { main, side }
+  }, [formCollection, fields, areas, inMainColumn])
   // What a server error's path can land on: the fields the form shows and the areas.
   const formNames = useMemo(
     () => [...fields, ...areas].map(({ name }) => name),

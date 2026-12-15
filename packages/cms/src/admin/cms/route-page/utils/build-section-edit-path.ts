@@ -1,21 +1,26 @@
 import { SINGLETON_ID } from "../../../../admin-extensions/constants/singleton-id"
-import type { ClientCollection } from "../../../../lib/collection/types/collection"
 import { buildPath } from "../../common/utils/build-path"
+import type { SectionCard } from "../../page-sections/utils/list-section-cards"
 
 /**
- * Builds the path a section's card opens, as the singleton's `admin.edit` says: the section's drawer over
- * the route's page, or the singleton's page, which edits every section.
+ * Builds the path a section's card opens: the section's drawer over the route's page, the singleton's page
+ * for a section that shares it, or the section's own page.
  *
  * @param route - The slug of the route whose page shows the card.
- * @param singleton - The singleton.
- * @param section - The section's key.
+ * @param singleton - The singleton's slug.
+ * @param section - The section's key and how it is edited.
  * @returns The Admin path.
  */
 export const buildSectionEditPath = (
   route: string,
-  singleton: Pick<ClientCollection, "slug" | "admin">,
-  section: string
-): string =>
-  singleton.admin.edit === "page"
-    ? buildPath(route, singleton.slug, SINGLETON_ID)
-    : buildPath(route, "sections", singleton.slug, section, "edit")
+  singleton: string,
+  section: Pick<SectionCard, "key" | "edit" | "sharesPage">
+): string => {
+  if (section.edit === "drawer") {
+    return buildPath(route, "sections", singleton, section.key, "edit")
+  }
+
+  return section.sharesPage
+    ? buildPath(route, singleton, SINGLETON_ID)
+    : buildPath(route, singleton, SINGLETON_ID, section.key)
+}

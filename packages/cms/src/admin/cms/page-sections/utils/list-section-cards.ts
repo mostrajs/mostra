@@ -19,7 +19,7 @@ export type SectionCard = {
   description?: string
   fields: Field[]
   areas: RegistryArea<string>[]
-}
+} & Pick<DocumentFieldSection, "edit" | "sharesPage">
 
 /**
  * Lays a collection's fields and areas out as cards, one per section of its form, each in its column. A
@@ -52,6 +52,8 @@ export const listSectionCards = (
       collection.fields.filter((field) => field.name === name)
     ),
     areas: section.areas,
+    edit: section.edit,
+    sharesPage: section.sharesPage,
   })
 
   return { main: main.map(toCard), side: side.map(toCard) }

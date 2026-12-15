@@ -584,9 +584,9 @@ the stored `document`.
 | Two editors save two sections before the first save | the second create answers 400. The drawer reads the document, and its next save passes. The page shows **Reload** | Admin walkthrough |
 | A row of a list edited in a drawer, a list's document with drafts and one without | each saves the changed scopes, and the rest stays as stored | Admin walkthrough |
 | A route with a singleton and a list | the singleton's cards and the list's table, in the route's order and columns, and a row opens as before | existing registry tests of routes, Admin walkthrough |
-| A drawer opened by its address for a section with `"page"` | the error boundary | Admin walkthrough |
-| The singleton's page opened by its address when no section shares it | the error boundary | Admin walkthrough |
-| A section's page opened by its address for a section with `"drawer"`, one that shares the singleton's page, or an unknown one | the error boundary | Admin walkthrough |
+| A drawer opened by its address for a section with `"page"` | the error boundary | Admin browser test |
+| The singleton's page opened by its address when no section shares it | the error boundary | Admin browser test |
+| A section's page opened by its address for a section with `"drawer"`, one that shares the singleton's page, or an unknown one | the error boundary | Admin browser test |
 | A drawer of a singleton whose area needs at least one block | saves, as the drawer holds no area | unit test of `pickFormSections` |
 
 ## Risks, Rollout, and Rollback
@@ -932,16 +932,24 @@ every tab, so a save is never less strict than the config says.
      `src/admin/routes/cms/[slug]/@sections/[singleton]/[section]/edit/page.tsx`,
      `src/admin/routes/cms/[slug]/[collection]/[id]/page.tsx`.
    - **Changes:** `edit` and `sharesPage`, both from `admin.edit` for now. The readers of `admin.edit` of a
-     singleton move to them.
+     singleton move to them. `buildSectionEditPath` takes the section in place of the singleton.
    - **Verification:** registry unit tests, `yarn typecheck:admin`. Every address opens what it opened.
+   - **Verified:** 2026-12-15, the unit tests, `yarn typecheck:admin` and all 29 browser tests pass.
+     `admin-cms-collections` of the HTTP tests expects both keys too, and has not been run since.
 
 2. **P4.2 - The page of a section**
    - **Outcome:** a section can be edited on a page of its own.
    - **Areas:** a new `src/admin/routes/cms/[slug]/[collection]/[id]/[section]/page.tsx`, and the address a
-     card opens.
+     card opens, and a new `src/admin/cms/singleton-edit-form/`.
    - **Changes:** the page shows one section with its own `"page"`, and takes `SINGLETON_ID` alone for
-     `[id]`. The singleton's page shows the sections with `sharesPage`.
-   - **Verification:** `yarn typecheck:admin`. The walkthrough of P4.4 opens it.
+     `[id]`. The singleton's page shows the sections with `sharesPage`. Both pages render `SingletonEditForm`,
+     which reads the singleton's document. `DocumentEditForm` takes `inMainColumn`, which the section's page
+     sets.
+   - **Verification:** `yarn typecheck:admin`, and the browser tests of the addresses that open and of those
+     that do not. The walkthrough of P4.4 opens the page of a section.
+   - **Verified:** 2026-12-15, `yarn typecheck:admin` and all 29 browser tests pass. No config can ask for
+     the page before P4.3, so a temporary browser test changed the answer of the collections to open it: from
+     its card, alone, in the main column, with a save of its own area. P4.3 adds a lasting one.
 
 #### 4b The config opens
 
@@ -955,7 +963,8 @@ every tab, so a save is never less strict than the config says.
      keeps the check of areas in a drawer for a list alone. `listEditPlaces` follows each section's mode,
      and the check of the required columns uses it. The JSDoc of `admin.edit` and `singleton` follows.
    - **Verification:** registry unit tests: each cell of the table in "Contracts", and each error. A list's
-     section keeps any key. The FAQ of the test module, whose title is `NOT NULL`, still starts.
+     section keeps any key. The FAQ of the test module, whose title is `NOT NULL`, still starts. A browser test
+     of a section on its own page: the card that opens it, its save, and the singleton's page without it.
 
 4. **P4.4 - The walkthrough in the first host**
    - **Outcome:** its product page settings edit shipping and returns in a drawer, and the FAQ on its own page.
@@ -991,7 +1000,8 @@ every tab, so a save is never less strict than the config says.
 - `done` - Phase 1 and Phase 2
 - `done` - Phase 3 / P3.1 to P3.3
 - `pending` - Phase 3 / P3.4: the walkthrough of the cards and the marks in the first host
-- `pending` - Phase 4 / P4.1: a section's mode in the registry
+- `done` - Phase 4 / P4.1 and P4.2: a section's mode in the registry, and the page of a section
+- `pending` - Phase 4 / P4.3: `edit` on a section, and what the start refuses
 
 ## Short Changelog
 
