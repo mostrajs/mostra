@@ -42,7 +42,9 @@
     "errorCount_one": "{{count}} błąd",
     "errorCount_few": "{{count}} błędy",
     "errorCount_many": "{{count}} błędów",
-    "errorCount_other": "{{count}} błędu"
+    "errorCount_other": "{{count}} błędu",
+    "incomplete": "Niekompletne",
+    "requiredTogether": "Jeśli wypełnisz tu cokolwiek, uzupełnij też: {{fields}}"
   },
   "combobox": {
     "unavailable": "Opcje niedostępne: nie zarejestrowano hooka o nazwie „{{name}}”",

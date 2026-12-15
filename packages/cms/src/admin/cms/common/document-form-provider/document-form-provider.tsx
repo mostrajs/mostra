@@ -10,6 +10,7 @@ import { getDocumentContext } from "../../../../admin-extensions/registry"
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
 import type { DocumentFormValues } from "../types/document-form"
 import { buildDocumentValue } from "../utils/build-document-value"
+import type { ValidationScope } from "../../../../lib/layout/types/validation-scope"
 import type { DocumentError } from "../../../../lib/document/types/document-errors"
 import type { DocumentSource } from "../../../../admin-extensions/types/document-source"
 
@@ -32,13 +33,21 @@ type DocumentFormContextValue = {
   pickCheckedFields?: (
     fields: Record<string, unknown>
   ) => Record<string, unknown> | undefined
+  /**
+   * The validation scopes a save of the form takes empty or complete, such as a tab with
+   * `validationScope`; none in the create form, as a create is checked whole.
+   */
+  optionalScopes: ValidationScope[]
   /** Called with whether a unique field's current value is taken. */
   onTakenChange: (column: string, taken: boolean) => void
   /** Called with the server errors the live validation shows now. */
   onServerErrorsChange: (errors: DocumentError[]) => void
 }
 
-type DocumentFormProviderProps = DocumentFormContextValue & {
+type DocumentFormProviderProps = Omit<
+  DocumentFormContextValue,
+  "optionalScopes"
+> & {
   /** The collection with every section, which `useDocumentValue` reads the document by. */
   wholeCollection: ClientCollection
   /**
@@ -81,6 +90,10 @@ export const DocumentFormProvider = ({
       documentId,
       autoFilled,
       pickCheckedFields,
+      // Only a form that checks the changed scopes alone saves a scope apart from the rest.
+      optionalScopes: pickCheckedFields
+        ? collection.validationScopes.filter(({ optional }) => optional)
+        : [],
       onTakenChange,
       onServerErrorsChange,
     }),
@@ -125,8 +138,8 @@ export const DocumentFormProvider = ({
 /**
  * Reads what the fields of the document form the component sits in share.
  *
- * @returns The form, the collection, the edited document's id, the values the form wrote, and the
- * callbacks for taken values and server errors.
+ * @returns The form, the collection, the edited document's id, the values the form wrote, the optional
+ * validation scopes, and the callbacks for taken values and server errors.
  * @throws When the component sits outside a `DocumentFormProvider`.
  */
 export const useDocumentForm = (): DocumentFormContextValue => {

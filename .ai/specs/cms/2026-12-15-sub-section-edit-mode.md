@@ -904,8 +904,15 @@ every tab, so a save is never less strict than the config says.
      tells them. The label of a required field follows whether its part is empty. The form uses
      `isInEmptyScope` and `isFilled`, as the card does, so the card and the tab agree once the form is saved.
      Only the part and the labels render again when a field changes, not the whole form.
+     `FormLayout` takes `usePartState`, the form's hook that describes a part. `describeScope` and
+     `findPartScope` in `common/utils/` work out the description. The hint and the mark count the fields that
+     every save requires. A field only a publish requires keeps its label, and the hint names no switch, as
+     off is a value a save accepts. A component node gets `required` as the labels show it.
    - **Verification:** unit tests of the helper that describes a part, empty, filled in part and complete, with
-     drafts and without, the translations' unit test, and `yarn typecheck:admin`.
+     drafts and without, the translations' unit test, `yarn typecheck:admin`, and the browser tests of the
+     validation scopes: a tab with the key, a tab without it, and the create form.
+   - **Verified:** 2026-12-15, the unit tests, `yarn typecheck:admin` and all 26 browser tests pass. A
+     collapsible and a group have no browser test, as the test config has none.
 
 4. **P3.4 - The walkthrough of the cards and the marks**
    - **Outcome:** the cards are right in both modes, and the marks agree with them.
@@ -982,8 +989,9 @@ every tab, so a save is never less strict than the config says.
 ## Short Tracker
 
 - `done` - Phase 1 and Phase 2
-- `done` - Phase 3 / P3.1 and P3.2
-- `pending` - Phase 3 / P3.3: the hint, the labels and the mark of a part
+- `done` - Phase 3 / P3.1 to P3.3
+- `pending` - Phase 3 / P3.4: the walkthrough of the cards and the marks in the first host
+- `pending` - Phase 4 / P4.1: a section's mode in the registry
 
 ## Short Changelog
 

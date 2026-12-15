@@ -5,7 +5,10 @@ import { useLayoutErrorCount } from "../hooks/use-layout-error-count"
 import { LayoutErrorBadge } from "../layout-error-badge"
 import { LayoutHeading } from "../layout-heading"
 import { LayoutItems } from "../layout-items"
+import { LayoutPartHint } from "../layout-part-hint"
+import { LayoutPartMark } from "../layout-part-mark"
 import type { LayoutCollapsibleConfig } from "../types/layout-config"
+import type { LayoutPartStateHook } from "../types/layout-part"
 import { collectLayoutNames } from "../utils/collect-layout-names"
 
 type LayoutCollapsibleProps<TValues extends FieldValues> = {
@@ -13,21 +16,26 @@ type LayoutCollapsibleProps<TValues extends FieldValues> = {
   /** The form path the collapsible's items sit under. */
   name: string
   collapsible: LayoutCollapsibleConfig
+  /** The form's hook that describes the collapsible. */
+  usePartState: LayoutPartStateHook
   /** The collapsible's items, rendered by the form. */
   children: ReactNode
 }
 
 /**
  * Shows a form's items in a bordered box under a header the editor opens and closes, open unless the
- * config starts it closed. While closed it shows how many errors its items hold. Its items stay
- * mounted while it is closed, so what the editor did in them is kept.
+ * config starts it closed. While closed it shows how many errors its items hold. Without errors, open or
+ * closed, it shows the mark of an incomplete part. Its items stay mounted while it is closed, so what
+ * the editor did in them is kept.
  *
- * @param props - The form, the path its items sit under, the collapsible and its items.
+ * @param props - The form, the path its items sit under, the collapsible, the hook that describes it and
+ * its items.
  */
 export const LayoutCollapsible = <TValues extends FieldValues>({
   form,
   name,
   collapsible,
+  usePartState,
   children,
 }: LayoutCollapsibleProps<TValues>) => {
   const [open, setOpen] = useState(!collapsible.initCollapsed)
@@ -54,9 +62,16 @@ export const LayoutCollapsible = <TValues extends FieldValues>({
           <LayoutHeading
             label={collapsible.label}
             description={collapsible.description}
+            hint={
+              <LayoutPartHint part={collapsible} usePartState={usePartState} />
+            }
           />
         </span>
-        {!open && <LayoutErrorBadge count={errorCount} />}
+        {errorCount ? (
+          !open && <LayoutErrorBadge count={errorCount} />
+        ) : (
+          <LayoutPartMark part={collapsible} usePartState={usePartState} />
+        )}
       </button>
       <div id={contentId} hidden={!open} className="border-t px-3 py-4">
         <LayoutItems>{children}</LayoutItems>

@@ -38,7 +38,9 @@
   },
   "layout": {
     "errorCount_one": "{{count}} error",
-    "errorCount_other": "{{count}} errors"
+    "errorCount_other": "{{count}} errors",
+    "incomplete": "Incomplete",
+    "requiredTogether": "If you fill in anything here, also fill in: {{fields}}"
   },
   "combobox": {
     "unavailable": "Options unavailable: no hook named \"{{name}}\" is registered",

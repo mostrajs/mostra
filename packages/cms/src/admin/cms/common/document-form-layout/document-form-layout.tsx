@@ -1,10 +1,11 @@
 import type { Field } from "../../../../lib/field/types/field"
-import { ComponentNode } from "../component-node"
 import {
   FormLayout,
   type LayoutItemConfig,
 } from "../../../components/manager-form-fields"
 import { useDocumentForm } from "../document-form-provider"
+import { usePartState } from "../hooks/use-part-state"
+import { DocumentComponentNode } from "./document-component-node"
 import { DocumentField } from "./document-field"
 
 type DocumentFormLayoutProps = {
@@ -16,7 +17,8 @@ type DocumentFormLayoutProps = {
 
 /**
  * Renders a section of a document's fields in its layout, or one under another in their order, each
- * through `DocumentField`. It sits inside the form's `DocumentFormProvider`.
+ * through `DocumentField`, with the hint and the mark of each part that is a validation scope of its own.
+ * It sits inside the form's `DocumentFormProvider`.
  *
  * @param props - The fields and their layout.
  */
@@ -34,13 +36,9 @@ export const DocumentFormLayout = ({
       items={fields}
       renderItem={(field) => <DocumentField field={field} />}
       renderComponent={(node, nodeFields) => (
-        <ComponentNode
-          form={form}
-          name="document"
-          node={node}
-          fields={nodeFields}
-        />
+        <DocumentComponentNode node={node} fields={nodeFields} />
       )}
+      usePartState={usePartState}
     />
   )
 }
