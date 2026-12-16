@@ -4,7 +4,7 @@ import {
   useCreateDocument,
   useUpdateDocument,
 } from "../../../hooks/api/documents/documents"
-import { buildCreatePayload, buildUpdatePayload } from "../config"
+import { buildUpdatePayload } from "../config"
 
 /** What a save hands to its mutation: what to do once it passed or failed. */
 type SaveOptions = Parameters<
@@ -13,7 +13,8 @@ type SaveOptions = Parameters<
 
 /**
  * Saves a document's form: a create while the document does not exist, a singleton's before its first
- * save, and an update once it does, each with the body it takes.
+ * save, and an update once it does. A create sends the values as they are, a field the editor left empty
+ * as `null`, so the server does not give it its default.
  *
  * @param collection - The document's collection.
  * @param document - The document, `null` before it exists.
@@ -44,7 +45,7 @@ export const useDocumentSave = (
   ) =>
     saved
       ? update.mutateAsync(buildUpdatePayload(values, baseVersion), options)
-      : create.mutateAsync(buildCreatePayload(values), options)
+      : create.mutateAsync(values, options)
 
   return { save, isPending: create.isPending || update.isPending }
 }

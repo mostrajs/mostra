@@ -4,6 +4,7 @@ import { updateDocument } from "../../utils/api/update-document"
 import { addEmptyList } from "../../utils/page/add-empty-list"
 import { getSectionCard } from "../../utils/page/get-section-card"
 import { clickSectionEdit } from "../../utils/page/click-section-edit"
+import { isSaveRequest } from "../../utils/page/is-save-request"
 import { openSection } from "../../utils/page/open-section"
 import { saveDocument } from "../../utils/page/save-document"
 
@@ -11,78 +12,106 @@ import { saveDocument } from "../../utils/page/save-document"
 test.describe(
   "a singleton edited by section",
   {
-    annotation: {
-      type: "spec",
-      description: "sub-section-edit-mode, E1, E2, E3, E5, E6 and E19",
-    },
+    annotation: [
+      {
+        type: "spec",
+        description: "sub-section-edit-mode, E1, E2, E3, E5, E6 and E19",
+      },
+      { type: "spec", description: "sub-default-values, V1, V2 and V7" },
+    ],
   },
   () => {
-    test("a section in a drawer and one on its own page are saved alone, the first time too", async ({
+    test("a section on its own page and one in a drawer are saved alone, the first time too", async ({
       page,
     }) => {
       const settings = getSectionCard(page, "Settings")
       const note = getSectionCard(page, "Note")
+      const noteField = page.getByRole("textbox", { name: /^Featured note/ })
       await page.goto("/app/cms/settings")
 
-      await test.step("only the card with an empty required field is incomplete", async () => {
-        await expect(note.getByText("Incomplete")).toBeVisible()
-        await expect(settings).toBeVisible()
-        await expect(settings.getByText("Incomplete")).toBeHidden()
-      })
-
-      await test.step("save the section in its drawer, which creates the document", async () => {
-        const drawer = await openSection(page, "Settings")
-        await drawer.getByRole("textbox", { name: /^Title/ }).fill("Kitchen")
-
-        expect(await saveDocument(page, drawer)).toEqual({ title: "Kitchen" })
-        await expect(drawer).toBeHidden()
-      })
-
-      await test.step("open the other section, still incomplete, on its own page", async () => {
+      await test.step("before any document, a card shows its default, and only an empty required field makes a card incomplete", async () => {
         await expect(
-          settings.getByText("Kitchen", { exact: true })
+          settings.getByText("Our shop", { exact: true })
         ).toBeVisible()
+        await expect(settings.getByText("Incomplete")).toBeHidden()
         await expect(note.getByText("Incomplete")).toBeVisible()
+      })
+
+      await test.step("open the incomplete section on its own page", async () => {
         await clickSectionEdit(page, "Note")
 
         await expect(page).toHaveURL(
           /\/app\/cms\/settings\/settings\/singleton\/note$/
         )
         await expect(page.getByRole("dialog")).toBeHidden()
+        await expect(page.getByRole("textbox")).toHaveCount(1)
       })
 
-      await test.step("it is alone there, in the main column, although it is placed on the side", async () => {
+      await test.step("save it, which creates the document, and the page stays open", async () => {
+        await noteField.fill("Try the soup")
+
+        expect(await saveDocument(page)).toEqual({
+          featured_note: "Try the soup",
+        })
+        await expect(page).toHaveURL(/\/singleton\/note$/)
+      })
+
+      await test.step("the document has the default of the section that was not sent", async () => {
+        expect(
+          await getSingletonDocument(page.request, "settings")
+        ).toMatchObject({ title: "Our shop", featured_note: "Try the soup" })
+      })
+
+      await test.step("the section is in the main column, although it is placed on the side", async () => {
         const heading = page.getByRole("heading", { name: "Note", level: 2 })
         const details = page.getByRole("heading", { name: "Details" })
         await expect(heading).toBeVisible()
         await expect(details).toBeVisible()
-        await expect(page.getByRole("textbox")).toHaveCount(1)
         expect((await heading.boundingBox())!.x).toBeLessThan(
           (await details.boundingBox())!.x
         )
       })
 
-      await test.step("save it, and the page stays open", async () => {
-        await page
-          .getByRole("textbox", { name: /^Featured note/ })
-          .fill("Try the soup")
+      await test.step("save it again from the same page, which sends nothing of the other section", async () => {
+        await noteField.fill("Try the stew")
 
         expect(await saveDocument(page)).toEqual({
-          featured_note: "Try the soup",
+          featured_note: "Try the stew",
           mostra_base_version: null,
         })
-        await expect(page).toHaveURL(/\/singleton\/note$/)
       })
 
-      await test.step("the cards show both, and neither is incomplete", async () => {
+      await test.step("the cards show the stored default and the note, and neither is incomplete", async () => {
         await page.goto("/app/cms/settings")
+        await expect(
+          settings.getByText("Our shop", { exact: true })
+        ).toBeVisible()
+        await expect(
+          note.getByText("Try the stew", { exact: true })
+        ).toBeVisible()
+        await expect(page.getByText("Incomplete")).toBeHidden()
+      })
+
+      await test.step("the drawer of the other section opens with the stored default, and saves a change of it", async () => {
+        const drawer = await openSection(page, "Settings")
+        const title = drawer.getByRole("textbox", { name: /^Title/ })
+        await expect(title).toHaveValue("Our shop")
+        await title.fill("Kitchen")
+
+        expect(await saveDocument(page, drawer)).toEqual({
+          title: "Kitchen",
+          mostra_base_version: null,
+        })
+        await expect(drawer).toBeHidden()
+      })
+
+      await test.step("the cards show both", async () => {
         await expect(
           settings.getByText("Kitchen", { exact: true })
         ).toBeVisible()
         await expect(
-          note.getByText("Try the soup", { exact: true })
+          note.getByText("Try the stew", { exact: true })
         ).toBeVisible()
-        await expect(page.getByText("Incomplete")).toBeHidden()
       })
     })
 
@@ -120,17 +149,21 @@ test.describe(
       const drawer = page.getByRole("dialog")
       const title = drawer.getByRole("textbox", { name: /^Title/ })
 
-      await test.step("open the drawer before any document is there", async () => {
+      await test.step("open the drawer before any document is there, with the default in it", async () => {
         await page.goto("/app/cms/settings")
         await openSection(page, "Settings")
-        await expect(title).toHaveValue("")
+        await expect(title).toHaveValue("Our shop")
         await title.fill("Florist")
       })
 
       await test.step("the save is refused, as a colleague saved first", async () => {
         showList()
-        await drawer.getByRole("button", { name: "Save", exact: true }).click()
+        const [request] = await Promise.all([
+          page.waitForRequest(isSaveRequest),
+          drawer.getByRole("button", { name: "Save", exact: true }).click(),
+        ])
 
+        expect(request.postDataJSON()).toEqual({ title: "Florist" })
         await expect(
           page.getByText(/which already exists/).first()
         ).toBeVisible()

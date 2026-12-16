@@ -96,8 +96,8 @@ type DocumentEditFormProps = {
  * The history in the side column lists the versions; picking one shows it read-only in place of the
  * form, which stays mounted with what the editor typed, until **Back to latest** or a restore.
  *
- * Before a singleton's first save the form starts from the empty values, its **Save** creates the
- * document, and the page draws no widgets. A create refused as another editor saved first shows the
+ * Before a singleton's first save the form starts from the defaults of its fields, its **Save** creates
+ * the document, and the page draws no widgets. A create refused as another editor saved first shows the
  * server's message with **Reload**, keeping what the editor typed until then.
  *
  * @param props - The collection, the sections' keys and whether they all take the main column, the
@@ -154,13 +154,13 @@ export const DocumentEditForm = ({
     [formCollection, content]
   )
   const defaultValues = useMemo(
-    () => buildEditDefaults(formCollection, content),
-    [formCollection, content]
+    () => buildEditDefaults(formCollection, document && content),
+    [formCollection, document, content]
   )
   // The whole document as last saved, which a host's component reads beside the form's own values.
   const storedValues = useMemo(
-    () => buildEditDefaults(collection, content).document,
-    [collection, content]
+    () => buildEditDefaults(collection, document && content).document,
+    [collection, document, content]
   )
   const { resolver, autoFilled, pickCheckedFields, applyAnswer } =
     useChangedScopes(formCollection, defaultValues.document)

@@ -18,7 +18,8 @@ type ResponseError = { response: { status: number; data: { message: string } } }
  * The routes of a collection without drafts, the test module's tags: a create answers a published
  * document the store lists at once, a save changes what the store answers at once, a create without
  * what a publish needs is refused, a save needs only the required fields of the sections it changes,
- * and the routes of drafts and versions answer 400.
+ * and the routes of drafts and versions answer 400. A link of the settings is created without its required
+ * label, which has a default, and is refused with the label sent empty.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
  */
@@ -152,6 +153,39 @@ medusaIntegrationTestRunner({
           slug: "mild",
           description: "Hot",
         })
+      })
+    })
+
+    describe("a link, whose required label has a default", () => {
+      /**
+       * Creates a link through the Admin.
+       *
+       * @param body - The link's columns.
+       * @returns The response.
+       */
+      const createLink = (body: Record<string, unknown>) =>
+        api
+          .post("/admin/cms/collections/settings_link/documents", body, admin)
+          .catch((error: ResponseError) => error.response) as Promise<{
+          status: number
+          data: Record<string, any>
+        }>
+
+      it("is created with the default when the body leaves the label out", async () => {
+        const created = await createLink({ url: "/about" })
+
+        expect(created.status).toBe(200)
+        expect(created.data.document).toMatchObject({
+          label: "Learn more",
+          url: "/about",
+        })
+      })
+
+      it("is refused when the body sends the label empty", async () => {
+        const created = await createLink({ label: null, url: "/about" })
+
+        expect(created.status).toBe(400)
+        expect(created.data.message).toBe("label: Required")
       })
     })
 

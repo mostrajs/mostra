@@ -8,7 +8,7 @@ import type { SectionCard } from "../page-sections/utils/list-section-cards"
 
 type SingletonSectionCardProps = {
   card: SectionCard
-  /** The values shown: the document's, or each field's empty value before the first save. */
+  /** The values shown: the document's, or the defaults of its fields before the first save. */
   values: Record<string, unknown>
   /** Whether the section has all it needs; the card says so when it has not. */
   isComplete: boolean

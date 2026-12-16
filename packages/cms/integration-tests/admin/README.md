@@ -57,7 +57,7 @@ report.
 |---|---|
 | `playwright.config.ts` | how the tests run |
 | `app/` | the test app: its start, its address and user, the config of its forms, and what its Admin adds to Vite |
-| `scenarios/lists/` | how a list is edited: in a drawer, on a page, with drafts |
+| `scenarios/lists/` | how a list is edited: in a drawer, on a page, with drafts, and what its new document starts with |
 | `scenarios/singletons/` | how a singleton is edited: by section, in a drawer or on a page, or on one page, and the addresses of its sections |
 | `scenarios/saving/` | the rules of a save that hold in every form: what it sends, the slug, the validation scopes |
 | `utils/api/` | what prepares a scenario through the Admin API: a document created or changed |

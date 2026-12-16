@@ -1,4 +1,5 @@
 import type { Field } from "../../../../../lib/field/types/field"
+import { buildFieldDefaults } from "../../../common/utils/build-field-defaults"
 import { isSectionComplete } from "../is-section-complete"
 
 const title: Field = {
@@ -54,6 +55,19 @@ describe("isSectionComplete", () => {
     ).toBe(false)
     expect(
       isSectionComplete(card, scopes, { title: "Help", note: "Hi", days: 0 })
+    ).toBe(true)
+  })
+
+  it("needs nothing more before the first save when the required field has a default", () => {
+    const fields = [{ ...title, defaultValue: "Our shop" }, note]
+    const scopes = [{ names: ["title", "note"] }]
+
+    expect(
+      isSectionComplete(
+        { fields, areas: [] },
+        scopes,
+        buildFieldDefaults(fields)
+      )
     ).toBe(true)
   })
 

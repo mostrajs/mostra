@@ -266,7 +266,13 @@ export const buildTestConfig = (): Config => ({
         sections: [{ key: "link", label: "Link", fields: ["label", "url"] }],
       },
       fields: {
-        label: { type: "text", label: "Label" },
+        // Required at every save, so a create that leaves it out passes by its default alone.
+        label: {
+          type: "text",
+          label: "Label",
+          serverValidation: z.string(),
+          defaultValue: "Learn more",
+        },
         url: { type: "url", label: "URL" },
       },
     },

@@ -24,7 +24,6 @@ import { sectionDocumentFields } from "../common/utils/section-document-fields"
 import { setServerErrors } from "../common/utils/set-server-errors"
 import { collectFormMedia } from "../document-edit-form/collect-form-media"
 import {
-  buildCreatePayload,
   buildEditDefaults,
   buildUpdatePayload,
 } from "../document-edit-form/config"
@@ -51,8 +50,8 @@ type DocumentDrawerFormProps = {
  * a singleton creates the document with them, a later one updates it. Several sections show under their
  * headings, the side ones last, and a single one under the drawer's own.
  *
- * It checks and sends the validation scopes the editor changed, or every field it shows when nothing
- * changed.
+ * Before the document exists, the fields start with their defaults. It checks and sends the validation
+ * scopes the editor changed, or every field it shows when nothing changed.
  *
  * The fields, the live validation and the media work as in the document form. A save the server refuses
  * shows each error on its field, and the rest in a toast that names their places. A first save refused
@@ -90,12 +89,12 @@ export const DocumentDrawerForm = ({
     [formCollection, document]
   )
   const defaultValues = useMemo(
-    () => buildEditDefaults(formCollection, document ?? {}),
+    () => buildEditDefaults(formCollection, document),
     [formCollection, document]
   )
   // The whole document as last saved, which a host's component reads beside the form's own values.
   const storedValues = useMemo(
-    () => buildEditDefaults(collection, document ?? {}).document,
+    () => buildEditDefaults(collection, document).document,
     [collection, document]
   )
   const { resolver, autoFilled, pickCheckedFields } = useChangedScopes(
@@ -158,7 +157,7 @@ export const DocumentDrawerForm = ({
       return
     }
 
-    await create.mutateAsync(buildCreatePayload(values), {
+    await create.mutateAsync(values, {
       onSuccess,
       onError: (error) => {
         // Another editor may have saved first: the page reads the document, which the next save updates.

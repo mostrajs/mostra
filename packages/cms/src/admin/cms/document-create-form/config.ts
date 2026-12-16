@@ -2,6 +2,7 @@ import { z } from "zod"
 import type { ClientCollection } from "../../../lib/collection/types/collection"
 import { buildDocumentSchema } from "../../../lib/document/build-document-schema"
 import { buildFieldDefaults } from "../common/utils/build-field-defaults"
+import { normalizeEmptyValue } from "../common/utils/normalize-empty-value"
 import type { DocumentFormValues } from "../common/types/document-form"
 import type { Field } from "../../../lib/field/types/field"
 import { collectLayoutNames } from "../../components/manager-form-fields/layout/utils/collect-layout-names"
@@ -30,7 +31,7 @@ export const getCreateFields = (collection: ClientCollection): Field[] => {
 }
 
 /**
- * Gives each field the empty value its input starts from.
+ * Gives each field the value its input starts from: its default, or the input's empty value.
  *
  * @param fields - The form's fields.
  * @returns The form's default values.
@@ -40,20 +41,23 @@ export const buildCreateDefaults = (fields: Field[]): DocumentFormValues => ({
 })
 
 /**
- * Drops the values an input holds when left empty, so they are not sent.
+ * Turns every input left empty into `null`, so the server does not give the field its default.
  *
  * @param document - The form's values.
- * @returns The values without empty texts and empty dates.
+ * @returns The values, each empty one as `null`.
  */
-const dropEmptyValues = (document: unknown): unknown =>
+const normalizeEmptyValues = (document: unknown): unknown =>
   Object.fromEntries(
-    Object.entries(document as Record<string, unknown>).filter(
-      ([, value]) => value !== "" && value !== null && value !== undefined
-    )
+    Object.entries(document as Record<string, unknown>).map(([name, value]) => [
+      name,
+      normalizeEmptyValue(value),
+    ])
   )
 
 /**
- * Builds the form's schema from the collection's `shape` schema, the one the server checks.
+ * Builds the form's schema from the collection's `shape` schema, the one the server checks. The values
+ * have every field the form shows, an empty one as `null`. The form shows every required field, so a field
+ * it does not show passes, and the server gives it its default.
  *
  * @param collection - The collection the document belongs to.
  * @returns The schema.
@@ -62,7 +66,7 @@ export const buildCreateSchema = (collection: ClientCollection) =>
   // The document schema is built from the config at runtime, so its type is only the form's values.
   z.object({
     document: z.preprocess(
-      dropEmptyValues,
+      normalizeEmptyValues,
       buildDocumentSchema(z, collection, { mode: "shape" })
     ),
   }) as unknown as z.ZodType<DocumentFormValues, DocumentFormValues>

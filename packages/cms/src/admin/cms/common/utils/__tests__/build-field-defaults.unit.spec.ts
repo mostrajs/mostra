@@ -1,4 +1,5 @@
 import { buildTestConfig } from "../../../../../lib/__tests__/fixtures"
+import type { Field } from "../../../../../lib/field/types/field"
 import { prepareRegistry } from "../../../../../lib/registry/prepare-registry"
 import { buildFieldDefaults } from "../build-field-defaults"
 
@@ -14,6 +15,58 @@ const mediaFields = registry.collections.recipe.fields.filter(
  * @returns The record.
  */
 const fileOf = (id: string) => ({ id, url: `http://localhost/static/${id}` })
+
+describe("buildFieldDefaults, on a field with a default", () => {
+  const base = { label: "Field", searchable: false, nullable: true }
+  const fields: Field[] = [
+    { ...base, name: "title", kind: "text", defaultValue: "Our shop" },
+    { ...base, name: "days", kind: "number", defaultValue: 0 },
+    { ...base, name: "visible", kind: "boolean", defaultValue: true },
+    {
+      ...base,
+      name: "opens_at",
+      kind: "date",
+      defaultValue: "2026-01-31T10:00:00Z",
+    },
+    { ...base, name: "labels", kind: "text_list", defaultValue: ["New"] },
+    {
+      ...base,
+      name: "sizes",
+      kind: "combobox",
+      multiple: true,
+      defaultValue: ["s", "m"],
+    },
+    { ...base, name: "note", kind: "text" },
+  ]
+
+  it("starts a new document or block with the defaults, in the shape each input takes", () => {
+    expect(buildFieldDefaults(fields)).toEqual({
+      title: "Our shop",
+      days: 0,
+      visible: true,
+      opens_at: new Date("2026-01-31T10:00:00Z"),
+      labels: ["New"],
+      sizes: ["s", "m"],
+      note: "",
+    })
+  })
+
+  it("keeps a stored field empty, whether it is null or missing", () => {
+    const empty = {
+      title: "",
+      days: null,
+      visible: false,
+      opens_at: null,
+      labels: [],
+      sizes: [],
+      note: "",
+    }
+    const stored = Object.fromEntries(fields.map(({ name }) => [name, null]))
+
+    expect(buildFieldDefaults(fields, stored)).toEqual(empty)
+    expect(buildFieldDefaults(fields, {})).toEqual(empty)
+  })
+})
 
 describe("buildFieldDefaults, on media", () => {
   it("holds each record's stored value where the read put the record", () => {

@@ -1,7 +1,7 @@
 # Default values from the config
 
 **Date:** 2026-12-16
-**Status:** review
+**Status:** active
 **Task:** MOS-70
 **Area:** backend | admin
 **Related:** [main-spec](./2026-11-04-main-spec.md), D27, D36, D41, D42, [sub-section-edit-mode](./2026-12-15-sub-section-edit-mode.md), [sub-singleton-areas](./2026-12-14-sub-singleton-areas.md), [sub-config-start-check](./2026-11-21-sub-config-start-check.md)
@@ -109,14 +109,23 @@ fields reads them.
 The step also answers `filled_slugs`, the names of the slugs it filled. `validateCmsDocumentStep` takes them in
 place of "every name the body did not have", which would check every section at the first save (V7).
 
+`listCmsTakenValuesStep` runs before the fill, so for a new document it adds the defaults itself. Otherwise it
+would not look up the slug of a title that comes from its `defaultValue`, and the second document would fail at
+the unique index instead of getting `-2`.
+
 A block is new by the test `prepareBlockRow` uses: the document stores no block with its id and type.
+A block of a type its area does not allow is not filled, as it may be sent as its id and type only.
 
 ### The check of an empty value
 
 The registry's field carries `nullable`, read from its column. `findFieldMessage` refuses an empty value the body
 has when the column is not nullable, also in an optional validation scope left empty, as the database would refuse it.
-`verifyDocumentBody` and the create form run before the fill, so a field they miss passes when it has a
-`defaultValue`.
+`verifyDocumentBody` runs before the fill, so a field the body leaves out passes when it has a `defaultValue`.
+So does a switch, which the fill turns off.
+
+The Admin's create form shows every required field and sends each field it shows, an empty one as `null`. So it
+needs no exception, and checks its values without `beforeFill`. That option also lets an empty slug pass, and
+the form still asks for a required one.
 
 `isRequiredByModel` takes the field's config for a listed column, and the model's default for one the config does
 not list.
@@ -229,12 +238,12 @@ models have a default on a listed column.
 
 ## Acceptance Criteria
 
-- [ ] After a singleton's first save, the open form has the stored value of every field.
-- [ ] The next save of any section changes nothing the editor did not change.
-- [ ] The Admin, the API and the workflow store the same values for a field that is left out.
-- [ ] No save reaches the database with `null` for a listed column that is not nullable.
-- [ ] A first save of one section is not refused for another one.
-- [ ] The plugin refuses each wrong `defaultValue` listed in "Contracts", and the message says what to change.
+- [x] After a singleton's first save, the open form has the stored value of every field.
+- [x] The next save of any section changes nothing the editor did not change.
+- [x] The Admin, the API and the workflow store the same values for a field that is left out.
+- [x] No save reaches the database with `null` for a listed column that is not nullable.
+- [x] A first save of one section is not refused for another one.
+- [x] The plugin refuses each wrong `defaultValue` listed in "Contracts", and the message says what to change.
 
 ## Phasing
 
@@ -255,13 +264,16 @@ pass.
 
 **Exit gate:** the gate, `yarn typecheck:admin` and the whole `yarn test:admin` pass.
 
-### Phase 3 - The docs and the release
+### Phase 3 - The release
 
 **Goal:** a host knows how to move its defaults to the config.
 
 **Prerequisites:** Phase 2
 
-**Exit gate:** `yarn format:check`, and a review of the pages with `codee-medusa-plugin-docs`.
+**Exit gate:** a review of the changeset with `codee-medusa-plugin-delivery`.
+
+The docs are no step of this spec. They are reviewed against the whole branch once its code is ready for its pull
+request, and go out in a pull request of their own, as SDLC.md says (user, 2026-12-16).
 
 ## Implementation Plan
 
@@ -274,23 +286,29 @@ pass.
      `defaultValue` and `nullable` on the registry's field. A new
      `validate-default-value.ts`. `buildValueSchema` and its helpers move from `build-document-schema.ts` to files of
      their own in `src/lib/field/`, as this check uses them too. `isRequiredByModel` and its three callers by V6.
-     `defaultValue: "easy"` for the recipe's difficulty in the test config.
+     `isFilled` moves to `src/lib/field/` too, as the check of an empty default needs it.
+     `defaultValue: "easy"` for the recipe's difficulty in the test config, and one for the title of the settings.
    - **Verification:** unit tests of each refused config, and of a type that takes no default. `yarn typecheck` over
      a test with `@ts-expect-error` on a wrong value of each split type and on a slug with the key.
+   - **Verified:** 2026-12-16, the gate passes.
 
 2. **P1.2 - The fill**
    - **Outcome:** a left-out field of a new document or a new block gets its value.
-   - **Areas:** `src/workflows/cms/steps/prepare-cms-document-input.ts`, `validate-cms-document.ts`, their three
-     workflows, `src/lib/document/`
+   - **Areas:** `src/workflows/cms/steps/prepare-cms-document-input.ts`, `validate-cms-document.ts`,
+     `list-cms-taken-values.ts`, their three workflows, `src/lib/document/`, `src/lib/field/`
    - **Changes:** a new `src/lib/document/add-default-values.ts` for the fields and, through `mapDocumentBlocks`, the
      new blocks. The step calls it before the slugs. `filled_slugs` goes to the check.
-   - **Verification:** unit tests of both steps by the table of edge cases.
+   - **Verification:** unit tests of the three steps by the table of edge cases.
+   - **Verified:** 2026-12-16, the gate passes.
 
 3. **P1.3 - The check of an empty value**
    - **Outcome:** `Required` in place of the database's error, and no false `Required` before the fill.
    - **Areas:** `src/lib/document/build-document-schema.ts`, `src/api/middlewares/verify-document-body.ts`
    - **Verification:** unit tests of the schema. Cases in `admin-cms-documents.spec.ts` and
      `singleton-documents.spec.ts`, which the user runs.
+   - **Verified:** 2026-12-16, the gate passes. The user ran `admin-cms-documents`, `singleton-documents`,
+     `documents-without-drafts` and `relationships`, and they passed but for one case. Its expected snapshot
+     missed the `null` of a new block's field. It is corrected, and `admin-cms-documents` passes.
 
 ### Phase 2
 
@@ -301,6 +319,7 @@ pass.
    - **Changes:** `buildFieldDefaults` gives the `defaultValue` when it gets no stored values at all. Both edit forms
      tell it when there is no document, in place of an empty object. A stored `null` stays empty.
    - **Verification:** unit tests of the helpers, for a new document, a stored one and a new block.
+   - **Verified:** 2026-12-16, the gate and the whole `yarn test:admin` pass.
 
 2. **P2.2 - The body of a create**
    - **Outcome:** a default the editor emptied is stored empty.
@@ -308,24 +327,22 @@ pass.
      `document-drawer-form/`, `document-create-form/config.ts`
    - **Changes:** the three forms send an empty field they show as `null`. `buildCreatePayload` goes, with its test.
    - **Verification:** unit tests of the create form's schema, and the scenarios of P2.3.
+   - **Verified:** 2026-12-16, the gate and the whole `yarn test:admin` pass.
 
 3. **P2.3 - The browser scenarios**
    - **Outcome:** the bug is covered as an editor meets it.
-   - **Areas:** `integration-tests/admin/app/build-admin-config.ts`, `scenarios/singletons/edit-by-section.spec.ts`,
-     `scenarios/lists/`
-   - **Changes:** a default for the title of the settings. The first save of the note stores it, and the drawer and
-     the card show it. A list's create form starts with a default. No new column, so no migration.
-   - **Verification:** the user runs `yarn test:admin`.
+   - **Areas:** in `integration-tests/admin/`, `scenarios/singletons/edit-by-section.spec.ts` and
+     `scenarios/lists/default-values.spec.ts`, `integration-tests/modules/test-content/cms-config.ts`,
+     `integration-tests/http/cms/documents-without-drafts.spec.ts`
+   - **Changes:** the title of the settings has a default since P1.1. The first save of the note stores it, and the
+     drawer and the card show it. The label of the settings' links is required and has a default. The create form of
+     a link starts with it, and an HTTP case creates a link without it. No new column, so no migration.
+   - **Verification:** `yarn test:admin` and the HTTP spec with the new case.
+   - **Verified:** 2026-12-16, the whole `yarn test:admin` (36 scenarios) and `documents-without-drafts` pass.
 
 ### Phase 3
 
-1. **P3.1 - The docs**
-   - **Outcome:** the pages describe `defaultValue` and the new rule of a column that is not nullable.
-   - **Areas:** `docs/fields.md`, `docs/models.md` ("Required columns"), `docs/blocks.md`, `docs/admin-api.md`,
-     `docs/workflows.md`, on the branch `docs/feat-singleton-areas`, as SDLC.md says
-   - **Verification:** `yarn format:check`, and a review with `codee-medusa-plugin-docs`.
-
-2. **P3.2 - The changeset**
+1. **P3.1 - The changeset**
    - **Outcome:** a host reads what to change before it updates.
    - **Areas:** `.changeset/`
    - **Changes:** the key, the end of the model's default in the CMS, and the config that is refused now.
@@ -333,7 +350,8 @@ pass.
 
 ## Short Tracker
 
-- `pending` - Phase 1 / P1.1: the key and its checks
+- `done` - Phases 1 and 2
+- `pending` - Phase 3 / P3.1: the changeset
 
 ## Short Changelog
 

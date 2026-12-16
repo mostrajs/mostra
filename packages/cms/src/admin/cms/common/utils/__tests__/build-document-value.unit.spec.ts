@@ -59,7 +59,11 @@ describe("buildDocumentValue", () => {
       fields: [
         { name: "title", kind: "text" },
         { name: "cover", kind: "media", stores: "id" },
-        { name: "cooked_at", kind: "date" },
+        {
+          name: "cooked_at",
+          kind: "date",
+          defaultValue: "2026-12-24T18:00:00Z",
+        },
       ],
       areas: [{ name: "sections", blocks: ["hero"] }],
       blocks: [
@@ -96,15 +100,19 @@ describe("buildDocumentValue", () => {
       ).toBe("")
     })
 
-    it("gives another section's fields empty before the first save", () => {
+    it("gives another section's fields their defaults before the first save", () => {
       expect(
         buildDocumentValue(
           whole,
           { title: "Soup" },
-          buildEditDefaults(whole, {}).document
+          buildEditDefaults(whole, null).document
         )
       ).toEqual({
-        fields: { title: "Soup", cover: "", cooked_at: null },
+        fields: {
+          title: "Soup",
+          cover: "",
+          cooked_at: new Date("2026-12-24T18:00:00Z"),
+        },
         areas: { sections: [] },
       })
     })

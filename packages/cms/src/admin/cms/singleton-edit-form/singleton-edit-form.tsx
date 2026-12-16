@@ -15,8 +15,8 @@ type SingletonEditFormProps = {
 }
 
 /**
- * Edits some sections of a singleton on a page: its document, or the empty values before its first save,
- * and when and by whom the document was created and changed on the side.
+ * Edits some sections of a singleton on a page: its document, or the defaults of its fields before its
+ * first save, and when and by whom the document was created and changed on the side.
  *
  * The form opens once the document was read after the page opened. It stays open while the document is read
  * again, as after a save. It opens anew for other sections or another singleton, and when the form asks for

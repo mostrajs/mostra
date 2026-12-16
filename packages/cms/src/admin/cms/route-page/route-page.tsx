@@ -24,7 +24,7 @@ type RoutePageProps = {
 /**
  * A route's page in the CMS's two columns: its collections in order, a list as its table in its entry's
  * column, and a singleton as a card per section, each in its section's column, with the values of its
- * document or each field's empty value before the first save; on a route that is not one list alone, the
+ * document or the defaults of its fields before the first save; on a route that is not one list alone, the
  * routes under it after them; and a host's widgets in `cms.route.details` and `.side`, which Customize
  * Layout arranges alone. A route of one list keeps the routes under it as its table's buttons.
  *

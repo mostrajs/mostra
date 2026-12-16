@@ -10,7 +10,7 @@ import type { SectionCard } from "./list-section-cards"
  *
  * @param card - The section's card, with its fields and areas.
  * @param scopes - The singleton's validation scopes.
- * @param values - The stored document's values, or each field's empty value before the first save.
+ * @param values - The stored document's values, or the defaults of its fields before the first save.
  * @returns Whether nothing is missing.
  */
 export const isSectionComplete = (

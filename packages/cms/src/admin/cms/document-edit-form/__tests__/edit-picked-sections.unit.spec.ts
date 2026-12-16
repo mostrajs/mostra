@@ -4,7 +4,6 @@ import { prepareRegistry } from "../../../../lib/registry/prepare-registry"
 import { pickChangedScopes } from "../../common/utils/pick-changed-scopes"
 import { pickFormSections } from "../../common/utils/pick-form-sections"
 import {
-  buildCreatePayload,
   buildEditDefaults,
   buildEditSchema,
   buildUpdatePayload,
@@ -80,7 +79,7 @@ describe("the form of one section of a document", () => {
   it("refuses its own required field left empty", () => {
     const heading = pickFormSections(faqCollection(), ["heading"])
     const result = buildEditSchema(heading, "shape").safeParse(
-      buildEditDefaults(heading, {})
+      buildEditDefaults(heading, null)
     )
 
     expect(result.error?.issues.map(({ path }) => path)).toEqual([
@@ -90,9 +89,14 @@ describe("the form of one section of a document", () => {
 
   it("creates the document with the section's fields alone", () => {
     const heading = pickFormSections(faqCollection(), ["heading"])
-    const { document } = buildEditDefaults(heading, { title: "Help" })
+    const defaults = buildEditDefaults(heading, null).document
+    const values = { ...defaults, title: "Help" }
 
-    expect(buildCreatePayload(document)).toEqual({ title: "Help" })
+    expect(
+      buildEditSchema(heading, "shape").parse({
+        document: pickChangedScopes(heading, values, defaults, {}),
+      })
+    ).toEqual({ document: { title: "Help" } })
   })
 
   it("updates the document with the section's fields alone", () => {
