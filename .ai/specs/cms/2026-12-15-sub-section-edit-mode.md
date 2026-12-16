@@ -304,6 +304,8 @@ Paths are written from `packages/cms/`.
     suffix, as of any required field.
   - A tab or a collapsible shows "Incomplete" while something in it is filled and a required field is not. An
     empty part has no mark, as it is a valid state.
+  - The error of such a required field goes as soon as the part is empty again, without a save (2026-12-16). A
+    change in the part checks again the fields that show an error, and brings no new one.
   - Any other part and a section need no hint. Their required fields are always required, the label says so,
     and a refused save shows the error and the count. The create form shows none of the three, as a create
     needs every required field.
@@ -581,6 +583,7 @@ the stored `document`.
 | A tab that is a scope of its own, emptied field by field, each save after the other | passes once the whole tab is empty, and is refused while an optional field is left without the required one | unit tests of the step and of the form's schema, Admin walkthrough |
 | A tab that is a scope of its own, its required field empty and another field with its `defaultValue` | passes, and neither the tab nor the card shows "Incomplete" | unit tests of `isInEmptyScope`, `describeScope`, `isSectionComplete` and of the step, Admin browser test |
 | The first optional field filled in an empty tab that is a scope of its own | the required field's label loses "(Required to publish)", and the tab shows "Incomplete" | unit test of the helper, Admin walkthrough |
+| The tab filled in part, refused at a save and emptied again | the error and the tab's count go at once | Admin browser test |
 | The same tab empty at a publish | 400 at its required field | unit test of the step |
 | A change undone before the save | its scope is not sent | unit test of `pickChangedScopes` |
 | **Save** of a drawer where nothing changed | the form checks and sends everything it shows | unit test of `pickChangedScopes` |
@@ -1045,6 +1048,7 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
 - 2026-12-15 - A select can be emptied with **Clear**, and `admin.clearable` sets it for a select and a combobox, so a part that is a scope of its own can be left empty again (E15).
 - 2026-12-16 - Review: a form opens only with values read after it was opened, and then stays open (E19).
 - 2026-12-16 - Review: a rule inside one scope that does not take `null` is described, not refused (E12).
+- 2026-12-16 - Review: the error of a part that is a scope of its own goes once the part is empty again (E18).
 - 2026-12-16 - Review: any edit fills a slug that is stored empty from the stored source (E14).
 - 2026-12-16 - Review: a slug is a scope of its own wherever the form shows it (E14).
 - 2026-12-16 - Review: a field with its `defaultValue` counts as empty in a part that is a scope of its own (E15).

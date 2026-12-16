@@ -8,6 +8,7 @@ import {
 import type { UseFormReturn } from "react-hook-form"
 import { getDocumentContext } from "../../../../admin-extensions/registry"
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
+import { useScopeRecheck } from "../hooks/use-scope-recheck"
 import type { DocumentFormValues } from "../types/document-form"
 import { buildDocumentValue } from "../utils/build-document-value"
 import type { ValidationScope } from "../../../../lib/layout/types/validation-scope"
@@ -63,7 +64,8 @@ const DocumentFormContext = createContext<DocumentFormContextValue | null>(null)
 /**
  * Hands a document form's fields and its live validation the form, the collection, the edited document's
  * id, and what the live checks share. Every value is stable across the form's renders, so the fields reading it render only
- * when one of them changes. It also hands a host's components the whole document, the form's values
+ * when one of them changes. It checks the errors of an optional validation scope again when the scope
+ * changes. It also hands a host's components the whole document, the form's values
  * over the stored ones, through the context `useDocumentValue` reads, which every copy of
  * `admin-extensions` shares.
  *
@@ -107,6 +109,8 @@ export const DocumentFormProvider = ({
       onServerErrorsChange,
     ]
   )
+
+  useScopeRecheck(form, value.optionalScopes)
 
   const documentSource = useMemo<DocumentSource>(
     () => ({

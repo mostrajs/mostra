@@ -105,6 +105,49 @@ test.describe(
       })
     })
 
+    test("the error of a tab with validationScope goes once the tab is emptied again", async ({
+      page,
+    }) => {
+      const { id } = await createDocument(page.request, "recipe", {
+        title: "Dal",
+        notes: "Rinse the lentils",
+        status: "tested",
+      })
+      await updateDocument(page.request, "recipe", id, {
+        status: null,
+        mostra_base_version: 1,
+      })
+      const kitchenTab = page.getByRole("tab", { name: /^Kitchen/ })
+      const required = page
+        .getByRole("tabpanel", { name: /^Kitchen/ })
+        .getByText("Required", { exact: true })
+      const servings = page.getByRole("spinbutton", { name: /^Servings/ })
+      await page.goto(`/app/cms/recipe/recipe/${id}`)
+
+      await test.step("fill in its optional field alone and save", async () => {
+        await kitchenTab.click()
+        await servings.fill("4")
+        await page.getByRole("button", { name: "Save", exact: true }).click()
+
+        await expect(required).toBeVisible()
+        await expect(kitchenTab.getByLabel("1 error")).toBeVisible()
+      })
+
+      await test.step("another value of the field keeps the error", async () => {
+        await servings.fill("6")
+
+        await expect(required).toBeVisible()
+      })
+
+      await test.step("empty the field, and the error and its count are gone", async () => {
+        await servings.fill("")
+
+        await expect(required).toBeHidden()
+        await expect(kitchenTab.getByLabel("1 error")).toBeHidden()
+        await expect(kitchenTab.getByText("Incomplete")).toBeHidden()
+      })
+    })
+
     test("a tab with validationScope is saved once all of it is emptied", async ({
       page,
     }) => {
