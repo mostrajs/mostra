@@ -11,6 +11,18 @@ export type DmlModel = DmlEntity<any, any>
  * `null`, a date as its ISO text - once each field passed its own schemas, and never another model's
  * fields. An issue's path names the field its error is shown at; any other path is the model's own
  * error. It runs on the server only, synchronously: it reads no data.
+ *
+ * Let the rule take `null` for each field that may be empty. That includes a required field of a tab, a
+ * collapsible or a group with `validationScope`, as a save may leave all of that part empty. A rule that
+ * takes no `null` there refuses the save with Zod's own message, such as "expected string, received null".
+ *
+ * @example
+ * serverValidation: z
+ *   .object({ seo_title: z.string().nullable(), seo_description: z.string().nullable() })
+ *   .refine(({ seo_title, seo_description }) => !seo_title || seo_title !== seo_description, {
+ *     path: ["seo_description"],
+ *     message: "Use a text other than the title",
+ *   })
  */
 export type ModelValidation = z.ZodType
 

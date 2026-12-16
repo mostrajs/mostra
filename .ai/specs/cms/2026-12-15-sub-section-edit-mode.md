@@ -233,6 +233,10 @@ Paths are written from `packages/cms/`.
   rule passes. So Medusa does not start when a rule of a singleton names fields of more than one scope and
   one of those fields does not accept `null`.
   - Rejected: the same only in the docs. The failure is silent.
+  - **A rule inside one scope is not checked at start (user, 2026-12-16).** A rule over a part with
+    `validationScope` that does not take `null` refuses the save of the empty part with Zod's message. In a list
+    it refuses the saves of other scopes too, while the stored part is empty. The failure shows at the save, so
+    the plugin describes it on `serverValidation` and does not refuse the config.
 - **E13. A scope includes its areas (user, 2026-12-15).** An area belongs to the scope of its section. In a
   singleton, an area of a touched scope that the body leaves out is checked by its stored number of blocks,
   against `minRows` and `maxRows`. Its blocks are not checked again, as their own save checked them.
@@ -1039,5 +1043,6 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
 - 2026-12-15 - P2.7: the document's form stays open after its own save and publish, and remembers the version its values come from.
 - 2026-12-15 - A select can be emptied with **Clear**, and `admin.clearable` sets it for a select and a combobox, so a part that is a scope of its own can be left empty again (E15).
 - 2026-12-16 - Review: a form opens only with values read after it was opened, and then stays open (E19).
+- 2026-12-16 - Review: a rule inside one scope that does not take `null` is described, not refused (E12).
 - 2026-12-16 - Review: a slug is a scope of its own wherever the form shows it (E14).
 - 2026-12-16 - Review: a field with its `defaultValue` counts as empty in a part that is a scope of its own (E15).
