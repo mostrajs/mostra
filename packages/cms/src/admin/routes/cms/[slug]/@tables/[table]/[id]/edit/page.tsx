@@ -2,6 +2,7 @@ import { RouteDrawer } from "@medusajs/dashboard/components"
 import { Heading } from "@medusajs/ui"
 import { useParams } from "react-router-dom"
 import { DocumentDrawerRouteForm } from "../../../../../../../cms/document-drawer-form"
+import { useFreshRead } from "../../../../../../../cms/common/hooks/use-fresh-read"
 import { buildPath } from "../../../../../../../cms/common/utils/build-path"
 import { findPageTable } from "../../../../../../../cms/common/utils/find-page-table"
 import { useDocument } from "../../../../../../../hooks/api/documents/documents"
@@ -12,7 +13,7 @@ import { useAdminTranslation } from "../../../../../../../hooks/use-admin-transl
 /**
  * The drawer over a route's page that edits a row of one of the page's tables, named by its key, of a
  * drawer-edited collection: the collection's whole form, every section of it, saved live, and back to
- * the page.
+ * the page. The form opens once the row was read after the drawer opened.
  *
  * @throws The requests' errors, and an error for a key under which the page shows no table or for a
  * collection that is not edited in a drawer, for the dashboard's error boundary.
@@ -27,6 +28,7 @@ const TableDocumentEditPage = () => {
   const document = useDocument(tableSlug ?? "", id!, {
     enabled: Boolean(tableSlug),
   })
+  const read = useFreshRead(id, document.data, document.isFetchedAfterMount)
 
   if (route.isError) {
     throw route.error
@@ -54,10 +56,10 @@ const TableDocumentEditPage = () => {
           </Heading>
         </RouteDrawer.Title>
       </RouteDrawer.Header>
-      {table.data && document.data && (
+      {table.data && read && (
         <DocumentDrawerRouteForm
           collection={table.data}
-          document={document.data.document}
+          document={read.document}
           successPath={buildPath(slug)}
         />
       )}

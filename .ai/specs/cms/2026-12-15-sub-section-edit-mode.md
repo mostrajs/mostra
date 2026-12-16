@@ -290,6 +290,17 @@ Paths are written from `packages/cms/`.
     needs every required field.
   - Rejected: the hint alone. The label beside it would still call the field required in an empty part.
 
+- **E19. A form opens with what the server holds at that moment (user, 2026-12-16).** The dashboard keeps an
+  answer in the browser and takes it as fresh for 90 seconds. A form that opened with it could write old values
+  over a colleague's. So every page reads its documents again when it opens, and a form waits for that read. The
+  cost is a short spinner each time a form opens.
+  - Once open, a form stays open while its document is read again, as after a first save that a colleague was
+    ahead of.
+  - Without drafts, two editors with the same form open at once still write over each other, in the scopes both
+    of them changed.
+  - Rejected: the form opened with the kept answer and opened anew when a newer one comes. The editor may have
+    typed by then.
+
 ### The save's check
 
 | The write | What the server checks |
@@ -377,6 +388,8 @@ What the server checks, whatever the client:
   the editor typed meanwhile. It takes the version's number, a filled slug and the ids of its new blocks from
   the answer. Reading the document again changes none of these, so a save after a colleague's is refused. The
   form opens anew after a restore, a discard, an unpublish and **Reload**.
+- Every form opens through `useFreshRead`, which holds it back until its document was read after the page or the
+  drawer opened (E19). `useSingletonDocument` does it for a singleton.
 - An area is checked and sent only when its own blocks changed, also when nothing else in the form did.
 - After a save, a slug the server filled goes into the form, unless the editor typed one meanwhile. From
   then on it counts as the editor's and follows its source no more, as after a reload.
@@ -556,6 +569,7 @@ the stored `document`.
 | A value typed while a save runs, or before the page reads the document again | it stays, and the next save sends it | Admin browser test |
 | A new block changed after its first save, without a reload | it is saved under the id the first save gave it | unit test of `listNewBlockIds`, Admin browser test |
 | A colleague saves right after the editor's own save | the editor's next save is refused and keeps what they typed. **Reload** opens the colleague's version | Admin browser test |
+| A form opened again after a colleague saved, without a reload of the Admin | it opens with the colleague's values, on a page and in a drawer | Admin browser test |
 | A collapsible with the key inside a tab with the key | two scopes, each field in the nearest one | registry unit test |
 | Any save with `validationScope: "document"` | the whole document is checked | unit test of the step |
 | An error at a field the form does not show | a toast with the section's and the field's label | unit test of `describeErrorPlace` |
@@ -581,7 +595,7 @@ the stored `document`.
 | A slug sent empty whose source is in another section | an edit builds it from the stored source. Before the source is saved, the slug stays empty | existing unit tests of `prepareCmsDocumentInputStep` |
 | The create of a singleton through the API without a column the model requires | 400 at the field | existing HTTP test, the FAQ without its title |
 | Two editors save two sections of a saved singleton | both saves stay, as each sends its own fields | HTTP test |
-| Two editors save two sections before the first save | the second create answers 400. The drawer reads the document, and its next save passes. The page shows **Reload** | Admin walkthrough |
+| Two editors save two sections before the first save | the second create answers 400. The drawer reads the document, keeps what was typed, and its next save passes. The page shows **Reload** | Admin browser test |
 | A row of a list edited in a drawer, a list's document with drafts and one without | each saves the changed scopes, and the rest stays as stored | Admin walkthrough |
 | A route with a singleton and a list | the singleton's cards and the list's table, in the route's order and columns, and a row opens as before | existing registry tests of routes, Admin walkthrough |
 | A drawer opened by its address for a section with `"page"` | the error boundary | Admin browser test |
@@ -1015,3 +1029,4 @@ every tab, so a save is never less strict than the config says.
 - 2026-12-15 - Walkthrough: a part that is a scope of its own passes empty or complete (E15), and says what it needs by a hint, its labels and the mark (E18).
 - 2026-12-15 - P2.7: the document's form stays open after its own save and publish, and remembers the version its values come from.
 - 2026-12-15 - A select can be emptied with **Clear**, and `admin.clearable` sets it for a select and a combobox, so a part that is a scope of its own can be left empty again (E15).
+- 2026-12-16 - Review: a form opens only with values read after it was opened, and then stays open (E19).

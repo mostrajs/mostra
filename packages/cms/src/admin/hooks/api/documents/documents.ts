@@ -57,6 +57,12 @@ export const documentErrorsQueryKeys = queryKeysFactory<
   { collection: string; document: Record<string, unknown>; id?: string }
 >("cms_document_errors")
 
+/**
+ * How long an answer about documents counts as fresh, in milliseconds. Colleagues edit the same documents,
+ * so every page reads them again when it opens, where the dashboard's default is to wait.
+ */
+const DOCUMENTS_STALE_TIME = 0
+
 export const documentsQueryKeys = queryKeysFactory<
   "cms_documents",
   AdminDocumentsQuery & { collection: string }
@@ -81,6 +87,7 @@ export const documentListQuery = (
         `/admin/cms/collections/${collection}/documents`,
         { query }
       ),
+    staleTime: DOCUMENTS_STALE_TIME,
   })
 
 /**
@@ -98,6 +105,7 @@ export const documentQuery = (collection: string, id: string) =>
       sdk.client.fetch<AdminDocumentResponse>(
         `/admin/cms/collections/${collection}/documents/${id}`
       ),
+    staleTime: DOCUMENTS_STALE_TIME,
   })
 
 /**
@@ -131,8 +139,9 @@ export const useDocument = (
 /**
  * Creates a draft document of a collection.
  *
- * On success the answer is kept as the document's own read, so a page that then shows the document does not
- * wait for it. The document lists are read again, and so is the collection list, whose counts changed.
+ * On success the answer is kept as the document's own read, so a page already open shows the document
+ * without waiting. A form that opens later still reads it again. The document lists are read again, and so
+ * is the collection list, whose counts changed.
  *
  * @param collection - The collection's slug.
  * @returns The mutation of `POST /admin/cms/collections/:collection/documents`.

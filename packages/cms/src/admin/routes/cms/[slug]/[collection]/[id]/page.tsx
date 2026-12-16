@@ -2,6 +2,7 @@ import { Spinner } from "@medusajs/icons"
 import { useMemo, useState } from "react"
 import { useParams } from "react-router-dom"
 import { SINGLETON_ID } from "../../../../../../admin-extensions/constants/singleton-id"
+import { useFreshRead } from "../../../../../cms/common/hooks/use-fresh-read"
 import { DocumentDetailsSection } from "../../../../../cms/document-details-section"
 import { DocumentEditForm } from "../../../../../cms/document-edit-form"
 import { SingletonEditForm } from "../../../../../cms/singleton-edit-form"
@@ -15,8 +16,8 @@ import { useDocument } from "../../../../../hooks/api/documents/documents"
  * With `SINGLETON_ID` in place of the id, the page edits the sections of a singleton that share it. Any
  * other id names a document of a list, which is read only then.
  *
- * The form stays open while the page reads the document again, as after a save. It opens anew for another
- * document, and when the form asks for it.
+ * The form opens once the document was read after the page opened. It stays open while the page reads the
+ * document again, as after a save. It opens anew for another document, and when the form asks for it.
  *
  * An unknown document fails its request with a 404, which reaches the dashboard's error boundary.
  *
@@ -48,6 +49,7 @@ const DocumentPage = () => {
   const list = useDocument(name!, id!, {
     enabled: Boolean(collection) && !isSingleton,
   })
+  const read = useFreshRead(id, list.data, list.isFetchedAfterMount)
 
   if (route.isError) {
     throw route.error
@@ -71,7 +73,7 @@ const DocumentPage = () => {
     )
   }
 
-  if (!collection || !list.data) {
+  if (!collection || !read) {
     return (
       <div className="flex justify-center py-16">
         <Spinner className="text-ui-fg-interactive animate-spin" />
@@ -79,7 +81,7 @@ const DocumentPage = () => {
     )
   }
 
-  const { document, latest_version } = list.data
+  const { document, latest_version } = read
 
   return (
     <DocumentEditForm

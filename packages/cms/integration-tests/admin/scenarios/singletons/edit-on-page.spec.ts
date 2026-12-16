@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test"
+import { getSingletonDocument } from "../../utils/api/get-singleton-document"
+import { addEmptyList } from "../../utils/page/add-empty-list"
 import { addRequestGate } from "../../utils/page/add-request-gate"
 import { clickSectionEdit } from "../../utils/page/click-section-edit"
 import { getSectionCard } from "../../utils/page/get-section-card"
@@ -10,7 +12,7 @@ test.describe(
   {
     annotation: [
       { type: "spec", description: "sub-singleton-areas" },
-      { type: "spec", description: "sub-section-edit-mode, E5 and E17" },
+      { type: "spec", description: "sub-section-edit-mode, E5, E17 and E19" },
     ],
   },
   () => {
@@ -103,6 +105,36 @@ test.describe(
           questionsCard.getByText("1 block", { exact: true })
         ).toBeVisible()
         await expect(page.getByText("Incomplete")).toBeHidden()
+      })
+    })
+
+    test("a first save after a colleague's is refused, and Reload opens the colleague's document", async ({
+      page,
+    }) => {
+      const stored = await getSingletonDocument(page.request, "faq")
+      const showList = await addEmptyList(page, "faq")
+      const title = page.getByRole("textbox", { name: /^Title/ })
+      const reload = page.getByRole("button", { name: "Reload" })
+
+      await test.step("type a title before any document is there", async () => {
+        await page.goto("/app/cms/faq/faq/singleton")
+        await expect(title).toHaveValue("")
+        await title.fill("Help")
+      })
+
+      await test.step("the save is refused, and keeps what was typed", async () => {
+        showList()
+        await page.getByRole("button", { name: "Save", exact: true }).click()
+
+        await expect(reload).toBeVisible()
+        await expect(title).toHaveValue("Help")
+      })
+
+      await test.step("Reload opens the colleague's document", async () => {
+        await reload.click()
+
+        await expect(title).toHaveValue(String(stored.title))
+        await expect(reload).toBeHidden()
       })
     })
   }
