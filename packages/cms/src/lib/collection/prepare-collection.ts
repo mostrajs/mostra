@@ -138,11 +138,10 @@ export const prepareCollection = (
       return field && isRequiredByModel(column, field)
     })
     .map(({ name }) => name)
-  const validationScopes = listValidationScopes(
-    sections,
-    validationScope,
-    requiredColumns
-  )
+  const validationScopes = listValidationScopes(sections, validationScope, {
+    slugs: fields.filter(({ kind }) => kind === "slug").map(({ name }) => name),
+    requiredColumns,
+  })
 
   if (config.singleton) {
     const places = listEditPlaces(sections)

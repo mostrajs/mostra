@@ -23,6 +23,17 @@ describe("findPartScope", () => {
     expect(findPartScope(scopes, pickup)).toBe(scopes[2])
   })
 
+  it("finds the scope of a part whose first field is a slug, and none for a part with a slug alone", () => {
+    const withSlug = [...scopes, { names: ["slug"] }]
+
+    expect(
+      findPartScope(withSlug, { ...delivery, fields: ["slug", "note", "days"] })
+    ).toBe(scopes[1])
+    expect(
+      findPartScope(withSlug, { ...delivery, fields: ["slug"] })
+    ).toBeUndefined()
+  })
+
   it("finds none for a part without the key, even when it has every field of a scope", () => {
     expect(
       findPartScope(scopes, {

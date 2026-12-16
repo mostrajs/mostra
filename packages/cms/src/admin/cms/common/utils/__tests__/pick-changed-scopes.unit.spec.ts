@@ -1,11 +1,12 @@
 import type { ClientCollection } from "../../../../../lib/collection/types/collection"
 import { pickChangedScopes } from "../pick-changed-scopes"
 
-/** Two scopes: the basics with an area, and the delivery with the slug. */
+/** Three scopes: the basics with an area, the delivery, and the slug. */
 const collection = {
   validationScopes: [
     { names: ["title", "note", "cover", "sections"] },
-    { names: ["slug", "days"] },
+    { names: ["days"] },
+    { names: ["slug"] },
   ],
   areas: [{ name: "sections" }],
 } as unknown as ClientCollection
@@ -45,7 +46,6 @@ describe("pickChangedScopes", () => {
       "title",
       "note",
       "cover",
-      "slug",
       "days",
     ])
   })
@@ -76,7 +76,7 @@ describe("pickChangedScopes", () => {
     })
   })
 
-  it("leaves the scope of a slug the form filled out of a change of its source", () => {
+  it("leaves a slug the form filled out of a change of its source", () => {
     expect(pick({ title: "Stew", slug: "stew" }, { slug: "stew" })).toEqual({
       title: "Stew",
       note: "",
@@ -84,10 +84,9 @@ describe("pickChangedScopes", () => {
     })
   })
 
-  it("picks the scope of a slug the editor typed", () => {
+  it("picks a slug the editor typed alone", () => {
     expect(pick({ slug: "my-stew" }, { slug: "stew" })).toEqual({
       slug: "my-stew",
-      days: null,
     })
   })
 

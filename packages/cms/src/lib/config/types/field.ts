@@ -190,6 +190,10 @@ export type SlugFieldAdminConfig = FieldAdminConfig & {
   lockOnEdit?: boolean
 }
 
+/**
+ * A slug, which a save checks apart from the fields around it. It can be in a section of its own in the
+ * form's side column, with `position: "side"`.
+ */
 type SlugField = FieldBase & {
   type: "slug"
   /** The text column the slug is built from. */

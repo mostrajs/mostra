@@ -24,6 +24,8 @@ export const findPartScope = (
   )
 
   return scopes.find(
-    ({ names, optional }) => optional && own && names.includes(own.names[0])
+    // The part may show a slug too, which is a scope of its own.
+    ({ names, optional }) =>
+      optional && own?.names.some((name) => names.includes(name))
   )
 }

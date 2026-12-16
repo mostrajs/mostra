@@ -919,6 +919,44 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     ).toEqual(["status: Required"])
   })
 
+  it("takes a tab that is a scope of its own left empty but for the slug the server filled", async () => {
+    const config = buildRecipeConfig((recipe, delivery) => {
+      const rest = recipe.admin!.sections![3]
+      delivery.fields = ["slug", "status"]
+      rest.fields = [
+        "servings",
+        ...rest.fields.filter((name) => name !== "slug"),
+      ]
+    })
+
+    expect(
+      await listSaveErrors("recipe", config, {
+        document: { slug: "soup", status: null },
+        stored: { ...stored, slug: "soup" },
+        submitted: ["slug", "status"],
+        filled_slugs: ["slug"],
+      })
+    ).toEqual([])
+  })
+
+  it("checks a changed slug without the fields of its section", async () => {
+    const config = buildRecipeConfig()
+    const incompleteRest = { ...stored, notes: null }
+
+    expect(
+      await listSaveErrors("recipe", config, {
+        document: { slug: "pie" },
+        stored: incompleteRest,
+      })
+    ).toEqual([])
+    expect(
+      await listSaveErrors("recipe", config, {
+        document: { slug: "Not a slug" },
+        stored: incompleteRest,
+      })
+    ).toEqual(["slug: Use lowercase letters, digits and hyphens"])
+  })
+
   it("refuses a required field emptied while a stored one of its tab stays filled", async () => {
     expect(
       await listSaveErrors("recipe", buildRecipeConfig(), {

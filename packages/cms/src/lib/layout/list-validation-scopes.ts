@@ -47,18 +47,23 @@ const pushScopeNames = (
 
 /**
  * Lists a collection's validation scopes: one per section, without the tabs, collapsibles and groups
- * that are scopes of their own, or one of the whole document. An area belongs to its section's scope.
+ * that are scopes of their own, or one of the whole document. An area belongs to its section's scope. A
+ * slug is a scope of its own wherever the form shows it, as the server fills it from a field that may be in
+ * another part, and neither may make the fields around the other required.
  *
  * @param sections - The collection's sections, checked, with every field and area in one of them.
  * @param mode - What the collection checks together.
- * @param requiredColumns - The fields whose column the model requires, which keep a part from being
- * left empty; none when left out.
+ * @param fields - The names the scopes depend on, none when left out: `slugs`, the slug fields, and
+ * `requiredColumns`, the fields whose column the model requires, which keep a part from being left empty.
  * @returns The scopes, each with a name at least.
  */
 export const listValidationScopes = (
   sections: Pick<RegistryLayoutSection, "fields" | "areas">[],
   mode: ValidationScopeMode,
-  requiredColumns: string[] = []
+  {
+    slugs = [],
+    requiredColumns = [],
+  }: { slugs?: string[]; requiredColumns?: string[] } = {}
 ): ValidationScope[] => {
   const scopes: ValidationScope[] = []
 
@@ -69,13 +74,21 @@ export const listValidationScopes = (
     section.names.push(...areas)
   }
 
-  return mode === "document"
-    ? [{ names: scopes.flatMap(({ names }) => names) }]
-    : scopes
-        .filter(({ names }) => names.length)
-        .map(({ names, optional }) =>
-          optional && !names.some((name) => requiredColumns.includes(name))
-            ? { names, optional }
-            : { names }
-        )
+  if (mode === "document") {
+    return [{ names: scopes.flatMap(({ names }) => names) }]
+  }
+
+  const parts = scopes
+    .map(({ names, optional }) => ({
+      names: names.filter((name) => !slugs.includes(name)),
+      optional,
+    }))
+    .filter(({ names }) => names.length)
+    .map(({ names, optional }) =>
+      optional && !names.some((name) => requiredColumns.includes(name))
+        ? { names, optional }
+        : { names }
+    )
+
+  return [...parts, ...slugs.map((slug) => ({ names: [slug] }))]
 }

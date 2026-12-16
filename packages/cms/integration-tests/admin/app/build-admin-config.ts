@@ -116,6 +116,34 @@ const buildSettingsWithEdits = (
   },
 })
 
+/**
+ * Puts the tag's slug and its required description in a group that is a validation scope of its own.
+ *
+ * @param tag - The tag's config.
+ * @returns The config with the group.
+ */
+const buildTagWithGroup = (tag: CollectionConfig): CollectionConfig => ({
+  ...tag,
+  admin: {
+    ...tag.admin,
+    sections: [
+      { key: "tag", label: "Tag", fields: ["name"] },
+      {
+        key: "details",
+        label: "Details",
+        fields: [
+          {
+            type: "group",
+            label: "Listing",
+            validationScope: true,
+            fields: ["slug", "description"],
+          },
+        ],
+      },
+    ],
+  },
+})
+
 /** What changes in the config of a collection, by its slug. */
 const CHANGES: Record<
   string,
@@ -124,6 +152,7 @@ const CHANGES: Record<
   recipe: buildRecipeWithTabs,
   faq: buildFaqWithSections,
   settings: buildSettingsWithEdits,
+  tag: buildTagWithGroup,
 }
 
 /**

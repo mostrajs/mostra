@@ -87,11 +87,10 @@ const withScope = (node: object, validationScope: unknown = true) =>
   ({ ...node, validationScope }) as unknown as LayoutItemConfig
 
 describe("prepareRegistry, on validation scopes", () => {
-  it("makes each section a scope, its areas included", () => {
+  it("makes each section a scope, its areas included, and the slug one of its own", () => {
     expect(scopesOf(buildTestConfig())).toEqual([
       [
         "title",
-        "slug",
         "servings",
         "vegan",
         "cooked_at",
@@ -104,6 +103,7 @@ describe("prepareRegistry, on validation scopes", () => {
       ],
       ["cover", "gallery"],
       ["sections"],
+      ["slug"],
     ])
   })
 
@@ -220,8 +220,33 @@ describe("prepareRegistry, on validation scopes", () => {
       )
     ).toEqual([
       ["title", "notes", "servings", "vegan"],
-      expect.arrayContaining(["slug", "sections"]),
+      expect.arrayContaining(["status", "sections"]),
+      ["slug"],
     ])
+  })
+
+  it("takes a slug out of a part with the key, which may be left empty without it", () => {
+    const config = configWithLayout([
+      "title",
+      "notes",
+      {
+        type: "group",
+        label: "Listing",
+        validationScope: true,
+        fields: ["slug", "servings", "vegan"],
+      },
+    ])
+    const recipe = config.collections[0]
+    recipe.admin.sections[1].fields = recipe.admin.sections[1].fields.filter(
+      (name) => name !== "slug"
+    )
+    const { validationScopes } = prepareRegistry(config).collections.recipe
+
+    expect(validationScopes[1]).toEqual({
+      names: ["servings", "vegan"],
+      optional: true,
+    })
+    expect(validationScopes.at(-1)).toEqual({ names: ["slug"] })
   })
 
   it("lists the fields whose column the model requires, without the plugin's own columns", () => {

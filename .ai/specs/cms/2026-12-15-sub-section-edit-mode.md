@@ -243,8 +243,16 @@ Paths are written from `packages/cms/`.
   the body has the source and the stored slug is empty. Only what the client sent decides the touched
   scopes, and a slug the form wrote by itself is no change of the editor's. The filled slug is checked by its
   own field, without the rest of its scope.
-  - Rejected: the filled slug sent with the source. Typing a title would make every field of the slug's
-    scope required.
+  - **A slug is a scope of its own wherever the form shows it (user, 2026-12-16).** Any field of `type: "slug"`
+    counts, whatever its name. A slug the server fills no longer makes the part around it filled, so a part with
+    `validationScope` can be emptied. A slug the editor changes is sent and checked alone. With
+    `validationScope: "document"` it stays in the one scope.
+    - A singleton's rule that reads a slug and another field reads two scopes, so it takes `null` (E12).
+    - Rejected: a slug that does not count in an empty part, and stays in its scope otherwise. A changed slug
+      would still need the fields beside it.
+    - Rejected: a place in the side column that the plugin gives to every slug. A drawer has no such column, and a
+      host may want the slug under the title. A section with `position: "side"` already does it.
+  - Rejected: the filled slug sent with the source by the form. The server builds it from the same source.
 - **E15. The host sets the scopes in the layout (user, 2026-12-15).** `validationScope` on a collection is
   `"section"`, the default, or `"document"`. On a tab, a collapsible or a group, `true` takes that part out of
   the section's scope. A field belongs to the nearest such part around it. A row and a component node take no
@@ -599,6 +607,8 @@ the stored `document`.
 | A component that reads a field of another section | it gets the stored value, or an empty one before the first save | unit test of the document's value, Admin walkthrough |
 | A `placeholderFrom` that names a field of another section | no placeholder, as between two drawers today | none, a known limit |
 | A first save whose section has the source of a slug in another section | the slug is filled and checked, and the rest of its section is not | unit test of the step |
+| A slug and a required field in a tab that is a scope of its own, both emptied while the title is stored | passes. The slug is built from the title again, and the required field is empty | unit test of the step, Admin browser test |
+| A slug changed alone, while a required field of its section is empty | passes, and only the slug is sent | unit tests of the step and of `pickChangedScopes`, Admin browser test |
 | A title typed in a list's document, while the empty slug in another scope follows it | the slug's scope is not sent, and the server fills the slug | unit tests of `pickChangedScopes` and of `prepareCmsDocumentInputStep`, Admin walkthrough |
 | A slug sent empty whose source is in another section | an edit builds it from the stored source. Before the source is saved, the slug stays empty | existing unit tests of `prepareCmsDocumentInputStep` |
 | The create of a singleton through the API without a column the model requires | 400 at the field | existing HTTP test, the FAQ without its title |
@@ -1029,4 +1039,5 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
 - 2026-12-15 - P2.7: the document's form stays open after its own save and publish, and remembers the version its values come from.
 - 2026-12-15 - A select can be emptied with **Clear**, and `admin.clearable` sets it for a select and a combobox, so a part that is a scope of its own can be left empty again (E15).
 - 2026-12-16 - Review: a form opens only with values read after it was opened, and then stays open (E19).
+- 2026-12-16 - Review: a slug is a scope of its own wherever the form shows it (E14).
 - 2026-12-16 - Review: a field with its `defaultValue` counts as empty in a part that is a scope of its own (E15).
