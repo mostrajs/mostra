@@ -79,22 +79,22 @@ test.describe(
       page,
     }) => {
       const { id } = await createDocument(page.request, "recipe", {
-        title: "Goulash",
-        notes: "Brown the meat",
+        title: "Moussaka",
+        notes: "Salt the aubergines",
         status: "tested",
       })
       const slug = page.getByRole("textbox", { name: /^Slug/ })
       await page.goto(`/app/cms/recipe/recipe/${id}`)
 
       await test.step("unlock the slug and change it", async () => {
-        await expect(slug).toHaveValue("goulash")
+        await expect(slug).toHaveValue("moussaka")
         await page.getByRole("button", { name: "Unlock" }).click()
-        await slug.fill("beef-goulash")
+        await slug.fill("greek-moussaka")
       })
 
       await test.step("save the slug alone", async () => {
         expect(await saveDocument(page)).toEqual({
-          slug: "beef-goulash",
+          slug: "greek-moussaka",
           mostra_base_version: 1,
         })
       })

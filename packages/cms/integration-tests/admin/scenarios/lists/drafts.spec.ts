@@ -37,10 +37,11 @@ test.describe(
         ).toBeVisible()
         await page.getByRole("textbox", { name: /^Title/ }).fill("Beef goulash")
 
-        expect(await saveDocument(page)).toMatchObject({
-          title: "Beef goulash",
-          slug: "goulash",
-        })
+        const body = await saveDocument(page)
+
+        expect(body).toMatchObject({ title: "Beef goulash" })
+        // The slug did not change, and it is checked and sent apart from its section.
+        expect(body).not.toHaveProperty("slug")
       })
 
       await test.step("publish it", async () => {

@@ -141,16 +141,31 @@ medusaIntegrationTestRunner({
         })
       })
 
-      it("refuses the slug alone, which is in the description's section, until the description is stored", async () => {
-        const refused = await updateTag({ slug: "mild" })
-        await updateTag({ description: "Hot" })
+      it("saves the slug alone, although it is in the description's section, and refuses the description sent empty", async () => {
         const saved = await updateTag({ slug: "mild" })
+        const refused = await updateTag({ description: null })
 
-        expect(refused.status).toBe(400)
-        expect(refused.data.message).toBe("description: Required")
         expect(saved.status).toBe(200)
         expect(saved.data.document).toMatchObject({
           slug: "mild",
+          description: null,
+        })
+        expect(refused.status).toBe(400)
+        expect(refused.data.message).toBe("description: Required")
+      })
+
+      it("builds a slug that is stored empty from the stored name, whatever the save sends", async () => {
+        const [tag] = await getContainer()
+          .resolve<TestContentModuleService>(TEST_CONTENT_MODULE)
+          .createTestTags([{ name: "Spicy", slug: null }])
+        id = tag.id
+
+        const updated = await updateTag({ description: "Hot" })
+
+        expect(updated.status).toBe(200)
+        expect(updated.data.document).toMatchObject({
+          name: "Spicy",
+          slug: "spicy-2",
           description: "Hot",
         })
       })
