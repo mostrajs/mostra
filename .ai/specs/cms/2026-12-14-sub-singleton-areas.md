@@ -310,8 +310,6 @@ of its areas stay in its tables until the host drops them.
 - [ ] The page has no **Delete**, and a delete through the API is refused.
 - [ ] The Store API returns the singleton's areas when `fields` asks for them.
 - [ ] `@mostrajs/cms/admin-extensions` exports `SINGLETON_ID`.
-- [ ] `docs/collections.md`, `docs/admin.md` and `docs/blocks.md` describe `edit` on a singleton, and
-  `docs/admin.md` the address of a singleton's page.
 
 ## Phasing
 
@@ -328,7 +326,7 @@ tests of 1a pass. The walkthrough of 1b passes in the first host.
   test module proves the writes and the store read.
 - **1b The singleton's page.** The page, the form from `null` and its refused first save, no action
   menu, the singleton's card on the route's page, and the export of `SINGLETON_ID`.
-- **1c Docs and release.** The three docs pages and a changeset.
+- **1c Release.** A changeset.
 
 ## Implementation Plan
 
@@ -468,17 +466,17 @@ tests of 1a pass. The walkthrough of 1b passes in the first host.
      `singleton-documents.spec.ts` that saves the FAQ's questions alone.
    - **Verified:** 2026-12-15, the user ran `singleton-documents.spec.ts`, and it passed.
 
-#### 1c Docs and release
+#### 1c Release
 
 Moved to [sub-section-edit-mode](./2026-12-15-sub-section-edit-mode.md), Phase 5 (user, 2026-12-15): both
-sub-specs go out in one pull request, so the docs and the changeset are written once. That sub-spec also
+sub-specs go out in one pull request, so the changeset is written once. That sub-spec also
 changes S2 and S7 here: the mode is set per section, and each section has its card.
 
 ## Short Tracker
 
 - `done` - 1a: P1.1 to P1.3
 - `done` - 1b: P1.4 to P1.10
-- `pending` - Phase 1 / 1c: the docs and the changeset, in Phase 5 of `sub-section-edit-mode`
+- `pending` - Phase 1 / 1c: the changeset, in Phase 5 of `sub-section-edit-mode`
 
 ## Short Changelog
 

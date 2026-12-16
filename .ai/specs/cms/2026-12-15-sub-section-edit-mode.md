@@ -632,7 +632,7 @@ block each other. The host moves such a singleton to `admin.edit: "page"` and fi
 
 - `sub-singleton-areas`: the singleton's page, the form from `null`, and areas in a singleton. Its
   walkthrough and its HTTP test end before Phase 1 starts, so a problem found here is not one of its own.
-  Both go out in one pull request, and the docs and the changeset are written once, here.
+  Both go out in one pull request, and the changeset is written once, here.
 - This sub-spec settles "Saving part of a document without drafts while a required field is empty" of the
   main spec's Implementation Order (E3).
 
@@ -658,7 +658,6 @@ block each other. The host moves such a singleton to `admin.edit: "page"` and fi
 - [ ] A part that is a scope of its own names the fields it needs, and their labels say when they are required.
 - [ ] A list, with drafts and without, in a drawer and on its page, looks as before and saves every change.
 - [ ] Medusa does not start with a config this spec refuses, and the message says what to change.
-- [ ] The docs describe `edit` on a section and `validationScope`, and that the store may read an incomplete document.
 
 ## Phasing
 
@@ -671,7 +670,7 @@ and the user checks it before the next phase starts.
 | 2. The forms | a save needs only the changed scopes, and toasts name the place |
 | 3. The cards and the marks | the route's page shows every section, and what is incomplete |
 | 4. The config | a section opens in its own way |
-| 5. The docs and the release | nothing |
+| 5. The release | nothing |
 
 Every exit gate includes `yarn lint`, `yarn typecheck`, `yarn typecheck:admin`, `yarn format:check` and
 `yarn test:unit`.
@@ -718,13 +717,16 @@ every tab, so a save is never less strict than the config says.
   config can ask for it yet.
 - **4b The config opens.** A section takes `edit`, and a singleton with areas no longer needs `"page"`.
 
-### Phase 5 - The docs and the release
+### Phase 5 - The release
 
 **Goal:** a host reads what changed and what to do.
 
 **Prerequisites:** Phase 4.
 
-**Exit gate:** the docs and the changeset of both sub-specs are reviewed.
+**Exit gate:** the changeset of both sub-specs is reviewed.
+
+The docs are no step of this spec. They are reviewed against the whole branch once its code is ready for its pull
+request, and go out in a pull request of their own, as SDLC.md says (user, 2026-12-16).
 
 ## Implementation Plan
 
@@ -992,19 +994,7 @@ every tab, so a save is never less strict than the config says.
 
 ### Phase 5
 
-1. **P5.1 - The docs**
-   - **Outcome:** the docs cover both sub-specs.
-   - **Areas:** `docs/collections.md` ("Singletons", "Singleton errors"), `docs/admin.md` (the edit modes,
-     the addresses with `SINGLETON_ID`), `docs/blocks.md` (the error list), `docs/fields.md` ("Required
-     fields"), `docs/validation.md` ("Rule timing", "Rule input"), `docs/field-components.md`
-     (`useDocumentValue`), `docs/forms.md` (the nodes' keys, "Values out of sight"),
-     `docs/events-and-hooks.md` (the body a hook gets), `docs/store-api.md`,
-     `docs/admin-api.md`, `docs/workflows.md`, `docs/user-guide/`. `docs/options/index.md` ("Emptying the
-     field") says that a field with `clearable: false` keeps its part with `validationScope` from being emptied
-     again.
-   - **Verification:** `yarn format:check`, and a review with `codee-medusa-plugin-docs`.
-
-2. **P5.2 - The changeset**
+1. **P5.1 - The changeset**
    - **Outcome:** the release names what changes for a host.
    - **Areas:** `.changeset/`.
    - **Changes:** one changeset for `@mostrajs/cms` with areas in singletons, `edit` on a section,
@@ -1019,6 +1009,7 @@ every tab, so a save is never less strict than the config says.
 - `pending` - Phase 3 / P3.4: the walkthrough of the cards and the marks in the first host
 - `done` - Phase 4 / P4.1 to P4.3
 - `in_progress` - Phase 4 / P4.4: the first host's config is changed and works in general (user, 2026-12-15). The rows of the edge cases are not confirmed one by one
+- `pending` - Phase 5 / P5.1: the changeset
 
 ## Short Changelog
 
