@@ -160,8 +160,8 @@
       "sourceType": "github"
     },
     "codee-ts-code-conventions": {
-      "commit": "01a466ddb05c88dbc9374d8e252029e9a4bdfa74",
-      "computedHash": "a97c9a256b449787a97f71ed4c0dcb5e950d23f2ab417a142c007753fde0163a",
+      "commit": "d4401a1ade237eef89e98703bd48bf3bac552aa3",
+      "computedHash": "b6aa9e23016a2c0a369f95c1ae7a1a08ba6e850d52afae5b87b28fc9407a9245",
       "installMode": "copy",
       "skillPath": "general/codee-ts-code-conventions/SKILL.md",
       "source": "codee-sh/codee-skills",
