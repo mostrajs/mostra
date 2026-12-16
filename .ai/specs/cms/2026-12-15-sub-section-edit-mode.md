@@ -243,8 +243,8 @@ Paths are written from `packages/cms/`.
   - A list keeps today's check of the sent areas alone. Its create form shows no areas, so a new document
     may have none, and a later save of its title must still pass.
 - **E14. A slug follows its source across scopes (user, 2026-12-15, the edit added after).** A singleton's
-  first save fills every empty slug whose source it has, as a create does today. An edit does the same when
-  the body has the source and the stored slug is empty. Only what the client sent decides the touched
+  first save fills every empty slug whose source it has, as a create does today. An edit fills every slug that is
+  stored empty, from the source in the body or else the stored one (user, 2026-12-16). Only what the client sent decides the touched
   scopes, and a slug the form wrote by itself is no change of the editor's. The filled slug is checked by its
   own field, without the rest of its scope.
   - **A slug is a scope of its own wherever the form shows it (user, 2026-12-16).** Any field of `type: "slug"`
@@ -614,6 +614,7 @@ the stored `document`.
 | A slug and a required field in a tab that is a scope of its own, both emptied while the title is stored | passes. The slug is built from the title again, and the required field is empty | unit test of the step, Admin browser test |
 | A slug changed alone, while a required field of its section is empty | passes, and only the slug is sent | unit tests of the step and of `pickChangedScopes`, Admin browser test |
 | A title typed in a list's document, while the empty slug in another scope follows it | the slug's scope is not sent, and the server fills the slug | unit tests of `pickChangedScopes` and of `prepareCmsDocumentInputStep`, Admin walkthrough |
+| A document stored with a title and no slug, and an edit that sends neither | the slug is built from the stored title, and the form shows the saved one | unit test of `prepareCmsDocumentInputStep` |
 | A slug sent empty whose source is in another section | an edit builds it from the stored source. Before the source is saved, the slug stays empty | existing unit tests of `prepareCmsDocumentInputStep` |
 | The create of a singleton through the API without a column the model requires | 400 at the field | existing HTTP test, the FAQ without its title |
 | Two editors save two sections of a saved singleton | both saves stay, as each sends its own fields | HTTP test |
@@ -1044,5 +1045,6 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
 - 2026-12-15 - A select can be emptied with **Clear**, and `admin.clearable` sets it for a select and a combobox, so a part that is a scope of its own can be left empty again (E15).
 - 2026-12-16 - Review: a form opens only with values read after it was opened, and then stays open (E19).
 - 2026-12-16 - Review: a rule inside one scope that does not take `null` is described, not refused (E12).
+- 2026-12-16 - Review: any edit fills a slug that is stored empty from the stored source (E14).
 - 2026-12-16 - Review: a slug is a scope of its own wherever the form shows it (E14).
 - 2026-12-16 - Review: a field with its `defaultValue` counts as empty in a part that is a scope of its own (E15).

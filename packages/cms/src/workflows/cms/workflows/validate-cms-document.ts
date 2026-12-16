@@ -80,7 +80,7 @@ export const validateCmsDocumentWorkflow = createWorkflow(
     const stored = transform({ row, latestList }, ({ row, latestList }) =>
       row ? { ...row, ...(latestList?.versions[0]?.snapshot ?? {}) } : undefined
     )
-    // A slug sent empty is built from the source the document will have, sent or stored.
+    // An empty slug is built from the source the document will have, sent or stored.
     const current = transform({ input, stored }, ({ input, stored }) => ({
       ...stored,
       ...input.document,

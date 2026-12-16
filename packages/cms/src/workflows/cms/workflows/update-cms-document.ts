@@ -127,7 +127,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       ({ stored, options }) =>
         !options.drafts || stored.mostra_status !== "published"
     ).then(() => {
-      // A slug sent empty is built from the source the document will have, sent or stored.
+      // An empty slug is built from the source the document will have, sent or stored.
       const current = transform({ input, stored }, ({ input, stored }) => ({
         ...stored,
         ...input.document,

@@ -191,14 +191,32 @@ describe("prepareCmsDocumentInputStep", () => {
     expect(filled_slugs).toEqual(["slug"])
   })
 
-  it("leaves a slug stored empty when the edit sends no source for it", async () => {
-    const { values } = await runStep({ notes: "Simmer" }, {}, undefined, {
+  it("fills a slug stored empty from the stored source when the edit sends neither", async () => {
+    const { values, filled_slugs } = await runStep(
+      { notes: "Simmer" },
+      { slug: ["soup"] },
+      undefined,
+      { id: "trec_1", title: "Soup", slug: null }
+    )
+
+    expect(values).toEqual({ notes: "Simmer", slug: "soup-2" })
+    expect(filled_slugs).toEqual(["slug"])
+  })
+
+  it("leaves a slug stored empty without a source, or when the edit empties the source", async () => {
+    const withoutSource = await runStep({ notes: "Simmer" }, {}, undefined, {
+      id: "trec_1",
+      title: null,
+      slug: null,
+    })
+    const emptiedSource = await runStep({ title: null }, {}, undefined, {
       id: "trec_1",
       title: "Soup",
       slug: null,
     })
 
-    expect(values).toEqual({ notes: "Simmer" })
+    expect(withoutSource.values).toEqual({ notes: "Simmer" })
+    expect(emptiedSource.values).toEqual({ title: null })
   })
 
   it("leaves a slug the edit does not send as stored", async () => {
