@@ -232,8 +232,8 @@ models have a default on a listed column.
 
 ## Dependencies
 
-- `sub-section-edit-mode`: the validation scopes of a save (D42). An optional scope whose fields hold only their
-  defaults should count as empty (E15). That change belongs to that sub-spec and needs `defaultValue` first.
+- `sub-section-edit-mode`: the validation scopes of a save (D42). An optional scope whose fields
+  have only their defaults counts as empty (E15). That rule belongs to that sub-spec and uses `defaultValue`.
 - `sub-config-start-check` is not needed. It moves every check of the config to the start, V6 among them.
 
 ## Acceptance Criteria

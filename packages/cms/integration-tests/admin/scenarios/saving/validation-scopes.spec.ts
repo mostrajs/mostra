@@ -116,16 +116,17 @@ test.describe(
       })
       await page.goto(`/app/cms/recipe/recipe/${id}`)
 
-      await test.step("empty both of its fields", async () => {
+      await test.step("empty its fields but the one that keeps its default", async () => {
         await page.getByRole("tab", { name: "Kitchen" }).click()
         await page.getByRole("spinbutton", { name: /^Servings/ }).fill("")
         await page.getByRole("combobox", { name: /^Kitchen status/ }).click()
         await page.getByRole("option", { name: "Clear" }).click()
       })
 
-      await test.step("save, and both are sent empty", async () => {
+      await test.step("save, and they are sent empty beside the default", async () => {
         expect(await saveDocument(page)).toEqual({
           servings: null,
+          difficulty: "easy",
           status: null,
           mostra_base_version: expect.any(Number),
         })
@@ -191,6 +192,47 @@ test.describe(
 
         await expect(kitchen.getByText("(Required to publish)")).toBeVisible()
         await expect(kitchenTab.getByText("Incomplete")).toBeHidden()
+      })
+    })
+
+    test("a field with its defaultValue leaves a tab with validationScope empty, another value does not", async ({
+      page,
+    }) => {
+      const { id } = await createDocument(page.request, "recipe", {
+        title: "Shakshuka",
+        notes: "Crack the eggs last",
+        status: "tested",
+      })
+      await updateDocument(page.request, "recipe", id, {
+        status: null,
+        mostra_base_version: 1,
+      })
+      const kitchenTab = page.getByRole("tab", { name: /^Kitchen/ })
+      const kitchen = page.getByRole("tabpanel", { name: /^Kitchen/ })
+      const difficulty = page.getByRole("combobox", { name: /^Difficulty/ })
+      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await kitchenTab.click()
+
+      await test.step("the default alone requires nothing", async () => {
+        await expect(difficulty).toHaveText("Easy")
+        await expect(kitchen.getByText("(Required to publish)")).toBeVisible()
+        await expect(kitchenTab.getByText("Incomplete")).toBeHidden()
+      })
+
+      await test.step("pick another option, and the required field is missing", async () => {
+        await difficulty.click()
+        await page.getByRole("option", { name: "Hard" }).click()
+
+        await expect(kitchenTab.getByText("Incomplete")).toBeVisible()
+        await expect(kitchen.getByText("(Required to publish)")).toBeHidden()
+      })
+
+      await test.step("pick the default again, and the tab is empty", async () => {
+        await difficulty.click()
+        await page.getByRole("option", { name: "Easy" }).click()
+
+        await expect(kitchenTab.getByText("Incomplete")).toBeHidden()
+        await expect(kitchen.getByText("(Required to publish)")).toBeVisible()
       })
     })
 

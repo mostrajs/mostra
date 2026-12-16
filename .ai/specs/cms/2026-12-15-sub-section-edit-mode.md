@@ -262,6 +262,13 @@ Paths are written from `packages/cms/`.
     and the create of a list's document still need every required field.
     - Rejected: `serverPublishValidation` in the host. A collection without drafts has the same problem, as
       each of its saves is checked as a publish.
+  - **A field with its `defaultValue` counts as empty (user, 2026-12-16).** The first save of another section
+    stores the defaults of this part, though nobody filled the part in. This holds for a nullable column too,
+    and a switch that is on by default counts as empty both on and off. So a default an editor picked on purpose
+    does not make the part's required fields needed either. A `NOT NULL` column sent empty is still refused with
+    `Required`.
+    - Rejected: such a part never passes empty. One field with a default would take the choice from the whole
+      part.
   - A block is checked whole, and a layout node of a block takes no `validationScope`. Scopes inside a block
     are left for later.
 - **E16. An error names its field, and the config gives the place (2026-12-15).** The answer of a save and of
@@ -560,6 +567,7 @@ the stored `document`.
 | A field of one tab, while another tab of the same scope misses a required field | 400 at that field, and its tab shows the count | unit test of the step, Admin walkthrough |
 | An optional field filled in a tab that is a scope of its own, its required field empty | 400 at the required field | unit test of the step, Admin walkthrough |
 | A tab that is a scope of its own, emptied field by field, each save after the other | passes once the whole tab is empty, and is refused while an optional field is left without the required one | unit tests of the step and of the form's schema, Admin walkthrough |
+| A tab that is a scope of its own, its required field empty and another field with its `defaultValue` | passes, and neither the tab nor the card shows "Incomplete" | unit tests of `isInEmptyScope`, `describeScope`, `isSectionComplete` and of the step, Admin browser test |
 | The first optional field filled in an empty tab that is a scope of its own | the required field's label loses "(Required to publish)", and the tab shows "Incomplete" | unit test of the helper, Admin walkthrough |
 | The same tab empty at a publish | 400 at its required field | unit test of the step |
 | A change undone before the save | its scope is not sent | unit test of `pickChangedScopes` |
@@ -1021,3 +1029,4 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
 - 2026-12-15 - P2.7: the document's form stays open after its own save and publish, and remembers the version its values come from.
 - 2026-12-15 - A select can be emptied with **Clear**, and `admin.clearable` sets it for a select and a combobox, so a part that is a scope of its own can be left empty again (E15).
 - 2026-12-16 - Review: a form opens only with values read after it was opened, and then stays open (E19).
+- 2026-12-16 - Review: a field with its `defaultValue` counts as empty in a part that is a scope of its own (E15).

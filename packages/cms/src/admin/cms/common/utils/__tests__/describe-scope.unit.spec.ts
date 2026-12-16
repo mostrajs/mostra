@@ -52,6 +52,25 @@ describe("describeScope", () => {
     }
   )
 
+  it("is empty while its filled fields have their defaults", () => {
+    const withDefault = fields.map((field) =>
+      field.name === "note" ? { ...field, defaultValue: "Ring" } : field
+    )
+
+    expect(
+      describeScope({ fields: withDefault, drafts: true }, scope, {
+        ...empty,
+        note: "Ring",
+      })
+    ).toMatchObject({ required: "publish", isIncomplete: false })
+    expect(
+      describeScope({ fields: withDefault, drafts: true }, scope, {
+        ...empty,
+        note: "Knock",
+      })
+    ).toMatchObject({ required: "always", isIncomplete: true })
+  })
+
   it("is complete once every field a save requires is filled in, whatever a publish needs", () => {
     expect(
       describeScope({ fields, drafts: true }, scope, { ...empty, days: 0 })

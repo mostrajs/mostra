@@ -55,6 +55,7 @@ test.describe(
       await test.step("save the typed value from the version just saved", async () => {
         expect(await saveDocument(page)).toEqual({
           servings: 3,
+          difficulty: "easy",
           status: "tested",
           mostra_base_version: 2,
         })
@@ -90,6 +91,7 @@ test.describe(
         await expect(servings).toHaveValue("6")
         expect(await saveDocument(page)).toEqual({
           servings: 6,
+          difficulty: "easy",
           status: "tested",
           mostra_base_version: 2,
         })

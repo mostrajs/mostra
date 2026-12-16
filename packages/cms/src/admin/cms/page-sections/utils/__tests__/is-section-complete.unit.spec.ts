@@ -58,6 +58,19 @@ describe("isSectionComplete", () => {
     ).toBe(true)
   })
 
+  it("needs no required field of an optional scope that has only its defaults", () => {
+    const fields = [{ ...note, defaultValue: "Hi" }, days]
+    const scopes = [{ names: ["note", "days"], optional: true as const }]
+
+    expect(
+      isSectionComplete(
+        { fields, areas: [] },
+        scopes,
+        buildFieldDefaults(fields)
+      )
+    ).toBe(true)
+  })
+
   it("needs nothing more before the first save when the required field has a default", () => {
     const fields = [{ ...title, defaultValue: "Our shop" }, note]
     const scopes = [{ names: ["title", "note"] }]

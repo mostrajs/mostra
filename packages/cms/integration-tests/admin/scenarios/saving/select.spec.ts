@@ -51,6 +51,7 @@ test.describe(
       })
       const difficulty = page.getByRole("combobox", { name: /^Difficulty/ })
       await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.getByRole("tab", { name: "Kitchen" }).click()
 
       await expect(difficulty).toHaveText("Easy")
       await difficulty.click()

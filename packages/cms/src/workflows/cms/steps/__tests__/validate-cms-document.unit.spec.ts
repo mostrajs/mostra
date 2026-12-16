@@ -899,6 +899,26 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     ).toEqual([])
   })
 
+  it("takes a tab that is a scope of its own while its other field keeps its default", async () => {
+    const config = buildRecipeConfig((recipe, delivery) => {
+      delivery.fields = ["difficulty", "status"]
+      Object.assign(recipe.admin!.sections![2], { fields: ["servings"] })
+    })
+
+    expect(
+      await listSaveErrors("recipe", config, {
+        document: { difficulty: "easy", status: null },
+        stored: { ...stored, difficulty: "hard" },
+      })
+    ).toEqual([])
+    expect(
+      await listSaveErrors("recipe", config, {
+        document: { difficulty: "hard", status: null },
+        stored: { ...stored, difficulty: "easy" },
+      })
+    ).toEqual(["status: Required"])
+  })
+
   it("refuses a required field emptied while a stored one of its tab stays filled", async () => {
     expect(
       await listSaveErrors("recipe", buildRecipeConfig(), {

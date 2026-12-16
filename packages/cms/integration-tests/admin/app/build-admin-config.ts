@@ -4,11 +4,12 @@ import type { Config } from "../../../src/lib/config/types/config"
 import { buildTestConfig } from "../../modules/test-content/cms-config"
 
 /** The recipe's fields outside its first tab. */
-const OTHER_TABS_FIELDS = ["notes", "servings", "status"]
+const OTHER_TABS_FIELDS = ["notes", "servings", "difficulty", "status"]
 
 /**
  * Lays the recipe's first section out in three tabs: **Basics**, **Notes** with a required field, and
- * **Kitchen**, a validation scope of its own with an optional field and a required select.
+ * **Kitchen**, a validation scope of its own with an optional field, a select with a default and a required
+ * select.
  *
  * @param recipe - The recipe's config.
  * @returns The config with the tabs.
@@ -37,7 +38,7 @@ const buildRecipeWithTabs = (recipe: CollectionConfig): CollectionConfig => {
                 {
                   label: "Kitchen",
                   validationScope: true,
-                  fields: ["servings", "status"],
+                  fields: ["servings", "difficulty", "status"],
                 },
               ],
             },

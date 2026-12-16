@@ -39,6 +39,7 @@ test.describe(
 
         expect(await saveDocument(page)).toEqual({
           servings: 4,
+          difficulty: "easy",
           status: "tested",
           mostra_base_version: expect.any(Number),
         })
