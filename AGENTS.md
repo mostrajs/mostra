@@ -21,6 +21,9 @@ rules are in [CODE_REVIEW.md](CODE_REVIEW.md).
 - **MUST read the `AGENTS.md` of every package the task changes** before changing code in it.
 - **MUST check `.ai/specs/`** before implementing any non-trivial feature. Follow `codee-spec-writing` for
   spec creation, updates, lifecycle changes, and review workflows.
+- **MUST review code with `codee-code-review`** when the user asks for a review, in any language and
+  whatever the words. A review built into the agent runs only when the user calls it by its command.
+- **MUST read the branch's review note** before fixing what a review found: [CODE_REVIEW.md](CODE_REVIEW.md#keeping-the-findings).
 - **MUST inspect the existing implementation** and related tests before deciding where to make changes.
 - **MUST identify the smallest focused change** that satisfies the request. Prefer what Medusa already
   provides over a helper, and add a file only when the current step needs it.
