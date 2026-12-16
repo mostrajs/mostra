@@ -178,12 +178,17 @@ request for a review is also the order to write this note.
 
 ## Reporting a review
 
-State what you actually checked and what you ran: the skills and references you loaded, the files no
-Skill Router row matches, and each check that did not run, with the reason. A finding without a concrete
-failure path is a question, not a finding.
+Keep the report short enough to read in a minute. The details are in the note. It has:
 
-Name the scope, and list every section of this file as done or skipped, with the reason for each skipped one.
-Say how many files the scope has and how many you read in full. Name each file you left out, with the reason.
+1. **The verdict:** whether the scope is ready to merge, the number of open blockers and majors, and the
+   result of the gate.
+2. **The new findings:** one sentence for each blocker and major, saying what goes wrong for a user or a
+   caller. For the minor ones, only their number.
+3. **What was not checked:** files, sections of this file, skills and tests, each with the reason. Leave
+   out what was checked.
+
+Add a table or a list of what was checked only when the user asks for it. A finding without a concrete
+failure path is a question, not a finding.
 
 For a finding of "Reuse and redundancy", the failure path is the list of the places that repeat the code, the
 search that found no use, or what a reader takes the name for.
