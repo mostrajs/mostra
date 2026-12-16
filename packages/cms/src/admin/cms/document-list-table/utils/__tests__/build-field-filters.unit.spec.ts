@@ -11,14 +11,27 @@ const FIELDS: Field[] = [
     kind: "select",
     label: "Market",
     searchable: false,
+    nullable: true,
     options: [
       { value: "pl", label: "Poland" },
       { value: "cz", label: "Czechia" },
       { value: "de", label: "Germany" },
     ],
   },
-  { name: "vegan", kind: "boolean", label: "Vegan", searchable: false },
-  { name: "title", kind: "text", label: "Title", searchable: true },
+  {
+    name: "vegan",
+    kind: "boolean",
+    label: "Vegan",
+    searchable: false,
+    nullable: true,
+  },
+  {
+    name: "title",
+    kind: "text",
+    label: "Title",
+    searchable: true,
+    nullable: true,
+  },
 ]
 
 describe("buildFieldFilters", () => {

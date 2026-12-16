@@ -59,7 +59,7 @@ export type UpdateCmsDocumentInput = {
  *
  * A save checks the validation scopes `document` touches, each whole, over the stored values, so an
  * empty required field of another scope does not refuse it. With `validationScope: "document"` every
- * save checks the whole document.
+ * save checks the whole document. The config's defaults go to new blocks alone.
  *
  * Step order:
  *   1. getCmsCollectionStep - reads whether the collection has drafts
@@ -161,6 +161,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         document: prepared.values,
         areas: prepared.areas,
         submitted,
+        filled_slugs: prepared.filled_slugs,
         taken,
         stored,
         media,
@@ -229,6 +230,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         document: prepared.values,
         areas: prepared.areas,
         submitted,
+        filled_slugs: prepared.filled_slugs,
         taken: {},
         stored: base,
         mode: "shape",

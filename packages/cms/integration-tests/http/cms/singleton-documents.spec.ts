@@ -16,7 +16,7 @@ type ResponseError = { response: { status: number; data: { message: string } } }
  * The routes of a singleton, the test module's settings: the store reads none before the first create,
  * the first create and an update pass, and a second create and a delete answer 400. A save needs the
  * required fields of the sections it changes alone, and so does the `validate` route, which checks the
- * body over the stored document. The FAQ, a
+ * body over the stored document. A first save stores the defaults of the fields it leaves out. The FAQ, a
  * singleton with areas, is created with its blocks, keeps what a save leaves out, and refuses a first
  * create without its required title.
  *
@@ -113,6 +113,36 @@ medusaIntegrationTestRunner({
         expect(created.status).toBe(200)
         expect(await readSettings()).toEqual([
           expect.objectContaining({ title: "Main", featured_note: null }),
+        ])
+      })
+
+      it("stores the default of a section the first save leaves out", async () => {
+        const created = await createSettings({ featured_note: "Free delivery" })
+
+        expect(created.status).toBe(200)
+        expect(created.data.document).toMatchObject({
+          title: "Our shop",
+          featured_note: "Free delivery",
+        })
+        expect(await readSettings()).toEqual([
+          expect.objectContaining({ title: "Our shop" }),
+        ])
+      })
+
+      it("keeps a default emptied at the first save empty, at a later save too", async () => {
+        const created = await createSettings({ title: null })
+        const updated = await updateSettings(created.data.document.id, {
+          featured_note: "Free delivery",
+        })
+
+        expect(created.status).toBe(200)
+        expect(created.data.document.title).toBeNull()
+        expect(updated.status).toBe(200)
+        expect(await readSettings()).toEqual([
+          expect.objectContaining({
+            title: null,
+            featured_note: "Free delivery",
+          }),
         ])
       })
 

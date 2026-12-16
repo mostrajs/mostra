@@ -1,5 +1,8 @@
 import type { SubmittedBlock } from "../../../lib/document/types/document-write"
-/** A document ready for validation: the editor's values and areas, and the authorship the plugin stamps. */
+/**
+ * A document ready for validation: the editor's values and areas, with the values the plugin added, and
+ * the authorship the plugin stamps.
+ */
 export type PreparedDocument = {
   values: Record<string, unknown>
   /** Each area the body holds, under its name; an area left out is kept as stored. */

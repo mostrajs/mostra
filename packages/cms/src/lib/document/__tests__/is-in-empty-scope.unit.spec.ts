@@ -2,9 +2,27 @@ import type { AnyField } from "../../field/types/field"
 import { isInEmptyScope } from "../is-in-empty-scope"
 
 const fields: AnyField[] = [
-  { name: "title", label: "Title", kind: "text", searchable: false },
-  { name: "note", label: "Note", kind: "text", searchable: false },
-  { name: "express", label: "Express", kind: "boolean", searchable: false },
+  {
+    name: "title",
+    label: "Title",
+    kind: "text",
+    searchable: false,
+    nullable: true,
+  },
+  {
+    name: "note",
+    label: "Note",
+    kind: "text",
+    searchable: false,
+    nullable: true,
+  },
+  {
+    name: "express",
+    label: "Express",
+    kind: "boolean",
+    searchable: false,
+    nullable: true,
+  },
 ]
 const scopes = [
   { names: ["title"] },

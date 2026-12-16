@@ -1,4 +1,4 @@
-import { isFilled } from "../../../../lib/document/is-filled"
+import { isFilled } from "../../../../lib/field/is-filled"
 import { isInEmptyScope } from "../../../../lib/document/is-in-empty-scope"
 import type { ValidationScope } from "../../../../lib/layout/types/validation-scope"
 import type { SectionCard } from "./list-section-cards"

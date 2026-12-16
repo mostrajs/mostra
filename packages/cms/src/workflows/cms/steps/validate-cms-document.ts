@@ -23,7 +23,7 @@ import type { TakenValues } from "../types/taken-values"
 export type ValidateCmsDocumentInput = {
   /** The collection's slug. */
   collection: string
-  /** The document's values, after the slugs are filled in. */
+  /** The document's values, after the defaults and the slugs are filled in. */
   document: Record<string, unknown>
   /**
    * Each area the body holds, under its name, when they are kept apart from `document`, which may hold
@@ -31,10 +31,15 @@ export type ValidateCmsDocumentInput = {
    */
   areas?: Record<string, SubmittedBlock[]>
   /**
-   * The names of the fields and areas in the body, before the slugs are filled in. Only their validation
+   * The names of the fields and areas in the body, before the server adds any. Only their validation
    * scopes are checked, each whole. Left out, as a publish leaves it, the whole document is checked.
    */
   submitted?: string[]
+  /**
+   * The names of the slugs the server filled, from `prepare-cms-document-input`, each checked whatever
+   * scope the body touches. The other values the server adds are not checked outside those scopes.
+   */
+  filled_slugs?: string[]
   taken: TakenValues
   /** The document as stored, when an existing one is edited; the values are checked over it. */
   stored?: Record<string, unknown>
@@ -130,7 +135,8 @@ const findRepeatedBlockErrors = (
 /**
  * Lists the fields and areas a save checks: those of every validation scope the body touches, the slugs
  * filled in by the server, whose scope the body may not touch, and on a singleton's create the fields
- * whose column the model requires, as no row can be written without them.
+ * whose column needs a value, as no row can be written without them. A default the server added is
+ * checked with its scope alone.
  *
  * @param collection - The document's collection.
  * @param input - The step's input.
@@ -139,7 +145,7 @@ const findRepeatedBlockErrors = (
  */
 const listSavedNames = (
   collection: RegistryCollection,
-  { document, submitted, stored }: ValidateCmsDocumentInput
+  { submitted, filled_slugs = [], stored }: ValidateCmsDocumentInput
 ): string[] | undefined => {
   if (
     !submitted ||
@@ -151,7 +157,7 @@ const listSavedNames = (
 
   return [
     ...listCheckedNames(collection.validationScopes, submitted),
-    ...Object.keys(document).filter((name) => !submitted.includes(name)),
+    ...filled_slugs,
     ...(stored ? [] : collection.requiredColumns),
   ]
 }
@@ -207,9 +213,9 @@ const findUnsentAreaErrors = (
  * With `submitted`, a save checks only the validation scopes the body touches, each whole: its fields,
  * its areas, and, in a singleton, the number of blocks stored in an area the body leaves out. An optional
  * scope, such as a tab with `validationScope`, passes when the save leaves all of it empty. A slug the
- * server filled in is checked alone, and a singleton's create needs the columns the model requires. A
- * field outside them blocks nothing, whatever it holds, though the collection's rules read it. The whole
- * document is checked without `submitted`, for a new document of a list, and in a collection whose
+ * server filled in is checked alone, and a singleton's create needs the columns that are not nullable
+ * and have no default. A field outside them blocks nothing, whatever it holds, though the collection's
+ * rules read it. The whole document is checked without `submitted`, for a new document of a list, and in a collection whose
  * `validationScope` is `"document"`.
  *
  * On an edit the body may leave fields out, so the document is checked as it will be after the write:

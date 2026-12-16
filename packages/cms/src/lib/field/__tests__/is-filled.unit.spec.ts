@@ -1,4 +1,4 @@
-import type { AnyField } from "../../field/types/field"
+import type { AnyField } from "../types/field"
 import { isFilled } from "../is-filled"
 
 const text: AnyField = {
@@ -6,12 +6,14 @@ const text: AnyField = {
   label: "Note",
   kind: "text",
   searchable: false,
+  nullable: true,
 }
 const richText: AnyField = {
   name: "body",
   label: "Body",
   kind: "richtext",
   searchable: false,
+  nullable: true,
 }
 
 /**

@@ -60,13 +60,18 @@ const recipeWithTabs = (ownScope: boolean): ClientCollection => {
  *
  * @param collection - The collection.
  * @param changes - The editor's changes to the document.
- * @param stored - The document; one without its required status when left out.
+ * @param stored - The document, with every column that is not nullable. One without its required status
+ * when left out.
  * @returns The names of the fields with an error.
  */
 const findErrors = (
   collection: ClientCollection,
   changes: Record<string, unknown>,
-  stored: Record<string, unknown> = { title: "Soup", notes: "Simmer" }
+  stored: Record<string, unknown> = {
+    title: "Soup",
+    notes: "Simmer",
+    difficulty: "easy",
+  }
 ) => {
   const { document } = buildEditDefaults(collection, stored)
   const picked = pickChangedScopes(

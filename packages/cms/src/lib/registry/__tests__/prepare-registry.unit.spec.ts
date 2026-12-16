@@ -652,6 +652,7 @@ describe("prepareRegistry", () => {
       type: "combobox",
       label: "Difficulty",
       options: [{ value: "easy", label: "Easy" }],
+      defaultValue: "easy",
     }
 
     expect(
@@ -1942,7 +1943,7 @@ describe("prepareRegistry", () => {
           serverPublishValidation: z.string(),
         }
       },
-      '"notes" is required by its column, so its field\'s "serverValidation" must refuse an empty value',
+      '"notes" is required by its column, so its field needs a "defaultValue", or a "serverValidation" that refuses an empty value',
     ],
     [
       "a column the database requires with a schema that lets an empty value through",
@@ -1953,7 +1954,7 @@ describe("prepareRegistry", () => {
           serverValidation: z.string().nullish(),
         }
       },
-      '"notes" is required by its column, so its field\'s "serverValidation" must refuse an empty value',
+      '"notes" is required by its column, so its field needs a "defaultValue", or a "serverValidation" that refuses an empty value',
     ],
     [
       "a required key, which the schemas replaced",
@@ -3765,6 +3766,7 @@ describe("prepareRegistry, on the Admin's texts", () => {
         { value: "easy", label: textOf("difficulty.easy") },
         { value: "hard", label: "Hard" },
       ],
+      defaultValue: "easy",
     }
     recipe.areas!.sections.label = textOf("recipe.sections")
     recipe.admin = {

@@ -1,12 +1,13 @@
+import { z } from "@medusajs/framework/zod"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { CMS_MODULE } from "../../../../modules/cms"
 import {
   type PrepareCmsDocumentInputInput,
+  type PrepareCmsDocumentInputOutput,
   prepareCmsDocumentInputStep,
 } from "../prepare-cms-document-input"
 import type { Config } from "../../../../lib/config/types/config"
 import type { TakenValues } from "../../types/taken-values"
-import type { PreparedDocument } from "../../types/prepared-document"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -16,6 +17,23 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
     createStep: (_nameOrConfig: unknown, invoke: unknown) => invoke,
   }
 })
+
+/** What a new recipe stores for the fields its body leaves out. */
+const LEFT_OUT = {
+  title: null,
+  slug: null,
+  servings: null,
+  vegan: false,
+  cooked_at: null,
+  difficulty: "easy",
+  status: null,
+  labels: null,
+  cover: null,
+  gallery: null,
+  notes: null,
+  summary: null,
+  related_recipe_id: null,
+}
 
 /**
  * Runs the step on the recipe collection, as the admin `user_1`.
@@ -32,7 +50,7 @@ const runStep = async (
   taken: TakenValues = {},
   config?: Config,
   stored?: Record<string, unknown>
-): Promise<PreparedDocument> => {
+): Promise<PrepareCmsDocumentInputOutput> => {
   const container = {
     resolve: jest.fn((registrationName: string) => {
       if (registrationName === CMS_MODULE) {
@@ -53,7 +71,7 @@ const runStep = async (
   const invoke = step as unknown as (
     stepInput: PrepareCmsDocumentInputInput,
     context: { container: typeof container }
-  ) => Promise<{ output: PreparedDocument }>
+  ) => Promise<{ output: PrepareCmsDocumentInputOutput }>
 
   return (
     await invoke(
@@ -65,9 +83,14 @@ const runStep = async (
 
 describe("prepareCmsDocumentInputStep", () => {
   it("fills an empty slug from its source", async () => {
-    const { values } = await runStep({ title: "Tomato soup", notes: "Simmer" })
+    const { values, filled_slugs } = await runStep({
+      title: "Tomato soup",
+      notes: "Simmer",
+    })
 
+    expect(filled_slugs).toEqual(["slug"])
     expect(values).toEqual({
+      ...LEFT_OUT,
       title: "Tomato soup",
       slug: "tomato-soup",
       notes: "Simmer",
@@ -102,26 +125,29 @@ describe("prepareCmsDocumentInputStep", () => {
   })
 
   it("keeps a submitted slug", async () => {
-    const { values } = await runStep(
+    const { values, filled_slugs } = await runStep(
       { title: "Soup", slug: "my-soup" },
       { slug: ["my-soup"] }
     )
 
     expect(values.slug).toBe("my-soup")
+    expect(filled_slugs).toEqual([])
   })
 
   it("leaves the slug empty when its source gives none", async () => {
-    const { values } = await runStep({ title: "!!!" })
+    const { values, filled_slugs } = await runStep({ title: "!!!" })
 
-    expect(values).not.toHaveProperty("slug")
+    expect(values.slug).toBeNull()
+    expect(filled_slugs).toEqual([])
   })
 
   it("stamps the actor as author, apart from the values", async () => {
     const prepared = await runStep({ notes: "Simmer" })
 
     expect(prepared).toEqual({
-      values: { notes: "Simmer" },
+      values: { ...LEFT_OUT, notes: "Simmer" },
       areas: {},
+      filled_slugs: [],
       mostra_created_by: "user_1",
       mostra_updated_by: "user_1",
     })
@@ -137,6 +163,7 @@ describe("prepareCmsDocumentInputStep", () => {
     expect(prepared).toEqual({
       values: { notes: "Simmer" },
       areas: {},
+      filled_slugs: [],
       mostra_updated_by: "user_1",
     })
   })
@@ -153,7 +180,7 @@ describe("prepareCmsDocumentInputStep", () => {
   })
 
   it("fills a slug stored empty when the edit sends its source", async () => {
-    const { values } = await runStep(
+    const { values, filled_slugs } = await runStep(
       { title: "Pie" },
       { slug: ["pie"] },
       undefined,
@@ -161,6 +188,7 @@ describe("prepareCmsDocumentInputStep", () => {
     )
 
     expect(values).toEqual({ title: "Pie", slug: "pie-2" })
+    expect(filled_slugs).toEqual(["slug"])
   })
 
   it("leaves a slug stored empty when the edit sends no source for it", async () => {
@@ -188,7 +216,77 @@ describe("prepareCmsDocumentInputStep", () => {
 
     const prepared = await runStep({ notes: "Simmer", sections })
 
-    expect(prepared.values).toEqual({ notes: "Simmer" })
+    expect(prepared.values).toEqual({ ...LEFT_OUT, notes: "Simmer" })
     expect(prepared.areas).toEqual({ sections })
+  })
+
+  it("keeps a default the editor emptied, sent as null", async () => {
+    const { values } = await runStep({ notes: "Simmer", difficulty: null })
+
+    expect(values.difficulty).toBeNull()
+  })
+
+  it("stores what the config gives, not the model's default", async () => {
+    const config = buildTestConfig()
+    // The model's own default of this column is "easy".
+    config.collections[0].fields!.difficulty = {
+      type: "select",
+      label: "Difficulty",
+      options: [{ value: "easy", label: "Easy" }],
+      serverValidation: z.string(),
+    }
+
+    const { values } = await runStep({ notes: "Simmer" }, {}, config)
+
+    expect(values.difficulty).toBeNull()
+  })
+
+  it("builds the slug from the source's default, with the first free suffix", async () => {
+    const config = buildTestConfig()
+    Object.assign(config.collections[0].fields!.title, {
+      defaultValue: "Daily soup",
+    })
+
+    const { values, filled_slugs } = await runStep(
+      { notes: "Simmer" },
+      { slug: ["daily-soup"] },
+      config
+    )
+
+    expect(values).toMatchObject({
+      title: "Daily soup",
+      slug: "daily-soup-2",
+    })
+    expect(filled_slugs).toEqual(["slug"])
+  })
+
+  it("gives a new block of a stored document its defaults, and a stored one nothing", async () => {
+    const config = buildTestConfig()
+    const step = config.blocks!.find(({ slug }) => slug === "step")!
+    Object.assign(step.fields!.heading, { defaultValue: "Next" })
+    const stored = {
+      id: "trec_1",
+      title: "Soup",
+      slug: "soup",
+      sections: [{ id: "tstep_1", mostra_block_type: "step", heading: null }],
+    }
+
+    const { values, areas } = await runStep(
+      {
+        sections: [
+          { id: "tstep_1", mostra_block_type: "step" },
+          { mostra_block_type: "step" },
+        ],
+      },
+      {},
+      config,
+      stored
+    )
+
+    expect(values).toEqual({})
+    expect(areas.sections).toEqual([
+      { id: "tstep_1", mostra_block_type: "step" },
+      { mostra_block_type: "step", heading: "Next" },
+    ])
   })
 })

@@ -132,11 +132,11 @@ export const prepareCollection = (
   validateSectionEdits(config, path)
 
   const requiredColumns = rowColumns
-    .filter(
-      (column) =>
-        isRequiredByModel(column) &&
-        fields.some(({ name }) => name === column.name)
-    )
+    .filter((column) => {
+      const field = config.fields?.[column.name]
+
+      return field && isRequiredByModel(column, field)
+    })
     .map(({ name }) => name)
   const validationScopes = listValidationScopes(
     sections,

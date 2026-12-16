@@ -3,16 +3,12 @@ import type { RegistryArea } from "../area/types/area"
 import type { ClientBlock } from "../block/types/block"
 import type { ClientCollection } from "../collection/types/collection"
 import { formatAreaCountMessage } from "./format-area-count-message"
-import { isFilled } from "./is-filled"
 import { isInEmptyScope } from "./is-in-empty-scope"
-import { isOptionsHookSource } from "../field/is-options-hook-source"
-import { buildTextSchema } from "../../shared/sanitize/build-text-schema"
-import { validateUrl } from "../../shared/sanitize/validate-url"
-import { validateDocument } from "../../shared/rich-text/validate/validate-document"
-import { DEFAULT_FEATURES } from "../../shared/rich-text/features/constants/default-features"
+import { buildValueSchema } from "../field/build-value-schema"
+import { findDefaultValue } from "../field/find-default-value"
+import { isFilled } from "../field/is-filled"
+import { isRefusedByColumn } from "../field/is-refused-by-column"
 import type { AnyField } from "../field/types/field"
-import { SLUG_FORMAT } from "../../shared/slug/constants/slug-format"
-import { DEFAULT_LINK_POLICY } from "../../shared/sanitize/constants/link-policy"
 import { REQUIRED_MESSAGE } from "./constants/document-schema"
 import type { DocumentSchemaMode } from "./types/document-schema"
 import type { FieldSchemas, ModelSchemas } from "../field/types/field-schemas"
@@ -23,8 +19,9 @@ export type DocumentSchemaOptions = {
   /** `shape` for every write, `publish` for a published document. */
   mode: DocumentSchemaMode
   /**
-   * The body is checked before the server fills each empty field that has a `from` column, so such a
-   * field is not required yet; the server checks it again once filled.
+   * The body is checked before the server fills each empty field that has a `from` column and each field
+   * left out that has a default, so such a field is not required yet. The server checks it again once
+   * filled.
    */
   beforeFill?: boolean
   /**
@@ -102,119 +99,6 @@ type AreaContext = {
   maxDepth: number
   /** Each block type's schema per level, so a type listed by several areas is built once. */
   built: Map<string, ObjectSchema>
-}
-
-/**
- * Builds the schema of a field holding several values: a list of its items, no longer than its `max`.
- *
- * @param z - The Zod instance of the caller.
- * @param item - The schema of one value.
- * @param max - The most values, or `undefined` for no limit.
- * @param tooMany - The message of a list longer than `max`.
- * @returns The list's schema.
- */
-const buildListSchema = (
-  z: Zod,
-  item: zod.ZodType,
-  max: number | undefined,
-  tooMany: string
-): zod.ZodType => {
-  const list = z.array(item)
-
-  // A refinement, not `.max()`: Zod 4 runs `.max()` on a text too, so a text would also be "too big".
-  return max === undefined
-    ? list
-    : list.refine((values) => values.length <= max, { message: tooMany })
-}
-
-/**
- * Builds the schema of one option of a select or a combobox: one of the values its config lists, or
- * any text from a hook, whose options are fetched in the browser and never reach the server.
- *
- * @param z - The Zod instance of the caller.
- * @param field - The select or combobox.
- * @returns The option's schema.
- */
-const buildOptionSchema = (z: Zod, field: AnyField): zod.ZodType =>
-  isOptionsHookSource(field.options)
-    ? buildTextSchema(z, { multiline: false })
-    : z.enum(
-        (field.options ?? []).map(({ value }) => value) as [string, ...string[]]
-      )
-
-/**
- * Builds the schema of a field's value, before it is made optional.
- *
- * @param z - The Zod instance of the caller.
- * @param field - The field.
- * @returns The value's schema.
- */
-const buildValueSchema = (z: Zod, field: AnyField): zod.ZodType => {
-  switch (field.kind) {
-    case "text":
-      return buildTextSchema(z, { multiline: field.input === "textarea" })
-    case "slug":
-      return z
-        .string()
-        .regex(SLUG_FORMAT, "Use lowercase letters, digits and hyphens")
-    case "number":
-      return z.number()
-    case "boolean":
-      return z.boolean()
-    case "date":
-      return z.union([z.date(), z.iso.datetime({ offset: true })])
-    case "select":
-      return buildOptionSchema(z, field)
-    case "combobox":
-      return field.multiple
-        ? buildListSchema(
-            z,
-            buildOptionSchema(z, field),
-            field.max,
-            `Choose at most ${field.max} options`
-          )
-        : buildOptionSchema(z, field)
-    case "text_list":
-      return z.array(buildTextSchema(z, { multiline: false }))
-    case "media":
-      return field.multiple
-        ? buildListSchema(
-            z,
-            buildTextSchema(z, { multiline: false }),
-            field.max,
-            `Keep at most ${field.max} files`
-          )
-        : buildTextSchema(z, { multiline: false })
-    case "url":
-      return buildTextSchema(z, { multiline: false }).superRefine(
-        (url, context) => {
-          const result = validateUrl(
-            url,
-            field.linkPolicy ?? DEFAULT_LINK_POLICY
-          )
-
-          if (result !== true) {
-            context.addIssue({ code: "custom", message: result })
-          }
-        }
-      )
-    case "relationship":
-      // The Admin sends an emptied field as `null`; an empty id would reach the foreign key.
-      return buildTextSchema(z, { multiline: false }).refine(
-        (id) => id !== "",
-        { message: "Send null for no document, not an empty id" }
-      )
-    case "richtext":
-      return z.unknown().superRefine((document, context) => {
-        const [error] = validateDocument(document, {
-          features: field.features ?? DEFAULT_FEATURES,
-        })
-
-        if (error) {
-          context.addIssue({ code: "custom", message: error.message })
-        }
-      })
-  }
 }
 
 /**
@@ -311,10 +195,11 @@ const isObjectPayload = (payload: { value: unknown }): boolean =>
  * Finds what a field's value breaks beyond its type, the one check of a field the shape cannot make. An
  * empty value - missing, `null`, `""` or `[]` - reaches the field's schemas as `null`, with `Required`
  * as the message of an issue the schema gives none; without schemas, as in the Admin, the field's word
- * decides, `publish` at a publish only. A slug the server fills from its source is not required before
- * it is filled. A filled value of the field's type reaches its schemas with their own messages, a date
- * as its ISO text; a value of another type is left to the shape's error. A publish runs the schema of a
- * publish after the one of every save.
+ * decides, `publish` at a publish only. An empty value that is sent is refused too when the column is not
+ * nullable, whatever the schemas say. A slug the server fills from its source, and a field left out that
+ * has a default, are not required before they are filled. A filled value of the field's type reaches its
+ * schemas with their own messages, a date as its ISO text. A value of another type is left to the shape's
+ * error. A publish runs the schema of a publish after the one of every save.
  *
  * @param z - The Zod instance of the caller.
  * @param field - The field.
@@ -331,19 +216,29 @@ const findFieldMessage = (
   const checked = listModeSchemas(mode, schemas?.fields[field.name])
 
   if (!isFilled(field, value)) {
-    if (beforeFill && field.from) {
+    const isLeftToFill =
+      field.from !== undefined ||
+      (value === undefined && findDefaultValue(field) !== undefined)
+
+    if (beforeFill && isLeftToFill) {
       return undefined
     }
 
+    const isRefused = isRefusedByColumn(field, value)
+
     if (!schemas) {
       const required =
+        isRefused ||
         field.required === "always" ||
         (mode === "publish" && field.required === "publish")
 
       return required ? REQUIRED_MESSAGE : undefined
     }
 
-    return findSchemaMessage(checked, null, { error: () => REQUIRED_MESSAGE })
+    return (
+      findSchemaMessage(checked, null, { error: () => REQUIRED_MESSAGE }) ??
+      (isRefused ? REQUIRED_MESSAGE : undefined)
+    )
   }
 
   if (!buildValueSchema(z, field).safeParse(value).success) {
@@ -356,8 +251,8 @@ const findFieldMessage = (
 /**
  * Adds to an object's schema the check of each field that a type cannot say, as `findFieldMessage`
  * makes it, so a missing value is reported next to the type errors of the other fields. A field a
- * partial body leaves out is not checked, nor is one outside `checked` or in an optional validation
- * scope left empty.
+ * partial body leaves out is not checked, nor is one outside `checked`. One in an optional validation
+ * scope left empty is refused only where its column cannot store it.
  *
  * @param z - The Zod instance of the caller.
  * @param schema - The object's schema, its fields' shape included.
@@ -380,7 +275,8 @@ const addFieldRules = (
             (rules.partial && !(field.name in document)) ||
             findFieldMessage(z, field, document[field.name], rules) ===
               undefined ||
-            isInEmptyScope(rules.scopes ?? [], fields, field.name, document),
+            (isInEmptyScope(rules.scopes ?? [], fields, field.name, document) &&
+              !isRefusedByColumn(field, document[field.name])),
           {
             path: [field.name],
             error: (issue) =>

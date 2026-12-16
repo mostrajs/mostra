@@ -90,7 +90,10 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
   validationScope: ValidationScopeMode
   /** The validation scopes, with every field and area in exactly one of them. */
   validationScopes: ValidationScope[]
-  /** The fields whose column the model requires, which a create needs whatever scope they are in. */
+  /**
+   * The fields whose column is not nullable and which have no default, so a create needs their value
+   * whatever scope they are in.
+   */
   requiredColumns: string[]
   /** How the documents reach their areas; only for a collection with areas. */
   areaLink?: RegistryAreaLink

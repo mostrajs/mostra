@@ -43,6 +43,7 @@ describe("buildFieldDefaults, on a number", () => {
       kind: "number" as const,
       label: "Servings",
       searchable: false,
+      nullable: true,
     },
   ]
 

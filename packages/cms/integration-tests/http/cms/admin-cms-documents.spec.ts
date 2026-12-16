@@ -101,7 +101,7 @@ const HOT = buildRichText("Hot")
 /**
  * `GET` and `POST /admin/cms/collections/:collection/documents`, with `listCmsDocumentsWorkflow`: the
  * recipe collection's page of documents, its search, status filter, field filters and order; a created draft with its
- * slug and authorship, the 400 and 422 a body can get; `GET` and `POST .../documents/:id`, with
+ * slug, its defaults and authorship, the 400 and 422 a body can get; `GET` and `POST .../documents/:id`, with
  * `updateCmsDocumentWorkflow`: a document read and saved, a column left out kept, the edited document's
  * own slug not taken; `POST .../publish` and `.../unpublish`, with their workflows: a draft published
  * once its fields required at publish are filled, then unpublished; `DELETE .../documents/:id`, a
@@ -425,6 +425,61 @@ medusaIntegrationTestRunner({
         expect(response.data.document.mostra_updated_by).toBe(
           response.data.document.mostra_created_by
         )
+      })
+
+      it("stores the config's default of a field left out, false for a switch, and null for any other", async () => {
+        const headers = await createAdminHeaders(getContainer())
+        const response = await api.post(
+          "/admin/cms/collections/recipe/documents",
+          { title: "Bean stew", notes: "Simmer" },
+          headers
+        )
+        const [stored] = await content.listTestRecipes({ title: "Bean stew" })
+
+        expect(response.status).toBe(200)
+        expect(stored).toMatchObject({
+          difficulty: "easy",
+          vegan: false,
+          servings: null,
+          related_recipe_id: null,
+        })
+      })
+
+      it("answers 400 to an empty value of a column that is not nullable, at a create and an edit", async () => {
+        const [recipe] = await content.createTestRecipes([
+          { title: "Bean stew", notes: "Simmer" },
+        ])
+        const headers = await createAdminHeaders(getContainer())
+
+        /**
+         * Sends a body and returns the response, an error's too.
+         *
+         * @param path - What follows the address of the documents.
+         * @param body - The columns.
+         * @returns The response.
+         */
+        const postRecipe = (path: string, body: Record<string, unknown>) =>
+          api
+            .post(
+              `/admin/cms/collections/recipe/documents${path}`,
+              body,
+              headers
+            )
+            .catch(
+              (error: {
+                response: { status: number; data: { message: string } }
+              }) => error.response
+            )
+
+        const created = await postRecipe("", {
+          notes: "Simmer",
+          difficulty: null,
+        })
+        const updated = await postRecipe(`/${recipe.id}`, { difficulty: null })
+
+        expect([created.status, updated.status]).toEqual([400, 400])
+        expect(created.data.message).toBe("difficulty: Required")
+        expect(updated.data.message).toBe("difficulty: Required")
       })
 
       it("gives a second document of the same title the next free slug", async () => {
@@ -2210,8 +2265,9 @@ medusaIntegrationTestRunner({
           version: 3,
           status: "draft",
           snapshot: expect.objectContaining({
+            // The new block has the field its body left out, and the stored one is as sent.
             sections: [
-              { mostra_block_type: "callout", body: HOT },
+              { mostra_block_type: "callout", body: HOT, image: null },
               { id: chop.id, mostra_block_type: "step", heading: "Dice" },
             ],
           }),

@@ -32,7 +32,7 @@ export type CreateCmsDocumentInput = {
   collection: string
   /** The admin user who creates the document. */
   actor_id: string
-  /** The document's columns, as the editor sent them. */
+  /** The document's columns, as the editor sent them. One left out gets its default from the config. */
   document: Record<string, unknown>
 }
 
@@ -47,13 +47,14 @@ export type CreateCmsDocumentInput = {
  *      only one of; a list collection's too, as the workflow cannot read the registry to skip it
  *   3. validateCmsSingletonStep - refuses a create in a singleton that holds its document
  *   4. listCmsTakenValuesStep - reads the unique values live documents already hold
- *   5. prepareCmsDocumentInputStep - fills empty slugs with a free value, stamps the authorship
+ *   5. prepareCmsDocumentInputStep - adds the defaults of the fields left out, fills empty slugs with a
+ *      free value, stamps the authorship
  *   6. listCmsDocumentMediaStep - reads the media records the submitted values name
  *   7. listCmsRelatedDocumentsStep - reads the live documents the submitted relationships name
  *   8. validateCmsDocumentStep - checks the shape, the areas included, refuses a taken unique value, a
  *      media value without a record and a relationship naming no live document; as a publish without
  *      drafts. A list's document is checked whole, a singleton's by the validation scopes `document`
- *      touches and the columns the model requires
+ *      touches, the filled slugs and the columns that need a value
  *   9. prepareCmsWriteStep - generates the ids and decides the create calls, `published` without drafts
  *   10. the `validate` hook - a host's handler, given the input, the collection and `document: null`,
  *       refuses the create by throwing; a no-op without one
@@ -115,6 +116,7 @@ export const createCmsDocumentWorkflow = createWorkflow(
       submitted: transform({ input }, ({ input }) =>
         Object.keys(input.document)
       ),
+      filled_slugs: prepared.filled_slugs,
       taken,
       media,
       related,

@@ -1016,11 +1016,13 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
       }
     })
     const submitted = ["title"]
+    const filled_slugs = ["slug"]
 
     expect(
       await listSaveErrors("recipe", config, {
         document: { title: "Soup", slug: "soup" },
         submitted,
+        filled_slugs,
         stored,
       })
     ).toEqual([])
@@ -1028,9 +1030,68 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
       await listSaveErrors("recipe", config, {
         document: { title: "Soup", slug: "Not a slug" },
         submitted,
+        filled_slugs,
         stored,
       })
     ).toEqual(["slug: Use lowercase letters, digits and hyphens"])
+  })
+
+  it("checks no value the server added outside the scopes of a singleton's first save", async () => {
+    const config = buildRecipeConfig((recipe) => {
+      recipe.fields!.notes = {
+        type: "textarea",
+        label: "Notes",
+        defaultValue: "Simmer",
+      }
+    })
+    const document = {
+      title: "Soup",
+      notes: "Simmer",
+      difficulty: "easy",
+      status: null,
+      vegan: false,
+    }
+
+    expect(
+      await listSaveErrors("recipe", config, {
+        document,
+        submitted: ["title"],
+      })
+    ).toEqual([])
+    expect(
+      await listSaveErrors("recipe", config, {
+        document,
+        submitted: ["title", "status", "servings"],
+      })
+    ).toEqual([])
+    expect(
+      await listSaveErrors("recipe", config, {
+        document: { ...document, servings: 2 },
+        submitted: ["servings"],
+      })
+    ).toEqual(["status: Required"])
+  })
+
+  it("reads the default of a section that is not sent in a rule over two sections", async () => {
+    const config = buildSettingsConfig((settings) => {
+      settings.serverValidation = z
+        .object({ title: z.string().nullable() })
+        .refine(({ title }) => title !== "Our shop", {
+          path: ["featured_note"],
+          message: "Name the shop first",
+        })
+    })
+
+    expect(
+      await listSaveErrors("settings", config, {
+        document: {
+          title: "Our shop",
+          featured_note: "Free delivery",
+          featured_recipe_id: null,
+        },
+        submitted: ["featured_note"],
+      })
+    ).toEqual(["featured_note: Name the shop first"])
   })
 
   describe("the blocks of an area the body leaves out", () => {

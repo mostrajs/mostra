@@ -43,7 +43,7 @@ export type ValidateCmsDocumentWorkflowInput = {
  *   3. when("get-cms-edited-version"), with an `id` and drafts: listCmsVersionsStep - reads the latest
  *      version with its snapshot
  *   4. listCmsTakenValuesStep - reads the unique values live documents already hold
- *   5. prepareCmsDocumentInputStep - fills empty slugs, as a save would
+ *   5. prepareCmsDocumentInputStep - adds the defaults and fills empty slugs, as a save would
  *   6. listCmsDocumentMediaStep - reads the media records the submitted values name
  *   7. listCmsRelatedDocumentsStep - reads the live documents the submitted relationships name
  *   8. validateCmsDocumentStep - lists the problems of the shape, the media values without a record, the
@@ -114,6 +114,7 @@ export const validateCmsDocumentWorkflow = createWorkflow(
       submitted: transform({ input }, ({ input }) =>
         Object.keys(input.document)
       ),
+      filled_slugs: prepared.filled_slugs,
       taken,
       stored,
       mode: transform({ options }, ({ options }) =>

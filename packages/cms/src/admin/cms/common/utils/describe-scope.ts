@@ -1,5 +1,5 @@
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
-import { isFilled } from "../../../../lib/document/is-filled"
+import { isFilled } from "../../../../lib/field/is-filled"
 import { isInEmptyScope } from "../../../../lib/document/is-in-empty-scope"
 import type { Field } from "../../../../lib/field/types/field"
 import type { ValidationScope } from "../../../../lib/layout/types/validation-scope"

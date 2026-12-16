@@ -6,6 +6,7 @@ const title: Field = {
   label: "Title",
   kind: "text",
   searchable: false,
+  nullable: true,
   required: "always",
 }
 const note: Field = {
@@ -13,12 +14,14 @@ const note: Field = {
   label: "Note",
   kind: "text",
   searchable: false,
+  nullable: true,
 }
 const days: Field = {
   name: "days",
   label: "Days",
   kind: "number",
   searchable: false,
+  nullable: true,
   required: "always",
 }
 const questions = { name: "questions", label: "Questions", blocks: ["tip"] }

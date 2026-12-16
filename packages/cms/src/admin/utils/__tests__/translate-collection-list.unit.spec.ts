@@ -50,6 +50,7 @@ const fieldOf = (
   kind: "text",
   label: tr("fields.title"),
   searchable: false,
+  nullable: true,
   ...overrides,
 })
 

@@ -117,6 +117,8 @@ export const buildTestConfig = (): Config => ({
             { value: "easy", label: "Easy" },
             { value: "hard", label: "Hard" },
           ],
+          // Its column is not nullable, and the model's own default does not count.
+          defaultValue: "easy",
         },
         status: {
           type: "select",
@@ -206,7 +208,8 @@ export const buildTestConfig = (): Config => ({
           { path: ["title"], message: "Write the featured note first" }
         ),
       fields: {
-        title: { type: "text", label: "Title" },
+        // A first save of the note alone stores it.
+        title: { type: "text", label: "Title", defaultValue: "Our shop" },
         featured_note: {
           type: "textarea",
           label: "Featured note",

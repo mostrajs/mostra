@@ -76,6 +76,8 @@ export const prepareField = (
           `${path}: field "${column.name}" description`
         ),
   searchable: column.searchable,
+  nullable: column.nullable,
+  ...("defaultValue" in override && { defaultValue: override.defaultValue }),
   input: override.type === "textarea" ? "textarea" : undefined,
   ...((override.type === "text" || override.type === "textarea") && {
     recommendedLength: override.admin?.recommendedLength,

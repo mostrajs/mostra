@@ -1,6 +1,6 @@
 import { isDocument } from "../../shared/rich-text/utils/is-document"
 import { isDocumentEmpty } from "../../shared/rich-text/utils/is-document-empty"
-import type { AnyField } from "../field/types/field"
+import type { AnyField } from "./types/field"
 
 /**
  * Tells whether a value counts as filled in for a required field.

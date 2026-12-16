@@ -13,6 +13,7 @@ const buildField = (name: string, overrides: Partial<Field> = {}): Field => ({
   label: `The ${name}`,
   kind: "text",
   searchable: false,
+  nullable: true,
   ...overrides,
 })
 

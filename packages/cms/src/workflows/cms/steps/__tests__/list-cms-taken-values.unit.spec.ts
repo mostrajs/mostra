@@ -115,6 +115,23 @@ describe("listCmsTakenValuesStep", () => {
     })
   })
 
+  it("looks up the slug of a default the body leaves out, for a new document alone", async () => {
+    const config = buildTestConfig()
+    Object.assign(config.collections[0].fields!.title, {
+      defaultValue: "Daily soup",
+    })
+    const created = createTestModuleService()
+    const edited = createTestModuleService()
+
+    await runStep({ notes: "Simmer" }, created, config)
+    await runStep({ notes: "Simmer" }, edited, config, "trec_1")
+
+    expect(created.listTestRecipes.mock.calls[0][0]).toEqual({
+      $or: [{ slug: "daily-soup" }, { slug: { $like: "daily-soup-%" } }],
+    })
+    expect(edited.listTestRecipes).not.toHaveBeenCalled()
+  })
+
   it("leaves the edited document out of the lookup", async () => {
     const service = createTestModuleService()
 
