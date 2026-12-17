@@ -10,8 +10,8 @@ import { isRecord } from "../../../shared/object/is-record"
  * first. The rule of a publish follows at a publish, only when no issue of the first stays. A rule runs once
  * no checked field of the model has an issue, so a field is reported once. It runs beside the issues of
  * anything else, a block's included. It gets every field, those outside `checked` too. An issue whose path
- * starts with a field lands at that field, and any other at the object. With `skipUnchecked`, an issue at a
- * field outside `checked` is left out. The rules need the values once the server filled them, so a
+ * starts with a field is reported at that field, and any other at the object. With `skipUnchecked`, an issue
+ * at a field outside `checked` is left out. The rules need the values once the server filled them, so a
  * `beforeFill` check leaves them to the server's later check. A `partial` check leaves out the document's
  * rules alone, as a block is checked whole.
  *

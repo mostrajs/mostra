@@ -69,8 +69,8 @@ export const formatDocumentErrors = (
  * `formatDocumentErrors`, so the Admin can show each one on its field.
  *
  * @param message - The error's message, one error per line.
- * @returns One error per line; a line that does not start with a dot path, such as a database error,
- * is a general error with an empty path.
+ * @returns One error per line. A line that does not start with a dot path, such as a database error, is a
+ * general error with an empty path.
  */
 export const parseDocumentErrors = (message: string): DocumentError[] =>
   message

@@ -4,11 +4,10 @@ import type { ReadPlacement } from "../types/read-placement"
 import { listOwnerSlots } from "./utils/list-owner-slots"
 
 /**
- * Lists each media field of a document and of each of its blocks at any depth, with its path and the
- * values it holds.
+ * Lists each media field of a document and of each of its blocks at any depth, with its path and its values.
  *
  * @param document - The document, with its areas under their names.
- * @param placement - Where the collection's documents hold media.
+ * @param placement - Where the collection's documents have media.
  * @returns The fields, the document's first, then its blocks' in the document's order.
  */
 export const listMediaSlots = (

@@ -11,7 +11,7 @@ const registry = prepareRegistry(buildTestConfig())
  * @param fields - The fields Medusa resolved.
  * @returns The fields, sorted.
  */
-const readFieldsOf = (fields: string[]) =>
+const buildReadFields = (fields: string[]) =>
   buildStoreReadFields(
     registry,
     buildStoreSelection(registry, registry.collections.recipe, fields)
@@ -19,7 +19,7 @@ const readFieldsOf = (fields: string[]) =>
 
 describe("buildStoreReadFields", () => {
   it("reads only the columns selected and the paths handed on, without areas", () => {
-    expect(readFieldsOf(["title", "campaign.title"])).toEqual([
+    expect(buildReadFields(["title", "campaign.title"])).toEqual([
       "campaign.title",
       "id",
       "title",
@@ -28,7 +28,7 @@ describe("buildStoreReadFields", () => {
 
   it("reads the area rows and, of each selected block type, only its selected columns and its place", () => {
     expect(
-      readFieldsOf(["sections.step.heading", "sections.step.tips.tip.text"])
+      buildReadFields(["sections.step.heading", "sections.step.tips.tip.text"])
     ).toEqual([
       "id",
       "mostra_areas.id",
@@ -46,7 +46,7 @@ describe("buildStoreReadFields", () => {
   })
 
   it("does not read a block type no path names", () => {
-    expect(readFieldsOf(["sections.callout.image"])).not.toContain(
+    expect(buildReadFields(["sections.callout.image"])).not.toContain(
       "mostra_areas.steps.id"
     )
   })

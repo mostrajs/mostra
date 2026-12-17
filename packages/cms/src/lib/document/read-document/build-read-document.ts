@@ -3,13 +3,11 @@ import { parseDocumentRichText } from "../rich-text/parse-document-rich-text"
 import type { MediaRead } from "../types/media-read"
 
 /**
- * Turns a document into what a read hands on, in the document and in its blocks at any depth: each
- * media field's record in place of its value, and each `richtext` value as its document. The Admin's
- * read and the store's both start from it.
+ * Copies a document for a read: each media field gets its record in place of its value, and each `richtext`
+ * value becomes its document. The blocks at any depth are copied the same way.
  *
  * @param document - The document, with its areas under their names: a row or a version's snapshot.
- * @param media - Where the collection's documents hold media, rich text and blocks, and the records
- * `list-cms-document-media` found.
+ * @param media - Where the collection's documents have media, rich text and blocks, and the records found.
  * @returns The copy.
  */
 export const buildReadDocument = (

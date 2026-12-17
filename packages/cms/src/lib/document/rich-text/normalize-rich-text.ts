@@ -3,8 +3,8 @@ import { parseDocument } from "../../../shared/rich-text/utils/parse-document"
 import type { RichTextDocument } from "../../../shared/rich-text/types/document"
 
 /**
- * Turns a `richtext` value - a document, the column's JSON or plain text - into the document a write
- * and a version keep, or `null` for nothing or a document without text, as the column stores it.
+ * Turns a `richtext` value into the document a write and a version keep. The value is a document, the
+ * column's JSON or plain text. Nothing and a document without text become `null`, as the column stores them.
  *
  * @param value - The value.
  * @returns The document, or `null`.

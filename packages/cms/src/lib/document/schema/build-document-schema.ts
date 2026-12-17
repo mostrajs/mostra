@@ -24,8 +24,8 @@ export type DocumentSchemaOptions = {
    */
   beforeFill?: boolean
   /**
-   * The body of an edit, which leaves out the fields it does not change, so a required field is checked
-   * only when the body holds its key; the server checks the whole document again.
+   * The body of an edit, which leaves out the fields it does not change, so a required field is checked only
+   * when the body has its key. The server checks the whole document again.
    */
   partial?: boolean
   /**
@@ -39,18 +39,18 @@ export type DocumentSchemaOptions = {
    */
   scopes?: ValidationScope[]
   /**
-   * The collection's schemas: each field's and its own `serverValidation` and `serverPublishValidation`. Only the
-   * server has them; the Admin leaves them out, checks a field's word, and asks the server to validate
+   * The collection's schemas: each field's and its own `serverValidation` and `serverPublishValidation`. Only
+   * the server has them. The Admin leaves them out, checks a field's word, and asks the server to validate
    * the rest.
    */
   schemas?: ModelSchemas
-  /** Per block type, by its slug, its schemas, as `schemas` holds the collection's. */
+  /** Per block type, by its slug, its schemas, as `schemas` has the collection's. */
   blockSchemas?: Record<string, ModelSchemas>
 }
 
 /**
- * What the document schema reads: its fields and, when given, its areas with the block types they
- * reach, and how deep they may nest - 1, the document's own areas only, when left out.
+ * What the document schema reads: its fields and, when given, its areas with the block types they reach and
+ * how deep they may nest. Without `maxDepth` only the document's own areas are read.
  */
 type SchemaCollection = Pick<ClientCollection<unknown>, "fields"> & {
   /** Whether a rule's issue at a field outside `checked` waits for the save that checks the field. */

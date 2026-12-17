@@ -8,10 +8,9 @@ import type { RegistryArea } from "../../../area/types/area"
 import { findShapeBlock } from "./find-shape-block"
 
 /**
- * Lists the blocks the given areas of a document or a block hold, each followed by the blocks of its
- * own areas.
+ * Lists the blocks in the given areas of a document or a block, each followed by the blocks of its own areas.
  *
- * @param shape - Where the document holds its blocks.
+ * @param shape - Where the document has its blocks.
  * @param holder - The document or the block.
  * @param areas - The holder's areas.
  * @param parent - The block, or `null` for the document.
@@ -35,7 +34,7 @@ export const listAreaBlocks = <Type extends ShapeBlock>(
     }
 
     for (const [index, block] of blocks.entries()) {
-      // A body that breaks its shape may hold anything here, which the schema reports.
+      // A body that breaks its shape may have anything here, which the schema reports.
       if (!isRecord(block)) {
         continue
       }

@@ -5,9 +5,9 @@ import { findMediaRecord } from "./find-media-record"
 import { listMediaRecords } from "./list-media-records"
 
 /**
- * Puts each media field's record in place of its value in a copy of the document or the block that
- * holds it. A field holding `null` or nothing stays as it is; a single field holding a value no record
- * matches, an empty text included, answers `null`, and a list leaves such values out.
+ * Puts each media field's record in place of its value in a copy of the document or the block. A field with
+ * `null` or nothing stays as it is. A field of one file gets `null` when no record matches its value, an
+ * empty text included. A field of several files leaves such values out.
  *
  * @param owner - The document or the block.
  * @param fields - Its media fields.

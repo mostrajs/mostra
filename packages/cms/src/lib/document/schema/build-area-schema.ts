@@ -11,13 +11,13 @@ import type { z as zod } from "@medusajs/framework/zod"
 import { TOO_DEEP_MESSAGE } from "../constants/document-schema"
 
 /**
- * Builds the schema of a block of a type its area allows: its fields, its areas, an optional `id`,
- * and its type. Each area is optional, as a body that leaves one out keeps it as stored, and is
- * checked as an area is, a level deeper.
+ * Builds the schema of a block of a type its area allows: its fields, its areas, an optional `id`, and its
+ * type. Each area is optional, as a body that leaves one out keeps it as stored, and is checked as an area
+ * is, a level deeper.
  *
  * @param context - What every level shares.
  * @param block - The block type.
- * @param level - The level of the area holding the block.
+ * @param level - The level of the area the block is in.
  * @returns The block's schema.
  */
 const buildBlockSchema = (
@@ -61,10 +61,10 @@ const buildBlockSchema = (
 }
 
 /**
- * Builds the schema of an area: a list of blocks, each checked by the schema of its
- * `mostra_block_type`. A type the area does not allow may only be sent as `{ id, mostra_block_type }`, which keeps a
- * stored block in its place; whether that id is stored in the area is the server's check. An area past
- * `maxDepth` takes no blocks. `publish` adds the area's `minRows` and `maxRows`.
+ * Builds the schema of an area: a list of blocks, each checked by the schema of its `mostra_block_type`. A
+ * type the area does not allow may only be sent as `{ id, mostra_block_type }`, which keeps a stored block in
+ * its place. The server checks that the area stores that id. An area past `maxDepth` takes no blocks.
+ * `publish` adds the area's `minRows` and `maxRows`.
  *
  * @param context - What every level shares.
  * @param area - The area.

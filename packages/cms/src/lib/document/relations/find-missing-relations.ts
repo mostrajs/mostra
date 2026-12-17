@@ -6,8 +6,7 @@ import type { DocumentError } from "../types/document-errors"
  *
  * @param fields - The collection's fields.
  * @param document - The values checked, a body's or a version's.
- * @param related - Per relationship field, the live documents among the ids it holds, as
- * `list-cms-related-documents` read them.
+ * @param related - Per relationship field, the ids of its values that name a live document.
  * @returns One error per such field.
  */
 export const findMissingRelations = (

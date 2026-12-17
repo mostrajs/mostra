@@ -2,13 +2,11 @@ import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { TEST_CONTENT_MODULE } from "../../modules/test-content"
 import type TestContentModuleService from "../../modules/test-content/service"
 import { createAdminHeaders } from "../../utils/admin"
+import { getResponse } from "../../utils/get-response"
 
 jest.setTimeout(60 * 1000)
 
 type Headers = { headers: Record<string, string> }
-
-/** A response, a refused one included. */
-type Response = { status: number; data: Record<string, any> }
 
 /**
  * The relationship fields of the test module: the settings' featured recipe and a recipe's related one.
@@ -37,11 +35,7 @@ medusaIntegrationTestRunner({
      * @returns The response.
      */
     const post = (path: string, body: Record<string, unknown>) =>
-      api
-        .post(`/admin/cms/collections/${path}`, body, admin)
-        .catch(
-          (error: { response: Response }) => error.response
-        ) as Promise<Response>
+      getResponse(api.post(`/admin/cms/collections/${path}`, body, admin))
 
     /**
      * Creates a draft recipe in the database.
@@ -179,12 +173,12 @@ medusaIntegrationTestRunner({
       it("answers 404 for a deleted recipe", async () => {
         const recipeId = await createDeletedRecipe()
 
-        const response = await api
-          .get(
+        const response = await getResponse(
+          api.get(
             `/admin/cms/collections/recipe/documents/${recipeId}/references`,
             admin
           )
-          .catch((error: { response: Response }) => error.response)
+        )
 
         expect(response.status).toBe(404)
       })

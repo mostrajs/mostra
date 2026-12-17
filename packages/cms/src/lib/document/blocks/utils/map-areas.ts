@@ -10,13 +10,13 @@ import { findShapeBlock } from "./find-shape-block"
 /**
  * Rebuilds the given areas of a document or a block, each block mapped after its own areas.
  *
- * @param shape - Where the document holds its blocks.
+ * @param shape - Where the document has its blocks.
  * @param holder - The document or the block.
  * @param areas - The holder's areas.
  * @param parent - The block, or `null` for the document.
  * @param prefix - The holder's path with its trailing dot, empty for the document.
  * @param mapBlock - What each block becomes.
- * @returns The areas the holder holds as lists, rebuilt, under their names.
+ * @returns The holder's areas that are lists, rebuilt, under their names.
  */
 export const mapAreas = <Type extends ShapeBlock>(
   shape: DocumentShape<Type>,
@@ -38,7 +38,7 @@ export const mapAreas = <Type extends ShapeBlock>(
     const mapped: unknown[] = []
 
     for (const [index, block] of blocks.entries()) {
-      // A body that breaks its shape may hold anything here, which the schema reports.
+      // A body that breaks its shape may have anything here, which the schema reports.
       if (!isRecord(block)) {
         mapped.push(block)
         continue

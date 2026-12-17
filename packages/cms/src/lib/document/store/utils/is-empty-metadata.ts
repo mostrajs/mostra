@@ -1,5 +1,5 @@
 /**
- * Tells whether a `metadata` value holds nothing.
+ * Tells whether a `metadata` value is empty.
  *
  * @param metadata - The value.
  * @returns Whether it is missing or an object without keys.

@@ -3,16 +3,9 @@ import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { buildReadPlacement } from "../../read-document/build-read-placement"
 import { mapMediaRecords } from "../map-media-records"
 import type { MediaRead } from "../../types/media-read"
+import { buildMediaFile } from "../../../__tests__/utils/build-media-file"
 
 const registry = prepareRegistry(buildTestConfig())
-
-/**
- * Builds a record the File Module would answer for a key.
- *
- * @param id - The file's key.
- * @returns The record.
- */
-const fileOf = (id: string) => ({ id, url: `http://localhost/static/${id}` })
 
 /** A recipe with a cover, a gallery, and a callout with an image among its sections. */
 const recipe = {
@@ -28,7 +21,7 @@ const recipe = {
 const read: MediaRead = {
   placement: buildReadPlacement(registry, registry.collections.recipe),
   records: {
-    id: ["cover.jpg", "a.pdf", "b.png", "callout.jpg"].map(fileOf),
+    id: ["cover.jpg", "a.pdf", "b.png", "callout.jpg"].map(buildMediaFile),
     url: [],
   },
 }
@@ -37,10 +30,13 @@ describe("mapMediaRecords", () => {
   it("puts each record in place of its value, a list in its stored order without the missing", () => {
     const placed = mapMediaRecords(recipe, read)
 
-    expect(placed.cover).toEqual(fileOf("cover.jpg"))
-    expect(placed.gallery).toEqual([fileOf("b.png"), fileOf("a.pdf")])
+    expect(placed.cover).toEqual(buildMediaFile("cover.jpg"))
+    expect(placed.gallery).toEqual([
+      buildMediaFile("b.png"),
+      buildMediaFile("a.pdf"),
+    ])
     expect((placed.sections as Record<string, unknown>[])[1].image).toEqual(
-      fileOf("callout.jpg")
+      buildMediaFile("callout.jpg")
     )
   })
 

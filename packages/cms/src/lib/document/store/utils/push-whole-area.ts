@@ -37,7 +37,7 @@ export const pushWholeArea = (
  * @param registry - The registry.
  * @param selection - The block type's selection, which this fills.
  * @param block - The block type.
- * @param level - The level of the area holding it.
+ * @param level - The level of the area it is in.
  */
 export const pushWholeBlock = (
   registry: Registry,

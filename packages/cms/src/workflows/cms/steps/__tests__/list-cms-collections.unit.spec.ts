@@ -136,6 +136,12 @@ describe("listCmsCollectionsStep", () => {
 
   it("requires a block's publish field at every save without drafts, and at a publish with them", async () => {
     const collections = await runStep(createTestModuleService(0))
+    /**
+     * Lists the fields a collection's tip has.
+     *
+     * @param slug - The collection's slug.
+     * @returns The fields.
+     */
     const listTipFields = (slug: string) =>
       collections
         .find((collection) => collection.slug === slug)!

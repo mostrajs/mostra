@@ -3,7 +3,7 @@ import type { ClientBlock } from "../../block/types/block"
 import type { ValidationScope } from "../../layout/types/validation-scope"
 import type { ModelSchemas } from "../../field/types/field-schemas"
 
-/** `shape` checks every write; `publish` also requires the fields a publish needs. */
+/** `shape` checks every write. `publish` also requires the fields a publish needs. */
 export type DocumentSchemaMode = "shape" | "publish"
 
 export type Zod = typeof zod
@@ -11,8 +11,8 @@ export type Zod = typeof zod
 export type ObjectSchema = zod.ZodObject<zod.ZodRawShape>
 
 /**
- * What a block type's schema reads: the Admin's projection and the registry both hold it, whichever form
- * its texts take, as the schema reads none.
+ * What a block type's schema reads. The Admin's projection and the registry both have it, whichever form
+ * their texts take, as the schema reads no text.
  */
 export type SchemaBlock = Pick<
   ClientBlock<unknown>,
@@ -30,20 +30,20 @@ export type FieldRules = {
   skipUnchecked?: boolean
   /** The document's validation scopes, whose `optional` ones may be left empty. */
   scopes?: ValidationScope[]
-  /** The model's schemas, on the server; left out in the Admin, where a field's word decides. */
+  /** The model's schemas, on the server. Left out in the Admin, where a field's word decides. */
   schemas?: ModelSchemas
 }
 
 /** What building the schemas of areas needs, the same at every level. */
 export type AreaContext = {
   z: Zod
-  /** The block types the areas may hold. */
+  /** The block types the areas may have. */
   blocks: SchemaBlock[]
   /** How the blocks' fields are checked, without their own schemas. */
   rules: FieldRules
-  /** Per block type, its schemas; left out in the Admin. */
+  /** Per block type, its schemas. Left out in the Admin. */
   blockSchemas: Record<string, ModelSchemas> | undefined
-  /** The deepest level an area may sit at: a document's own areas are level 1. */
+  /** The deepest level an area may be at. A document's own areas are level 1. */
   maxDepth: number
   /** Each block type's schema per level, so a type listed by several areas is built once. */
   built: Map<string, ObjectSchema>

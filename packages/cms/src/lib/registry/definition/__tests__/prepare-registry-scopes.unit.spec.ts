@@ -4,23 +4,8 @@ import type { CollectionConfig } from "../../../config/types/collection"
 import type { Config } from "../../../config/types/config"
 import type { LayoutItemConfig } from "../../../config/types/layout"
 import { prepareRegistry } from "../prepare-registry"
-
-/**
- * Builds the test config with one collection changed.
- *
- * @param slug - The collection's slug.
- * @param change - Changes the collection's config in place.
- * @returns The config.
- */
-const configWith = (
-  slug: string,
-  change: (collection: CollectionConfig) => void
-): Config => {
-  const config = buildTestConfig()
-  change(config.collections.find((collection) => collection.slug === slug)!)
-
-  return config
-}
+import { buildChangedConfig } from "../../../__tests__/utils/build-changed-config"
+import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
 
 /**
  * Builds the test config with the recipe's title, notes, servings and vegan laid out in its first section.
@@ -30,11 +15,11 @@ const configWith = (
  * @param change - Changes the recipe's config further, in place.
  * @returns The config.
  */
-const configWithLayout = (
+const buildConfigWithLayout = (
   fields: LayoutItemConfig[],
   change: (recipe: CollectionConfig) => void = () => undefined
 ): Config =>
-  configWith("recipe", (recipe) => {
+  buildChangedConfig("recipe", (recipe) => {
     recipe.admin.sections = [
       { key: "product", label: "Product", fields },
       {
@@ -56,39 +41,24 @@ const configWithLayout = (
  * @param slug - The collection's slug, or the recipe's when left out.
  * @returns Per scope, its names.
  */
-const scopesOf = (config: Config, slug = "recipe") =>
+const listScopeNames = (config: Config, slug = "recipe") =>
   prepareRegistry(config).collections[slug].validationScopes.map(
     ({ names }) => names
   )
 
 /**
- * Builds the registry and returns its error message.
- *
- * @param config - The config.
- * @returns The message, or an empty text when the build passed.
- */
-const errorOf = (config: Config): string => {
-  try {
-    prepareRegistry(config)
-    return ""
-  } catch (error) {
-    return (error as Error).message
-  }
-}
-
-/**
- * Gives a layout node a `validationScope`, of any value and on any node, as a JS config can.
+ * Builds a layout node with a `validationScope`, of any value and on any node, as a JS config can.
  *
  * @param node - The node.
  * @param validationScope - The key's value.
  * @returns The node with the key.
  */
-const withScope = (node: object, validationScope: unknown = true) =>
+const buildScopedNode = (node: object, validationScope: unknown = true) =>
   ({ ...node, validationScope }) as unknown as LayoutItemConfig
 
 describe("prepareRegistry, on validation scopes", () => {
   it("makes each section a scope, its areas included, and the slug one of its own", () => {
-    expect(scopesOf(buildTestConfig())).toEqual([
+    expect(listScopeNames(buildTestConfig())).toEqual([
       [
         "title",
         "servings",
@@ -109,7 +79,7 @@ describe("prepareRegistry, on validation scopes", () => {
 
   it("makes the whole document one scope with document", () => {
     const { recipe } = prepareRegistry(
-      configWith("recipe", (collection) => {
+      buildChangedConfig("recipe", (collection) => {
         collection.validationScope = "document"
       })
     ).collections
@@ -122,8 +92,8 @@ describe("prepareRegistry, on validation scopes", () => {
   })
 
   it("takes a tab with the key, and a collapsible with the key inside it, out of the section's scope", () => {
-    const [section, tab, collapsible] = scopesOf(
-      configWithLayout([
+    const [section, tab, collapsible] = listScopeNames(
+      buildConfigWithLayout([
         {
           type: "tabs",
           tabs: [
@@ -154,7 +124,7 @@ describe("prepareRegistry, on validation scopes", () => {
 
   it("lets a save leave a part with the key empty, unless the model requires one of its columns", () => {
     const { recipe } = prepareRegistry(
-      configWithLayout([
+      buildConfigWithLayout([
         "title",
         {
           type: "group",
@@ -179,8 +149,8 @@ describe("prepareRegistry, on validation scopes", () => {
   })
 
   it("takes a group with the key out, its row and its component node included", () => {
-    const [section, group] = scopesOf(
-      configWithLayout([
+    const [section, group] = listScopeNames(
+      buildConfigWithLayout([
         "title",
         {
           type: "group",
@@ -200,16 +170,16 @@ describe("prepareRegistry, on validation scopes", () => {
 
   it("keeps the fields of nodes without the key in the section's scope, and leaves out an empty scope", () => {
     expect(
-      scopesOf(
-        configWithLayout([
+      listScopeNames(
+        buildConfigWithLayout([
           { type: "row", fields: ["title", "servings"] },
           { type: "component", component: "pair", fields: ["notes", "vegan"] },
         ])
       )[0]
     ).toEqual(["title", "servings", "notes", "vegan"])
     expect(
-      scopesOf(
-        configWithLayout([
+      listScopeNames(
+        buildConfigWithLayout([
           {
             type: "group",
             label: "All",
@@ -226,7 +196,7 @@ describe("prepareRegistry, on validation scopes", () => {
   })
 
   it("takes a slug out of a part with the key, which may be left empty without it", () => {
-    const config = configWithLayout([
+    const config = buildConfigWithLayout([
       "title",
       "notes",
       {
@@ -264,24 +234,24 @@ describe("prepareRegistry, on validation scopes", () => {
   it.each<[string, Config, string]>([
     [
       "an unknown value on the collection",
-      configWith("recipe", (recipe) => {
+      buildChangedConfig("recipe", (recipe) => {
         recipe.validationScope = "tab" as never
       }),
       'collection "recipe": "validationScope" needs "section" or "document"',
     ],
     [
       "a value other than true on a part",
-      configWithLayout([withScope(group, "details")]),
+      buildConfigWithLayout([buildScopedNode(group, "details")]),
       'collection "recipe": a group "Details" takes "validationScope" true only',
     ],
     [
       "false on a tab",
-      configWithLayout([
+      buildConfigWithLayout([
         {
           type: "tabs",
           tabs: [
             { label: "Basics", fields: ["title", "notes"] },
-            withScope(
+            buildScopedNode(
               { label: "Delivery", fields: ["servings", "vegan"] },
               false
             ) as never,
@@ -292,34 +262,34 @@ describe("prepareRegistry, on validation scopes", () => {
     ],
     [
       "the key on a part of a collection with document",
-      configWithLayout([withScope(group)], (recipe) => {
+      buildConfigWithLayout([buildScopedNode(group)], (recipe) => {
         recipe.validationScope = "document"
       }),
       'collection "recipe": a group "Details" takes no "validationScope", as the collection checks the whole document',
     ],
     [
       "the key on a section",
-      configWithLayout(rest, (recipe) => {
+      buildConfigWithLayout(rest, (recipe) => {
         Object.assign(recipe.admin.sections[0], { validationScope: true })
       }),
       'collection "recipe": a section takes no "validationScope"',
     ],
     [
       "the key on a row",
-      configWithLayout([withScope({ type: "row", fields: rest })]),
+      buildConfigWithLayout([buildScopedNode({ type: "row", fields: rest })]),
       'collection "recipe": a row takes no "validationScope"',
     ],
     [
       "the key on a component node",
-      configWithLayout([
-        withScope({ type: "component", component: "all", fields: rest }),
+      buildConfigWithLayout([
+        buildScopedNode({ type: "component", component: "all", fields: rest }),
       ]),
       'collection "recipe": a component takes no "validationScope"',
     ],
     [
       "the key on tabs in place of a tab",
-      configWithLayout([
-        withScope({
+      buildConfigWithLayout([
+        buildScopedNode({
           type: "tabs",
           tabs: [
             { label: "One", fields: ["title", "notes"] },
@@ -330,7 +300,7 @@ describe("prepareRegistry, on validation scopes", () => {
       'collection "recipe": tabs take no "validationScope"',
     ],
   ])("refuses %s", (_name, config, message) => {
-    expect(errorOf(config)).toContain(message)
+    expect(findRegistryError(config)).toContain(message)
   })
 
   it("refuses the key on a layout node of a block", () => {
@@ -340,7 +310,7 @@ describe("prepareRegistry, on validation scopes", () => {
         {
           label: "Main",
           fields: [
-            withScope({
+            buildScopedNode({
               type: "group",
               label: "Texts",
               fields: ["heading"],
@@ -350,7 +320,7 @@ describe("prepareRegistry, on validation scopes", () => {
       ],
     }
 
-    expect(errorOf(config)).toContain(
+    expect(findRegistryError(config)).toContain(
       'block "step": a group "Texts" takes no "validationScope", as a block is checked whole'
     )
   })
@@ -365,11 +335,11 @@ describe("prepareRegistry, on a singleton's rules over several scopes", () => {
    * @param change - Changes the settings' config further, in place.
    * @returns The config.
    */
-  const configWithRule = (
+  const buildConfigWithRule = (
     shape: z.ZodRawShape,
     change: (settings: CollectionConfig) => void = () => undefined
   ) =>
-    configWith("settings", (settings) => {
+    buildChangedConfig("settings", (settings) => {
       settings.serverValidation = z.object(shape).refine(() => true)
       change(settings)
     })
@@ -379,8 +349,8 @@ describe("prepareRegistry, on a singleton's rules over several scopes", () => {
 
   it("takes a rule inside one scope, whether or not it takes null", () => {
     expect(
-      errorOf(
-        configWithRule({
+      findRegistryError(
+        buildConfigWithRule({
           featured_note: z.string(),
           featured_recipe_id: z.string(),
         })
@@ -390,8 +360,8 @@ describe("prepareRegistry, on a singleton's rules over several scopes", () => {
 
   it("refuses a rule over two scopes at the field it takes no null for", () => {
     expect(
-      errorOf(
-        configWithRule({
+      findRegistryError(
+        buildConfigWithRule({
           title: z.string().nullable(),
           featured_note: z.string(),
         })
@@ -401,8 +371,8 @@ describe("prepareRegistry, on a singleton's rules over several scopes", () => {
 
   it("refuses the field by what Zod does with null, though its schema has a name", () => {
     expect(
-      errorOf(
-        configWithRule({
+      findRegistryError(
+        buildConfigWithRule({
           title: z.string().nullable(),
           featured_note: z.string().meta({ id: "SettingsNote" }),
         })
@@ -412,8 +382,8 @@ describe("prepareRegistry, on a singleton's rules over several scopes", () => {
 
   it("takes a rule that turns null into a text", () => {
     expect(
-      errorOf(
-        configWithRule({
+      findRegistryError(
+        buildConfigWithRule({
           title: z.coerce.string(),
           featured_note: z.string().catch(""),
         })
@@ -422,14 +392,14 @@ describe("prepareRegistry, on a singleton's rules over several scopes", () => {
   })
 
   it("checks the rule of a publish as well", () => {
-    const config = configWith("settings", (settings) => {
+    const config = buildChangedConfig("settings", (settings) => {
       settings.serverPublishValidation = z.object({
         title: z.string(),
         featured_note: z.string().nullable(),
       })
     })
 
-    expect(errorOf(config)).toContain(
+    expect(findRegistryError(config)).toContain(
       'collection "settings": "serverPublishValidation" reads "title"'
     )
   })
@@ -438,20 +408,20 @@ describe("prepareRegistry, on a singleton's rules over several scopes", () => {
     const shape = { title: z.string().nullable(), featured_note: z.string() }
 
     expect(
-      errorOf(
-        configWithRule({ ...shape, featured_note: z.string().nullable() })
+      findRegistryError(
+        buildConfigWithRule({ ...shape, featured_note: z.string().nullable() })
       )
     ).toBe("")
     expect(
-      errorOf(
-        configWithRule(shape, (settings) => {
+      findRegistryError(
+        buildConfigWithRule(shape, (settings) => {
           settings.validationScope = "document"
         })
       )
     ).toBe("")
     expect(
-      errorOf(
-        configWithRule(shape, (settings) => {
+      findRegistryError(
+        buildConfigWithRule(shape, (settings) => {
           delete settings.singleton
         })
       )
@@ -470,10 +440,10 @@ describe("prepareRegistry, on a singleton checked whole", () => {
    * @param change - Changes the settings' config further, in place.
    * @returns The config.
    */
-  const wholeSettings = (
+  const buildWholeSettingsConfig = (
     change: (settings: CollectionConfig) => void = () => undefined
   ) =>
-    configWith("settings", (settings) => {
+    buildChangedConfig("settings", (settings) => {
       settings.validationScope = "document"
       settings.fields!.title = {
         type: "text",
@@ -484,13 +454,13 @@ describe("prepareRegistry, on a singleton checked whole", () => {
     })
 
   it("refuses required fields in two drawers", () => {
-    expect(errorOf(wholeSettings())).toContain(message)
+    expect(findRegistryError(buildWholeSettingsConfig())).toContain(message)
   })
 
   it("takes them in one drawer, and on the singleton's page", () => {
     expect(
-      errorOf(
-        wholeSettings((settings) => {
+      findRegistryError(
+        buildWholeSettingsConfig((settings) => {
           settings.admin.sections = [
             {
               key: "texts",
@@ -503,8 +473,8 @@ describe("prepareRegistry, on a singleton checked whole", () => {
       )
     ).toBe("")
     expect(
-      errorOf(
-        wholeSettings((settings) => {
+      findRegistryError(
+        buildWholeSettingsConfig((settings) => {
           settings.admin.edit = "page"
         })
       )
@@ -513,8 +483,8 @@ describe("prepareRegistry, on a singleton checked whole", () => {
 
   it("takes them in two sections of a list, whose document is edited whole", () => {
     expect(
-      errorOf(
-        wholeSettings((settings) => {
+      findRegistryError(
+        buildWholeSettingsConfig((settings) => {
           delete settings.singleton
         })
       )

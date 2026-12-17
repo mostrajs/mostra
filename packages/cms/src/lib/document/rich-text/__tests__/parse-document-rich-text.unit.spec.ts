@@ -18,7 +18,7 @@ const DOCUMENT = {
  * @param name - The field's name.
  * @returns The field.
  */
-const richTextField = (name: string) =>
+const buildRichTextField = (name: string) =>
   ({ name, kind: "richtext" }) as RegistryField
 
 const PLACEMENT: ReadPlacement = {
@@ -28,11 +28,11 @@ const PLACEMENT: ReadPlacement = {
       slug: "hero",
       areas: [],
       mediaFields: [],
-      richTextFields: [richTextField("body")],
+      richTextFields: [buildRichTextField("body")],
     },
   ],
   mediaFields: [],
-  richTextFields: [richTextField("summary")],
+  richTextFields: [buildRichTextField("summary")],
 }
 
 describe("parseDocumentRichText", () => {

@@ -1,5 +1,5 @@
 /**
- * Copies the given keys a row holds.
+ * Copies the given keys of a row.
  *
  * @param row - The document or the block.
  * @param keys - The keys to keep.

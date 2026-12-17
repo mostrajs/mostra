@@ -2,11 +2,11 @@ import type { RegistryCollection } from "../../collection/types/collection"
 import type { SubmittedBlock } from "../types/document-write"
 
 /**
- * Splits a document's values from the areas it holds, as they are written to rows of their own.
+ * Splits a document's values from its areas, as the areas are written to rows of their own.
  *
  * @param collection - The document's collection, whose areas are taken out.
- * @param document - The document's values, with the areas it holds under their names.
- * @returns The values without the areas, and each area the document holds under its name.
+ * @param document - The document's values, with its areas under their names.
+ * @returns The values without the areas, and each area the document has, under its name.
  */
 export const splitDocumentAreas = (
   collection: RegistryCollection,

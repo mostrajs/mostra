@@ -7,8 +7,8 @@ import type { MediaRead } from "../types/media-read"
  * Finds each media value of a document that the provider found no record for, at its field's path.
  *
  * @param document - The submitted document, with its areas under their names.
- * @param media - Where the documents hold media, and the records found.
- * @returns One error per field holding such a value.
+ * @param media - Where the documents have media, and the records found.
+ * @returns One error per field with such a value.
  */
 export const findMissingMedia = (
   document: Record<string, unknown>,

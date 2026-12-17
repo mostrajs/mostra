@@ -1,5 +1,6 @@
 import type { RegistryField } from "../../field/types/field"
 import type { ShapeBlock, DocumentShape } from "./document-shape"
+
 /**
  * A block type as a read sees it: where its areas are, its media fields and its `richtext` fields.
  */
@@ -11,8 +12,9 @@ type ReadShapeBlock = ShapeBlock & {
 }
 
 /**
- * Where a collection's documents hold what a read turns: the collection's media and `richtext` fields,
- * and the shape of its documents with each block type's. Plain data, as it travels between steps.
+ * Where a collection's documents have what a read turns: the collection's media and `richtext` fields, and
+ * the shape of its documents with the fields of each block type. It is plain data, as one step passes it to
+ * another.
  */
 export type ReadPlacement = DocumentShape<ReadShapeBlock> & {
   /** The collection's media fields. */

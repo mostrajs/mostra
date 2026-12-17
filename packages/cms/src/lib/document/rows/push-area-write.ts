@@ -6,7 +6,7 @@ import { addAreaRow } from "./utils/add-area-row"
 import { formatAreaKey } from "./utils/format-area-key"
 
 /**
- * Adds to the write each area of a block that the body holds, with the blocks in it.
+ * Adds to the write each area of a block that the body has, with the blocks in it.
  *
  * @param context - The write so far.
  * @param block - The submitted block.
@@ -29,13 +29,13 @@ const pushBlockAreasWrite = (
 }
 
 /**
- * Writes one area the body holds: its row created when none is stored for that holder and
- * name, and each block created or updated, then each block's areas the body holds, a level deeper.
+ * Adds one area of the body to the write. Its row is created when the document or the block has none of that
+ * name yet. Each block is created or updated, and then each of its areas the body has, a level deeper.
  *
  * @param context - The write so far.
  * @param area - The area.
- * @param parentId - The id of the block holding the area, or `null` for a document's own area.
- * @param blocks - The blocks the body holds in it.
+ * @param parentId - The id of the block with the area, or `null` for a document's own area.
+ * @param blocks - The blocks the body has in it.
  */
 export const pushAreaWrite = (
   context: AreasWrite,

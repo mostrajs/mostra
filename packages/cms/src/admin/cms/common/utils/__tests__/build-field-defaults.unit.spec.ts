@@ -2,19 +2,12 @@ import { buildTestConfig } from "../../../../../lib/__tests__/fixtures"
 import type { Field } from "../../../../../lib/field/types/field"
 import { prepareRegistry } from "../../../../../lib/registry/definition/prepare-registry"
 import { buildFieldDefaults } from "../build-field-defaults"
+import { buildMediaFile } from "../../../../../lib/__tests__/utils/build-media-file"
 
 const registry = prepareRegistry(buildTestConfig())
 const mediaFields = registry.collections.recipe.fields.filter(
   ({ kind }) => kind === "media"
 )
-
-/**
- * Builds a record the File Module would answer for a key.
- *
- * @param id - The file's key.
- * @returns The record.
- */
-const fileOf = (id: string) => ({ id, url: `http://localhost/static/${id}` })
 
 describe("buildFieldDefaults, on a field with a default", () => {
   const base = { label: "Field", searchable: false, nullable: true }
@@ -72,8 +65,8 @@ describe("buildFieldDefaults, on media", () => {
   it("holds each record's stored value where the read put the record", () => {
     expect(
       buildFieldDefaults(mediaFields, {
-        cover: fileOf("cover.png"),
-        gallery: [fileOf("a.png"), fileOf("b.pdf")],
+        cover: buildMediaFile("cover.png"),
+        gallery: [buildMediaFile("a.png"), buildMediaFile("b.pdf")],
       })
     ).toEqual({ cover: "cover.png", gallery: ["a.png", "b.pdf"] })
   })

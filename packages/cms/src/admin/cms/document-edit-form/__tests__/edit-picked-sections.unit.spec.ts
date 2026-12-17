@@ -1,6 +1,5 @@
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
-import { prepareRegistry } from "../../../../lib/registry/definition/prepare-registry"
 import { pickChangedScopes } from "../../common/utils/pick-changed-scopes"
 import { pickFormSections } from "../../common/utils/pick-form-sections"
 import {
@@ -8,6 +7,7 @@ import {
   buildEditSchema,
   buildUpdatePayload,
 } from "../config"
+import { buildClientCollection } from "../../../../lib/__tests__/utils/build-client-collection"
 
 /**
  * Prepares the test FAQ, a singleton, as the Admin receives it: its required title in one section, and
@@ -25,13 +25,8 @@ const faqCollection = (): ClientCollection => {
       { key: "list", label: "List", fields: [], areas: ["questions"] },
     ],
   }
-  const registry = prepareRegistry(config)
 
-  return {
-    ...registry.collections.faq,
-    blocks: Object.values(registry.blocks),
-    maxDepth: registry.maxDepth,
-  } as unknown as ClientCollection
+  return buildClientCollection(config, "faq")
 }
 
 const stored = {

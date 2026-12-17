@@ -11,6 +11,7 @@ import { updateCmsDocumentWorkflow } from "../../../../src/workflows/cms/workflo
 import { TEST_CONTENT_MODULE } from "../../../modules/test-content"
 import type TestContentModuleService from "../../../modules/test-content/service"
 import { createAdminHeaders } from "../../../utils/admin"
+import { getResponse } from "../../../utils/get-response"
 
 jest.setTimeout(60 * 1000)
 
@@ -25,9 +26,6 @@ type ValidateCall = {
   document_status: string | null
   change_type: string | null
 }
-
-/** An error the test client throws, with the response it got. */
-type ResponseError = { response: { status: number; data: { message: string } } }
 
 const calls: ValidateCall[] = []
 let refusing: WriteWorkflow | null = null
@@ -383,12 +381,12 @@ medusaIntegrationTestRunner({
       const { result } = await createRecipe()
       refuse("delete")
 
-      const response = await api
-        .delete(
+      const response = await getResponse(
+        api.delete(
           `/admin/cms/collections/recipe/documents/${result.document.id}`,
           admin
         )
-        .catch((error: ResponseError) => error.response)
+      )
 
       expect(response.status).toBe(400)
       expect(response.data.message).toBe("The host refuses this delete.")

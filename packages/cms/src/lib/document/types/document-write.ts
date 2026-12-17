@@ -21,14 +21,14 @@ export type DocumentWrite = {
   delete: RowIds
 }
 
-/** What a save submits: the document's own values, its authorship and the areas the body holds. */
+/** What a save submits: the document's own values, its authorship and the areas the body has. */
 export type DocumentSubmission = {
   values: Record<string, unknown>
-  /** Set for a new document only; an edit keeps the stored author. */
+  /** Set for a new document only, as an edit keeps the stored author. */
   mostra_created_by?: string
   /** Left out by a write that keeps the stored editor, as a publish does. */
   mostra_updated_by?: string
-  /** Each area the body holds, under its name; an area left out is kept as stored. */
+  /** Each area the body has, under its name. An area left out is kept as stored. */
   areas?: Record<string, SubmittedBlock[]>
 }
 

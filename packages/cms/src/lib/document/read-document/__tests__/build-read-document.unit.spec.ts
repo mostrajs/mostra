@@ -3,41 +3,15 @@ import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { buildReadDocument } from "../build-read-document"
 import { buildReadPlacement } from "../build-read-placement"
 import type { MediaRead } from "../../types/media-read"
+import { buildMediaFile } from "../../../__tests__/utils/build-media-file"
+import { buildRichText } from "../../../__tests__/utils/build-rich-text"
 
 const registry = prepareRegistry(buildTestConfig())
-
-/**
- * Builds a record the File Module would answer for a key.
- *
- * @param id - The file's key.
- * @returns The record.
- */
-const fileOf = (id: string) => ({ id, url: `http://localhost/static/${id}` })
-
-/**
- * Builds a rich text document of one paragraph.
- *
- * @param text - The paragraph's text.
- * @returns The document.
- */
-const richTextOf = (text: string) => ({
-  root: {
-    type: "root",
-    version: 1,
-    children: [
-      {
-        type: "paragraph",
-        version: 1,
-        children: [{ type: "text", version: 1, text, format: 0 }],
-      },
-    ],
-  },
-})
 
 const media: MediaRead = {
   placement: buildReadPlacement(registry, registry.collections.recipe),
   records: {
-    id: ["cover.jpg", "a.png", "callout.jpg"].map(fileOf),
+    id: ["cover.jpg", "a.png", "callout.jpg"].map(buildMediaFile),
     url: [],
   },
 }
@@ -48,12 +22,12 @@ const recipe = {
   title: "Soup",
   cover: "cover.jpg",
   gallery: ["gone.png", "a.png"],
-  summary: JSON.stringify(richTextOf("Warm")),
+  summary: JSON.stringify(buildRichText("Warm")),
   sections: [
     {
       id: "tcall_1",
       mostra_block_type: "callout",
-      body: JSON.stringify(richTextOf("Hot")),
+      body: JSON.stringify(buildRichText("Hot")),
       image: "callout.jpg",
     },
   ],
@@ -64,15 +38,15 @@ describe("buildReadDocument", () => {
     expect(buildReadDocument(recipe, media)).toEqual({
       id: "trec_1",
       title: "Soup",
-      cover: fileOf("cover.jpg"),
-      gallery: [fileOf("a.png")],
-      summary: richTextOf("Warm"),
+      cover: buildMediaFile("cover.jpg"),
+      gallery: [buildMediaFile("a.png")],
+      summary: buildRichText("Warm"),
       sections: [
         {
           id: "tcall_1",
           mostra_block_type: "callout",
-          body: richTextOf("Hot"),
-          image: fileOf("callout.jpg"),
+          body: buildRichText("Hot"),
+          image: buildMediaFile("callout.jpg"),
         },
       ],
     })
@@ -89,7 +63,7 @@ describe("buildReadDocument", () => {
 
     expect(recipe).toMatchObject({
       cover: "cover.jpg",
-      summary: JSON.stringify(richTextOf("Warm")),
+      summary: JSON.stringify(buildRichText("Warm")),
     })
     expect(recipe.sections[0]).toMatchObject({ image: "callout.jpg" })
   })

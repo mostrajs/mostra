@@ -1,7 +1,7 @@
 /**
- * Names an area by what holds it, so the same area of two blocks is told apart.
+ * Names an area by its block and its own name, so the same area of two blocks is told apart.
  *
- * @param parentId - The id of the block holding the area, or `null` for a document's own area.
+ * @param parentId - The id of the block with the area, or `null` for a document's own area.
  * @param name - The area's name.
  * @returns The key.
  */

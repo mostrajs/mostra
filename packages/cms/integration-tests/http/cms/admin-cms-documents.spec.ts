@@ -25,6 +25,7 @@ import { updateCmsDocumentWorkflow } from "../../../src/workflows/cms/workflows/
 import { TEST_CONTENT_MODULE } from "../../modules/test-content"
 import type TestContentModuleService from "../../modules/test-content/service"
 import { createAdminHeaders } from "../../utils/admin"
+import { getResponse } from "../../utils/get-response"
 
 jest.setTimeout(60 * 1000)
 
@@ -462,17 +463,13 @@ medusaIntegrationTestRunner({
          * @returns The response.
          */
         const postRecipe = (path: string, body: Record<string, unknown>) =>
-          api
-            .post(
+          getResponse(
+            api.post(
               `/admin/cms/collections/recipe/documents${path}`,
               body,
               headers
             )
-            .catch(
-              (error: {
-                response: { status: number; data: { message: string } }
-              }) => error.response
-            )
+          )
 
         const created = await postRecipe("", {
           notes: "Simmer",

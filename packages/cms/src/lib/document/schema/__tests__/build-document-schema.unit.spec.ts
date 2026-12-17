@@ -35,7 +35,7 @@ const recipe = { fields }
  * @param mode - The schema's mode, `shape` by default.
  * @returns The errors, empty when the document is valid.
  */
-const errorsOf = (
+const findRecipeErrors = (
   document: unknown,
   mode: DocumentSchemaMode = "shape"
 ): DocumentError[] => {
@@ -52,7 +52,7 @@ const errorsOf = (
  * @param mode - The schema's mode, `shape` by default.
  * @returns The errors, empty when the document is valid.
  */
-const schemaErrorsOf = (
+const findSchemaErrors = (
   document: unknown,
   fieldSchemas: Record<string, FieldSchemas>,
   mode: DocumentSchemaMode = "shape"
@@ -71,7 +71,7 @@ const schemaErrorsOf = (
  * @param errors - The errors.
  * @returns Their paths.
  */
-const pathsOf = (errors: DocumentError[]) => errors.map(({ path }) => path)
+const listPaths = (errors: DocumentError[]) => errors.map(({ path }) => path)
 
 describe("buildDocumentSchema", () => {
   it("takes a relationship's id or null, never an empty id", () => {
@@ -99,7 +99,7 @@ describe("buildDocumentSchema", () => {
 
   it("accepts a document with every field kind of the collection", () => {
     expect(
-      errorsOf({
+      findRecipeErrors({
         title: "Soup",
         slug: "tomato-soup",
         servings: 4,
@@ -125,26 +125,30 @@ describe("buildDocumentSchema", () => {
     ["cover", ["a.jpg"]],
     ["gallery", "a.png"],
   ])("refuses a wrong value of %s", (name, value) => {
-    expect(pathsOf(errorsOf({ notes: "Simmer", [name]: value }))).toEqual([
-      name,
-    ])
+    expect(
+      listPaths(findRecipeErrors({ notes: "Simmer", [name]: value }))
+    ).toEqual([name])
   })
 
   it("refuses a file of a media list that is not a text, at its place", () => {
-    expect(pathsOf(errorsOf({ notes: "Simmer", gallery: [7] }))).toEqual([
-      "gallery.0",
-    ])
+    expect(
+      listPaths(findRecipeErrors({ notes: "Simmer", gallery: [7] }))
+    ).toEqual(["gallery.0"])
   })
 
   it("accepts one file as a text and several as a list of texts", () => {
     expect(
-      errorsOf({ notes: "Simmer", cover: "a.jpg", gallery: ["b.png", "c.pdf"] })
+      findRecipeErrors({
+        notes: "Simmer",
+        cover: "a.jpg",
+        gallery: ["b.png", "c.pdf"],
+      })
     ).toEqual([])
   })
 
   it("refuses more files than a media field's max", () => {
     expect(
-      errorsOf({
+      findRecipeErrors({
         notes: "Simmer",
         gallery: ["a.png", "b.png", "c.png", "d.png"],
       })
@@ -152,7 +156,7 @@ describe("buildDocumentSchema", () => {
   })
 
   it("accepts null for an optional field", () => {
-    expect(errorsOf({ notes: "Simmer", servings: null })).toEqual([])
+    expect(findRecipeErrors({ notes: "Simmer", servings: null })).toEqual([])
   })
 
   describe("with comboboxes", () => {
@@ -182,7 +186,7 @@ describe("buildDocumentSchema", () => {
      * @param document - The submitted document.
      * @returns The errors, empty when the document is valid.
      */
-    const comboboxErrorsOf = (document: unknown): DocumentError[] => {
+    const findComboboxErrors = (document: unknown): DocumentError[] => {
       const result = buildDocumentSchema(z, comboboxRecipe, {
         mode: "shape",
       }).safeParse(document)
@@ -191,26 +195,26 @@ describe("buildDocumentSchema", () => {
     }
 
     it("accepts any text from a hook, as no list is known on the server", () => {
-      expect(comboboxErrorsOf({ notes: "Simmer", cover: "prod_01" })).toEqual(
+      expect(findComboboxErrors({ notes: "Simmer", cover: "prod_01" })).toEqual(
         []
       )
     })
 
     it("refuses a value from a hook with a control character", () => {
       expect(
-        comboboxErrorsOf({ notes: "Simmer", cover: "prod_01\u0000" })
+        findComboboxErrors({ notes: "Simmer", cover: "prod_01\u0000" })
       ).toEqual([{ path: "cover", message: CONTROL_CHARACTERS_MESSAGE }])
     })
 
     it("refuses a value from a hook that is not a text", () => {
-      expect(pathsOf(comboboxErrorsOf({ notes: "Simmer", cover: 7 }))).toEqual([
-        "cover",
-      ])
+      expect(
+        listPaths(findComboboxErrors({ notes: "Simmer", cover: 7 }))
+      ).toEqual(["cover"])
     })
 
     it("refuses a value the listed options do not hold", () => {
       expect(
-        pathsOf(comboboxErrorsOf({ notes: "Simmer", difficulty: "medium" }))
+        listPaths(findComboboxErrors({ notes: "Simmer", difficulty: "medium" }))
       ).toEqual(["difficulty"])
     })
   })
@@ -244,7 +248,7 @@ describe("buildDocumentSchema", () => {
      * @param document - The submitted document.
      * @returns The errors, empty when the document is valid.
      */
-    const multipleErrorsOf = (document: unknown): DocumentError[] => {
+    const findMultipleErrors = (document: unknown): DocumentError[] => {
       const result = buildDocumentSchema(z, multipleRecipe, {
         mode: "shape",
       }).safeParse(document)
@@ -254,7 +258,7 @@ describe("buildDocumentSchema", () => {
 
     it("accepts texts from a hook up to max, and listed values", () => {
       expect(
-        multipleErrorsOf({
+        findMultipleErrors({
           notes: "Simmer",
           labels: ["prod_1", "prod_2"],
           gallery: ["a", "b"],
@@ -264,26 +268,30 @@ describe("buildDocumentSchema", () => {
 
     it("refuses more values than max with one message", () => {
       expect(
-        multipleErrorsOf({ notes: "Simmer", labels: ["1", "2", "3"] })
+        findMultipleErrors({ notes: "Simmer", labels: ["1", "2", "3"] })
       ).toEqual([{ path: "labels", message: "Choose at most 2 options" }])
     })
 
     it("refuses a text in place of a list once, as a wrong type", () => {
       expect(
-        pathsOf(multipleErrorsOf({ notes: "Simmer", labels: "prod_1" }))
+        listPaths(findMultipleErrors({ notes: "Simmer", labels: "prod_1" }))
       ).toEqual(["labels"])
     })
 
     it("refuses a listed value the options do not hold, at its place", () => {
       expect(
-        pathsOf(multipleErrorsOf({ notes: "Simmer", gallery: ["a", "c"] }))
+        listPaths(findMultipleErrors({ notes: "Simmer", gallery: ["a", "c"] }))
       ).toEqual(["gallery.1"])
     })
   })
 
   it("refuses unknown keys, system and CMS columns among them", () => {
     expect(
-      errorsOf({ notes: "Simmer", id: "trec_1", mostra_status: "published" })
+      findRecipeErrors({
+        notes: "Simmer",
+        id: "trec_1",
+        mostra_status: "published",
+      })
     ).toEqual([
       { path: "id", message: "Unknown field" },
       { path: "mostra_status", message: "Unknown field" },
@@ -303,16 +311,16 @@ describe("buildDocumentSchema", () => {
   })
 
   it("requires a field that is always required in every mode", () => {
-    expect(errorsOf({ title: "Soup" })).toEqual([
+    expect(findRecipeErrors({ title: "Soup" })).toEqual([
       { path: "notes", message: "Required" },
     ])
   })
 
   it("requires the publish fields only at publish, an empty text included", () => {
-    expect(errorsOf({ notes: "Simmer" })).toEqual([])
-    expect(errorsOf({ notes: "Simmer", title: "" }, "publish")).toEqual([
-      { path: "title", message: "Required" },
-    ])
+    expect(findRecipeErrors({ notes: "Simmer" })).toEqual([])
+    expect(findRecipeErrors({ notes: "Simmer", title: "" }, "publish")).toEqual(
+      [{ path: "title", message: "Required" }]
+    )
   })
 
   it("requires a field filled from its source only once it is filled", () => {
@@ -322,8 +330,14 @@ describe("buildDocumentSchema", () => {
         field.name === "slug" ? { ...field, required: "always" } : field
       ),
     }
-    const pathsWith = (beforeFill: boolean) =>
-      pathsOf(
+    /**
+     * Validates a recipe whose slug is required at every save.
+     *
+     * @param beforeFill - Whether the server has yet to fill the slug.
+     * @returns The paths of the errors.
+     */
+    const listSlugPaths = (beforeFill: boolean) =>
+      listPaths(
         buildDocumentErrors(
           buildDocumentSchema(z, withSlug, {
             mode: "shape",
@@ -332,12 +346,18 @@ describe("buildDocumentSchema", () => {
         )
       )
 
-    expect(pathsWith(true)).toEqual([])
-    expect(pathsWith(false)).toEqual(["slug"])
+    expect(listSlugPaths(true)).toEqual([])
+    expect(listSlugPaths(false)).toEqual(["slug"])
   })
 
   it("requires in a partial body only the fields whose keys it holds", () => {
-    const partialErrorsOf = (document: Record<string, unknown>) =>
+    /**
+     * Validates the body of an edit.
+     *
+     * @param document - The submitted document.
+     * @returns The errors, empty when the document is valid.
+     */
+    const findPartialErrors = (document: Record<string, unknown>) =>
       buildDocumentErrors(
         buildDocumentSchema(z, recipe, {
           mode: "shape",
@@ -345,11 +365,11 @@ describe("buildDocumentSchema", () => {
         }).safeParse(document).error?.issues ?? []
       )
 
-    expect(partialErrorsOf({ title: "Soup" })).toEqual([])
-    expect(partialErrorsOf({ notes: null })).toEqual([
+    expect(findPartialErrors({ title: "Soup" })).toEqual([])
+    expect(findPartialErrors({ notes: null })).toEqual([
       { path: "notes", message: "Required" },
     ])
-    expect(partialErrorsOf({ notes: "" })).toEqual([
+    expect(findPartialErrors({ notes: "" })).toEqual([
       { path: "notes", message: "Required" },
     ])
   })
@@ -359,16 +379,16 @@ describe("buildDocumentSchema", () => {
       title: { save: z.string().min(3, "Use at least 3 characters") },
     }
 
-    expect(schemaErrorsOf({ notes: "Simmer", title: "ab" }, schemas)).toEqual([
-      { path: "title", message: "Use at least 3 characters" },
-    ])
-    expect(schemaErrorsOf({ notes: "Simmer", title: "Soup" }, schemas)).toEqual(
-      []
+    expect(findSchemaErrors({ notes: "Simmer", title: "ab" }, schemas)).toEqual(
+      [{ path: "title", message: "Use at least 3 characters" }]
     )
+    expect(
+      findSchemaErrors({ notes: "Simmer", title: "Soup" }, schemas)
+    ).toEqual([])
   })
 
   it("keeps a filled value's message of the schema when the schema gives none", () => {
-    const [error] = schemaErrorsOf(
+    const [error] = findSchemaErrors(
       { notes: "Simmer", title: "ab" },
       { title: { save: z.string().min(3) } }
     )
@@ -380,17 +400,17 @@ describe("buildDocumentSchema", () => {
   it("refuses an empty value its schema needs with Required, an empty text and null alike", () => {
     const schemas = { notes: { save: z.string().min(3, "Too short") } }
 
-    expect(schemaErrorsOf({ notes: "" }, schemas)).toEqual([
+    expect(findSchemaErrors({ notes: "" }, schemas)).toEqual([
       { path: "notes", message: "Required" },
     ])
-    expect(schemaErrorsOf({ notes: null }, schemas)).toEqual([
+    expect(findSchemaErrors({ notes: null }, schemas)).toEqual([
       { path: "notes", message: "Required" },
     ])
   })
 
   it("gives the schema's own message for an empty value when it has one", () => {
     expect(
-      schemaErrorsOf(
+      findSchemaErrors(
         { notes: "" },
         { notes: { save: z.string({ error: "Add the notes" }) } }
       )
@@ -399,26 +419,28 @@ describe("buildDocumentSchema", () => {
 
   it("lets an empty value through a schema that allows one, and a field with no schema", () => {
     expect(
-      schemaErrorsOf(
+      findSchemaErrors(
         { title: null },
         { title: { save: z.string().max(70).nullish() } }
       )
     ).toEqual([])
-    expect(schemaErrorsOf({ notes: "Simmer", servings: null }, {})).toEqual([])
+    expect(findSchemaErrors({ notes: "Simmer", servings: null }, {})).toEqual(
+      []
+    )
   })
 
   it("runs the schema of a publish at a publish only", () => {
     const schemas = { title: { publish: z.string() } }
 
-    expect(schemaErrorsOf({ title: "" }, schemas)).toEqual([])
-    expect(schemaErrorsOf({ title: "" }, schemas, "publish")).toEqual([
+    expect(findSchemaErrors({ title: "" }, schemas)).toEqual([])
+    expect(findSchemaErrors({ title: "" }, schemas, "publish")).toEqual([
       { path: "title", message: "Required" },
     ])
   })
 
   it("refuses an empty list its schema needs", () => {
     expect(
-      schemaErrorsOf(
+      findSchemaErrors(
         { notes: "Simmer", labels: [] },
         { labels: { save: z.array(z.string()) } }
       )
@@ -429,7 +451,7 @@ describe("buildDocumentSchema", () => {
     const schemas = { cooked_at: { save: z.string().startsWith("2026") } }
 
     expect(
-      schemaErrorsOf(
+      findSchemaErrors(
         { notes: "Simmer", cooked_at: new Date("2026-11-08T10:00:00.000Z") },
         schemas
       )
@@ -438,8 +460,8 @@ describe("buildDocumentSchema", () => {
 
   it("leaves a wrong type to its own error, apart from the schema", () => {
     expect(
-      pathsOf(
-        schemaErrorsOf(
+      listPaths(
+        findSchemaErrors(
           { notes: "Simmer", title: 1 },
           { title: { save: z.string().min(3) } }
         )
@@ -448,27 +470,27 @@ describe("buildDocumentSchema", () => {
   })
 
   it("checks a field's word in place of the schemas the Admin does not have", () => {
-    expect(errorsOf({ title: "Soup", notes: "" })).toEqual([
+    expect(findRecipeErrors({ title: "Soup", notes: "" })).toEqual([
       { path: "notes", message: "Required" },
     ])
-    expect(errorsOf({ notes: "Simmer" }, "publish")).toEqual([
+    expect(findRecipeErrors({ notes: "Simmer" }, "publish")).toEqual([
       { path: "title", message: "Required" },
     ])
   })
 
   it("reports a missing value next to the type errors", () => {
-    expect(pathsOf(errorsOf({ servings: "four" }))).toEqual([
+    expect(listPaths(findRecipeErrors({ servings: "four" }))).toEqual([
       "servings",
       "notes",
     ])
   })
 
   it("refuses a body that is not an object", () => {
-    expect(pathsOf(errorsOf("soup"))).toEqual([""])
+    expect(listPaths(findRecipeErrors("soup"))).toEqual([""])
   })
 
   it("refuses a list with one error, none for the fields it cannot have", () => {
-    expect(pathsOf(errorsOf([]))).toEqual([""])
+    expect(listPaths(findRecipeErrors([]))).toEqual([""])
   })
 })
 
@@ -480,7 +502,7 @@ describe("buildDocumentSchema", () => {
  * @param configure - Changes the test config before the registry is built.
  * @returns The errors, empty when the document is valid.
  */
-const areaErrorsOf = (
+const findAreaErrors = (
   document: unknown,
   options: Partial<DocumentSchemaOptions> = {},
   configure: (config: Config) => void = () => {}
@@ -504,7 +526,7 @@ const areaErrorsOf = (
 describe("buildDocumentSchema, on control characters", () => {
   it("refuses one in a text, a list's item and a media value, at each path", () => {
     expect(
-      errorsOf({
+      findRecipeErrors({
         notes: "Simmer",
         title: "Soup\u0000",
         labels: ["hot", "spicy\u001b"],
@@ -520,15 +542,17 @@ describe("buildDocumentSchema, on control characters", () => {
   })
 
   it("keeps a textarea's line breaks and tabs, and refuses them in a one-line text", () => {
-    expect(errorsOf({ notes: "Chop\r\n\tthen simmer" })).toEqual([])
+    expect(findRecipeErrors({ notes: "Chop\r\n\tthen simmer" })).toEqual([])
     expect(
-      pathsOf(errorsOf({ notes: "Simmer", title: "Soup\nof the day" }))
+      listPaths(
+        findRecipeErrors({ notes: "Simmer", title: "Soup\nof the day" })
+      )
     ).toEqual(["title"])
   })
 
   it("takes a text with markup and symbols as it is", () => {
     expect(
-      errorsOf({ notes: "a < b & <b>c</b>", title: "Zupa – gorąca ✓" })
+      findRecipeErrors({ notes: "a < b & <b>c</b>", title: "Zupa – gorąca ✓" })
     ).toEqual([])
   })
 })
@@ -544,7 +568,7 @@ describe("buildDocumentSchema, on links", () => {
    * @param linkPolicy - The field's own links.
    * @returns The errors, empty when the document is valid.
    */
-  const linkErrorsOf = (
+  const findLinkErrors = (
     document: Record<string, unknown>,
     linkPolicy?: { protocols?: string[]; relative?: boolean }
   ): DocumentError[] => {
@@ -566,14 +590,14 @@ describe("buildDocumentSchema, on links", () => {
   it.each(["/about", "#faq", "https://example.com", "mailto:hi@example.com"])(
     "takes %s as it is",
     (cover) => {
-      expect(linkErrorsOf({ cover })).toEqual([])
+      expect(findLinkErrors({ cover })).toEqual([])
     }
   )
 
   it.each(["javascript:alert(1)", "//evil.example", "example.com"])(
     "refuses %s at the field, naming the allowed forms",
     (cover) => {
-      expect(linkErrorsOf({ cover })).toEqual([
+      expect(findLinkErrors({ cover })).toEqual([
         { path: "cover", message: REFUSED },
       ])
     }
@@ -581,7 +605,7 @@ describe("buildDocumentSchema, on links", () => {
 
   it("follows the field's own links", () => {
     expect(
-      linkErrorsOf(
+      findLinkErrors(
         { cover: "/about" },
         { protocols: ["https"], relative: false }
       )
@@ -589,7 +613,7 @@ describe("buildDocumentSchema, on links", () => {
   })
 
   it("reports a control character once, without the link's message", () => {
-    expect(linkErrorsOf({ cover: "/about\u0000" })).toEqual([
+    expect(findLinkErrors({ cover: "/about\u0000" })).toEqual([
       { path: "cover", message: CONTROL_CHARACTERS_MESSAGE },
     ])
   })
@@ -619,7 +643,7 @@ describe("buildDocumentSchema, on rich text", () => {
    * @param field - The field's own keys.
    * @returns The errors, empty when the document is valid.
    */
-  const richTextErrorsOf = (
+  const findRichTextErrors = (
     document: Record<string, unknown>,
     field: Record<string, unknown> = {}
   ): DocumentError[] => {
@@ -641,11 +665,11 @@ describe("buildDocumentSchema, on rich text", () => {
 
   it("takes a document its features allow, and nothing", () => {
     expect(
-      richTextErrorsOf({
+      findRichTextErrors({
         cover: buildRichText({ type: "text", text: "Hot", format: 1 }),
       })
     ).toEqual([])
-    expect(richTextErrorsOf({ cover: null })).toEqual([])
+    expect(findRichTextErrors({ cover: null })).toEqual([])
   })
 
   it.each([
@@ -665,12 +689,12 @@ describe("buildDocumentSchema, on rich text", () => {
       "Use a link starting with http://, https://, mailto:, tel: or /",
     ],
   ])("refuses %s at the field", (_name, cover, message) => {
-    expect(richTextErrorsOf({ cover })).toEqual([{ path: "cover", message }])
+    expect(findRichTextErrors({ cover })).toEqual([{ path: "cover", message }])
   })
 
   it("refuses a heading the field does not allow", () => {
     expect(
-      richTextErrorsOf(
+      findRichTextErrors(
         {
           cover: {
             root: {
@@ -691,7 +715,7 @@ describe("buildDocumentSchema, on rich text", () => {
 
   it("refuses a link its link feature's policy refuses, though the config's allows it", () => {
     expect(
-      richTextErrorsOf(
+      findRichTextErrors(
         {
           cover: buildRichText({
             type: "link",
@@ -711,13 +735,13 @@ describe("buildDocumentSchema, on rich text", () => {
 
   it("counts a document without text as empty: required by a schema refusing null, null to an optional one", () => {
     expect(
-      richTextErrorsOf(
+      findRichTextErrors(
         { cover: EMPTY },
         { serverValidation: z.looseObject({}) }
       )
     ).toEqual([{ path: "cover", message: "Required" }])
     expect(
-      richTextErrorsOf(
+      findRichTextErrors(
         { cover: EMPTY },
         { serverValidation: z.looseObject({}).nullish() }
       )
@@ -738,7 +762,7 @@ describe("buildDocumentSchema, on rich text", () => {
       },
     }
 
-    expect(richTextErrorsOf({ cover }, { serverValidation })).toHaveLength(1)
+    expect(findRichTextErrors({ cover }, { serverValidation })).toHaveLength(1)
   })
 
   it("marks an empty document of a required field in the Admin, without schemas", () => {
@@ -762,7 +786,7 @@ describe("buildDocumentSchema, on rich text", () => {
 
   it("refuses a block's document at its path", () => {
     expect(
-      areaErrorsOf(
+      findAreaErrors(
         {
           notes: "Simmer",
           sections: [
@@ -794,7 +818,7 @@ describe("buildDocumentSchema, on rich text", () => {
 describe("buildDocumentSchema, on areas", () => {
   it("accepts blocks of the area's types, in any order, with or without an id", () => {
     expect(
-      areaErrorsOf({
+      findAreaErrors({
         notes: "Simmer",
         sections: [
           { mostra_block_type: "step", heading: "Chop" },
@@ -806,22 +830,27 @@ describe("buildDocumentSchema, on areas", () => {
   })
 
   it("accepts a type the area does not allow only as its id and type", () => {
-    const onlySteps = (config: Config) => {
+    /**
+     * Sets steps as the only type the recipe's area allows.
+     *
+     * @param config - The config, changed in place.
+     */
+    const pushStepsOnly = (config: Config) => {
       config.collections[0].areas!.sections.blocks = ["step"]
     }
 
     expect(
-      areaErrorsOf(
+      findAreaErrors(
         {
           notes: "Simmer",
           sections: [{ id: "tcall_1", mostra_block_type: "callout" }],
         },
         {},
-        onlySteps
+        pushStepsOnly
       )
     ).toEqual([])
     expect(
-      areaErrorsOf(
+      findAreaErrors(
         {
           notes: "Simmer",
           sections: [
@@ -830,7 +859,7 @@ describe("buildDocumentSchema, on areas", () => {
           ],
         },
         {},
-        onlySteps
+        pushStepsOnly
       )
     ).toEqual([
       { path: "sections.0.body", message: "Unknown field" },
@@ -840,8 +869,8 @@ describe("buildDocumentSchema, on areas", () => {
 
   it("refuses a block without a type and an unknown key on a block", () => {
     expect(
-      pathsOf(
-        areaErrorsOf({
+      listPaths(
+        findAreaErrors({
           notes: "Simmer",
           sections: [
             { heading: "Chop" },
@@ -859,45 +888,50 @@ describe("buildDocumentSchema, on areas", () => {
       sections: [{ mostra_block_type: "step" }],
     }
 
-    expect(areaErrorsOf(document)).toEqual([])
-    expect(areaErrorsOf(document, { mode: "publish" })).toEqual([
+    expect(findAreaErrors(document)).toEqual([])
+    expect(findAreaErrors(document, { mode: "publish" })).toEqual([
       { path: "sections.0.heading", message: "Required" },
     ])
   })
 
   it("checks an area's minRows and maxRows only at publish", () => {
-    const bounded = (config: Config) => {
+    /**
+     * Sets how many blocks the recipe's area takes.
+     *
+     * @param config - The config, changed in place.
+     */
+    const pushAreaLimits = (config: Config) => {
       config.collections[0].areas!.sections.minRows = 1
       config.collections[0].areas!.sections.maxRows = 2
     }
     const callout = { mostra_block_type: "callout", body: HOT }
 
     expect(
-      areaErrorsOf({ notes: "Simmer", sections: [] }, {}, bounded)
+      findAreaErrors({ notes: "Simmer", sections: [] }, {}, pushAreaLimits)
     ).toEqual([])
     expect(
-      areaErrorsOf(
+      findAreaErrors(
         { title: "Soup", notes: "Simmer", sections: [] },
         { mode: "publish" },
-        bounded
+        pushAreaLimits
       )
     ).toEqual([{ path: "sections", message: "Add at least 1 block" }])
     expect(
-      areaErrorsOf(
+      findAreaErrors(
         {
           title: "Soup",
           notes: "Simmer",
           sections: [callout, callout, callout],
         },
         { mode: "publish" },
-        bounded
+        pushAreaLimits
       )
     ).toEqual([{ path: "sections", message: "Keep at most 2 blocks" }])
   })
 
   it("applies a block field's validation with its own message", () => {
     expect(
-      areaErrorsOf(
+      findAreaErrors(
         {
           notes: "Simmer",
           sections: [{ mostra_block_type: "step", heading: "Go" }],
@@ -922,10 +956,10 @@ describe("buildDocumentSchema, on areas", () => {
 
   it("leaves an area key absent from a partial body unchecked, and checks a present one whole", () => {
     expect(
-      areaErrorsOf({ title: "Soup" }, { mode: "publish", partial: true })
+      findAreaErrors({ title: "Soup" }, { mode: "publish", partial: true })
     ).toEqual([])
     expect(
-      areaErrorsOf(
+      findAreaErrors(
         { sections: [{ mostra_block_type: "step" }] },
         { mode: "publish", partial: true }
       )
@@ -933,10 +967,10 @@ describe("buildDocumentSchema, on areas", () => {
   })
 })
 
-describe("buildDocumentSchema, on areas", () => {
+describe("buildDocumentSchema, on blocks at any depth", () => {
   it("refuses a block's link at any depth, at its path", () => {
     expect(
-      areaErrorsOf(
+      findAreaErrors(
         {
           notes: "Simmer",
           sections: [
@@ -966,7 +1000,7 @@ describe("buildDocumentSchema, on areas", () => {
 
   it("refuses a control character in a block's field at any depth, at its path", () => {
     expect(
-      areaErrorsOf({
+      findAreaErrors({
         notes: "Simmer",
         sections: [
           {
@@ -983,7 +1017,7 @@ describe("buildDocumentSchema, on areas", () => {
 
   it("accepts a tip and a step in a step's tips, in any order, an area left out included", () => {
     expect(
-      areaErrorsOf({
+      findAreaErrors({
         notes: "Simmer",
         sections: [
           {
@@ -1001,22 +1035,28 @@ describe("buildDocumentSchema, on areas", () => {
   })
 
   it("refuses a type the area does not list with values, and accepts it as its id and type", () => {
-    const withCallout = (callout: Record<string, unknown>) =>
-      areaErrorsOf({
+    /**
+     * Validates a recipe with a callout in its step's tips, which do not allow one.
+     *
+     * @param callout - The callout.
+     * @returns The errors, empty when the document is valid.
+     */
+    const findCalloutErrors = (callout: Record<string, unknown>) =>
+      findAreaErrors({
         notes: "Simmer",
         sections: [{ mostra_block_type: "step", tips: [callout] }],
       })
 
     expect(
-      pathsOf(withCallout({ mostra_block_type: "callout", body: HOT }))
+      listPaths(findCalloutErrors({ mostra_block_type: "callout", body: HOT }))
     ).toEqual(["sections.0.tips.0.id", "sections.0.tips.0.body"])
     expect(
-      withCallout({ id: "tcall_1", mostra_block_type: "callout" })
+      findCalloutErrors({ id: "tcall_1", mostra_block_type: "callout" })
     ).toEqual([])
   })
 
   it("requires a tip's text to publish, at its path", () => {
-    const errors = areaErrorsOf(
+    const errors = findAreaErrors(
       {
         title: "Soup",
         notes: "Simmer",
@@ -1034,15 +1074,26 @@ describe("buildDocumentSchema, on areas", () => {
       { mode: "publish" }
     )
 
-    expect(pathsOf(errors)).toEqual(["sections.0.tips.1.text"])
+    expect(listPaths(errors)).toEqual(["sections.0.tips.1.text"])
   })
 
   it("checks a block area's minRows and maxRows at a publish only", () => {
-    const bounded = (config: Config) => {
+    /**
+     * Sets how many blocks the step's area takes.
+     *
+     * @param config - The config, changed in place.
+     */
+    const pushAreaLimits = (config: Config) => {
       config.blocks![0].areas!.tips.minRows = 1
       config.blocks![0].areas!.tips.maxRows = 1
     }
-    const document = (tips: unknown[]) => ({
+    /**
+     * Builds a recipe of one step with tips.
+     *
+     * @param tips - The step's tips.
+     * @returns The recipe.
+     */
+    const buildDocument = (tips: unknown[]) => ({
       title: "Soup",
       notes: "Simmer",
       sections: [{ mostra_block_type: "step", heading: "Chop", tips }],
@@ -1052,22 +1103,31 @@ describe("buildDocumentSchema, on areas", () => {
       { mostra_block_type: "tip", text: "Hot" },
     ]
 
-    expect(areaErrorsOf(document([]), {}, bounded)).toEqual([])
-    expect(areaErrorsOf(document([]), { mode: "publish" }, bounded)).toEqual([
-      { path: "sections.0.tips", message: "Add at least 1 block" },
-    ])
+    expect(findAreaErrors(buildDocument([]), {}, pushAreaLimits)).toEqual([])
     expect(
-      areaErrorsOf(document(twoTips), { mode: "publish" }, bounded)
+      findAreaErrors(buildDocument([]), { mode: "publish" }, pushAreaLimits)
+    ).toEqual([{ path: "sections.0.tips", message: "Add at least 1 block" }])
+    expect(
+      findAreaErrors(
+        buildDocument(twoTips),
+        { mode: "publish" },
+        pushAreaLimits
+      )
     ).toEqual([{ path: "sections.0.tips", message: "Keep at most 1 block" }])
   })
 
   it("refuses a block nested past maxDepth, at the area that goes too deep", () => {
-    const shallow = (config: Config) => {
+    /**
+     * Sets that the areas nest two levels deep.
+     *
+     * @param config - The config, changed in place.
+     */
+    const pushMaxDepth = (config: Config) => {
       config.maxDepth = 2
     }
 
     expect(
-      areaErrorsOf(
+      findAreaErrors(
         {
           notes: "Simmer",
           sections: [
@@ -1078,11 +1138,11 @@ describe("buildDocumentSchema, on areas", () => {
           ],
         },
         {},
-        shallow
+        pushMaxDepth
       )
     ).toEqual([])
     expect(
-      areaErrorsOf(
+      findAreaErrors(
         {
           notes: "Simmer",
           sections: [
@@ -1098,7 +1158,7 @@ describe("buildDocumentSchema, on areas", () => {
           ],
         },
         {},
-        shallow
+        pushMaxDepth
       )
     ).toEqual([
       {
@@ -1126,7 +1186,7 @@ describe("buildDocumentSchema, on areas", () => {
     })
 
     expect(
-      result.success ? [] : pathsOf(buildDocumentErrors(result.error.issues))
+      result.success ? [] : listPaths(buildDocumentErrors(result.error.issues))
     ).toEqual(["sections.0.tips"])
   })
 })
@@ -1135,14 +1195,14 @@ describe("buildDocumentSchema, on a column that is not nullable", () => {
   const schemas = { fields: {}, model: {} }
 
   it("refuses an empty value that is sent, with and without schemas", () => {
-    expect(errorsOf({ notes: "Simmer", difficulty: null })).toEqual([
+    expect(findRecipeErrors({ notes: "Simmer", difficulty: null })).toEqual([
       { path: "difficulty", message: "Required" },
     ])
-    expect(schemaErrorsOf({ difficulty: null }, {})).toEqual([
+    expect(findSchemaErrors({ difficulty: null }, {})).toEqual([
       { path: "difficulty", message: "Required" },
     ])
     expect(
-      areaErrorsOf(
+      findAreaErrors(
         { difficulty: null },
         { schemas, partial: true, beforeFill: true }
       )
@@ -1151,7 +1211,7 @@ describe("buildDocumentSchema, on a column that is not nullable", () => {
 
   it("keeps the message of the field's own schema", () => {
     expect(
-      schemaErrorsOf(
+      findSchemaErrors(
         { difficulty: null },
         { difficulty: { save: z.string({ error: "Pick one" }) } }
       )
@@ -1159,7 +1219,7 @@ describe("buildDocumentSchema, on a column that is not nullable", () => {
   })
 
   it("takes an empty value on a nullable column, and a field that is left out", () => {
-    expect(schemaErrorsOf({ servings: null }, {})).toEqual([])
+    expect(findSchemaErrors({ servings: null }, {})).toEqual([])
   })
 
   it("refuses it in an optional scope left empty too", () => {
@@ -1170,7 +1230,7 @@ describe("buildDocumentSchema, on a column that is not nullable", () => {
     }
 
     expect(
-      areaErrorsOf(
+      findAreaErrors(
         { title: null, difficulty: null },
         { scopes, schemas: titleSchemas }
       )
@@ -1203,12 +1263,12 @@ describe("buildDocumentSchema, before the server adds the defaults", () => {
    * @param beforeFill - Whether the server has yet to add the defaults.
    * @returns The paths of the errors.
    */
-  const pathsBeforeFill = (
+  const listPathsBeforeFill = (
     document: Record<string, unknown>,
     beforeFill: boolean
   ) =>
-    pathsOf(
-      areaErrorsOf(document, {
+    listPaths(
+      findAreaErrors(document, {
         beforeFill,
         schemas: {
           fields: {
@@ -1222,15 +1282,15 @@ describe("buildDocumentSchema, before the server adds the defaults", () => {
     )
 
   it("requires no field left out that gets a value, a switch among them", () => {
-    expect(pathsBeforeFill({ notes: "Simmer" }, true)).toEqual([])
-    expect(pathsBeforeFill({ notes: "Simmer" }, false)).toEqual([
+    expect(listPathsBeforeFill({ notes: "Simmer" }, true)).toEqual([])
+    expect(listPathsBeforeFill({ notes: "Simmer" }, false)).toEqual([
       "vegan",
       "difficulty",
     ])
   })
 
   it("requires one sent empty, and one left out without a default", () => {
-    expect(pathsBeforeFill({ difficulty: null }, true)).toEqual([
+    expect(listPathsBeforeFill({ difficulty: null }, true)).toEqual([
       "difficulty",
       "notes",
     ])
@@ -1246,26 +1306,28 @@ describe("buildDocumentSchema, on the checked names", () => {
       sections: "none",
     }
 
-    expect(areaErrorsOf(document, { checked: ["title"] })).toEqual([])
+    expect(findAreaErrors(document, { checked: ["title"] })).toEqual([])
     expect(
-      pathsOf(areaErrorsOf(document, { checked: ["title", "servings"] }))
+      listPaths(findAreaErrors(document, { checked: ["title", "servings"] }))
     ).toEqual(["servings"])
     expect(
-      pathsOf(areaErrorsOf(document, { checked: ["notes", "sections"] }))
+      listPaths(findAreaErrors(document, { checked: ["notes", "sections"] }))
     ).toEqual(["sections", "notes"])
   })
 
   it("takes a document without the other fields, and refuses an unknown key", () => {
-    expect(areaErrorsOf({ title: "Soup" }, { checked: ["title"] })).toEqual([])
+    expect(findAreaErrors({ title: "Soup" }, { checked: ["title"] })).toEqual(
+      []
+    )
     expect(
-      areaErrorsOf({ title: "Soup", nope: 1 }, { checked: ["title"] })
+      findAreaErrors({ title: "Soup", nope: 1 }, { checked: ["title"] })
     ).toEqual([{ path: "nope", message: "Unknown field" }])
   })
 
   it("checks a block of a checked area whole", () => {
     expect(
-      pathsOf(
-        areaErrorsOf(
+      listPaths(
+        findAreaErrors(
           { sections: [{ mostra_block_type: "step" }] },
           { checked: ["sections"], mode: "publish" }
         )
@@ -1281,12 +1343,12 @@ describe("buildDocumentSchema, on the checked names", () => {
      * @param options - The schema's options.
      * @returns The paths of the errors.
      */
-    const pathsWithStatus = (
+    const listPathsWithStatus = (
       document: Record<string, unknown>,
       options: Partial<DocumentSchemaOptions>
     ) =>
-      pathsOf(
-        areaErrorsOf({ notes: "Simmer", ...document }, options, (config) => {
+      listPaths(
+        findAreaErrors({ notes: "Simmer", ...document }, options, (config) => {
           Object.assign(config.collections[0].fields!.status, {
             serverValidation: z.string(),
           })
@@ -1299,13 +1361,16 @@ describe("buildDocumentSchema, on the checked names", () => {
       ]
 
       expect(
-        pathsWithStatus({ status: null, vegan: false, labels: [] }, { scopes })
+        listPathsWithStatus(
+          { status: null, vegan: false, labels: [] },
+          { scopes }
+        )
       ).toEqual([])
       expect(
-        pathsWithStatus({ status: "tested", vegan: true }, { scopes })
+        listPathsWithStatus({ status: "tested", vegan: true }, { scopes })
       ).toEqual([])
       expect(
-        pathsWithStatus({ status: null, vegan: true }, { scopes })
+        listPathsWithStatus({ status: null, vegan: true }, { scopes })
       ).toEqual(["status"])
     })
 
@@ -1316,18 +1381,21 @@ describe("buildDocumentSchema, on the checked names", () => {
         beforeFill: true,
       }
 
-      expect(pathsWithStatus({ status: null }, options)).toEqual([])
-      expect(pathsWithStatus({ status: null, servings: 2 }, options)).toEqual([
-        "status",
-      ])
+      expect(listPathsWithStatus({ status: null }, options)).toEqual([])
+      expect(
+        listPathsWithStatus({ status: null, servings: 2 }, options)
+      ).toEqual(["status"])
     })
 
     it("requires a field of a scope that is not optional, and checks the types of an empty one", () => {
       expect(
-        pathsWithStatus({ status: null }, { scopes: [{ names: ["status"] }] })
+        listPathsWithStatus(
+          { status: null },
+          { scopes: [{ names: ["status"] }] }
+        )
       ).toEqual(["status"])
       expect(
-        pathsWithStatus(
+        listPathsWithStatus(
           { status: [] },
           { scopes: [{ names: ["status"], optional: true }] }
         )
@@ -1336,7 +1404,7 @@ describe("buildDocumentSchema, on the checked names", () => {
   })
 
   it("checks nothing but the keys when no name is given", () => {
-    expect(areaErrorsOf({ servings: "four" }, { checked: [] })).toEqual([])
+    expect(findAreaErrors({ servings: "four" }, { checked: [] })).toEqual([])
   })
 
   describe("with a rule over several fields", () => {
@@ -1347,8 +1415,8 @@ describe("buildDocumentSchema, on the checked names", () => {
      * @param checked - The names to check.
      * @returns The errors.
      */
-    const ruleErrorsOf = (singleton: boolean, checked: string[]) =>
-      areaErrorsOf(
+    const findRuleErrors = (singleton: boolean, checked: string[]) =>
+      findAreaErrors(
         { title: "Soup" },
         {
           checked,
@@ -1374,14 +1442,14 @@ describe("buildDocumentSchema, on the checked names", () => {
       )
 
     it("runs it on every field, an unchecked one included", () => {
-      expect(ruleErrorsOf(true, ["title", "notes"])).toEqual([
+      expect(findRuleErrors(true, ["title", "notes"])).toEqual([
         { path: "notes", message: "Write the notes" },
       ])
     })
 
     it("leaves its issue at an unchecked field out in a singleton alone", () => {
-      expect(ruleErrorsOf(true, ["title"])).toEqual([])
-      expect(ruleErrorsOf(false, ["title"])).toEqual([
+      expect(findRuleErrors(true, ["title"])).toEqual([])
+      expect(findRuleErrors(false, ["title"])).toEqual([
         { path: "notes", message: "Write the notes" },
       ])
     })

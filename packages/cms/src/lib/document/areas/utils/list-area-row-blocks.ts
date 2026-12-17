@@ -1,13 +1,17 @@
 import type { Registry } from "../../../registry/types/registry"
-import type { DocumentAreaRow, DocumentBlock } from "../../types/document-areas"
-import { StoredBlockRow } from "../../types/document-areas"
+import type {
+  DocumentAreaRow,
+  DocumentBlock,
+  StoredBlockRow,
+} from "../../types/document-areas"
 
 /**
  * Gathers an area row's blocks across the configured block types, each with its type.
  *
  * @param registry - The resolved registry.
  * @param row - The area's row, with the block rows under their relations.
- * @returns The blocks in `mostra_rank` order; ties fall back to the id, so the order is stable.
+ * @returns The blocks in `mostra_rank` order. Blocks of the same rank are in the order of their ids, so the
+ * order is stable.
  */
 export const listAreaRowBlocks = (
   registry: Registry,

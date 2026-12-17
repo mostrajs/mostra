@@ -9,9 +9,9 @@ import { normalizeRuleValue } from "./normalize-rule-value"
 
 /**
  * Finds what a field's value breaks beyond its type, the one check of a field the shape cannot make. An empty
- * value - missing, `null`, `""` or `[]` - is checked by `findEmptyValueMessage`. A filled value of the
- * field's type reaches its schemas with their own messages, a date as its ISO text. A value of another type
- * is left to the shape's error. A publish runs the schema of a publish after the one of every save.
+ * value (missing, `null`, `""` or `[]`) is checked by `findEmptyValueMessage`. A filled value of the field's
+ * type reaches its schemas with their own messages, a date as its ISO text. A value of another type is left
+ * to the shape's error. A publish runs the schema of a publish after the one of every save.
  *
  * @param z - The Zod instance of the caller.
  * @param field - The field.

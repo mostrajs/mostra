@@ -6,14 +6,13 @@ import type {
 import { mapAreas } from "./utils/map-areas"
 
 /**
- * Copies a document with every block at any depth turned into what `mapBlock` makes of it, a stored
- * tree or a body alike. A block's areas are mapped first, so `mapBlock` gets them done and decides
- * whether the block keeps them. The document's own keys are copied as they are, and an area it leaves
- * out stays out.
+ * Copies a document with every block at any depth turned into what `mapBlock` makes of it, a stored tree or a
+ * body alike. A block's areas are mapped first, so `mapBlock` gets them done and decides whether the block
+ * keeps them. The document's own keys are copied as they are, and an area it leaves out stays out.
  *
- * @param shape - Where the document holds its blocks.
+ * @param shape - Where the document has its blocks.
  * @param document - The document, with its areas under their names.
- * @param mapBlock - What each block becomes, given where it sits; `null` leaves it out.
+ * @param mapBlock - What each block becomes, given its place, or `null` to leave it out.
  * @returns The copy.
  */
 export const mapDocumentBlocks = <Type extends ShapeBlock>(

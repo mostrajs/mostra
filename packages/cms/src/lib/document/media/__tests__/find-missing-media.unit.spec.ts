@@ -3,21 +3,14 @@ import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { buildReadPlacement } from "../../read-document/build-read-placement"
 import { findMissingMedia } from "../find-missing-media"
 import type { MediaRead } from "../../types/media-read"
+import { buildMediaFile } from "../../../__tests__/utils/build-media-file"
 
 const registry = prepareRegistry(buildTestConfig())
-
-/**
- * Builds a record the File Module would answer for a key.
- *
- * @param id - The file's key.
- * @returns The record.
- */
-const fileOf = (id: string) => ({ id, url: `http://localhost/static/${id}` })
 
 const read: MediaRead = {
   placement: buildReadPlacement(registry, registry.collections.recipe),
   records: {
-    id: ["cover.jpg", "a.pdf", "b.png"].map(fileOf),
+    id: ["cover.jpg", "a.pdf", "b.png"].map(buildMediaFile),
     url: [],
   },
 }
