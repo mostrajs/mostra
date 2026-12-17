@@ -1,4 +1,5 @@
 import { buildConfigError } from "../../config/build-config-error"
+import { isPositiveWholeNumber } from "../../config/utils/is-positive-whole-number"
 import { TEXT_TYPES } from "../constants/field-types"
 import type { ContentTypeConfig } from "../../config/types/content-type"
 
@@ -25,7 +26,7 @@ export const validateTextFields = (
 
     if (
       recommendedLength !== undefined &&
-      (!Number.isInteger(recommendedLength) || recommendedLength < 1)
+      !isPositiveWholeNumber(recommendedLength)
     ) {
       throw buildConfigError(
         `${path}: field "${name}" takes admin.recommendedLength as a positive whole number`

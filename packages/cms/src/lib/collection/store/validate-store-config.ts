@@ -1,6 +1,7 @@
 import type { CollectionStoreConfig } from "../../config/types/collection"
 import type { RegistryArea } from "../../area/types/area"
 import { buildConfigError } from "../../config/build-config-error"
+import { isPositiveWholeNumber } from "../../config/utils/is-positive-whole-number"
 import { STORE_PAGE_SIZE_MAX } from "../constants/store-query"
 
 /**
@@ -46,9 +47,7 @@ export const validateStoreConfig = (
 
   if (
     pageSize !== undefined &&
-    (!Number.isInteger(pageSize) ||
-      pageSize < 1 ||
-      pageSize > STORE_PAGE_SIZE_MAX)
+    !isPositiveWholeNumber(pageSize, STORE_PAGE_SIZE_MAX)
   ) {
     throw buildConfigError(
       `${path}: store.list.defaultLimit must be a whole number from 1 to ${STORE_PAGE_SIZE_MAX}`

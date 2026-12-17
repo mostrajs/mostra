@@ -1,4 +1,5 @@
 import { buildConfigError } from "../../config/build-config-error"
+import { isPositiveWholeNumber } from "../../config/utils/is-positive-whole-number"
 import type { ModelColumn } from "../../model/types/model-description"
 import type { MultipleValuesFieldConfig } from "../types/field-config"
 
@@ -38,7 +39,7 @@ export const validateMultipleValues = (
 
   if (
     override.max !== undefined &&
-    (!override.multiple || !Number.isInteger(override.max) || override.max < 1)
+    (!override.multiple || !isPositiveWholeNumber(override.max))
   ) {
     throw buildConfigError(
       `${path}: ${field} takes max as a positive whole number, only with multiple: true`

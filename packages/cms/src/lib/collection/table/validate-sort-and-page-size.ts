@@ -2,6 +2,7 @@ import type { TableConfig } from "../../config/types/table"
 import { describeColumn } from "./utils/describe-column"
 import { isSortableColumn } from "./utils/is-sortable-column"
 import { buildConfigError } from "../../config/build-config-error"
+import { isPositiveWholeNumber } from "../../config/utils/is-positive-whole-number"
 import { PAGE_SIZE_MAX } from "../constants/table"
 
 /**
@@ -40,7 +41,7 @@ export const validateSortAndPageSize = (
 
   if (
     pageSize !== undefined &&
-    (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > PAGE_SIZE_MAX)
+    !isPositiveWholeNumber(pageSize, PAGE_SIZE_MAX)
   ) {
     throw buildConfigError(
       `${path}: ${where} pageSize needs a whole number from 1 to ${PAGE_SIZE_MAX}`
