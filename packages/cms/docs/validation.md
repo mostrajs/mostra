@@ -174,7 +174,7 @@ With `z.string()` in place of `z.string().nullable()`, Zod refuses the empty fie
 
 The fields of one rule can be in different scopes:
 
-- **In a singleton**, the rule refuses a save when its `path` names a field of a scope the save changes, or no field. An error at a field of another scope waits for the save of that scope. A singleton's rule over several scopes must take `null` for each of its fields, or the plugin refuses the config.
+- **In a singleton**, the rule refuses a save when its `path` names a field of a scope the save changes, or no field. An error at a field of another scope waits for the save of that scope. A singleton's rule over several scopes must take `null` for each of its fields, or the plugin refuses the config. This includes a rule over a slug and another field of the same section, because a slug is a [scope of its own](#validation-scopes).
 - **In a list**, the rule refuses the save whatever field its `path` names, because the form shows every field.
 
 In a singleton, the rule also gets `null` for a stored value it can no longer read. An example is an option you removed from the config. This applies to the fields that the save does not check.
