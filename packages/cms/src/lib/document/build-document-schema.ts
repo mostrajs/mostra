@@ -7,7 +7,9 @@ import { isInEmptyScope } from "./is-in-empty-scope"
 import { buildValueSchema } from "../field/build-value-schema"
 import { findDefaultValue } from "../field/find-default-value"
 import { isFilled } from "../field/is-filled"
+import { isReadableByRule } from "../field/is-readable-by-rule"
 import { isRefusedByColumn } from "../field/is-refused-by-column"
+import type { ModelValidation } from "../config/types/content-type"
 import type { AnyField } from "../field/types/field"
 import { REQUIRED_MESSAGE } from "./constants/document-schema"
 import type { DocumentSchemaMode } from "./types/document-schema"
@@ -166,10 +168,10 @@ const findSchemaMessage = (
  * @param schemas - The save and publish schemas of a field or of a model.
  * @returns The schemas, in the order they run, each `undefined` when the config gives none.
  */
-const listModeSchemas = (
+const listModeSchemas = <TSchema>(
   mode: FieldRules["mode"],
-  schemas: FieldSchemas | undefined
-): FieldSchemas["save"][] =>
+  schemas: FieldSchemas<TSchema> | undefined
+): (TSchema | undefined)[] =>
   mode === "publish" ? [schemas?.save, schemas?.publish] : [schemas?.save]
 
 /**
@@ -295,15 +297,23 @@ const addFieldRules = (
 
 /**
  * Builds the values a model's rule gets: every field of the model by name, an empty value as `null` and
- * a date as its ISO text, as a field's schema gets them.
+ * a date as its ISO text, as a field's schema gets them. A field whose issues are left out gives `null`
+ * too when the rule cannot read its value, such as an option the config has dropped, as the rule would
+ * not run and nothing would say so.
  *
+ * @param z - The Zod instance of the caller.
+ * @param rule - The rule.
  * @param fields - The model's fields.
  * @param values - The model's submitted values.
+ * @param isSkipped - Tells whether the issues at a field are left out.
  * @returns The values, by field name.
  */
 const buildRuleValues = (
+  z: Zod,
+  rule: ModelValidation,
   fields: AnyField[],
-  values: Record<string, unknown>
+  values: Record<string, unknown>,
+  isSkipped: (name: string) => boolean
 ): Record<string, unknown> =>
   Object.fromEntries(
     fields.map((field) => {
@@ -314,7 +324,11 @@ const buildRuleValues = (
         return [name, null]
       }
 
-      return [name, normalizeRuleValue(value)]
+      const ruleValue = normalizeRuleValue(value)
+      const isUnreadable =
+        isSkipped(name) && !isReadableByRule(z, rule, name, ruleValue)
+
+      return [name, isUnreadable ? null : ruleValue]
     })
   )
 
@@ -328,12 +342,14 @@ const buildRuleValues = (
  * `beforeFill` check leaves them to the server's later check, and a `partial` one the document's rules,
  * a block being checked whole.
  *
+ * @param z - The Zod instance of the caller.
  * @param schema - The object's schema, its field rules included.
  * @param fields - The model's fields.
  * @param rules - How the fields are checked, with the model's schemas on the server.
  * @returns The schema with the rules, or as it was without any.
  */
 const addModelRules = (
+  z: Zod,
   schema: ObjectSchema,
   fields: AnyField[],
   { mode, beforeFill, partial, checked, skipUnchecked, schemas }: FieldRules
@@ -364,9 +380,8 @@ const addModelRules = (
 
   return schema.superRefine(
     (values: Record<string, unknown>, context) => {
-      const ruleValues = buildRuleValues(fields, values)
-
       for (const rule of modelRules) {
+        const ruleValues = buildRuleValues(z, rule, fields, values, isSkipped)
         const issues = (rule.safeParse(ruleValues).error?.issues ?? []).filter(
           (issue) => !isSkipped(issue.path[0])
         )
@@ -423,6 +438,7 @@ const buildBlockSchema = (
       blockSchemas && (blockSchemas[block.slug] ?? { fields: {}, model: {} }),
   }
   const schema = addModelRules(
+    z,
     addFieldRules(
       z,
       z.strictObject({
@@ -566,6 +582,7 @@ export const buildDocumentSchema = (
   )
 
   return addModelRules(
+    z,
     addFieldRules(
       z,
       z.strictObject({ ...buildFieldShape(z, fields, checked), ...areas }),

@@ -8,12 +8,6 @@ describe("describeInputJsonSchema", () => {
     ).toMatchObject({ type: "string" })
   })
 
-  it("describes an object's properties", () => {
-    expect(
-      describeInputJsonSchema(z.object({ title: z.string() }))?.properties
-    ).toHaveProperty("title")
-  })
-
   it("answers undefined for a schema JSON Schema cannot describe", () => {
     expect(describeInputJsonSchema(z.date())).toBeUndefined()
   })

@@ -1,18 +1,19 @@
+import { z } from "@medusajs/framework/zod"
 import { buildConfigError } from "../config/build-config-error"
-import { describeInputJsonSchema } from "./describe-input-json-schema"
 import { isZodSchema } from "./is-zod-schema"
 import type { RegistryField } from "./types/field"
 import type { ValidationKey } from "./types/field-schemas"
 
 /**
- * Checks one of a model's rules: a Zod object schema whose keys are fields of the model, so a typo in a
- * key fails at start rather than leaving a rule that never sees its value.
+ * Checks one of a model's rules: a `z.object()` whose keys are fields of the model, so a typo in a key
+ * fails at start rather than leaving a rule that never sees its value. The object comes without a
+ * transform or a preprocess around it, as its fields could not be read then.
  *
  * @param fields - The model's fields.
  * @param key - The config's key the rule sits under.
  * @param schema - The rule, as the config gives it.
  * @param path - Where the config sits, for error messages.
- * @throws When the rule is not a Zod object schema, or names a key that is no field of the model.
+ * @throws When the rule is not a `z.object()`, or names a key that is no field of the model.
  */
 export const validateModelSchema = (
   fields: RegistryField[],
@@ -28,15 +29,13 @@ export const validateModelSchema = (
     throw buildConfigError(`${path}: "${key}" is not a Zod schema`)
   }
 
-  const json = describeInputJsonSchema(schema)
-
-  if (json?.type !== "object") {
+  if (!(schema instanceof z.ZodObject)) {
     throw buildConfigError(
-      `${path}: "${key}" must describe an object of the model's fields`
+      `${path}: "${key}" must be a z.object() of the model's fields, without a transform or a preprocess around it`
     )
   }
 
-  const unknownKey = Object.keys(json.properties ?? {}).find(
+  const unknownKey = Object.keys(schema.shape).find(
     (name) => !fields.some((field) => field.name === name)
   )
 

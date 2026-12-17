@@ -2118,11 +2118,30 @@ describe("prepareRegistry", () => {
       'collection "recipe": "serverValidation" is not a Zod schema',
     ],
     [
-      "a model's rule that does not describe an object",
+      "a model's rule that is no object",
       (config) => {
-        config.collections[0].serverPublishValidation = z.string()
+        config.collections[0].serverPublishValidation = z.string() as never
       },
-      'collection "recipe": "serverPublishValidation" must describe an object of the model\'s fields',
+      'collection "recipe": "serverPublishValidation" must be a z.object() of the model\'s fields, without a transform or a preprocess around it',
+    ],
+    [
+      "a model's rule with a transform around its object",
+      (config) => {
+        config.collections[0].serverValidation = z
+          .object({ title: z.string().nullable() })
+          .transform((values) => values) as never
+      },
+      'collection "recipe": "serverValidation" must be a z.object() of the model\'s fields, without a transform or a preprocess around it',
+    ],
+    [
+      "a block's rule with a preprocess around its object",
+      (config) => {
+        config.blocks![0].serverValidation = z.preprocess(
+          (values) => values,
+          z.object({ heading: z.string().nullable() })
+        ) as never
+      },
+      'block "step": "serverValidation" must be a z.object() of the model\'s fields, without a transform or a preprocess around it',
     ],
     [
       "a model's rule naming a key that is no field",
@@ -2191,13 +2210,14 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
     expect(blocks.callout.schemas.model).toEqual({ save: undefined, publish })
   })
 
-  it("accepts a model's rule that transforms an object of its fields", () => {
+  it("accepts a model's rule with a name of its own", () => {
     const config = buildTestConfig()
     config.collections[0].serverValidation = z
       .object({ title: z.string().nullable() })
-      .transform(({ title }) => ({ title: title?.trim() ?? null }))
+      .refine(() => true)
+      .meta({ id: "RecipeRule" })
 
-    expect(() => prepareRegistry(config)).not.toThrow()
+    expect(errorOf(config)).toBe("")
   })
 
   it("records each field's validation schema apart from the fields", () => {

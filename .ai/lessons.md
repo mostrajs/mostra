@@ -1,6 +1,6 @@
 # Lessons
 
-This catalog indexes 40 focused lessons. Route the task first, then read only
+This catalog indexes 46 focused lessons. Route the task first, then read only
 records whose modules, areas, or topics match the work.
 
 ## How to use this catalog
@@ -49,6 +49,7 @@ durable rule.
 - [MikroORM writes inserts before updates in one flush](lessons/mikro-orm-writes-inserts-before-updates-in-one-flush.md) - area:backend; topic:orm,database
 - [Module events invalidate the cache only after the workflow](lessons/module-events-invalidate-the-cache-only-after-the-workflow.md) - area:backend; topic:caching,workflows
 - [Zod 4 runs an array's max on a text too](lessons/zod-array-max-also-runs-on-a-text.md) - module:cms; area:backend,admin; topic:validation
+- [Zod runs no refine once a field has a wrong type](lessons/zod-runs-no-refine-once-a-field-has-a-wrong-type.md) - module:cms; area:backend; topic:validation
 
 ## tooling
 

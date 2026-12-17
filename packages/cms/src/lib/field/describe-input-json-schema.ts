@@ -3,12 +3,7 @@ import { z } from "@medusajs/framework/zod"
 /** The parts of a JSON Schema the registry's checks read. */
 export type InputJsonSchema = {
   type?: unknown
-  const?: unknown
-  enum?: unknown[]
   anyOf?: InputJsonSchema[]
-  oneOf?: InputJsonSchema[]
-  allOf?: InputJsonSchema[]
-  properties?: Record<string, InputJsonSchema>
 }
 
 /**

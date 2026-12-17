@@ -1,28 +1,32 @@
+import { z } from "@medusajs/framework/zod"
 import { buildConfigError } from "../config/build-config-error"
-import { describeInputJsonSchema } from "../field/describe-input-json-schema"
-import { hasNullInput } from "../field/has-null-input"
+import type { ModelValidation } from "../config/types/content-type"
+import { isReadableByRule } from "../field/is-readable-by-rule"
 import type { FieldSchemas, ValidationKey } from "../field/types/field-schemas"
 import type { ValidationScope } from "../layout/types/validation-scope"
 
 /**
- * Checks one of a singleton's rules: when it reads fields of several validation scopes, it takes `null`
- * for each of them. A scope nobody has saved gives the rule `null`, and Zod does not run a rule whose
+ * Checks one of a singleton's rules: when it reads fields of several validation scopes, it runs with `null`
+ * in each of them. A scope nobody has saved gives the rule `null`, and Zod does not run a rule whose
  * object refuses a value, so a broken rule would pass without a word.
  *
  * @param key - The config's key the rule sits under.
  * @param rule - The rule, an object of the singleton's fields, or `undefined` without one.
  * @param scopes - The singleton's validation scopes.
  * @param path - Where the config sits, for error messages.
- * @throws At the first field the rule does not take `null` for.
+ * @throws At the first field the rule does not run with `null` in.
  */
 const validateScopeRule = (
   key: ValidationKey,
-  rule: FieldSchemas["save"],
+  rule: ModelValidation | undefined,
   scopes: ValidationScope[],
   path: string
 ): void => {
-  const properties = (rule && describeInputJsonSchema(rule)?.properties) || {}
-  const read = Object.keys(properties)
+  if (!rule) {
+    return
+  }
+
+  const read = Object.keys(rule.shape)
   const readScopes = scopes.filter(({ names }) =>
     names.some((name) => read.includes(name))
   )
@@ -31,7 +35,7 @@ const validateScopeRule = (
     return
   }
 
-  const refused = read.find((name) => !hasNullInput(properties[name]))
+  const refused = read.find((name) => !isReadableByRule(z, rule, name, null))
 
   if (refused !== undefined) {
     throw buildConfigError(
@@ -47,10 +51,10 @@ const validateScopeRule = (
  * @param rules - The singleton's `serverValidation` and `serverPublishValidation`.
  * @param scopes - Its validation scopes.
  * @param path - Where the config sits, for error messages.
- * @throws At the first field of several scopes a rule does not take `null` for.
+ * @throws At the first field of several scopes a rule does not run with `null` in.
  */
 export const validateScopeRules = (
-  rules: FieldSchemas,
+  rules: FieldSchemas<ModelValidation>,
   scopes: ValidationScope[],
   path: string
 ): void => {

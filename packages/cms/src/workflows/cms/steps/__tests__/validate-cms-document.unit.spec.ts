@@ -1304,6 +1304,72 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
       ).toEqual([": Broken rule"])
     })
 
+    describe("over a stored value of another scope", () => {
+      /**
+       * Lists the errors of a save of the title over a stored status, by a rule whose one issue says what
+       * status it got.
+       *
+       * @param status - The rule's schema of the status.
+       * @param value - The stored status.
+       * @param change - Changes the recipe's config in place.
+       * @returns The errors, as one line each.
+       */
+      const listTitleErrors = (
+        status: z.ZodType,
+        value: string,
+        change: (recipe: CollectionConfig) => void = () => undefined
+      ) =>
+        listSaveErrors(
+          "recipe",
+          buildRecipeConfig((recipe) => {
+            recipe.serverValidation = z
+              .object({ title: z.string().nullable(), status })
+              .superRefine((values, context) =>
+                context.addIssue({
+                  code: "custom",
+                  path: ["title"],
+                  message: `Got ${values.status}`,
+                })
+              )
+            change(recipe)
+          }),
+          { document: { title: "Pie" }, stored: { ...stored, status: value } }
+        )
+
+      it("gives the rule null for an option the config has dropped", async () => {
+        const choice = z.enum(["tested", "draft"]).nullable()
+
+        expect(await listTitleErrors(choice, "draft")).toEqual([
+          "title: Got draft",
+        ])
+        expect(await listTitleErrors(choice, "removed")).toEqual([
+          "title: Got null",
+        ])
+      })
+
+      it("gives null for a text that fits its field and not the rule", async () => {
+        expect(
+          await listTitleErrors(
+            z.enum(["tested", "draft"]).nullable(),
+            "removed",
+            (recipe) => {
+              recipe.fields!.status = {
+                type: "text",
+                label: "Status",
+                serverValidation: z.string(),
+              }
+            }
+          )
+        ).toEqual(["title: Got null"])
+      })
+
+      it("keeps a value the rule can read, though it no longer fits its field", async () => {
+        expect(await listTitleErrors(z.string().nullable(), "removed")).toEqual(
+          ["title: Got removed"]
+        )
+      })
+    })
+
     it("runs the rule of a publish when the error of the first rule waits for another scope", async () => {
       const config = buildSettingsConfig((settings) => {
         settings.serverValidation = buildFailingRule(["featured_note"])

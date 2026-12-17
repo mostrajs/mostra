@@ -396,6 +396,28 @@ describe("prepareRegistry, on a singleton's rules over several scopes", () => {
     ).toContain(message)
   })
 
+  it("refuses the field by what Zod does with null, though its schema has a name", () => {
+    expect(
+      errorOf(
+        configWithRule({
+          title: z.string().nullable(),
+          featured_note: z.string().meta({ id: "SettingsNote" }),
+        })
+      )
+    ).toContain(message)
+  })
+
+  it("takes a rule that turns null into a text", () => {
+    expect(
+      errorOf(
+        configWithRule({
+          title: z.coerce.string(),
+          featured_note: z.string().catch(""),
+        })
+      )
+    ).toBe("")
+  })
+
   it("checks the rule of a publish as well", () => {
     const config = configWith("settings", (settings) => {
       settings.serverPublishValidation = z.object({

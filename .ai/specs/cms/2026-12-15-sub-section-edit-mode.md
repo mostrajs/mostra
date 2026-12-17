@@ -237,6 +237,24 @@ Paths are written from `packages/cms/`.
     `validationScope` that does not take `null` refuses the save of the empty part with Zod's message. In a list
     it refuses the saves of other scopes too, while the stored part is empty. The failure shows at the save, so
     the plugin describes it on `serverValidation` and does not refuse the config.
+  - **Zod says whether the rule runs (user, 2026-12-16).** `isReadableByRule` gives Zod the field's schema with
+    `null` and sees whether a `refine` over it runs. So a schema that turns `null` into a text passes, such as
+    `z.coerce.string()`, and a named one that refuses `null` does not.
+    - Rejected: the answer read from JSON Schema. It misses a schema with `.meta({ id })`, and refuses
+      `z.coerce.string()`, `.catch()` and `z.preprocess()`, which work.
+    - Rejected: `safeParse(null)` of the field's schema. It refuses a field with a `refine` of its own, though
+      the rule still runs.
+  - **A stored value the rule cannot read is `null` for it (user, 2026-12-16).** In a singleton, the rule gets
+    `null` for a field outside the checked scopes whose stored value its schema refuses by type, such as an
+    option the config has dropped. Zod would not run the rule otherwise, and its issue at that field is left out
+    (E8), so a broken rule would pass. A list refuses such a save with Zod's message, as before.
+    - Rejected: `null` for a value that no longer fits its field. A text field whose rule has a list of values
+      stays broken, and a rule that reads any text loses the stored one.
+  - **A model's rule is a `z.object()` with `refine` or `superRefine` (user, 2026-12-16).** Nothing is around the
+    object, on a block too. The plugin reads the fields from the object, and a rule checks values and never changes
+    them, so a transform around it does nothing.
+    - Rejected: a plain function in place of the schema. Medusa, the Admin and the plugin all use Zod.
+    - Rejected: a rule on a section, a tab or a group. The layout would decide which rules a document keeps (E8).
 - **E13. A scope includes its areas (user, 2026-12-15).** An area belongs to the scope of its section. In a
   singleton, an area of a touched scope that the body leaves out is checked by its stored number of blocks,
   against `minRows` and `maxRows`. Its blocks are not checked again, as their own save checked them.
@@ -517,6 +535,8 @@ Start errors:
   and keep the field's "serverValidation"`.
 - A rule of a singleton over fields of more than one scope that does not accept `null` (E12):
   `<path>: "<key>" reads "<field>", which is empty until its validation scope is saved, so the rule must take null for it`.
+- A rule of a collection or a block that is no `z.object()`, or has a transform or a preprocess around it (E12):
+  `<path>: "<key>" must be a z.object() of the model's fields, without a transform or a preprocess around it`.
 - An unknown value on a collection: `<path>: "validationScope" needs "section" or "document"`.
 - A value other than `true` on a part: `<path>: a <node> "<label>" takes "validationScope" true only`.
 - The key on a part while the collection has `"document"`: `<path>: a <node> "<label>" takes no
@@ -610,6 +630,8 @@ the stored `document`.
 | The same rule with its `path` in B, in a list | 400 at the field | unit test of the step |
 | A rule whose issue names no field | 400 at every save, shown in the toast | unit test of the step |
 | A rule of a singleton over two scopes that does not accept `null` | Medusa does not start, and the message names the field | registry unit test |
+| The same rule with `z.coerce.string()` or `.catch()` on the field | Medusa starts, and the rule runs | registry unit test, unit test of `isReadableByRule` |
+| A rule of a singleton over A and B, whose stored value in B is an option the config has dropped, and a save of A | the rule runs with `null` for that field | unit test of the step |
 | A drawer of A whose field a rule compares with a stored field of B | the live validation compares it with the stored value, and shows no false error | HTTP test of the `validate` route |
 | A component that reads a field of another section | it gets the stored value, or an empty one before the first save | unit test of the document's value, Admin walkthrough |
 | A `placeholderFrom` that names a field of another section | no placeholder, as between two drawers today | none, a known limit |
@@ -1025,7 +1047,8 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
    - **Areas:** `.changeset/`.
    - **Changes:** one changeset for `@mostrajs/cms` with areas in singletons, `edit` on a section,
      `validationScope`, the export of `SINGLETON_ID`, the check by scope, what a `validate` hook gets,
-     what an incomplete document means for a storefront, when a model's rule now runs, and the three configs that no longer start.
+     what an incomplete document means for a storefront, when a model's rule now runs, and the four configs that no longer start:
+     the three of the risk table and a model's rule with a transform or a preprocess around its `z.object()`.
    - **Verification:** a review with `codee-medusa-plugin-delivery`.
 
 ## Short Tracker
@@ -1052,3 +1075,4 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
 - 2026-12-16 - Review: any edit fills a slug that is stored empty from the stored source (E14).
 - 2026-12-16 - Review: a slug is a scope of its own wherever the form shows it (E14).
 - 2026-12-16 - Review: a field with its `defaultValue` counts as empty in a part that is a scope of its own (E15).
+- 2026-12-16 - Review: Zod says whether a rule runs with `null`, a stored value a rule cannot read is `null` for it, and a model's rule is a `z.object()` with nothing around it (E12).
