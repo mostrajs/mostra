@@ -1,8 +1,8 @@
-import { buildConfigError } from "../config/build-config-error"
-import { describeText } from "../config/describe-text"
-import type { ValidationScopeMode } from "../config/types/collection"
-import type { LayoutItemConfig } from "../config/types/layout"
-import type { ClientText } from "../config/types/text"
+import { buildConfigError } from "../../config/build-config-error"
+import { describeText } from "../../config/describe-text"
+import type { ValidationScopeMode } from "../../config/types/collection"
+import type { LayoutItemConfig } from "../../config/types/layout"
+import type { ClientText } from "../../config/types/text"
 
 /** A section or a layout node, as a JS config may write it: any of them with the key, of any value. */
 type ScopeNode = {

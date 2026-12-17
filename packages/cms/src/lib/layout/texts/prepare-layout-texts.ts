@@ -1,9 +1,9 @@
-import { prepareConfigText } from "../config/prepare-config-text"
-import type { ClientText, ConfigText } from "../config/types/text"
+import { prepareConfigText } from "../../config/prepare-config-text"
+import type { ClientText, ConfigText } from "../../config/types/text"
 import type {
   LayoutItemConfig,
   LayoutSectionConfig,
-} from "../config/types/layout"
+} from "../../config/types/layout"
 
 /** A node that holds items under a label: a section, a tab, a group, a collapsible. */
 type LayoutBox = {

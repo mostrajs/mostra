@@ -1,16 +1,16 @@
-import { buildConfigError } from "../config/build-config-error"
-import { describeText } from "../config/describe-text"
-import type { RegistryField } from "../field/types/field"
-import { validateComponentField } from "./validate-component-field"
-import { validateComponentNode } from "./validate-component-node"
-import { CONTAINER_CHILDREN } from "./constants/container-children"
-import { LayoutContainer } from "./types/layout-container"
-import type { ClientText } from "../config/types/text"
+import { buildConfigError } from "../../config/build-config-error"
+import { describeText } from "../../config/describe-text"
+import type { RegistryField } from "../../field/types/field"
+import { validateComponentField } from "../component-node/validate-component-field"
+import { validateComponentNode } from "../component-node/validate-component-node"
+import { CONTAINER_CHILDREN } from "../constants/container-children"
+import { LayoutContainer } from "../types/layout-container"
+import type { ClientText } from "../../config/types/text"
 import type {
   LayoutItemConfig,
   LayoutSectionConfig,
   LayoutTabConfig,
-} from "../config/types/layout"
+} from "../../config/types/layout"
 
 /**
  * Walks a section's tree, checking that each node sits in a container that takes it and is not empty,

@@ -1,8 +1,8 @@
-import { buildTestConfig } from "../../__tests__/fixtures"
-import { prepareRegistry } from "../../registry/definition/prepare-registry"
-import type { LayoutSectionConfig } from "../../config/types/layout"
-import type { CollectionConfig } from "../../config/types/collection"
-import type { Config } from "../../config/types/config"
+import { buildTestConfig } from "../../../__tests__/fixtures"
+import { prepareRegistry } from "../../../registry/definition/prepare-registry"
+import type { LayoutSectionConfig } from "../../../config/types/layout"
+import type { CollectionConfig } from "../../../config/types/collection"
+import type { Config } from "../../../config/types/config"
 
 /**
  * Builds the test config with the recipe's config changed.

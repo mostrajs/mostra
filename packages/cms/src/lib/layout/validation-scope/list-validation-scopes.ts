@@ -1,8 +1,8 @@
-import type { ValidationScopeMode } from "../config/types/collection"
-import type { LayoutItemConfig } from "../config/types/layout"
-import type { ClientText } from "../config/types/text"
-import type { RegistryLayoutSection } from "./types/layout-section"
-import type { ValidationScope } from "./types/validation-scope"
+import type { ValidationScopeMode } from "../../config/types/collection"
+import type { LayoutItemConfig } from "../../config/types/layout"
+import type { ClientText } from "../../config/types/text"
+import type { RegistryLayoutSection } from "../types/layout-section"
+import type { ValidationScope } from "../types/validation-scope"
 
 /**
  * Puts each field name of a layout into the scope of the nearest part around it that has one.

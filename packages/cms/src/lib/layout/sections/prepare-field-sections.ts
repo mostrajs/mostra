@@ -1,13 +1,13 @@
-import { buildConfigError } from "../config/build-config-error"
+import { buildConfigError } from "../../config/build-config-error"
 import { validateFieldSections } from "./validate-field-sections"
-import { validateScopeKeys } from "./validate-scope-keys"
-import { validateSectionKeys } from "./validate-section-keys"
-import { prepareLayoutTexts } from "./prepare-layout-texts"
-import { prepareSectionEdit } from "./prepare-section-edit"
-import type { RegistryField } from "../field/types/field"
-import type { ValidationScopeMode } from "../config/types/collection"
-import type { LayoutSectionConfig } from "../config/types/layout"
-import type { RegistryLayoutSection } from "./types/layout-section"
+import { validateScopeKeys } from "../validation-scope/validate-scope-keys"
+import { validateSectionKeys } from "./utils/validate-section-keys"
+import { prepareLayoutTexts } from "../texts/prepare-layout-texts"
+import { prepareSectionEdit } from "./utils/prepare-section-edit"
+import type { RegistryField } from "../../field/types/field"
+import type { ValidationScopeMode } from "../../config/types/collection"
+import type { LayoutSectionConfig } from "../../config/types/layout"
+import type { RegistryLayoutSection } from "../types/layout-section"
 
 /**
  * Refuses a section that names a `type` or a `collection`, as a section lays out its own collection's

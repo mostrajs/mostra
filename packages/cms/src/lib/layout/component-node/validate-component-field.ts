@@ -1,6 +1,6 @@
-import { buildConfigError } from "../config/build-config-error"
-import type { RegistryField } from "../field/types/field"
-import { OWN_INPUT_KINDS } from "./constants/own-input-kinds"
+import { buildConfigError } from "../../config/build-config-error"
+import type { RegistryField } from "../../field/types/field"
+import { OWN_INPUT_KINDS } from "../constants/own-input-kinds"
 
 /**
  * Checks that a component node may own a field: not a slug, a media or a `richtext` field, whose inputs

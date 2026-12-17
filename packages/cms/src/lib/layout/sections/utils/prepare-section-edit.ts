@@ -1,5 +1,5 @@
-import type { LayoutSectionConfig } from "../config/types/layout"
-import type { RegistryLayoutSection } from "./types/layout-section"
+import type { LayoutSectionConfig } from "../../../config/types/layout"
+import type { RegistryLayoutSection } from "../../types/layout-section"
 
 /**
  * Works out how one section of a form is edited. A singleton's section takes its own `edit`, and without

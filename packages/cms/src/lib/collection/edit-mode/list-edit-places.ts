@@ -1,4 +1,4 @@
-import { listValidationScopes } from "../../layout/list-validation-scopes"
+import { listValidationScopes } from "../../layout/validation-scope/list-validation-scopes"
 import type { RegistryLayoutSection } from "../../layout/types/layout-section"
 
 /**

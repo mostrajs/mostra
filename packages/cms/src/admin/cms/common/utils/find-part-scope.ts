@@ -1,5 +1,5 @@
 import type { LayoutPart } from "../../../components/manager-form-fields/layout/types/layout-part"
-import { listValidationScopes } from "../../../../lib/layout/list-validation-scopes"
+import { listValidationScopes } from "../../../../lib/layout/validation-scope/list-validation-scopes"
 import type { ValidationScope } from "../../../../lib/layout/types/validation-scope"
 
 /**
