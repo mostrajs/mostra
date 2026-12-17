@@ -1,7 +1,7 @@
 import type { AreasWrite } from "../types/areas-write"
 import type { RegistryArea } from "../../area/types/area"
 import type { SubmittedBlock } from "../types/document-write"
-import { prepareStoredValues } from "./prepare-stored-values"
+import { prepareBlockValues } from "./prepare-block-values"
 import { isStoredBlock } from "./utils/is-stored-block"
 import { generateEntityId } from "@medusajs/framework/utils"
 
@@ -34,16 +34,10 @@ export const prepareBlockRow = (
   block: SubmittedBlock,
   rank: number
 ): BlockRowWrite => {
-  const { id, mostra_block_type, ...columns } = block
-  const { key, idPrefix, areas, fields } = registry.blocks[mostra_block_type]
-  const values = prepareStoredValues(
-    fields,
-    Object.fromEntries(
-      Object.entries(columns).filter(
-        ([name]) => !areas.some((blockArea) => blockArea.name === name)
-      )
-    )
-  )
+  const { id, mostra_block_type } = block
+  const type = registry.blocks[mostra_block_type]
+  const { key } = type
+  const values = prepareBlockValues(type, block)
   const known = id === undefined ? undefined : storedBlocks.get(id)
 
   if (!known || !isStoredBlock(block, known.block)) {
@@ -51,7 +45,7 @@ export const prepareBlockRow = (
       action: "create",
       key,
       row: {
-        id: generateEntityId(undefined, idPrefix),
+        id: generateEntityId(undefined, type.idPrefix),
         ...values,
         mostra_rank: rank,
         mostra_area_id: areaId,

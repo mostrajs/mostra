@@ -16,13 +16,18 @@ import type { RowIds } from "../types/document-write"
 export const listRevivedRows = (
   restored: Record<string, string[]>,
   live: RowIds
-): RowIds =>
-  live
-    .map(({ key, ids }) => ({
-      key,
-      // A restore answers by linkable key: `test_step_id` for `TestStep`.
-      ids: (restored[`${formatEntityName(key)}_id`] ?? []).filter(
-        (id) => !ids.includes(id)
-      ),
-    }))
-    .filter(({ ids }) => ids.length)
+): RowIds => {
+  const revived: RowIds = []
+
+  for (const { key, ids } of live) {
+    // A restore answers by linkable key: `test_step_id` for `TestStep`.
+    const restoredIds = restored[`${formatEntityName(key)}_id`] ?? []
+    const revivedIds = restoredIds.filter((id) => !ids.includes(id))
+
+    if (revivedIds.length) {
+      revived.push({ key, ids: revivedIds })
+    }
+  }
+
+  return revived
+}

@@ -27,13 +27,15 @@ export const addDefaultValues = (
   const shape = buildDocumentShape(registry, collection)
   const storedBlocks = stored ? listDocumentBlocks(shape, stored) : []
   const filled = mapDocumentBlocks(shape, document, (block, { area, type }) => {
+    if (!type || !area.blocks.includes(type.slug)) {
+      return block
+    }
+
     const isStored = storedBlocks.some((placed) =>
       isStoredBlock(block, placed.block)
     )
 
-    return type && !isStored && area.blocks.includes(type.slug)
-      ? addFieldDefaults(type.fields, block)
-      : block
+    return isStored ? block : addFieldDefaults(type.fields, block)
   })
 
   return stored ? filled : addFieldDefaults(collection.fields, filled)

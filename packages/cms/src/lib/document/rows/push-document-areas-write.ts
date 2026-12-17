@@ -45,14 +45,15 @@ export const pushDocumentAreasWrite = (
   }
 
   const storedList = listStoredBlocks(registry, collection, stored)
+  const storedBlocks = new Map(
+    storedList.map((placed) => [placed.block.id as string, placed])
+  )
   const context: AreasWrite = {
     registry,
     documentId,
     ownerColumn,
     storedRows: listAreaRows(stored),
-    storedBlocks: new Map(
-      storedList.map((placed) => [placed.block.id as string, placed])
-    ),
+    storedBlocks,
     write,
     blockCreates: [],
     keptIds: new Set(),

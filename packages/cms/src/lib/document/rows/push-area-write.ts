@@ -1,11 +1,32 @@
 import type { AreasWrite } from "../types/areas-write"
 import type { RegistryArea } from "../../area/types/area"
 import type { SubmittedBlock } from "../types/document-write"
-import { findAreaRow } from "../utils/find-area-row"
+import { addBlockRow } from "./add-block-row"
+import { addAreaRow } from "./utils/add-area-row"
 import { formatAreaKey } from "./utils/format-area-key"
-import { generateEntityId } from "@medusajs/framework/utils"
-import { pushRow } from "./utils/push-row"
-import { prepareBlockRow } from "./prepare-block-row"
+
+/**
+ * Adds to the write each area of a block that the body holds, with the blocks in it.
+ *
+ * @param context - The write so far.
+ * @param block - The submitted block.
+ * @param blockId - The id of the block's row.
+ */
+const pushBlockAreasWrite = (
+  context: AreasWrite,
+  block: SubmittedBlock,
+  blockId: string
+): void => {
+  const { areas } = context.registry.blocks[block.mostra_block_type]
+
+  for (const area of areas) {
+    const held = block[area.name]
+
+    if (Array.isArray(held)) {
+      pushAreaWrite(context, area, blockId, held as SubmittedBlock[])
+    }
+  }
+}
 
 /**
  * Writes one area the body holds: its row created when none is stored for that holder and
@@ -22,44 +43,13 @@ export const pushAreaWrite = (
   parentId: string | null,
   blocks: SubmittedBlock[]
 ): void => {
-  const { registry, write } = context
-  const areaModel = registry.area!
-  let areaId = findAreaRow(context.storedRows, area.name, parentId)?.id
+  const areaId = addAreaRow(context, area, parentId)
 
   context.replaced.add(formatAreaKey(parentId, area.name))
 
-  if (!areaId) {
-    areaId = generateEntityId(undefined, areaModel.idPrefix)
-    pushRow(write.create, areaModel.key, {
-      id: areaId,
-      mostra_name: area.name,
-      mostra_parent_id: parentId,
-      [context.ownerColumn]: context.documentId,
-    })
-  }
-
   for (const [rank, block] of blocks.entries()) {
-    const { action, key, row } = prepareBlockRow(
-      context,
-      area,
-      areaId,
-      block,
-      rank
-    )
-    const blockId = row.id as string
+    const blockId = addBlockRow(context, area, areaId, block, rank)
 
-    if (action === "update") {
-      context.keptIds.add(blockId)
-    }
-
-    pushRow(action === "create" ? context.blockCreates : write.update, key, row)
-
-    for (const blockArea of registry.blocks[block.mostra_block_type].areas) {
-      const held = block[blockArea.name]
-
-      if (Array.isArray(held)) {
-        pushAreaWrite(context, blockArea, blockId, held as SubmittedBlock[])
-      }
-    }
+    pushBlockAreasWrite(context, block, blockId)
   }
 }

@@ -20,12 +20,15 @@ export const prepareDocumentRow = (
 ): Record<string, unknown> => {
   const { mostra_created_by, mostra_updated_by } = submitted
   const values = prepareStoredValues(collection.fields, submitted.values)
+  const row: Record<string, unknown> = { id: documentId, ...values }
 
-  if (stored) {
-    return mostra_updated_by === undefined
-      ? { id: documentId, ...values }
-      : { id: documentId, ...values, mostra_updated_by }
+  if (!stored) {
+    return { ...row, mostra_created_by, mostra_updated_by }
   }
 
-  return { id: documentId, ...values, mostra_created_by, mostra_updated_by }
+  if (mostra_updated_by !== undefined) {
+    row.mostra_updated_by = mostra_updated_by
+  }
+
+  return row
 }
