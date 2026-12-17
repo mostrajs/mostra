@@ -3,59 +3,8 @@ import { describeInputJsonSchema } from "./utils/describe-input-json-schema"
 import { isZodSchema } from "./utils/is-zod-schema"
 import type { RegistryField } from "../types/field"
 import type { ValidationKey } from "../types/field-schemas"
-
-/**
- * Lists the JSON Schema types a schema of a field may describe: the type of the value the plugin hands
- * it, a date as its ISO text and a field of several values as a list.
- *
- * @param field - The field.
- * @returns The types, the first of them named in an error message.
- */
-const listSchemaTypes = (field: RegistryField): string[] => {
-  switch (field.kind) {
-    case "number":
-      return ["number", "integer"]
-    case "boolean":
-      return ["boolean"]
-    case "text_list":
-      return ["array"]
-    case "combobox":
-    case "media":
-      return field.multiple ? ["array"] : ["string"]
-    case "text":
-    case "url":
-    case "slug":
-    case "date":
-    case "select":
-    case "relationship":
-      return ["string"]
-    case "richtext":
-      return ["object"]
-  }
-}
-
-/**
- * Finds the value type a schema's JSON Schema describes. A schema that lets an empty value through, as
- * `.nullish()` makes one, describes its type beside `null`: as a list of types for a plain one,
- * `["string", "null"]`, or in `anyOf` for one with constraints.
- *
- * @param json - The schema's JSON Schema, from `describeInputJsonSchema`.
- * @returns The type, or `undefined` when the schema has none JSON Schema can describe.
- */
-const findSchemaValueType = (
-  json: ReturnType<typeof describeInputJsonSchema>
-): unknown => {
-  if (!json) {
-    return undefined
-  }
-
-  const types = json.anyOf
-    ? json.anyOf.map(({ type }) => type)
-    : [json.type].flat()
-  const valueTypes = types.filter((type) => type !== "null")
-
-  return valueTypes.length === 1 ? valueTypes[0] : undefined
-}
+import { listSchemaTypes } from "./utils/list-schema-types"
+import { findSchemaValueType } from "./utils/find-schema-value-type"
 
 /**
  * Checks one of a field's schemas: a Zod schema describing values of the type the plugin hands it. So
