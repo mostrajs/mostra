@@ -1,6 +1,7 @@
 import { buildConfigError } from "../../config/build-config-error"
 import type { ClientText } from "../../config/types/text"
 import type { LayoutComponentConfig } from "../../config/types/layout"
+import { formatNodeName } from "../utils/format-node-name"
 
 /**
  * Checks a component node's own shape: the name of its component, and one field or more, as a list or
@@ -33,9 +34,9 @@ export const validateComponentNode = (
     const nested = field as unknown as { type?: unknown }
 
     if (typeof nested === "object" && nested !== null) {
-      const name = nested.type === "tabs" ? "tabs" : `a ${String(nested.type)}`
-
-      throw buildConfigError(`${where}: ${name} cannot sit in a component`)
+      throw buildConfigError(
+        `${where}: ${formatNodeName(nested.type)} cannot sit in a component`
+      )
     }
   }
 

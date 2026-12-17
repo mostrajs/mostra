@@ -8,6 +8,7 @@ import { CONTAINER_CHILDREN } from "../constants/container-children"
 import { buildConfigError } from "../../config/build-config-error"
 import { describeText } from "../../config/describe-text"
 import { validateComponentNode } from "../component-node/validate-component-node"
+import { formatNodeName } from "../utils/format-node-name"
 
 /**
  * Walks a section's tree, checking that each node sits in a container that takes it and is not empty,
@@ -32,9 +33,9 @@ export const validateLayoutItems = (
     }
 
     if (!CONTAINER_CHILDREN[container].includes(item.type)) {
-      const node = item.type === "tabs" ? "tabs" : `a ${item.type}`
-
-      throw buildConfigError(`${where}: ${node} cannot sit in a ${container}`)
+      throw buildConfigError(
+        `${where}: ${formatNodeName(item.type)} cannot sit in a ${container}`
+      )
     }
 
     if (item.type === "tabs") {

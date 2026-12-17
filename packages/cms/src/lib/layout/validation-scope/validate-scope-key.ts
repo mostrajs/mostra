@@ -3,9 +3,8 @@ import type { ValidationScopeMode } from "../../config/types/collection"
 import { buildConfigError } from "../../config/build-config-error"
 import { describeText } from "../../config/describe-text"
 import type { ClientText } from "../../config/types/text"
-
-/** The parts of a section that may be a validation scope of their own. */
-const SCOPE_NODES = ["tab", "collapsible", "group"]
+import { SCOPE_NODES } from "../constants/scope-nodes"
+import { formatNodeName } from "../utils/format-node-name"
 
 /**
  * Checks the `validationScope` of one node, if it has one.
@@ -27,9 +26,11 @@ export const validateScopeKey = (
   }
 
   if (!SCOPE_NODES.includes(type)) {
-    const subject = type === "tabs" ? "tabs take" : `a ${type} takes`
+    const verb = type === "tabs" ? "take" : "takes"
 
-    throw buildConfigError(`${path}: ${subject} no "validationScope"`)
+    throw buildConfigError(
+      `${path}: ${formatNodeName(type)} ${verb} no "validationScope"`
+    )
   }
 
   const where = `${path}: a ${type} "${describeText(node.label as ClientText)}"`
