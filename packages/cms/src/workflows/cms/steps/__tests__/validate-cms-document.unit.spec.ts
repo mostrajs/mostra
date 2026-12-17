@@ -619,7 +619,7 @@ describe("validateCmsDocumentStep, on media", () => {
 
 describe("validateCmsDocumentStep, on relationships", () => {
   /**
-   * Runs the step on the settings with the live documents a read found.
+   * Runs the step on the settings, whose required note is stored, with the live documents a read found.
    *
    * @param input - The values, what the read found, and whether to report.
    * @returns What the step resolves to.
@@ -645,6 +645,7 @@ describe("validateCmsDocumentStep, on relationships", () => {
         collection: "settings",
         taken: {},
         submitted: Object.keys(input.document),
+        stored: { id: "tset_1", featured_note: "Free delivery" },
         ...input,
       },
       { container }
@@ -689,7 +690,7 @@ describe("validateCmsDocumentStep, on relationships", () => {
 })
 
 describe("validateCmsDocumentStep, on validation scopes", () => {
-  /** What a test sets of the step's input; `submitted` is the names of the document and the areas. */
+  /** What a test sets of the step's input. `submitted` is the names of the document and the areas. */
   type ScopeInput = Pick<ValidateCmsDocumentInput, "document"> &
     Partial<ValidateCmsDocumentInput>
 
@@ -739,8 +740,8 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
   }
 
   /**
-   * Builds the test config with the recipe a singleton without drafts, whose sections are a title beside
-   * a tab of its required status, its media, its blocks, and the rest of its fields.
+   * Builds the test config with the recipe a singleton without drafts. Its sections are a title beside a tab
+   * of its required status, its media, its blocks, and the rest of its fields.
    *
    * @param change - Changes the recipe's config in place.
    * @returns The config.
@@ -1227,6 +1228,14 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
   describe("the rules over several fields", () => {
     it("refuses a save by a rule inside its scope while another scope is incomplete", async () => {
       const config = buildSettingsConfig((settings) => {
+        settings.admin.sections = [
+          {
+            key: "main",
+            label: "Settings",
+            fields: ["title", "featured_recipe_id"],
+          },
+          { key: "note", label: "Note", fields: ["featured_note"] },
+        ]
         settings.serverValidation = z
           .object({
             title: z.string().nullable(),

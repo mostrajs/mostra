@@ -195,8 +195,8 @@ medusaIntegrationTestRunner({
             ({ slug }: { slug: string }) => slug === "settings"
           ).validationScopes
         ).toEqual([
-          { names: ["title", "featured_recipe_id"] },
-          { names: ["featured_note"] },
+          { names: ["title"] },
+          { names: ["featured_note", "featured_recipe_id"] },
         ])
         expect(adminOf("settings").sections[0]).not.toHaveProperty("type")
         expect(adminOf("settings_link")).toMatchObject({ route: "settings" })

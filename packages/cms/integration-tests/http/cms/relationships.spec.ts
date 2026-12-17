@@ -70,6 +70,7 @@ medusaIntegrationTestRunner({
         const recipeId = await createDraftRecipe("Bean stew")
 
         const created = await post("settings/documents", {
+          featured_note: "Free delivery",
           featured_recipe_id: recipeId,
         })
         const read = await api.get(
@@ -83,6 +84,7 @@ medusaIntegrationTestRunner({
 
       it("takes null for no recipe", async () => {
         const created = await post("settings/documents", {
+          featured_note: "Free delivery",
           featured_recipe_id: null,
         })
 
@@ -94,6 +96,7 @@ medusaIntegrationTestRunner({
         const recipeId = await createDeletedRecipe()
 
         const created = await post("settings/documents", {
+          featured_note: "Free delivery",
           featured_recipe_id: recipeId,
         })
 
@@ -120,7 +123,11 @@ medusaIntegrationTestRunner({
 
         const updated = await post(
           `settings/documents/${created.data.document.id}`,
-          { featured_recipe_id: recipeId, mostra_base_version: null }
+          {
+            featured_note: "Free delivery",
+            featured_recipe_id: recipeId,
+            mostra_base_version: null,
+          }
         )
 
         expect(updated.status).toBe(400)
@@ -148,6 +155,7 @@ medusaIntegrationTestRunner({
       it("answers the settings pointing at a recipe", async () => {
         const recipeId = await createDraftRecipe("Bean stew")
         const settings = await post("settings/documents", {
+          featured_note: "Free delivery",
           featured_recipe_id: recipeId,
         })
 

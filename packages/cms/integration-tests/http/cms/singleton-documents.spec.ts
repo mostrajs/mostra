@@ -13,12 +13,12 @@ type Headers = { headers: Record<string, string> }
 type ResponseError = { response: { status: number; data: { message: string } } }
 
 /**
- * The routes of a singleton, the test module's settings: the store reads none before the first create,
- * the first create and an update pass, and a second create and a delete answer 400. A save needs the
- * required fields of the sections it changes alone, and so does the `validate` route, which checks the
- * body over the stored document. A first save stores the defaults of the fields it leaves out. The FAQ, a
- * singleton with areas, is created with its blocks, keeps what a save leaves out, and refuses a first
- * create without its required title.
+ * The routes of a singleton, the test module's settings. The store reads none before the first create. The
+ * first create and an update pass, and a second create and a delete answer 400. A save needs the required
+ * fields of the sections it changes alone. So does the `validate` route, which checks the body over the
+ * stored document. A first save stores the defaults of the fields it leaves out. The FAQ is a singleton with
+ * areas. It is created with its blocks, keeps what a save leaves out, and refuses a first create without its
+ * required title.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
  */
@@ -247,6 +247,23 @@ medusaIntegrationTestRunner({
         )
 
         expect(validated.data.errors).toEqual([])
+      })
+
+      it("refuses a first save that leaves out the required field of the section it changes, as the validate route does", async () => {
+        const body = { featured_recipe_id: null }
+        const validated = await api.post(
+          "/admin/cms/collections/settings/validate",
+          body,
+          admin
+        )
+        const created = await createSettings(body)
+
+        expect(validated.data.errors).toEqual([
+          { path: "featured_note", message: "Required" },
+        ])
+        expect(created.status).toBe(400)
+        expect(created.data.message).toBe("featured_note: Required")
+        expect(await readSettings()).toEqual([])
       })
     })
 

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import { addOwnSectionPages } from "../../utils/page/add-own-section-pages"
 
 /** What the Admin shows in place of a page that cannot open. */
 const ERROR_TITLE = "An error occurred"
@@ -80,6 +81,24 @@ test.describe(
           await page.goto(address)
           await expect(page.getByText(ERROR_TITLE)).toBeVisible()
         }
+      })
+    })
+
+    test("a singleton without a section that shares its page has no such page", async ({
+      page,
+    }) => {
+      await addOwnSectionPages(page, "settings")
+
+      await test.step("the section that shared it opens on a page of its own", async () => {
+        await page.goto("/app/cms/settings/settings/singleton/recipe")
+        await expect(
+          page.getByRole("heading", { name: "Recipe", exact: true, level: 2 })
+        ).toBeVisible()
+      })
+
+      await test.step("the singleton's page does not open", async () => {
+        await page.goto("/app/cms/settings/settings/singleton")
+        await expect(page.getByText(ERROR_TITLE)).toBeVisible()
       })
     })
 

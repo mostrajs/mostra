@@ -176,8 +176,8 @@ describe("listCmsCollectionsStep", () => {
     const settings = collections.find(({ slug }) => slug === "settings")!
 
     expect(settings.validationScopes).toEqual([
-      { names: ["title", "featured_recipe_id"] },
-      { names: ["featured_note"] },
+      { names: ["title"] },
+      { names: ["featured_note", "featured_recipe_id"] },
     ])
     expect(settings).not.toHaveProperty("requiredColumns")
   })

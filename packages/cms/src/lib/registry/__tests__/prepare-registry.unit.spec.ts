@@ -58,9 +58,9 @@ const defineDocumentModel = (
   })
 
 /**
- * Builds the test config with the recipe's model replaced, its one field the model's `title`, without
- * the settings' relationship to the recipe, whose model it no longer is, and without the FAQ, so no
- * collection has areas.
+ * Builds the test config with the recipe's model replaced, its one field the model's `title`. The settings
+ * have no relationship to the recipe, whose model it no longer is. The FAQ is left out, so no collection has
+ * areas.
  *
  * @param documentModel - The model the recipe collection uses.
  * @returns The config.
@@ -81,8 +81,8 @@ const configWithModel = (
   }
   const settings = config.collections.find(({ slug }) => slug === "settings")!
   delete settings.fields!.featured_recipe_id
-  const settingsSection = settings.admin.sections[0] as LayoutSectionConfig
-  settingsSection.fields = settingsSection.fields.filter(
+  const noteSection = settings.admin.sections[1] as LayoutSectionConfig
+  noteSection.fields = noteSection.fields.filter(
     (item) => item !== "featured_recipe_id"
   )
 

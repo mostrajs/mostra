@@ -23,8 +23,8 @@ const configWith = (
 }
 
 /**
- * Builds the test config with the recipe's title, notes, servings and vegan laid out in its first
- * section, and its other fields and its area in a second one.
+ * Builds the test config with the recipe's title, notes, servings and vegan laid out in its first section.
+ * Its other fields and its area are in a second one.
  *
  * @param fields - The layout of the first section.
  * @param change - Changes the recipe's config further, in place.
@@ -53,7 +53,7 @@ const configWithLayout = (
  * Lists the names of a collection's validation scopes.
  *
  * @param config - The config.
- * @param slug - The collection's slug; the recipe's when left out.
+ * @param slug - The collection's slug, or the recipe's when left out.
  * @returns Per scope, its names.
  */
 const scopesOf = (config: Config, slug = "recipe") =>
@@ -358,8 +358,8 @@ describe("prepareRegistry, on validation scopes", () => {
 
 describe("prepareRegistry, on a singleton's rules over several scopes", () => {
   /**
-   * Builds the test config with a rule of the settings, whose title and recipe are one scope and whose
-   * note is another.
+   * Builds the test config with a rule of the settings, whose title is one scope and whose note
+   * and recipe are another.
    *
    * @param shape - The fields the rule reads.
    * @param change - Changes the settings' config further, in place.
@@ -380,7 +380,10 @@ describe("prepareRegistry, on a singleton's rules over several scopes", () => {
   it("takes a rule inside one scope, whether or not it takes null", () => {
     expect(
       errorOf(
-        configWithRule({ title: z.string(), featured_recipe_id: z.string() })
+        configWithRule({
+          featured_note: z.string(),
+          featured_recipe_id: z.string(),
+        })
       )
     ).toBe("")
   })

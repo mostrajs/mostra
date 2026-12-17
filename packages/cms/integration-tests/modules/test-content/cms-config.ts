@@ -187,13 +187,14 @@ export const buildTestConfig = (): Config => ({
       labels: { singular: "Settings", plural: "Settings" },
       admin: {
         sections: [
+          { key: "main", label: "Settings", fields: ["title"] },
+          // A section of its own, with a required field the first one is saved without. A save of the
+          // recipe alone leaves that field out.
           {
-            key: "main",
-            label: "Settings",
-            fields: ["title", "featured_recipe_id"],
+            key: "note",
+            label: "Note",
+            fields: ["featured_note", "featured_recipe_id"],
           },
-          // A section of its own, with a required field the first one is saved without.
-          { key: "note", label: "Note", fields: ["featured_note"] },
         ],
       },
       // A rule over both sections, whose error belongs to the first one.

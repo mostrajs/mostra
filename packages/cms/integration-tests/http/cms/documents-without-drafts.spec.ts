@@ -15,11 +15,11 @@ type Headers = { headers: Record<string, string> }
 type ResponseError = { response: { status: number; data: { message: string } } }
 
 /**
- * The routes of a collection without drafts, the test module's tags: a create answers a published
- * document the store lists at once, a save changes what the store answers at once, a create without
- * what a publish needs is refused, a save needs only the required fields of the sections it changes,
- * and the routes of drafts and versions answer 400. A link of the settings is created without its required
- * label, which has a default, and is refused with the label sent empty.
+ * The routes of a collection without drafts, the test module's tags. A create answers a published document
+ * the store lists at once, and a save changes what the store answers at once. A create without what a publish
+ * needs is refused. A save needs only the required fields of the sections it changes. The routes of drafts
+ * and versions answer 400. A link of the settings is created without its required label, which has a default,
+ * and is refused with the label sent empty.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
  */
@@ -203,6 +203,36 @@ medusaIntegrationTestRunner({
         expect(created.data.message).toBe("label: Required")
       })
     })
+
+    /**
+     * Fails today: the route first checks the body without `serverPublishValidation`, and answers those errors
+     * alone. Once it answers both, Jest reports this test, and `failing` has to go.
+     */
+    it.failing(
+      "answers the errors of both changed sections and writes nothing when each misses its required field",
+      async () => {
+        const created = await createTag({ name: "Spicy", description: "Hot" })
+        const id = created.data.document.id
+        const updated = await api
+          .post(
+            `/admin/cms/collections/tag/documents/${id}`,
+            { name: null, description: null, mostra_base_version: null },
+            admin
+          )
+          .catch((error: ResponseError) => error.response)
+        const read = await api.get(`/store/cms/tag/${id}`, store)
+
+        expect(updated.status).toBe(400)
+        expect(updated.data.message.split("\n").sort()).toEqual([
+          "description: Required",
+          "name: Required",
+        ])
+        expect(read.data.document).toMatchObject({
+          name: "Spicy",
+          description: "Hot",
+        })
+      }
+    )
 
     it("refuses a tag without what a publish needs", async () => {
       const created = await createTag({ name: "Spicy" })
