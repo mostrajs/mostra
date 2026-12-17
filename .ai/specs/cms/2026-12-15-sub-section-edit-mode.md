@@ -1078,9 +1078,12 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
    - **Areas:** `.changeset/`.
    - **Changes:** one changeset for `@mostrajs/cms` with areas in singletons, `edit` on a section,
      `validationScope`, the export of `SINGLETON_ID`, the check by scope, what a `validate` hook gets,
-     what an incomplete document means for a storefront, when a model's rule now runs, and the four configs the plugin now refuses:
-     the three of the risk table and a model's rule with a transform or a preprocess around its `z.object()`.
+     what an incomplete document means for a storefront, when a model's rule now runs, and the configs the plugin now refuses:
+     the three of the risk table, a model's rule with a transform or a preprocess around its `z.object()`, an option
+     with an empty value, and the one of `sub-default-values`.
    - **Verification:** a review with `codee-medusa-plugin-delivery`.
+   - **Verified:** 2026-12-17, written as `.changeset/singleton-areas-and-validation-scopes.md` for the three sub-specs of
+     the branch, and checked against that skill.
 
 ## Short Tracker
 
@@ -1089,7 +1092,7 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
 - `pending` - Phase 3 / P3.4: the walkthrough of the cards and the marks in the first host
 - `done` - Phase 4 / P4.1 to P4.3
 - `in_progress` - Phase 4 / P4.4: the first host's config is changed and works in general (user, 2026-12-15). The rows of the edge cases are not confirmed one by one
-- `pending` - Phase 5 / P5.1: the changeset
+- `done` - Phase 5 / P5.1: the changeset
 
 ## Short Changelog
 

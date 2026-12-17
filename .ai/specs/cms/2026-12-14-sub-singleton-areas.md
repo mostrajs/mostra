@@ -490,7 +490,7 @@ changes S2 and S7 here: the mode is set per section, and each section has its ca
 
 - `done` - 1a: P1.1 to P1.3
 - `done` - 1b: P1.4 to P1.10
-- `pending` - Phase 1 / 1c: the changeset, in Phase 5 of `sub-section-edit-mode`
+- `done` - Phase 1 / 1c: the changeset, in Phase 5 of `sub-section-edit-mode`
 
 ## Short Changelog
 

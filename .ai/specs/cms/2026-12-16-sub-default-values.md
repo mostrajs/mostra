@@ -348,11 +348,11 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
    - **Areas:** `.changeset/`
    - **Changes:** the key, the end of the model's default in the CMS, and the config that is refused now.
    - **Verification:** a review with `codee-medusa-plugin-delivery`.
+   - **Verified:** 2026-12-17, in the one changeset of the branch, with P5.1 of `sub-section-edit-mode`.
 
 ## Short Tracker
 
-- `done` - Phases 1 and 2
-- `pending` - Phase 3 / P3.1: the changeset
+- `done` - Phases 1 to 3
 
 ## Short Changelog
 
