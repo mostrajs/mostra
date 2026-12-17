@@ -23,6 +23,7 @@ import {
   listAdminReadDocuments,
   completeAdminDocumentRead,
 } from "../utils/build-admin-document"
+import { buildPreparedContent } from "../utils/build-prepared-content"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { DocumentEvents } from "../../../lib/document/constants/document-events"
 import type { DocumentCreatedEventData } from "../../../lib/document/types/document-events"
@@ -100,7 +101,7 @@ export const createCmsDocumentWorkflow = createWorkflow(
     const media = listCmsDocumentMediaStep({
       collection: input.collection,
       documents: transform({ prepared }, ({ prepared }) => [
-        { ...prepared.values, ...prepared.areas },
+        buildPreparedContent(prepared),
       ]),
     })
 
@@ -185,7 +186,7 @@ export const createCmsDocumentWorkflow = createWorkflow(
       documents: transform({ read }, ({ read }) =>
         listAdminReadDocuments(read)
       ),
-    }).config({ name: "retrieve-cms-read-media" })
+    }).config({ name: "list-cms-read-media" })
     const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
       completeAdminDocumentRead(read, readMedia)
     )

@@ -25,8 +25,10 @@ import {
   listAdminReadDocuments,
   completeAdminDocumentRead,
 } from "../utils/build-admin-document"
+import { buildPreparedContent } from "../utils/build-prepared-content"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { DocumentEvents } from "../../../lib/document/constants/document-events"
+import { buildEditedDocument } from "../../../lib/document/version/build-edited-document"
 import type { DocumentUpdatedEventData } from "../../../lib/document/types/document-events"
 
 export type UpdateCmsDocumentInput = {
@@ -148,9 +150,9 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       const media = listCmsDocumentMediaStep({
         collection: input.collection,
         documents: transform({ prepared }, ({ prepared }) => [
-          { ...prepared.values, ...prepared.areas },
+          buildPreparedContent(prepared),
         ]),
-      }).config({ name: "retrieve-cms-saved-media" })
+      }).config({ name: "list-cms-saved-media" })
       const related = listCmsRelatedDocumentsStep({
         collection: input.collection,
         document: prepared.values,
@@ -202,10 +204,9 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         options.drafts && stored.mostra_status === "published"
     ).then(() => {
       // The draft builds on the latest version, which may hold changes the row does not show yet.
-      const base = transform({ stored, latest }, ({ stored, latest }) => ({
-        ...stored,
-        ...(latest?.snapshot ?? {}),
-      }))
+      const base = transform({ stored, latest }, ({ stored, latest }) =>
+        buildEditedDocument(stored, latest?.snapshot)
+      )
       const prepared = prepareCmsDocumentInputStep({
         collection: input.collection,
         actor_id: input.actor_id,
@@ -217,9 +218,9 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       const media = listCmsDocumentMediaStep({
         collection: input.collection,
         documents: transform({ prepared }, ({ prepared }) => [
-          { ...prepared.values, ...prepared.areas },
+          buildPreparedContent(prepared),
         ]),
-      }).config({ name: "retrieve-cms-draft-media" })
+      }).config({ name: "list-cms-draft-media" })
       const related = listCmsRelatedDocumentsStep({
         collection: input.collection,
         document: prepared.values,
@@ -240,8 +241,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
 
       return transform({ base, prepared }, ({ base, prepared }) => ({
         ...base,
-        ...prepared.values,
-        ...prepared.areas,
+        ...buildPreparedContent(prepared),
       }))
     })
 
@@ -291,7 +291,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       documents: transform({ read }, ({ read }) =>
         listAdminReadDocuments(read)
       ),
-    }).config({ name: "retrieve-cms-read-media" })
+    }).config({ name: "list-cms-read-media" })
     const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
       completeAdminDocumentRead(read, readMedia)
     )

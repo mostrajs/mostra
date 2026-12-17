@@ -12,6 +12,8 @@ import { prepareCmsDocumentInputStep } from "../steps/prepare-cms-document-input
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
 import { listCmsRelatedDocumentsStep } from "../steps/list-cms-related-documents"
 import { validateCmsDocumentStep } from "../steps/validate-cms-document"
+import { buildPreparedContent } from "../utils/build-prepared-content"
+import { buildEditedDocument } from "../../../lib/document/version/build-edited-document"
 
 export type ValidateCmsDocumentWorkflowInput = {
   /** The collection's slug. */
@@ -77,8 +79,10 @@ export const validateCmsDocumentWorkflow = createWorkflow(
         with_snapshot: true,
       })
     )
-    const stored = transform({ row, latestList }, ({ row, latestList }) =>
-      row ? { ...row, ...(latestList?.versions[0]?.snapshot ?? {}) } : undefined
+    const stored = transform(
+      { row, latestList },
+      ({ row, latestList }) =>
+        row && buildEditedDocument(row, latestList?.versions[0]?.snapshot)
     )
     // An empty slug is built from the source the document will have, sent or stored.
     const current = transform({ input, stored }, ({ input, stored }) => ({
@@ -100,7 +104,7 @@ export const validateCmsDocumentWorkflow = createWorkflow(
     const media = listCmsDocumentMediaStep({
       collection: input.collection,
       documents: transform({ prepared }, ({ prepared }) => [
-        { ...prepared.values, ...prepared.areas },
+        buildPreparedContent(prepared),
       ]),
     })
     const related = listCmsRelatedDocumentsStep({
