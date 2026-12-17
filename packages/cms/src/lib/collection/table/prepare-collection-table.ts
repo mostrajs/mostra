@@ -2,25 +2,7 @@ import { prepareTableLabels } from "./prepare-table-labels"
 import type { ClientText } from "../../config/types/text"
 import type { TableConfig } from "../../config/types/table"
 import type { CollectionConfig } from "../../config/types/collection"
-
-/**
- * Builds the table of a collection that names none: its `useAsTitle` field, or the `id` without one,
- * the status for a collection with drafts, and the last update.
- *
- * @param config - The collection's config.
- * @returns The table.
- */
-const buildDefaultTable = (
-  config: CollectionConfig
-): TableConfig<ClientText> => ({
-  columns: [
-    config.admin?.useAsTitle
-      ? { field: config.admin.useAsTitle }
-      : { system: "id" },
-    ...(config.drafts === true ? [{ system: "mostra_status" as const }] : []),
-    { system: "updated_at" },
-  ],
-})
+import { buildDefaultTable } from "./build-default-table"
 
 /**
  * Resolves a collection's documents table: the config's `admin.table`, its labels prepared, or the

@@ -1,7 +1,7 @@
 import { buildConfigError } from "../../config/build-config-error"
 import type { PreparedCollection } from "../../collection/types/collection"
 import { prepareTableLabels } from "../../collection/table/prepare-table-labels"
-import { validateTable } from "../../collection/table/validate-table-columns"
+import { validateTable } from "../../collection/table/validate-table"
 import type { ClientText } from "../../config/types/text"
 import type { TableConfig } from "../../config/types/table"
 import type { CollectionConfig } from "../../config/types/collection"

@@ -12,10 +12,8 @@ import { validateStatusColumn } from "../columns/validate-status-column"
 import { listStoreColumns } from "../store/list-store-columns"
 import { prepareCollectionTable } from "../table/prepare-collection-table"
 import { prepareAdminListFilters } from "../table/prepare-admin-list-filters"
-import {
-  prepareStoreQuery,
-  type StoreQueryInput,
-} from "../store/prepare-store-query"
+import { prepareStoreQuery } from "../store/prepare-store-query"
+import type { StoreQueryInput } from "../types/store-query"
 import { validateRelationshipTargets } from "./validate-relationship-targets"
 import { validateSingleton } from "../singleton/validate-singleton"
 import { validateEditMode } from "../edit-mode/validate-edit-mode"

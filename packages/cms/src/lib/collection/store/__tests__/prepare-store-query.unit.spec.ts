@@ -6,9 +6,9 @@ import { buildTestConfig } from "../../../__tests__/fixtures"
 import type { Field } from "../../../field/types/field"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { listStoreColumns } from "../list-store-columns"
-import { prepareStoreQuery, type StoreQueryInput } from "../prepare-store-query"
+import { prepareStoreQuery } from "../prepare-store-query"
+import type { StoreQueryInput, StoreRouteQuery } from "../../types/store-query"
 import type { Config } from "../../../config/types/config"
-import type { StoreRouteQuery } from "../../types/store-query"
 
 /**
  * Builds a field as the registry projects it.
