@@ -1,6 +1,7 @@
 import { AREA_ROW_FIELDS } from "../constants/tree-columns"
 import type { StoreSelection } from "../types/store-selection"
 import type { Registry } from "../../registry/types/registry"
+import { hasSelectedAreas } from "./utils/has-selected-areas"
 import { pushBlockColumns } from "./utils/push-block-columns"
 
 /**
@@ -28,7 +29,7 @@ export const buildStoreReadFields = (
   return [
     ...selection.columns,
     ...selection.paths,
-    ...(Object.keys(selection.areas).length ? AREA_ROW_FIELDS : []),
+    ...(hasSelectedAreas(selection) ? AREA_ROW_FIELDS : []),
     ...[...columns].flatMap(([slug, fields]) =>
       [...fields].map(
         (field) => `mostra_areas.${registry.blocks[slug].relation}.${field}`

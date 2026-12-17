@@ -3,21 +3,22 @@ import {
   MedusaError,
 } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { buildCollectionCacheTag } from "../../../lib/cache/build-collection-cache-tag"
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import { buildDocumentAreas } from "../../../lib/document/areas/build-document-areas"
 import { buildDocumentShape } from "../../../lib/document/blocks/build-document-shape"
 import { buildStoreReadFields } from "../../../lib/document/store/build-store-read-fields"
 import { buildStoreSelection } from "../../../lib/document/store/build-store-selection"
+import { hasSelectedAreas } from "../../../lib/document/store/utils/has-selected-areas"
 import { formatEntityName } from "../../../lib/model/format-entity-name"
 import { listDocumentBlocks } from "../../../lib/document/blocks/list-document-blocks"
 import { listAreaRows } from "../../../lib/document/utils/list-area-rows"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
 import { getCollection } from "../../../lib/registry/container/get-collection"
 import { getRegistry } from "../../../lib/registry/container/get-registry"
+import type { DocumentAreaRow } from "../../../lib/document/types/document-areas"
+import type { Registry } from "../../../lib/registry/types/registry"
 import type { DocumentRow, DocumentStatus } from "../types/document"
-
-type Logger = { warn: (message: string) => void }
+import { buildCacheOptions } from "../utils/build-cache-options"
 
 export type GetCmsDocumentInput = {
   /** The collection's slug. */
@@ -53,27 +54,112 @@ export type GetCmsDocumentInput = {
 )
 
 /**
- * Finds the column of a collection's slug field.
+ * Takes the column of a collection's slug field.
  *
  * @param collection - The collection.
- * @param slug - The collection's slug, for the message.
  * @returns The column.
  * @throws `NOT_FOUND` when the collection has no slug field.
  */
-const findSlugColumn = (
-  collection: RegistryCollection,
-  slug: string
-): string => {
+const getSlugColumn = (collection: RegistryCollection): string => {
   const field = collection.fields.find(({ kind }) => kind === "slug")
 
   if (!field) {
     throw new MedusaError(
       MedusaError.Types.NOT_FOUND,
-      `Collection "${slug}" has no slug field`
+      `Collection "${collection.slug}" has no slug field`
     )
   }
 
   return field.name
+}
+
+/**
+ * Builds the filters that find the document, by its slug or its id, and in the status asked for.
+ *
+ * @param collection - The document's collection.
+ * @param input - The step's input.
+ * @returns The filters.
+ * @throws `NOT_FOUND` for a slug when the collection has no slug field.
+ */
+const buildDocumentFilters = (
+  collection: RegistryCollection,
+  { id, slug, status }: GetCmsDocumentInput
+): Record<string, unknown> => {
+  const filters: Record<string, unknown> =
+    slug === undefined ? { id } : { [getSlugColumn(collection)]: slug }
+
+  if (status) {
+    filters.mostra_status = status
+  }
+
+  return filters
+}
+
+/**
+ * Lists the fields that read a whole document: its own columns and, with its areas, the area rows with the
+ * blocks of every configured type.
+ *
+ * @param registry - The resolved registry.
+ * @param withAreas - Whether the areas are read.
+ * @returns The fields.
+ */
+const listAllFields = (registry: Registry, withAreas: boolean): string[] => {
+  if (!withAreas) {
+    return ["*"]
+  }
+
+  return [
+    "*",
+    "mostra_areas.*",
+    ...Object.values(registry.blocks).map(
+      ({ relation }) => `mostra_areas.${relation}.*`
+    ),
+  ]
+}
+
+/**
+ * Builds the error for a document that was not found, which names what it was searched by.
+ *
+ * @param input - The step's input.
+ * @returns The error.
+ */
+const buildNotFoundError = ({
+  collection,
+  id,
+  slug,
+}: GetCmsDocumentInput): MedusaError => {
+  const document =
+    slug === undefined ? `Document "${id}"` : `Document with slug "${slug}"`
+
+  return new MedusaError(
+    MedusaError.Types.NOT_FOUND,
+    `${document} was not found in collection "${collection}"`
+  )
+}
+
+/**
+ * Lists the area rows whose `mostra_parent_id` names no block the document has.
+ *
+ * @param registry - The resolved registry.
+ * @param collection - The document's collection.
+ * @param document - The document as the step answers it.
+ * @returns The rows.
+ */
+const listStrayAreaRows = (
+  registry: Registry,
+  collection: RegistryCollection,
+  document: DocumentRow
+): DocumentAreaRow[] => {
+  const blocks = listDocumentBlocks(
+    buildDocumentShape(registry, collection),
+    document
+  )
+  const blockIds = new Set(blocks.map(({ block }) => block.id))
+
+  return listAreaRows(document).filter(
+    ({ mostra_parent_id }) =>
+      mostra_parent_id !== null && !blockIds.has(mostra_parent_id)
+  )
 }
 
 /**
@@ -103,86 +189,58 @@ export const getCmsDocumentStep = createStep(
   async (input: GetCmsDocumentInput, { container }) => {
     const registry = getRegistry(container)
     const { collection } = getCollection(container, input.collection)
-    const entity = formatEntityName(collection.key)
     const selection =
       input.fields && buildStoreSelection(registry, collection, input.fields)
     const withAreas = selection
-      ? Object.keys(selection.areas).length > 0
+      ? hasSelectedAreas(selection)
       : input.with_areas !== false && collection.areas.length > 0
-    const fields = selection ? buildStoreReadFields(registry, selection) : ["*"]
 
-    if (withAreas && !selection) {
-      fields.push("mostra_areas.*")
-
-      for (const block of Object.values(registry.blocks)) {
-        fields.push(`mostra_areas.${block.relation}.*`)
-      }
-    }
-
-    const filters = {
-      ...(input.slug !== undefined
-        ? { [findSlugColumn(collection, input.collection)]: input.slug }
-        : { id: input.id }),
-      ...(input.status ? { mostra_status: input.status } : {}),
-    }
     const { data } = await container
       .resolve(ContainerRegistrationKeys.QUERY)
       .graph(
-        { entity, fields, filters },
-        input.cache
-          ? {
-              cache: {
-                enable: true,
-                tags: [buildCollectionCacheTag(collection)],
-                computeAutomaticTags: true,
-              },
-            }
-          : {}
+        {
+          entity: formatEntityName(collection.key),
+          fields: selection
+            ? buildStoreReadFields(registry, selection)
+            : listAllFields(registry, withAreas),
+          filters: buildDocumentFilters(collection, input),
+        },
+        buildCacheOptions(collection, input.cache)
       )
-    const [document] = data
+    const [row] = data
 
-    if (!document) {
-      throw new MedusaError(
-        MedusaError.Types.NOT_FOUND,
-        input.slug !== undefined
-          ? `Document with slug "${input.slug}" was not found in collection "${input.collection}"`
-          : `Document "${input.id}" was not found in collection "${input.collection}"`
-      )
+    if (!row) {
+      throw buildNotFoundError(input)
     }
 
     if (!withAreas) {
-      return new StepResponse<DocumentRow>(document)
+      return new StepResponse<DocumentRow>(row)
     }
 
-    const read: DocumentRow = {
-      ...document,
-      mostra_areas: listAreaRows(document).map(
+    const document: DocumentRow = {
+      ...row,
+      mostra_areas: listAreaRows(row).map(
         ({ id, mostra_name, mostra_parent_id }) => ({
           id,
           mostra_name,
           mostra_parent_id,
         })
       ),
-      ...buildDocumentAreas(registry, collection, document),
+      ...buildDocumentAreas(registry, collection, row),
     }
-    const heldIds = new Set(
-      listDocumentBlocks(buildDocumentShape(registry, collection), read).map(
-        ({ block }) => block.id
-      )
-    )
-    const unheld = listAreaRows(read).filter(
-      ({ mostra_parent_id }) =>
-        mostra_parent_id !== null && !heldIds.has(mostra_parent_id)
-    )
+    // Selected fields leave block types out, so the areas of their blocks are no stray rows.
+    const strayRows = selection
+      ? []
+      : listStrayAreaRows(registry, collection, document)
 
-    if (unheld.length && !selection) {
+    if (strayRows.length) {
       container
-        .resolve<Logger>(ContainerRegistrationKeys.LOGGER)
+        .resolve(ContainerRegistrationKeys.LOGGER)
         .warn(
-          `${LOG_PREFIX} Document "${document.id}" of "${input.collection}" has area rows no block it reads holds: ${unheld.map(({ id }) => id).join(", ")}`
+          `${LOG_PREFIX} Document "${document.id}" of "${input.collection}" has area rows no block it reads holds: ${strayRows.map(({ id }) => id).join(", ")}`
         )
     }
 
-    return new StepResponse<DocumentRow>(read)
+    return new StepResponse<DocumentRow>(document)
   }
 )

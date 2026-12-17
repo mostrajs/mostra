@@ -3,14 +3,16 @@ import {
   MedusaError,
 } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { buildCollectionCacheTag } from "../../../lib/cache/build-collection-cache-tag"
+import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import { buildDocumentAreas } from "../../../lib/document/areas/build-document-areas"
 import { buildStoreReadFields } from "../../../lib/document/store/build-store-read-fields"
 import { buildStoreSelection } from "../../../lib/document/store/build-store-selection"
+import { hasSelectedAreas } from "../../../lib/document/store/utils/has-selected-areas"
 import { formatEntityName } from "../../../lib/model/format-entity-name"
 import { getCollection } from "../../../lib/registry/container/get-collection"
 import { getRegistry } from "../../../lib/registry/container/get-registry"
 import type { DocumentStatus, DocumentRow } from "../types/document"
+import { buildCacheOptions } from "../utils/build-cache-options"
 
 export type ListCmsDocumentsInput = {
   /** The collection's slug. */
@@ -48,6 +50,60 @@ const DEFAULT_ORDER = "-updated_at"
 const AREAS_PAGE_SIZE_MAX = 50
 
 /**
+ * Validates that documents can be ordered by a column.
+ *
+ * @param collection - The documents' collection.
+ * @param column - The column asked for.
+ * @throws `INVALID_DATA` for what is no scalar column of the model, and for a rich text column.
+ */
+const validateOrderColumn = (
+  collection: RegistryCollection,
+  column: string
+): void => {
+  if (!collection.columns.includes(column)) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      `Order field ${column} is not a column of ${collection.slug}`
+    )
+  }
+
+  const field = collection.fields.find(({ name }) => name === column)
+
+  // A rich text column holds a document as JSON, whose text says nothing of its order.
+  if (field?.kind === "richtext") {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      `Order field ${column} holds rich text, which cannot be ordered`
+    )
+  }
+}
+
+/**
+ * Builds the filters of the page: the store's own, then the search and the status, which keep their value
+ * over a filter of the same name.
+ *
+ * @param input - The step's input.
+ * @returns The filters.
+ */
+const buildListFilters = ({
+  filters,
+  q,
+  status,
+}: ListCmsDocumentsInput): Record<string, unknown> => {
+  const listFilters = { ...filters }
+
+  if (q) {
+    listFilters.q = q
+  }
+
+  if (status) {
+    listFilters.mostra_status = status
+  }
+
+  return listFilters
+}
+
+/**
  * Lists one page of a collection's documents, with the total count.
  *
  * Reads through Query, which leaves out soft-deleted documents; it loads no relations. `q` reaches the
@@ -69,28 +125,11 @@ export const listCmsDocumentsStep = createStep(
     const { collection } = getCollection(container, input.collection)
     const selection =
       input.fields && buildStoreSelection(registry, collection, input.fields)
-    const withAreas = Boolean(selection && Object.keys(selection.areas).length)
+    const withAreas = selection !== undefined && hasSelectedAreas(selection)
     const order = input.order ?? DEFAULT_ORDER
     const column = order.replace(/^-/, "")
 
-    if (!collection.columns.includes(column)) {
-      throw new MedusaError(
-        MedusaError.Types.INVALID_DATA,
-        `Order field ${column} is not a column of ${collection.slug}`
-      )
-    }
-
-    // A rich text column holds a document as JSON, whose text says nothing of its order.
-    if (
-      collection.fields.some(
-        ({ name, kind }) => name === column && kind === "richtext"
-      )
-    ) {
-      throw new MedusaError(
-        MedusaError.Types.INVALID_DATA,
-        `Order field ${column} holds rich text, which cannot be ordered`
-      )
-    }
+    validateOrderColumn(collection, column)
 
     if (withAreas && input.limit > AREAS_PAGE_SIZE_MAX) {
       throw new MedusaError(
@@ -105,26 +144,14 @@ export const listCmsDocumentsStep = createStep(
         {
           entity: formatEntityName(collection.key),
           fields: selection ? buildStoreReadFields(registry, selection) : ["*"],
-          filters: {
-            ...input.filters,
-            ...(input.q ? { q: input.q } : {}),
-            ...(input.status ? { mostra_status: input.status } : {}),
-          },
+          filters: buildListFilters(input),
           pagination: {
             skip: input.offset,
             take: input.limit,
             order: { [column]: order.startsWith("-") ? "DESC" : "ASC" },
           },
         },
-        input.cache
-          ? {
-              cache: {
-                enable: true,
-                tags: [buildCollectionCacheTag(collection)],
-                computeAutomaticTags: true,
-              },
-            }
-          : {}
+        buildCacheOptions(collection, input.cache)
       )
 
     return new StepResponse<ListCmsDocumentsOutput>({

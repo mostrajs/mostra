@@ -11,8 +11,6 @@ import type { StoreQuery } from "../../../lib/collection/types/store-query"
 import type { MediaRead } from "../../../lib/document/types/media-read"
 import type { StoreDocument } from "../types/store-document"
 
-type Logger = { warn: (message: string) => void }
-
 export type PrepareCmsStoreDocumentsInput = {
   /** The collection's slug, for the log. */
   collection: string
@@ -38,7 +36,7 @@ export type PrepareCmsStoreDocumentsInput = {
 export const prepareCmsStoreDocumentsStep = createStep(
   "prepare-cms-store-documents",
   async (input: PrepareCmsStoreDocumentsInput, { container }) => {
-    const logger = container.resolve<Logger>(ContainerRegistrationKeys.LOGGER)
+    const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
     const { collection } = getCollection(container, input.collection)
     const selection = buildStoreSelection(
       getRegistry(container),
@@ -48,13 +46,14 @@ export const prepareCmsStoreDocumentsStep = createStep(
     )
 
     for (const document of input.documents) {
-      const left = listDocumentBlocks(input.media.placement, document).filter(
-        ({ block }) => block.mostra_allowed === false
-      )
+      const disallowedBlocks = listDocumentBlocks(
+        input.media.placement,
+        document
+      ).filter(({ block }) => block.mostra_allowed === false)
 
-      if (left.length) {
+      if (disallowedBlocks.length) {
         logger.warn(
-          `${LOG_PREFIX} Document "${document.id}" of "${input.collection}" holds blocks of types its areas no longer allow, left out of the store: ${left.map(({ block }) => block.id).join(", ")}`
+          `${LOG_PREFIX} Document "${document.id}" of "${input.collection}" holds blocks of types its areas no longer allow, left out of the store: ${disallowedBlocks.map(({ block }) => block.id).join(", ")}`
         )
       }
     }

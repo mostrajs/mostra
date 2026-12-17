@@ -32,8 +32,6 @@ export type PrepareCmsVersionSnapshotInput = {
   restored?: boolean
 }
 
-type Logger = { warn: (message: string) => void }
-
 /**
  * Turns a value into what JSON stores, so a date read as a `Date` and one restored as text compare
  * equal.
@@ -151,7 +149,7 @@ export const prepareCmsVersionSnapshotStep = createStep(
     ])
 
     if (input.restored) {
-      const logger = container.resolve<Logger>(ContainerRegistrationKeys.LOGGER)
+      const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
       const leftOut = Object.keys(input.document).filter(
         (key) => !names.includes(key) && !areaNames.includes(key)
       )
