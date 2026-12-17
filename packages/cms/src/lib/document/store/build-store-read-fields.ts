@@ -5,12 +5,12 @@ import { hasSelectedAreas } from "./utils/has-selected-areas"
 import { pushBlockColumns } from "./utils/push-block-columns"
 
 /**
- * Turns what the store answers of a document into the fields `query.graph` reads: the document's
- * columns, the other paths as they are, and, when an area is selected, the area rows and each selected
- * block type's relation with only the columns selected of it, wherever it sits, and those that place it.
+ * Turns what the store answers of a document into the fields `query.graph` reads: the document's columns, the
+ * other paths as they are, and, when an area is selected, the area rows and each selected block type's
+ * relation with only the columns selected of it in any area, and those that place it.
  *
- * Every area row of a document points at it, so the rows of a block's area come with the document's; a block
- * type no path names is not read, and its blocks are not in the tree.
+ * Every area row of a document has the document's id, so the rows of a block's area come with the document's.
+ * A block type no path names is not read, and its blocks are not in the tree.
  *
  * @param registry - The registry, which names each block type's relation.
  * @param selection - What the store answers.
@@ -20,20 +20,24 @@ export const buildStoreReadFields = (
   registry: Registry,
   selection: StoreSelection
 ): string[] => {
-  const columns = new Map<string, Set<string>>()
+  const fields = [...selection.columns, ...selection.paths]
+  const blockColumns = new Map<string, Set<string>>()
 
-  Object.values(selection.areas).forEach((area) =>
-    pushBlockColumns(area, columns)
-  )
+  if (hasSelectedAreas(selection)) {
+    fields.push(...AREA_ROW_FIELDS)
+  }
 
-  return [
-    ...selection.columns,
-    ...selection.paths,
-    ...(hasSelectedAreas(selection) ? AREA_ROW_FIELDS : []),
-    ...[...columns].flatMap(([slug, fields]) =>
-      [...fields].map(
-        (field) => `mostra_areas.${registry.blocks[slug].relation}.${field}`
-      )
-    ),
-  ]
+  for (const area of Object.values(selection.areas)) {
+    pushBlockColumns(area, blockColumns)
+  }
+
+  for (const [slug, columns] of blockColumns) {
+    const { relation } = registry.blocks[slug]
+
+    for (const column of columns) {
+      fields.push(`mostra_areas.${relation}.${column}`)
+    }
+  }
+
+  return fields
 }

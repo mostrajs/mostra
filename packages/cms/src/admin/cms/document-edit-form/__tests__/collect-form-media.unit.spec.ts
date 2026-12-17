@@ -2,6 +2,7 @@ import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
 import { prepareRegistry } from "../../../../lib/registry/definition/prepare-registry"
 import { collectFormMedia } from "../collect-form-media"
+import { buildMediaFile } from "../../../../lib/__tests__/utils/build-media-file"
 
 const registry = prepareRegistry(buildTestConfig())
 const collection = {
@@ -9,27 +10,26 @@ const collection = {
   blocks: Object.values(registry.blocks),
 } as unknown as ClientCollection
 
-/**
- * Builds a record the File Module would answer for a key.
- *
- * @param id - The file's key.
- * @returns The record.
- */
-const fileOf = (id: string) => ({ id, url: `http://localhost/static/${id}` })
-
 describe("collectFormMedia", () => {
   it("lists the records the read holds in the document's and its blocks' media fields", () => {
     expect(
       collectFormMedia(collection, {
         title: "Soup",
-        cover: fileOf("cover.png"),
-        gallery: [fileOf("a.png"), null],
+        cover: buildMediaFile("cover.png"),
+        gallery: [buildMediaFile("a.png"), null],
         sections: [
           { mostra_block_type: "step", heading: "Cut" },
-          { mostra_block_type: "callout", image: fileOf("callout.png") },
+          {
+            mostra_block_type: "callout",
+            image: buildMediaFile("callout.png"),
+          },
         ],
       })
-    ).toEqual([fileOf("cover.png"), fileOf("a.png"), fileOf("callout.png")])
+    ).toEqual([
+      buildMediaFile("cover.png"),
+      buildMediaFile("a.png"),
+      buildMediaFile("callout.png"),
+    ])
   })
 
   it("lists nothing for stored values that are not records", () => {

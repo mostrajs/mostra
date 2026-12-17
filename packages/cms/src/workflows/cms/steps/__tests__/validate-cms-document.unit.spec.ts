@@ -36,29 +36,17 @@ const buildRichText = (text: string) => ({
 })
 
 /**
- * Runs the step on the recipe collection.
+ * Loads the step and runs it.
  *
- * @param document - The values to check.
- * @param taken - The unique values live recipes hold.
- * @param config - The CMS config; the step is loaded on its own when one is given, because the
- * registry is built once per module load.
- * @param report - Whether the step returns the problems instead of throwing.
- * @param stored - The stored document, for an edit.
- * @param mode - The schema's mode, when the caller sets it.
- * @param areas - The areas the body holds.
- * @param collection - The collection's slug; the recipes by default.
+ * @param input - The step's input.
+ * @param config - The CMS config, or the test config when left out. The step is loaded on its own when one
+ * is given, because the registry is built once per module load.
  * @returns What the step resolves to.
  */
-const runStep = async (
-  document: Record<string, unknown>,
-  taken: TakenValues = {},
-  config?: Config,
-  report?: boolean,
-  stored?: Record<string, unknown>,
-  mode?: "shape" | "publish",
-  areas?: ValidateCmsDocumentInput["areas"],
-  collection = "recipe"
-) => {
+const runLoadedStep = async (
+  input: ValidateCmsDocumentInput,
+  config?: Config
+): Promise<{ output: { errors: DocumentError[] } }> => {
   const container = {
     resolve: jest.fn((registrationName: string) => {
       if (registrationName === CMS_MODULE) {
@@ -78,13 +66,38 @@ const runStep = async (
   const invoke = step as unknown as (
     stepInput: ValidateCmsDocumentInput,
     context: { container: typeof container }
-  ) => Promise<{ output: { errors: unknown[] } }>
+  ) => Promise<{ output: { errors: DocumentError[] } }>
 
-  return invoke(
-    { collection, document, taken, report, stored, mode, areas },
-    { container }
-  )
+  return invoke(input, { container })
 }
+
+/**
+ * Runs the step on the recipe collection.
+ *
+ * @param document - The values to check.
+ * @param taken - The unique values live recipes hold.
+ * @param config - The CMS config, or the test config when left out.
+ * @param report - Whether the step returns the problems instead of throwing.
+ * @param stored - The stored document, for an edit.
+ * @param mode - The schema's mode, when the caller sets it.
+ * @param areas - The areas the body holds.
+ * @param collection - The collection's slug; the recipes by default.
+ * @returns What the step resolves to.
+ */
+const runStep = async (
+  document: Record<string, unknown>,
+  taken: TakenValues = {},
+  config?: Config,
+  report?: boolean,
+  stored?: Record<string, unknown>,
+  mode?: "shape" | "publish",
+  areas?: ValidateCmsDocumentInput["areas"],
+  collection = "recipe"
+) =>
+  runLoadedStep(
+    { collection, document, taken, report, stored, mode, areas },
+    config
+  )
 
 describe("validateCmsDocumentStep", () => {
   it("checks a new document of a collection without drafts as a publish", async () => {
@@ -707,25 +720,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     config: Config,
     input: ScopeInput
   ): Promise<string[]> => {
-    const container = {
-      resolve: jest.fn((registrationName: string) => {
-        if (registrationName === CMS_MODULE) {
-          return { getConfig: () => config }
-        }
-        throw new Error(`Unexpected dependency: ${registrationName}`)
-      }),
-    }
-    let step = validateCmsDocumentStep
-
-    jest.isolateModules(() => {
-      step = require("../validate-cms-document").validateCmsDocumentStep
-    })
-
-    const invoke = step as unknown as (
-      stepInput: ValidateCmsDocumentInput,
-      context: { container: typeof container }
-    ) => Promise<{ output: { errors: DocumentError[] } }>
-    const { output } = await invoke(
+    const { output } = await runLoadedStep(
       {
         collection,
         taken: {},
@@ -733,7 +728,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
         report: true,
         ...input,
       },
-      { container }
+      config
     )
 
     return output.errors.map(({ path, message }) => `${path}: ${message}`)
@@ -1161,12 +1156,12 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
      *
      * @param recipe - The recipe's config.
      */
-    const limitArea = (recipe: CollectionConfig) => {
+    const pushAreaLimits = (recipe: CollectionConfig) => {
       Object.assign(recipe.areas!.sections, { minRows: 1, maxRows: 2 })
     }
 
     it("refuses too few or too many of them in a touched scope of a singleton", async () => {
-      const config = buildRecipeConfig(limitArea)
+      const config = buildRecipeConfig(pushAreaLimits)
       const document = { difficulty: "easy" }
 
       expect(
@@ -1194,7 +1189,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
 
     it("takes the stored number when it fits, without checking the blocks again", async () => {
       expect(
-        await listSaveErrors("recipe", buildRecipeConfig(limitArea), {
+        await listSaveErrors("recipe", buildRecipeConfig(pushAreaLimits), {
           document: { difficulty: "easy" },
           stored: { ...stored, sections },
         })
@@ -1203,7 +1198,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
 
     it("leaves them to the save of their own scope", async () => {
       expect(
-        await listSaveErrors("recipe", buildRecipeConfig(limitArea), {
+        await listSaveErrors("recipe", buildRecipeConfig(pushAreaLimits), {
           document: { title: "Pie" },
           stored: { ...stored, sections: [] },
         })
@@ -1212,7 +1207,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
 
     it("does not count them in a list, whose create form shows no areas", async () => {
       const config = buildRecipeConfig((recipe) => {
-        limitArea(recipe)
+        pushAreaLimits(recipe)
         delete recipe.singleton
       })
 

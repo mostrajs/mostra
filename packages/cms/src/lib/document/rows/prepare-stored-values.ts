@@ -13,12 +13,13 @@ import { formatStoredRichText } from "./utils/format-stored-rich-text"
 export const prepareStoredValues = (
   fields: RegistryField[],
   values: Record<string, unknown>
-): Record<string, unknown> =>
-  Object.fromEntries(
+): Record<string, unknown> => {
+  const richTextNames = fields.filter(isRichTextField).map(({ name }) => name)
+
+  return Object.fromEntries(
     Object.entries(values).map(([name, value]) => [
       name,
-      fields.some((field) => field.name === name && isRichTextField(field))
-        ? formatStoredRichText(value)
-        : value,
+      richTextNames.includes(name) ? formatStoredRichText(value) : value,
     ])
   )
+}

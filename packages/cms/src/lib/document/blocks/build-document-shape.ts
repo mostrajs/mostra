@@ -4,8 +4,8 @@ import type { DocumentShape } from "../types/document-shape"
 import type { Registry } from "../../registry/types/registry"
 
 /**
- * Tells where a collection's documents hold their blocks, as the server knows it: the collection's
- * areas and every block type of the registry.
+ * Builds the shape of a collection's documents for the server: the collection's areas and every block type of
+ * the registry.
  *
  * @param registry - The resolved registry.
  * @param collection - The collection.

@@ -1,4 +1,5 @@
 import { STALE_VERSION_HINT } from "../constants/stale-version"
+
 /**
  * Writes the message of a save or publish made from a version that is no longer the latest.
  *
@@ -9,10 +10,15 @@ import { STALE_VERSION_HINT } from "../constants/stale-version"
 export const formatStaleVersionMessage = (
   version: number | null,
   savedBy?: string | null
-): string =>
-  version === null
-    ? `The document changed after you opened it. ${STALE_VERSION_HINT}`
-    : `Version ${version} was saved${savedBy ? ` by ${savedBy}` : ""} after the one you edited. ${STALE_VERSION_HINT}`
+): string => {
+  if (version === null) {
+    return `The document changed after you opened it. ${STALE_VERSION_HINT}`
+  }
+
+  const author = savedBy ? ` by ${savedBy}` : ""
+
+  return `Version ${version} was saved${author} after the one you edited. ${STALE_VERSION_HINT}`
+}
 
 /**
  * Tells whether an error's message is the one of an outdated form.

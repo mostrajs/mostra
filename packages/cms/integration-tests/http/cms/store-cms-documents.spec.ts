@@ -8,6 +8,7 @@ import { buildCollectionCacheTag } from "../../../src/lib/cache/build-collection
 import { TEST_CONTENT_MODULE } from "../../modules/test-content"
 import type TestContentModuleService from "../../modules/test-content/service"
 import { createAdminHeaders } from "../../utils/admin"
+import { getResponse } from "../../utils/get-response"
 import { createStoreHeaders } from "../../utils/store"
 
 jest.setTimeout(60 * 1000)
@@ -31,9 +32,6 @@ const buildRichText = (text: string) => ({
 const HOT = buildRichText("Hot")
 
 type Headers = { headers: Record<string, string> }
-
-/** An error the test client throws, with the response it got. */
-type ResponseError = { response: { status: number; data: { message: string } } }
 
 /**
  * `GET /store/cms/:collection`, `/:collection/:id` and `/:collection/slug/:slug`: published recipes in
@@ -78,12 +76,7 @@ medusaIntegrationTestRunner({
      * @returns The response.
      */
     const read = (url: string, headers: Headers = store) =>
-      api
-        .get(url, headers)
-        .catch((error: ResponseError) => error.response) as Promise<{
-        status: number
-        data: Record<string, any>
-      }>
+      getResponse(api.get(url, headers))
 
     /**
      * Creates a recipe through the Admin and publishes it.

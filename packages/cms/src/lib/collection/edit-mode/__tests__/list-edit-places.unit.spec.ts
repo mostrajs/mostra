@@ -18,30 +18,30 @@ const sections: Pick<LayoutSectionConfig<ClientText>, "fields" | "areas">[] = [
 ]
 
 /**
- * Gives each section whether it shares the singleton's page.
+ * Builds the sections, each with whether it shares the singleton's page.
  *
  * @param shares - Per section, whether it shares the page.
  * @returns The sections.
  */
-const sectionsWith = (...shares: boolean[]) =>
+const buildSections = (...shares: boolean[]) =>
   sections.map((section, index) => ({ ...section, sharesPage: shares[index] }))
 
 describe("listEditPlaces", () => {
   it("lists a place per section edited alone, a scope inside one included", () => {
-    expect(listEditPlaces(sectionsWith(false, false))).toEqual([
+    expect(listEditPlaces(buildSections(false, false))).toEqual([
       ["title", "days"],
       ["note", "faq"],
     ])
   })
 
   it("lists one place for every section that shares the singleton's page", () => {
-    expect(listEditPlaces(sectionsWith(true, true))).toEqual([
+    expect(listEditPlaces(buildSections(true, true))).toEqual([
       ["title", "days", "note", "faq"],
     ])
   })
 
   it("lists the shared page beside a section edited alone", () => {
-    expect(listEditPlaces(sectionsWith(false, true))).toEqual([
+    expect(listEditPlaces(buildSections(false, true))).toEqual([
       ["note", "faq"],
       ["title", "days"],
     ])

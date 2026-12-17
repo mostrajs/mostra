@@ -8,7 +8,7 @@ import type { DocumentWrite, RowCalls } from "./document-write"
 export type AreasWrite = {
   registry: Registry
   documentId: string
-  /** The area model's column holding the document's id. */
+  /** The area model's column with the document's id. */
   ownerColumn: string
   storedRows: DocumentAreaRow[]
   /** Every stored block of the document at any depth, by id. */
@@ -16,8 +16,10 @@ export type AreasWrite = {
   write: DocumentWrite
   /** The blocks to create, which come after every area row. */
   blockCreates: RowCalls
-  /** The ids of the stored blocks the body carries, wherever it moved them. */
+  /** The ids of the stored blocks the body has, wherever it moved them. */
   keptIds: Set<string>
-  /** Each area the body replaces, as `<holding block's id>:<name>`, an empty id for the document. */
+  /**
+   * Each area the body replaces, as `<id of the block with it>:<name>`, with an empty id for the document.
+   */
   replaced: Set<string>
 }

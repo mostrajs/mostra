@@ -6,8 +6,7 @@ import type { DocumentError } from "../types/document-errors"
  *
  * @param fields - The collection's fields.
  * @param document - The values checked, a body's or a version's.
- * @param related - Per relationship field, the live documents among the ids it holds, as
- * `list-cms-related-documents` read them.
+ * @param related - Per relationship field, the ids of its values that name a live document.
  * @returns One error per such field.
  */
 export const findMissingRelations = (
@@ -15,13 +14,15 @@ export const findMissingRelations = (
   document: Record<string, unknown>,
   related: Record<string, string[]>
 ): DocumentError[] =>
-  fields.flatMap(({ name, kind }) => {
-    const id = document[name]
+  fields
+    .filter(({ kind }) => kind === "relationship")
+    .flatMap(({ name }) => {
+      const id = document[name]
+      const hasId = typeof id === "string" && id !== ""
 
-    return kind === "relationship" &&
-      typeof id === "string" &&
-      id &&
-      !related[name]?.includes(id)
-      ? [{ path: name, message: `The document "${id}" was not found` }]
-      : []
-  })
+      if (!hasId || related[name]?.includes(id)) {
+        return []
+      }
+
+      return [{ path: name, message: `The document "${id}" was not found` }]
+    })

@@ -3,14 +3,12 @@ import { Modules } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { buildCollectionCacheTag } from "../../../src/lib/cache/build-collection-cache-tag"
 import { createAdminHeaders } from "../../utils/admin"
+import { getResponse } from "../../utils/get-response"
 import { createStoreHeaders } from "../../utils/store"
 
 jest.setTimeout(60 * 1000)
 
 type Headers = { headers: Record<string, string> }
-
-/** An error the test client throws, with the response it got. */
-type ResponseError = { response: { status: number; data: { message: string } } }
 
 /**
  * The routes of a singleton, the test module's settings. The store reads none before the first create. The
@@ -49,12 +47,9 @@ medusaIntegrationTestRunner({
      * @returns The response.
      */
     const createSettings = (body: Record<string, unknown>) =>
-      api
-        .post("/admin/cms/collections/settings/documents", body, admin)
-        .catch((error: ResponseError) => error.response) as Promise<{
-        status: number
-        data: Record<string, any>
-      }>
+      getResponse(
+        api.post("/admin/cms/collections/settings/documents", body, admin)
+      )
 
     it("answers the store no settings before the first create", async () => {
       const response = await api.get("/store/cms/settings?limit=1", store)
@@ -88,16 +83,13 @@ medusaIntegrationTestRunner({
        * @returns The response.
        */
       const updateSettings = (id: string, body: Record<string, unknown>) =>
-        api
-          .post(
+        getResponse(
+          api.post(
             `/admin/cms/collections/settings/documents/${id}`,
             { ...body, mostra_base_version: null },
             admin
           )
-          .catch((error: ResponseError) => error.response) as Promise<{
-          status: number
-          data: Record<string, any>
-        }>
+        )
 
       /**
        * Reads the settings through the store.
@@ -279,12 +271,12 @@ medusaIntegrationTestRunner({
 
     it("answers 400 to a delete", async () => {
       const created = await createSettings({ title: "Main" })
-      const response = await api
-        .delete(
+      const response = await getResponse(
+        api.delete(
           `/admin/cms/collections/settings/documents/${created.data.document.id}`,
           admin
         )
-        .catch((error: ResponseError) => error.response)
+      )
 
       expect(response.status).toBe(400)
       expect(response.data.message).toBe(
@@ -300,12 +292,9 @@ medusaIntegrationTestRunner({
        * @returns The response.
        */
       const createFaq = (body: Record<string, unknown>) =>
-        api
-          .post("/admin/cms/collections/faq/documents", body, admin)
-          .catch((error: ResponseError) => error.response) as Promise<{
-          status: number
-          data: Record<string, any>
-        }>
+        getResponse(
+          api.post("/admin/cms/collections/faq/documents", body, admin)
+        )
 
       /**
        * Saves the FAQ document through the Admin, live at once.

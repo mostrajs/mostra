@@ -3,6 +3,7 @@ import { Modules } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { buildCollectionCacheTag } from "../../../src/lib/cache/build-collection-cache-tag"
 import { createAdminHeaders } from "../../utils/admin"
+import { getResponse } from "../../utils/get-response"
 import { createStoreHeaders } from "../../utils/store"
 import { TEST_CONTENT_MODULE } from "../../modules/test-content"
 import type TestContentModuleService from "../../modules/test-content/service"
@@ -10,9 +11,6 @@ import type TestContentModuleService from "../../modules/test-content/service"
 jest.setTimeout(60 * 1000)
 
 type Headers = { headers: Record<string, string> }
-
-/** An error the test client throws, with the response it got. */
-type ResponseError = { response: { status: number; data: { message: string } } }
 
 /**
  * The routes of a collection without drafts, the test module's tags. A create answers a published document
@@ -45,12 +43,7 @@ medusaIntegrationTestRunner({
      * @returns The response.
      */
     const createTag = (body: Record<string, unknown>) =>
-      api
-        .post("/admin/cms/collections/tag/documents", body, admin)
-        .catch((error: ResponseError) => error.response) as Promise<{
-        status: number
-        data: Record<string, any>
-      }>
+      getResponse(api.post("/admin/cms/collections/tag/documents", body, admin))
 
     it("answers a created tag published, and the store lists it at once", async () => {
       const emptyList = await api.get("/store/cms/tag", store)
@@ -93,9 +86,9 @@ medusaIntegrationTestRunner({
     ])("answers 400 to %s .../%s on a tag", async (method, path, body) => {
       const created = await createTag({ name: "Spicy", description: "Hot" })
       const url = `/admin/cms/collections/tag/documents/${created.data.document.id}/${path}`
-      const response = await (
+      const response = await getResponse(
         method === "GET" ? api.get(url, admin) : api.post(url, body, admin)
-      ).catch((error: ResponseError) => error.response)
+      )
 
       expect(response.status).toBe(400)
       expect(response.data.message).toBe(
@@ -120,16 +113,13 @@ medusaIntegrationTestRunner({
        * @returns The response.
        */
       const updateTag = (body: Record<string, unknown>) =>
-        api
-          .post(
+        getResponse(
+          api.post(
             `/admin/cms/collections/tag/documents/${id}`,
             { ...body, mostra_base_version: null },
             admin
           )
-          .catch((error: ResponseError) => error.response) as Promise<{
-          status: number
-          data: Record<string, any>
-        }>
+        )
 
       it("saves the name, which is in another section", async () => {
         const updated = await updateTag({ name: "Mild" })
@@ -179,12 +169,13 @@ medusaIntegrationTestRunner({
        * @returns The response.
        */
       const createLink = (body: Record<string, unknown>) =>
-        api
-          .post("/admin/cms/collections/settings_link/documents", body, admin)
-          .catch((error: ResponseError) => error.response) as Promise<{
-          status: number
-          data: Record<string, any>
-        }>
+        getResponse(
+          api.post(
+            "/admin/cms/collections/settings_link/documents",
+            body,
+            admin
+          )
+        )
 
       it("is created with the default when the body leaves the label out", async () => {
         const created = await createLink({ url: "/about" })
@@ -213,13 +204,13 @@ medusaIntegrationTestRunner({
       async () => {
         const created = await createTag({ name: "Spicy", description: "Hot" })
         const id = created.data.document.id
-        const updated = await api
-          .post(
+        const updated = await getResponse(
+          api.post(
             `/admin/cms/collections/tag/documents/${id}`,
             { name: null, description: null, mostra_base_version: null },
             admin
           )
-          .catch((error: ResponseError) => error.response)
+        )
         const read = await api.get(`/store/cms/tag/${id}`, store)
 
         expect(updated.status).toBe(400)

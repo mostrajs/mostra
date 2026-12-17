@@ -9,16 +9,16 @@ import { pushAreaWrite } from "./push-area-write"
 import { pushRemovedBlockDeletes } from "./push-removed-block-deletes"
 
 /**
- * Adds to the write what the areas the body holds need, at any depth: each area's row
- * created when none is stored, each block created or updated, and each stored block the save removes
- * deleted with what it held. Area rows come before the blocks in the creates, so every parent is written
- * first; a block's area row needs only its block's id, which a new block has before it is written.
+ * Adds to the write what the areas of the body need, at any depth. An area's row is created when none is
+ * stored, and each block is created or updated. A stored block the save removes is deleted with everything in
+ * its areas. Area rows come before the blocks in the creates, so every parent is written first. A block's
+ * area row needs only its block's id, which a new block has before it is written.
  *
  * @param registry - The resolved registry.
  * @param collection - The document's collection.
  * @param documentId - The document's id.
  * @param stored - The document as read before the save, or nothing for a new one.
- * @param submitted - Each area the body holds, under its name.
+ * @param submitted - Each area the body has, under its name.
  * @param write - The write to add the calls to.
  * @throws `UNEXPECTED_STATE` when the collection reaches no area model.
  */
@@ -45,14 +45,15 @@ export const pushDocumentAreasWrite = (
   }
 
   const storedList = listStoredBlocks(registry, collection, stored)
+  const storedBlocks = new Map(
+    storedList.map((placed) => [placed.block.id as string, placed])
+  )
   const context: AreasWrite = {
     registry,
     documentId,
     ownerColumn,
     storedRows: listAreaRows(stored),
-    storedBlocks: new Map(
-      storedList.map((placed) => [placed.block.id as string, placed])
-    ),
+    storedBlocks,
     write,
     blockCreates: [],
     keptIds: new Set(),

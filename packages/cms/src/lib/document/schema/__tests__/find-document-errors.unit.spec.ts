@@ -36,7 +36,7 @@ const describedImage = z
  * @param options - The check's mode, `partial` and `beforeFill`.
  * @returns The errors.
  */
-const errorsOf = (
+const findRecipeErrors = (
   config: Config,
   document: Record<string, unknown>,
   options: Partial<Omit<DocumentSchemaOptions, "schemas" | "blockSchemas">> = {}
@@ -54,10 +54,10 @@ const errorsOf = (
 /**
  * Builds the test config with the callout's rule as the rule of every save or of a publish.
  *
- * @param key - The block config's key the rule sits under.
+ * @param key - The key of the block's config the rule is under.
  * @returns The config.
  */
-const configWithCalloutRule = (
+const buildConfigWithCalloutRule = (
   key: "serverValidation" | "serverPublishValidation"
 ): Config => {
   const config = buildTestConfig()
@@ -69,7 +69,7 @@ const configWithCalloutRule = (
 describe("findDocumentErrors, on the rules of a model", () => {
   it("refuses a block a rule over two of its fields refuses, at the field under the block", () => {
     expect(
-      errorsOf(configWithCalloutRule("serverValidation"), {
+      findRecipeErrors(buildConfigWithCalloutRule("serverValidation"), {
         notes: "Simmer",
         sections: [
           { mostra_block_type: "callout", body: STIR, image: "med_1" },
@@ -80,15 +80,15 @@ describe("findDocumentErrors, on the rules of a model", () => {
   })
 
   it("runs a publish rule at a publish only", () => {
-    const config = configWithCalloutRule("serverPublishValidation")
+    const config = buildConfigWithCalloutRule("serverPublishValidation")
     const document = {
       title: "Soup",
       notes: "Simmer",
       sections: [{ mostra_block_type: "callout", image: "med_1" }],
     }
 
-    expect(errorsOf(config, document)).toEqual([])
-    expect(errorsOf(config, document, { mode: "publish" })).toEqual([
+    expect(findRecipeErrors(config, document)).toEqual([])
+    expect(findRecipeErrors(config, document, { mode: "publish" })).toEqual([
       { path: "sections.0.body", message: "Describe the image" },
     ])
   })
@@ -99,19 +99,19 @@ describe("findDocumentErrors, on the rules of a model", () => {
       .looseObject({})
       .refine(() => false, { path: ["notes"], message: "Never passes" })
 
-    expect(errorsOf(config, { title: "ab", notes: "Simmer" })).toEqual([
+    expect(findRecipeErrors(config, { title: "ab", notes: "Simmer" })).toEqual([
       { path: "title", message: "Use at least 3 characters" },
     ])
   })
 
   it("runs a document's rule beside a block's error", () => {
-    const config = configWithCalloutRule("serverValidation")
+    const config = buildConfigWithCalloutRule("serverValidation")
     config.collections[0].serverValidation = z
       .looseObject({})
       .refine(() => false, { path: ["notes"], message: "Never passes" })
 
     expect(
-      errorsOf(config, {
+      findRecipeErrors(config, {
         notes: "Simmer",
         sections: [{ mostra_block_type: "callout", body: 1 }],
       }).map(({ path }) => path)
@@ -125,7 +125,7 @@ describe("findDocumentErrors, on the rules of a model", () => {
     config.blocks![1].serverValidation = failing
 
     expect(
-      errorsOf(config, {
+      findRecipeErrors(config, {
         notes: "Simmer",
         sections: [{ mostra_block_type: "callout", body: STIR }],
       })
@@ -136,7 +136,7 @@ describe("findDocumentErrors, on the rules of a model", () => {
   })
 
   it("leaves every rule out before the server fills the values, and a partial body's document rule", () => {
-    const config = configWithCalloutRule("serverValidation")
+    const config = buildConfigWithCalloutRule("serverValidation")
     config.collections[0].serverValidation = z
       .looseObject({})
       .refine(() => false, { path: ["notes"], message: "Never passes" })
@@ -145,8 +145,8 @@ describe("findDocumentErrors, on the rules of a model", () => {
       sections: [{ mostra_block_type: "callout", image: "med_1" }],
     }
 
-    expect(errorsOf(config, document, { beforeFill: true })).toEqual([])
-    expect(errorsOf(config, document, { partial: true })).toEqual([
+    expect(findRecipeErrors(config, document, { beforeFill: true })).toEqual([])
+    expect(findRecipeErrors(config, document, { partial: true })).toEqual([
       { path: "sections.0.body", message: "Describe the image" },
     ])
   })
@@ -161,7 +161,7 @@ describe("findDocumentErrors, on the rules of a model", () => {
     })
 
     expect(
-      errorsOf(config, {
+      findRecipeErrors(config, {
         title: "",
         labels: [],
         notes: "Simmer",

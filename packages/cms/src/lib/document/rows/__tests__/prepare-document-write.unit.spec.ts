@@ -125,14 +125,14 @@ const buildEdit = (
 })
 
 /**
- * Plans a save of `trec_1`.
+ * Prepares the write of a save of `trec_1`.
  *
  * @param stored - The stored recipe, or nothing for a new one.
  * @param submitted - What the save submits.
- * @param fromRegistry - The registry to plan with.
+ * @param fromRegistry - The registry of the save.
  * @returns The write.
  */
-const planSave = (
+const prepareSave = (
   stored: Record<string, unknown> | undefined,
   submitted: DocumentSubmission,
   fromRegistry: Registry = registry
@@ -147,7 +147,7 @@ const planSave = (
 
 describe("prepareDocumentWrite", () => {
   it("creates a new document's row with its values and authorship", () => {
-    const write = planSave(undefined, {
+    const write = prepareSave(undefined, {
       values: { title: "Soup" },
       mostra_created_by: "user_1",
       mostra_updated_by: "user_1",
@@ -173,7 +173,7 @@ describe("prepareDocumentWrite", () => {
   })
 
   it("updates an edited document's values and editor, and leaves an absent area as stored", () => {
-    const write = planSave(buildStored(), buildEdit())
+    const write = prepareSave(buildStored(), buildEdit())
 
     expect(write).toEqual({
       create: [],
@@ -188,7 +188,7 @@ describe("prepareDocumentWrite", () => {
   })
 
   it("reorders blocks by giving the same ids new ranks, creating and deleting nothing", () => {
-    const write = planSave(
+    const write = prepareSave(
       buildStored(),
       buildEdit({
         sections: [
@@ -238,7 +238,7 @@ describe("prepareDocumentWrite", () => {
   })
 
   it("deletes a block whose type changed and creates one of the new type", () => {
-    const write = planSave(
+    const write = prepareSave(
       buildStored(),
       buildEdit({
         sections: [
@@ -293,7 +293,7 @@ describe("prepareDocumentWrite", () => {
       withAside
     )
 
-    const write = planSave(
+    const write = prepareSave(
       stored,
       buildEdit({
         sections: [],
@@ -318,7 +318,7 @@ describe("prepareDocumentWrite", () => {
   })
 
   it("creates a block whose id is not stored, with a new id", () => {
-    const write = planSave(
+    const write = prepareSave(
       buildStored(),
       buildEdit({
         sections: [
@@ -348,7 +348,7 @@ describe("prepareDocumentWrite", () => {
   })
 
   it("deletes a stored block the area no longer carries", () => {
-    const write = planSave(
+    const write = prepareSave(
       buildStored(),
       buildEdit({
         sections: [
@@ -363,7 +363,7 @@ describe("prepareDocumentWrite", () => {
   })
 
   it("deletes every block of an area sent empty", () => {
-    const write = planSave(buildStored(), buildEdit({ sections: [] }))
+    const write = prepareSave(buildStored(), buildEdit({ sections: [] }))
 
     expect(write.delete).toEqual([
       { key: "TestStep", ids: ["tstep_1", "tstep_2"] },
@@ -374,7 +374,7 @@ describe("prepareDocumentWrite", () => {
   it("keeps a stale block sent as its id and type, updating its rank only", () => {
     const withoutCallouts = buildRegistryWithoutCallouts()
 
-    const write = planSave(
+    const write = prepareSave(
       buildStored(undefined, withoutCallouts),
       buildEdit({
         sections: [
@@ -394,7 +394,7 @@ describe("prepareDocumentWrite", () => {
   })
 
   it("creates a new document with blocks, parents first", () => {
-    const write = planSave(undefined, {
+    const write = prepareSave(undefined, {
       values: { title: "Soup" },
       mostra_created_by: "user_1",
       mostra_updated_by: "user_1",
@@ -444,7 +444,7 @@ describe("prepareDocumentWrite", () => {
   it("creates the row of an area that has none yet, before its blocks", () => {
     const withAside = buildRegistryWithAside()
 
-    const write = planSave(
+    const write = prepareSave(
       buildStored(undefined, withAside),
       buildEdit({
         sections: [
@@ -540,30 +540,30 @@ const buildNestedStored = (): Record<string, unknown> =>
   ])
 
 /**
- * Finds the rows one kind of call writes to a model.
+ * Lists the rows one kind of call writes to a model.
  *
  * @param calls - The calls of one kind.
  * @param key - The model's service key.
  * @returns The rows, or none.
  */
-const rowsOf = (
+const listRows = (
   calls: { key: string; rows: Record<string, unknown>[] }[],
   key: string
 ) => calls.find((call) => call.key === key)?.rows ?? []
 
 /**
- * Finds the ids the write soft-deletes of a model.
+ * Lists the ids the write soft-deletes of a model.
  *
  * @param write - The write.
  * @param key - The model's service key.
  * @returns The ids, or none.
  */
-const deletedOf = (write: ReturnType<typeof planSave>, key: string) =>
+const listDeletedIds = (write: ReturnType<typeof prepareSave>, key: string) =>
   write.delete.find((call) => call.key === key)?.ids ?? []
 
 describe("prepareDocumentWrite, on areas", () => {
   it("creates a new step's tips: the step's id first, its area's row under it, area rows before blocks", () => {
-    const write = planSave(undefined, {
+    const write = prepareSave(undefined, {
       values: { title: "Soup" },
       mostra_created_by: "user_1",
       mostra_updated_by: "user_1",
@@ -577,9 +577,9 @@ describe("prepareDocumentWrite, on areas", () => {
         ],
       },
     })
-    const [step] = rowsOf(write.create, "TestStep")
-    const [tip] = rowsOf(write.create, "TestTip")
-    const areaRows = rowsOf(write.create, "TestSection")
+    const [step] = listRows(write.create, "TestStep")
+    const [tip] = listRows(write.create, "TestTip")
+    const areaRows = listRows(write.create, "TestSection")
 
     expect(step).not.toHaveProperty("tips")
     expect(areaRows).toEqual([
@@ -609,7 +609,7 @@ describe("prepareDocumentWrite, on areas", () => {
   })
 
   it("updates stored tips in place, two levels down, and writes no area row again", () => {
-    const write = planSave(
+    const write = prepareSave(
       buildNestedStored(),
       buildEdit({
         sections: [
@@ -633,8 +633,8 @@ describe("prepareDocumentWrite, on areas", () => {
       })
     )
 
-    expect(rowsOf(write.create, "TestSection")).toEqual([])
-    expect(rowsOf(write.update, "TestTip")).toEqual([
+    expect(listRows(write.create, "TestSection")).toEqual([])
+    expect(listRows(write.update, "TestTip")).toEqual([
       {
         id: "ttip_2",
         text: "Slower",
@@ -647,7 +647,7 @@ describe("prepareDocumentWrite, on areas", () => {
   })
 
   it("moves a tip from the inner step's tips to the outer step's, deleting nothing", () => {
-    const write = planSave(
+    const write = prepareSave(
       buildNestedStored(),
       buildEdit({
         sections: [
@@ -670,7 +670,7 @@ describe("prepareDocumentWrite, on areas", () => {
       })
     )
 
-    expect(rowsOf(write.update, "TestTip")).toEqual([
+    expect(listRows(write.update, "TestTip")).toEqual([
       { id: "ttip_1", text: "Sharp", mostra_rank: 0, mostra_area_id: "tsec_2" },
       { id: "ttip_2", text: "Slow", mostra_rank: 1, mostra_area_id: "tsec_2" },
     ])
@@ -678,7 +678,7 @@ describe("prepareDocumentWrite, on areas", () => {
   })
 
   it("keeps two steps' areas of one name apart", () => {
-    const write = planSave(
+    const write = prepareSave(
       buildNestedStored(),
       buildEdit({
         sections: [
@@ -698,21 +698,21 @@ describe("prepareDocumentWrite, on areas", () => {
         ],
       })
     )
-    const newStep = rowsOf(write.create, "TestStep")[0]
+    const newStep = listRows(write.create, "TestStep")[0]
 
-    expect(rowsOf(write.create, "TestSection")).toEqual([
+    expect(listRows(write.create, "TestSection")).toEqual([
       expect.objectContaining({
         mostra_name: "tips",
         mostra_parent_id: newStep.id,
       }),
     ])
     // tstep_2 kept its tips, whose key the body left out.
-    expect(deletedOf(write, "TestTip")).toEqual(["ttip_1"])
-    expect(deletedOf(write, "TestSection")).toEqual([])
+    expect(listDeletedIds(write, "TestTip")).toEqual(["ttip_1"])
+    expect(listDeletedIds(write, "TestSection")).toEqual([])
   })
 
   it("removes a step with everything its tips hold, at two levels, area rows last", () => {
-    const write = planSave(buildNestedStored(), buildEdit({ sections: [] }))
+    const write = prepareSave(buildNestedStored(), buildEdit({ sections: [] }))
 
     expect(write.delete).toEqual([
       { key: "TestStep", ids: ["tstep_1", "tstep_2"] },
@@ -722,7 +722,7 @@ describe("prepareDocumentWrite, on areas", () => {
   })
 
   it("spares a tip the body moved out of a removed step", () => {
-    const write = planSave(
+    const write = prepareSave(
       buildNestedStored(),
       buildEdit({
         sections: [
@@ -739,7 +739,7 @@ describe("prepareDocumentWrite, on areas", () => {
       })
     )
 
-    expect(rowsOf(write.update, "TestTip")).toEqual([
+    expect(listRows(write.update, "TestTip")).toEqual([
       { id: "ttip_1", text: "Sharp", mostra_rank: 0, mostra_area_id: "tsec_2" },
       { id: "ttip_2", text: "Slow", mostra_rank: 1, mostra_area_id: "tsec_2" },
     ])
@@ -750,16 +750,16 @@ describe("prepareDocumentWrite, on areas", () => {
   })
 
   it("deletes the tree of a step whose type changed in place", () => {
-    const write = planSave(
+    const write = prepareSave(
       buildNestedStored(),
       buildEdit({
         sections: [{ id: "tstep_1", mostra_block_type: "callout", body: HOT }],
       })
     )
 
-    expect(rowsOf(write.create, "TestCallout")).toHaveLength(1)
-    expect(deletedOf(write, "TestStep")).toEqual(["tstep_1", "tstep_2"])
-    expect(deletedOf(write, "TestSection")).toEqual(["tsec_2", "tsec_3"])
+    expect(listRows(write.create, "TestCallout")).toHaveLength(1)
+    expect(listDeletedIds(write, "TestStep")).toEqual(["tstep_1", "tstep_2"])
+    expect(listDeletedIds(write, "TestSection")).toEqual(["tsec_2", "tsec_3"])
   })
 
   it("keeps a stale step's tips as stored", () => {
@@ -767,7 +767,7 @@ describe("prepareDocumentWrite, on areas", () => {
     config.blocks![0].areas!.tips.blocks = ["tip"]
     const narrowed = prepareRegistry(config)
 
-    const write = planSave(
+    const write = prepareSave(
       buildStored(
         [
           {
@@ -810,7 +810,7 @@ describe("prepareDocumentWrite, on areas", () => {
       narrowed
     )
 
-    expect(rowsOf(write.update, "TestStep")).toEqual([
+    expect(listRows(write.update, "TestStep")).toEqual([
       { id: "tstep_1", mostra_rank: 0, mostra_area_id: "tsec_1" },
       { id: "tstep_2", mostra_rank: 0 },
     ])
@@ -851,20 +851,20 @@ describe("prepareDocumentWrite, on rich text", () => {
     const richTextRegistry = buildRichTextRegistry()
 
     expect(
-      planSave(
+      prepareSave(
         undefined,
         { values: { title: "Soup", cover: document } },
         richTextRegistry
       ).create[0].rows[0]
     ).toEqual({ id: "trec_1", title: "Soup", cover: JSON.stringify(document) })
     expect(
-      planSave(buildStored(), { values: { cover: empty } }, richTextRegistry)
+      prepareSave(buildStored(), { values: { cover: empty } }, richTextRegistry)
         .update[0].rows[0]
     ).toEqual({ id: "trec_1", cover: null })
   })
 
   it("writes a block's rich text as its JSON, in a step's tips too", () => {
-    const write = planSave(
+    const write = prepareSave(
       undefined,
       {
         values: { title: "Soup" },
@@ -888,7 +888,7 @@ describe("prepareDocumentWrite, on rich text", () => {
 
   it("leaves a value of another field as it is", () => {
     expect(
-      planSave(buildStored(), { values: { notes: '{"root":1}' } }).update[0]
+      prepareSave(buildStored(), { values: { notes: '{"root":1}' } }).update[0]
         .rows[0]
     ).toEqual({ id: "trec_1", notes: '{"root":1}' })
   })

@@ -2,7 +2,7 @@ import { parseDocument } from "../../../shared/rich-text/utils/parse-document"
 import type { RegistryField } from "../../field/types/field"
 
 /**
- * Parses the `richtext` values a document or a block holds, leaving out a field it does not hold.
+ * Parses the `richtext` values of a document or a block. A field it does not have is left out.
  *
  * @param holder - The document or the block.
  * @param fields - Its `richtext` fields.

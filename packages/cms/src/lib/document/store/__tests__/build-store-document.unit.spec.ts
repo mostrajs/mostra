@@ -5,6 +5,8 @@ import { buildReadPlacement } from "../../read-document/build-read-placement"
 import { buildStoreDocument } from "../build-store-document"
 import { buildStoreSelection } from "../build-store-selection"
 import type { MediaRead } from "../../types/media-read"
+import { buildMediaFile } from "../../../__tests__/utils/build-media-file"
+import { buildRichText } from "../../../__tests__/utils/build-rich-text"
 
 const registry = prepareRegistry(buildTestConfig())
 const collection = registry.collections.recipe
@@ -15,46 +17,18 @@ const collection = registry.collections.recipe
  * @param fields - The resolved fields.
  * @returns The selection.
  */
-const select = (fields: string[]) =>
+const buildSelection = (fields: string[]) =>
   buildStoreSelection(registry, collection, fields)
 
 /** Every public column of a recipe and its whole area, as a single document's defaults resolve. */
-const WHOLE = select(
+const WHOLE = buildSelection(
   collection.storeQuery.retrieve.config.defaults!.map(String)
 )
-
-/**
- * Builds a record the File Module would answer for a key.
- *
- * @param id - The file's key.
- * @returns The record.
- */
-const fileOf = (id: string) => ({ id, url: `http://localhost/static/${id}` })
-
-/**
- * Builds a rich text document of one paragraph.
- *
- * @param text - The paragraph's text.
- * @returns The document.
- */
-const richTextOf = (text: string) => ({
-  root: {
-    type: "root",
-    version: 1,
-    children: [
-      {
-        type: "paragraph",
-        version: 1,
-        children: [{ type: "text", version: 1, text, format: 0 }],
-      },
-    ],
-  },
-})
 
 const media: MediaRead = {
   placement: buildReadPlacement(registry, registry.collections.recipe),
   records: {
-    id: ["cover.jpg", "a.png", "b.png", "callout.jpg"].map(fileOf),
+    id: ["cover.jpg", "a.png", "b.png", "callout.jpg"].map(buildMediaFile),
     url: [],
   },
 }
@@ -78,10 +52,12 @@ const recipe = {
   notes: "Season to taste",
   cover: "cover.jpg",
   gallery: ["b.png", "gone.png", "a.png"],
-  summary: JSON.stringify(richTextOf("Warm")),
+  summary: JSON.stringify(buildRichText("Warm")),
   metadata: null,
   ...SYSTEM,
-  areas: [{ id: "tsec_1", mostra_name: "sections", mostra_parent_id: null }],
+  mostra_areas: [
+    { id: "tsec_1", mostra_name: "sections", mostra_parent_id: null },
+  ],
   sections: [
     {
       id: "tstep_1",
@@ -104,7 +80,7 @@ const recipe = {
     {
       id: "tcall_1",
       mostra_block_type: "callout",
-      body: JSON.stringify(richTextOf("Hot")),
+      body: JSON.stringify(buildRichText("Hot")),
       image: "callout.jpg",
       mostra_rank: 1,
       mostra_area_id: "tsec_1",
@@ -122,9 +98,9 @@ describe("buildStoreDocument", () => {
         slug: "soup",
         mostra_published_at: "2026-11-18T10:00:00.000Z",
         updated_at: "2026-11-18T10:00:00.000Z",
-        cover: fileOf("cover.jpg"),
-        gallery: [fileOf("b.png"), fileOf("a.png")],
-        summary: richTextOf("Warm"),
+        cover: buildMediaFile("cover.jpg"),
+        gallery: [buildMediaFile("b.png"), buildMediaFile("a.png")],
+        summary: buildRichText("Warm"),
         metadata: null,
         sections: [
           {
@@ -136,8 +112,8 @@ describe("buildStoreDocument", () => {
           {
             id: "tcall_1",
             mostra_block_type: "callout",
-            body: richTextOf("Hot"),
-            image: fileOf("callout.jpg"),
+            body: buildRichText("Hot"),
+            image: buildMediaFile("callout.jpg"),
           },
         ],
       }
@@ -146,7 +122,10 @@ describe("buildStoreDocument", () => {
 
   it("answers only the columns selected, id always", () => {
     expect(
-      buildStoreDocument(buildReadDocument(recipe, media), select(["title"]))
+      buildStoreDocument(
+        buildReadDocument(recipe, media),
+        buildSelection(["title"])
+      )
     ).toEqual({
       id: "trec_1",
       title: "Soup",
@@ -157,7 +136,7 @@ describe("buildStoreDocument", () => {
     expect(
       buildStoreDocument(
         buildReadDocument(recipe, media),
-        select(["sections.step.heading", "sections.step.tips.tip.text"])
+        buildSelection(["sections.step.heading", "sections.step.tips.tip.text"])
       ).sections
     ).toEqual([
       {
@@ -170,13 +149,13 @@ describe("buildStoreDocument", () => {
     expect(
       buildStoreDocument(
         buildReadDocument(recipe, media),
-        select(["sections.callout.image"])
+        buildSelection(["sections.callout.image"])
       ).sections
     ).toEqual([
       {
         id: "tcall_1",
         mostra_block_type: "callout",
-        image: fileOf("callout.jpg"),
+        image: buildMediaFile("callout.jpg"),
       },
     ])
   })
@@ -185,7 +164,7 @@ describe("buildStoreDocument", () => {
     expect(
       buildStoreDocument(
         buildReadDocument(recipe, media),
-        select(["title", "notes"])
+        buildSelection(["title", "notes"])
       )
     ).toEqual({ id: "trec_1", title: "Soup" })
   })
@@ -197,7 +176,7 @@ describe("buildStoreDocument", () => {
           { ...recipe, campaign: { id: "camp_1", title: "Spring" } },
           media
         ),
-        select(["campaign.title"])
+        buildSelection(["campaign.title"])
       )
     ).toEqual({ id: "trec_1", campaign: { id: "camp_1", title: "Spring" } })
   })

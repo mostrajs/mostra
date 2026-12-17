@@ -6,7 +6,7 @@ import type { MediaRecords } from "../../types/media-read"
  *
  * @param records - The records a read found.
  * @param store - What the value is: an id or a URL.
- * @param value - The stored value; none for a field that holds no value.
+ * @param value - The stored value, or nothing for a field without one.
  * @returns The record, or `undefined` when the read found none.
  */
 export const findMediaRecord = (

@@ -4,6 +4,7 @@ import type { RegistryRoute } from "../../types/route"
 import type { LayoutSectionConfig } from "../../../config/types/layout"
 import type { Route } from "../../../config/types/route"
 import type { Config } from "../../../config/types/config"
+import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
 
 /** The test config's settings section, holding every field of the singleton. */
 const SETTINGS_MAIN: LayoutSectionConfig = {
@@ -71,21 +72,6 @@ const summaryOf = (route: RegistryRoute) => [
   route.collections.map(({ collection }) => collection),
   route.children,
 ]
-
-/**
- * Builds the registry and returns its error message.
- *
- * @param config - The config.
- * @returns The message, or an empty text when the build passed.
- */
-const errorOf = (config: Config): string => {
-  try {
-    prepareRegistry(config)
-    return ""
-  } catch (error) {
-    return (error as Error).message
-  }
-}
 
 describe("prepareRoutes", () => {
   it("makes every collection a top-level route of its own slug without routes, named by its page label", () => {
@@ -497,7 +483,7 @@ describe("prepareRoutes", () => {
       'collection "settings": admin section [1] lays out its own fields alone: show another collection\'s table on a route',
     ],
   ])("refuses %s", (_name, build, message) => {
-    expect(errorOf(build())).toContain(message)
+    expect(findRegistryError(build())).toContain(message)
   })
 
   it.each<[string, LayoutSectionConfig[], string]>([
@@ -524,8 +510,8 @@ describe("prepareRoutes", () => {
       'admin section key "main" is taken by another section',
     ],
   ])("refuses a section key that is %s", (_name, sections, message) => {
-    expect(errorOf(withSettingsSections(configWith(), sections))).toContain(
-      message
-    )
+    expect(
+      findRegistryError(withSettingsSections(configWith(), sections))
+    ).toContain(message)
   })
 })

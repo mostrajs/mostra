@@ -1,6 +1,6 @@
 /**
- * Lists the values a media field holds: an array's texts, or the one text. Anything else, such as an
- * empty text or `null`, holds no value; the schema refuses what is not a text.
+ * Lists the values of a media field: an array's texts, or the one text. Anything else, such as an empty text
+ * or `null`, is no value. The schema refuses what is not a text.
  *
  * @param value - The field's value.
  * @returns The values.

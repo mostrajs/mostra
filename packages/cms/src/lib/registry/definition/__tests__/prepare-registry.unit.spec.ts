@@ -32,6 +32,7 @@ import type {
   CollectionConfig,
 } from "../../../config/types/collection"
 import type { Config } from "../../../config/types/config"
+import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
 
 /**
  * Defines a document model holding every column the plugin writes, for configs a test breaks.
@@ -139,21 +140,6 @@ const buildOneSectionAdmin = (
   sections: [{ key: "main", label: "Main", fields, ...(areas && { areas }) }],
 })
 
-/**
- * Builds the registry and returns its error message.
- *
- * @param config - The config to build.
- * @returns The message, or an empty text when the build passed.
- */
-const errorOf = (config: Config): string => {
-  try {
-    prepareRegistry(config)
-    return ""
-  } catch (error) {
-    return (error as Error).message
-  }
-}
-
 describe("prepareRegistry", () => {
   it("resolves a valid config into a frozen registry", () => {
     const registry = prepareRegistry(buildTestConfig())
@@ -216,7 +202,7 @@ describe("prepareRegistry", () => {
     const config = buildRecipeSingletonConfig()
     config.collections[0].drafts = true
 
-    expect(errorOf(config)).toContain(
+    expect(findRegistryError(config)).toContain(
       'collection "recipe": a singleton takes no "drafts: true"'
     )
   })
@@ -235,7 +221,7 @@ describe("prepareRegistry", () => {
         sections: [{ ...section, label: undefined }],
       }
 
-      expect(errorOf(config)).toContain(
+      expect(findRegistryError(config)).toContain(
         `collection "settings": a singleton's admin section [0] needs a "label", which titles the section`
       )
     }
@@ -246,7 +232,7 @@ describe("prepareRegistry", () => {
     const settings = config.collections.find(({ slug }) => slug === "settings")!
     settings.admin = { ...settings.admin, edit: "modal" as never }
 
-    expect(errorOf(config)).toContain(
+    expect(findRegistryError(config)).toContain(
       'collection "settings": admin "edit" needs "page" or "drawer"'
     )
   })
@@ -258,7 +244,7 @@ describe("prepareRegistry", () => {
     )!
     link.drafts = true
 
-    expect(errorOf(config)).toContain(
+    expect(findRegistryError(config)).toContain(
       'collection "settings_link": admin "edit" "drawer" takes no "drafts: true"'
     )
   })
@@ -271,7 +257,7 @@ describe("prepareRegistry", () => {
       edit: "drawer",
     }
 
-    expect(errorOf(config)).toContain(
+    expect(findRegistryError(config)).toContain(
       'collection "recipe": admin "edit" "drawer" cannot have areas'
     )
   })
@@ -283,7 +269,7 @@ describe("prepareRegistry", () => {
       edit: "modal" as never,
     }
 
-    expect(errorOf(config)).toContain(
+    expect(findRegistryError(config)).toContain(
       'collection "tag": admin "edit" needs "page" or "drawer"'
     )
   })
@@ -301,7 +287,7 @@ describe("prepareRegistry", () => {
         table: { columns: [{ field: "title" }] },
       }
 
-      expect(errorOf(config)).toContain(
+      expect(findRegistryError(config)).toContain(
         'collection "settings": a singleton takes no admin "table", as it has no table'
       )
     }
@@ -394,7 +380,7 @@ describe("prepareRegistry", () => {
     config.collections[1].singleton = true
     config.collections[1].drafts = true
 
-    expect(errorOf(config)).toContain(
+    expect(findRegistryError(config)).toContain(
       'collection "tag": a singleton takes no "drafts: true"'
     )
   })
@@ -741,7 +727,7 @@ describe("prepareRegistry", () => {
       },
     }
 
-    expect(errorOf(config)).toBe("")
+    expect(findRegistryError(config)).toBe("")
   })
 
   it("records the form's sections, in the main column unless placed on the side", () => {
@@ -976,7 +962,7 @@ describe("prepareRegistry", () => {
       gone: { type: "text", label: "Gone" },
     }
 
-    const message = errorOf(config)
+    const message = findRegistryError(config)
 
     expect(message).toContain('"nope" is not a column')
     expect(message).not.toContain('"gone"')
@@ -2182,13 +2168,15 @@ describe("prepareRegistry", () => {
     const config = buildTestConfig()
     breakConfig(config)
 
-    expect(errorOf(config)).toContain(expected)
+    expect(findRegistryError(config)).toContain(expected)
   })
 })
 
 describe("prepareRegistry, on the columns the plugin writes", () => {
   it("accepts a model holding them all", () => {
-    expect(errorOf(configWithModel(defineDocumentModel("test_doc")))).toBe("")
+    expect(
+      findRegistryError(configWithModel(defineDocumentModel("test_doc")))
+    ).toBe("")
   })
 
   it("builds a slug with normalizeSlug unless the field brings its own transform", () => {
@@ -2234,7 +2222,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
       .refine(() => true)
       .meta({ id: "RecipeRule" })
 
-    expect(errorOf(config)).toBe("")
+    expect(findRegistryError(config)).toBe("")
   })
 
   it("records each field's validation schema apart from the fields", () => {
@@ -2269,7 +2257,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
       serverValidation: validation,
     } as never
 
-    expect(errorOf(config)).toBe("")
+    expect(findRegistryError(config)).toBe("")
   })
 
   it("records the id prefix and the unique columns", () => {
@@ -2304,7 +2292,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
       ],
     }
 
-    expect(errorOf(config)).toContain(
+    expect(findRegistryError(config)).toContain(
       'admin section "Main": a component node cannot own the unique field "code", as the CMS checks its value as the editor types'
     )
   })
@@ -2319,7 +2307,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
       columns: { [name]: model.number().nullable() },
     })
 
-    expect(errorOf(configWithModel(documentModel))).toContain(
+    expect(findRegistryError(configWithModel(documentModel))).toContain(
       `needs a "${name}"`
     )
   })
@@ -2331,7 +2319,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
       },
     })
 
-    expect(errorOf(configWithModel(documentModel))).toContain(
+    expect(findRegistryError(configWithModel(documentModel))).toContain(
       '"mostra_status" must be an enum of draft and published'
     )
   })
@@ -2341,7 +2329,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
       columns: { metadata: model.text().nullable() },
     })
 
-    expect(errorOf(configWithModel(documentModel))).toContain(
+    expect(findRegistryError(configWithModel(documentModel))).toContain(
       '"metadata" must be a json column'
     )
   })
@@ -2349,14 +2337,14 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
   it("refuses an id without a prefix", () => {
     const documentModel = defineDocumentModel("test_doc", { prefix: "" })
 
-    expect(errorOf(configWithModel(documentModel))).toContain(
+    expect(findRegistryError(configWithModel(documentModel))).toContain(
       'collection "recipe": the id of TestDoc needs a prefix'
     )
   })
 
   it("refuses a table under the prefix of Mostra's packages", () => {
     expect(
-      errorOf(configWithModel(defineDocumentModel("mostra_doc")))
+      findRegistryError(configWithModel(defineDocumentModel("mostra_doc")))
     ).toContain('collection "recipe": the table "mostra_doc" of MostraDoc')
   })
 
@@ -2365,7 +2353,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
       columns: { mostra_rank: model.number().nullable() },
     })
 
-    expect(errorOf(configWithModel(documentModel))).toContain(
+    expect(findRegistryError(configWithModel(documentModel))).toContain(
       'collection "recipe": "mostra_rank" of TestDoc starts with "mostra_"'
     )
   })
@@ -2596,7 +2584,7 @@ describe("prepareRegistry, on blocks and areas", () => {
   })
 
   it("accepts a kit whose models are tied as the plugin expects", () => {
-    expect(errorOf(kitConfig(defineKitModels()))).toBe("")
+    expect(findRegistryError(kitConfig(defineKitModels()))).toBe("")
   })
 
   it.each<[string, (config: Config) => void, string]>([
@@ -2861,7 +2849,7 @@ describe("prepareRegistry, on blocks and areas", () => {
     const config = buildTestConfig()
     breakConfig(config)
 
-    expect(errorOf(config)).toContain(expected)
+    expect(findRegistryError(config)).toContain(expected)
   })
 
   it.each<[string, Parameters<typeof defineKitModels>[0], string]>([
@@ -2906,7 +2894,9 @@ describe("prepareRegistry, on blocks and areas", () => {
       'block "kit_block": id prefix "tkit" is already used by collection "kit"',
     ],
   ])("refuses %s", (_name, options, expected) => {
-    expect(errorOf(kitConfig(defineKitModels(options)))).toContain(expected)
+    expect(findRegistryError(kitConfig(defineKitModels(options)))).toContain(
+      expected
+    )
   })
 })
 
@@ -3021,7 +3011,7 @@ describe("prepareRegistry, on media", () => {
     removeMediaSection(config)
     delete config.blocks![1].fields!.image
 
-    expect(errorOf(config)).toBe("")
+    expect(findRegistryError(config)).toBe("")
   })
 
   it.each<[string, (config: Config) => void, string]>([
@@ -3124,7 +3114,7 @@ describe("prepareRegistry, on media", () => {
     const config = buildTestConfig()
     breakConfig(config)
 
-    expect(errorOf(config)).toContain(expected)
+    expect(findRegistryError(config)).toContain(expected)
   })
 })
 
@@ -3254,7 +3244,7 @@ describe("prepareRegistry, on links", () => {
     const config = buildTestConfig()
     breakConfig(config)
 
-    expect(errorOf(config)).toContain(expected)
+    expect(findRegistryError(config)).toContain(expected)
   })
 })
 
@@ -3518,7 +3508,7 @@ describe("prepareRegistry, on rich text", () => {
   it("accepts a schema describing an object, which a richtext field's value is", () => {
     const config = buildRichTextConfig({ serverValidation: z.looseObject({}) })
 
-    expect(errorOf(config)).toBe("")
+    expect(findRegistryError(config)).toBe("")
   })
 
   it.each([
@@ -3696,7 +3686,7 @@ describe("prepareRegistry, on rich text", () => {
     const config = buildTestConfig()
     breakConfig(config)
 
-    expect(errorOf(config)).toContain(expected)
+    expect(findRegistryError(config)).toContain(expected)
   })
 
   it("refuses a richtext field on a searchable column", () => {
@@ -3709,7 +3699,7 @@ describe("prepareRegistry, on rich text", () => {
       body: { type: "richtext", label: "Body" },
     }
 
-    expect(errorOf(config)).toContain(
+    expect(findRegistryError(config)).toContain(
       'richtext "body" cannot sit on a searchable column, as a search would match the JSON of its document'
     )
   })
@@ -3907,7 +3897,7 @@ describe("prepareRegistry, on the Admin's texts", () => {
       sections: [{ key: "main", label: textOf("recipe.main"), fields: [] }],
     }
 
-    expect(errorOf(config)).toContain(
+    expect(findRegistryError(config)).toContain(
       'collection "recipe": admin section "recipe.main" lists no fields or areas'
     )
   })
@@ -3916,7 +3906,7 @@ describe("prepareRegistry, on the Admin's texts", () => {
     const config = buildTestConfig()
     delete config.admin
 
-    expect(errorOf(config)).toContain(
+    expect(findRegistryError(config)).toContain(
       'collection "recipe": field "servings" label: the translation "recipe.servings" names no namespace'
     )
   })
@@ -3927,7 +3917,7 @@ describe("prepareRegistry, on the Admin's texts", () => {
       const config = buildTestConfig()
       config.admin = { translationNs }
 
-      expect(errorOf(config)).toContain(
+      expect(findRegistryError(config)).toContain(
         `admin: "translationNs" needs a namespace of the project's own, not "${translationNs}"`
       )
     }
@@ -4094,7 +4084,7 @@ describe("prepareRegistry, on header actions", () => {
     const config = buildTestConfig()
     breakConfig(config)
 
-    expect(errorOf(config)).toContain(expected)
+    expect(findRegistryError(config)).toContain(expected)
   })
 })
 
@@ -4178,7 +4168,7 @@ describe("prepareRegistry, on relationships", () => {
       table: { columns: [{ field: "target_id" }] },
     }
 
-    expect(errorOf(config)).toBe("")
+    expect(findRegistryError(config)).toBe("")
   })
 
   it("takes a required relationship whose schema refuses null", () => {
@@ -4340,6 +4330,6 @@ describe("prepareRegistry, on relationships", () => {
     const config = configWithRelation()
     breakConfig(config)
 
-    expect(errorOf(config)).toContain(expected)
+    expect(findRegistryError(config)).toContain(expected)
   })
 })

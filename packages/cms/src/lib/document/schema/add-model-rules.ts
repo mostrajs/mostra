@@ -2,7 +2,7 @@ import type { Zod, ObjectSchema, FieldRules } from "../types/document-schema"
 import type { AnyField } from "../../field/types/field"
 import { listModeSchemas } from "./utils/list-mode-schemas"
 import { isChecked } from "./utils/is-checked"
-import { buildRuleValues } from "./build-rule-values"
+import { findRuleIssues } from "./find-rule-issues"
 import { isRecord } from "../../../shared/object/is-record"
 
 /**
@@ -10,8 +10,8 @@ import { isRecord } from "../../../shared/object/is-record"
  * first. The rule of a publish follows at a publish, only when no issue of the first stays. A rule runs once
  * no checked field of the model has an issue, so a field is reported once. It runs beside the issues of
  * anything else, a block's included. It gets every field, those outside `checked` too. An issue whose path
- * starts with a field lands at that field, and any other at the object. With `skipUnchecked`, an issue at a
- * field outside `checked` is left out. The rules need the values once the server filled them, so a
+ * starts with a field is reported at that field, and any other at the object. With `skipUnchecked`, an issue
+ * at a field outside `checked` is left out. The rules need the values once the server filled them, so a
  * `beforeFill` check leaves them to the server's later check. A `partial` check leaves out the document's
  * rules alone, as a block is checked whole.
  *
@@ -54,17 +54,13 @@ export const addModelRules = (
   return schema.superRefine(
     (values: Record<string, unknown>, context) => {
       for (const rule of modelRules) {
-        const ruleValues = buildRuleValues(z, rule, fields, values, isSkipped)
-        const issues = (rule.safeParse(ruleValues).error?.issues ?? []).filter(
-          (issue) => !isSkipped(issue.path[0])
-        )
+        const issues = findRuleIssues(z, rule, fields, values, isSkipped)
 
-        for (const issue of issues) {
-          context.addIssue({
-            code: "custom",
-            path: isField(issue.path[0]) ? [issue.path[0]] : [],
-            message: issue.message,
-          })
+        for (const { path, message } of issues) {
+          const [key] = path
+          const fieldPath = isField(key) ? [key] : []
+
+          context.addIssue({ code: "custom", path: fieldPath, message })
         }
 
         if (issues.length) {

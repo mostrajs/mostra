@@ -1,9 +1,9 @@
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
 import { z } from "@medusajs/framework/zod"
-import { prepareRegistry } from "../../../../lib/registry/definition/prepare-registry"
 import { pickChangedScopes } from "../../common/utils/pick-changed-scopes"
 import { buildEditDefaults, buildEditSchema } from "../config"
+import { buildClientCollection } from "../../../../lib/__tests__/utils/build-client-collection"
 
 /**
  * Prepares the test recipe as the Admin receives it, with its title in one tab, and its servings and its
@@ -46,13 +46,8 @@ const recipeWithTabs = (ownScope: boolean): ClientCollection => {
       },
     ],
   }
-  const registry = prepareRegistry(config)
 
-  return {
-    ...registry.collections.recipe,
-    blocks: Object.values(registry.blocks),
-    maxDepth: registry.maxDepth,
-  } as unknown as ClientCollection
+  return buildClientCollection(config, "recipe")
 }
 
 /**

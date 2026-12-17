@@ -6,14 +6,14 @@ import { isMediaField } from "../../field/utils/is-media-field"
 import { isRichTextField } from "../../field/utils/is-rich-text-field"
 
 /**
- * Lists where a collection's documents hold what a read turns: the collection's media and `richtext`
- * fields, its areas, and every block type they reach, at any depth, with its areas and its
- * media and `richtext` fields. A type without such fields is kept, as its areas may hold blocks that
+ * Builds the placement of what a read turns in a collection's documents: the collection's media and
+ * `richtext` fields, its areas, and every block type the areas reach at any depth. Each type has its areas
+ * and its own media and `richtext` fields. A type without such fields is kept, as the blocks in its areas may
  * have some.
  *
  * @param registry - The registry.
  * @param collection - The collection.
- * @returns The placement, with no fields when the collection holds neither media nor rich text.
+ * @returns The placement, with no fields when the collection has neither media nor rich text.
  */
 export const buildReadPlacement = (
   registry: Registry,
@@ -22,7 +22,7 @@ export const buildReadPlacement = (
   mediaFields: collection.fields.filter(isMediaField),
   richTextFields: collection.fields.filter(isRichTextField),
   areas: collection.areas,
-  // Only the plain keys: the placement travels between steps, and a registry block holds functions.
+  // Only the plain keys, as one step passes the placement to another, and a registry block has functions.
   blocks: listReachableBlocks(collection.areas, registry.blocks).map(
     ({ slug, areas, fields }) => ({
       slug,
