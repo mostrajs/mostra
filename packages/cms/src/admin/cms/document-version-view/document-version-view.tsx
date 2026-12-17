@@ -11,7 +11,7 @@ import {
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import { useIsDocumentBusy } from "../../hooks/use-is-document-busy"
 import type { ClientCollection } from "../../../lib/collection/types/collection"
-import { isStaleVersionMessage } from "../../../lib/document/stale-version"
+import { isStaleVersionMessage } from "../../../lib/document/version/stale-version"
 import {
   useDocumentVersion,
   useDocumentVersionAction,

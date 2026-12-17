@@ -4,8 +4,8 @@ import type {
   MedusaResponse,
 } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
-import { formatDocumentErrors } from "../../lib/document/document-errors"
-import { findDocumentErrors } from "../../lib/document/find-document-errors"
+import { formatDocumentErrors } from "../../lib/document/schema/document-errors"
+import { findDocumentErrors } from "../../lib/document/schema/find-document-errors"
 import { getCollection } from "../../lib/registry/get-collection"
 import { getRegistry } from "../../lib/registry/get-registry"
 

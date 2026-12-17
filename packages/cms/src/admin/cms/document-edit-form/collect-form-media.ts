@@ -1,5 +1,5 @@
 import type { ClientCollection } from "../../../lib/collection/types/collection"
-import { listDocumentBlocks } from "../../../lib/document/list-document-blocks"
+import { listDocumentBlocks } from "../../../lib/document/blocks/list-document-blocks"
 import type { Field } from "../../../lib/field/types/field"
 import type { Media } from "../../../lib/media-provider/types/media"
 

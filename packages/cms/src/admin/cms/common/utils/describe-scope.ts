@@ -1,6 +1,6 @@
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
 import { isFilled } from "../../../../lib/field/utils/is-filled"
-import { isInEmptyScope } from "../../../../lib/document/is-in-empty-scope"
+import { isInEmptyScope } from "../../../../lib/document/validation-scope/is-in-empty-scope"
 import type { Field } from "../../../../lib/field/types/field"
 import type { ValidationScope } from "../../../../lib/layout/types/validation-scope"
 

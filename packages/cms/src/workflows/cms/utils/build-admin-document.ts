@@ -1,5 +1,5 @@
-import { buildReadDocument } from "../../../lib/document/build-read-document"
-import { mapDocumentBlocks } from "../../../lib/document/map-document-blocks"
+import { buildReadDocument } from "../../../lib/document/read-document/build-read-document"
+import { mapDocumentBlocks } from "../../../lib/document/blocks/map-document-blocks"
 import type { ReadPlacement } from "../../../lib/document/types/read-placement"
 import type { MediaRead } from "../../../lib/document/types/media-read"
 import type { DocumentRow } from "../types/document"

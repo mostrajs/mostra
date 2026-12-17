@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import type { ClientCollection } from "../../../lib/collection/types/collection"
 import { SINGLETON_EXISTS_MESSAGE } from "../../../lib/collection/constants/singleton"
-import { isStaleVersionMessage } from "../../../lib/document/stale-version"
+import { isStaleVersionMessage } from "../../../lib/document/version/stale-version"
 import { MediaFieldsProvider } from "../../components/media"
 import {
   type AdminDocumentResponse,

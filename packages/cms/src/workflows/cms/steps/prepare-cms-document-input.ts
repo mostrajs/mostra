@@ -1,6 +1,6 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { addDefaultValues } from "../../../lib/document/add-default-values"
-import { splitDocumentAreas } from "../../../lib/document/split-document-areas"
+import { addDefaultValues } from "../../../lib/document/rows/add-default-values"
+import { splitDocumentAreas } from "../../../lib/document/areas/split-document-areas"
 import { getCollection } from "../../../lib/registry/get-collection"
 import { getRegistry } from "../../../lib/registry/get-registry"
 import { findFreeValue } from "../utils/find-free-value"
