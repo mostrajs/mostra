@@ -1,10 +1,10 @@
 # Admin tests in a browser
 
 **Date:** 2026-12-15
-**Status:** active
+**Status:** done
 **Task:** MOS-69
 **Area:** tooling | admin
-**Related:** [main-spec](./2026-11-04-main-spec.md), D41, [sub-section-edit-mode](./2026-12-15-sub-section-edit-mode.md)
+**Related:** [main-spec](../2026-11-04-main-spec.md), D41, [sub-section-edit-mode](./2026-12-15-sub-section-edit-mode.md)
 
 ## TLDR
 
@@ -259,3 +259,4 @@ such as a file name or `--headed`, and `test:admin:report`, which opens the repo
 - 2026-12-15 - Written: Playwright on the plugin's test app, a new database for each run and no seed.
 - 2026-12-15 - The scenarios in three groups (B6), each naming its spec (B7), and the rules that keep them current (B8).
 - 2026-12-15 - The status of the recipe is a select again, as a select can be emptied with **Clear**.
+- 2026-12-17 - Done: all 50 tests passed before the release of 0.4.0. The user's check of `.env` goes to the main spec's Implementation Order.

@@ -1,10 +1,10 @@
 # Areas in singletons
 
 **Date:** 2026-12-14
-**Status:** active
+**Status:** done
 **Task:** MOS-57
 **Area:** backend | admin
-**Related:** [main-spec](./2026-11-04-main-spec.md), D4, D26, D27, D37, [sub-singletons](./ended/2026-11-18-sub-singletons.md)
+**Related:** [main-spec](../2026-11-04-main-spec.md), D4, D26, D27, D37, [sub-singletons](./2026-11-18-sub-singletons.md)
 
 ## TLDR
 
@@ -225,7 +225,7 @@ Config errors:
 
 The plugin checks the config when the CMS is first used, not when Medusa starts. So Medusa starts with a config
 the plugin refuses, and every CMS route then answers the error. Only the table names are checked at start, until
-[sub-config-start-check](./2026-11-21-sub-config-start-check.md) is built.
+[sub-config-start-check](../2026-11-21-sub-config-start-check.md) is built.
 
 - A singleton's section with areas that names `edit: "drawer"` is refused, with the message in "Contracts" of
   `sub-section-edit-mode`.
@@ -499,3 +499,4 @@ changes S2 and S7 here: the mode is set per section, and each section has its ca
 - 2026-12-15 - Scope: the walkthrough added P1.10, the required fields of blocks without drafts and `updated_at` at every save.
 - 2026-12-15 - Scope: the docs and the changeset moved to `sub-section-edit-mode`, which sets the mode per section.
 - 2026-12-17 - Review: areas in either mode (S2) and a card per section (S7), as `sub-section-edit-mode` decided, and a refused config answers its error at the first use of the CMS.
+- 2026-12-17 - Done: released in 0.4.0.

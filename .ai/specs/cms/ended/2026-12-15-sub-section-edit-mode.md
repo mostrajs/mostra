@@ -1,10 +1,10 @@
 # Edit mode per section, and validation scopes
 
 **Date:** 2026-12-15
-**Status:** active
+**Status:** done
 **Task:** MOS-68
 **Area:** backend | admin
-**Related:** [main-spec](./2026-11-04-main-spec.md), D4, D19, D27, D36, D37, [sub-singleton-areas](./2026-12-14-sub-singleton-areas.md)
+**Related:** [main-spec](../2026-11-04-main-spec.md), D4, D19, D27, D36, D37, [sub-singleton-areas](./2026-12-14-sub-singleton-areas.md)
 
 ## TLDR
 
@@ -544,7 +544,7 @@ Config errors:
 
 The plugin checks the config when the CMS is first used, not when Medusa starts. So Medusa starts with a config
 the plugin refuses, and every CMS route then answers the error. Only the table names are checked at start, until
-[sub-config-start-check](./2026-11-21-sub-config-start-check.md) is built.
+[sub-config-start-check](../2026-11-21-sub-config-start-check.md) is built.
 
 - A section with areas that names `"drawer"`: `<path>: admin section [<index>] has areas, so it takes no
   "edit" "drawer", as a drawer has no blocks`.
@@ -1015,6 +1015,8 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
      page, and one with a singleton beside a list. The first host's singletons have required fields since
      P2.7. In its pages, the user fills in and empties the SEO tab, a scope of its own, and sees the hint, the
      label and the mark follow. The SEO tab of its product pages, without the key, shows none of them.
+   - **Verified:** 2026-12-17, the user confirmed the cards with their badge and the marks of the SEO tab in the
+     first host.
 
 ### Phase 4
 
@@ -1070,6 +1072,8 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
      singleton. No migration.
    - **Verification:** the user saves each section and sees the other one unchanged, saves one while the
      other misses its required field, and walks through the Admin rows of the edge cases.
+   - **Verified:** 2026-12-17, the user confirmed in the first host that each section saves apart from the other.
+     The rows of the edge cases were not walked one by one. Their tests pass.
 
 ### Phase 5
 
@@ -1087,12 +1091,7 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
 
 ## Short Tracker
 
-- `done` - Phase 1 and Phase 2
-- `done` - Phase 3 / P3.1 to P3.3
-- `pending` - Phase 3 / P3.4: the walkthrough of the cards and the marks in the first host
-- `done` - Phase 4 / P4.1 to P4.3
-- `in_progress` - Phase 4 / P4.4: the first host's config is changed and works in general (user, 2026-12-15). The rows of the edge cases are not confirmed one by one
-- `done` - Phase 5 / P5.1: the changeset
+- `done` - Phases 1 to 5
 
 ## Short Changelog
 
@@ -1112,3 +1111,4 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
 - 2026-12-16 - Review: Zod says whether a rule runs with `null`, a stored value a rule cannot read is `null` for it, and a model's rule is a `z.object()` with nothing around it (E12).
 - 2026-12-17 - Review: a form is locked while an action on a document runs, and every action shows a loader and a toast (E20).
 - 2026-12-17 - Review: with drafts, only a publish checks `minRows`, `maxRows` and the fields it requires, and a refused config answers its error at the first use of the CMS.
+- 2026-12-17 - Done: released in 0.4.0, and the user confirmed P3.4 and P4.4 in the first host. One promise is not kept yet: without drafts, a save does not answer the errors of every changed scope at once. Its fix goes to the main spec's Implementation Order.

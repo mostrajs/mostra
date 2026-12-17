@@ -1,10 +1,10 @@
 # Default values from the config
 
 **Date:** 2026-12-16
-**Status:** active
+**Status:** done
 **Task:** MOS-70
 **Area:** backend | admin
-**Related:** [main-spec](./2026-11-04-main-spec.md), D27, D36, D41, D42, [sub-section-edit-mode](./2026-12-15-sub-section-edit-mode.md), [sub-singleton-areas](./2026-12-14-sub-singleton-areas.md), [sub-config-start-check](./2026-11-21-sub-config-start-check.md)
+**Related:** [main-spec](../2026-11-04-main-spec.md), D27, D36, D41, D42, [sub-section-edit-mode](./2026-12-15-sub-section-edit-mode.md), [sub-singleton-areas](./2026-12-14-sub-singleton-areas.md), [sub-config-start-check](../2026-11-21-sub-config-start-check.md)
 
 ## TLDR
 
@@ -357,3 +357,4 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
 ## Short Changelog
 
 - 2026-12-16 - Written from finding B1 of the review of `feat/singleton-areas`: the config, not the model, gives a field's default (V1), and the server applies it (V2).
+- 2026-12-17 - Done: released in 0.4.0.
