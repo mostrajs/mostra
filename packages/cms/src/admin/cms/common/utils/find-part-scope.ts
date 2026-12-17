@@ -1,4 +1,5 @@
 import type { LayoutPart } from "../../../components/manager-form-fields/layout/types/layout-part"
+import { findOptionalScope } from "../../../../lib/document/validation-scope/find-optional-scope"
 import { listValidationScopes } from "../../../../lib/layout/validation-scope/list-validation-scopes"
 import type { ValidationScope } from "../../../../lib/layout/types/validation-scope"
 
@@ -23,9 +24,6 @@ export const findPartScope = (
     ({ optional }) => !optional
   )
 
-  return scopes.find(
-    // The part may show a slug too, which is a scope of its own.
-    ({ names, optional }) =>
-      optional && own?.names.some((name) => names.includes(name))
-  )
+  // The part may show a slug too, which is a scope of its own.
+  return findOptionalScope(scopes, own?.names ?? [])
 }

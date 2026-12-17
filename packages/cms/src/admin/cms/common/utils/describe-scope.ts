@@ -1,6 +1,6 @@
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
 import { isFilled } from "../../../../lib/field/utils/is-filled"
-import { isInEmptyScope } from "../../../../lib/document/validation-scope/is-in-empty-scope"
+import { isEmptyScope } from "../../../../lib/document/validation-scope/is-empty-scope"
 import type { Field } from "../../../../lib/field/types/field"
 import type { ValidationScope } from "../../../../lib/layout/types/validation-scope"
 
@@ -35,7 +35,7 @@ export const describeScope = (
   const required = fields.filter(
     (field) => field.required === "always" && scope.names.includes(field.name)
   )
-  const isEmpty = isInEmptyScope([scope], fields, scope.names[0], values)
+  const isEmpty = isEmptyScope(scope, fields, values)
 
   return {
     requiredLabels:

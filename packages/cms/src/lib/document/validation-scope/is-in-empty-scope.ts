@@ -1,12 +1,11 @@
-import { isDefaultValue } from "../../field/default-value/utils/is-default-value"
-import { isFilled } from "../../field/utils/is-filled"
 import type { AnyField } from "../../field/types/field"
 import type { ValidationScope } from "../../layout/types/validation-scope"
+import { findOptionalScope } from "./find-optional-scope"
+import { isEmptyScope } from "./is-empty-scope"
 
 /**
- * Tells whether a field is in an optional validation scope whose fields are all empty, so a save does
- * not require it. A field with its `defaultValue` counts as empty, as a new document gets the value when
- * nobody filled the field in. A switch that is off counts as empty too, as it has no other empty state.
+ * Tells whether a field is in an optional validation scope whose fields are all empty, as `isEmptyScope`
+ * decides it, so a save does not require the field.
  *
  * @param scopes - The document's validation scopes.
  * @param fields - The document's fields.
@@ -20,22 +19,7 @@ export const isInEmptyScope = (
   name: string,
   document: Record<string, unknown>
 ): boolean => {
-  const scope = scopes.find(
-    ({ names, optional }) => optional && names.includes(name)
-  )
+  const scope = findOptionalScope(scopes, [name])
 
-  return (
-    scope !== undefined &&
-    fields
-      .filter((field) => scope.names.includes(field.name))
-      .every((field) => {
-        const value = document[field.name]
-
-        return (
-          !isFilled(field, value) ||
-          isDefaultValue(field, value) ||
-          (field.kind === "boolean" && value === false)
-        )
-      })
-  )
+  return scope !== undefined && isEmptyScope(scope, fields, document)
 }

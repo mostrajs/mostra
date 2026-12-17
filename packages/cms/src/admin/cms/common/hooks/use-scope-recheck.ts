@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 import type { UseFormReturn } from "react-hook-form"
+import { findOptionalScope } from "../../../../lib/document/validation-scope/find-optional-scope"
 import type { ValidationScope } from "../../../../lib/layout/types/validation-scope"
 import type { DocumentFormValues } from "../types/document-form"
 
@@ -25,8 +26,9 @@ export const useScopeRecheck = (
         formState: { values: true },
         callback: ({ name }) => {
           const changed = name?.split(".")[1]
-          const scope = optionalScopes.find(
-            ({ names }) => changed !== undefined && names.includes(changed)
+          const scope = findOptionalScope(
+            optionalScopes,
+            changed === undefined ? [] : [changed]
           )
           const paths = (scope?.names ?? [])
             .filter((other) => other !== changed)
