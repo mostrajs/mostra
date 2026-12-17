@@ -112,10 +112,12 @@ export const listCmsCollectionsStep = createStep(
       registry.module
     )
     const collections = await Promise.all(
-      Object.values(registry.collections).map(async (collection) => ({
-        ...buildClientCollection(collection, registry),
-        count: await countDocuments(service, collection.key),
-      }))
+      Object.values(registry.collections).map(async (collection) => {
+        const clientCollection = buildClientCollection(collection, registry)
+        const count = await countDocuments(service, collection.key)
+
+        return { ...clientCollection, count }
+      })
     )
 
     return new StepResponse<CollectionWithCount[]>(collections)

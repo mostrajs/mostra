@@ -96,23 +96,24 @@ const buildBlockSnapshot = (
   area: RegistryArea
 ): Record<string, unknown> => {
   const { id, mostra_block_type } = block as SubmittedBlock
-  const kept =
+  const identity =
     id === undefined ? { mostra_block_type } : { id, mostra_block_type }
   const type = registry.blocks[mostra_block_type]
 
   if (!type || !area.blocks.includes(mostra_block_type)) {
-    return kept
+    return identity
   }
 
-  return {
-    ...kept,
-    ...pickFieldValues(type.fields, block),
-    ...Object.fromEntries(
-      type.areas
-        .filter(({ name }) => Array.isArray(block[name]))
-        .map(({ name }) => [name, block[name]])
-    ),
+  const values = pickFieldValues(type.fields, block)
+  const snapshot: Record<string, unknown> = { ...identity, ...values }
+
+  for (const { name } of type.areas) {
+    if (Array.isArray(block[name])) {
+      snapshot[name] = block[name]
+    }
   }
+
+  return snapshot
 }
 
 /**
@@ -136,16 +137,18 @@ const listChangedNames = (
     previous,
     (block, { area }) => buildBlockSnapshot(registry, block, area)
   )
-  const changedFields = collection.fields.filter(
-    (field) =>
-      !deepEqualObj(
-        snapshot[field.name] ?? null,
-        normalizeSnapshotValue(field, previous[field.name])
-      )
-  )
-  const changedAreas = collection.areas.filter(
-    ({ name }) => !deepEqualObj(snapshot[name] ?? [], previousAreas[name] ?? [])
-  )
+  const changedFields = collection.fields.filter((field) => {
+    const value = snapshot[field.name] ?? null
+    const previousValue = normalizeSnapshotValue(field, previous[field.name])
+
+    return !deepEqualObj(value, previousValue)
+  })
+  const changedAreas = collection.areas.filter(({ name }) => {
+    const blocks = snapshot[name] ?? []
+    const previousBlocks = previousAreas[name] ?? []
+
+    return !deepEqualObj(blocks, previousBlocks)
+  })
 
   return [...changedFields, ...changedAreas].map(({ name }) => name)
 }

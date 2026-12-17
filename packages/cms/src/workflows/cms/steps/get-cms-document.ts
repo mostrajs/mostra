@@ -85,8 +85,15 @@ const buildDocumentFilters = (
   collection: RegistryCollection,
   { id, slug, status }: GetCmsDocumentInput
 ): Record<string, unknown> => {
-  const filters: Record<string, unknown> =
-    slug === undefined ? { id } : { [getSlugColumn(collection)]: slug }
+  const filters: Record<string, unknown> = {}
+
+  if (slug === undefined) {
+    filters.id = id
+  } else {
+    const column = getSlugColumn(collection)
+
+    filters[column] = slug
+  }
 
   if (status) {
     filters.mostra_status = status
@@ -208,19 +215,16 @@ export const getCmsDocumentStep = createStep(
     const withAreas = selection
       ? hasSelectedAreas(selection)
       : input.with_areas !== false && collection.areas.length > 0
+    const entity = formatEntityName(collection.key)
+    const fields = selection
+      ? buildStoreReadFields(registry, selection)
+      : listAllFields(registry, withAreas)
+    const filters = buildDocumentFilters(collection, input)
+    const cacheOptions = buildCacheOptions(collection, input.cache)
 
     const { data } = await container
       .resolve(ContainerRegistrationKeys.QUERY)
-      .graph(
-        {
-          entity: formatEntityName(collection.key),
-          fields: selection
-            ? buildStoreReadFields(registry, selection)
-            : listAllFields(registry, withAreas),
-          filters: buildDocumentFilters(collection, input),
-        },
-        buildCacheOptions(collection, input.cache)
-      )
+      .graph({ entity, fields, filters }, cacheOptions)
     const [row] = data
 
     if (!row) {

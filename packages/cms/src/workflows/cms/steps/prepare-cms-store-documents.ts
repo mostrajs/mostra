@@ -38,11 +38,12 @@ export const prepareCmsStoreDocumentsStep = createStep(
   async (input: PrepareCmsStoreDocumentsInput, { container }) => {
     const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
     const { collection } = getCollection(container, input.collection)
+    const { defaults = [] } = collection.storeQuery[input.route].config
+    const fields = input.fields ?? defaults.map(String)
     const selection = buildStoreSelection(
       getRegistry(container),
       collection,
-      input.fields ??
-        (collection.storeQuery[input.route].config.defaults ?? []).map(String)
+      fields
     )
 
     for (const document of input.documents) {
@@ -52,20 +53,20 @@ export const prepareCmsStoreDocumentsStep = createStep(
       ).filter(({ block }) => block.mostra_allowed === false)
 
       if (disallowedBlocks.length) {
+        const ids = disallowedBlocks.map(({ block }) => block.id).join(", ")
+
         logger.warn(
-          `${LOG_PREFIX} Document "${document.id}" of "${input.collection}" holds blocks of types its areas no longer allow, left out of the store: ${disallowedBlocks.map(({ block }) => block.id).join(", ")}`
+          `${LOG_PREFIX} Document "${document.id}" of "${input.collection}" holds blocks of types its areas no longer allow, left out of the store: ${ids}`
         )
       }
     }
 
-    return new StepResponse<StoreDocument[]>(
-      input.documents.map(
-        (document) =>
-          buildStoreDocument(
-            buildReadDocument(document, input.media),
-            selection
-          ) as StoreDocument
-      )
-    )
+    const storeDocuments = input.documents.map((document) => {
+      const readDocument = buildReadDocument(document, input.media)
+
+      return buildStoreDocument(readDocument, selection) as StoreDocument
+    })
+
+    return new StepResponse<StoreDocument[]>(storeDocuments)
   }
 )

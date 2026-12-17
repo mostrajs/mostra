@@ -138,22 +138,20 @@ export const listCmsDocumentsStep = createStep(
       )
     }
 
+    const entity = formatEntityName(collection.key)
+    const fields = selection ? buildStoreReadFields(registry, selection) : ["*"]
+    const filters = buildListFilters(input)
+    const direction = order.startsWith("-") ? "DESC" : "ASC"
+    const pagination = {
+      skip: input.offset,
+      take: input.limit,
+      order: { [column]: direction },
+    }
+    const cacheOptions = buildCacheOptions(collection, input.cache)
+
     const { data, metadata } = await container
       .resolve(ContainerRegistrationKeys.QUERY)
-      .graph(
-        {
-          entity: formatEntityName(collection.key),
-          fields: selection ? buildStoreReadFields(registry, selection) : ["*"],
-          filters: buildListFilters(input),
-          pagination: {
-            skip: input.offset,
-            take: input.limit,
-            order: { [column]: order.startsWith("-") ? "DESC" : "ASC" },
-          },
-        },
-        buildCacheOptions(collection, input.cache)
-      )
-
+      .graph({ entity, fields, filters, pagination }, cacheOptions)
     const count = metadata?.count ?? data.length
 
     if (!withAreas) {

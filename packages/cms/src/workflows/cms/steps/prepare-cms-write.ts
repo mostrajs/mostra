@@ -40,13 +40,15 @@ export const prepareCmsWriteStep = createStep(
     const publishes =
       !collection.drafts && input.stored?.mostra_status !== "published"
     const now = new Date()
-    const values = {
-      ...input.document.values,
-      ...(input.stored && { updated_at: now }),
-      ...(publishes && {
-        mostra_status: "published",
-        mostra_published_at: now,
-      }),
+    const values = { ...input.document.values }
+
+    if (input.stored) {
+      values.updated_at = now
+    }
+
+    if (publishes) {
+      values.mostra_status = "published"
+      values.mostra_published_at = now
     }
 
     return new StepResponse<DocumentWrite>(

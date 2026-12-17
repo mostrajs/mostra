@@ -44,10 +44,13 @@ export const prepareCmsPublishStep = createStep(
       )
     }
 
-    const { values, areas } = splitDocumentAreas(
-      collection,
-      input.latest?.snapshot ?? {}
-    )
+    const snapshot = input.latest?.snapshot ?? {}
+    const { values, areas } = splitDocumentAreas(collection, snapshot)
+    const publishedValues = {
+      ...values,
+      mostra_status: "published",
+      mostra_published_at: new Date(),
+    }
 
     return new StepResponse<DocumentWrite>(
       prepareDocumentWrite(
@@ -55,14 +58,7 @@ export const prepareCmsPublishStep = createStep(
         collection,
         input.stored.id,
         input.stored,
-        {
-          values: {
-            ...values,
-            mostra_status: "published",
-            mostra_published_at: new Date(),
-          },
-          areas,
-        }
+        { values: publishedValues, areas }
       )
     )
   }

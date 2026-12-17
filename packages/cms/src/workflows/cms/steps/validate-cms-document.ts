@@ -15,7 +15,10 @@ import { listDocumentBlocks } from "../../../lib/document/blocks/list-document-b
 import { pickKeys } from "../../../lib/document/utils/pick-keys"
 import { isStoredBlock } from "../../../lib/document/rows/utils/is-stored-block"
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
-import type { DocumentShape } from "../../../lib/document/types/document-shape"
+import type {
+  DocumentShape,
+  PlacedBlock,
+} from "../../../lib/document/types/document-shape"
 import type { DocumentError } from "../../../lib/document/types/document-errors"
 import type { DocumentSchemaMode } from "../../../lib/document/types/document-schema"
 import type { SubmittedBlock } from "../../../lib/document/types/document-write"
@@ -121,6 +124,46 @@ const prepareMode = (
 }
 
 /**
+ * Tells whether a block's area allows its type.
+ *
+ * @param placed - The block with its place.
+ * @returns Whether it does.
+ */
+const isAllowedInArea = ({ block, area }: PlacedBlock): boolean =>
+  area.blocks.includes(block.mostra_block_type as string)
+
+/**
+ * Tells whether two blocks have the same place: the area of the same name, in the document itself or in the
+ * same block.
+ *
+ * @param placed - A block with its place.
+ * @param other - Another one.
+ * @returns Whether the place is the same.
+ */
+const hasSamePlace = (placed: PlacedBlock, other: PlacedBlock): boolean => {
+  const parentId = placed.parent?.id ?? null
+  const otherParentId = other.parent?.id ?? null
+
+  return placed.area.name === other.area.name && parentId === otherParentId
+}
+
+/**
+ * Tells whether the stored document has a block already, in the same place.
+ *
+ * @param placed - The submitted block with its place.
+ * @param storedBlocks - The blocks of the stored document.
+ * @returns Whether it does.
+ */
+const isStoredInPlace = (
+  placed: PlacedBlock,
+  storedBlocks: PlacedBlock[]
+): boolean =>
+  storedBlocks.some(
+    (stored) =>
+      isStoredBlock(placed.block, stored.block) && hasSamePlace(placed, stored)
+  )
+
+/**
  * Finds each block, at any depth, of a type its area does not allow whose id is not a stored block of that
  * type in that same area of the same document or block. Only a stored block may stay where its type is no
  * longer allowed.
@@ -137,21 +180,15 @@ const findStaleBlockErrors = (
 ): DocumentError[] => {
   const storedBlocks = stored ? listDocumentBlocks(shape, stored) : []
 
-  return listDocumentBlocks(shape, document)
-    .filter(
-      ({ block, area, parent }) =>
-        !area.blocks.includes(block.mostra_block_type as string) &&
-        !storedBlocks.some(
-          (storedBlock) =>
-            isStoredBlock(block, storedBlock.block) &&
-            storedBlock.area.name === area.name &&
-            (storedBlock.parent?.id ?? null) === (parent?.id ?? null)
-        )
-    )
-    .map(({ path }) => ({
-      path,
-      message: "This block type is not allowed here",
-    }))
+  const staleBlocks = listDocumentBlocks(shape, document).filter(
+    (placed) =>
+      !isAllowedInArea(placed) && !isStoredInPlace(placed, storedBlocks)
+  )
+
+  return staleBlocks.map(({ path }) => ({
+    path,
+    message: "This block type is not allowed here",
+  }))
 }
 
 /**
@@ -167,20 +204,22 @@ const findRepeatedBlockErrors = (
   shape: DocumentShape,
   document: Record<string, unknown>
 ): DocumentError[] => {
-  const seen = new Set<unknown>()
+  const errors: DocumentError[] = []
+  const seenIds = new Set<unknown>()
 
-  return listDocumentBlocks(shape, document).flatMap(({ block, path }) => {
+  for (const { block, path } of listDocumentBlocks(shape, document)) {
     if (block.id === undefined) {
-      return []
+      continue
     }
 
-    if (seen.has(block.id)) {
-      return [{ path, message: "This block is sent more than once" }]
+    if (seenIds.has(block.id)) {
+      errors.push({ path, message: "This block is sent more than once" })
     }
 
-    seen.add(block.id)
-    return []
-  })
+    seenIds.add(block.id)
+  }
+
+  return errors
 }
 
 /**
@@ -214,17 +253,22 @@ const findBlockErrors = (
 const findTakenValueErrors = (
   { unique }: RegistryCollection,
   { document, taken }: ValidateCmsDocumentInput
-): DocumentError[] =>
-  unique
-    .filter((column) => {
-      const value = document[column]
+): DocumentError[] => {
+  const errors: DocumentError[] = []
 
-      return typeof value === "string" && taken[column]?.includes(value)
-    })
-    .map((column) => ({
-      path: column,
-      message: `"${document[column]}" is used by another document`,
-    }))
+  for (const column of unique) {
+    const value = document[column]
+
+    if (typeof value === "string" && taken[column]?.includes(value)) {
+      errors.push({
+        path: column,
+        message: `"${value}" is used by another document`,
+      })
+    }
+  }
+
+  return errors
+}
 
 /**
  * Lists the fields and areas a save checks:
@@ -251,11 +295,10 @@ const listNamesToCheck = (
     return undefined
   }
 
-  return [
-    ...listCheckedNames(collection.validationScopes, submitted),
-    ...filled_slugs,
-    ...(stored ? [] : collection.requiredColumns),
-  ]
+  const scopeNames = listCheckedNames(collection.validationScopes, submitted)
+  const names = [...scopeNames, ...filled_slugs]
+
+  return stored ? names : [...names, ...collection.requiredColumns]
 }
 
 /**
@@ -279,21 +322,27 @@ const findUnsentAreaErrors = (
     return []
   }
 
-  return areas
-    .filter(({ name }) => !(name in document) && isChecked(names, name))
-    .flatMap(({ name, minRows, maxRows }) => {
-      const count = ((stored?.[name] ?? []) as unknown[]).length
+  const errors: DocumentError[] = []
 
-      if (minRows && count < minRows) {
-        return [
-          { path: name, message: formatAreaCountMessage("minRows", minRows) },
-        ]
-      }
+  for (const { name, minRows, maxRows } of areas) {
+    if (name in document || !isChecked(names, name)) {
+      continue
+    }
 
-      return maxRows && count > maxRows
-        ? [{ path: name, message: formatAreaCountMessage("maxRows", maxRows) }]
-        : []
-    })
+    const blocks = (stored?.[name] ?? []) as unknown[]
+
+    if (minRows && blocks.length < minRows) {
+      const message = formatAreaCountMessage("minRows", minRows)
+
+      errors.push({ path: name, message })
+    } else if (maxRows && blocks.length > maxRows) {
+      const message = formatAreaCountMessage("maxRows", maxRows)
+
+      errors.push({ path: name, message })
+    }
+  }
+
+  return errors
 }
 
 /**

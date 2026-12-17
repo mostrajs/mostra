@@ -39,6 +39,16 @@ const listHeldRelations = (
   })
 
 /**
+ * Lists the ids the relations hold of one collection.
+ *
+ * @param relations - The relations.
+ * @param target - The slug of the collection.
+ * @returns The ids.
+ */
+const listTargetIds = (relations: HeldRelation[], target: string): string[] =>
+  relations.filter((relation) => relation.target === target).map(({ id }) => id)
+
+/**
  * Reads which ids the document's relationship fields hold are live documents of their targets: one
  * read per target collection, through its generated list method, which leaves soft-deleted documents
  * out, a draft kept. A field left out or empty is not read, and without one nothing is.
@@ -50,30 +60,31 @@ export const listCmsRelatedDocumentsStep = createStep(
     const relations = listHeldRelations(collection.fields, input.document)
     const targets = [...new Set(relations.map(({ target }) => target))]
     const service = container.resolve<Record<string, List>>(module)
-    const liveIds = new Map(
-      await Promise.all(
-        targets.map(async (target): Promise<[string, string[]]> => {
-          const { key } = getCollection(container, target).collection
-          const ids = relations
-            .filter((relation) => relation.target === target)
-            .map(({ id }) => id)
-          const rows = await service[`list${pluralize(key)}`](
-            { id: ids },
-            { select: ["id"] }
-          )
+    const liveIds = new Map<string, string[]>()
 
-          return [target, rows.map(({ id }) => id)]
-        })
-      )
+    await Promise.all(
+      targets.map(async (target) => {
+        const { key } = getCollection(container, target).collection
+        const ids = listTargetIds(relations, target)
+        const rows = await service[`list${pluralize(key)}`](
+          { id: ids },
+          { select: ["id"] }
+        )
+
+        const rowIds = rows.map(({ id }) => id)
+
+        liveIds.set(target, rowIds)
+      })
     )
 
-    return new StepResponse<RelatedDocuments>(
-      Object.fromEntries(
-        relations.map(({ field, target, id }) => [
-          field,
-          liveIds.get(target)?.includes(id) ? [id] : [],
-        ])
-      )
-    )
+    const related: RelatedDocuments = {}
+
+    for (const { field, target, id } of relations) {
+      const isLive = liveIds.get(target)?.includes(id)
+
+      related[field] = isLive ? [id] : []
+    }
+
+    return new StepResponse<RelatedDocuments>(related)
   }
 )

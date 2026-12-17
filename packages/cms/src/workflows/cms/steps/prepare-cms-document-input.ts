@@ -73,15 +73,13 @@ export const prepareCmsDocumentInputStep = createStep(
   "prepare-cms-document-input",
   async (input: PrepareCmsDocumentInputInput, { container }) => {
     const { collection } = getCollection(container, input.collection)
-    const { values, areas } = splitDocumentAreas(
+    const document = addDefaultValues(
+      getRegistry(container),
       collection,
-      addDefaultValues(
-        getRegistry(container),
-        collection,
-        input.document,
-        input.stored
-      )
+      input.document,
+      input.stored
     )
+    const { values, areas } = splitDocumentAreas(collection, document)
     const filledSlugs: string[] = []
 
     for (const field of collection.fields) {

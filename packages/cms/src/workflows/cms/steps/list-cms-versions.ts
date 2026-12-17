@@ -85,14 +85,18 @@ const buildVersionPage = ({
 export const listCmsVersionsStep = createStep(
   "list-cms-versions",
   async (input: ListCmsVersionsInput, { container }) => {
+    const filters = buildVersionFilters(input)
+    const select = input.with_snapshot
+      ? [...VERSION_COLUMNS, "snapshot"]
+      : VERSION_COLUMNS
+    const page = buildVersionPage(input)
+
     const [versions, count] = await container
       .resolve<CmsModuleService>(CMS_MODULE)
-      .listAndCountMostraCmsVersions(buildVersionFilters(input), {
-        select: input.with_snapshot
-          ? [...VERSION_COLUMNS, "snapshot"]
-          : VERSION_COLUMNS,
+      .listAndCountMostraCmsVersions(filters, {
+        select,
         order: { version: "DESC" },
-        ...buildVersionPage(input),
+        ...page,
       })
 
     return new StepResponse<ListCmsVersionsOutput>({

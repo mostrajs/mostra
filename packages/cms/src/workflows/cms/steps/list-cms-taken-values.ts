@@ -94,12 +94,15 @@ export const listCmsTakenValuesStep = createStep(
     }
 
     const service = container.resolve<Record<string, List>>(module)
-    const rows = await service[`list${pluralize(collection.key)}`](
-      input.id
-        ? { $or: conditions, id: { $ne: input.id } }
-        : { $or: conditions },
-      { select: collection.unique }
-    )
+    const filters: Record<string, unknown> = { $or: conditions }
+
+    if (input.id) {
+      filters.id = { $ne: input.id }
+    }
+
+    const rows = await service[`list${pluralize(collection.key)}`](filters, {
+      select: collection.unique,
+    })
 
     const taken: TakenValues = {}
 
