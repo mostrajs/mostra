@@ -21,6 +21,9 @@ and the Admin **Content** screens. It owns no content table.
   `codee-medusa-backend-conventions`, `references/file-layout.md`: sanitising, slugs, media types and rich
   text, which the server, the Admin, the form toolkit and a storefront (through the `./shared` and `./shared/rich-text` entries) all
   import. `eslint.config.ts` holds its boundary. Everything else stays in `src/lib/` (main spec D36).
+- **MUST give a check a `validate-` step of its own,** as `validate-cms-publish` is. Two steps check their own
+  input instead: `list-cms-documents` its `order` and page size, and `create-cms-media` the file. So no workflow
+  can read or store past these checks (user, 2026-12-17).
 - **MUST log through one prefix constant**, `LOG_PREFIX`, never a bracketed literal repeated across
   files.
 - **MUST add an Admin text in English and Polish at once.** A key goes to `en.json` and `pl.json` of its

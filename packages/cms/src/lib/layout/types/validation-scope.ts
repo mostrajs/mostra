@@ -1,3 +1,5 @@
+import type { ClientText } from "../../config/types/text"
+
 /** The fields and areas a save checks together, once it changes one of them. A slug is alone in its own. */
 export type ValidationScope = {
   /** The names of the fields, then of the areas. */
@@ -8,4 +10,12 @@ export type ValidationScope = {
    * can be written without it.
    */
   optional?: true
+}
+
+/** A section or a layout node, as a JS config may write it: any of them with the key, of any value. */
+export type ScopeNode = {
+  label?: ClientText
+  fields?: unknown
+  tabs?: ScopeNode[]
+  validationScope?: unknown
 }

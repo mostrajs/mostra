@@ -1,6 +1,7 @@
 import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { getCollection } from "../../../lib/registry/get-collection"
+import type { RegistryField } from "../../../lib/field/types/field"
+import { getCollection } from "../../../lib/registry/container/get-collection"
 import type { RelatedDocuments } from "../types/related-documents"
 
 export type ListCmsRelatedDocumentsInput = {
@@ -15,6 +16,38 @@ type List = (
   config: { select: string[] }
 ) => Promise<{ id: string }[]>
 
+/** A relationship field with the id it holds, and the collection the id is of. */
+type HeldRelation = { field: string; target: string; id: string }
+
+/**
+ * Lists the relationship fields that hold an id.
+ *
+ * @param fields - The collection's fields.
+ * @param document - The values to check.
+ * @returns The relations, without a field left out or empty.
+ */
+const listHeldRelations = (
+  fields: RegistryField[],
+  document: Record<string, unknown>
+): HeldRelation[] =>
+  fields.flatMap(({ name, kind, relationTo }) => {
+    const id = document[name]
+
+    return kind === "relationship" && typeof id === "string" && id
+      ? [{ field: name, target: relationTo!, id }]
+      : []
+  })
+
+/**
+ * Lists the ids the relations hold of one collection.
+ *
+ * @param relations - The relations.
+ * @param target - The slug of the collection.
+ * @returns The ids.
+ */
+const listTargetIds = (relations: HeldRelation[], target: string): string[] =>
+  relations.filter((relation) => relation.target === target).map(({ id }) => id)
+
 /**
  * Reads which ids the document's relationship fields hold are live documents of their targets: one
  * read per target collection, through its generated list method, which leaves soft-deleted documents
@@ -24,42 +57,34 @@ export const listCmsRelatedDocumentsStep = createStep(
   "list-cms-related-documents",
   async (input: ListCmsRelatedDocumentsInput, { container }) => {
     const { module, collection } = getCollection(container, input.collection)
-    const held = collection.fields.flatMap((field) => {
-      const id = input.document[field.name]
-
-      return field.kind === "relationship" && typeof id === "string" && id
-        ? [{ field: field.name, target: field.relationTo!, id }]
-        : []
-    })
-    const targets = [...new Set(held.map(({ target }) => target))]
+    const relations = listHeldRelations(collection.fields, input.document)
+    const targets = [...new Set(relations.map(({ target }) => target))]
     const service = container.resolve<Record<string, List>>(module)
-    const live = await Promise.all(
+    const liveIds = new Map<string, string[]>()
+
+    await Promise.all(
       targets.map(async (target) => {
-        const { collection: targetCollection } = getCollection(
-          container,
-          target
-        )
-        const ids = held
-          .filter((relation) => relation.target === target)
-          .map(({ id }) => id)
-        const rows = await service[`list${pluralize(targetCollection.key)}`](
+        const { key } = getCollection(container, target).collection
+        const ids = listTargetIds(relations, target)
+        const rows = await service[`list${pluralize(key)}`](
           { id: ids },
           { select: ["id"] }
         )
 
-        return { target, ids: rows.map(({ id }) => id) }
+        const rowIds = rows.map(({ id }) => id)
+
+        liveIds.set(target, rowIds)
       })
     )
 
-    return new StepResponse<RelatedDocuments>(
-      Object.fromEntries(
-        held.map(({ field, target, id }) => [
-          field,
-          live
-            .find((read) => read.target === target)!
-            .ids.filter((liveId) => liveId === id),
-        ])
-      )
-    )
+    const related: RelatedDocuments = {}
+
+    for (const { field, target, id } of relations) {
+      const isLive = liveIds.get(target)?.includes(id)
+
+      related[field] = isLive ? [id] : []
+    }
+
+    return new StepResponse<RelatedDocuments>(related)
   }
 )

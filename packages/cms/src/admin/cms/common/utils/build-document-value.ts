@@ -1,6 +1,6 @@
 import type { ClientBlock } from "../../../../lib/block/types/block"
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
-import { mapDocumentBlocks } from "../../../../lib/document/map-document-blocks"
+import { mapDocumentBlocks } from "../../../../lib/document/blocks/map-document-blocks"
 import type { BlockPlace } from "../../../../lib/document/types/document-shape"
 import type {
   BlockValue,

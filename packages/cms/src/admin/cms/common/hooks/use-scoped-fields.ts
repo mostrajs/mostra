@@ -1,4 +1,5 @@
 import { useWatch } from "react-hook-form"
+import { findOptionalScope } from "../../../../lib/document/validation-scope/find-optional-scope"
 import type { Field } from "../../../../lib/field/types/field"
 import { useDocumentForm } from "../document-form-provider"
 import { describeScope } from "../utils/describe-scope"
@@ -15,7 +16,7 @@ export const useScopedFields = (fields: Field[]): Field[] => {
   const { form, collection, optionalScopes } = useDocumentForm()
   const scopes = fields.map(({ name, required }) =>
     required === "always"
-      ? optionalScopes.find(({ names }) => names.includes(name))
+      ? findOptionalScope(optionalScopes, [name])
       : undefined
   )
   const isScoped = scopes.some(Boolean)

@@ -1,5 +1,5 @@
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
-import { listSectionNames } from "./list-section-names"
+import { listNamesInSection } from "./list-names-in-section"
 
 /**
  * Reduces a collection to the sections a form edits, with the fields and areas they hold. So the form's
@@ -20,7 +20,7 @@ export const pickFormSections = (
   const sections = collection.admin.sections.filter(({ key }) =>
     keys.includes(key)
   )
-  const names = sections.flatMap((section) => listSectionNames(section))
+  const names = sections.flatMap((section) => listNamesInSection(section))
 
   return {
     ...collection,

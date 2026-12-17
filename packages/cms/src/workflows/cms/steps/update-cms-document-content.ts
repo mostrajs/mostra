@@ -1,11 +1,10 @@
 import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
-import { buildDocumentShape } from "../../../lib/document/build-document-shape"
-import { listDocumentBlocks } from "../../../lib/document/list-document-blocks"
-import { getCollection } from "../../../lib/registry/get-collection"
-import { getRegistry } from "../../../lib/registry/get-registry"
-import type { DocumentAreaRow } from "../../../lib/document/types/document-areas"
+import { listStoredBlocks } from "../../../lib/document/blocks/list-stored-blocks"
+import { listAreaRows } from "../../../lib/document/utils/list-area-rows"
+import { getCollection } from "../../../lib/registry/container/get-collection"
+import { getRegistry } from "../../../lib/registry/container/get-registry"
 import type { DocumentWrite } from "../../../lib/document/types/document-write"
 import type { Registry } from "../../../lib/registry/types/registry"
 
@@ -27,7 +26,7 @@ type StoredRows = DocumentWrite["update"]
 type Write = (data: unknown) => Promise<unknown>
 
 /**
- * Indexes the rows of a stored document by id: the document itself, its area rows, and its blocks at
+ * Builds a map of the rows of a stored document by id: the document itself, its area rows, and its blocks at
  * any depth.
  *
  * @param registry - The resolved registry.
@@ -35,24 +34,40 @@ type Write = (data: unknown) => Promise<unknown>
  * @param stored - The stored document.
  * @returns The rows by id.
  */
-const indexStoredRows = (
+const buildStoredRowMap = (
   registry: Registry,
   collection: RegistryCollection,
   stored: Record<string, unknown>
-): Map<unknown, Record<string, unknown>> =>
-  new Map(
-    [
-      stored,
-      ...((stored.mostra_areas ?? []) as DocumentAreaRow[]),
-      ...listDocumentBlocks(
-        buildDocumentShape(registry, collection),
-        stored
-      ).map(({ block }) => block),
-    ].map((row) => [row.id, row])
-  )
+): Map<unknown, Record<string, unknown>> => {
+  const placedBlocks = listStoredBlocks(registry, collection, stored)
+  const blocks = placedBlocks.map(({ block }) => block)
+  const rows = [stored, ...listAreaRows(stored), ...blocks]
+
+  return new Map(rows.map((row) => [row.id, row]))
+}
 
 /**
- * Builds what the compensation writes back for the calls made: each row with the stored values of the
+ * Picks the stored values of the columns a row's update writes.
+ *
+ * @param written - The row as the update writes it.
+ * @param stored - The same row as stored, or nothing when the document does not hold it.
+ * @returns The row's id and its stored values, `undefined` for a column the stored row does not hold.
+ */
+const pickStoredColumns = (
+  { id, ...columns }: Record<string, unknown>,
+  stored: Record<string, unknown> | undefined
+): Record<string, unknown> => {
+  const row: Record<string, unknown> = { id }
+
+  for (const column of Object.keys(columns)) {
+    row[column] = stored?.[column]
+  }
+
+  return row
+}
+
+/**
+ * Lists what the compensation writes back for the calls made: each row with the stored values of the
  * columns it wrote.
  *
  * @param registry - The resolved registry.
@@ -67,20 +82,11 @@ const listStoredRows = (
   stored: Record<string, unknown>,
   calls: DocumentWrite["update"]
 ): StoredRows => {
-  const rows = indexStoredRows(registry, collection, stored)
+  const storedRows = buildStoredRowMap(registry, collection, stored)
 
-  return calls.map(({ key, rows: written }) => ({
+  return calls.map(({ key, rows }) => ({
     key,
-    rows: written.map(({ id, ...columns }) => {
-      const row = rows.get(id) ?? {}
-
-      return {
-        id,
-        ...Object.fromEntries(
-          Object.keys(columns).map((column) => [column, row[column]])
-        ),
-      }
-    }),
+    rows: rows.map((row) => pickStoredColumns(row, storedRows.get(row.id))),
   }))
 }
 
@@ -106,7 +112,7 @@ export const updateCmsDocumentContentStep = createStep(
       try {
         await service[`update${pluralize(key)}`](rows)
       } catch (error) {
-        if (!index) {
+        if (index === 0) {
           throw error
         }
 

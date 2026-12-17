@@ -1,6 +1,6 @@
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
-import { prepareRegistry } from "../../../../lib/registry/prepare-registry"
+import { prepareRegistry } from "../../../../lib/registry/definition/prepare-registry"
 import { collectFormMedia } from "../collect-form-media"
 
 const registry = prepareRegistry(buildTestConfig())

@@ -1,18 +1,25 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { findDocumentErrors } from "../../../lib/document/find-document-errors"
-import { formatDocumentErrors } from "../../../lib/document/document-errors"
-import { formatAreaCountMessage } from "../../../lib/document/format-area-count-message"
-import { listCheckedNames } from "../../../lib/document/list-checked-names"
-import { findMissingMedia } from "../../../lib/document/find-missing-media"
-import { findMissingRelations } from "../../../lib/document/find-missing-relations"
-import { parseRichTextFields } from "../../../lib/document/parse-rich-text-fields"
-import { getCollection } from "../../../lib/registry/get-collection"
-import { getRegistry } from "../../../lib/registry/get-registry"
-import { buildDocumentShape } from "../../../lib/document/build-document-shape"
-import { listDocumentBlocks } from "../../../lib/document/list-document-blocks"
+import { findDocumentErrors } from "../../../lib/document/schema/find-document-errors"
+import { formatDocumentErrors } from "../../../lib/document/schema/document-errors"
+import { formatAreaCountMessage } from "../../../lib/document/schema/utils/format-area-count-message"
+import { isChecked } from "../../../lib/document/schema/utils/is-checked"
+import { listCheckedNames } from "../../../lib/document/validation-scope/list-checked-names"
+import { findMissingMedia } from "../../../lib/document/media/find-missing-media"
+import { findMissingRelations } from "../../../lib/document/relations/find-missing-relations"
+import { parseRichTextFields } from "../../../lib/document/rich-text/parse-rich-text-fields"
+import { isRichTextField } from "../../../lib/field/utils/is-rich-text-field"
+import { getCollection } from "../../../lib/registry/container/get-collection"
+import { getRegistry } from "../../../lib/registry/container/get-registry"
+import { buildDocumentShape } from "../../../lib/document/blocks/build-document-shape"
+import { listDocumentBlocks } from "../../../lib/document/blocks/list-document-blocks"
+import { pickKeys } from "../../../lib/document/utils/pick-keys"
+import { isStoredBlock } from "../../../lib/document/rows/utils/is-stored-block"
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
-import type { DocumentShape } from "../../../lib/document/types/document-shape"
+import type {
+  DocumentShape,
+  PlacedBlock,
+} from "../../../lib/document/types/document-shape"
 import type { DocumentError } from "../../../lib/document/types/document-errors"
 import type { DocumentSchemaMode } from "../../../lib/document/types/document-schema"
 import type { SubmittedBlock } from "../../../lib/document/types/document-write"
@@ -69,9 +76,96 @@ export type ValidateCmsDocumentOutput = {
 }
 
 /**
- * Finds each block, at any depth, of a type its area does not allow whose id is not a
- * stored block of that type in that same area of the same document or block: only a stored
- * block may stay where its type is no longer allowed.
+ * Builds the document as it will be after the write: the stored values of its editable fields, with the body
+ * over them.
+ *
+ * @param collection - The document's collection.
+ * @param body - The submitted values, with the areas the body holds under their names.
+ * @param stored - The document as stored, or nothing for a new one.
+ * @returns The document.
+ */
+const buildCheckedDocument = (
+  collection: RegistryCollection,
+  body: Record<string, unknown>,
+  stored: Record<string, unknown> | undefined
+): Record<string, unknown> => {
+  if (!stored) {
+    return body
+  }
+
+  const names = collection.fields.map(({ name }) => name)
+  const richTextFields = collection.fields.filter(isRichTextField)
+
+  return {
+    // A stored rich text is the column's JSON, checked as the document a body sends.
+    ...parseRichTextFields(pickKeys(stored, names), richTextFields),
+    ...body,
+  }
+}
+
+/**
+ * Fills in the mode of the check when the caller gives none. A write that goes live is checked as a publish:
+ * any write in a collection without drafts, a create included, and a save of a published document.
+ *
+ * @param collection - The document's collection.
+ * @param input - The step's input.
+ * @returns The mode.
+ */
+const prepareMode = (
+  { drafts }: RegistryCollection,
+  { mode, stored }: ValidateCmsDocumentInput
+): DocumentSchemaMode => {
+  if (mode) {
+    return mode
+  }
+
+  return !drafts || stored?.mostra_status === "published" ? "publish" : "shape"
+}
+
+/**
+ * Tells whether a block's area allows its type.
+ *
+ * @param placed - The block with its place.
+ * @returns Whether it does.
+ */
+const isAllowedInArea = ({ block, area }: PlacedBlock): boolean =>
+  area.blocks.includes(block.mostra_block_type as string)
+
+/**
+ * Tells whether two blocks have the same place: the area of the same name, in the document itself or in the
+ * same block.
+ *
+ * @param placed - A block with its place.
+ * @param other - Another one.
+ * @returns Whether the place is the same.
+ */
+const hasSamePlace = (placed: PlacedBlock, other: PlacedBlock): boolean => {
+  const parentId = placed.parent?.id ?? null
+  const otherParentId = other.parent?.id ?? null
+
+  return placed.area.name === other.area.name && parentId === otherParentId
+}
+
+/**
+ * Tells whether the stored document has a block already, in the same place.
+ *
+ * @param placed - The submitted block with its place.
+ * @param storedBlocks - The blocks of the stored document.
+ * @returns Whether it does.
+ */
+const isStoredInPlace = (
+  placed: PlacedBlock,
+  storedBlocks: PlacedBlock[]
+): boolean =>
+  storedBlocks.some(
+    (stored) =>
+      isStoredBlock(placed.block, stored.block) && hasSamePlace(placed, stored)
+  )
+
+/**
+ * Finds each block, at any depth, of a type its area does not allow whose id is not a stored block of that
+ * type in that same area of the same document or block. Only a stored block may stay where its type is no
+ * longer allowed.
  *
  * @param shape - Where the document holds its blocks.
  * @param document - The document as checked, with the areas it holds under their names.
@@ -85,22 +179,15 @@ const findStaleBlockErrors = (
 ): DocumentError[] => {
   const storedBlocks = stored ? listDocumentBlocks(shape, stored) : []
 
-  return listDocumentBlocks(shape, document).flatMap(
-    ({ block, path, area, parent }) => {
-      const kept = storedBlocks.some(
-        (storedBlock) =>
-          block.id !== undefined &&
-          storedBlock.block.id === block.id &&
-          storedBlock.block.mostra_block_type === block.mostra_block_type &&
-          storedBlock.area.name === area.name &&
-          (storedBlock.parent?.id ?? null) === (parent?.id ?? null)
-      )
-
-      return area.blocks.includes(block.mostra_block_type as string) || kept
-        ? []
-        : [{ path, message: "This block type is not allowed here" }]
-    }
+  const staleBlocks = listDocumentBlocks(shape, document).filter(
+    (placed) =>
+      !isAllowedInArea(placed) && !isStoredInPlace(placed, storedBlocks)
   )
+
+  return staleBlocks.map(({ path }) => ({
+    path,
+    message: "This block type is not allowed here",
+  }))
 }
 
 /**
@@ -116,20 +203,70 @@ const findRepeatedBlockErrors = (
   shape: DocumentShape,
   document: Record<string, unknown>
 ): DocumentError[] => {
-  const seen = new Set<unknown>()
+  const errors: DocumentError[] = []
+  const seenIds = new Set<unknown>()
 
-  return listDocumentBlocks(shape, document).flatMap(({ block, path }) => {
+  for (const { block, path } of listDocumentBlocks(shape, document)) {
     if (block.id === undefined) {
-      return []
+      continue
     }
 
-    if (seen.has(block.id)) {
-      return [{ path, message: "This block is sent more than once" }]
+    if (seenIds.has(block.id)) {
+      errors.push({ path, message: "This block is sent more than once" })
     }
 
-    seen.add(block.id)
-    return []
-  })
+    seenIds.add(block.id)
+  }
+
+  return errors
+}
+
+/**
+ * Finds the blocks that are sent more than once and those whose type is not allowed where they are. A report
+ * leaves the second check to the save.
+ *
+ * @param shape - Where the document holds its blocks.
+ * @param document - The document as checked, with the areas it holds under their names.
+ * @param input - The step's input.
+ * @returns One error per such block, at its path.
+ */
+const findBlockErrors = (
+  shape: DocumentShape,
+  document: Record<string, unknown>,
+  { report, stored }: ValidateCmsDocumentInput
+): DocumentError[] => {
+  const repeatedErrors = findRepeatedBlockErrors(shape, document)
+
+  return report
+    ? repeatedErrors
+    : [...repeatedErrors, ...findStaleBlockErrors(shape, document, stored)]
+}
+
+/**
+ * Finds each unique column whose submitted value another live document has.
+ *
+ * @param collection - The document's collection.
+ * @param input - The step's input.
+ * @returns One error per such column, at its name.
+ */
+const findTakenValueErrors = (
+  { unique }: RegistryCollection,
+  { document, taken }: ValidateCmsDocumentInput
+): DocumentError[] => {
+  const errors: DocumentError[] = []
+
+  for (const column of unique) {
+    const value = document[column]
+
+    if (typeof value === "string" && taken[column]?.includes(value)) {
+      errors.push({
+        path: column,
+        message: `"${value}" is used by another document`,
+      })
+    }
+  }
+
+  return errors
 }
 
 /**
@@ -145,23 +282,22 @@ const findRepeatedBlockErrors = (
  * @returns The names, or `undefined` for the whole document. It is checked whole without `submitted`, for a
  * new document of a list, and in a collection that checks the whole document at every save.
  */
-const listSavedNames = (
+const listNamesToCheck = (
   collection: RegistryCollection,
   { submitted, filled_slugs = [], stored }: ValidateCmsDocumentInput
 ): string[] | undefined => {
   if (
     !submitted ||
-    collection.validationScope === "document" ||
+    collection.validationScopeMode === "document" ||
     (!stored && !collection.singleton)
   ) {
     return undefined
   }
 
-  return [
-    ...listCheckedNames(collection.validationScopes, submitted),
-    ...filled_slugs,
-    ...(stored ? [] : collection.requiredColumns),
-  ]
+  const scopeNames = listCheckedNames(collection.validationScopes, submitted)
+  const names = [...scopeNames, ...filled_slugs]
+
+  return stored ? names : [...names, ...collection.requiredColumns]
 }
 
 /**
@@ -185,23 +321,27 @@ const findUnsentAreaErrors = (
     return []
   }
 
-  return areas
-    .filter(
-      ({ name }) => !(name in document) && (!names || names.includes(name))
-    )
-    .flatMap(({ name, minRows, maxRows }) => {
-      const count = ((stored?.[name] ?? []) as unknown[]).length
+  const errors: DocumentError[] = []
 
-      if (minRows && count < minRows) {
-        return [
-          { path: name, message: formatAreaCountMessage("minRows", minRows) },
-        ]
-      }
+  for (const { name, minRows, maxRows } of areas) {
+    if (name in document || !isChecked(names, name)) {
+      continue
+    }
 
-      return maxRows && count > maxRows
-        ? [{ path: name, message: formatAreaCountMessage("maxRows", maxRows) }]
-        : []
-    })
+    const blocks = (stored?.[name] ?? []) as unknown[]
+
+    if (minRows && blocks.length < minRows) {
+      const message = formatAreaCountMessage("minRows", minRows)
+
+      errors.push({ path: name, message })
+    } else if (maxRows && blocks.length > maxRows) {
+      const message = formatAreaCountMessage("maxRows", maxRows)
+
+      errors.push({ path: name, message })
+    }
+  }
+
+  return errors
 }
 
 /**
@@ -222,10 +362,10 @@ const findUnsentAreaErrors = (
  *
  * On an edit the body may leave fields out, so the document is checked as it will be after the write:
  * the stored values of its editable fields, a rich text parsed into its document, with the submitted ones
- * over them. A published document is
- * checked with the `publish` schema, and so is a publish and any write in a collection without drafts. The areas the body holds are checked with the
- * registry's blocks, and a block of a type its area does not allow passes only as a stored block of that
- * area. A block id the body holds more than once, at any depth, is refused at each repeat.
+ * over them. A published document is checked with the `publish` schema, and so is a publish and any write in
+ * a collection without drafts. The areas the body holds are checked with the registry's blocks, and a block
+ * of a type its area does not allow passes only as a stored block of that area. A block id the body holds
+ * more than once, at any depth, is refused at each repeat.
  *
  * A media value the body sends is refused when the provider found no record for it, and a
  * relationship's id when it names no live document of its target; one the body leaves out is not
@@ -243,97 +383,58 @@ export const validateCmsDocumentStep = createStep(
     const registry = getRegistry(container)
     const { collection } = getCollection(container, input.collection)
     const { stored } = input
-    const areas = input.areas ?? {}
-    const document = stored
-      ? {
-          // A stored rich text is the column's JSON, checked as the document a body sends.
-          ...parseRichTextFields(
-            Object.fromEntries(
-              collection.fields
-                .filter(({ name }) => name in stored)
-                .map(({ name }) => [name, stored[name]])
-            ),
-            collection.fields.filter(({ kind }) => kind === "richtext")
-          ),
-          ...input.document,
-        }
-      : input.document
-    const checked = { ...document, ...areas }
-    // Without drafts every write is live, a create included, so it is checked as a publish.
-    const mode =
-      input.mode ??
-      (!collection.drafts || stored?.mostra_status === "published"
-        ? "publish"
-        : "shape")
-    const names = listSavedNames(collection, input)
-    const shapeErrors = findDocumentErrors(registry, collection, checked, {
+    const body = { ...input.document, ...input.areas }
+    const document = buildCheckedDocument(collection, body, stored)
+    const mode = prepareMode(collection, input)
+    const names = listNamesToCheck(collection, input)
+
+    const shapeErrors = findDocumentErrors(registry, collection, document, {
       mode,
       checked: names,
       scopes: names && collection.validationScopes,
     })
     const unsentAreaErrors =
       mode === "publish"
-        ? findUnsentAreaErrors(collection, names, checked, stored)
+        ? findUnsentAreaErrors(collection, names, document, stored)
         : []
-    const duplicates = collection.unique
-      .filter((column) => {
-        const value = input.document[column]
-
-        return typeof value === "string" && input.taken[column]?.includes(value)
-      })
-      .map((column) => ({
-        path: column,
-        message: `"${input.document[column]}" is used by another document`,
-      }))
-
-    const mediaErrors = input.media
-      ? findMissingMedia({ ...input.document, ...areas }, input.media)
-      : []
+    // Only a document that fits its shape has its areas as lists of blocks.
+    const blockErrors = shapeErrors.length
+      ? []
+      : findBlockErrors(
+          buildDocumentShape(registry, collection),
+          document,
+          input
+        )
+    const mediaErrors = input.media ? findMissingMedia(body, input.media) : []
     const relationErrors = input.related
       ? findMissingRelations(collection.fields, input.document, input.related)
       : []
-    // Only a body that fits its shape holds areas as lists of blocks.
-    const shape = shapeErrors.length
-      ? undefined
-      : buildDocumentShape(registry, collection)
-    const repeatedErrors = shape ? findRepeatedBlockErrors(shape, checked) : []
-
-    if (input.report) {
-      return new StepResponse<ValidateCmsDocumentOutput>({
-        errors: [
-          ...shapeErrors,
-          ...unsentAreaErrors,
-          ...repeatedErrors,
-          ...mediaErrors,
-          ...relationErrors,
-          ...duplicates,
-        ],
-      })
-    }
-
-    const staleErrors = shape
-      ? findStaleBlockErrors(shape, checked, stored)
-      : []
-    const invalid = [
+    const errors = [
       ...shapeErrors,
       ...unsentAreaErrors,
-      ...repeatedErrors,
-      ...staleErrors,
+      ...blockErrors,
       ...mediaErrors,
       ...relationErrors,
     ]
+    const takenErrors = findTakenValueErrors(collection, input)
 
-    if (invalid.length) {
+    if (input.report) {
+      return new StepResponse<ValidateCmsDocumentOutput>({
+        errors: [...errors, ...takenErrors],
+      })
+    }
+
+    if (errors.length) {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,
-        formatDocumentErrors(invalid)
+        formatDocumentErrors(errors)
       )
     }
 
-    if (duplicates.length) {
+    if (takenErrors.length) {
       throw new MedusaError(
         MedusaError.Types.DUPLICATE_ERROR,
-        formatDocumentErrors(duplicates)
+        formatDocumentErrors(takenErrors)
       )
     }
 

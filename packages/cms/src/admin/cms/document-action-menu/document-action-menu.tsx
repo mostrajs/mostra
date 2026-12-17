@@ -4,7 +4,7 @@ import { toast, usePrompt } from "@medusajs/ui"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import { useIsDocumentBusy } from "../../hooks/use-is-document-busy"
 import { useNavigate } from "react-router-dom"
-import { isStaleVersionMessage } from "../../../lib/document/stale-version"
+import { isStaleVersionMessage } from "../../../lib/document/version/stale-version"
 import type { ClientCollection } from "../../../lib/collection/types/collection"
 import { buildPath } from "../common/utils/build-path"
 import {

@@ -4,7 +4,7 @@ import type {
   MedusaResponse,
 } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
-import { getCollection } from "../../lib/registry/get-collection"
+import { getCollection } from "../../lib/registry/container/get-collection"
 
 /**
  * Lets a store request through only when `:collection` names a registered collection the store may

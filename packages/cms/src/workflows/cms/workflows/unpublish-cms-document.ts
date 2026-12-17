@@ -11,6 +11,7 @@ import { getCmsDocumentStep } from "../steps/get-cms-document"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsUnpublishStep } from "../steps/prepare-cms-unpublish"
 import { updateCmsDocumentContentStep } from "../steps/update-cms-document-content"
+import { validateCmsUnpublishStep } from "../steps/validate-cms-unpublish"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
 import {
   buildAdminDocumentRead,
@@ -39,16 +40,17 @@ export type UnpublishCmsDocumentInput = {
  * Step order:
  *   1. validateCmsDraftsStep - refuses a collection without drafts, which has no versions
  *   2. getCmsDocumentStep - reads the stored row without its areas, or throws `NOT_FOUND`
- *   3. listCmsVersionsStep - reads the latest version with its snapshot
- *   4. prepareCmsUnpublishStep - decides the update of its status, `mostra_published_at` cleared
- *   5. the `validate` hook - a host's handler, given the input, the collection and the stored row
+ *   3. validateCmsUnpublishStep - refuses a document that is not published
+ *   4. listCmsVersionsStep - reads the latest version with its snapshot
+ *   5. prepareCmsUnpublishStep - decides the update of its status, `mostra_published_at` cleared
+ *   6. the `validate` hook - a host's handler, given the input, the collection and the stored row
  *      without its areas, refuses the unpublish by throwing; a no-op without one
- *   6. updateCmsDocumentContentStep - writes it
- *   7. clearCmsCacheStep - clears the cached store reads the write changes, the collection's lists among them
- *   8. getCmsDocumentStep - reads the document back with its areas
- *   9. createCmsDocumentVersionWorkflow - records a draft version, an `unpublish`
- *   10. emitEventStep - `cms.document.updated` with the collection, the id, `unpublish` and `draft`
- *   11. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
+ *   7. updateCmsDocumentContentStep - writes it
+ *   8. clearCmsCacheStep - clears the cached store reads the write changes, the collection's lists among them
+ *   9. getCmsDocumentStep - reads the document back with its areas
+ *   10. createCmsDocumentVersionWorkflow - records a draft version, an `unpublish`
+ *   11. emitEventStep - `cms.document.updated` with the collection, the id, `unpublish` and `draft`
+ *   12. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
  *
  * updateCmsDocumentContentStep writes the stored status back during compensation, and the version
  * workflow removes its version.
@@ -63,6 +65,9 @@ export const unpublishCmsDocumentWorkflow = createWorkflow(
       id: input.id,
       with_areas: false,
     })
+
+    validateCmsUnpublishStep({ stored })
+
     const latestList = listCmsVersionsStep({
       collection: input.collection,
       document_id: input.id,

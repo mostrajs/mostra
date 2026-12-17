@@ -1,0 +1,34 @@
+import type { MedusaContainer } from "@medusajs/framework/types"
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
+import type { Registry } from "../types/registry"
+import { buildRegistry } from "./build-registry"
+
+let resolved: { registry: Registry } | { error: Error } | undefined
+
+/**
+ * Returns the registry, built once per process. A failure is kept too, logged once, so every CMS
+ * route answers with the same message.
+ *
+ * @param container - The request's or workflow's container.
+ * @returns The registry.
+ * @throws The kept error, when the config is invalid.
+ */
+export const getRegistry = (container: MedusaContainer): Registry => {
+  if (!resolved) {
+    try {
+      resolved = { registry: buildRegistry(container) }
+    } catch (error) {
+      resolved = { error: error as Error }
+      container
+        .resolve(ContainerRegistrationKeys.LOGGER)
+        .error(`${LOG_PREFIX} ${resolved.error.message}`)
+    }
+  }
+
+  if ("error" in resolved) {
+    throw resolved.error
+  }
+
+  return resolved.registry
+}

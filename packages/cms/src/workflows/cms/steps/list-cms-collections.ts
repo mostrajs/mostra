@@ -6,8 +6,8 @@ import type {
   ClientCollection,
   RegistryCollection,
 } from "../../../lib/collection/types/collection"
-import { prepareLiveFields } from "../../../lib/field/prepare-live-fields"
-import { getRegistry } from "../../../lib/registry/get-registry"
+import { prepareLiveFields } from "../../../lib/field/definition/prepare-live-fields"
+import { getRegistry } from "../../../lib/registry/container/get-registry"
 import type { ClientText } from "../../../lib/config/types/text"
 import type { Registry } from "../../../lib/registry/types/registry"
 import type { CollectionWithCount } from "../types/collection"
@@ -112,10 +112,12 @@ export const listCmsCollectionsStep = createStep(
       registry.module
     )
     const collections = await Promise.all(
-      Object.values(registry.collections).map(async (collection) => ({
-        ...buildClientCollection(collection, registry),
-        count: await countDocuments(service, collection.key),
-      }))
+      Object.values(registry.collections).map(async (collection) => {
+        const clientCollection = buildClientCollection(collection, registry)
+        const count = await countDocuments(service, collection.key)
+
+        return { ...clientCollection, count }
+      })
     )
 
     return new StepResponse<CollectionWithCount[]>(collections)

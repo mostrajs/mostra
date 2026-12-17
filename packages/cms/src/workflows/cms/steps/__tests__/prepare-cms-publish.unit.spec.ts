@@ -6,7 +6,6 @@ import {
 } from "../prepare-cms-publish"
 import type { DocumentWrite } from "../../../../lib/document/types/document-write"
 import type { DocumentRow } from "../../types/document"
-import type { CmsVersionRecord } from "../../types/version-record"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -34,13 +33,13 @@ const buildRichText = (text: string) => ({
  * Runs the step on a stored recipe.
  *
  * @param status - The recipe's status.
- * @param latest - Its latest version.
+ * @param content - The latest version's content, empty without a version.
  * @param areas - Its areas as `get-cms-document` reads them: the area rows and each area by its name.
  * @returns The step's output.
  */
 const runStep = async (
   status: DocumentRow["mostra_status"],
-  latest?: Partial<CmsVersionRecord>,
+  content: Record<string, unknown> = {},
   areas: Record<string, unknown> = {}
 ): Promise<DocumentWrite> => {
   const container = {
@@ -68,7 +67,7 @@ const runStep = async (
       {
         collection: "recipe",
         stored,
-        latest: latest as CmsVersionRecord | undefined,
+        content,
       },
       { container }
     )
@@ -102,18 +101,8 @@ describe("prepareCmsPublishStep", () => {
     ).toBeGreaterThanOrEqual(before)
   })
 
-  it("refuses a document that is already published", async () => {
-    await expect(runStep("published")).rejects.toMatchObject({
-      type: "not_allowed",
-      message: 'Document "trec_1" is already published',
-    })
-  })
-
   it("writes the latest draft's content with the status", async () => {
-    const write = await runStep("published", {
-      status: "draft",
-      snapshot: { title: "Bean stew" },
-    })
+    const write = await runStep("published", { title: "Bean stew" })
 
     expect(write.update[0].rows[0]).toEqual({
       id: "trec_1",
@@ -125,8 +114,8 @@ describe("prepareCmsPublishStep", () => {
 
   it("keeps the project's own status apart from the plugin's", async () => {
     const write = await runStep("draft", {
+      title: "Bean stew",
       status: "draft",
-      snapshot: { title: "Bean stew", status: "draft" },
     })
 
     expect(write.update[0].rows[0]).toEqual({
@@ -138,24 +127,15 @@ describe("prepareCmsPublishStep", () => {
     })
   })
 
-  it("refuses a published document whose latest version is published too", async () => {
-    await expect(
-      runStep("published", { status: "published", snapshot: {} })
-    ).rejects.toMatchObject({ type: "not_allowed" })
-  })
-
   it("writes the draft's areas: a kept block updated, a new one created, a removed one deleted", async () => {
     const write = await runStep(
       "published",
       {
-        status: "draft",
-        snapshot: {
-          title: "Soup",
-          sections: [
-            { mostra_block_type: "callout", body: buildRichText("New") },
-            { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
-          ],
-        },
+        title: "Soup",
+        sections: [
+          { mostra_block_type: "callout", body: buildRichText("New") },
+          { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+        ],
       },
       {
         mostra_areas: [

@@ -1,4 +1,6 @@
+import type { EditMode } from "./edit-mode"
 import type { ConfigText } from "./text"
+
 /** Fields side by side in the Admin's form; it stores nothing. */
 export type LayoutRowConfig = {
   type: "row"
@@ -127,7 +129,7 @@ export type LayoutSectionConfig<TText = ConfigText> = {
    * @example
    * edit: "page"
    */
-  edit?: "page" | "drawer"
+  edit?: EditMode
 }
 
 /** A section of a block's card, under the card's other fields: it holds fields only. */

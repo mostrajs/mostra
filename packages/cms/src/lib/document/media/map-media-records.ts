@@ -1,0 +1,23 @@
+import { mapDocumentBlocks } from "../blocks/map-document-blocks"
+import type { MediaRead } from "../types/media-read"
+import { mapFieldRecords } from "./utils/map-field-records"
+
+/**
+ * Puts each media field's record in place of its value, in a copy of the document and its blocks at any
+ * depth: one file as its record, `null` when none was found; several as their records in the stored
+ * order, without the ones not found. A field holding `null` or nothing stays as it is.
+ *
+ * @param document - The document, with its areas under their names.
+ * @param media - Where the documents hold media, and the records found.
+ * @returns The document with the records.
+ */
+export const mapMediaRecords = (
+  document: Record<string, unknown>,
+  { placement, records }: MediaRead
+): Record<string, unknown> =>
+  mapDocumentBlocks(
+    placement,
+    mapFieldRecords(document, placement.mediaFields, records),
+    (block, { type }) =>
+      mapFieldRecords(block, type?.mediaFields ?? [], records)
+  )

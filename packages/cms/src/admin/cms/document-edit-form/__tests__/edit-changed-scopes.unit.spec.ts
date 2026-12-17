@@ -1,7 +1,7 @@
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
 import { z } from "@medusajs/framework/zod"
-import { prepareRegistry } from "../../../../lib/registry/prepare-registry"
+import { prepareRegistry } from "../../../../lib/registry/definition/prepare-registry"
 import { pickChangedScopes } from "../../common/utils/pick-changed-scopes"
 import { buildEditDefaults, buildEditSchema } from "../config"
 

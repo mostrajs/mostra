@@ -1,5 +1,5 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { getRegistry } from "../../../lib/registry/get-registry"
+import { getRegistry } from "../../../lib/registry/container/get-registry"
 import type { RegistryRoute } from "../../../lib/registry/types/route"
 
 /**

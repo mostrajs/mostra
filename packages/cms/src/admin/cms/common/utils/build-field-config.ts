@@ -3,7 +3,7 @@ import type {
   ManagerFormFieldType,
 } from "../../../components/manager-form-fields"
 import { getOptionsHook } from "../../../../admin-extensions/registry"
-import { isOptionsHookSource } from "../../../../lib/field/is-options-hook-source"
+import { isOptionsHookSource } from "../../../../lib/field/utils/is-options-hook-source"
 import type { Field, FieldKind } from "../../../../lib/field/types/field"
 
 /** The `ManagerFormField` type of each kind. */

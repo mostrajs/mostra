@@ -2,14 +2,17 @@ import {
   ContainerRegistrationKeys,
   deepEqualObj,
 } from "@medusajs/framework/utils"
+import type { Logger } from "@medusajs/framework/types"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryArea } from "../../../lib/area/types/area"
-import { buildDocumentShape } from "../../../lib/document/build-document-shape"
-import { mapDocumentBlocks } from "../../../lib/document/map-document-blocks"
-import { normalizeRichText } from "../../../lib/document/normalize-rich-text"
+import { buildDocumentShape } from "../../../lib/document/blocks/build-document-shape"
+import { mapDocumentBlocks } from "../../../lib/document/blocks/map-document-blocks"
+import { normalizeRichText } from "../../../lib/document/rich-text/normalize-rich-text"
+import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import type { RegistryField } from "../../../lib/field/types/field"
-import { getCollection } from "../../../lib/registry/get-collection"
-import { getRegistry } from "../../../lib/registry/get-registry"
+import { isRichTextField } from "../../../lib/field/utils/is-rich-text-field"
+import { getCollection } from "../../../lib/registry/container/get-collection"
+import { getRegistry } from "../../../lib/registry/container/get-registry"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
 import type { SubmittedBlock } from "../../../lib/document/types/document-write"
 import type { Registry } from "../../../lib/registry/types/registry"
@@ -20,7 +23,7 @@ export type PrepareCmsVersionSnapshotInput = {
   collection: string
   /**
    * The document the version records: a body over the stored document, the rows as read after a
-   * publish, or a restored snapshot.
+   * publish, or a restored snapshot. Before a publish, the snapshot to publish.
    */
   document: Record<string, unknown>
   /**
@@ -31,8 +34,6 @@ export type PrepareCmsVersionSnapshotInput = {
   /** A restored snapshot, whose keys the config no longer holds are logged as left out. */
   restored?: boolean
 }
-
-type Logger = { warn: (message: string) => void }
 
 /**
  * Turns a value into what JSON stores, so a date read as a `Date` and one restored as text compare
@@ -57,7 +58,27 @@ const normalizeSnapshotValue = (
   value: unknown
 ): unknown =>
   normalizeStoredValue(
-    field.kind === "richtext" ? normalizeRichText(value) : value
+    isRichTextField(field) ? normalizeRichText(value) : value
+  )
+
+/**
+ * Picks the values of the fields a document or a block has, each as a version stores it.
+ *
+ * @param fields - The editable fields.
+ * @param holder - The document or the block.
+ * @returns The values, without a field it does not have.
+ */
+const pickFieldValues = (
+  fields: RegistryField[],
+  holder: Record<string, unknown>
+): Record<string, unknown> =>
+  Object.fromEntries(
+    fields
+      .filter(({ name }) => name in holder)
+      .map((field) => [
+        field.name,
+        normalizeSnapshotValue(field, holder[field.name]),
+      ])
   )
 
 /**
@@ -76,29 +97,91 @@ const buildBlockSnapshot = (
   area: RegistryArea
 ): Record<string, unknown> => {
   const { id, mostra_block_type } = block as SubmittedBlock
-  const kept =
+  const identity =
     id === undefined ? { mostra_block_type } : { id, mostra_block_type }
   const type = registry.blocks[mostra_block_type]
 
   if (!type || !area.blocks.includes(mostra_block_type)) {
-    return kept
+    return identity
   }
 
-  return {
-    ...kept,
-    ...Object.fromEntries(
-      type.fields
-        .filter(({ name }) => name in block)
-        .map((field) => [
-          field.name,
-          normalizeSnapshotValue(field, block[field.name]),
-        ])
-    ),
-    ...Object.fromEntries(
-      type.areas
-        .filter(({ name }) => Array.isArray(block[name]))
-        .map(({ name }) => [name, block[name]])
-    ),
+  const values = pickFieldValues(type.fields, block)
+  const snapshot: Record<string, unknown> = { ...identity, ...values }
+
+  for (const { name } of type.areas) {
+    if (Array.isArray(block[name])) {
+      snapshot[name] = block[name]
+    }
+  }
+
+  return snapshot
+}
+
+/**
+ * Lists the fields and the areas whose value in the snapshot differs from the previous version. The order of
+ * an object's keys does not count, and an area left out counts as an empty one.
+ *
+ * @param registry - The resolved registry.
+ * @param collection - The document's collection.
+ * @param snapshot - The new snapshot.
+ * @param previous - The previous version's snapshot, or the stored document.
+ * @returns The names, the fields first.
+ */
+const listChangedNames = (
+  registry: Registry,
+  collection: RegistryCollection,
+  snapshot: Record<string, unknown>,
+  previous: Record<string, unknown>
+): string[] => {
+  const previousAreas = mapDocumentBlocks(
+    buildDocumentShape(registry, collection),
+    previous,
+    (block, { area }) => buildBlockSnapshot(registry, block, area)
+  )
+  const changedFields = collection.fields.filter((field) => {
+    const value = snapshot[field.name] ?? null
+    const previousValue = normalizeSnapshotValue(field, previous[field.name])
+
+    return !deepEqualObj(value, previousValue)
+  })
+  const changedAreas = collection.areas.filter(({ name }) => {
+    const blocks = snapshot[name] ?? []
+    const previousBlocks = previousAreas[name] ?? []
+
+    return !deepEqualObj(blocks, previousBlocks)
+  })
+
+  return [...changedFields, ...changedAreas].map(({ name }) => name)
+}
+
+/**
+ * Reports to the log what a restored snapshot loses to the current config, a line for the keys and one for the
+ * blocks.
+ *
+ * @param logger - The logger.
+ * @param collection - The document's collection.
+ * @param document - The restored snapshot.
+ * @param leftOutBlocks - The blocks left out, each with its path and type.
+ */
+const reportLeftOut = (
+  logger: Logger,
+  { slug, fields, areas }: RegistryCollection,
+  document: Record<string, unknown>,
+  leftOutBlocks: string[]
+): void => {
+  const names = new Set([...fields, ...areas].map(({ name }) => name))
+  const leftOutKeys = Object.keys(document).filter((key) => !names.has(key))
+
+  if (leftOutKeys.length) {
+    logger.warn(
+      `${LOG_PREFIX} A restored version of "${slug}" left out ${leftOutKeys.join(", ")}, no longer in the config`
+    )
+  }
+
+  if (leftOutBlocks.length) {
+    logger.warn(
+      `${LOG_PREFIX} A restored version of "${slug}" left out the blocks ${leftOutBlocks.join(", ")}, whose type their area no longer allows`
+    )
   }
 }
 
@@ -107,24 +190,23 @@ const buildBlockSnapshot = (
  *
  * The snapshot keeps the collection's fields only, every other column left out, and each area the
  * document holds, its blocks at any depth as `buildBlockSnapshot` keeps them, so a version holds what a
- * write body may hold. A restored snapshot is filtered through the current config the same way: the
+ * write body may hold. So a snapshot recorded under an earlier config loses the fields and the areas the
+ * config no longer has, in its blocks too, and a block of a type its area no longer allows keeps its id and
+ * type. A restored snapshot is filtered through the current config the same way: the
  * keys it loses - a column no longer configured - and the blocks, at any depth, of a type their area no
  * longer allows are left out, each kind logged once at `warn`. Values are compared as JSON stores them,
  * whatever the order of their keys, which a `jsonb` snapshot does not keep, an area left out as an empty
- * one, so a change deep in a block's area counts its top area; a `richtext`
- * value is stored and compared as its document, `previous` being a snapshot or a row holding its JSON.
+ * one, so a change deep in a block's area counts its top area. A `richtext` value is stored and compared
+ * as its document, `previous` being a snapshot or a row holding its JSON.
  */
 export const prepareCmsVersionSnapshotStep = createStep(
   "prepare-cms-version-snapshot",
   async (input: PrepareCmsVersionSnapshotInput, { container }) => {
     const registry = getRegistry(container)
     const { collection } = getCollection(container, input.collection)
-    const shape = buildDocumentShape(registry, collection)
-    const names = collection.fields.map(({ name }) => name)
-    const areaNames = collection.areas.map(({ name }) => name)
     const leftOutBlocks: string[] = []
     const mapped = mapDocumentBlocks(
-      shape,
+      buildDocumentShape(registry, collection),
       input.document,
       (block, { path, area }) => {
         if (
@@ -138,64 +220,28 @@ export const prepareCmsVersionSnapshotStep = createStep(
         return buildBlockSnapshot(registry, block, area)
       }
     )
-    const snapshot: Record<string, unknown> = Object.fromEntries([
-      ...collection.fields
-        .filter(({ name }) => name in input.document)
-        .map((field) => [
-          field.name,
-          normalizeSnapshotValue(field, input.document[field.name]),
-        ]),
-      ...areaNames
-        .filter((name) => name in input.document)
-        .map((name) => [name, mapped[name] ?? []]),
-    ])
+    const snapshot = pickFieldValues(collection.fields, input.document)
 
-    if (input.restored) {
-      const logger = container.resolve<Logger>(ContainerRegistrationKeys.LOGGER)
-      const leftOut = Object.keys(input.document).filter(
-        (key) => !names.includes(key) && !areaNames.includes(key)
-      )
-
-      if (leftOut.length) {
-        logger.warn(
-          `${LOG_PREFIX} A restored version of "${input.collection}" left out ${leftOut.join(", ")}, no longer in the config`
-        )
-      }
-
-      if (leftOutBlocks.length) {
-        logger.warn(
-          `${LOG_PREFIX} A restored version of "${input.collection}" left out the blocks ${leftOutBlocks.join(", ")}, whose type their area no longer allows`
-        )
+    for (const { name } of collection.areas) {
+      if (name in input.document) {
+        snapshot[name] = mapped[name] ?? []
       }
     }
 
-    const previous = input.previous
-    const previousAreas =
-      previous &&
-      mapDocumentBlocks(shape, previous, (block, { area }) =>
-        buildBlockSnapshot(registry, block, area)
+    if (input.restored) {
+      reportLeftOut(
+        container.resolve(ContainerRegistrationKeys.LOGGER),
+        collection,
+        input.document,
+        leftOutBlocks
       )
+    }
 
     return new StepResponse<CmsVersionSnapshot>({
       snapshot,
-      changed_fields:
-        previous && previousAreas
-          ? [
-              ...collection.fields
-                .filter(
-                  (field) =>
-                    !deepEqualObj(
-                      snapshot[field.name] ?? null,
-                      normalizeSnapshotValue(field, previous[field.name])
-                    )
-                )
-                .map(({ name }) => name),
-              ...areaNames.filter(
-                (name) =>
-                  !deepEqualObj(snapshot[name] ?? [], previousAreas[name] ?? [])
-              ),
-            ]
-          : [],
+      changed_fields: input.previous
+        ? listChangedNames(registry, collection, snapshot, input.previous)
+        : [],
     })
   }
 )

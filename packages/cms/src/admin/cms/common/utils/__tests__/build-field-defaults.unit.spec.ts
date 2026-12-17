@@ -1,6 +1,6 @@
 import { buildTestConfig } from "../../../../../lib/__tests__/fixtures"
 import type { Field } from "../../../../../lib/field/types/field"
-import { prepareRegistry } from "../../../../../lib/registry/prepare-registry"
+import { prepareRegistry } from "../../../../../lib/registry/definition/prepare-registry"
 import { buildFieldDefaults } from "../build-field-defaults"
 
 const registry = prepareRegistry(buildTestConfig())

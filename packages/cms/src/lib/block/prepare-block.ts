@@ -1,8 +1,8 @@
+import { formatContentTypePath } from "../config/utils/format-content-type-path"
 import { AREA_RELATION } from "../area/constants/area-relations"
-import { prepareAreas } from "../area/prepare-areas"
-import { buildConfigError } from "../config/build-config-error"
+import { prepareAreas } from "../area/definition/prepare-areas"
 import { prepareLabels } from "../config/prepare-labels"
-import { prepareFields } from "../field/prepare-fields"
+import { prepareFields } from "../field/definition/prepare-fields"
 import { validateColumnNames } from "../model/validate-column-names"
 import { validateColumnTypes } from "../model/validate-column-types"
 import { validateDmlModel } from "../model/validate-dml-model"
@@ -15,20 +15,7 @@ import { validateBlockRelation } from "./validate-block-relation"
 import { BLOCK_COLUMNS, BLOCK_COLUMN_TYPES } from "./constants/block-columns"
 import type { BlockConfig } from "../config/types/block"
 import type { FieldDefaults } from "../field/types/field-defaults"
-
-/**
- * Checks that a block does not declare its areas under `repeaters`, their earlier key, which a JS
- * config can still give and which would otherwise be dropped without a word.
- *
- * @param config - The block's config.
- * @param path - Where the config sits, for error messages.
- * @throws When the block has `repeaters`.
- */
-const validateBlockAreasKey = (config: BlockConfig, path: string): void => {
-  if ("repeaters" in config) {
-    throw buildConfigError(`${path}: "repeaters" is now "areas"`)
-  }
-}
+import { validateBlockAreasKey } from "./validate-block-areas-key"
 
 /**
  * Describes a block type from its model and checks the config against it, its texts prepared.
@@ -48,7 +35,7 @@ export const prepareBlock = (
   fieldDefaults: FieldDefaults,
   translationNs: string | undefined
 ): RegistryBlock => {
-  const path = `block "${config.slug}"`
+  const path = formatContentTypePath("block", config.slug)
 
   validateDmlModel(config.model, path)
   validateBlockAreasKey(config, path)

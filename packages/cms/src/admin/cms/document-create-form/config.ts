@@ -1,6 +1,6 @@
 import { z } from "zod"
 import type { ClientCollection } from "../../../lib/collection/types/collection"
-import { buildDocumentSchema } from "../../../lib/document/build-document-schema"
+import { buildDocumentSchema } from "../../../lib/document/schema/build-document-schema"
 import { buildFieldDefaults } from "../common/utils/build-field-defaults"
 import { normalizeEmptyValue } from "../common/utils/normalize-empty-value"
 import type { DocumentFormValues } from "../common/types/document-form"

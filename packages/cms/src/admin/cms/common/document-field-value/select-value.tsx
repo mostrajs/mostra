@@ -1,4 +1,4 @@
-import { isOptionsHookSource } from "../../../../lib/field/is-options-hook-source"
+import { isOptionsHookSource } from "../../../../lib/field/utils/is-options-hook-source"
 import { labelOptionValues } from "../utils/label-option-values"
 import type { DocumentValueProps } from "./types/document-value-props"
 

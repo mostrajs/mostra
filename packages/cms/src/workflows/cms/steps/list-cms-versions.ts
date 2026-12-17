@@ -40,6 +40,43 @@ const VERSION_COLUMNS = [
 ]
 
 /**
+ * Builds the filters of the versions: their document or documents, and which of its versions.
+ *
+ * @param input - The step's input.
+ * @returns The filters.
+ */
+const buildVersionFilters = ({
+  collection,
+  document_id,
+  latest,
+  status,
+}: ListCmsVersionsInput): Record<string, unknown> => {
+  const filters: Record<string, unknown> = { collection, document_id }
+
+  if (latest !== undefined) {
+    filters.latest = latest
+  }
+
+  if (status) {
+    filters.status = status
+  }
+
+  return filters
+}
+
+/**
+ * Builds the page read, every version when the input has no limit.
+ *
+ * @param input - The step's input.
+ * @returns The number of versions to take and to skip, or nothing.
+ */
+const buildVersionPage = ({
+  limit,
+  offset = 0,
+}: ListCmsVersionsInput): { take?: number; skip?: number } =>
+  limit === undefined ? {} : { take: limit, skip: offset }
+
+/**
  * Lists the live versions of a document, or of several, newest first, with the total count.
  *
  * Snapshots are read only when asked for, as a history page needs none. With `latest: true` it answers
@@ -48,25 +85,19 @@ const VERSION_COLUMNS = [
 export const listCmsVersionsStep = createStep(
   "list-cms-versions",
   async (input: ListCmsVersionsInput, { container }) => {
+    const filters = buildVersionFilters(input)
+    const select = input.with_snapshot
+      ? [...VERSION_COLUMNS, "snapshot"]
+      : VERSION_COLUMNS
+    const page = buildVersionPage(input)
+
     const [versions, count] = await container
       .resolve<CmsModuleService>(CMS_MODULE)
-      .listAndCountMostraCmsVersions(
-        {
-          collection: input.collection,
-          document_id: input.document_id,
-          ...(input.latest === undefined ? {} : { latest: input.latest }),
-          ...(input.status ? { status: input.status } : {}),
-        },
-        {
-          select: input.with_snapshot
-            ? [...VERSION_COLUMNS, "snapshot"]
-            : VERSION_COLUMNS,
-          order: { version: "DESC" },
-          ...(input.limit === undefined
-            ? {}
-            : { take: input.limit, skip: input.offset ?? 0 }),
-        }
-      )
+      .listAndCountMostraCmsVersions(filters, {
+        select,
+        order: { version: "DESC" },
+        ...page,
+      })
 
     return new StepResponse<ListCmsVersionsOutput>({
       versions: versions as CmsVersionRecord[],

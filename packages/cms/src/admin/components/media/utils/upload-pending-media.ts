@@ -1,3 +1,4 @@
+import { isPlainObject } from "../../../../shared/object/is-plain-object"
 import { isPendingMediaValue } from "./pending-media-value"
 
 /** A media field whose chosen files a save uploaded: its path under the document, and its new value. */
@@ -15,17 +16,6 @@ export type PendingMediaUpload = {
   /** The paths of the fields still holding a file that failed to upload. */
   failed: string[]
 }
-
-/**
- * Tells whether a value is a plain object, such as a block, as opposed to a date or an array.
- *
- * @param value - The value.
- * @returns Whether it is a plain object.
- */
-const isPlainObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" &&
-  value !== null &&
-  Object.getPrototypeOf(value) === Object.prototype
 
 /**
  * Uploads the chosen files of a document's media fields, its blocks' included at any depth, one after

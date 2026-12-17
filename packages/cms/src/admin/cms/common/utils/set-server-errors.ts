@@ -1,6 +1,6 @@
 import type { UseFormReturn } from "react-hook-form"
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
-import { parseDocumentErrors } from "../../../../lib/document/document-errors"
+import { parseDocumentErrors } from "../../../../lib/document/schema/document-errors"
 import type { DocumentFormValues } from "../types/document-form"
 import { describeErrorPlace } from "./describe-error-place"
 

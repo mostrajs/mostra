@@ -1,5 +1,5 @@
 import type { ClientCollection } from "../../../lib/collection/types/collection"
-import { listDocumentBlocks } from "../../../lib/document/list-document-blocks"
+import { listDocumentBlocks } from "../../../lib/document/blocks/list-document-blocks"
 
 /** The id the server gave a block the form holds without one. */
 export type NewBlockId = {

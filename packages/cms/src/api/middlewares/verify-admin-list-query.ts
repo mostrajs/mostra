@@ -6,7 +6,7 @@ import {
 } from "@medusajs/framework/http"
 import { listCmsDocumentsQueryConfig } from "../admin/cms/collections/[collection]/documents/query-config"
 import { AdminGetCmsDocumentsParams } from "../admin/cms/collections/[collection]/documents/validators"
-import { getCollection } from "../../lib/registry/get-collection"
+import { getCollection } from "../../lib/registry/container/get-collection"
 
 /**
  * Checks an Admin list request's query with Medusa's `validateAndTransformQuery`: the list's own

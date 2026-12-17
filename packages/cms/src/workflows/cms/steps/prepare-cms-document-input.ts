@@ -1,8 +1,10 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { addDefaultValues } from "../../../lib/document/add-default-values"
-import { splitDocumentAreas } from "../../../lib/document/split-document-areas"
-import { getCollection } from "../../../lib/registry/get-collection"
-import { getRegistry } from "../../../lib/registry/get-registry"
+import { addDefaultValues } from "../../../lib/document/rows/add-default-values"
+import { splitDocumentAreas } from "../../../lib/document/areas/split-document-areas"
+import { getCollection } from "../../../lib/registry/container/get-collection"
+import { getRegistry } from "../../../lib/registry/container/get-registry"
+import type { RegistryField } from "../../../lib/field/types/field"
+import { buildSlug } from "../utils/build-slug"
 import { findFreeValue } from "../utils/find-free-value"
 import type { TakenValues } from "../types/taken-values"
 import type { PreparedDocument } from "../types/prepared-document"
@@ -22,6 +24,31 @@ export type PrepareCmsDocumentInputInput = {
 export type PrepareCmsDocumentInputOutput = PreparedDocument & {
   /** The names of the slugs filled from their source, which a save checks whatever the body touches. */
   filled_slugs: string[]
+}
+
+/**
+ * Tells whether the server fills a field: an empty slug field, unless an edit leaves out a slug that is
+ * stored.
+ *
+ * @param field - The field.
+ * @param values - The values the body holds.
+ * @param stored - The document as stored, or nothing for a new one.
+ * @returns Whether it is a slug to fill.
+ */
+const isSlugToFill = (
+  { name, kind }: RegistryField,
+  values: Record<string, unknown>,
+  stored: Record<string, unknown> | undefined
+): boolean => {
+  if (kind !== "slug") {
+    return false
+  }
+
+  if (name in values) {
+    return typeof values[name] !== "string" || !values[name]
+  }
+
+  return !stored?.[name]
 }
 
 /**
@@ -46,59 +73,39 @@ export const prepareCmsDocumentInputStep = createStep(
   "prepare-cms-document-input",
   async (input: PrepareCmsDocumentInputInput, { container }) => {
     const { collection } = getCollection(container, input.collection)
-    const { values, areas } = splitDocumentAreas(
+    const document = addDefaultValues(
+      getRegistry(container),
       collection,
-      addDefaultValues(
-        getRegistry(container),
-        collection,
-        input.document,
-        input.stored
-      )
+      input.document,
+      input.stored
     )
+    const { values, areas } = splitDocumentAreas(collection, document)
     const filledSlugs: string[] = []
 
     for (const field of collection.fields) {
-      const current = values[field.name]
-
-      if (field.kind !== "slug" || (typeof current === "string" && current)) {
+      if (!isSlugToFill(field, values, input.stored)) {
         continue
       }
 
-      const from = field.from ?? ""
+      const slug = buildSlug(collection, field, { ...input.stored, ...values })
 
-      if (input.stored && !(field.name in values) && input.stored[field.name]) {
-        continue
+      if (slug) {
+        values[field.name] = findFreeValue(slug, input.taken[field.name] ?? [])
+        filledSlugs.push(field.name)
       }
-
-      const source = from in values ? values[from] : input.stored?.[from]
-      const base =
-        typeof source === "string"
-          ? collection.slugTransforms[field.name](source)
-          : ""
-
-      if (!base) {
-        continue
-      }
-
-      values[field.name] = findFreeValue(base, input.taken[field.name] ?? [])
-      filledSlugs.push(field.name)
     }
 
-    if (input.stored) {
-      return new StepResponse<PrepareCmsDocumentInputOutput>({
-        values,
-        areas,
-        filled_slugs: filledSlugs,
-        mostra_updated_by: input.actor_id,
-      })
-    }
-
-    return new StepResponse<PrepareCmsDocumentInputOutput>({
+    const output: PrepareCmsDocumentInputOutput = {
       values,
       areas,
       filled_slugs: filledSlugs,
-      mostra_created_by: input.actor_id,
       mostra_updated_by: input.actor_id,
-    })
+    }
+
+    if (!input.stored) {
+      output.mostra_created_by = input.actor_id
+    }
+
+    return new StepResponse<PrepareCmsDocumentInputOutput>(output)
   }
 )

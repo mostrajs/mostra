@@ -20,20 +20,15 @@ const DEFAULT_MAX_PER_DOCUMENT = 50
 export const prepareCmsOldVersionsStep = createStep(
   "prepare-cms-old-versions",
   async (input: PrepareCmsOldVersionsInput, { container }) => {
-    const max =
-      container.resolve<CmsModuleService>(CMS_MODULE).getConfig()?.versions
-        ?.maxPerDocument ?? DEFAULT_MAX_PER_DOCUMENT
+    const config = container.resolve<CmsModuleService>(CMS_MODULE).getConfig()
+    const max = config?.versions?.maxPerDocument ?? DEFAULT_MAX_PER_DOCUMENT
     const latestPublished = input.versions.find(
       ({ status }) => status === "published"
     )
+    const oldVersions = input.versions
+      .slice(max)
+      .filter(({ id, latest }) => !latest && id !== latestPublished?.id)
 
-    return new StepResponse<string[]>(
-      input.versions
-        .slice(max)
-        .filter(
-          (version) => !version.latest && version.id !== latestPublished?.id
-        )
-        .map(({ id }) => id)
-    )
+    return new StepResponse<string[]>(oldVersions.map(({ id }) => id))
   }
 )

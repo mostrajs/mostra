@@ -1,8 +1,10 @@
 import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { addFieldDefaults } from "../../../lib/field/add-field-defaults"
-import { getCollection } from "../../../lib/registry/get-collection"
+import { addFieldDefaults } from "../../../lib/field/default-value/add-field-defaults"
+import { getCollection } from "../../../lib/registry/container/get-collection"
+import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import type { TakenValues } from "../types/taken-values"
+import { buildSlug } from "../utils/build-slug"
 
 export type ListCmsTakenValuesInput = {
   /** The collection's slug. */
@@ -17,6 +19,50 @@ type List = (
   filters: Record<string, unknown>,
   config: { select: string[] }
 ) => Promise<Record<string, unknown>[]>
+
+/**
+ * Finds the value a unique column is looked up by: the one sent or, for an empty slug, the one built from its
+ * source.
+ *
+ * @param collection - The document's collection.
+ * @param column - The unique column.
+ * @param document - The submitted values.
+ * @returns The value, or `undefined` when there is nothing to look up.
+ */
+const findWantedValue = (
+  collection: RegistryCollection,
+  column: string,
+  document: Record<string, unknown>
+): string | undefined => {
+  const value = document[column]
+
+  if (typeof value === "string" && value) {
+    return value
+  }
+
+  const field = collection.fields.find(({ name }) => name === column)
+
+  if (field?.kind !== "slug") {
+    return undefined
+  }
+
+  return buildSlug(collection, field, document) || undefined
+}
+
+/**
+ * Lists the texts the rows hold in a column.
+ *
+ * @param rows - The rows read.
+ * @param column - The column.
+ * @returns The texts, without an empty column's `null`.
+ */
+const listTextValues = (
+  rows: Record<string, unknown>[],
+  column: string
+): string[] =>
+  rows
+    .map((row) => row[column])
+    .filter((value): value is string => typeof value === "string")
 
 /**
  * Reads which values of the collection's unique columns are taken by live documents.
@@ -35,52 +81,35 @@ export const listCmsTakenValuesStep = createStep(
     const document = input.id
       ? input.document
       : addFieldDefaults(collection.fields, input.document)
-    const conditions: Record<string, unknown>[] = []
+    const conditions = collection.unique.flatMap((column) => {
+      const wanted = findWantedValue(collection, column, document)
 
-    for (const column of collection.unique) {
-      const value = document[column]
-      const source =
-        document[
-          collection.fields.find(({ name }) => name === column)?.from ?? ""
-        ]
-      // Only a slug column has a transform to build a value from its source.
-      const base =
-        typeof value === "string" && value
-          ? value
-          : column in collection.slugTransforms && typeof source === "string"
-            ? collection.slugTransforms[column](source)
-            : ""
-
-      if (base) {
-        conditions.push(
-          { [column]: base },
-          { [column]: { $like: `${base}-%` } }
-        )
-      }
-    }
+      return wanted
+        ? [{ [column]: wanted }, { [column]: { $like: `${wanted}-%` } }]
+        : []
+    })
 
     if (!conditions.length) {
       return new StepResponse<TakenValues>({})
     }
 
-    const rows = await container
-      .resolve<Record<string, List>>(module)
-      [`list${pluralize(collection.key)}`](
-        input.id
-          ? { $or: conditions, id: { $ne: input.id } }
-          : { $or: conditions },
-        { select: collection.unique }
-      )
+    const service = container.resolve<Record<string, List>>(module)
+    const filters: Record<string, unknown> = { $or: conditions }
 
-    return new StepResponse<TakenValues>(
-      Object.fromEntries(
-        collection.unique.map((column) => [
-          column,
-          rows
-            .map((row) => row[column])
-            .filter((value): value is string => typeof value === "string"),
-        ])
-      )
-    )
+    if (input.id) {
+      filters.id = { $ne: input.id }
+    }
+
+    const rows = await service[`list${pluralize(collection.key)}`](filters, {
+      select: collection.unique,
+    })
+
+    const taken: TakenValues = {}
+
+    for (const column of collection.unique) {
+      taken[column] = listTextValues(rows, column)
+    }
+
+    return new StepResponse<TakenValues>(taken)
   }
 )

@@ -44,8 +44,8 @@ const deleteThenFailWorkflow = createWorkflow(
 
     deleteCmsDocumentContentStep({
       collection: "recipe",
+      id: input.id,
       delete: write.delete,
-      stored,
     })
     failStep()
   }
@@ -1396,6 +1396,31 @@ medusaIntegrationTestRunner({
         expect(live.map(({ id }) => id)).toEqual([kept.id])
         expect(await content.listTestSections({ id: tips.id })).toHaveLength(1)
       })
+
+      it("restores a deleted recipe with the live step of an area the config no longer has", async () => {
+        const [recipe] = await content.createTestRecipes([
+          { title: "Bean stew", notes: "Simmer" },
+        ])
+        const [aside] = await content.createTestSections([
+          { mostra_name: "aside", recipe_id: recipe.id },
+        ])
+        const [removed, kept] = await content.createTestSteps([
+          { heading: "Gone", mostra_rank: 0, mostra_area_id: aside.id },
+          { heading: "Kept", mostra_rank: 1, mostra_area_id: aside.id },
+        ])
+
+        await content.softDeleteTestSteps([removed.id])
+
+        const { errors } = await deleteThenFailWorkflow(getContainer()).run({
+          input: { id: recipe.id },
+          throwOnError: false,
+        })
+        const steps = await content.listTestSteps({ mostra_area_id: aside.id })
+
+        expect(errors[0].error.message).toBe("Stop after the delete")
+        expect(steps.map(({ id }) => id)).toEqual([kept.id])
+        expect(await content.listTestSections({ id: aside.id })).toHaveLength(1)
+      })
     })
 
     describe("publishCmsDocumentWorkflow and unpublishCmsDocumentWorkflow", () => {
@@ -1485,6 +1510,25 @@ medusaIntegrationTestRunner({
       it("answers 400 to a document already published", async () => {
         const [recipe] = await content.createTestRecipes([
           { title: "Bean stew", notes: "Simmer", mostra_status: "published" },
+        ])
+        const headers = await createAdminHeaders(getContainer())
+        const { response } = await api
+          .post(
+            `/admin/cms/collections/recipe/documents/${recipe.id}/publish`,
+            {},
+            headers
+          )
+          .catch((error: { response: unknown }) => error)
+
+        expect(response.status).toBe(400)
+        expect(response.data.message).toBe(
+          `Document "${recipe.id}" is already published`
+        )
+      })
+
+      it("answers that a document is already published before it checks the fields", async () => {
+        const [recipe] = await content.createTestRecipes([
+          { notes: "Simmer", mostra_status: "published" },
         ])
         const headers = await createAdminHeaders(getContainer())
         const { response } = await api
@@ -2437,6 +2481,55 @@ medusaIntegrationTestRunner({
             heading: "Chop",
           }),
         ])
+      })
+
+      it("publishes a draft recorded before a field and an area left the config, without them", async () => {
+        const headers = await createAdminHeaders(getContainer())
+        const id = await createRecipe(headers)
+        await post(
+          id,
+          {
+            sections: [{ mostra_block_type: "step", heading: "Chop" }],
+            mostra_base_version: 1,
+          },
+          headers
+        )
+        const cms = getContainer().resolve<CmsModuleService>(CMS_MODULE)
+        const [draft] = await cms.listMostraCmsVersions({
+          collection: "recipe",
+          document_id: id,
+          latest: true,
+        })
+        const [step] = (draft.snapshot as { sections: object[] }).sections
+
+        await cms.updateMostraCmsVersions({
+          id: draft.id,
+          snapshot: {
+            ...draft.snapshot,
+            subtitle: "Old",
+            aside: [{ mostra_block_type: "step", heading: "Old" }],
+            sections: [{ ...step, color: "red" }],
+          },
+        })
+
+        const published = await post(
+          `${id}/publish`,
+          { mostra_base_version: 2 },
+          headers
+        )
+
+        expect(published.status).toBe(200)
+        expect(published.data.document).toMatchObject({
+          mostra_status: "published",
+          sections: [expect.objectContaining({ heading: "Chop" })],
+        })
+        expect(published.data.latest_version.snapshot).not.toHaveProperty(
+          "subtitle"
+        )
+        expect(published.data.latest_version.snapshot).not.toHaveProperty(
+          "aside"
+        )
+        expect(await content.listTestSteps({})).toHaveLength(1)
       })
 
       it("restores an older version as a new draft, the published row left to the store", async () => {

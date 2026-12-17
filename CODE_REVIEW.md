@@ -3,7 +3,7 @@
 Review rules for this repository. They apply whether the reviewer is a human or a skill.
 
 Review a file as if you were writing it. Every skill the Skill Router in [AGENTS.md](AGENTS.md) routes the
-file to is loaded and followed in full:
+file to is loaded and followed in full, as far as the review's questions reach:
 
 - Load every reference that covers what the file contains, even when the skill names it for writing new code
   or asks for one or two.
@@ -11,8 +11,8 @@ file to is loaded and followed in full:
 
 The skills say how code is written. This file adds what no skill checks, and does not repeat their rules.
 
-Every review is a full one, whatever words ask for it. Only the user makes it smaller, by naming a smaller
-scope or a section to leave out.
+A review has a scope, which is [what it covers](#what-a-review-covers), and
+[questions](#questions-of-a-review), which are what it asks about the scope. The user sets both.
 
 The stack under review: a Medusa v2 plugin in TypeScript, built with `medusa plugin:build`, with Admin
 extensions in React. It is tested with Jest, and its Admin also with Playwright, in a browser.
@@ -25,17 +25,45 @@ none, it is the whole branch against `develop`.
 A scope is one of these:
 
 - **A change**, such as the uncommitted changes, a branch, a commit range or a pull request. The changed
-  files get the full review. The code around them is checked only for what the change does to it: every
-  file that uses what the change altered, and the tests, docs pages and spec that describe the changed
-  behavior.
+  files get every question of the review. The code around them is checked only for what the change does to
+  it: every file that uses what the change altered, and the tests, docs pages and spec that describe the
+  changed behavior.
 - **The code a spec built**, for a spec, a sub-spec or one of its phases. It is reviewed as a change,
   made of the code the steps wrote, which the steps and their commits name.
-- **A domain**, such as rich text. The code that implements it, wherever it lives, gets the full review,
-  with its tests, docs pages, active spec and lessons. Its spec names the code, and a search finds the
-  rest. A file that only uses the domain is checked for how it uses it.
+- **A domain**, such as rich text. The code that implements it, wherever it lives, gets every question of the
+  review, with its tests, docs pages, active spec and lessons. Its spec names the code, and a search finds
+  the rest. A file that only uses the domain is checked for how it uses it.
 - **Files or a folder.** Only those files.
 
 A review of the spec itself follows `codee-spec-writing` and the stack's spec review skill, not this file.
+
+## Questions of a review
+
+A review asks one or more of these questions about its scope. A full review asks them all.
+
+| Group | Question | Asks | Checked by |
+|---|---|---|---|
+| Form | `readability` | Does each function's body read from top to bottom? | The Readability check of `codee-ts-code-conventions`, in its `SKILL.md` |
+| Form | `names` | Does each name say what it is? | `codee-ts-code-conventions`, "Identifier names" and `references/function-and-file-names.md`, the skills that narrow them, and [Names that mislead](#names-that-mislead) |
+| Form | `layout` | Is each file where it belongs? | The Layout check of `codee-ts-code-conventions`, in `references/code-layout.md`, and the skills that narrow it |
+| Form | `reuse` | Is anything written twice, or without a use? | [Reuse and redundancy](#reuse-and-redundancy) |
+| Behavior | `correctness` | Is the result right in every case? | [Correctness](#correctness) |
+| Behavior | `contract` | Does the change break anyone who uses the code? | The first of the [Review priorities](#review-priorities) |
+| Behavior | `tests` | Does the code have the tests it owes? | The testing skill and the [Review priorities](#review-priorities) |
+| Compliance | `rules` | Does the code follow the rest of the rules, comments and texts included? | [The repository's rules](#the-repositorys-rules), [Repo-specific checks](#repo-specific-checks), and every other rule of the skills the files are routed to |
+| Compliance | `spec` | Does the code do what its spec says? | [Reviewing against a spec](#reviewing-against-a-spec) |
+
+- **The user picks the questions,** by a question, a group or words of their own, such as "only file names".
+  Say in the report which questions the words were taken for.
+- **A request that names none gets a question back:** a full review, or which groups. A request for a
+  "full" or a "thorough" review is a full one. So is a review that the agent starts itself, such as the one
+  before a commit, and one where nobody can answer.
+- **A check is run in full.** A question with a check in a skill runs it on every file or function in scope,
+  and each "no" is a finding.
+- **A review of some questions** still reads every file in scope in full. It loads the skills and the
+  references its questions need, and reports what they find. A blocker seen on the way is reported too,
+  apart from the rest.
+- **Only a full review says that a change is ready to merge.**
 
 ## Covering every file
 
@@ -75,7 +103,7 @@ reading the code.
 
 Specs live under `.ai/specs/`. The spec of the code is the one whose steps name its files, or the one its
 commits or branch name. When the code has a spec, the review checks the code twice and reports each
-check apart. The user may ask for one of them only.
+check apart. The question `spec` is the first check, and the other questions are the second.
 
 - **Against the spec.** For each step and acceptance criterion: whether the code does it, deviates from
   it or leaves it out, and what the code does that the spec does not ask for. A deviation the spec
@@ -101,14 +129,15 @@ short.
 5. **Reuse.** Nothing is written twice or left without a use, per
    [Reuse and redundancy](#reuse-and-redundancy).
 6. **Convention compliance.** TypeScript and Medusa conventions, Admin form structure, UI copy.
-7. **Clarity.** Naming that states what a value represents; JSDoc where the conventions require it.
+7. **Clarity.** Bodies that read from top to bottom, naming that states what a value represents, and JSDoc where
+   the conventions require it.
 
 ## Repo-specific checks
 
-- **File layout by role.** Every file in scope passes the Layout check of `codee-ts-code-conventions`,
-  `references/code-layout.md`, one file at a time, with the questions `codee-medusa-admin-dashboard`
-  and `codee-medusa-backend-conventions` add for their folders. A domain review runs it on every file
-  of the domain, and a reviewer it delegates to loads `code-layout.md`. Each "no" is a finding.
+- **File layout by role.** For the question `layout`, every file in scope passes the Layout check of
+  `codee-ts-code-conventions`, `references/code-layout.md`, one file at a time, with the questions
+  `codee-medusa-admin-dashboard` and `codee-medusa-backend-conventions` add for their folders. A domain
+  review runs it on every file of the domain, and a reviewer it delegates to loads `code-layout.md`.
 - **Cache write without `clear({ key })` - blocker.** Also a blocker: a test cache mock that overwrites a
   live key. Background: [clear-a-cache-key-before-rewriting-it](.ai/lessons/clear-a-cache-key-before-rewriting-it.md).
 - **A migration file in the diff - blocker.** The one exception is the test module's
@@ -139,14 +168,19 @@ Each of these is a finding:
 - **Code without a use.** Only its own test uses an export, nobody sets an option, or a wrapper adds nothing.
   When the code is part of the public contract, a project outside the repository may use it, so the user
   decides whether it stays.
-- **A name that misleads.** The verb is not in the table of `codee-ts-code-conventions`, the name does not
-  say what the function returns, or two names in one domain are easily mistaken for each other.
+
+## Names that mislead
+
+For the question `names`, each of these is a finding: the verb is not in the table of
+`codee-ts-code-conventions`, the name does not say what the function returns or the value contains, or two
+names in one domain are easily mistaken for each other.
 
 ## The validation gate in review
 
-A review of a change or of the code a spec built is not complete until the gate in [SDLC.md](SDLC.md) has been run and its
-result reported. A review of a domain, files or a folder does not run it. A reviewer must not accept a claim that integration tests passed unless the report says they were
-run manually.
+A full review of a change or of the code a spec built is not complete until the gate in [SDLC.md](SDLC.md)
+has been run and its result reported. A review of a domain, files or a folder does not run it, nor does a
+review of some questions. A reviewer must not accept a claim that integration tests passed unless the report
+says they were run manually.
 
 ## Severity
 
@@ -154,7 +188,7 @@ run manually.
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | **Blocker** | Data loss, a silent-failure trap from the list above, a contract break, a security defect, or a contradiction of an active spec                                                    | Request changes.                                              |
 | **Major**   | A defect a user or a caller can reach, a copy whose difference from the other one is a bug, a missing test the altitude table requires, or a convention breach that will propagate | Request changes, unless the author states why it is deferred. |
-| **Minor**   | A copy that still behaves the same, a repeated sequence, code without a use, naming, comment density, small clarity wins                                                           | Note it. It does not hold the commit.                         |
+| **Minor**   | A copy that still behaves the same, a repeated sequence, code without a use, naming, a body that fails the Readability check, comment density                                      | Note it. It does not hold the commit.                         |
 
 When signals conflict, pick the higher severity and say why. A defect in code the change did not touch
 is reported apart, as pre-existing.
@@ -170,6 +204,7 @@ request for a review is also the order to write this note.
   - the confirmed findings, each with its file, its failure scenario, the direction of the fix, and its
     status: `open`, `fixed`, or `rejected` with the reason
   - the user's decisions
+  - the questions asked of each scope, with the commit they were asked at
   - what the review did not check
 - **A session that fixes a finding** reads the note before the fix and updates the status after it.
 - **Delete the note when no finding is open.** First move what stays true, such as the reason for a
@@ -180,15 +215,17 @@ request for a review is also the order to write this note.
 
 Keep the report short enough to read in a minute. The details are in the note. It has:
 
-1. **The verdict:** whether the scope is ready to merge, the number of open blockers and majors, and the
-   result of the gate.
+1. **The verdict:** the questions asked, and the number of open blockers and majors. A full review adds whether
+   the scope is ready to merge and the result of the gate.
 2. **The new findings:** one sentence for each blocker and major, saying what goes wrong for a user or a
-   caller. For the minor ones, only their number.
-3. **What was not checked:** files, sections of this file, skills and tests, each with the reason. Leave
+   caller. For the minor ones, only their number. A review of some questions lists the minor ones too, one line
+   for each file.
+3. **What was not checked:** the questions not asked, and files, skills and tests, each with the reason. Leave
    out what was checked.
 
 Add a table or a list of what was checked only when the user asks for it. A finding without a concrete
 failure path is a question, not a finding.
 
-For a finding of "Reuse and redundancy", the failure path is the list of the places that repeat the code, the
-search that found no use, or what a reader takes the name for.
+For a finding of `reuse`, the failure path is the list of the places that repeat the code, or the search
+that found no use. For `names`, it is what a reader takes the name for. For `readability`, it is the line and
+what a reader has to work out there.

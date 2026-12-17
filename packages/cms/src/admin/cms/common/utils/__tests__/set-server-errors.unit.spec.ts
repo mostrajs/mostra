@@ -51,6 +51,15 @@ describe("setServerErrors", () => {
     expect(setError).not.toHaveBeenCalled()
   })
 
+  it("gives a general message that starts with a field's name as a line, not to the field", () => {
+    const { lines, setError } = showErrors(
+      ": title: and description must differ"
+    )
+
+    expect(lines).toEqual(["title: and description must differ"])
+    expect(setError).not.toHaveBeenCalled()
+  })
+
   it("keeps the path no field has, and a message without a path as it is", () => {
     expect(
       showErrors("removed: Unknown field\nThe document is locked").lines

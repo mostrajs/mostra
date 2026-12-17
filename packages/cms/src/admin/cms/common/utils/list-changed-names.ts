@@ -1,4 +1,4 @@
-import { isSameValue } from "../../../../lib/field/is-same-value"
+import { isSameValue } from "../../../../lib/field/utils/is-same-value"
 import { normalizeEmptyValue } from "./normalize-empty-value"
 
 /**

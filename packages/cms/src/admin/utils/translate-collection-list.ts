@@ -4,6 +4,7 @@ import type {
   TranslatedText,
   TranslationOptions,
 } from "../../lib/config/types/text"
+import { isRecord } from "../../shared/object/is-record"
 
 /** i18next's `t`, as far as the walk calls it. */
 export type TranslateText = (
@@ -18,10 +19,7 @@ export type TranslateText = (
  * @returns Whether it is a translation.
  */
 const isTranslatedText = (value: unknown): value is TranslatedText =>
-  typeof value === "object" &&
-  value !== null &&
-  !Array.isArray(value) &&
-  (value as { type?: unknown }).type === "translation"
+  isRecord(value) && value.type === "translation"
 
 /**
  * Translates every translation inside a value, at any depth, and keeps everything else as it is.

@@ -2,6 +2,7 @@ import type { QueryConfig } from "@medusajs/framework/types"
 import type { DefaultsValue } from "./config-value"
 import type { ConfigText } from "./text"
 import type { ContentTypeConfig } from "./content-type"
+import type { EditMode } from "./edit-mode"
 import type { LayoutSectionConfig } from "./layout"
 import type { TableConfig } from "./table"
 import type { AreaConfig } from "./area"
@@ -105,7 +106,7 @@ export type CollectionConfig = ContentTypeConfig & {
      * @example
      * edit: "drawer"
      */
-    edit?: "page" | "drawer"
+    edit?: EditMode
     description?: ConfigText
     /**
      * The buttons in the header of the collection's table. A list replaces the defaults. A function of the

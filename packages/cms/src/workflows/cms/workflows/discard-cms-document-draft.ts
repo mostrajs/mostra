@@ -7,7 +7,7 @@ import {
 import { validateCmsDraftsStep } from "../steps/validate-cms-drafts"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
-import { prepareCmsDiscardStep } from "../steps/prepare-cms-discard"
+import { validateCmsDiscardStep } from "../steps/validate-cms-discard"
 import { updateCmsLatestVersionStep } from "../steps/update-cms-latest-version"
 import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
@@ -42,7 +42,7 @@ export type DiscardCmsDocumentDraftInput = {
  *   3. listCmsVersionsStep - reads the latest version
  *   4. validateCmsBaseVersionStep - refuses a discard from a version that is no longer the latest
  *   5. listCmsVersionsStep - reads the newest published version
- *   6. prepareCmsDiscardStep - picks it, or refuses a document with nothing to discard
+ *   6. validateCmsDiscardStep - refuses a document with nothing to discard, and returns that version
  *   7. updateCmsLatestVersionStep - makes it the latest
  *   8. emitEventStep - `cms.document.updated` with the collection, the id, `discard` and the row's status
  *   9. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
@@ -77,7 +77,7 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
       limit: 1,
       with_snapshot: true,
     }).config({ name: "list-cms-published-versions" })
-    const target = prepareCmsDiscardStep({
+    const target = validateCmsDiscardStep({
       stored,
       latest,
       published: transform(

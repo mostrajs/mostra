@@ -1,4 +1,5 @@
 import type { EditorThemeClasses } from "lexical"
+import { isRecord } from "../../../../../../../../shared/object/is-record"
 import { CORE_THEME } from "../../constants/editor-theme"
 import { EDITOR_FEATURES } from "../editor-features"
 
@@ -6,10 +7,10 @@ import { EDITOR_FEATURES } from "../editor-features"
  * Tells whether a theme value is a group of classes, such as `heading` or `list`, rather than a class.
  *
  * @param value - The value.
- * @returns Whether it is a plain object.
+ * @returns Whether it is an object.
  */
 const isThemeGroup = (value: unknown): value is EditorThemeClasses =>
-  typeof value === "object" && value !== null && !Array.isArray(value)
+  isRecord(value)
 
 /**
  * Merges one theme into another: a group both hold, such as `list`, is merged in turn, and any other

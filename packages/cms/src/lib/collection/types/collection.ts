@@ -3,6 +3,7 @@ import type { RegistryArea } from "../../area/types/area"
 import type { ClientBlock } from "../../block/types/block"
 import type { ClientText } from "../../config/types/text"
 import type { Labels } from "../../config/types/content-type"
+import type { EditMode } from "../../config/types/edit-mode"
 import type { TableConfig } from "../../config/types/table"
 import type {
   CollectionAction,
@@ -76,7 +77,7 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
      * Where a list's document is edited, or a singleton's sections that name no `edit`. The default is filled
      * in: `"page"` for a list, `"drawer"` for a singleton.
      */
-    edit: "page" | "drawer"
+    edit: EditMode
     description?: TText
     /** The form's sections, with their position and how each is edited filled in. */
     sections: RegistryLayoutSection<TText>[]
@@ -86,8 +87,8 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
   /** The columns a unique index covers alone, which a write must keep free among live documents. */
   unique: string[]
   areas: RegistryArea<TText>[]
-  /** What the config says a save checks together, the default filled in. */
-  validationScope: ValidationScopeMode
+  /** What the config's `validationScope` says a save checks together, the default filled in. */
+  validationScopeMode: ValidationScopeMode
   /** The validation scopes, with every field and area in exactly one of them. */
   validationScopes: ValidationScope[]
   /**
@@ -104,6 +105,6 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
   storeColumns: string[]
   /** What the collection's store routes hand to Medusa's `validateAndTransformQuery`. */
   storeQuery: StoreQuery
-  /** The schema of the Admin list's `filters`, from `prepareAdminListFilters`. */
+  /** The schema of the Admin list's `filters`, from `buildAdminListFilters`. */
   adminListFilters: z.ZodType
 }

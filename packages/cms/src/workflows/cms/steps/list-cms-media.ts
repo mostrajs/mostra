@@ -1,7 +1,7 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { getMediaProvider } from "../../../lib/registry/get-media-provider"
-import { getRegistry } from "../../../lib/registry/get-registry"
+import { getMediaProvider } from "../../../lib/registry/container/get-media-provider"
+import { getRegistry } from "../../../lib/registry/container/get-registry"
 import type {
   MediaList,
   MediaListQuery,

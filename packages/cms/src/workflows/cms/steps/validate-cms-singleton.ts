@@ -1,7 +1,7 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { SINGLETON_EXISTS_MESSAGE } from "../../../lib/collection/constants/singleton"
-import { getCollection } from "../../../lib/registry/get-collection"
+import { getCollection } from "../../../lib/registry/container/get-collection"
 
 export type ValidateCmsSingletonInput = {
   /** The collection's slug. */

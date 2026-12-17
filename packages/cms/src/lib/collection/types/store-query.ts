@@ -1,5 +1,9 @@
 import type { BaseEntity, QueryConfig } from "@medusajs/framework/types"
 import type { z } from "@medusajs/framework/zod"
+import type { RegistryField } from "../../field/types/field"
+import type { RegistryArea } from "../../area/types/area"
+import type { RegistryBlock } from "../../block/types/block"
+
 /** A store route's query: its schema and its query config, as `validateAndTransformQuery` takes them. */
 export type StoreRouteQuery = {
   schema: z.ZodType
@@ -10,4 +14,18 @@ export type StoreRouteQuery = {
 export type StoreQuery = {
   list: StoreRouteQuery
   retrieve: StoreRouteQuery
+}
+
+/** What `prepareStoreQuery` reads of a collection and the registry. */
+export type StoreQueryInput = {
+  /** The collection's fields, each with whether the store leaves it out. */
+  fields: RegistryField[]
+  /** The collection's columns the store answers, from `listStoreColumns`. */
+  columns: string[]
+  /** The collection's areas, with the block types each allows. */
+  areas: RegistryArea[]
+  /** The registry's block types, by slug, with their fields and areas. */
+  blocks: Record<string, Pick<RegistryBlock, "slug" | "fields" | "areas">>
+  /** How many levels of areas a document nests: its own areas are level 1. */
+  maxDepth: number
 }
