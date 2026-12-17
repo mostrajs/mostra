@@ -24,26 +24,30 @@ export const listAreaBlocks = <Type extends ShapeBlock>(
   areas: RegistryArea[],
   parent: Record<string, unknown> | null,
   prefix: string
-): PlacedBlock<Type>[] =>
-  areas.flatMap((area) => {
+): PlacedBlock<Type>[] => {
+  const placed: PlacedBlock<Type>[] = []
+
+  for (const area of areas) {
     const blocks = holder[area.name]
 
     if (!Array.isArray(blocks)) {
-      return []
+      continue
     }
 
-    return blocks.flatMap((block: unknown, index) => {
+    for (const [index, block] of blocks.entries()) {
       // A body that breaks its shape may hold anything here, which the schema reports.
       if (!isRecord(block)) {
-        return []
+        continue
       }
 
       const path = `${prefix}${area.name}.${index}`
       const type = findShapeBlock(shape.blocks, block.mostra_block_type)
+      const blockAreas = type?.areas ?? []
+      const nested = listAreaBlocks(shape, block, blockAreas, block, `${path}.`)
 
-      return [
-        { block, path, area, type, parent },
-        ...listAreaBlocks(shape, block, type?.areas ?? [], block, `${path}.`),
-      ]
-    })
-  })
+      placed.push({ block, path, area, type, parent }, ...nested)
+    }
+  }
+
+  return placed
+}

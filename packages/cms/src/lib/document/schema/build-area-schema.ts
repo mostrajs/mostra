@@ -3,13 +3,12 @@ import type {
   SchemaBlock,
   ObjectSchema,
 } from "../types/document-schema"
-import { addModelRules } from "./add-model-rules"
-import { addFieldRules } from "./add-field-rules"
+import { addAreaCountRules } from "./add-area-count-rules"
 import { buildFieldShape } from "./build-field-shape"
+import { buildObjectSchema } from "./build-object-schema"
 import type { RegistryArea } from "../../area/types/area"
 import type { z as zod } from "@medusajs/framework/zod"
 import { TOO_DEEP_MESSAGE } from "../constants/document-schema"
-import { formatAreaCountMessage } from "./utils/format-area-count-message"
 
 /**
  * Builds the schema of a block of a type its area allows: its fields, its areas, an optional `id`,
@@ -35,33 +34,26 @@ const buildBlockSchema = (
 
   const { z, rules, blockSchemas } = context
   const { fields } = block
-  const blockRules = {
+  const schemas =
+    blockSchemas && (blockSchemas[block.slug] ?? { fields: {}, model: {} })
+  const fieldShape = buildFieldShape(z, fields)
+  const areaShape = Object.fromEntries(
+    block.areas.map((area) => [
+      area.name,
+      buildAreaSchema(context, area, level + 1).optional(),
+    ])
+  )
+  const shape = {
+    id: z.string().optional(),
+    mostra_block_type: z.literal(block.slug),
+    ...fieldShape,
+    ...areaShape,
+  }
+  const schema = buildObjectSchema(z, shape, fields, {
     ...rules,
     partial: false,
-    schemas:
-      blockSchemas && (blockSchemas[block.slug] ?? { fields: {}, model: {} }),
-  }
-  const schema = addModelRules(
-    z,
-    addFieldRules(
-      z,
-      z.strictObject({
-        id: z.string().optional(),
-        mostra_block_type: z.literal(block.slug),
-        ...buildFieldShape(z, fields),
-        ...Object.fromEntries(
-          block.areas.map((area) => [
-            area.name,
-            buildAreaSchema(context, area, level + 1).optional(),
-          ])
-        ),
-      }),
-      fields,
-      blockRules
-    ),
-    fields,
-    blockRules
-  )
+    schemas,
+  })
 
   context.built.set(key, schema)
 
@@ -102,26 +94,15 @@ export const buildAreaSchema = (
   const item = z
     .looseObject({ mostra_block_type: z.string() })
     .superRefine((block, refinement) => {
-      const result = (
-        schemas.get(block.mostra_block_type) ?? keptBlock
-      ).safeParse(block)
+      const schema = schemas.get(block.mostra_block_type) ?? keptBlock
+      const { error } = schema.safeParse(block)
 
-      for (const issue of result.error?.issues ?? []) {
+      for (const issue of error?.issues ?? []) {
         refinement.addIssue({ ...issue })
       }
     })
 
-  if (rules.mode !== "publish") {
-    return z.array(item)
-  }
+  const list = z.array(item)
 
-  const min = area.minRows
-  const max = area.maxRows
-  const withMin = min
-    ? z.array(item).min(min, formatAreaCountMessage("minRows", min))
-    : z.array(item)
-
-  return max
-    ? withMin.max(max, formatAreaCountMessage("maxRows", max))
-    : withMin
+  return rules.mode === "publish" ? addAreaCountRules(list, area) : list
 }

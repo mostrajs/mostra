@@ -2,7 +2,7 @@ import type { RegistryField } from "../../../field/types/field"
 import type { MediaRecords } from "../../types/media-read"
 import { listHeldValues } from "./list-held-values"
 import { findMediaRecord } from "./find-media-record"
-import type { Media } from "../../../media-provider/types/media"
+import { listMediaRecords } from "./list-media-records"
 
 /**
  * Puts each media field's record in place of its value in a copy of the document or the block that
@@ -18,22 +18,22 @@ export const mapFieldRecords = (
   owner: Record<string, unknown>,
   fields: RegistryField[],
   records: MediaRecords
-): Record<string, unknown> => ({
-  ...owner,
-  ...Object.fromEntries(
-    fields
-      .filter(({ name }) => owner[name] !== null && owner[name] !== undefined)
-      .map((field) => {
-        const values = listHeldValues(owner[field.name])
+): Record<string, unknown> => {
+  const copy = { ...owner }
 
-        return [
-          field.name,
-          field.multiple
-            ? values
-                .map((value) => findMediaRecord(records, field.stores!, value))
-                .filter((record): record is Media => record !== undefined)
-            : (findMediaRecord(records, field.stores!, values[0]) ?? null),
-        ]
-      })
-  ),
-})
+  for (const { name, multiple, stores } of fields) {
+    const value = owner[name]
+
+    if (value === null || value === undefined) {
+      continue
+    }
+
+    const values = listHeldValues(value)
+
+    copy[name] = multiple
+      ? listMediaRecords(records, stores!, values)
+      : (findMediaRecord(records, stores!, values[0]) ?? null)
+  }
+
+  return copy
+}

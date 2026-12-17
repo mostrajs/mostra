@@ -25,41 +25,47 @@ export const mapAreas = <Type extends ShapeBlock>(
   parent: Record<string, unknown> | null,
   prefix: string,
   mapBlock: MapBlock<Type>
-): Record<string, unknown[]> =>
-  Object.fromEntries(
-    areas.flatMap((area) => {
-      const blocks = holder[area.name]
+): Record<string, unknown[]> => {
+  const mappedAreas: Record<string, unknown[]> = {}
 
-      if (!Array.isArray(blocks)) {
-        return []
+  for (const area of areas) {
+    const blocks = holder[area.name]
+
+    if (!Array.isArray(blocks)) {
+      continue
+    }
+
+    const mapped: unknown[] = []
+
+    for (const [index, block] of blocks.entries()) {
+      // A body that breaks its shape may hold anything here, which the schema reports.
+      if (!isRecord(block)) {
+        mapped.push(block)
+        continue
       }
 
-      const mapped = blocks.flatMap((block: unknown, index) => {
-        // A body that breaks its shape may hold anything here, which the schema reports.
-        if (!isRecord(block)) {
-          return [block]
-        }
+      const path = `${prefix}${area.name}.${index}`
+      const type = findShapeBlock(shape.blocks, block.mostra_block_type)
+      const blockAreas = mapAreas(
+        shape,
+        block,
+        type?.areas ?? [],
+        block,
+        `${path}.`,
+        mapBlock
+      )
+      const result = mapBlock(
+        { ...block, ...blockAreas },
+        { path, area, type, parent }
+      )
 
-        const path = `${prefix}${area.name}.${index}`
-        const type = findShapeBlock(shape.blocks, block.mostra_block_type)
-        const result = mapBlock(
-          {
-            ...block,
-            ...mapAreas(
-              shape,
-              block,
-              type?.areas ?? [],
-              block,
-              `${path}.`,
-              mapBlock
-            ),
-          },
-          { path, area, type, parent }
-        )
+      if (result !== null) {
+        mapped.push(result)
+      }
+    }
 
-        return result === null ? [] : [result]
-      })
+    mappedAreas[area.name] = mapped
+  }
 
-      return [[area.name, mapped]]
-    })
-  )
+  return mappedAreas
+}

@@ -20,20 +20,24 @@ export const buildStoreReadFields = (
   registry: Registry,
   selection: StoreSelection
 ): string[] => {
-  const columns = new Map<string, Set<string>>()
+  const fields = [...selection.columns, ...selection.paths]
+  const blockColumns = new Map<string, Set<string>>()
 
-  Object.values(selection.areas).forEach((area) =>
-    pushBlockColumns(area, columns)
-  )
+  if (hasSelectedAreas(selection)) {
+    fields.push(...AREA_ROW_FIELDS)
+  }
 
-  return [
-    ...selection.columns,
-    ...selection.paths,
-    ...(hasSelectedAreas(selection) ? AREA_ROW_FIELDS : []),
-    ...[...columns].flatMap(([slug, fields]) =>
-      [...fields].map(
-        (field) => `mostra_areas.${registry.blocks[slug].relation}.${field}`
-      )
-    ),
-  ]
+  for (const area of Object.values(selection.areas)) {
+    pushBlockColumns(area, blockColumns)
+  }
+
+  for (const [slug, columns] of blockColumns) {
+    const { relation } = registry.blocks[slug]
+
+    for (const column of columns) {
+      fields.push(`mostra_areas.${relation}.${column}`)
+    }
+  }
+
+  return fields
 }

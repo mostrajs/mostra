@@ -15,13 +15,15 @@ export const findMissingRelations = (
   document: Record<string, unknown>,
   related: Record<string, string[]>
 ): DocumentError[] =>
-  fields.flatMap(({ name, kind }) => {
-    const id = document[name]
+  fields
+    .filter(({ kind }) => kind === "relationship")
+    .flatMap(({ name }) => {
+      const id = document[name]
+      const hasId = typeof id === "string" && id !== ""
 
-    return kind === "relationship" &&
-      typeof id === "string" &&
-      id &&
-      !related[name]?.includes(id)
-      ? [{ path: name, message: `The document "${id}" was not found` }]
-      : []
-  })
+      if (!hasId || related[name]?.includes(id)) {
+        return []
+      }
+
+      return [{ path: name, message: `The document "${id}" was not found` }]
+    })

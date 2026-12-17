@@ -1,8 +1,43 @@
 import type { Registry } from "../../registry/types/registry"
-import type { DocumentAreaRow, DocumentBlock } from "../types/document-areas"
+import type {
+  DocumentAreaRow,
+  DocumentAreas,
+  DocumentBlock,
+} from "../types/document-areas"
 import type { RegistryArea } from "../../area/types/area"
 import { listAreaRowBlocks } from "./utils/list-area-row-blocks"
 import { findAreaRow } from "../utils/find-area-row"
+
+/**
+ * Builds the areas of one block, each under its name. A block whose areas would be past `maxDepth` gets none.
+ *
+ * @param registry - The resolved registry.
+ * @param rows - Every area row of the document.
+ * @param block - The block.
+ * @param level - The level of the block's areas: a document's own areas are level 1.
+ * @returns The block's areas.
+ */
+const buildBlockAreas = (
+  registry: Registry,
+  rows: DocumentAreaRow[],
+  block: DocumentBlock,
+  level: number
+): DocumentAreas => {
+  const blockAreas: DocumentAreas = {}
+
+  // A level past maxDepth is never written, so a deeper row is not read either.
+  if (level > registry.maxDepth) {
+    return blockAreas
+  }
+
+  for (const area of registry.blocks[block.mostra_block_type].areas) {
+    const row = findAreaRow(rows, area.name, block.id)
+
+    blockAreas[area.name] = buildAreaBlocks(registry, rows, area, row, level)
+  }
+
+  return blockAreas
+}
 
 /**
  * Builds the blocks of one area: ordered, typed, a block its area no longer allows marked
@@ -22,30 +57,19 @@ export const buildAreaBlocks = (
   area: RegistryArea,
   row: DocumentAreaRow | undefined,
   level: number
-): DocumentBlock[] =>
-  (row ? listAreaRowBlocks(registry, row) : []).map((block) => {
-    // A level past maxDepth is never written, so a deeper row is not read either.
-    const blockAreas =
-      level < registry.maxDepth
-        ? registry.blocks[block.mostra_block_type].areas
-        : []
-    const built: DocumentBlock = {
-      ...block,
-      ...Object.fromEntries(
-        blockAreas.map((blockArea) => [
-          blockArea.name,
-          buildAreaBlocks(
-            registry,
-            rows,
-            blockArea,
-            findAreaRow(rows, blockArea.name, block.id),
-            level + 1
-          ),
-        ])
-      ),
+): DocumentBlock[] => {
+  if (!row) {
+    return []
+  }
+
+  return listAreaRowBlocks(registry, row).map((block) => {
+    const blockAreas = buildBlockAreas(registry, rows, block, level + 1)
+    const built: DocumentBlock = { ...block, ...blockAreas }
+
+    if (!area.blocks.includes(block.mostra_block_type)) {
+      built.mostra_allowed = false
     }
 
-    return area.blocks.includes(block.mostra_block_type)
-      ? built
-      : { ...built, mostra_allowed: false }
+    return built
   })
+}

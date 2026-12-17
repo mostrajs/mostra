@@ -32,7 +32,10 @@ export const findDocumentErrors = (
   }: Partial<Omit<DocumentSchemaOptions, "schemas" | "blockSchemas">> = {}
 ): DocumentError[] => {
   const blocks = Object.values(registry.blocks)
-  const result = buildDocumentSchema(
+  const blockSchemas = Object.fromEntries(
+    blocks.map(({ slug, schemas }) => [slug, schemas])
+  )
+  const schema = buildDocumentSchema(
     z,
     {
       fields: collection.fields,
@@ -41,15 +44,9 @@ export const findDocumentErrors = (
       blocks,
       maxDepth: registry.maxDepth,
     },
-    {
-      ...options,
-      mode,
-      schemas: collection.schemas,
-      blockSchemas: Object.fromEntries(
-        blocks.map(({ slug, schemas }) => [slug, schemas])
-      ),
-    }
-  ).safeParse(document)
+    { ...options, mode, schemas: collection.schemas, blockSchemas }
+  )
+  const result = schema.safeParse(document)
 
   return result.success ? [] : buildDocumentErrors(result.error.issues)
 }

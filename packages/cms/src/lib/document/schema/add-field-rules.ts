@@ -2,8 +2,7 @@ import type { Zod, ObjectSchema, FieldRules } from "../types/document-schema"
 import type { AnyField } from "../../field/types/field"
 import { isChecked } from "./utils/is-checked"
 import { findFieldMessage } from "./utils/find-field-message"
-import { isInEmptyScope } from "../validation-scope/is-in-empty-scope"
-import { isRefusedByColumn } from "../../field/required/utils/is-refused-by-column"
+import { isFieldAccepted } from "./utils/is-field-accepted"
 import { isRecord } from "../../../shared/object/is-record"
 
 /**
@@ -30,11 +29,7 @@ export const addFieldRules = (
       (current, field) =>
         current.refine(
           (document: Record<string, unknown>) =>
-            (rules.partial && !(field.name in document)) ||
-            findFieldMessage(z, field, document[field.name], rules) ===
-              undefined ||
-            (isInEmptyScope(rules.scopes ?? [], fields, field.name, document) &&
-              !isRefusedByColumn(field, document[field.name])),
+            isFieldAccepted(z, field, fields, document, rules),
           {
             path: [field.name],
             error: (issue) =>

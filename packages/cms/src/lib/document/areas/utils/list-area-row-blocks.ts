@@ -12,16 +12,20 @@ import { StoredBlockRow } from "../../types/document-areas"
 export const listAreaRowBlocks = (
   registry: Registry,
   row: DocumentAreaRow
-): DocumentBlock[] =>
-  Object.values(registry.blocks)
-    .flatMap(({ slug, relation }) =>
-      ((row[relation] ?? []) as StoredBlockRow[]).map((block) => ({
-        ...block,
-        mostra_block_type: slug,
-      }))
-    )
-    .sort(
-      (first, second) =>
-        first.mostra_rank - second.mostra_rank ||
-        first.id.localeCompare(second.id)
-    )
+): DocumentBlock[] => {
+  const blocks: (StoredBlockRow & DocumentBlock)[] = []
+
+  for (const { slug, relation } of Object.values(registry.blocks)) {
+    const blockRows = (row[relation] ?? []) as StoredBlockRow[]
+
+    for (const blockRow of blockRows) {
+      blocks.push({ ...blockRow, mostra_block_type: slug })
+    }
+  }
+
+  return blocks.sort(
+    (first, second) =>
+      first.mostra_rank - second.mostra_rank ||
+      first.id.localeCompare(second.id)
+  )
+}

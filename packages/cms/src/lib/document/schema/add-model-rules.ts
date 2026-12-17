@@ -2,7 +2,7 @@ import type { Zod, ObjectSchema, FieldRules } from "../types/document-schema"
 import type { AnyField } from "../../field/types/field"
 import { listModeSchemas } from "./utils/list-mode-schemas"
 import { isChecked } from "./utils/is-checked"
-import { buildRuleValues } from "./build-rule-values"
+import { findRuleIssues } from "./find-rule-issues"
 import { isRecord } from "../../../shared/object/is-record"
 
 /**
@@ -54,17 +54,13 @@ export const addModelRules = (
   return schema.superRefine(
     (values: Record<string, unknown>, context) => {
       for (const rule of modelRules) {
-        const ruleValues = buildRuleValues(z, rule, fields, values, isSkipped)
-        const issues = (rule.safeParse(ruleValues).error?.issues ?? []).filter(
-          (issue) => !isSkipped(issue.path[0])
-        )
+        const issues = findRuleIssues(z, rule, fields, values, isSkipped)
 
-        for (const issue of issues) {
-          context.addIssue({
-            code: "custom",
-            path: isField(issue.path[0]) ? [issue.path[0]] : [],
-            message: issue.message,
-          })
+        for (const { path, message } of issues) {
+          const [key] = path
+          const fieldPath = isField(key) ? [key] : []
+
+          context.addIssue({ code: "custom", path: fieldPath, message })
         }
 
         if (issues.length) {

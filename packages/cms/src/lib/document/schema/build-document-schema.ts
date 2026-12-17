@@ -11,9 +11,8 @@ import type { ModelSchemas } from "../../field/types/field-schemas"
 import type { ValidationScope } from "../../layout/types/validation-scope"
 import { isChecked } from "./utils/is-checked"
 import { buildFieldShape } from "./build-field-shape"
-import { addFieldRules } from "./add-field-rules"
-import { addModelRules } from "./add-model-rules"
 import { buildAreaSchema } from "./build-area-schema"
+import { buildObjectSchema } from "./build-object-schema"
 
 /** How `buildDocumentSchema` checks a document. */
 export type DocumentSchemaOptions = {
@@ -111,7 +110,8 @@ export const buildDocumentSchema = (
     maxDepth: collection.maxDepth ?? 1,
     built: new Map(),
   }
-  const areas = Object.fromEntries(
+  const fieldShape = buildFieldShape(z, fields, checked)
+  const areaShape = Object.fromEntries(
     (collection.areas ?? []).map((area) => [
       area.name,
       isChecked(checked, area.name)
@@ -120,15 +120,5 @@ export const buildDocumentSchema = (
     ])
   )
 
-  return addModelRules(
-    z,
-    addFieldRules(
-      z,
-      z.strictObject({ ...buildFieldShape(z, fields, checked), ...areas }),
-      fields,
-      rules
-    ),
-    fields,
-    rules
-  )
+  return buildObjectSchema(z, { ...fieldShape, ...areaShape }, fields, rules)
 }
