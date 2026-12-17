@@ -25,6 +25,14 @@ const days: Field = {
   nullable: true,
   required: "always",
 }
+const featured: Field = {
+  name: "featured",
+  label: "Featured",
+  kind: "boolean",
+  searchable: false,
+  nullable: true,
+  required: "always",
+}
 const questions = { name: "questions", label: "Questions", blocks: ["tip"] }
 
 describe("isSectionComplete", () => {
@@ -39,6 +47,18 @@ describe("isSectionComplete", () => {
       true
     )
   })
+
+  it.each([null, false, true])(
+    "needs nothing more for a required switch stored as %p",
+    (value) => {
+      const card = { fields: [title, featured], areas: [] }
+      const scopes = [{ names: ["title", "featured"] }]
+
+      expect(
+        isSectionComplete(card, scopes, { title: "Help", featured: value })
+      ).toBe(true)
+    }
+  )
 
   it("needs a required field of an optional scope only while the scope is filled in part", () => {
     const card = { fields: [title, note, days], areas: [] }

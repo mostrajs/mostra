@@ -6,7 +6,8 @@ import type { SectionCard } from "./list-section-cards"
 /**
  * Tells whether a singleton's section has all it needs: a value in every required field, and as many
  * blocks in each area as its `minRows`. A required field of an optional validation scope, such as a tab
- * with `validationScope`, counts only while something in that scope is filled, as at a save.
+ * with `validationScope`, counts only while something in that scope is filled, as at a save. A switch
+ * always has a value, as one stored as `null` is off.
  *
  * @param card - The section's card, with its fields and areas.
  * @param scopes - The singleton's validation scopes.
@@ -21,6 +22,7 @@ export const isSectionComplete = (
   fields.every(
     (field) =>
       !field.required ||
+      field.kind === "boolean" ||
       isFilled(field, values[field.name]) ||
       isInEmptyScope(scopes, fields, field.name, values)
   ) &&
