@@ -19,12 +19,12 @@ type LayoutTabsProps<TValues extends FieldValues> = {
 }
 
 /**
- * Shows a form's items in tabs, one tab at a time, the first one open, each tab's label with how many
- * errors its items hold or the mark of an incomplete part, and its description and hint above them. Every tab stays mounted, hidden while another is
- * open, so what the editor did in it is kept. The open tab is the component's state, so a closed tab
- * hides through `hidden`, a class the dashboard's own styles hold: the Admin's Tailwind never reads a
- * plugin's built bundle, and a class only the plugin uses, such as `data-[state=inactive]:hidden`, is
- * never generated.
+ * Shows a form's items in tabs, one tab at a time, the first one open. Each tab's label has how many errors
+ * its items hold or the mark of an incomplete part. The tab's description and hint are above the items. Every
+ * tab stays mounted, hidden while another is open, so what the editor did in it is kept. The open tab is the
+ * component's state, so a closed tab hides through `hidden`, a class the dashboard's own styles hold. The
+ * Admin's Tailwind never reads a plugin's built bundle. So a class only the plugin uses, such as
+ * `data-[state=inactive]:hidden`, is never generated.
  *
  * @param props - The form, the path the items sit under, the tabs, the hook that describes
  * one and how the form renders one.

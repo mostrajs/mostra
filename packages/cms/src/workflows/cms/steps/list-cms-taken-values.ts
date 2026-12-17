@@ -21,12 +21,11 @@ type List = (
 /**
  * Reads which values of the collection's unique columns are taken by live documents.
  *
- * A column with a submitted value is looked up by that value, an empty slug column by the slug its
- * field's `serverTransform` builds from the source, or from the source's `defaultValue` when a new
- * document leaves it out. Either is looked up with any `-<n>` suffix as well, so a free value can be
- * picked or suggested. Soft-deleted documents are left out by the generated list method, so their
- * values are free, and so is the edited document's when `id` names it. Without anything to look up,
- * nothing is read.
+ * A column with a submitted value is looked up by that value. An empty slug column is looked up by the slug
+ * its field's `serverTransform` builds from the source. When a new document leaves the source out, its
+ * `defaultValue` takes its place. Either is looked up with any `-<n>` suffix as well, so a free value can be
+ * picked or suggested. Soft-deleted documents are left out by the generated list method, so their values are
+ * free, and so is the edited document's when `id` names it. Without anything to look up, nothing is read.
  */
 export const listCmsTakenValuesStep = createStep(
   "list-cms-taken-values",

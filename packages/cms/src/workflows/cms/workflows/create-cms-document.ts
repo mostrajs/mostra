@@ -51,9 +51,9 @@ export type CreateCmsDocumentInput = {
  *      free value, stamps the authorship
  *   6. listCmsDocumentMediaStep - reads the media records the submitted values name
  *   7. listCmsRelatedDocumentsStep - reads the live documents the submitted relationships name
- *   8. validateCmsDocumentStep - checks the shape, the areas included, refuses a taken unique value, a
- *      media value without a record and a relationship naming no live document; as a publish without
- *      drafts. A list's document is checked whole, a singleton's by the validation scopes `document`
+ *   8. validateCmsDocumentStep - checks the shape, the areas included, as a publish without drafts. It
+ *      refuses a taken unique value, a media value without a record and a relationship naming no live
+ *      document. A list's document is checked whole, a singleton's by the validation scopes `document`
  *      touches, the filled slugs and the columns that need a value
  *   9. prepareCmsWriteStep - generates the ids and decides the create calls, `published` without drafts
  *   10. the `validate` hook - a host's handler, given the input, the collection and `document: null`,

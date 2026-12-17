@@ -69,7 +69,7 @@ export const buildValueSchema = (
         }
       )
     case "relationship":
-      // The Admin sends an emptied field as `null`; an empty id would reach the foreign key.
+      // The Admin sends an emptied field as `null`. An empty id would reach the foreign key.
       return buildTextSchema(z, { multiline: false }).refine(
         (id) => id !== "",
         { message: "Send null for no document, not an empty id" }

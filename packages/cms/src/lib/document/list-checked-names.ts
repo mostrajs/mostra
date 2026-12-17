@@ -1,8 +1,8 @@
 import type { ValidationScope } from "../layout/types/validation-scope"
 
 /**
- * Lists the fields and areas a change of some of them makes a save check: every name of each validation
- * scope that has one of the changed names.
+ * Lists the fields and areas a change of some of them makes a save check. They are every name of each
+ * validation scope that has one of the changed names.
  *
  * @param scopes - The collection's validation scopes.
  * @param names - The changed fields and areas. A name in no scope adds nothing.

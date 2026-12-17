@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test"
 
 /**
- * Answers the page's reads of a collection's documents as if it had none, for a test of an editor whose page
- * was open before a colleague saved the first document of a singleton.
+ * Answers the page's reads of a collection's documents as if it had none. It is for a test of an editor whose
+ * page was open before a colleague saved the first document of a singleton.
  *
  * @param page - The page.
  * @param collection - The collection's slug.

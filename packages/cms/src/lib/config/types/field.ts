@@ -253,8 +253,8 @@ type UrlField = FieldBase &
 type RichTextField = FieldBase & {
   type: "richtext"
   /**
-   * The features the field offers and a save accepts, written with the plugin's factories: a list,
-   * which replaces the config's, or a function, run once at start, of `defaultFeatures`, the built-in
+   * The features the field offers and a save accepts, written with the plugin's factories. A list replaces
+   * the config's. A function runs once, when the CMS is first used. It gets `defaultFeatures`, the built-in
    * ones, and `rootFeatures`, the config's `richText.features`, e.g. `({ rootFeatures }) =>
    * [...rootFeatures.filter((feature) => feature.key !== "heading"), HeadingFeature({
    * enabledHeadingSizes: ["h2"] })]`. Of two features with one key, the last wins.

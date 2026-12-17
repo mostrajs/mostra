@@ -2,9 +2,9 @@ import { findDefaultValue } from "./find-default-value"
 import type { AnyField } from "./types/field"
 
 /**
- * Adds to the values of a new document or a new block every field they leave out: its default, or `null`
- * for a field that starts empty, so the model's own default never reaches a listed column. A value that
- * is sent stays, `null` included.
+ * Adds to the values of a new document or a new block every field they leave out. The field gets its default,
+ * or `null` when it starts empty, so the model's own default never reaches a listed column. A value that is
+ * sent stays, `null` included.
  *
  * @param fields - The model's fields.
  * @param values - The submitted values, which may hold more than the fields.

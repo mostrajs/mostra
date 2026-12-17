@@ -6,7 +6,7 @@ const PACKAGE_DIR = path.join(__dirname, "../../..")
 /**
  * Builds what the tests add to the Admin's Vite config. Vite looks for the packages of the whole Admin when
  * it starts. Left to itself, it finds those of a lazy part, such as the rich text editor, when a page first
- * opens it, and then reloads the page in the middle of a test.
+ * opens it. Then it reloads the page in the middle of a test.
  *
  * @returns The options, over Medusa's own.
  */

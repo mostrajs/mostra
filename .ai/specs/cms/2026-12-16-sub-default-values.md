@@ -86,9 +86,10 @@ Paths are written from `packages/cms/`.
   workflow stores what the Admin would. A first save of one section stores the defaults of the others.
 - **V3. The key is `defaultValue`, on the field (user, 2026-12-16).** It is Payload's name and place. It is a data key,
   beside `type` and `options`, as it changes what is stored.
-- **V4. A static value (user, 2026-12-16).** Payload also takes a function. A function of the CMS's config runs once at
-  start (D40), which would give every document the date of the start. A function that runs for each document can be
-  added later under a key of its own, such as `serverDefaultValue`, as the other functions of a field are named.
+- **V4. A static value (user, 2026-12-16).** Payload also takes a function. A function of the CMS's config runs once,
+  when the CMS is first used (D40), which would give every document the date of that moment. A function that runs for
+  each document can be added later under a key of its own, such as `serverDefaultValue`, as the other functions of a
+  field are named.
 - **V5. The types that take it (user, 2026-12-16):** `text`, `textarea`, `number`, `boolean`, `date`, `select`, `combobox`,
   `text_list` and `url`. A slug has its source. A file and a related document are ids of one database, so a
   config could not name them for every environment. Rich text may follow.

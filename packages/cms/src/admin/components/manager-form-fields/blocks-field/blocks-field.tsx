@@ -48,8 +48,8 @@ const labelBySlug = (slug: string): string => slug
  * Each item holds its type under `mostra_block_type` and, once saved, its id under `id`. An error at the
  * list's path shows under the list, and one at an item's path in its card.
  *
- * While the form is locked, no item can be added, moved or removed. A save finds the items it uploads
- * files for and gives ids to by their place in the list, so the list must not change until it ends.
+ * While the form is locked, no item can be added, moved or removed. A save finds the items it uploads files
+ * for and gives ids to by their place in the list. So the list must not change until the save ends.
  *
  * @param props - The form, the list's path and label, the types, the label of a type not offered, the
  * new item's values, and what draws an item's content.

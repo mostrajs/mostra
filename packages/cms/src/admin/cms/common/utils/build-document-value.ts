@@ -54,7 +54,7 @@ const toBlockValue = (
  *
  * @param collection - The collection the document belongs to, whole.
  * @param document - The form's `document` values.
- * @param storedValues - The stored document's values, in the form's shape; none for a new document.
+ * @param storedValues - The stored document's values, in the form's shape. A new document has none.
  * @returns The document as a component reads it.
  */
 export const buildDocumentValue = (

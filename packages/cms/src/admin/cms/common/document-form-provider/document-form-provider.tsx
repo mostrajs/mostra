@@ -37,8 +37,8 @@ type DocumentFormContextValue = {
     fields: Record<string, unknown>
   ) => Record<string, unknown> | undefined
   /**
-   * The validation scopes a save of the form takes empty or complete, such as a tab with
-   * `validationScope`; none in the create form, as a create is checked whole.
+   * The validation scopes a save of the form takes empty or complete, such as a tab with `validationScope`.
+   * The create form has none, as a create is checked whole.
    */
   optionalScopes: ValidationScope[]
   /** Called with whether a unique field's current value is taken. */
@@ -64,17 +64,17 @@ type DocumentFormProviderProps = Omit<
 const DocumentFormContext = createContext<DocumentFormContextValue | null>(null)
 
 /**
- * Hands a document form's fields and its live validation the form, the collection, the edited document's
- * id, and what the live checks share. Every value is stable across the form's renders, so the fields reading it render only
- * when one of them changes. It checks the errors of an optional validation scope again when the scope
- * changes. It also hands a host's components the whole document, the form's values
- * over the stored ones, through the context `useDocumentValue` reads, which every copy of
- * `admin-extensions` shares.
+ * Hands a document form's fields and its live validation the form, the collection, the edited document's id,
+ * and what the live checks share. Every value is stable across the form's renders, so the fields reading it
+ * render only when one of them changes. It checks the errors of an optional validation scope again when the
+ * scope changes. It also hands a host's components the whole document, the form's values over the stored
+ * ones. They read it through the context of `useDocumentValue`, which every copy of `admin-extensions`
+ * shares.
  *
- * It locks the fields and the blocks while an action on a document runs, such as a save or a publish, so
+ * It locks the fields and the blocks while an action on a document runs, such as a save or a publish. So
  * nothing the editor does meets the answer halfway.
  *
- * @param props - The form, the collection, the edited document's id, the values the form wrote, the
+ * @param props - The form, the collection, the edited document's id and the values the form wrote. Then the
  * callbacks for taken values and server errors, the whole collection, the stored values, and the form's
  * content.
  */
@@ -151,8 +151,8 @@ export const DocumentFormProvider = ({
 /**
  * Reads what the fields of the document form the component sits in share.
  *
- * @returns The form, the collection, the edited document's id, the values the form wrote, the optional
- * validation scopes, and the callbacks for taken values and server errors.
+ * @returns The form, the collection, the edited document's id and the values the form wrote. Also the
+ * optional validation scopes, and the callbacks for taken values and server errors.
  * @throws When the component sits outside a `DocumentFormProvider`.
  */
 export const useDocumentForm = (): DocumentFormContextValue => {

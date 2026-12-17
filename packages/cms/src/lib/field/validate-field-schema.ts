@@ -58,8 +58,8 @@ const findSchemaValueType = (
 }
 
 /**
- * Checks one of a field's schemas: a Zod schema describing values of the type the plugin hands it, so
- * `z.number()` on a text column fails at start rather than at the first save.
+ * Checks one of a field's schemas: a Zod schema describing values of the type the plugin hands it. So
+ * `z.number()` on a text column is an error of the config, and not of the first save.
  *
  * @param field - The field.
  * @param key - The config's key the schema sits under.

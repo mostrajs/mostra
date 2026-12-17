@@ -2,9 +2,9 @@ import { buildConfigError } from "../config/build-config-error"
 import type { CollectionConfig } from "../config/types/collection"
 
 /**
- * Checks that a singleton has no drafts, whose status, publish and history its page does not have, and a
- * label on every section, which titles the section in either edit mode, so a switch of the mode never
- * breaks the config.
+ * Checks that a singleton has no drafts, whose status, publish and history its page does not have. It also
+ * checks for a label on every section. The label titles the section in either edit mode, so a switch of the
+ * mode never breaks the config.
  *
  * @param config - The collection's config.
  * @param path - Where the config sits, for error messages.

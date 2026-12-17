@@ -15,7 +15,7 @@ Every review is a full one, whatever words ask for it. Only the user makes it sm
 scope or a section to leave out.
 
 The stack under review: a Medusa v2 plugin in TypeScript, built with `medusa plugin:build`, with Admin
-extensions in React, tested with Jest.
+extensions in React. It is tested with Jest, and its Admin also with Playwright, in a browser.
 
 ## What a review covers
 

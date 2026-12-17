@@ -2,11 +2,11 @@ import type { ClientCollection } from "../../../../lib/collection/types/collecti
 import { listSectionNames } from "./list-section-names"
 
 /**
- * Reduces a collection to the sections a form edits, with the fields and areas they hold, so the form's
+ * Reduces a collection to the sections a form edits, with the fields and areas they hold. So the form's
  * defaults, schema and body leave every other section out.
  *
  * @param collection - The collection.
- * @param keys - The keys of the sections the form edits; every section when left out.
+ * @param keys - The keys of the sections the form edits, or every section when left out.
  * @returns The reduced collection, or the collection itself without `keys`.
  */
 export const pickFormSections = (

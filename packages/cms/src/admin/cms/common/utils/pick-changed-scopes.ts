@@ -3,10 +3,9 @@ import { listCheckedNames } from "../../../../lib/document/list-checked-names"
 import { listChangedNames } from "./list-changed-names"
 
 /**
- * Picks the part of a form's values a save checks and sends: the fields of each validation scope the
- * editor changed, the empty ones included, so the server sees what the editor sees. When nothing
- * changed, it picks every field the form shows, so an untouched form with an empty required field does
- * not pass.
+ * Picks the part of a form's values a save checks and sends: the fields of each validation scope the editor
+ * changed. The empty ones are included, so the server sees what the editor sees. When nothing changed, it
+ * picks every field the form shows, so an untouched form with an empty required field does not pass.
  *
  * An area is picked only when its own blocks changed, so the server keeps the rows of any other.
  *

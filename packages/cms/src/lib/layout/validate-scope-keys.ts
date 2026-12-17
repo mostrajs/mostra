@@ -93,8 +93,8 @@ const validateNodeScopes = (
 }
 
 /**
- * Checks every `validationScope` in a form's sections: only a tab, a collapsible or a group takes it,
- * as `true`, and none does where the whole document or a block is checked together.
+ * Checks every `validationScope` in a form's sections. Only a tab, a collapsible or a group takes it, as
+ * `true`. None does where the whole document or a block is checked together.
  *
  * @param sections - The `admin.sections`, their texts prepared and their tree checked.
  * @param scope - What the collection checks together, or `block` for the sections of a block's card.

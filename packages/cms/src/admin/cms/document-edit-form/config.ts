@@ -37,9 +37,8 @@ const buildBlockDefaults = (
 }
 
 /**
- * Builds the values a document's form starts from: its fields' values and each area's blocks at any
- * depth, an area without blocks as an empty list. Before the document exists, its fields have their
- * defaults.
+ * Builds the values a document's form starts from: its fields' values and each area's blocks at any depth. An
+ * area without blocks is an empty list. Before the document exists, its fields have their defaults.
  *
  * @param collection - The document's collection, reduced to what the form edits, or whole for the values
  * of the whole document.

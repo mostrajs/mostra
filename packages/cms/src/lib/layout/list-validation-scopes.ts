@@ -46,15 +46,15 @@ const pushScopeNames = (
 }
 
 /**
- * Lists a collection's validation scopes: one per section, without the tabs, collapsibles and groups
- * that are scopes of their own, or one of the whole document. An area belongs to its section's scope. A
- * slug is a scope of its own wherever the form shows it, as the server fills it from a field that may be in
- * another part, and neither may make the fields around the other required.
+ * Lists a collection's validation scopes: one per section, or one of the whole document. A section's scope
+ * leaves out the tabs, collapsibles and groups that are scopes of their own. An area belongs to its section's
+ * scope. A slug is a scope of its own wherever the form shows it. The server fills it from a field that may
+ * be in another part, and neither may make the fields around the other required.
  *
  * @param sections - The collection's sections, checked, with every field and area in one of them.
  * @param mode - What the collection checks together.
- * @param fields - The names the scopes depend on, none when left out: `slugs`, the slug fields, and
- * `requiredColumns`, the fields whose column the model requires, which keep a part from being left empty.
+ * @param fields - The names the scopes depend on, none when left out. `slugs` are the slug fields.
+ * `requiredColumns` are the fields whose column the model requires, which keep a part from being left empty.
  * @returns The scopes, each with a name at least.
  */
 export const listValidationScopes = (

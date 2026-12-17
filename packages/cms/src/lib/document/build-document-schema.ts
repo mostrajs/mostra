@@ -21,9 +21,8 @@ export type DocumentSchemaOptions = {
   /** `shape` for every write, `publish` for a published document. */
   mode: DocumentSchemaMode
   /**
-   * The body is checked before the server fills each empty field that has a `from` column and each field
-   * left out that has a default, so such a field is not required yet. The server checks it again once
-   * filled.
+   * The body is checked before the server fills each empty field that has a `from` column and each field left
+   * out that has a default. So such a field is not required yet. The server checks it again once filled.
    */
   beforeFill?: boolean
   /**
@@ -78,7 +77,7 @@ type FieldRules = {
   mode: DocumentSchemaOptions["mode"]
   beforeFill: boolean
   partial: boolean
-  /** The fields to check, by name; every one when left out, as a block's are. */
+  /** The fields to check, by name. All are checked when it is left out, as a block's are. */
   checked?: string[]
   /** Whether a model's rule is left out at a field outside `checked`. */
   skipUnchecked?: boolean
@@ -194,14 +193,14 @@ const isObjectPayload = (payload: { value: unknown }): boolean =>
   typeof payload.value === "object" && payload.value !== null
 
 /**
- * Finds what a field's value breaks beyond its type, the one check of a field the shape cannot make. An
- * empty value - missing, `null`, `""` or `[]` - reaches the field's schemas as `null`, with `Required`
- * as the message of an issue the schema gives none; without schemas, as in the Admin, the field's word
- * decides, `publish` at a publish only. An empty value that is sent is refused too when the column is not
- * nullable, whatever the schemas say. A slug the server fills from its source, and a field left out that
- * has a default, are not required before they are filled. A filled value of the field's type reaches its
- * schemas with their own messages, a date as its ISO text. A value of another type is left to the shape's
- * error. A publish runs the schema of a publish after the one of every save.
+ * Finds what a field's value breaks beyond its type, the one check of a field the shape cannot make. An empty
+ * value - missing, `null`, `""` or `[]` - reaches the field's schemas as `null`. An issue the schema gives no
+ * message has `Required`. Without schemas, as in the Admin, the field's word decides, `publish` at a publish
+ * only. An empty value that is sent is refused too when the column is not nullable, whatever the schemas say.
+ * A slug the server fills from its source, and a field left out that has a default, are not required before
+ * they are filled. A filled value of the field's type reaches its schemas with their own messages, a date as
+ * its ISO text. A value of another type is left to the shape's error. A publish runs the schema of a publish
+ * after the one of every save.
  *
  * @param z - The Zod instance of the caller.
  * @param field - The field.
@@ -296,10 +295,10 @@ const addFieldRules = (
 }
 
 /**
- * Builds the values a model's rule gets: every field of the model by name, an empty value as `null` and
- * a date as its ISO text, as a field's schema gets them. A field whose issues are left out gives `null`
- * too when the rule cannot read its value, such as an option the config has dropped, as the rule would
- * not run and nothing would say so.
+ * Builds the values a model's rule gets: every field of the model by name. An empty value is `null` and a
+ * date is its ISO text, as a field's schema gets them. A field whose issues are left out gives `null` too
+ * when the rule cannot read its value, such as an option the config has dropped. Otherwise the rule would not
+ * run and nothing would say so.
  *
  * @param z - The Zod instance of the caller.
  * @param rule - The rule.
@@ -333,14 +332,14 @@ const buildRuleValues = (
   )
 
 /**
- * Adds to an object's schema its model's own rules over its fields together: the one of every save,
- * then, at a publish and only when no issue of the first stays, the one of a publish. A rule runs once
- * no checked field of the model has an issue, so a field is reported once, and beside the issues of
- * anything else, a block's included. It gets every field, those outside `checked` too. An issue whose
- * path starts with a field lands at that field; any other at the object. With `skipUnchecked`, an issue
- * at a field outside `checked` is left out. The rules need the values once the server filled them, so a
- * `beforeFill` check leaves them to the server's later check, and a `partial` one the document's rules,
- * a block being checked whole.
+ * Adds to an object's schema its model's own rules over its fields together. The rule of every save comes
+ * first. The rule of a publish follows at a publish, only when no issue of the first stays. A rule runs once
+ * no checked field of the model has an issue, so a field is reported once. It runs beside the issues of
+ * anything else, a block's included. It gets every field, those outside `checked` too. An issue whose path
+ * starts with a field lands at that field, and any other at the object. With `skipUnchecked`, an issue at a
+ * field outside `checked` is left out. The rules need the values once the server filled them, so a
+ * `beforeFill` check leaves them to the server's later check. A `partial` check leaves out the document's
+ * rules alone, as a block is checked whole.
  *
  * @param z - The Zod instance of the caller.
  * @param schema - The object's schema, its field rules included.
@@ -526,14 +525,14 @@ const buildAreaSchema = (
  * Builds the validation schema of a document: its own columns and, when the collection is given with
  * them, its areas.
  *
- * Unknown keys, a column the config lists as no field included, are refused. Every field's type is
- * optional and nullable, and what its value breaks beyond its type is checked apart, so a missing value
- * is reported next to the type errors of the other fields: the server runs the fields' schemas, an empty
- * value as `null` with `Required` unless a schema says otherwise, and the Admin, which has none, a
- * field's word. An area key absent from the body is not checked; a block is checked whole,
- * its areas at any depth down to `maxDepth` included, `partial` and `checked` reaching only the
- * document's own keys. Only the fields and areas in `checked` are checked, and the collection's rules
- * still read the others. With `scopes`, an optional validation scope passes empty or complete.
+ * Unknown keys, a column the config lists as no field included, are refused. Every field's type is optional
+ * and nullable, and what its value breaks beyond its type is checked apart. So a missing value is reported
+ * next to the type errors of the other fields. The server runs the fields' schemas, an empty value as `null`
+ * with `Required` unless a schema says otherwise. The Admin, which has none, checks a field's word. An area
+ * key absent from the body is not checked. A block is checked whole, its areas at any depth down to
+ * `maxDepth` included. `partial` and `checked` reach only the document's own keys. Only the fields and areas
+ * in `checked` are checked, and the collection's rules still read the others. With `scopes`, an optional
+ * validation scope passes empty or complete.
  *
  * @param z - The Zod instance of the caller: the backend's or the Admin's.
  * @param collection - The fields, the areas with the block types they reach, `maxDepth` and whether it

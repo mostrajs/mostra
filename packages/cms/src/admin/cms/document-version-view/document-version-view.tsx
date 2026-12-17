@@ -46,7 +46,7 @@ type DocumentVersionViewProps = {
  * until it is published. It waits while the form holds unsaved changes and while another action on the
  * document runs, and the latest version has nothing to restore.
  *
- * @param props - The collection, the document and version ids, the form's version and state, and the
+ * @param props - The collection, the document and version ids, and the form's version and state. Then the
  * callbacks to go back, for a restore, and to report an outdated form.
  */
 export const DocumentVersionView = ({

@@ -14,8 +14,8 @@ const SINGLETON_QUERY = { limit: 1, offset: 0 }
  * reads of `useDocuments` and `useDocument`.
  *
  * @param collections - The singletons' slugs.
- * @returns Each singleton's document by slug, `null` before its first save; `undefined` while any
- * loads; whether all of them were read since the component opened, not taken from the query cache; and the
+ * @returns Each singleton's document by slug, `null` before its first save, or `undefined` while any loads.
+ * Also whether all of them were read since the component opened, not taken from the query cache, and the
  * first error of the requests.
  */
 export const useSingletonDocuments = (

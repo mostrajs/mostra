@@ -10,16 +10,16 @@ type SingletonSectionCardProps = {
   card: SectionCard
   /** The values shown: the document's, or the defaults of its fields before the first save. */
   values: Record<string, unknown>
-  /** Whether the section has all it needs; the card says so when it has not. */
+  /** Whether the section has all it needs. The card says so when it has not. */
   isComplete: boolean
   /** The Admin path **Edit** opens: the section's drawer or page, or the singleton's page. */
   editPath: string
 }
 
 /**
- * Shows one section of a singleton read-only: its label and description with **Edit** and, while
- * something it needs is missing, a badge, then a row per field with its value by its kind and a row per
- * area with its number of blocks.
+ * Shows one section of a singleton read-only. At the top are its label and description with **Edit** and,
+ * while something it needs is missing, a badge. Below is a row per field with its value by its kind, and a
+ * row per area with its number of blocks.
  *
  * @param props - The card, the values it shows, whether the section is complete, and where it is edited.
  */

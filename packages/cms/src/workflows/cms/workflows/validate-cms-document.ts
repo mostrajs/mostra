@@ -31,10 +31,10 @@ export type ValidateCmsDocumentWorkflowInput = {
  * Checks a document as a save would, without writing it, and returns every problem, so the Admin can
  * show the server's rules - the fields' `serverValidation` schemas among them - while the editor types.
  *
- * With an `id`, the columns are checked over what the form edits: the stored row, or, with drafts, the
- * latest version's content over it, checked for its shape as the save of a draft is. The validation
- * scopes the columns touch are checked, each whole, and no other, except that a new document of a list
- * and a collection with `validationScope: "document"` are checked whole.
+ * With an `id`, the columns are checked over what the form edits. That is the stored row, or, with drafts,
+ * the latest version's content over it, checked for its shape as the save of a draft is. The validation
+ * scopes the columns touch are checked, each whole, and no other. A new document of a list and a collection
+ * with `validationScope: "document"` are checked whole.
  *
  * Step order:
  *   1. getCmsCollectionStep - reads whether the collection has drafts

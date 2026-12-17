@@ -27,10 +27,11 @@ type DocumentActionMenuProps = {
 }
 
 /**
- * The action menu of a document's page: **Discard changes** while a published document holds a draft,
- * which returns it to its published content and keeps the draft in the history, and **Delete**, each
- * behind a confirmation. The menu closes on a click, so a toast shows that the action runs, and then its
- * result. Both wait while another action runs. A deleted document's page goes back to the table.
+ * The action menu of a document's page, with **Discard changes** and **Delete**, each behind a confirmation.
+ * **Discard changes** is there while a published document holds a draft. It returns the document to its
+ * published content and keeps the draft in the history. The menu closes on a click, so a toast shows that the
+ * action runs, and then its result. Both wait while another action runs. A deleted document's page goes back
+ * to the table.
  *
  * @param props - The collection, the document, the form's version, and the callbacks for a discard and
  * for an outdated form.

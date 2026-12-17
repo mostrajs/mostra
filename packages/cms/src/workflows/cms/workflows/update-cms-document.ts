@@ -57,9 +57,9 @@ export type UpdateCmsDocumentInput = {
  * of any document, checked as a publish and live at once, records no version and reads none: versions
  * left from before drafts were turned off stay stored and unread.
  *
- * A save checks the validation scopes `document` touches, each whole, over the stored values, so an
- * empty required field of another scope does not refuse it. With `validationScope: "document"` every
- * save checks the whole document. The config's defaults go to new blocks alone.
+ * A save checks the validation scopes `document` touches, each whole, over the stored values. So an empty
+ * required field of another scope does not refuse it. With `validationScope: "document"` every save checks
+ * the whole document. The config's defaults go to new blocks alone.
  *
  * Step order:
  *   1. getCmsCollectionStep - reads whether the collection has drafts

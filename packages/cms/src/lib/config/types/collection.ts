@@ -62,8 +62,9 @@ export type CollectionConfig = ContentTypeConfig & {
    * What a save checks together: the required fields and the areas of each validation scope it changes.
    * `"section"`, the default, makes every section a scope, without the tabs, collapsibles and groups
    * that set `validationScope: true`, each of which passes empty or complete. A slug is a scope of its own
-   * in any of them, so it requires nothing around it. `"document"` makes the whole document one scope, so every save needs all of it. A publish and the create of a list's
-   * document check the whole document either way.
+   * in any of them, so it requires nothing around it. `"document"` makes the whole document one scope, so
+   * every save needs all of it. A publish and the create of a list's document check the whole document either
+   * way.
    *
    * @example
    * validationScope: "document"
@@ -94,12 +95,12 @@ export type CollectionConfig = ContentTypeConfig & {
      */
     table?: TableConfig
     /**
-     * Where a document is edited. A list's rows open on `"page"` by default, each document's own page, or
-     * in a `"drawer"` over the table, saved live, which takes no drafts and no areas. For a singleton it
-     * is the mode of the sections that name no `edit` of their own: a `"drawer"` each by default, from
-     * their cards, or all together on `"page"`, the singleton's page, with one **Save**. A section with
-     * areas never opens in a drawer: under `"drawer"` it opens on a page of its own. A collection with
-     * `"page"` needs a route in `admin.routes`, as its documents open a page of their own.
+     * Where a document is edited. A list's rows open on `"page"` by default, each document's own page. With
+     * `"drawer"` they open over the table and are saved live, which takes no drafts and no areas. For a
+     * singleton it is the mode of the sections that name no `edit` of their own. By default each opens in a
+     * `"drawer"` from its card. With `"page"` they are all together on the singleton's page, with one
+     * **Save**. A section with areas never opens in a drawer: under `"drawer"` it opens on a page of its own.
+     * A collection with `"page"` needs a route in `admin.routes`, as its documents open a page of their own.
      *
      * @example
      * edit: "drawer"
@@ -107,10 +108,9 @@ export type CollectionConfig = ContentTypeConfig & {
     edit?: "page" | "drawer"
     description?: ConfigText
     /**
-     * The buttons in the header of the collection's table: a list, which replaces the defaults, or a
-     * function of the defaults, run once at start - a `route` button per child of its route in
-     * `admin.routes`, in order, then `create`.
-     * A singleton takes none, as it has no table.
+     * The buttons in the header of the collection's table. A list replaces the defaults. A function of the
+     * defaults runs once, when the CMS is first used. The defaults are a `route` button per child of its
+     * route in `admin.routes`, in order, then `create`. A singleton takes none, as it has no table.
      *
      * @example
      * actions: ({ defaultActions }) => [

@@ -5,8 +5,8 @@ import type { DocumentFormValues } from "../types/document-form"
 import { describeErrorPlace } from "./describe-error-place"
 
 /**
- * Shows the errors of a save the server refused on the form's fields, and writes the others as lines
- * that name their place by its labels, as `describeErrorPlace` does.
+ * Shows the errors of a save the server refused on the form's fields. It writes the others as lines that name
+ * their place by its labels, as `describeErrorPlace` does.
  *
  * @param form - The document form.
  * @param message - The error's message, one `<path>: <message>` per line.

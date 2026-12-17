@@ -9,9 +9,9 @@ import {
 } from "./app/constants/app"
 
 /**
- * Runs the tests of the Admin in a browser, over the plugin's test app. The tests share one database, so
- * they run one at a time and without retries: a test run again would find what it wrote the first time.
- * Every test leaves its steps, a screenshot and a trace in the report, a passed one too.
+ * Runs the tests of the Admin in a browser, over the plugin's test app. The tests share one database, so they
+ * run one at a time and without retries. A test run again would find what it wrote the first time. Every test
+ * leaves its steps, a screenshot and a trace in the report, a passed one too.
  */
 export default defineConfig({
   testDir: path.join(__dirname, "scenarios"),

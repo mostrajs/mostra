@@ -11,10 +11,11 @@ export type DocumentFieldProps = {
 }
 
 /**
- * Renders one field of a document. A slug or a unique field goes through `CheckedDocumentField`, which
- * fills, checks and locks it; any other field goes straight to `ManagerFormField`. Its label says whether
- * the field is required now, which depends on its validation scope. Memoized, so a render of the form leaves the field alone: each field follows its own value and
- * error through `Form.Field`, and what the form shares comes from `DocumentFormProvider`.
+ * Renders one field of a document. A slug or a unique field goes through `CheckedDocumentField`, which fills,
+ * checks and locks it. Any other field goes straight to `ManagerFormField`. Its label says whether the field
+ * is required now, which depends on its validation scope. Memoized, so a render of the form leaves the field
+ * alone. Each field follows its own value and error through `Form.Field`, and what the form shares comes from
+ * `DocumentFormProvider`.
  *
  * @param props - The field.
  */

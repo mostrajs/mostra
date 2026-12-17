@@ -20,9 +20,9 @@ import { listNewBlockIds } from "../list-new-block-ids"
  * no change of this one's.
  *
  * @param collection - The collection, reduced to what the form edits.
- * @param defaults - The values the form opens with; read once.
- * @returns The form's resolver, whose result is the part to send; `pickCheckedFields` for the live
- * validation; `applyAnswer`, called once a save or a publish passed; and the values the form wrote
+ * @param defaults - The values the form opens with, read once.
+ * @returns The form's resolver, whose result is the part to send, and `pickCheckedFields` for the live
+ * validation. Also `applyAnswer`, called once a save or a publish passed, and the values the form wrote
  * itself.
  */
 export const useChangedScopes = (

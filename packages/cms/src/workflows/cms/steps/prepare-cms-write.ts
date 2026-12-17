@@ -19,11 +19,11 @@ export type PrepareCmsWriteInput = {
  * document is created, otherwise it is updated. The write steps after it take the calls of their own
  * kind.
  *
- * A new document's id is generated here, with the model's prefix, so a retry of the workflow writes the
- * same id; its status is left to the column's default, a draft. An edit updates the values the body
- * holds, `mostra_updated_by` and `updated_at`, and leaves every other column as stored. Medusa moves
- * `updated_at` only when another column of the row changes, which a save of blocks alone by the same
- * editor does not do, so the edit sets it.
+ * A new document's id is generated here, with the model's prefix, so a retry of the workflow writes the same
+ * id. Its status is left to the column's default, a draft. An edit updates the values the body holds,
+ * `mostra_updated_by` and `updated_at`, and leaves every other column as stored. Medusa moves `updated_at`
+ * only when another column of the row changes. A save of blocks alone by the same editor changes none, so the
+ * edit sets it.
  *
  * In a collection without drafts every write is live: a new document, and a draft row left from before
  * drafts were turned off, are written `published` with `mostra_published_at` now, the time taken here so a

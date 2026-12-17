@@ -37,7 +37,7 @@ const validateBlockSectionKeys = (
  * @param translationNs - The config's `admin.translationNs`.
  * @param path - Where the config sits, for error messages.
  * @returns The sections as the config lists them, their texts prepared.
- * @throws At the first section that does not fit, a JS config's `position` or `areas` included, or at a
+ * @throws At the first section that does not fit, a JS config's `position` or `areas` included. Also at a
  * `validationScope` inside one, as a block is checked whole.
  */
 export const prepareBlockSections = (

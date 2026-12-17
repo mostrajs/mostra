@@ -4,8 +4,8 @@ import { isOptionsHookSource } from "./is-options-hook-source"
 import type { AnyField } from "./types/field"
 
 /**
- * Builds the schema of one option of a select or a combobox: one of the values its config lists, or
- * any text from a hook, whose options are fetched in the browser and never reach the server.
+ * Builds the schema of one option of a select or a combobox. It takes one of the values the config lists, or
+ * any text from a hook. A hook's options are fetched in the browser and never reach the server.
  *
  * @param z - The Zod instance of the caller.
  * @param field - The select or combobox.

@@ -19,7 +19,7 @@ const richText: AnyField = {
 /**
  * Builds a rich text document of one paragraph.
  *
- * @param content - The paragraph's text; an empty paragraph without it.
+ * @param content - The paragraph's text. Without it, the paragraph is empty.
  * @returns The document.
  */
 const buildRichText = (content?: string) => ({

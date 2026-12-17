@@ -8,8 +8,8 @@ import { isFilled } from "./is-filled"
 import type { RegistryField } from "./types/field"
 
 /**
- * Checks a field's `defaultValue` as a save would check it: a type that takes one, on a column that is
- * not unique, a value that is not empty, fits the field and passes its `serverValidation`. The
+ * Checks a field's `defaultValue` as a save would check it. The field's type takes one, and its column is not
+ * unique. The value is not empty, fits the field and passes its `serverValidation`. The
  * `serverPublishValidation` is not asked, as a draft may start incomplete.
  *
  * @param column - The field's column.

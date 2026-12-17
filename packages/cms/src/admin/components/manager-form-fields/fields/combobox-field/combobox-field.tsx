@@ -38,9 +38,9 @@ type ComboboxBinding = {
 }
 
 /**
- * Binds a combobox to the form's value: a list of texts with `multiple`, written back as a list, and a
- * text otherwise, written back as a text. A cleared field gets an empty text, the value an empty field
- * starts with, so a value picked and cleared again leaves the form unchanged.
+ * Binds a combobox to the form's value. With `multiple` the value is a list of texts, written back as a list.
+ * Otherwise it is a text, written back as a text. A cleared field gets an empty text, the value an empty
+ * field starts with, so a value picked and cleared again leaves the form unchanged.
  *
  * @param config - The field.
  * @param field - Its binding to the form.

@@ -7,7 +7,7 @@ import { pickFormSections } from "../pick-form-sections"
 /**
  * Prepares the test recipe as the Admin receives it.
  *
- * @param sections - The sections of its form; those of the test config when left out.
+ * @param sections - The sections of its form, or those of the test config when left out.
  * @returns The collection.
  */
 const recipeWith = (sections?: LayoutSectionConfig[]): ClientCollection => {

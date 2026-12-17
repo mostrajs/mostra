@@ -7,8 +7,8 @@ import type { ValidationScope } from "../layout/types/validation-scope"
 
 /**
  * Checks one of a singleton's rules: when it reads fields of several validation scopes, it runs with `null`
- * in each of them. A scope nobody has saved gives the rule `null`, and Zod does not run a rule whose
- * object refuses a value, so a broken rule would pass without a word.
+ * in each of them. A scope nobody has saved gives the rule `null`. Zod does not run a rule whose object
+ * refuses a value, so a broken rule would pass without a word.
  *
  * @param key - The config's key the rule sits under.
  * @param rule - The rule, an object of the singleton's fields, or `undefined` without one.

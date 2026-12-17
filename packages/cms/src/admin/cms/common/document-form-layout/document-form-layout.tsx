@@ -16,9 +16,9 @@ type DocumentFormLayoutProps = {
 }
 
 /**
- * Renders a section of a document's fields in its layout, or one under another in their order, each
- * through `DocumentField`, with the hint and the mark of each part that is a validation scope of its own.
- * It sits inside the form's `DocumentFormProvider`.
+ * Renders a section of a document's fields in its layout, or one under another in their order, each through
+ * `DocumentField`. Each part that is a validation scope of its own has its hint and its mark. It sits inside
+ * the form's `DocumentFormProvider`.
  *
  * @param props - The fields and their layout.
  */

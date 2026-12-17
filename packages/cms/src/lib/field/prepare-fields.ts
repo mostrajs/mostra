@@ -39,9 +39,9 @@ type FieldsConfig = Pick<
  * @param translationNs - The config's `admin.translationNs`, which a field's texts' `t` takes.
  * @returns The fields, per field the slug function of its config, and the schemas of each field and of
  * the model.
- * @throws At the first field that does not fit the model, at a `defaultValue` its field refuses, at a
- * column the model requires that the config does not list or whose field may leave it empty, as no write
- * could fill it, or at a model's rule that is not an object of its fields.
+ * @throws At the first field that does not fit the model, or at a `defaultValue` its field refuses. Also at a
+ * column the model requires that no write could fill: the config does not list it, or its field may leave it
+ * empty. Also at a model's rule that is not an object of its fields.
  */
 export const prepareFields = (
   model: ModelDescription,

@@ -131,9 +131,9 @@ const validateActions = (
 }
 
 /**
- * Resolves the buttons in the header of a collection's table: for a list collection, its defaults - a
- * `route` button per child of its route, then **Create** - or the config's `actions`, a list replacing them or a
- * function of them, run once; for a singleton, none, as it has no table.
+ * Resolves the buttons in the header of a collection's table. A list collection has its defaults, a `route`
+ * button per child of its route and then **Create**, or the config's `actions`. Those are a list replacing
+ * the defaults, or a function of them, run once. A singleton has none, as it has no table.
  *
  * @param config - The collection's config.
  * @param children - The slugs of the routes under the collection's, when its route shows it alone.

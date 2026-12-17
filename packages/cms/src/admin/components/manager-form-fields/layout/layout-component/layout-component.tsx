@@ -73,11 +73,11 @@ const UnavailableEntries = ({ bound, message }: UnavailableEntriesProps) => (
 )
 
 /**
- * A component node of several items: binds each item to the form, hands the component their values,
- * handlers, configs, errors and input props under their keys, and lets it draw every input, label and
- * error. Under the node's label when it has one, as a group. While a loader imports the component, and
- * with none, or one that throws or fails to load, each item's stored value shows disabled with the
- * reason. The component gets `disabled` while the form is locked.
+ * A component node of several items. It binds each item to the form and hands the component their values,
+ * handlers, configs, errors and input props under their keys. The component draws every input, label and
+ * error. Under the node's label when it has one, as a group. Each item's stored value shows disabled with the
+ * reason while a loader imports the component. The same happens with no loader, or one that throws or fails
+ * to load. The component gets `disabled` while the form is locked.
  *
  * @param props - The form, the path, the header, the entries, and the component or its loader.
  */

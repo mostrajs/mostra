@@ -4,9 +4,9 @@ import { SINGLETON_SECTION_KEY } from "./constants/singleton"
 import { EDIT_MODES } from "./constants/table"
 
 /**
- * Checks how each section of a collection is edited: a list's section names no `edit`, and a singleton's
- * names a known one, and no drawer when it has areas. A singleton's section is named by its key in the
- * address of its drawer or page, so the key takes no character an address would encode.
+ * Checks how each section of a collection is edited. A list's section names no `edit`. A singleton's names a
+ * known one, and no drawer when it has areas. A singleton's section is named by its key in the address of its
+ * drawer or page. So the key takes no character an address would encode.
  *
  * @param config - The collection's config, its sections checked.
  * @param path - Where the config sits, for error messages.

@@ -17,8 +17,8 @@ type ReportServerErrorsInput = {
 }
 
 /**
- * Shows why the server refused a save or a publish: each error on its field, and always a toast, as the
- * field may be in a closed tab. The toast lists the errors no field of the form shows.
+ * Shows why the server refused a save or a publish. Each error is shown on its field, and always in a toast,
+ * as the field may be in a closed tab. The toast lists the errors no field of the form shows.
  *
  * @param input - The form, the message, what the form shows, the collection, and the toast's title.
  */

@@ -12,10 +12,10 @@ export type LayoutGroupConfig<TText = ConfigText> = {
   label: TText
   description?: TText
   /**
-   * `true` makes the group a validation scope of its own: a save checks its fields together, apart from
-   * the rest of the section, and takes them all empty or with every required one filled. A field
-   * with its `defaultValue` counts as empty, and so does a switch that is off. Left out, they are checked
-   * with what is around it. A block takes none.
+   * `true` makes the group a validation scope of its own. A save checks its fields together, apart from the
+   * rest of the section. It takes them all empty or with every required one filled. A field with its
+   * `defaultValue` counts as empty, and so does a switch that is off. Left out, they are checked with what is
+   * around it. A block takes none.
    */
   validationScope?: true
   fields: (string | LayoutRowConfig | LayoutComponentConfig<TText>)[]
@@ -48,10 +48,10 @@ export type LayoutCollapsibleConfig<TText = ConfigText> = {
   /** Closed when the form opens; open when left out. */
   initCollapsed?: boolean
   /**
-   * `true` makes the collapsible a validation scope of its own: a save checks its fields together, apart from
-   * the rest of the section, and takes them all empty or with every required one filled. A field
-   * with its `defaultValue` counts as empty, and so does a switch that is off. Left out, they are checked
-   * with what is around it. A block takes none.
+   * `true` makes the collapsible a validation scope of its own. A save checks its fields together, apart from
+   * the rest of the section. It takes them all empty or with every required one filled. A field with its
+   * `defaultValue` counts as empty, and so does a switch that is off. Left out, they are checked with what is
+   * around it. A block takes none.
    */
   validationScope?: true
   fields: (
@@ -67,10 +67,10 @@ export type LayoutTabConfig<TText = ConfigText> = {
   label: TText
   description?: TText
   /**
-   * `true` makes the tab a validation scope of its own: a save checks its fields together, apart from
-   * the rest of the section, and takes them all empty or with every required one filled. A field
-   * with its `defaultValue` counts as empty, and so does a switch that is off. Left out, they are checked
-   * with what is around it. A block takes none.
+   * `true` makes the tab a validation scope of its own. A save checks its fields together, apart from the
+   * rest of the section. It takes them all empty or with every required one filled. A field with its
+   * `defaultValue` counts as empty, and so does a switch that is off. Left out, they are checked with what is
+   * around it. A block takes none.
    */
   validationScope?: true
   fields: (
@@ -106,8 +106,8 @@ export type LayoutSectionConfig<TText = ConfigText> = {
    */
   key: string
   /**
-   * The section's heading. A section without one draws its fields with no heading, such as the one
-   * section of a small form; a singleton's sections need one, as it titles their card and their form.
+   * The section's heading. A section without one draws its fields with no heading, such as the one section of
+   * a small form. A singleton's sections need one, as it titles their card and their form.
    */
   label?: TText
   description?: TText

@@ -7,7 +7,7 @@ import type { AdminDocument } from "../../../workflows/cms/types/admin-document"
 
 type DocumentEditHeaderProps = {
   collection: ClientCollection
-  /** The document's row, as the store reads it; `null` before a singleton's first save. */
+  /** The document's row, as the store reads it, or `null` before a singleton's first save. */
   document: AdminDocument | null
   /** What the form edits: the latest version's content, or the row for a document without versions. */
   content: Record<string, unknown>
@@ -24,15 +24,14 @@ type DocumentEditHeaderProps = {
 }
 
 /**
- * The header of a document's form: the document's title, or the collection's name while it has none, a
- * note that a published document's save is a draft, **Save** or **Save draft**, which waits for a change
- * and for a running action, and the action menu. Without drafts every save is live, so the note says so and the button is **Save**.
- * A singleton has no action menu: without drafts it would hold **Delete** alone, which a singleton
- * refuses.
+ * The header of a document's form. It shows the document's title, or the collection's name while it has none,
+ * and a note that a published document's save is a draft. **Save** or **Save draft** waits for a change and
+ * for a running action. The action menu is beside it. Without drafts every save is live, so the note says so
+ * and the button is **Save**. A singleton has no action menu: without drafts it would hold **Delete** alone,
+ * which a singleton refuses.
  *
- * @param props - The collection, the document's row and the content the form edits, the version it
- * edits, whether a save runs and anything changed, and the callbacks for a discard and for an outdated
- * form.
+ * @param props - The collection, the document's row, the content the form edits and its version. Then whether
+ * a save runs, whether anything changed, and the callbacks for a discard and for an outdated form.
  */
 export const DocumentEditHeader = ({
   collection,

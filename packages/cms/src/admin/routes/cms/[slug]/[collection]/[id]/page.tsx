@@ -21,8 +21,8 @@ import { useDocument } from "../../../../../hooks/api/documents/documents"
  *
  * An unknown document fails its request with a 404, which reaches the dashboard's error boundary.
  *
- * @throws The requests' errors, and an error for a collection the route does not show as a list, or as
- * a singleton with sections that share its page, for the dashboard's error boundary.
+ * @throws The requests' errors, for the dashboard's error boundary. Also an error for a collection the route
+ * does not show as a list, or as a singleton with sections that share its page.
  */
 const DocumentPage = () => {
   const { slug, collection: name, id } = useParams()

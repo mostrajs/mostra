@@ -12,11 +12,11 @@ import { useRoute } from "../../../../../../../hooks/use-route"
  * and the section named in its address. The page under it draws once its route is known, so the singleton
  * is known when the drawer opens.
  *
- * The form opens once the document was read after the drawer opened, and stays open while the document is
- * read again, as after a first save that another editor was ahead of.
+ * The form opens once the document was read after the drawer opened. It stays open while the document is read
+ * again, as after a first save that another editor was ahead of.
  *
- * @throws The request's error, and an error for a singleton the route does not show, or a section it does
- * not have or does not edit in a drawer, for the dashboard's error boundary.
+ * @throws The request's error, for the dashboard's error boundary. Also an error for a singleton the route
+ * does not show, or a section it does not have or does not edit in a drawer.
  */
 const SingletonSectionEditPage = () => {
   const { slug, singleton, section: key } = useParams()

@@ -10,9 +10,9 @@ import type TestContentModuleService from "../../../modules/test-content/service
 jest.setTimeout(60 * 1000)
 
 /**
- * The writes of a singleton, the test module's settings: the first create passes, a second create and a
- * delete are refused with nothing written and no event emitted. A host's code that calls a workflow
- * meets the same check by section as the routes.
+ * The writes of a singleton, the test module's settings. The first create passes. A second create and a
+ * delete are refused with nothing written and no event emitted. A host's code that calls a workflow meets the
+ * same check by section as the routes.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
  */

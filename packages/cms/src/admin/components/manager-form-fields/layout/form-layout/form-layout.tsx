@@ -45,7 +45,7 @@ type FormLayoutProps<
  * component node through the form's `renderComponent`. It adds no wrapper, so the section sets the
  * spacing between its items.
  *
- * @param props - The form, the path its items sit under, the layout, the form's items, how the form
+ * @param props - The form, the path its items sit under, the layout and the form's items. Then how the form
  * renders one and a component node, and the hook that describes a part.
  */
 export const FormLayout = <

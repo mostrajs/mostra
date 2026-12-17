@@ -7,9 +7,10 @@ import { buildTestConfig } from "../../modules/test-content/cms-config"
 const OTHER_TABS_FIELDS = ["notes", "servings", "difficulty", "status"]
 
 /**
- * Lays the recipe's first section out in three tabs: **Basics**, **Notes** with a required field, and
- * **Kitchen**, a validation scope of its own with an optional field, a select with a default and a required
- * select. Its cover is a combobox, in the section beside them, and its labels are one of several values.
+ * Lays the recipe's first section out in three tabs. **Basics** is a plain tab, and **Notes** has a required
+ * field. **Kitchen** is a validation scope of its own with an optional field, a select with a default and a
+ * required select. Its cover is a combobox, in the section beside them, and its labels are one of several
+ * values.
  *
  * @param recipe - The recipe's config.
  * @returns The config with the tabs.
@@ -83,7 +84,7 @@ const buildRecipeWithTabs = (recipe: CollectionConfig): CollectionConfig => {
 }
 
 /**
- * Puts the questions of the FAQ in a section of their own, so a save of one sends no title, and asks for
+ * Puts the questions of the FAQ in a section of their own, so a save of one sends no title. It also asks for
  * at least one question.
  *
  * @param faq - The FAQ's config.
@@ -107,8 +108,8 @@ const buildFaqWithSections = (faq: CollectionConfig): CollectionConfig => ({
 })
 
 /**
- * Edits each field of the settings in a section of its own, each in its own way: the title in a drawer, the
- * note on a page of its own, and the recipe on the page of the singleton.
+ * Edits each field of the settings in a section of its own, each in its own way. The title is in a drawer,
+ * the note on a page of its own, and the recipe on the page of the singleton.
  *
  * @param settings - The settings' config.
  * @returns The config with three sections.
@@ -174,7 +175,7 @@ const CHANGES: Record<
 }
 
 /**
- * Builds the config the browser tests of the Admin run on: the one of the unit and the HTTP tests, with
+ * Builds the config the browser tests of the Admin run on. It is the one of the unit and the HTTP tests, with
  * the forms those tests do not need.
  *
  * @returns The config.

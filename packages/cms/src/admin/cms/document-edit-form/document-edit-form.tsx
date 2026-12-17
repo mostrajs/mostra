@@ -50,35 +50,34 @@ type DocumentEditFormProps = {
   sections?: string[]
   /** Whether every section is shown in the main column, whatever its `position`. */
   inMainColumn?: boolean
-  /** The document's row, as the store reads it; `null` before a singleton's first save. */
+  /** The document's row, as the store reads it, or `null` before a singleton's first save. */
   document: AdminDocument | null
   /** Its latest version, which the form edits; `null` for a document without versions. */
   latestVersion: AdminLatestVersion | null
   /** The sections the page adds to the side column, after the side sections of the config. */
   aside: ReactNode
-  /** Called when the form has to open anew from the document as read last; the page gives it a new key. */
+  /** Called when the form has to open anew from the document as read last. The page gives it a new key. */
   onReopen: () => void
 }
 
 /**
  * Edits a document's own fields on its page and saves them, laid out in the page's two columns.
  *
- * A header of its own holds the title and **Save**. Under it each section the form edits is a card of
- * its own, in the main column or on the side, with the areas it names after its fields. With
+ * A header of its own holds the title and **Save**. Under it each section the form edits is a card of its
+ * own, in the main column or on the side. A card has the section's areas after its fields. With
  * `inMainColumn`, all of them are in the main column. One form spans these sections, and checks and sends
  * nothing of the others. The header and a host's widgets get the whole collection.
  *
- * Checks and sends the validation scopes the editor changed, each with every field, an emptied one as
- * `null`, and each area whose blocks the editor changed. An area left as it was is not sent, so the
- * server keeps it as stored. While a save or another action on the document runs, the fields and the
- * blocks are locked. After a save the form stays open, and the next save sends only what changed since.
+ * Checks and sends the validation scopes the editor changed, each with every field, an emptied one as `null`.
+ * An area is sent when the editor changed its blocks. An area left as it was is not sent, so the server keeps
+ * it as stored. While a save or another action on the document runs, the fields and the blocks are locked.
+ * After a save the form stays open, and the next save sends only what changed since.
  *
- * The slug, the taken-value check and the live validation work as in the create modal, with the
- * document's id sent along so its own values are not taken. A stored slug counts as the editor's, so it
- * follows its source only once emptied. A save the server refuses shows each error on its field, and a
- * toast that names the places of the rest.
- * **Save** waits for a change. A slug is locked until the editor unlocks it, unless its field turns the
- * lock off.
+ * The slug, the taken-value check and the live validation work as in the create modal. The document's id is
+ * sent along, so its own values are not taken. A stored slug counts as the editor's, so it follows its source
+ * only once emptied. A save the server refuses shows each error on its field, and a toast that names the
+ * places of the rest. **Save** waits for a change. A slug is locked until the editor unlocks it, unless its
+ * field turns the lock off.
  *
  * The form edits the latest version: its fields come from the version's snapshot, or from the row for a
  * document without versions, and a save sends the version's number back as `mostra_base_version`. A published
@@ -100,9 +99,9 @@ type DocumentEditFormProps = {
  * the document, and the page draws no widgets. A create refused as another editor saved first shows the
  * server's message with **Reload**, keeping what the editor typed until then.
  *
- * @param props - The collection, the sections' keys and whether they all take the main column, the
- * document's row and latest version, the page's other side sections, and the callback that opens the form
- * anew.
+ * @param props - The collection, the sections' keys, whether they all take the main column, and the
+ * document's row and latest version. Then the page's other side sections, and the callback that opens the
+ * form anew.
  */
 export const DocumentEditForm = ({
   collection,

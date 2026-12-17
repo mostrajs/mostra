@@ -5,9 +5,9 @@ import type { RegistryField } from "./types/field"
 import type { ValidationKey } from "./types/field-schemas"
 
 /**
- * Checks one of a model's rules: a `z.object()` whose keys are fields of the model, so a typo in a key
- * fails at start rather than leaving a rule that never sees its value. The object comes without a
- * transform or a preprocess around it, as its fields could not be read then.
+ * Checks one of a model's rules: a `z.object()` whose keys are fields of the model. So a typo in a key is an
+ * error of the config, and not a rule that never sees its value. The object comes without a transform or a
+ * preprocess around it, as its fields could not be read then.
  *
  * @param fields - The model's fields.
  * @param key - The config's key the rule sits under.

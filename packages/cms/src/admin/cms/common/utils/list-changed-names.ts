@@ -2,7 +2,7 @@ import { isSameValue } from "../../../../lib/field/is-same-value"
 import { normalizeEmptyValue } from "./normalize-empty-value"
 
 /**
- * Lists the fields and areas the editor changed since the form opened or was last saved, compared by
+ * Lists the fields and areas the editor changed since the form opened or was last saved. They are compared by
  * content, so a change the editor undid is none. Every empty value is the same one.
  *
  * A slug the form filled by itself is no change while none is stored, as the server fills it too.

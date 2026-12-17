@@ -6,9 +6,9 @@ import { isRequiredByModel } from "./is-required-by-model"
 import type { RegistryField } from "./types/field"
 
 /**
- * Checks that a field whose column is not nullable gets a value from the config: from its
- * `defaultValue`, or from a `serverValidation` that refuses an empty one. The model's default does not
- * count, as the CMS never uses it for a listed column.
+ * Checks that a field whose column is not nullable gets a value from the config. The value comes from its
+ * `defaultValue`, or a `serverValidation` refuses an empty one. The model's default does not count, as the
+ * CMS never uses it for a listed column.
  *
  * @param column - The field's column.
  * @param override - The field's config.

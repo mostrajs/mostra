@@ -7,10 +7,10 @@ import type { DocumentFormValues } from "../types/document-form"
 const HAND_SET_ERRORS = ["server", "taken"]
 
 /**
- * Checks the errors of an optional validation scope again when a field of it changes. A required field of
- * the scope is an error only while something in the scope is filled, and the form itself checks nothing but
- * the changed field. So the error would stay once the editor emptied the scope. Only a field that shows an
- * error is checked, so a change brings no new one.
+ * Checks the errors of an optional validation scope again when a field of it changes. A required field of the
+ * scope is an error only while something in the scope is filled. The form itself checks nothing but the
+ * changed field. So the error would stay once the editor emptied the scope. Only a field that shows an error
+ * is checked, so a change brings no new one.
  *
  * @param form - The document's form.
  * @param optionalScopes - The scopes a save takes empty or complete.

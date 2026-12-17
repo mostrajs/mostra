@@ -46,8 +46,8 @@ type DocumentDrawerFormProps = {
 }
 
 /**
- * Edits sections of a document without drafts in a drawer and saves them live at once: the first save of
- * a singleton creates the document with them, a later one updates it. Several sections show under their
+ * Edits sections of a document without drafts in a drawer and saves them live at once. The first save of a
+ * singleton creates the document with them, and a later one updates it. Several sections show under their
  * headings, the side ones last, and a single one under the drawer's own.
  *
  * Before the document exists, the fields start with their defaults. It checks and sends the validation

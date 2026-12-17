@@ -133,15 +133,17 @@ const findRepeatedBlockErrors = (
 }
 
 /**
- * Lists the fields and areas a save checks: those of every validation scope the body touches, the slugs
- * filled in by the server, whose scope the body may not touch, and on a singleton's create the fields
- * whose column needs a value, as no row can be written without them. A default the server added is
- * checked with its scope alone.
+ * Lists the fields and areas a save checks:
+ * - Those of every validation scope the body touches.
+ * - The slugs filled in by the server, whose scope the body may not touch.
+ * - On a singleton's create, the fields whose column needs a value, as no row can be written without them.
+ *
+ * A default the server added is checked with its scope alone.
  *
  * @param collection - The document's collection.
  * @param input - The step's input.
- * @returns The names, or `undefined` for the whole document: without `submitted`, for a new document of
- * a list, and in a collection that checks the whole document at every save.
+ * @returns The names, or `undefined` for the whole document. It is checked whole without `submitted`, for a
+ * new document of a list, and in a collection that checks the whole document at every save.
  */
 const listSavedNames = (
   collection: RegistryCollection,
@@ -163,8 +165,8 @@ const listSavedNames = (
 }
 
 /**
- * Finds each area with too few or too many blocks among those a singleton's save checks and its body
- * leaves out, by the blocks stored in it. The blocks themselves were checked when they were saved. A
+ * Finds each area with too few or too many blocks, by the blocks stored in it. It looks at the areas a
+ * singleton's save checks and its body leaves out. The blocks themselves were checked when they were saved. A
  * list's create form shows no areas, so an area its documents never had is no error.
  *
  * @param collection - The document's collection.
@@ -210,13 +212,13 @@ const findUnsentAreaErrors = (
  * finds each unique column's value the body sends, or a slug filled in, that a live document already
  * holds.
  *
- * With `submitted`, a save checks only the validation scopes the body touches, each whole: its fields,
- * its areas, and, in a singleton, the number of blocks stored in an area the body leaves out. An optional
- * scope, such as a tab with `validationScope`, passes when the save leaves all of it empty. A slug the
- * server filled in is checked alone, and a singleton's create needs the columns that are not nullable
- * and have no default. A field outside them blocks nothing, whatever it holds, though the collection's
- * rules read it. The whole document is checked without `submitted`, for a new document of a list, and in a collection whose
- * `validationScope` is `"document"`.
+ * With `submitted`, a save checks only the validation scopes the body touches, each whole: its fields and its
+ * areas. In a singleton, that includes the number of blocks stored in an area the body leaves out. An
+ * optional scope, such as a tab with `validationScope`, passes when the save leaves all of it empty. A slug
+ * the server filled in is checked alone, and a singleton's create needs the columns that are not nullable and
+ * have no default. A field outside them blocks nothing, whatever it holds, though the collection's rules read
+ * it. The whole document is checked without `submitted`, for a new document of a list, and in a collection
+ * whose `validationScope` is `"document"`.
  *
  * On an edit the body may leave fields out, so the document is checked as it will be after the write:
  * the stored values of its editable fields, a rich text parsed into its document, with the submitted ones
@@ -229,8 +231,8 @@ const findUnsentAreaErrors = (
  * relationship's id when it names no live document of its target; one the body leaves out is not
  * checked.
  *
- * In `report` mode it returns every problem; otherwise it returns no errors or throws. The report
- * leaves the stored-block check to the save.
+ * In `report` mode it returns every problem. Otherwise it returns no errors or throws. The report leaves the
+ * stored-block check to the save.
  *
  * @throws `INVALID_DATA` with a line per problem of the shape, or `DUPLICATE_ERROR` with a line per
  * taken value, unless in `report` mode.

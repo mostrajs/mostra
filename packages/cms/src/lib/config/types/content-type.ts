@@ -19,7 +19,7 @@ export type DmlModel = DmlEntity<any, any>
  *
  * In a singleton, a rule over fields of several validation scopes takes `null` for each of them. It gets
  * `null` for a field nobody has filled in yet. It also gets `null` for a stored value its schema can no
- * longer read, such as an option the config has dropped, when the save does not check that field.
+ * longer read, when the save does not check that field. An example is an option the config has dropped.
  *
  * @example
  * serverValidation: z

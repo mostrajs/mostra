@@ -34,7 +34,7 @@ export const useDocumentSave = (
    * Sends the values as a create or an update.
    *
    * @param values - The values to send, the chosen files uploaded.
-   * @param baseVersion - The number of the version the form edits; `null` without versions.
+   * @param baseVersion - The number of the version the form edits, or `null` without versions.
    * @param options - What to do once the save passed or failed.
    * @returns The mutation's promise.
    */

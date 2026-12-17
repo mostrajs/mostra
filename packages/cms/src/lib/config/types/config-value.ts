@@ -1,8 +1,8 @@
 /**
- * A config value, or a function of the params the plugin gives it, run once on the server at start; the
- * registry keeps what it returns, which may differ from the value's type. A key whose value is itself a
- * function, such as `serverTransform`, cannot take this form: a function is always read as the one to
- * call at start.
+ * A config value, or a function of the params the plugin gives it. The function runs once on the server, when
+ * the CMS is first used. The registry keeps what it returns, which may differ from the value's type. A key
+ * whose value is itself a function, such as `serverTransform`, cannot take this form. The plugin would call
+ * that function when it reads the config.
  */
 export type ConfigValue<TValue, TParams, TResult = TValue> =
   TValue | ((params: TParams) => TResult)

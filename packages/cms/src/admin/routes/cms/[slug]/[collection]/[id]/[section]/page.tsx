@@ -10,8 +10,8 @@ import { useRoute } from "../../../../../../hooks/use-route"
  * alone, in the main column, with its own **Save**. The header, the details on the side and a host's widgets
  * are those of the singleton's page.
  *
- * @throws The request's error, and an error for an id other than `SINGLETON_ID`, a singleton the route does
- * not show, or a section without a page of its own, for the dashboard's error boundary.
+ * @throws The request's error, for the dashboard's error boundary. Also an error for an id other than
+ * `SINGLETON_ID`, a singleton the route does not show, or a section without a page of its own.
  */
 const SingletonSectionPage = () => {
   const { slug, collection: name, id, section: key } = useParams()

@@ -40,9 +40,9 @@ type DocumentStatusSectionProps = {
  * holds unsaved changes, to save them with the header's button before they can be published; it is
  * always there, so the section keeps its height as the form and the status change.
  *
- * A publish takes the latest saved version, so it waits while the form holds unsaved changes, and it
- * sends the version's number, so a colleague's newer draft is not published unseen. Both buttons wait
- * while another action on the document runs.
+ * A publish takes the latest saved version, so it waits while the form holds unsaved changes. It sends the
+ * version's number, so a colleague's newer draft is not published unseen. Both buttons wait while another
+ * action on the document runs.
  *
  * @param props - The collection, the document, whether the form holds unsaved changes, and the
  * callbacks for a publish, a refused one and an unpublish.

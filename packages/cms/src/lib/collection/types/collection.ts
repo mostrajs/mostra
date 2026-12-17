@@ -73,7 +73,7 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
     /** The documents table, the default filled in; none for a singleton. */
     table?: TableConfig<TText>
     /**
-     * Where a list's document is edited, or a singleton's sections that name no `edit`, the default filled
+     * Where a list's document is edited, or a singleton's sections that name no `edit`. The default is filled
      * in: `"page"` for a list, `"drawer"` for a singleton.
      */
     edit: "page" | "drawer"

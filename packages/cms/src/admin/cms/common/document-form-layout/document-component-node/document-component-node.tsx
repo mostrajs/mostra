@@ -14,7 +14,7 @@ type DocumentComponentNodeProps = {
 }
 
 /**
- * Renders a component node of a document's layout through `ComponentNode`, each field required as it is
+ * Renders a component node of a document's layout through `ComponentNode`. Each field is required as it is
  * now, so a host's component reads the same as a field's label shows.
  *
  * @param props - The node and its fields.

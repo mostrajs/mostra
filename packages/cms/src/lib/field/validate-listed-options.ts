@@ -4,8 +4,8 @@ import type { ModelColumn } from "../model/types/model-description"
 import type { OptionsFieldConfig } from "./types/field-config"
 
 /**
- * Checks the options a field's config lists: at least one, none with an empty value, as that is a field
- * without one, each value once, and on an enum column only values the enum holds.
+ * Checks the options a field's config lists. There is at least one, each value is there once, and none is
+ * empty, as that is a field without one. On an enum column they are only values the enum holds.
  *
  * @param column - The field's column.
  * @param override - The field's config, with its options listed.

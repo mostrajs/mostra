@@ -3,8 +3,8 @@ import { buildPath } from "../../common/utils/build-path"
 import type { SectionCard } from "../../page-sections/utils/list-section-cards"
 
 /**
- * Builds the path a section's card opens: the section's drawer over the route's page, the singleton's page
- * for a section that shares it, or the section's own page.
+ * Builds the path a section's card opens. It is the section's drawer over the route's page, the singleton's
+ * page for a section that shares it, or the section's own page.
  *
  * @param route - The slug of the route whose page shows the card.
  * @param singleton - The singleton's slug.

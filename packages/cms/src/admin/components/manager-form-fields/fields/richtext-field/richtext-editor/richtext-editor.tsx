@@ -33,9 +33,9 @@ import type { RichTextDocument } from "../../../../../../shared/rich-text/types/
  * history. While full screen it is a modal dialog named after the field: Escape closes it, and Tab
  * stays inside it.
  *
- * In the Markdown view a text area takes the editable area's place and the attributes of `Form.Control`.
- * The editable area stays mounted and hidden, so the editor keeps its document and history, and the
- * features' plugins, such as the drag handle, do not show. In a disabled field they do not show either.
+ * In the Markdown view a text area takes the editable area's place and the attributes of `Form.Control`. The
+ * editable area stays mounted and hidden, so the editor keeps its document and history. The features'
+ * plugins, such as the drag handle, do not show. In a disabled field they do not show either.
  *
  * Built from Lexical's extensions under `LexicalExtensionComposer`, which renders no editable area of
  * its own. The entry of the Admin into Lexical, loaded through `RichTextField`; only it imports the

@@ -3,10 +3,10 @@ import type { CollectionConfig } from "../config/types/collection"
 import { EDIT_MODES } from "./constants/table"
 
 /**
- * Checks how a collection's document is edited and returns the mode: `admin.edit` is `"page"` or
- * `"drawer"`, `"page"` by default for a list and `"drawer"` for a singleton. A singleton takes no
- * `admin.table`, as it has no table. A drawer, saved live with no status, publish or blocks, takes no
- * drafts, and no areas of a list. A singleton's section with areas opens on a page whatever the mode.
+ * Checks how a collection's document is edited and returns the mode. `admin.edit` is `"page"` or `"drawer"`,
+ * `"page"` by default for a list and `"drawer"` for a singleton. A singleton takes no `admin.table`, as it
+ * has no table. A drawer, saved live with no status, publish or blocks, takes no drafts, and no areas of a
+ * list. A singleton's section with areas opens on a page whatever the mode.
  *
  * @param config - The collection's config.
  * @param path - Where the config sits, for error messages.

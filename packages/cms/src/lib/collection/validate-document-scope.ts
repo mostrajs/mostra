@@ -3,8 +3,8 @@ import { buildConfigError } from "../config/build-config-error"
 import type { RegistryField } from "../field/types/field"
 
 /**
- * Checks that a singleton checked whole at every save has what a save needs in one place: with a
- * required field in each of two forms, neither form could save before the other.
+ * Checks that a singleton checked whole at every save has what a save needs in one place. With a required
+ * field in each of two forms, neither form could save before the other.
  *
  * @param fields - The singleton's fields, those a publish needs required always.
  * @param areas - Its areas.

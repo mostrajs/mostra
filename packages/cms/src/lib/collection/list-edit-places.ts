@@ -3,8 +3,8 @@ import type { RegistryLayoutSection } from "../layout/types/layout-section"
 
 /**
  * Lists the places a singleton's sections are edited in, each by the fields and areas its form sends
- * together: one for the sections that share the singleton's page, and one per section with a drawer or a
- * page of its own.
+ * together. The sections that share the singleton's page are one place. Each section with a drawer or a page
+ * of its own is another.
  *
  * @param sections - The singleton's sections, checked.
  * @returns Per place, the names of its fields and areas.

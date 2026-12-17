@@ -7,7 +7,7 @@ import { useState } from "react"
  *
  * @param key - What the form edits, such as the document's id. Another key opens another form, which waits
  * until `value` is there and fresh.
- * @param value - What the query has now, the same reference while its content is the same; `undefined`
+ * @param value - What the query has now, the same reference while its content is the same, or `undefined`
  * while it loads.
  * @param isFresh - Whether the value was read after the page opened.
  * @returns The value for the form, or `undefined` while the form has to wait.
