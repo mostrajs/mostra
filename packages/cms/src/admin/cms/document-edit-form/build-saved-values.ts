@@ -1,3 +1,4 @@
+import { isPlainObject } from "../../../shared/object/is-plain-object"
 import { isPendingMediaValue } from "../../components/media/utils/pending-media-value"
 
 /**
@@ -16,12 +17,7 @@ const mapUploadedMedia = (submitted: unknown, sent: unknown): unknown => {
     return submitted.map((item, index) => mapUploadedMedia(item, sent[index]))
   }
 
-  if (
-    submitted &&
-    sent &&
-    typeof submitted === "object" &&
-    Object.getPrototypeOf(submitted) === Object.prototype
-  ) {
+  if (isPlainObject(submitted) && sent) {
     return Object.fromEntries(
       Object.entries(submitted).map(([key, value]) => [
         key,

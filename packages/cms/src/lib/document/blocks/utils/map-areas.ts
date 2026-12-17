@@ -1,10 +1,10 @@
+import { isRecord } from "../../../../shared/object/is-record"
 import type {
   ShapeBlock,
   DocumentShape,
   MapBlock,
 } from "../../types/document-shape"
 import type { RegistryArea } from "../../../area/types/area"
-import { isBlockValue } from "./is-block-value"
 import { findShapeBlock } from "./find-shape-block"
 
 /**
@@ -35,7 +35,8 @@ export const mapAreas = <Type extends ShapeBlock>(
       }
 
       const mapped = blocks.flatMap((block: unknown, index) => {
-        if (!isBlockValue(block)) {
+        // A body that breaks its shape may hold anything here, which the schema reports.
+        if (!isRecord(block)) {
           return [block]
         }
 

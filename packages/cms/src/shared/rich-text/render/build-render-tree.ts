@@ -5,6 +5,7 @@ import {
   MARKS,
 } from "./constants/elements"
 import { LOG_PREFIX } from "../../message/constants/log-prefix"
+import { isRecord } from "../../object/is-record"
 import { isSafeLinkUrl } from "../../sanitize/is-safe-link-url"
 import { validateUrl } from "../../sanitize/validate-url"
 import { HEADINGS } from "../features/heading-feature"
@@ -49,10 +50,7 @@ type BuildContext = {
  * @returns Whether it is a node.
  */
 const isRenderableNode = (value: unknown): value is RichTextNode =>
-  typeof value === "object" &&
-  value !== null &&
-  !Array.isArray(value) &&
-  typeof (value as RichTextNode).type === "string"
+  isRecord(value) && typeof value.type === "string"
 
 /**
  * Writes the warning of a reason, for a storefront's developer.

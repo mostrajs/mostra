@@ -1,6 +1,6 @@
 import { FEATURE_DEFINITIONS } from "../../../shared/rich-text/features/feature-definitions"
 import type { RichTextFeatureKey } from "../../../shared/rich-text/types/feature"
-import { isPlainObject } from "./utils/is-plain-object"
+import { isRecord } from "../../../shared/object/is-record"
 import { buildConfigError } from "../../config/build-config-error"
 
 /** Every built-in feature's key. */
@@ -23,7 +23,7 @@ export const validateFeature = (
   where: string
 } => {
   if (
-    !isPlainObject(feature) ||
+    !isRecord(feature) ||
     !FEATURE_KEYS.includes(feature.key as RichTextFeatureKey)
   ) {
     throw buildConfigError(
@@ -35,7 +35,7 @@ export const validateFeature = (
   const where = `${path}: the "${key}" feature`
   const props = feature.props ?? {}
 
-  if (!isPlainObject(props)) {
+  if (!isRecord(props)) {
     throw buildConfigError(`${where}: its props must be an object`)
   }
 

@@ -1,18 +1,4 @@
-/**
- * Whether a value is a plain object: made by `{}` or with no prototype, not a date, a list or a class.
- *
- * @param value - The value.
- * @returns Whether it is a plain object.
- */
-const isPlainObject = (value: unknown): value is Record<string, unknown> => {
-  if (typeof value !== "object" || value === null) {
-    return false
-  }
-
-  const prototype = Object.getPrototypeOf(value)
-
-  return prototype === Object.prototype || prototype === null
-}
+import { isPlainObject } from "../../../shared/object/is-plain-object"
 
 /**
  * Compares two values by content: primitives as they are, dates by their time, lists item by item and
