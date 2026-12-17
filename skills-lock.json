@@ -9,8 +9,8 @@
       "sourceType": "github"
     },
     "codee-generate-pr-description": {
-      "commit": "071cb7f5c39ca201183705cc34c03a25f787b404",
-      "computedHash": "daa3faf161e2043633598d66382cd781c7cba43b2ed211a2e4a62a9ed2cfa3f8",
+      "commit": "aae35e39c0449b010dc2cff5e461664e572f6ffb",
+      "computedHash": "0a3068024003017bdc0616f8fcb3eeaa962d7f6a8e05f0d3cadef904c1a8a678",
       "installMode": "copy",
       "skillPath": "general/codee-generate-pr-description/SKILL.md",
       "source": "codee-sh/codee-skills",
@@ -49,8 +49,8 @@
       "sourceType": "github"
     },
     "codee-medusa-plugin-delivery": {
-      "commit": "22861420035717f1eb22b462c997ba50e4c2738d",
-      "computedHash": "9bd3de16f0e419404786057a1e7ae6b2be042f8ab5451dd8109daa3a9c18c641",
+      "commit": "aae35e39c0449b010dc2cff5e461664e572f6ffb",
+      "computedHash": "54eabc9d9c5db7781e2fa423b2a88b3a033af09043466fbcd22d2819cb4f0cae",
       "installMode": "copy",
       "skillPath": "frameworks/medusa/codee-medusa-plugin-delivery/SKILL.md",
       "source": "codee-sh/codee-skills",
