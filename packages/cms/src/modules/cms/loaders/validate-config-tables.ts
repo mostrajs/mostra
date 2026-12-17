@@ -1,5 +1,5 @@
 import type { LoaderOptions } from "@medusajs/framework/types"
-import { validateTableNames } from "../../../lib/registry/validate-table-names"
+import { validateTableNames } from "../../../lib/registry/definition/validate-table-names"
 import type { CmsModuleOptions } from "../types/module-options"
 
 /**

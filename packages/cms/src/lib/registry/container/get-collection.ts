@@ -1,7 +1,7 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { MedusaError } from "@medusajs/framework/utils"
 import { getRegistry } from "./get-registry"
-import type { RegistryCollection } from "../collection/types/collection"
+import type { RegistryCollection } from "../../collection/types/collection"
 
 /**
  * Returns a registered collection by its slug.

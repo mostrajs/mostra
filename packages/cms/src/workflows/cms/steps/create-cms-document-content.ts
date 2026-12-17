@@ -1,7 +1,7 @@
 import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { getCollection } from "../../../lib/registry/get-collection"
-import { getRegistry } from "../../../lib/registry/get-registry"
+import { getCollection } from "../../../lib/registry/container/get-collection"
+import { getRegistry } from "../../../lib/registry/container/get-registry"
 import type {
   DocumentWrite,
   RowIds,

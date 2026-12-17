@@ -7,7 +7,7 @@ import type {
   RegistryCollection,
 } from "../../../lib/collection/types/collection"
 import { prepareLiveFields } from "../../../lib/field/definition/prepare-live-fields"
-import { getRegistry } from "../../../lib/registry/get-registry"
+import { getRegistry } from "../../../lib/registry/container/get-registry"
 import type { ClientText } from "../../../lib/config/types/text"
 import type { Registry } from "../../../lib/registry/types/registry"
 import type { CollectionWithCount } from "../types/collection"

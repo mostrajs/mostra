@@ -1,5 +1,5 @@
 import { prepareRegistry } from "./prepare-registry"
-import type { Config } from "../config/types/config"
+import type { Config } from "../../config/types/config"
 
 /**
  * Checks a project's CMS config against its models, so a host project's test fails on a broken config

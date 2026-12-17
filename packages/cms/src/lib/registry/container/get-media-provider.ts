@@ -1,6 +1,6 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { MedusaError } from "@medusajs/framework/utils"
-import type { AbstractMediaProvider } from "../media-provider/abstract-media-provider"
+import type { AbstractMediaProvider } from "../../media-provider/abstract-media-provider"
 import { getRegistry } from "./get-registry"
 
 /**

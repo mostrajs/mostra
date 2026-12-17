@@ -1,5 +1,5 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
-import { prepareRegistry } from "../../../registry/prepare-registry"
+import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { buildReadDocument } from "../../read-document/build-read-document"
 import { buildReadPlacement } from "../../read-document/build-read-placement"
 import { buildStoreDocument } from "../build-store-document"

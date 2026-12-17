@@ -1,5 +1,5 @@
 import { buildTestConfig } from "../../__tests__/fixtures"
-import { prepareRegistry } from "../../registry/prepare-registry"
+import { prepareRegistry } from "../../registry/definition/prepare-registry"
 import type { LayoutSectionConfig } from "../../config/types/layout"
 import type { CollectionConfig } from "../../config/types/collection"
 import type { Config } from "../../config/types/config"

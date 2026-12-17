@@ -1,8 +1,8 @@
-import { buildConfigError } from "../config/build-config-error"
-import type { PreparedCollection } from "../collection/types/collection"
-import { validateContentTypeSlug } from "./validate-content-type-slug"
-import { PlacedRoute } from "./types/route"
-import type { Route, RouteEntryConfig } from "../config/types/route"
+import { buildConfigError } from "../../../config/build-config-error"
+import type { PreparedCollection } from "../../../collection/types/collection"
+import { validateContentTypeSlug } from "../../utils/validate-content-type-slug"
+import { PlacedRoute } from "../../types/route"
+import type { Route, RouteEntryConfig } from "../../../config/types/route"
 
 /** What walking the tree reads and adds to. */
 type RouteWalk = {

@@ -8,7 +8,7 @@ import {
 import { MedusaError } from "@medusajs/framework/utils"
 // The multipart parser Medusa uses for its own `/admin/uploads`; it ships with `@medusajs/medusa`.
 import multer from "multer"
-import { getMediaProvider } from "../../../../lib/registry/get-media-provider"
+import { getMediaProvider } from "../../../../lib/registry/container/get-media-provider"
 import { listCmsMediaQueryConfig } from "./query-config"
 import { AdminGetCmsMediaParams } from "./validators"
 

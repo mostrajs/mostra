@@ -1,11 +1,14 @@
 import { DmlEntity, parseEntityName } from "@medusajs/framework/utils"
-import { AREA_RELATION, AREAS_RELATION } from "../area/constants/area-relations"
-import { PATH as AREA_PATH } from "../area/constants/config-path"
-import { buildConfigError } from "../config/build-config-error"
-import { RESERVED_PREFIX } from "../config/constants/reserved-prefix"
-import type { Config } from "../config/types/config"
-import type { DmlModel } from "../config/types/content-type"
-import { describeModel } from "../model/describe-model"
+import {
+  AREA_RELATION,
+  AREAS_RELATION,
+} from "../../area/constants/area-relations"
+import { PATH as AREA_PATH } from "../../area/constants/config-path"
+import { buildConfigError } from "../../config/build-config-error"
+import { RESERVED_PREFIX } from "../../config/constants/reserved-prefix"
+import type { Config } from "../../config/types/config"
+import type { DmlModel } from "../../config/types/content-type"
+import { describeModel } from "../../model/describe-model"
 
 /** A registered model, with where the config holds it, for error messages. */
 type ModelEntry = { path: string; model: DmlModel }

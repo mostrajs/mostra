@@ -1,6 +1,6 @@
 import { z } from "@medusajs/framework/zod"
 import { buildTestConfig } from "../../../__tests__/fixtures"
-import { prepareRegistry } from "../../../registry/prepare-registry"
+import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { findDocumentErrors } from "../find-document-errors"
 import type { Config } from "../../../config/types/config"
 import type { DocumentSchemaOptions } from "../build-document-schema"

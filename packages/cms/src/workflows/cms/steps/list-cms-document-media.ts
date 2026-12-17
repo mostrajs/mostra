@@ -3,9 +3,9 @@ import { buildReadPlacement } from "../../../lib/document/read-document/build-re
 import { listMediaSlots } from "../../../lib/document/media/list-media-slots"
 import { MEDIA_STORES } from "../../../lib/media-provider/constants/media-stores"
 import type { MediaStore } from "../../../lib/media-provider/types/media"
-import { getCollection } from "../../../lib/registry/get-collection"
-import { getMediaProvider } from "../../../lib/registry/get-media-provider"
-import { getRegistry } from "../../../lib/registry/get-registry"
+import { getCollection } from "../../../lib/registry/container/get-collection"
+import { getMediaProvider } from "../../../lib/registry/container/get-media-provider"
+import { getRegistry } from "../../../lib/registry/container/get-registry"
 import type {
   MediaRead,
   MediaRecords,

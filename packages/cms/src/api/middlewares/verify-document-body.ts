@@ -6,8 +6,8 @@ import type {
 import { MedusaError } from "@medusajs/framework/utils"
 import { formatDocumentErrors } from "../../lib/document/schema/document-errors"
 import { findDocumentErrors } from "../../lib/document/schema/find-document-errors"
-import { getCollection } from "../../lib/registry/get-collection"
-import { getRegistry } from "../../lib/registry/get-registry"
+import { getCollection } from "../../lib/registry/container/get-collection"
+import { getRegistry } from "../../lib/registry/container/get-registry"
 
 /**
  * Lets a document body through only when it fits its collection's shape, its areas included.

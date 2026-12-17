@@ -1,7 +1,7 @@
-import { buildConfigError } from "../config/build-config-error"
-import type { RegistryBlock } from "../block/types/block"
-import type { RegistryCollection } from "../collection/types/collection"
-import type { RegistryAreaModel } from "../area/types/area-model"
+import { buildConfigError } from "../../../config/build-config-error"
+import type { RegistryBlock } from "../../../block/types/block"
+import type { RegistryCollection } from "../../../collection/types/collection"
+import type { RegistryAreaModel } from "../../../area/types/area-model"
 
 /**
  * Checks that every registered model has an id prefix, and that no two share one, since the write

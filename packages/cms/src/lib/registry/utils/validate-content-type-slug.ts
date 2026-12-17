@@ -1,5 +1,5 @@
-import { buildConfigError } from "../config/build-config-error"
-import { SNAKE_CASE } from "./constants/content-type-slug"
+import { buildConfigError } from "../../config/build-config-error"
+import { SNAKE_CASE } from "../constants/content-type-slug"
 
 /**
  * Checks a block's or a collection's slug: snake_case, and not taken by another of its kind.

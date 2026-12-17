@@ -1,37 +1,37 @@
 import { model } from "@medusajs/framework/utils"
 import { z } from "@medusajs/framework/zod"
 import { prepareRegistry } from "../prepare-registry"
-import { BoldFeature } from "../../../shared/rich-text/features/bold-feature"
-import { DragHandleFeature } from "../../../shared/rich-text/features/drag-handle-feature"
-import { FullScreenFeature } from "../../../shared/rich-text/features/full-screen-feature"
-import { MarkdownShortcutsFeature } from "../../../shared/rich-text/features/markdown-shortcuts-feature"
-import { HeadingFeature } from "../../../shared/rich-text/features/heading-feature"
-import { InlineCodeFeature } from "../../../shared/rich-text/features/inline-code-feature"
-import { ItalicFeature } from "../../../shared/rich-text/features/italic-feature"
-import { LinkFeature } from "../../../shared/rich-text/features/link-feature"
-import { StrikethroughFeature } from "../../../shared/rich-text/features/strikethrough-feature"
-import { SubscriptFeature } from "../../../shared/rich-text/features/subscript-feature"
-import { SuperscriptFeature } from "../../../shared/rich-text/features/superscript-feature"
-import { UnderlineFeature } from "../../../shared/rich-text/features/underline-feature"
+import { BoldFeature } from "../../../../shared/rich-text/features/bold-feature"
+import { DragHandleFeature } from "../../../../shared/rich-text/features/drag-handle-feature"
+import { FullScreenFeature } from "../../../../shared/rich-text/features/full-screen-feature"
+import { MarkdownShortcutsFeature } from "../../../../shared/rich-text/features/markdown-shortcuts-feature"
+import { HeadingFeature } from "../../../../shared/rich-text/features/heading-feature"
+import { InlineCodeFeature } from "../../../../shared/rich-text/features/inline-code-feature"
+import { ItalicFeature } from "../../../../shared/rich-text/features/italic-feature"
+import { LinkFeature } from "../../../../shared/rich-text/features/link-feature"
+import { StrikethroughFeature } from "../../../../shared/rich-text/features/strikethrough-feature"
+import { SubscriptFeature } from "../../../../shared/rich-text/features/subscript-feature"
+import { SuperscriptFeature } from "../../../../shared/rich-text/features/superscript-feature"
+import { UnderlineFeature } from "../../../../shared/rich-text/features/underline-feature"
 import type {
   ResolvedRichTextFeature,
   RichTextFeature,
-} from "../../../shared/rich-text/types/feature"
-import { MarkdownViewFeature } from "../../../shared/rich-text/features/markdown-view-feature"
-import { normalizeSlug } from "../../../shared/slug/normalize-slug"
-import { FileMediaProvider } from "../../media-provider/file-media-provider"
-import { buildTestConfig, TestSection } from "../../__tests__/fixtures"
-import type { ConfigText } from "../../config/types/text"
+} from "../../../../shared/rich-text/types/feature"
+import { MarkdownViewFeature } from "../../../../shared/rich-text/features/markdown-view-feature"
+import { normalizeSlug } from "../../../../shared/slug/normalize-slug"
+import { FileMediaProvider } from "../../../media-provider/file-media-provider"
+import { buildTestConfig, TestSection } from "../../../__tests__/fixtures"
+import type { ConfigText } from "../../../config/types/text"
 import type {
   LayoutBlockSectionConfig,
   LayoutItemConfig,
   LayoutSectionConfig,
-} from "../../config/types/layout"
+} from "../../../config/types/layout"
 import type {
   CollectionAction,
   CollectionConfig,
-} from "../../config/types/collection"
-import type { Config } from "../../config/types/config"
+} from "../../../config/types/collection"
+import type { Config } from "../../../config/types/config"
 
 /**
  * Defines a document model holding every column the plugin writes, for configs a test breaks.

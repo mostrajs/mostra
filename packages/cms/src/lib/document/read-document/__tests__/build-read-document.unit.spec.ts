@@ -1,5 +1,5 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
-import { prepareRegistry } from "../../../registry/prepare-registry"
+import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { buildReadDocument } from "../build-read-document"
 import { buildReadPlacement } from "../build-read-placement"
 import type { MediaRead } from "../../types/media-read"

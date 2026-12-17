@@ -8,8 +8,8 @@ import { buildDocumentAreas } from "../../../lib/document/areas/build-document-a
 import { buildStoreReadFields } from "../../../lib/document/store/build-store-read-fields"
 import { buildStoreSelection } from "../../../lib/document/store/build-store-selection"
 import { formatEntityName } from "../../../lib/model/format-entity-name"
-import { getCollection } from "../../../lib/registry/get-collection"
-import { getRegistry } from "../../../lib/registry/get-registry"
+import { getCollection } from "../../../lib/registry/container/get-collection"
+import { getRegistry } from "../../../lib/registry/container/get-registry"
 import type { DocumentStatus, DocumentRow } from "../types/document"
 
 export type ListCmsDocumentsInput = {

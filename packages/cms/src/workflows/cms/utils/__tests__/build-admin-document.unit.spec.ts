@@ -1,6 +1,6 @@
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { buildReadPlacement } from "../../../../lib/document/read-document/build-read-placement"
-import { prepareRegistry } from "../../../../lib/registry/prepare-registry"
+import { prepareRegistry } from "../../../../lib/registry/definition/prepare-registry"
 import {
   buildAdminDocumentRead,
   buildAdminListedDocument,

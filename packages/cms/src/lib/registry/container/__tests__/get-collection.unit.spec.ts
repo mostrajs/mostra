@@ -1,6 +1,6 @@
 import { MedusaError } from "@medusajs/framework/utils"
-import { buildTestConfig } from "../../__tests__/fixtures"
-import { CMS_MODULE } from "../../../modules/cms"
+import { buildTestConfig } from "../../../__tests__/fixtures"
+import { CMS_MODULE } from "../../../../modules/cms"
 import { getCollection } from "../get-collection"
 
 /**

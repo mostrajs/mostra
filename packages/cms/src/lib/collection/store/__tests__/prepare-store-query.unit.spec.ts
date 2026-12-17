@@ -4,7 +4,7 @@ import {
 } from "@medusajs/framework/http"
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import type { Field } from "../../../field/types/field"
-import { prepareRegistry } from "../../../registry/prepare-registry"
+import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { listStoreColumns } from "../list-store-columns"
 import { prepareStoreQuery, type StoreQueryInput } from "../prepare-store-query"
 import type { Config } from "../../../config/types/config"

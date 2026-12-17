@@ -1,4 +1,4 @@
-import { buildTestConfig } from "../../__tests__/fixtures"
+import { buildTestConfig } from "../../../__tests__/fixtures"
 import { validateConfig } from "../validate-config"
 
 describe("validateConfig", () => {

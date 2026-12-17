@@ -1,8 +1,8 @@
 import { model } from "@medusajs/framework/utils"
 import { z } from "@medusajs/framework/zod"
-import { buildTestConfig } from "../../__tests__/fixtures"
-import type { Config } from "../../config/types/config"
-import type { FieldConfig } from "../../config/types/field"
+import { buildTestConfig } from "../../../__tests__/fixtures"
+import type { Config } from "../../../config/types/config"
+import type { FieldConfig } from "../../../config/types/field"
 import { prepareRegistry } from "../prepare-registry"
 
 /**

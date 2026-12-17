@@ -1,8 +1,8 @@
 import { z } from "@medusajs/framework/zod"
-import { buildTestConfig } from "../../__tests__/fixtures"
-import type { CollectionConfig } from "../../config/types/collection"
-import type { Config } from "../../config/types/config"
-import type { LayoutItemConfig } from "../../config/types/layout"
+import { buildTestConfig } from "../../../__tests__/fixtures"
+import type { CollectionConfig } from "../../../config/types/collection"
+import type { Config } from "../../../config/types/config"
+import type { LayoutItemConfig } from "../../../config/types/layout"
 import { prepareRegistry } from "../prepare-registry"
 
 /**

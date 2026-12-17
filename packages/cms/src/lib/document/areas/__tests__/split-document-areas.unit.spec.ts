@@ -1,5 +1,5 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
-import { prepareRegistry } from "../../../registry/prepare-registry"
+import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { splitDocumentAreas } from "../split-document-areas"
 
 const { recipe } = prepareRegistry(buildTestConfig()).collections

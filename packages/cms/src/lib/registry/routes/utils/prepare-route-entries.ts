@@ -1,13 +1,13 @@
-import { buildConfigError } from "../config/build-config-error"
-import { prepareConfigText } from "../config/prepare-config-text"
+import { buildConfigError } from "../../../config/build-config-error"
+import { prepareConfigText } from "../../../config/prepare-config-text"
 import {
   type EntryTableContext,
   prepareEntryTable,
 } from "./prepare-entry-table"
-import type { RegistryRouteEntry } from "./types/route"
-import type { PlacedRoute } from "./types/route"
-import type { RouteEntryConfig } from "../config/types/route"
-import { LIST_KEYS } from "./constants/route-entry-keys"
+import type { RegistryRouteEntry } from "../../types/route"
+import type { PlacedRoute } from "../../types/route"
+import type { RouteEntryConfig } from "../../../config/types/route"
+import { LIST_KEYS } from "../../constants/route-entry-keys"
 
 /**
  * Resolves a singleton's entry: its key alone, as its sections keep their own columns and headings and

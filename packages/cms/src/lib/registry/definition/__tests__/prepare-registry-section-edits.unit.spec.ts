@@ -1,6 +1,6 @@
-import { buildTestConfig } from "../../__tests__/fixtures"
-import type { CollectionConfig } from "../../config/types/collection"
-import type { Config } from "../../config/types/config"
+import { buildTestConfig } from "../../../__tests__/fixtures"
+import type { CollectionConfig } from "../../../config/types/collection"
+import type { Config } from "../../../config/types/config"
 import { prepareRegistry } from "../prepare-registry"
 
 type EditMode = "page" | "drawer"

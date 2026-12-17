@@ -1,7 +1,7 @@
 import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { addFieldDefaults } from "../../../lib/field/default-value/add-field-defaults"
-import { getCollection } from "../../../lib/registry/get-collection"
+import { getCollection } from "../../../lib/registry/container/get-collection"
 import type { TakenValues } from "../types/taken-values"
 
 export type ListCmsTakenValuesInput = {

@@ -1,9 +1,9 @@
-import { buildTestConfig } from "../../__tests__/fixtures"
-import { prepareRegistry } from "../prepare-registry"
-import type { RegistryRoute } from "../types/route"
-import type { LayoutSectionConfig } from "../../config/types/layout"
-import type { Route } from "../../config/types/route"
-import type { Config } from "../../config/types/config"
+import { buildTestConfig } from "../../../__tests__/fixtures"
+import { prepareRegistry } from "../../definition/prepare-registry"
+import type { RegistryRoute } from "../../types/route"
+import type { LayoutSectionConfig } from "../../../config/types/layout"
+import type { Route } from "../../../config/types/route"
+import type { Config } from "../../../config/types/config"
 
 /** The test config's settings section, holding every field of the singleton. */
 const SETTINGS_MAIN: LayoutSectionConfig = {

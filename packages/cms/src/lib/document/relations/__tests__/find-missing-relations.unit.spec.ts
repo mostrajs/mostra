@@ -1,5 +1,5 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
-import { prepareRegistry } from "../../../registry/prepare-registry"
+import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { findMissingRelations } from "../find-missing-relations"
 
 const { fields } = prepareRegistry(buildTestConfig()).collections.settings

@@ -2,8 +2,8 @@ import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { listLiveRows } from "../../../lib/document/rows/list-live-rows"
 import { listRevivedRows } from "../../../lib/document/rows/list-revived-rows"
-import { getCollection } from "../../../lib/registry/get-collection"
-import { getRegistry } from "../../../lib/registry/get-registry"
+import { getCollection } from "../../../lib/registry/container/get-collection"
+import { getRegistry } from "../../../lib/registry/container/get-registry"
 import type {
   DocumentWrite,
   RowIds,

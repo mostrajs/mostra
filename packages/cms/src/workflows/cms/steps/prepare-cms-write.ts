@@ -1,8 +1,8 @@
 import { generateEntityId } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { prepareDocumentWrite } from "../../../lib/document/rows/prepare-document-write"
-import { getCollection } from "../../../lib/registry/get-collection"
-import { getRegistry } from "../../../lib/registry/get-registry"
+import { getCollection } from "../../../lib/registry/container/get-collection"
+import { getRegistry } from "../../../lib/registry/container/get-registry"
 import type { DocumentWrite } from "../../../lib/document/types/document-write"
 import type { PreparedDocument } from "../types/prepared-document"
 

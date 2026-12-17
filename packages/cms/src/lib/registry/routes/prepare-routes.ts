@@ -1,20 +1,20 @@
-import { prepareCollectionActions } from "../collection/actions/prepare-collection-actions"
+import { prepareCollectionActions } from "../../collection/actions/prepare-collection-actions"
 import type {
   PreparedCollection,
   RegistryCollection,
-} from "../collection/types/collection"
-import { buildConfigError } from "../config/build-config-error"
-import { prepareConfigText } from "../config/prepare-config-text"
-import { prepareConfigValue } from "../config/prepare-config-value"
-import type { EntryTableContext } from "./prepare-entry-table"
-import { prepareRouteEntries } from "./prepare-route-entries"
-import type { RegistryRoute } from "./types/route"
-import { validateRouteNodes } from "./validate-route-nodes"
-import { type PlacedRoute } from "./types/route"
-import { validateRouteReach } from "./validate-route-reach"
-import type { ClientText } from "../config/types/text"
-import type { Route } from "../config/types/route"
-import type { Config } from "../config/types/config"
+} from "../../collection/types/collection"
+import { buildConfigError } from "../../config/build-config-error"
+import { prepareConfigText } from "../../config/prepare-config-text"
+import { prepareConfigValue } from "../../config/prepare-config-value"
+import type { EntryTableContext } from "./utils/prepare-entry-table"
+import { prepareRouteEntries } from "./utils/prepare-route-entries"
+import type { RegistryRoute } from "../types/route"
+import { validateRouteNodes } from "./utils/validate-route-nodes"
+import { type PlacedRoute } from "../types/route"
+import { validateRouteReach } from "./utils/validate-route-reach"
+import type { ClientText } from "../../config/types/text"
+import type { Route } from "../../config/types/route"
+import type { Config } from "../../config/types/config"
 
 /**
  * Names a route's page: its `label`, or its one collection's page label, a singleton's singular and a

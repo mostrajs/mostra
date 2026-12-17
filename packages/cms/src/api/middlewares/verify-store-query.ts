@@ -4,7 +4,7 @@ import {
   type MedusaResponse,
   validateAndTransformQuery,
 } from "@medusajs/framework/http"
-import { getCollection } from "../../lib/registry/get-collection"
+import { getCollection } from "../../lib/registry/container/get-collection"
 import type { StoreQuery } from "../../lib/collection/types/store-query"
 
 /**

@@ -1,6 +1,6 @@
 import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { getCollection } from "../../../lib/registry/get-collection"
+import { getCollection } from "../../../lib/registry/container/get-collection"
 import type { RelatedDocuments } from "../types/related-documents"
 
 export type ListCmsRelatedDocumentsInput = {

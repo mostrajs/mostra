@@ -2,7 +2,7 @@ import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { Media } from "../../../lib/media-provider/types/media"
 import { matchesMimeType } from "../../../shared/media/matches-mime-type"
-import { getMediaProvider } from "../../../lib/registry/get-media-provider"
+import { getMediaProvider } from "../../../lib/registry/container/get-media-provider"
 
 export type CreateCmsMediaInput = {
   filename: string

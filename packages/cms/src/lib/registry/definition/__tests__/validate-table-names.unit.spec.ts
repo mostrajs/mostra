@@ -1,6 +1,6 @@
 import { model } from "@medusajs/framework/utils"
-import type { Config } from "../../config/types/config"
-import { buildTestConfig } from "../../__tests__/fixtures"
+import type { Config } from "../../../config/types/config"
+import { buildTestConfig } from "../../../__tests__/fixtures"
 import { validateTableNames } from "../validate-table-names"
 
 type DefineName = string | { name: string; tableName: string }

@@ -1,6 +1,6 @@
-import { buildTestConfig } from "../../__tests__/fixtures"
-import { CMS_MODULE } from "../../../modules/cms"
-import type { Config } from "../../config/types/config"
+import { buildTestConfig } from "../../../__tests__/fixtures"
+import { CMS_MODULE } from "../../../../modules/cms"
+import type { Config } from "../../../config/types/config"
 
 /**
  * Builds a container holding the CMS module and a logger.

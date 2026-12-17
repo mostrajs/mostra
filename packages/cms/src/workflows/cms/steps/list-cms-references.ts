@@ -1,7 +1,7 @@
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { formatEntityName } from "../../../lib/model/format-entity-name"
-import { getRegistry } from "../../../lib/registry/get-registry"
+import { getRegistry } from "../../../lib/registry/container/get-registry"
 import type { Reference } from "../types/reference"
 
 export type ListCmsReferencesInput = {
