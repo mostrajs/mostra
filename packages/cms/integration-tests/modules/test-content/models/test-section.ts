@@ -1,5 +1,5 @@
 import { model } from "@medusajs/framework/utils"
-import { areaColumns } from "../../../../src/lib/area/area-columns"
+import { areaColumns } from "../../../../src/lib/area/model/area-columns"
 import { TestCallout } from "./test-callout"
 import { TestFaq } from "./test-faq"
 import { TestRecipe } from "./test-recipe"

@@ -1,10 +1,10 @@
-import { buildConfigError } from "../config/build-config-error"
-import { RESERVED_PREFIX } from "../config/constants/reserved-prefix"
-import { prepareConfigText } from "../config/prepare-config-text"
-import type { ModelDescription } from "../model/types/model-description"
-import type { RegistryArea } from "./types/area"
-import type { AreaConfig } from "../config/types/area"
-import type { BlockConfig } from "../config/types/block"
+import { buildConfigError } from "../../config/build-config-error"
+import { RESERVED_PREFIX } from "../../config/constants/reserved-prefix"
+import { prepareConfigText } from "../../config/prepare-config-text"
+import type { ModelDescription } from "../../model/types/model-description"
+import type { RegistryArea } from "../types/area"
+import type { AreaConfig } from "../../config/types/area"
+import type { BlockConfig } from "../../config/types/block"
 
 /**
  * Checks one area: no column of the holder has its name, which a read returns beside the areas, its name

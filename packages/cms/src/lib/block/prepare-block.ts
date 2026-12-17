@@ -1,5 +1,5 @@
 import { AREA_RELATION } from "../area/constants/area-relations"
-import { prepareAreas } from "../area/prepare-areas"
+import { prepareAreas } from "../area/definition/prepare-areas"
 import { buildConfigError } from "../config/build-config-error"
 import { prepareLabels } from "../config/prepare-labels"
 import { prepareFields } from "../field/definition/prepare-fields"

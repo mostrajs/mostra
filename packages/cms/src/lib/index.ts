@@ -5,7 +5,7 @@ export type {
   DocumentUpdateAction,
   DocumentUpdatedEventData,
 } from "./document/types/document-events"
-export { areaColumns } from "./area/area-columns"
+export { areaColumns } from "./area/model/area-columns"
 export { blockColumns } from "./block/block-columns"
 export { collectionColumns } from "./collection/columns/collection-columns"
 export * from "./config/define-config"

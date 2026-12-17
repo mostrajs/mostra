@@ -1,12 +1,12 @@
-import { buildConfigError } from "../config/build-config-error"
-import { validateColumnNames } from "../model/validate-column-names"
-import { validateColumnTypes } from "../model/validate-column-types"
-import { describeModel } from "../model/describe-model"
-import type { ModelDescription } from "../model/types/model-description"
-import { AREA_COLUMN_TYPES } from "./constants/area-columns"
-import { PATH } from "./constants/config-path"
-import type { DmlModel } from "../config/types/content-type"
-import type { RegistryAreaModel } from "./types/area-model"
+import { buildConfigError } from "../../config/build-config-error"
+import { validateColumnNames } from "../../model/validate-column-names"
+import { validateColumnTypes } from "../../model/validate-column-types"
+import { describeModel } from "../../model/describe-model"
+import type { ModelDescription } from "../../model/types/model-description"
+import { AREA_COLUMN_TYPES } from "../constants/area-columns"
+import { PATH } from "../constants/config-path"
+import type { DmlModel } from "../../config/types/content-type"
+import type { RegistryAreaModel } from "../types/area-model"
 
 /**
  * Checks the area model's `mostra_parent_id`, the block or row an area sits in: a nullable text column.

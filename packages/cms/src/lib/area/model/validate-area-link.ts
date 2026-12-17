@@ -1,7 +1,7 @@
-import { buildConfigError } from "../config/build-config-error"
-import { AREAS_RELATION } from "./constants/area-relations"
-import type { ModelDescription } from "../model/types/model-description"
-import type { RegistryAreaLink } from "./types/area-model"
+import { buildConfigError } from "../../config/build-config-error"
+import { AREAS_RELATION } from "../constants/area-relations"
+import type { ModelDescription } from "../../model/types/model-description"
+import type { RegistryAreaLink } from "../types/area-model"
 
 /**
  * Tells whether a `CHECK` expression names a column as a whole word.

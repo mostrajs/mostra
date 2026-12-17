@@ -1,5 +1,5 @@
-import { findAreaModel } from "../../area/find-area-model"
-import { prepareAreaModel } from "../../area/prepare-area-model"
+import { findAreaModel } from "../../area/model/find-area-model"
+import { prepareAreaModel } from "../../area/model/prepare-area-model"
 import { prepareBlock } from "../../block/prepare-block"
 import { prepareCollection } from "../../collection/definition/prepare-collection"
 import { buildConfigError } from "../../config/build-config-error"

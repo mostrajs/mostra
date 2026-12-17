@@ -1,14 +1,14 @@
-import { buildConfigError } from "../config/build-config-error"
-import { describeModel } from "../model/describe-model"
+import { buildConfigError } from "../../config/build-config-error"
+import { describeModel } from "../../model/describe-model"
 import type {
   ModelRelation,
   RelationType,
-} from "../model/types/model-description"
-import { validateDmlModel } from "../model/validate-dml-model"
-import type { DmlModel } from "../config/types/content-type"
-import type { Config } from "../config/types/config"
-import { AREA_RELATION, AREAS_RELATION } from "./constants/area-relations"
-import { PATH } from "./constants/config-path"
+} from "../../model/types/model-description"
+import { validateDmlModel } from "../../model/validate-dml-model"
+import type { DmlModel } from "../../config/types/content-type"
+import type { Config } from "../../config/types/config"
+import { AREA_RELATION, AREAS_RELATION } from "../constants/area-relations"
+import { PATH } from "../constants/config-path"
 
 /**
  * Finds the relation a model reaches the area model by.
