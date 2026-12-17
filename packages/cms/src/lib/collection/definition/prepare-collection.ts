@@ -20,7 +20,7 @@ import { validateSingleton } from "../singleton/validate-singleton"
 import { validateEditMode } from "../edit-mode/validate-edit-mode"
 import { listEditPlaces } from "../edit-mode/list-edit-places"
 import { validateDocumentScope } from "../validation-scope/validate-document-scope"
-import { validateRequiredColumns } from "../singleton/validate-required-columns"
+import { validateFirstSaveColumns } from "../singleton/validate-first-save-columns"
 import { validateSectionEdits } from "../edit-mode/validate-section-edits"
 import { validateScopeMode } from "../validation-scope/validate-scope-mode"
 import { validateScopeRules } from "../validation-scope/validate-scope-rules"
@@ -154,7 +154,7 @@ export const prepareCollection = (
       validateDocumentScope(fields, areas, places, path)
     }
 
-    validateRequiredColumns(requiredColumns, places, path)
+    validateFirstSaveColumns(requiredColumns, places, path)
   }
 
   const storeColumns = listStoreColumns(

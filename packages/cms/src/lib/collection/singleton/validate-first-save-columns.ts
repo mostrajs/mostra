@@ -9,7 +9,7 @@ import { buildConfigError } from "../../config/build-config-error"
  * @param path - Where the config sits, for error messages.
  * @throws At the first such field, when there is more than one place.
  */
-export const validateRequiredColumns = (
+export const validateFirstSaveColumns = (
   requiredColumns: string[],
   places: string[][],
   path: string
