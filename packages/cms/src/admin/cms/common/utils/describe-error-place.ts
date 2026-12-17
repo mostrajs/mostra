@@ -1,5 +1,5 @@
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
-import { listSectionNames } from "./list-section-names"
+import { listNamesInSection } from "./list-names-in-section"
 
 /**
  * Names the place of a document's error by the labels an editor knows: its section's, when it has one,
@@ -24,7 +24,7 @@ export const describeErrorPlace = (
   }
 
   const section = collection.admin.sections.find((candidate) =>
-    listSectionNames(candidate).includes(name)
+    listNamesInSection(candidate).includes(name)
   )
 
   return section?.label && section.label !== item.label

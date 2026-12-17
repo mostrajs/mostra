@@ -11,7 +11,7 @@ import { validateNodeScopes } from "./validate-node-scopes"
  * @param path - Where the config sits, for error messages.
  * @throws At the first key that does not fit.
  */
-export const validateScopeKeys = (
+export const validateSectionScopes = (
   sections: ScopeNode[],
   scope: ValidationScopeMode | "block",
   path: string

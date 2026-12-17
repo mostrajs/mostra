@@ -145,13 +145,13 @@ const findRepeatedBlockErrors = (
  * @returns The names, or `undefined` for the whole document. It is checked whole without `submitted`, for a
  * new document of a list, and in a collection that checks the whole document at every save.
  */
-const listSavedNames = (
+const listNamesToCheck = (
   collection: RegistryCollection,
   { submitted, filled_slugs = [], stored }: ValidateCmsDocumentInput
 ): string[] | undefined => {
   if (
     !submitted ||
-    collection.validationScope === "document" ||
+    collection.validationScopeMode === "document" ||
     (!stored && !collection.singleton)
   ) {
     return undefined
@@ -263,7 +263,7 @@ export const validateCmsDocumentStep = createStep(
       (!collection.drafts || stored?.mostra_status === "published"
         ? "publish"
         : "shape")
-    const names = listSavedNames(collection, input)
+    const names = listNamesToCheck(collection, input)
     const shapeErrors = findDocumentErrors(registry, collection, checked, {
       mode,
       checked: names,

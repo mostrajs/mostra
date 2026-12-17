@@ -76,7 +76,7 @@ export const prepareCollection = (
 
   validateSingleton(config, path)
   const edit = validateEditMode(config, path)
-  const validationScope = validateScopeMode(config, path)
+  const validationScopeMode = validateScopeMode(config, path)
   validateColumnTypes(description, DOCUMENT_COLUMN_TYPES, path)
   validateStatusColumn(description, path)
   validateColumnNames(description, [...DOCUMENT_COLUMNS, AREAS_RELATION], path)
@@ -125,7 +125,7 @@ export const prepareCollection = (
     areas.map(({ name }) => name),
     unique,
     admin.sections,
-    validationScope,
+    validationScopeMode,
     { edit, singleton: config.singleton === true },
     translationNs,
     path
@@ -140,7 +140,7 @@ export const prepareCollection = (
       return field && isRequiredByModel(column, field)
     })
     .map(({ name }) => name)
-  const validationScopes = listValidationScopes(sections, validationScope, {
+  const validationScopes = listValidationScopes(sections, validationScopeMode, {
     slugs: fields.filter(({ kind }) => kind === "slug").map(({ name }) => name),
     requiredColumns,
   })
@@ -150,7 +150,7 @@ export const prepareCollection = (
 
     validateScopeRules(schemas.model, validationScopes, path)
 
-    if (validationScope === "document") {
+    if (validationScopeMode === "document") {
       validateDocumentScope(fields, areas, places, path)
     }
 
@@ -191,7 +191,7 @@ export const prepareCollection = (
     schemas,
     slugTransforms,
     areas,
-    validationScope,
+    validationScopeMode,
     validationScopes,
     requiredColumns,
     areaLink,

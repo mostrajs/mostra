@@ -1,5 +1,5 @@
 import { validateFieldSections } from "../layout/sections/validate-field-sections"
-import { validateScopeKeys } from "../layout/validation-scope/validate-scope-keys"
+import { validateSectionScopes } from "../layout/validation-scope/validate-section-scopes"
 import { prepareLayoutTexts } from "../layout/texts/prepare-layout-texts"
 import type { RegistryField } from "../field/types/field"
 import type { ClientText } from "../config/types/text"
@@ -41,7 +41,7 @@ export const prepareBlockSections = (
     { fields: [], areas: [] },
     path
   )
-  validateScopeKeys(prepared, "block", path)
+  validateSectionScopes(prepared, "block", path)
 
   return prepared
 }

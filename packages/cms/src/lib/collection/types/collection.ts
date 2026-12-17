@@ -87,8 +87,8 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
   /** The columns a unique index covers alone, which a write must keep free among live documents. */
   unique: string[]
   areas: RegistryArea<TText>[]
-  /** What the config says a save checks together, the default filled in. */
-  validationScope: ValidationScopeMode
+  /** What the config's `validationScope` says a save checks together, the default filled in. */
+  validationScopeMode: ValidationScopeMode
   /** The validation scopes, with every field and area in exactly one of them. */
   validationScopes: ValidationScope[]
   /**

@@ -9,7 +9,7 @@ import { collectLayoutNames } from "../../../components/manager-form-fields/layo
  * @param section - The section.
  * @returns The names, in the order shown.
  */
-export const listSectionNames = ({
+export const listNamesInSection = ({
   fields,
   areas = [],
 }: ClientCollection["admin"]["sections"][number]): string[] => [

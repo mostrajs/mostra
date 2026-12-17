@@ -8,7 +8,7 @@ import { clickSectionEdit } from "./click-section-edit"
  * @param label - The section's label, which titles its card.
  * @returns The drawer.
  */
-export const openSection = async (
+export const openSectionDrawer = async (
   page: Page,
   label: string
 ): Promise<Locator> => {

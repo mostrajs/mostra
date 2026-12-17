@@ -1,6 +1,6 @@
 import { buildConfigError } from "../../config/build-config-error"
 import { validateFieldSections } from "./validate-field-sections"
-import { validateScopeKeys } from "../validation-scope/validate-scope-keys"
+import { validateSectionScopes } from "../validation-scope/validate-section-scopes"
 import { validateSectionKeys } from "./validate-section-keys"
 import { prepareLayoutTexts } from "../texts/prepare-layout-texts"
 import { prepareSectionEdit } from "./prepare-section-edit"
@@ -20,7 +20,7 @@ import { validateOwnSections } from "./validate-own-sections"
  * @param areas - The names of its areas.
  * @param unique - The fields a unique index covers alone.
  * @param sections - Its `admin.sections`.
- * @param validationScope - What a save of the collection checks together.
+ * @param validationScopeMode - What a save of the collection checks together.
  * @param editing - The collection's edit mode, its default filled in, and whether it is a singleton.
  * @param translationNs - The config's `admin.translationNs`.
  * @param path - Where the config sits, for error messages.
@@ -32,7 +32,7 @@ export const prepareFieldSections = (
   areas: string[],
   unique: string[],
   sections: LayoutSectionConfig[],
-  validationScope: ValidationScopeMode,
+  validationScopeMode: ValidationScopeMode,
   editing: CollectionEditing,
   translationNs: string | undefined,
   path: string
@@ -57,7 +57,7 @@ export const prepareFieldSections = (
     path
   )
   validateSectionKeys(prepared, path)
-  validateScopeKeys(prepared, validationScope, path)
+  validateSectionScopes(prepared, validationScopeMode, path)
 
   return prepared.map((section) => ({
     ...section,

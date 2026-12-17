@@ -5,7 +5,7 @@ import { addEmptyList } from "../../utils/page/add-empty-list"
 import { getSectionCard } from "../../utils/page/get-section-card"
 import { clickSectionEdit } from "../../utils/page/click-section-edit"
 import { isSaveRequest } from "../../utils/page/is-save-request"
-import { openSection } from "../../utils/page/open-section"
+import { openSectionDrawer } from "../../utils/page/open-section-drawer"
 import { saveDocument } from "../../utils/page/save-document"
 
 // The settings have one document for the whole run, so no other file writes to them.
@@ -93,7 +93,7 @@ test.describe(
       })
 
       await test.step("the drawer of the other section opens with the stored default, and saves a change of it", async () => {
-        const drawer = await openSection(page, "Settings")
+        const drawer = await openSectionDrawer(page, "Settings")
         const title = drawer.getByRole("textbox", { name: /^Title/ })
         await expect(title).toHaveValue("Our shop")
         await title.fill("Kitchen")
@@ -124,7 +124,7 @@ test.describe(
 
       await test.step("open the section's drawer, then go back to the cards", async () => {
         await page.goto("/app/cms/settings")
-        await openSection(page, "Settings")
+        await openSectionDrawer(page, "Settings")
         await expect(title).toBeVisible()
         await page.goBack()
         await expect(drawer).toBeHidden()
@@ -151,7 +151,7 @@ test.describe(
 
       await test.step("open the drawer before any document is there, with the default in it", async () => {
         await page.goto("/app/cms/settings")
-        await openSection(page, "Settings")
+        await openSectionDrawer(page, "Settings")
         await expect(title).toHaveValue("Our shop")
         await title.fill("Florist")
       })

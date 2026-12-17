@@ -114,7 +114,7 @@ describe("prepareRegistry, on validation scopes", () => {
       })
     ).collections
 
-    expect(recipe.validationScope).toBe("document")
+    expect(recipe.validationScopeMode).toBe("document")
     expect(recipe.validationScopes).toHaveLength(1)
     expect([...recipe.validationScopes[0].names].sort()).toEqual(
       [...recipe.fields.map(({ name }) => name), "sections"].sort()
