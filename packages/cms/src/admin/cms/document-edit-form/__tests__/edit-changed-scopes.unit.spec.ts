@@ -80,7 +80,7 @@ const findErrors = (
     document,
     {}
   )
-  const result = buildEditSchema(collection, "shape").safeParse({
+  const result = buildEditSchema(collection).safeParse({
     document: picked,
   })
 

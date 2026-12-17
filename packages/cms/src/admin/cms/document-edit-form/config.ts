@@ -7,7 +7,6 @@ import { buildFieldDefaults } from "../common/utils/build-field-defaults"
 import { normalizeEmptyValue } from "../common/utils/normalize-empty-value"
 import type { DocumentFormValues } from "../common/types/document-form"
 import type { BlockPlace } from "../../../lib/document/types/document-shape"
-import type { DocumentSchemaMode } from "../../../lib/document/types/document-schema"
 
 /**
  * Turns a stored block into the values its card starts from: its id, its type, its fields' values and
@@ -104,24 +103,20 @@ const emptyToNull =
 
 /**
  * Builds the form's schema from the collection's schema, the one the server checks, over the fields and
- * areas the form edits: `shape` for a draft, `publish` for a published document, which keeps what its
- * publish required. An optional validation scope passes empty or complete, as on the server.
+ * areas the form edits. It checks what every save checks, as the server checks what a publish needs. An
+ * optional validation scope passes empty or complete, as on the server.
  *
  * @param collection - The document's collection, reduced to what the form edits.
- * @param mode - The schema's mode.
  * @returns The schema.
  */
-export const buildEditSchema = (
-  collection: ClientCollection,
-  mode: DocumentSchemaMode
-) =>
+export const buildEditSchema = (collection: ClientCollection) =>
   // The document schema is built from the config at runtime, so its type is only the form's values.
   z.object({
     document: z.preprocess(
       emptyToNull(collection),
       // The form hands over only the part to check, so only the fields it holds are required.
       buildDocumentSchema(z, collection, {
-        mode,
+        mode: "shape",
         partial: true,
         scopes: collection.validationScopes,
       })

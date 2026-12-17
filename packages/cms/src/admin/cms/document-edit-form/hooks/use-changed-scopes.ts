@@ -36,7 +36,7 @@ export const useChangedScopes = (
   // The schema checks only the keys it gets, so one schema serves every choice of scopes. The fields a
   // publish needs are checked at publish, so a save checks the shape alone.
   const resolver = useMemo<Resolver<DocumentFormValues>>(() => {
-    const validate = zodResolver(buildEditSchema(collection, "shape"))
+    const validate = zodResolver(buildEditSchema(collection))
 
     return ({ document }, context, options) =>
       validate(

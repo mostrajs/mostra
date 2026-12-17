@@ -11,7 +11,7 @@ import {
 
 /**
  * Prepares the test FAQ, a singleton, as the Admin receives it: its required title in one section, and
- * its questions, at least one, in another.
+ * its questions in another.
  *
  * @returns The collection.
  */
@@ -25,7 +25,6 @@ const faqCollection = (): ClientCollection => {
       { key: "list", label: "List", fields: [], areas: ["questions"] },
     ],
   }
-  faq.areas!.questions.minRows = 1
   const registry = prepareRegistry(config)
 
   return {
@@ -64,21 +63,12 @@ describe("the form of one section of a document", () => {
       questions: stored.questions,
     })
 
-    expect(buildEditSchema(list, "shape").safeParse(values).success).toBe(true)
-  })
-
-  it("passes without the blocks an area of another section needs", () => {
-    const heading = pickFormSections(faqCollection(), ["heading"])
-    const values = buildEditDefaults(heading, { title: "Help" })
-
-    expect(buildEditSchema(heading, "publish").safeParse(values).success).toBe(
-      true
-    )
+    expect(buildEditSchema(list).safeParse(values).success).toBe(true)
   })
 
   it("refuses its own required field left empty", () => {
     const heading = pickFormSections(faqCollection(), ["heading"])
-    const result = buildEditSchema(heading, "shape").safeParse(
+    const result = buildEditSchema(heading).safeParse(
       buildEditDefaults(heading, null)
     )
 
@@ -93,7 +83,7 @@ describe("the form of one section of a document", () => {
     const values = { ...defaults, title: "Help" }
 
     expect(
-      buildEditSchema(heading, "shape").parse({
+      buildEditSchema(heading).parse({
         document: pickChangedScopes(heading, values, defaults, {}),
       })
     ).toEqual({ document: { title: "Help" } })

@@ -39,7 +39,7 @@ const buildSave = (
   values: Record<string, unknown>,
   savedValues: Record<string, unknown>
 ): Record<string, unknown> =>
-  buildEditSchema(collection, "shape").parse({
+  buildEditSchema(collection).parse({
     document: pickChangedScopes(collection, values, savedValues, {}),
   }).document
 
