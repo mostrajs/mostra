@@ -102,13 +102,6 @@ describe("prepareCmsPublishStep", () => {
     ).toBeGreaterThanOrEqual(before)
   })
 
-  it("refuses a document that is already published", async () => {
-    await expect(runStep("published")).rejects.toMatchObject({
-      type: "not_allowed",
-      message: 'Document "trec_1" is already published',
-    })
-  })
-
   it("writes the latest draft's content with the status", async () => {
     const write = await runStep("published", {
       status: "draft",
@@ -136,12 +129,6 @@ describe("prepareCmsPublishStep", () => {
       mostra_status: "published",
       mostra_published_at: expect.any(Date),
     })
-  })
-
-  it("refuses a published document whose latest version is published too", async () => {
-    await expect(
-      runStep("published", { status: "published", snapshot: {} })
-    ).rejects.toMatchObject({ type: "not_allowed" })
   })
 
   it("writes the draft's areas: a kept block updated, a new one created, a removed one deleted", async () => {

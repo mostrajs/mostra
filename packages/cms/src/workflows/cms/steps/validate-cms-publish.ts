@@ -1,0 +1,34 @@
+import { MedusaError } from "@medusajs/framework/utils"
+import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
+import type { DocumentRow } from "../types/document"
+import type { CmsVersionRecord } from "../types/version-record"
+
+export type ValidateCmsPublishInput = {
+  /** The document as stored. */
+  stored: DocumentRow
+  /** Its latest version, if it has one. */
+  latest?: CmsVersionRecord
+}
+
+/**
+ * Refuses to publish a document that has nothing new to publish: it is published, and no draft waits over
+ * its published content.
+ *
+ * @throws `NOT_ALLOWED` when the publish is refused.
+ */
+export const validateCmsPublishStep = createStep(
+  "validate-cms-publish",
+  async (input: ValidateCmsPublishInput) => {
+    const isPublished = input.stored.mostra_status === "published"
+    const hasDraft = input.latest?.status === "draft"
+
+    if (isPublished && !hasDraft) {
+      throw new MedusaError(
+        MedusaError.Types.NOT_ALLOWED,
+        `Document "${input.stored.id}" is already published`
+      )
+    }
+
+    return new StepResponse<void>(undefined)
+  }
+)

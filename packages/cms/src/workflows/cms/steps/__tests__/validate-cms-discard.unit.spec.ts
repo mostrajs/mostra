@@ -1,7 +1,7 @@
 import {
-  type PrepareCmsDiscardInput,
-  prepareCmsDiscardStep,
-} from "../prepare-cms-discard"
+  type ValidateCmsDiscardInput,
+  validateCmsDiscardStep,
+} from "../validate-cms-discard"
 import type { DocumentRow } from "../../types/document"
 import type { CmsVersionRecord } from "../../types/version-record"
 
@@ -56,10 +56,10 @@ const buildVersion = (
  * @returns The step's output.
  */
 const runStep = async (
-  input: PrepareCmsDiscardInput
+  input: ValidateCmsDiscardInput
 ): Promise<CmsVersionRecord> => {
-  const invoke = prepareCmsDiscardStep as unknown as (
-    stepInput: PrepareCmsDiscardInput
+  const invoke = validateCmsDiscardStep as unknown as (
+    stepInput: ValidateCmsDiscardInput
   ) => Promise<{ output: CmsVersionRecord }>
 
   return (await invoke(input)).output
@@ -73,7 +73,7 @@ const draft = buildVersion({
   latest: true,
 })
 
-describe("prepareCmsDiscardStep", () => {
+describe("validateCmsDiscardStep", () => {
   it("returns the newest published version of a document with a draft over it", async () => {
     const published = buildVersion()
 

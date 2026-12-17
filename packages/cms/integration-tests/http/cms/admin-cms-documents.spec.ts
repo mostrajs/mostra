@@ -1501,6 +1501,25 @@ medusaIntegrationTestRunner({
         )
       })
 
+      it("answers that a document is already published before it checks the fields", async () => {
+        const [recipe] = await content.createTestRecipes([
+          { notes: "Simmer", mostra_status: "published" },
+        ])
+        const headers = await createAdminHeaders(getContainer())
+        const { response } = await api
+          .post(
+            `/admin/cms/collections/recipe/documents/${recipe.id}/publish`,
+            {},
+            headers
+          )
+          .catch((error: { response: unknown }) => error)
+
+        expect(response.status).toBe(400)
+        expect(response.data.message).toBe(
+          `Document "${recipe.id}" is already published`
+        )
+      })
+
       it("answers 404 for an unknown document", async () => {
         const headers = await createAdminHeaders(getContainer())
         const { response } = await api

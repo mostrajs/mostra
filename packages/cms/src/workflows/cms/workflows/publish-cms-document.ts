@@ -16,6 +16,7 @@ import { prepareCmsPublishStep } from "../steps/prepare-cms-publish"
 import { updateCmsDocumentContentStep } from "../steps/update-cms-document-content"
 import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
 import { validateCmsDocumentStep } from "../steps/validate-cms-document"
+import { validateCmsPublishStep } from "../steps/validate-cms-publish"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
 import { listCmsRelatedDocumentsStep } from "../steps/list-cms-related-documents"
 import {
@@ -49,21 +50,22 @@ export type PublishCmsDocumentInput = {
  *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`
  *   3. listCmsVersionsStep - reads the latest version with its snapshot
  *   4. validateCmsBaseVersionStep - refuses a publish from a version that is no longer the latest
- *   5. listCmsTakenValuesStep - reads the unique values other live documents hold
- *   6. listCmsRelatedDocumentsStep - reads the live documents the latest content's relationships name
- *   7. validateCmsDocumentStep - checks the latest content, its areas included, with the `publish` schema,
+ *   5. validateCmsPublishStep - refuses a published document with nothing new to publish
+ *   6. listCmsTakenValuesStep - reads the unique values other live documents hold
+ *   7. listCmsRelatedDocumentsStep - reads the live documents the latest content's relationships name
+ *   8. validateCmsDocumentStep - checks the latest content, its areas included, with the `publish` schema,
  *      and refuses a relationship naming no live document
- *   8. prepareCmsPublishStep - decides the write of the rows, or refuses a document with nothing new
- *   9. the `validate` hook - a host's handler, given the input, the collection and the stored row,
+ *   9. prepareCmsPublishStep - decides the write of the rows
+ *   10. the `validate` hook - a host's handler, given the input, the collection and the stored row,
  *      refuses the publish by throwing; a no-op without one
- *   10. createCmsDocumentContentStep - creates the area rows and blocks the draft added
- *   11. updateCmsDocumentContentStep - updates the row and the kept blocks
- *   12. deleteCmsDocumentContentStep - deletes the blocks the draft removed
- *   13. clearCmsCacheStep - clears the cached store reads the write changes, the collection's lists among them
- *   14. getCmsDocumentStep - reads the published document back
- *   15. createCmsDocumentVersionWorkflow - records it as a published version, a `publish`
- *   16. emitEventStep - `cms.document.updated` with the collection, the id, `publish` and `published`
- *   17. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
+ *   11. createCmsDocumentContentStep - creates the area rows and blocks the draft added
+ *   12. updateCmsDocumentContentStep - updates the row and the kept blocks
+ *   13. deleteCmsDocumentContentStep - deletes the blocks the draft removed
+ *   14. clearCmsCacheStep - clears the cached store reads the write changes, the collection's lists among them
+ *   15. getCmsDocumentStep - reads the published document back
+ *   16. createCmsDocumentVersionWorkflow - records it as a published version, a `publish`
+ *   17. emitEventStep - `cms.document.updated` with the collection, the id, `publish` and `published`
+ *   18. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
  *
  * The version is built from the rows as read, so a block added in a draft carries the id the write gave
  * it. On a failure, the write steps undo their calls and the version workflow removes its version.
@@ -89,6 +91,7 @@ export const publishCmsDocumentWorkflow = createWorkflow(
     )
 
     validateCmsBaseVersionStep({ latest, base_version: input.base_version })
+    validateCmsPublishStep({ stored, latest })
 
     const content = transform(
       { latest },

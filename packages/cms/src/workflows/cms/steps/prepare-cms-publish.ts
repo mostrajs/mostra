@@ -1,4 +1,3 @@
-import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { prepareDocumentWrite } from "../../../lib/document/rows/prepare-document-write"
 import { splitDocumentAreas } from "../../../lib/document/areas/split-document-areas"
@@ -24,26 +23,13 @@ export type PrepareCmsPublishInput = {
  * deleted. The editor stored on the row is kept.
  *
  * A document without versions publishes its row as it is. The time and the ids of new rows are taken
- * here, so a retry of the workflow writes the same ones.
- *
- * @throws `NOT_ALLOWED` for a published document whose latest version is published too: there is
- * nothing new to publish.
+ * here, so a retry of the workflow writes the same ones. Whether there is anything new to publish is for
+ * `validate-cms-publish` to check.
  */
 export const prepareCmsPublishStep = createStep(
   "prepare-cms-publish",
   async (input: PrepareCmsPublishInput, { container }) => {
     const { collection } = getCollection(container, input.collection)
-
-    if (
-      input.stored.mostra_status === "published" &&
-      input.latest?.status !== "draft"
-    ) {
-      throw new MedusaError(
-        MedusaError.Types.NOT_ALLOWED,
-        `Document "${input.stored.id}" is already published`
-      )
-    }
-
     const snapshot = input.latest?.snapshot ?? {}
     const { values, areas } = splitDocumentAreas(collection, snapshot)
     const publishedValues = {
