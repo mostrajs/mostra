@@ -27,6 +27,7 @@ import {
 } from "../utils/build-admin-document"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { DocumentEvents } from "../../../lib/document/constants/document-events"
+import { buildEditedDocument } from "../../../lib/document/version/build-edited-document"
 
 export type PublishCmsDocumentInput = {
   /** The collection's slug. */
@@ -102,10 +103,9 @@ export const publishCmsDocumentWorkflow = createWorkflow(
       collection: input.collection,
       document: transform({ latest }, ({ latest }) => latest?.snapshot ?? {}),
     })
-    const current = transform({ stored, content }, ({ stored, content }) => ({
-      ...stored,
-      ...content,
-    }))
+    const current = transform({ stored, content }, ({ stored, content }) =>
+      buildEditedDocument(stored, content)
+    )
     const taken = listCmsTakenValuesStep({
       collection: input.collection,
       document: current,
@@ -192,7 +192,7 @@ export const publishCmsDocumentWorkflow = createWorkflow(
       documents: transform({ read }, ({ read }) =>
         listAdminReadDocuments(read)
       ),
-    }).config({ name: "retrieve-cms-read-media" })
+    }).config({ name: "list-cms-read-media" })
     const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
       completeAdminDocumentRead(read, readMedia)
     )

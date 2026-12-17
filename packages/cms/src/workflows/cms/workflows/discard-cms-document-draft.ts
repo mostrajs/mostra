@@ -114,7 +114,7 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
       documents: transform({ read }, ({ read }) =>
         listAdminReadDocuments(read)
       ),
-    }).config({ name: "retrieve-cms-read-media" })
+    }).config({ name: "list-cms-read-media" })
     const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
       completeAdminDocumentRead(read, readMedia)
     )
