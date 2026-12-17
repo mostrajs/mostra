@@ -1,5 +1,5 @@
 import { mapMediaRecords } from "../media/map-media-records"
-import { parseRichTextValues } from "../rich-text/parse-rich-text-values"
+import { parseDocumentRichText } from "../rich-text/parse-document-rich-text"
 import type { MediaRead } from "../types/media-read"
 
 /**
@@ -16,4 +16,4 @@ export const buildReadDocument = (
   document: Record<string, unknown>,
   media: MediaRead
 ): Record<string, unknown> =>
-  mapMediaRecords(parseRichTextValues(document, media.placement), media)
+  mapMediaRecords(parseDocumentRichText(document, media.placement), media)

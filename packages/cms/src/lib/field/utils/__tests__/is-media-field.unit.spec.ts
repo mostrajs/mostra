@@ -1,0 +1,23 @@
+import type { AnyField, FieldKind } from "../../types/field"
+import { isMediaField } from "../is-media-field"
+
+/**
+ * Builds a field of a kind.
+ *
+ * @param kind - The kind.
+ * @returns The field.
+ */
+const buildField = (kind: FieldKind): AnyField => ({
+  name: "field",
+  kind,
+  label: "Field",
+  searchable: false,
+  nullable: true,
+})
+
+describe("isMediaField", () => {
+  it("tells a media field from a text field", () => {
+    expect(isMediaField(buildField("media"))).toBe(true)
+    expect(isMediaField(buildField("text"))).toBe(false)
+  })
+})

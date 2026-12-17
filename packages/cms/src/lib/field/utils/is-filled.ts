@@ -1,6 +1,7 @@
 import { isDocument } from "../../../shared/rich-text/utils/is-document"
 import { isDocumentEmpty } from "../../../shared/rich-text/utils/is-document-empty"
 import type { AnyField } from "../types/field"
+import { isRichTextField } from "./is-rich-text-field"
 
 /**
  * Tells whether a value counts as filled in for a required field.
@@ -15,4 +16,4 @@ export const isFilled = (field: AnyField, value: unknown): boolean =>
   value !== null &&
   value !== "" &&
   !(Array.isArray(value) && value.length === 0) &&
-  !(field.kind === "richtext" && isDocument(value) && isDocumentEmpty(value))
+  !(isRichTextField(field) && isDocument(value) && isDocumentEmpty(value))

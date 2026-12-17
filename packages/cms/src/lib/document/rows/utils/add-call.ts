@@ -3,13 +3,13 @@
  *
  * @param calls - The calls of one kind.
  * @param key - The model's service key.
- * @param open - Builds the model's empty call.
+ * @param buildCall - Builds the model's empty call.
  * @returns The model's call.
  */
 export const addCall = <Call extends { key: string }>(
   calls: Call[],
   key: string,
-  open: () => Call
+  buildCall: () => Call
 ): Call => {
   const found = calls.find((entry) => entry.key === key)
 
@@ -17,7 +17,7 @@ export const addCall = <Call extends { key: string }>(
     return found
   }
 
-  const call = open()
+  const call = buildCall()
 
   calls.push(call)
 

@@ -8,6 +8,7 @@ import { listCheckedNames } from "../../../lib/document/validation-scope/list-ch
 import { findMissingMedia } from "../../../lib/document/media/find-missing-media"
 import { findMissingRelations } from "../../../lib/document/relations/find-missing-relations"
 import { parseRichTextFields } from "../../../lib/document/rich-text/parse-rich-text-fields"
+import { isRichTextField } from "../../../lib/field/utils/is-rich-text-field"
 import { getCollection } from "../../../lib/registry/container/get-collection"
 import { getRegistry } from "../../../lib/registry/container/get-registry"
 import { buildDocumentShape } from "../../../lib/document/blocks/build-document-shape"
@@ -93,9 +94,7 @@ const buildCheckedDocument = (
   }
 
   const names = collection.fields.map(({ name }) => name)
-  const richTextFields = collection.fields.filter(
-    ({ kind }) => kind === "richtext"
-  )
+  const richTextFields = collection.fields.filter(isRichTextField)
 
   return {
     // A stored rich text is the column's JSON, checked as the document a body sends.

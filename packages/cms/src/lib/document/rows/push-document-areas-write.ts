@@ -2,8 +2,7 @@ import type { Registry } from "../../registry/types/registry"
 import type { RegistryCollection } from "../../collection/types/collection"
 import type { SubmittedBlock, DocumentWrite } from "../types/document-write"
 import { MedusaError } from "@medusajs/framework/utils"
-import { listDocumentBlocks } from "../blocks/list-document-blocks"
-import { buildDocumentShape } from "../blocks/build-document-shape"
+import { listStoredBlocks } from "../blocks/list-stored-blocks"
 import type { AreasWrite } from "../types/areas-write"
 import { listAreaRows } from "../utils/list-area-rows"
 import { pushAreaWrite } from "./push-area-write"
@@ -23,7 +22,7 @@ import { pushRemovedBlockDeletes } from "./push-removed-block-deletes"
  * @param write - The write to add the calls to.
  * @throws `UNEXPECTED_STATE` when the collection reaches no area model.
  */
-export const pushAreasWrite = (
+export const pushDocumentAreasWrite = (
   registry: Registry,
   collection: RegistryCollection,
   documentId: string,
@@ -45,10 +44,7 @@ export const pushAreasWrite = (
     )
   }
 
-  const storedList = listDocumentBlocks(
-    buildDocumentShape(registry, collection),
-    stored ?? {}
-  )
+  const storedList = listStoredBlocks(registry, collection, stored)
   const context: AreasWrite = {
     registry,
     documentId,

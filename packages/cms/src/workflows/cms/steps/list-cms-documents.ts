@@ -9,6 +9,7 @@ import { buildStoreReadFields } from "../../../lib/document/store/build-store-re
 import { buildStoreSelection } from "../../../lib/document/store/build-store-selection"
 import { hasSelectedAreas } from "../../../lib/document/store/utils/has-selected-areas"
 import { formatEntityName } from "../../../lib/model/format-entity-name"
+import { isRichTextField } from "../../../lib/field/utils/is-rich-text-field"
 import { getCollection } from "../../../lib/registry/container/get-collection"
 import { getRegistry } from "../../../lib/registry/container/get-registry"
 import type { DocumentStatus, DocumentRow } from "../types/document"
@@ -70,7 +71,7 @@ const validateOrderColumn = (
   const field = collection.fields.find(({ name }) => name === column)
 
   // A rich text column holds a document as JSON, whose text says nothing of its order.
-  if (field?.kind === "richtext") {
+  if (field && isRichTextField(field)) {
     throw new MedusaError(
       MedusaError.Types.INVALID_DATA,
       `Order field ${column} holds rich text, which cannot be ordered`

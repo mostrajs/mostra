@@ -1,5 +1,5 @@
 import type { RegistryField } from "../../../field/types/field"
-import { parseRichTextValues } from "../parse-rich-text-values"
+import { parseDocumentRichText } from "../parse-document-rich-text"
 import type { ReadPlacement } from "../../types/read-placement"
 
 /** A rich text document of one paragraph. */
@@ -35,12 +35,12 @@ const PLACEMENT: ReadPlacement = {
   richTextFields: [richTextField("summary")],
 }
 
-describe("parseRichTextValues", () => {
+describe("parseDocumentRichText", () => {
   it("parses the document's and each block's rich text, and keeps the other keys", () => {
     const stored = JSON.stringify(DOCUMENT)
 
     expect(
-      parseRichTextValues(
+      parseDocumentRichText(
         {
           id: "page_1",
           summary: stored,
@@ -59,7 +59,7 @@ describe("parseRichTextValues", () => {
     const document = { id: "page_1", title: "Home" }
 
     expect(
-      parseRichTextValues(document, { ...PLACEMENT, richTextFields: [] })
+      parseDocumentRichText(document, { ...PLACEMENT, richTextFields: [] })
     ).toEqual(document)
   })
 })

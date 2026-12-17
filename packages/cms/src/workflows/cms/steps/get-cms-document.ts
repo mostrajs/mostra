@@ -5,12 +5,11 @@ import {
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import { buildDocumentAreas } from "../../../lib/document/areas/build-document-areas"
-import { buildDocumentShape } from "../../../lib/document/blocks/build-document-shape"
 import { buildStoreReadFields } from "../../../lib/document/store/build-store-read-fields"
 import { buildStoreSelection } from "../../../lib/document/store/build-store-selection"
 import { hasSelectedAreas } from "../../../lib/document/store/utils/has-selected-areas"
 import { formatEntityName } from "../../../lib/model/format-entity-name"
-import { listDocumentBlocks } from "../../../lib/document/blocks/list-document-blocks"
+import { listStoredBlocks } from "../../../lib/document/blocks/list-stored-blocks"
 import { listAreaRows } from "../../../lib/document/utils/list-area-rows"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
 import { getCollection } from "../../../lib/registry/container/get-collection"
@@ -171,10 +170,7 @@ const listStrayAreaRows = (
   collection: RegistryCollection,
   document: DocumentRow
 ): DocumentAreaRow[] => {
-  const blocks = listDocumentBlocks(
-    buildDocumentShape(registry, collection),
-    document
-  )
+  const blocks = listStoredBlocks(registry, collection, document)
   const blockIds = new Set(blocks.map(({ block }) => block.id))
 
   return listAreaRows(document).filter(

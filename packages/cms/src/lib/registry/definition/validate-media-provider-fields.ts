@@ -1,6 +1,7 @@
 import { formatWordList } from "../../../shared/message/format-word-list"
 import { buildConfigError } from "../../config/build-config-error"
 import type { RegistryField } from "../../field/types/field"
+import { isMediaField } from "../../field/utils/is-media-field"
 import type { RegistryMedia } from "../../media/types/media"
 
 /**
@@ -17,7 +18,7 @@ export const validateMediaProviderFields = (
 ): void => {
   for (const { path, fields } of models) {
     for (const field of fields) {
-      if (field.kind !== "media") {
+      if (!isMediaField(field)) {
         continue
       }
 

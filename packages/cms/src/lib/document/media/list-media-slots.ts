@@ -4,7 +4,7 @@ import { listHeldValues } from "./utils/list-held-values"
 import type { ReadPlacement } from "../types/read-placement"
 
 /** A media field of a document or of one of its blocks, with the values it holds. */
-export type MediaSlot = {
+type MediaSlot = {
   field: RegistryField
   /** The field's path in the document: `cover`, `sections.2.image`, `sections.2.tips.0.image`. */
   path: string

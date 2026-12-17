@@ -10,6 +10,7 @@ import { mapDocumentBlocks } from "../../../lib/document/blocks/map-document-blo
 import { normalizeRichText } from "../../../lib/document/rich-text/normalize-rich-text"
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import type { RegistryField } from "../../../lib/field/types/field"
+import { isRichTextField } from "../../../lib/field/utils/is-rich-text-field"
 import { getCollection } from "../../../lib/registry/container/get-collection"
 import { getRegistry } from "../../../lib/registry/container/get-registry"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
@@ -57,7 +58,7 @@ const normalizeSnapshotValue = (
   value: unknown
 ): unknown =>
   normalizeStoredValue(
-    field.kind === "richtext" ? normalizeRichText(value) : value
+    isRichTextField(field) ? normalizeRichText(value) : value
   )
 
 /**

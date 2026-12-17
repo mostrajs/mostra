@@ -3,7 +3,7 @@ import type { ShapeBlock, DocumentShape } from "./document-shape"
 /**
  * A block type as a read sees it: where its areas are, its media fields and its `richtext` fields.
  */
-export type ReadShapeBlock = ShapeBlock & {
+type ReadShapeBlock = ShapeBlock & {
   /** Its media fields. */
   mediaFields: RegistryField[]
   /** Its `richtext` fields, whose stored JSON a read parses. */

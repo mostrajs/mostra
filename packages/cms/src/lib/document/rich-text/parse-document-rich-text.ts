@@ -11,7 +11,7 @@ import type { ReadPlacement } from "../types/read-placement"
  * @param placement - Where the collection's documents hold `richtext` fields.
  * @returns The copy.
  */
-export const parseRichTextValues = (
+export const parseDocumentRichText = (
   document: Record<string, unknown>,
   placement: ReadPlacement
 ): Record<string, unknown> =>

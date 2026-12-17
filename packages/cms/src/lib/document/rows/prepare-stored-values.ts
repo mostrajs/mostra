@@ -1,4 +1,5 @@
 import type { RegistryField } from "../../field/types/field"
+import { isRichTextField } from "../../field/utils/is-rich-text-field"
 import { formatStoredRichText } from "./utils/format-stored-rich-text"
 
 /**
@@ -16,7 +17,7 @@ export const prepareStoredValues = (
   Object.fromEntries(
     Object.entries(values).map(([name, value]) => [
       name,
-      fields.some((field) => field.name === name && field.kind === "richtext")
+      fields.some((field) => field.name === name && isRichTextField(field))
         ? formatStoredRichText(value)
         : value,
     ])

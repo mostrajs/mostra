@@ -1,6 +1,7 @@
 import type { ClientCollection } from "../../../lib/collection/types/collection"
 import { listDocumentBlocks } from "../../../lib/document/blocks/list-document-blocks"
 import type { Field } from "../../../lib/field/types/field"
+import { isMediaField } from "../../../lib/field/utils/is-media-field"
 import type { Media } from "../../../lib/media-provider/types/media"
 
 /**
@@ -35,12 +36,10 @@ export const collectFormMedia = (
    * @returns The records.
    */
   const recordsOf = (owner: Record<string, unknown>, fields: Field[]) =>
-    fields
-      .filter(({ kind }) => kind === "media")
-      .flatMap(({ name }) => {
-        const value = owner[name]
-        return (Array.isArray(value) ? value : [value]).filter(isMediaRecord)
-      })
+    fields.filter(isMediaField).flatMap(({ name }) => {
+      const value = owner[name]
+      return (Array.isArray(value) ? value : [value]).filter(isMediaRecord)
+    })
 
   return [
     ...recordsOf(content, collection.fields),

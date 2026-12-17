@@ -3,7 +3,7 @@ import type { DocumentWrite, DocumentSubmission } from "../types/document-write"
 import type { Registry } from "../../registry/types/registry"
 import { pushRow } from "./utils/push-row"
 import { prepareDocumentRow } from "./prepare-document-row"
-import { pushAreasWrite } from "./push-areas-write"
+import { pushDocumentAreasWrite } from "./push-document-areas-write"
 
 /**
  * Decides what a save writes, by comparing the ids of the stored document with those of the body; values
@@ -37,7 +37,7 @@ export const prepareDocumentWrite = (
   )
 
   if (submitted.areas) {
-    pushAreasWrite(
+    pushDocumentAreasWrite(
       registry,
       collection,
       documentId,

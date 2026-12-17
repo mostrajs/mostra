@@ -1,4 +1,6 @@
+import { UNKNOWN_FIELD_MESSAGE } from "../constants/document-schema"
 import type { DocumentError } from "../types/document-errors"
+
 /** An issue of a failed parse, as Zod reports it, in the part this file reads. */
 type SchemaIssue = {
   code: string
@@ -22,7 +24,7 @@ export const buildDocumentErrors = (
     if (issue.code === "unrecognized_keys" && issue.keys) {
       return issue.keys.map((key) => ({
         path: path ? `${path}.${key}` : key,
-        message: "Unknown field",
+        message: UNKNOWN_FIELD_MESSAGE,
       }))
     }
 

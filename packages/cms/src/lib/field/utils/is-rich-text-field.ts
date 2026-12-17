@@ -1,4 +1,4 @@
-import type { RegistryField } from "../types/field"
+import type { AnyField } from "../types/field"
 
 /**
  * Tells whether a field holds rich text.
@@ -6,5 +6,5 @@ import type { RegistryField } from "../types/field"
  * @param field - The field.
  * @returns Whether its kind is `richtext`.
  */
-export const isRichTextField = ({ kind }: RegistryField): boolean =>
+export const isRichTextField = ({ kind }: AnyField): boolean =>
   kind === "richtext"

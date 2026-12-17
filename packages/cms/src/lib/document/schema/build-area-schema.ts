@@ -8,6 +8,7 @@ import { addFieldRules } from "./add-field-rules"
 import { buildFieldShape } from "./build-field-shape"
 import type { RegistryArea } from "../../area/types/area"
 import type { z as zod } from "@medusajs/framework/zod"
+import { TOO_DEEP_MESSAGE } from "../constants/document-schema"
 import { formatAreaCountMessage } from "./utils/format-area-count-message"
 
 /**
@@ -86,7 +87,7 @@ export const buildAreaSchema = (
   const { z, blocks, rules, maxDepth } = context
 
   if (level > maxDepth) {
-    return z.array(z.unknown()).max(0, "Blocks cannot be nested this deep")
+    return z.array(z.unknown()).max(0, TOO_DEEP_MESSAGE)
   }
 
   const schemas = new Map(

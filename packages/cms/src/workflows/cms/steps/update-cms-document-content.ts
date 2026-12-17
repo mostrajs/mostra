@@ -1,8 +1,7 @@
 import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
-import { buildDocumentShape } from "../../../lib/document/blocks/build-document-shape"
-import { listDocumentBlocks } from "../../../lib/document/blocks/list-document-blocks"
+import { listStoredBlocks } from "../../../lib/document/blocks/list-stored-blocks"
 import { listAreaRows } from "../../../lib/document/utils/list-area-rows"
 import { getCollection } from "../../../lib/registry/container/get-collection"
 import { getRegistry } from "../../../lib/registry/container/get-registry"
@@ -40,8 +39,8 @@ const buildStoredRowMap = (
   collection: RegistryCollection,
   stored: Record<string, unknown>
 ): Map<unknown, Record<string, unknown>> => {
-  const shape = buildDocumentShape(registry, collection)
-  const blocks = listDocumentBlocks(shape, stored).map(({ block }) => block)
+  const placedBlocks = listStoredBlocks(registry, collection, stored)
+  const blocks = placedBlocks.map(({ block }) => block)
   const rows = [stored, ...listAreaRows(stored), ...blocks]
 
   return new Map(rows.map((row) => [row.id, row]))
