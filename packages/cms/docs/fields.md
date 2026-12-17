@@ -54,7 +54,7 @@ Each key of a field belongs to one group. Where the key sits in the field config
 | Data rules, at the top            | `type`, `label`, `options`, `from`, `multiple`, `max`, `stores`, `linkPolicy`, `features`, `relationTo` | The server enforces them on every save, and the Admin mirrors them for the editor.                                              |
 | Server functions, named `server*` | `serverValidation` and `serverPublishValidation` (Zod schemas), `serverTransform` (for a slug)          | The server only. The Admin marks a field as required when the schemas require it, and shows their messages as the editor types. |
 | Admin code, referenced by name    | `options: { hook }`, and a layout node `{ type: "component" }`                                          | Your own Admin code. The server checks only the type of the value.                                                              |
-| Editor hints, under `admin`       | `description`, `recommendedLength`, `placeholderFrom`, `lockOnEdit`, `mimeTypes`, `clearable`           | The Admin only. Nothing here changes what the server accepts on a save.                                                         |
+| Editor hints, under `admin`       | `description`, `recommendedLength`, `placeholderFrom`, `lockOnEdit`, `mimeTypes`                        | The Admin only. Nothing here changes what the server accepts on a save.                                                         |
 | Store API, under `store`          | `hidden`, `filterable`                                                                                  | How the field behaves in the Store API (see [Store config](#store-config)).                                 |
 
 When the Admin must act on a rule, such as a limit it enforces in the input, make it a data rule (`max`). When a message is enough, make it a schema.
@@ -99,7 +99,6 @@ The keys under a field's `admin` help the editor and change nothing a save accep
 | `admin.placeholderFrom` | `text`, `textarea` | `string` | Another `text` or `textarea` field of the same model, whose value the field shows as its placeholder while it is empty. The empty value is what a save stores. |
 | `admin.lockOnEdit` | `slug` | `boolean` | See [Slugs](./text-and-links.md#slugs). |
 | `admin.mimeTypes` | `media` | `string[]` | See [Media](./media/index.md#file-types). |
-| `admin.clearable` | `select`, `combobox` | `boolean` | See [Emptying the field](./options/index.md#emptying-the-field). |
 
 A field drawn by your own [component](./field-components.md) shows neither the counter nor the placeholder.
 
