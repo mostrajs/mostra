@@ -3,6 +3,7 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { findDocumentErrors } from "../../../lib/document/schema/find-document-errors"
 import { formatDocumentErrors } from "../../../lib/document/schema/document-errors"
 import { formatAreaCountMessage } from "../../../lib/document/schema/utils/format-area-count-message"
+import { isChecked } from "../../../lib/document/schema/utils/is-checked"
 import { listCheckedNames } from "../../../lib/document/validation-scope/list-checked-names"
 import { findMissingMedia } from "../../../lib/document/media/find-missing-media"
 import { findMissingRelations } from "../../../lib/document/relations/find-missing-relations"
@@ -186,9 +187,7 @@ const findUnsentAreaErrors = (
   }
 
   return areas
-    .filter(
-      ({ name }) => !(name in document) && (!names || names.includes(name))
-    )
+    .filter(({ name }) => !(name in document) && isChecked(names, name))
     .flatMap(({ name, minRows, maxRows }) => {
       const count = ((stored?.[name] ?? []) as unknown[]).length
 
