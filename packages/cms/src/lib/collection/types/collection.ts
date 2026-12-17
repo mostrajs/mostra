@@ -105,6 +105,6 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
   storeColumns: string[]
   /** What the collection's store routes hand to Medusa's `validateAndTransformQuery`. */
   storeQuery: StoreQuery
-  /** The schema of the Admin list's `filters`, from `prepareAdminListFilters`. */
+  /** The schema of the Admin list's `filters`, from `buildAdminListFilters`. */
   adminListFilters: z.ZodType
 }

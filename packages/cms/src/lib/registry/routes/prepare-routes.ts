@@ -6,7 +6,7 @@ import type {
 } from "../../collection/types/collection"
 import { prepareConfigValue } from "../../config/prepare-config-value"
 import type { RegistryRoute } from "../types/route"
-import { validateRouteNodes } from "./validate-route-nodes"
+import { prepareRouteNodes } from "./prepare-route-nodes"
 import { validateRouteReach } from "./validate-route-reach"
 import type { Route } from "../../config/types/route"
 import type { Config } from "../../config/types/config"
@@ -40,7 +40,7 @@ export const prepareRoutes = (
     collections: [slug],
   }))
   // The function gets a copy, so it cannot change the defaults; its result is checked below.
-  const placed = validateRouteNodes(
+  const placed = prepareRouteNodes(
     prepareConfigValue(
       config.admin?.routes ?? defaults,
       {

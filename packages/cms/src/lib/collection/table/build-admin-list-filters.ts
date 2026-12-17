@@ -18,7 +18,7 @@ const textFilter = z
  * @param fields - The collection's fields.
  * @returns The schema, optional, as a list may filter by nothing.
  */
-export const prepareAdminListFilters = (fields: RegistryField[]) =>
+export const buildAdminListFilters = (fields: RegistryField[]) =>
   z
     .strictObject(
       Object.fromEntries(

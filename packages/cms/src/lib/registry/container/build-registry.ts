@@ -12,7 +12,7 @@ import { prepareRegistry } from "../definition/prepare-registry"
  * @returns The registry.
  * @throws When the plugin has no config, or the config is invalid.
  */
-export const resolveRegistry = (container: MedusaContainer): Registry => {
+export const buildRegistry = (container: MedusaContainer): Registry => {
   const config = container.resolve<CmsModuleService>(CMS_MODULE).getConfig()
 
   if (!config) {

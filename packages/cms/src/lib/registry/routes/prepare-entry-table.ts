@@ -5,7 +5,7 @@ import { validateTable } from "../../collection/table/validate-table"
 import type { ClientText } from "../../config/types/text"
 import type { TableConfig } from "../../config/types/table"
 import type { CollectionConfig } from "../../config/types/collection"
-import { mergeSectionTable } from "./merge-section-table"
+import { buildEntryTable } from "./build-entry-table"
 
 /** What resolving a list entry's table reads beside the entry's settings. */
 export type EntryTableContext = {
@@ -54,14 +54,14 @@ export const prepareEntryTable = (
 
   // The checks read no label, so the resolved table stands in for the config's.
   validateTable(
-    mergeSectionTable(target.admin.table as TableConfig, settings),
+    buildEntryTable(target.admin.table as TableConfig, settings),
     target.columns,
     targetConfig,
     where,
     "table"
   )
 
-  return mergeSectionTable(target.admin.table, {
+  return buildEntryTable(target.admin.table, {
     columns:
       settings.columns &&
       prepareTableLabels(

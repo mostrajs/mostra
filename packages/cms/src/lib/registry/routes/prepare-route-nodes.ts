@@ -13,7 +13,7 @@ import { pushRouteLevel } from "./push-route-level"
  * @returns The routes, in the tree's order, parents before their children.
  * @throws At the first route that does not fit.
  */
-export const validateRouteNodes = (
+export const prepareRouteNodes = (
   routes: unknown,
   collections: Record<string, PreparedCollection>
 ): PlacedRoute[] => {

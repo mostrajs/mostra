@@ -2,7 +2,7 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
 import type { Registry } from "../types/registry"
-import { resolveRegistry } from "./resolve-registry"
+import { buildRegistry } from "./build-registry"
 
 let resolved: { registry: Registry } | { error: Error } | undefined
 
@@ -17,7 +17,7 @@ let resolved: { registry: Registry } | { error: Error } | undefined
 export const getRegistry = (container: MedusaContainer): Registry => {
   if (!resolved) {
     try {
-      resolved = { registry: resolveRegistry(container) }
+      resolved = { registry: buildRegistry(container) }
     } catch (error) {
       resolved = { error: error as Error }
       container

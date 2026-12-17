@@ -18,7 +18,7 @@ export const AdminGetCmsDocumentsParams = z.object({
 
 /**
  * The list's query as validated: its own parameters, and `filters` as the collection's schema from
- * `prepareAdminListFilters` reads them - every value a list, a boolean a boolean.
+ * `buildAdminListFilters` reads them - every value a list, a boolean a boolean.
  */
 export type AdminGetCmsDocumentsParamsType = z.infer<
   typeof AdminGetCmsDocumentsParams

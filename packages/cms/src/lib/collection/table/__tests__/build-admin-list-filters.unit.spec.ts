@@ -1,5 +1,5 @@
 import type { Field, FieldKind } from "../../../field/types/field"
-import { prepareAdminListFilters } from "../prepare-admin-list-filters"
+import { buildAdminListFilters } from "../build-admin-list-filters"
 
 /**
  * Builds a field as the registry projects it.
@@ -17,14 +17,14 @@ const fieldOf = (name: string, kind: FieldKind): Field => ({
 })
 
 /** A collection's fields, one of each kind the schema reads and one it leaves out. */
-const schema = prepareAdminListFilters([
+const schema = buildAdminListFilters([
   fieldOf("title", "text"),
   fieldOf("difficulty", "select"),
   fieldOf("related_recipe_id", "relationship"),
   fieldOf("vegan", "boolean"),
 ])
 
-describe("prepareAdminListFilters", () => {
+describe("buildAdminListFilters", () => {
   it("reads a select's and a relationship's values as lists, and a boolean as a boolean", () => {
     expect(
       schema.parse({

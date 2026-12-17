@@ -12,7 +12,7 @@ import { prepareLiveFields } from "../../field/definition/prepare-live-fields"
 import { validateStatusColumn } from "../columns/validate-status-column"
 import { listStoreColumns } from "../store/list-store-columns"
 import { prepareCollectionTable } from "../table/prepare-collection-table"
-import { prepareAdminListFilters } from "../table/prepare-admin-list-filters"
+import { buildAdminListFilters } from "../table/build-admin-list-filters"
 import { prepareStoreQuery } from "../store/prepare-store-query"
 import type { StoreQueryInput } from "../types/store-query"
 import { validateRelationshipTargets } from "./validate-relationship-targets"
@@ -196,7 +196,7 @@ export const prepareCollection = (
     requiredColumns,
     areaLink,
     storeColumns,
-    adminListFilters: prepareAdminListFilters(fields),
+    adminListFilters: buildAdminListFilters(fields),
     storeQuery: prepareStoreQuery(
       {
         fields,
