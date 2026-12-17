@@ -1,5 +1,5 @@
 import type { StoreSelection } from "../types/store-selection"
-import { pickKeys } from "./utils/pick-keys"
+import { pickKeys } from "../utils/pick-keys"
 import { isEmptyMetadata } from "./utils/is-empty-metadata"
 import { pickAreaBlocks } from "./utils/pick-area-blocks"
 

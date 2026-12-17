@@ -3,7 +3,7 @@ import type {
   StoreBlockSelection,
 } from "../../types/store-selection"
 import type { DocumentBlock } from "../../types/document-areas"
-import { pickKeys } from "./pick-keys"
+import { pickKeys } from "../../utils/pick-keys"
 
 /**
  * Keeps the blocks of an area whose type the selection names, each as the selection says, in their order.
