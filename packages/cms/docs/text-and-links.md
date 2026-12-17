@@ -20,7 +20,8 @@ slug: { type: "slug", label: "Slug", from: "title", serverPublishValidation: z.s
 How a slug fills:
 
 - **In the Admin**, the slug follows the `from` field as the editor types, built with `normalizeSlug`.
-- **On the server**, a slug that a save sends empty is filled from `from` through `serverTransform`. When a unique index covers the slug and the value is taken, the server takes the first free form: `-2`, `-3`, and so on. [Unique values](./models.md#unique-values) explains the index. A slug the save sends is kept as it is.
+- **On the server**, a slug that a save sends empty is filled from `from` through `serverTransform`. When a unique index covers the slug and the value is taken, the server takes the first free form: `-2`, `-3`, and so on. [Unique values](./models.md#unique-values) explains the index. A slug the save sends is kept as it is. A save of an existing document also fills a slug that is stored empty. It uses the stored `from` field when the save does not send one.
+- **A slug is checked on its own.** Filling or changing it does not require the fields around it. The exception is a collection that checks the [whole document](./validation.md#validation-scopes) at every save.
 - **Every slug** must pass the slug format, lowercase letters, digits, and single hyphens, or the save fails at the field with `Use lowercase letters, digits and hyphens`.
 
 `normalizeSlug(text)`, from `@mostrajs/cms/shared`, drops diacritics, lowercases the text, and joins its letters and digits with single hyphens: `normalizeSlug("Café au lait")` returns `"cafe-au-lait"`. The Store API reads a document by its slug at `/store/cms/<collection>/slug/<slug>`, as [Store API](./store-api.md#get-a-document-by-slug) shows.

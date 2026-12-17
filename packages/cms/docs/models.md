@@ -225,12 +225,29 @@ So the database must accept an empty value. The config decides whether a field m
 
 ### Required columns
 
-A column that is not nullable and has no default must be filled every time a document is saved. The config must list it as a field whose `serverValidation` refuses `null`, such as `z.string()`. Otherwise the plugin refuses the config:
+A column that is not nullable needs a value in every document. Where the value comes from depends on whether the config lists the column.
 
-- **The config does not list the column** - the error is `"<column>" is required by its column, so the config must list it in fields`.
-- **The field of the column accepts an empty value** - the error is `"<column>" is required by its column, so its field's "serverValidation" must refuse an empty value`.
+**A column the config lists** gets its value from the config. A `.default()` in the model does not count, because the plugin never uses it for a field. The field needs one of these:
 
-A column with a default, such as `model.boolean().default(false)`, needs neither.
+- a [`defaultValue`](./fields.md#default-values), which a new document starts with
+- a `serverValidation` that refuses `null`, such as `z.string()`, so the editor has to fill the field in
+
+A `boolean` field needs neither, because its empty value is `false`.
+
+**A column the config does not list** needs a `.default()` in the model.
+
+### Required column errors
+
+The plugin refuses the config in these cases:
+
+- The config does not list the column, and the model gives it no default: `"<column>" is required by its column, so the config must list it in fields`.
+- The field has neither key: `"<column>" is required by its column, so its field needs a "defaultValue", or a "serverValidation" that refuses an empty value`.
+- The same for a field that takes no `defaultValue`, such as a `slug`: `"<column>" is required by its column, so its field's "serverValidation" must refuse an empty value`.
+
+A [singleton](./collections.md#singleton-errors) edited in more than one place has a stricter rule, because its first save writes the row from one section alone.
+
+> [!NOTE]
+> You can keep `.default()` in a model. It still fills the rows that exist when a migration adds the column, and the rows your own code writes through your module's service.
 
 ### Column types
 

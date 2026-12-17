@@ -6,7 +6,7 @@ This page shows how to build a page from blocks: add them, put them in order, an
 
 Each area shows its label and its blocks as cards, in order. An area without blocks shows **No blocks yet**.
 
-- **Add block** adds a block at the end of the area. When the area takes several types of block, pick the type from the menu. A new block opens with empty fields.
+- **Add block** adds a block at the end of the area. When the area takes several types of block, pick the type from the menu. A new block opens with empty fields, or with the values your team set as a start.
 - **Move up** and **Move down**, in a card's menu, change the block's place.
 - **Remove**, in a card's menu, takes the block out with everything it holds.
 - **Show fields** and **Hide fields** open and close a card.
@@ -19,7 +19,7 @@ An open card shows the block's fields, then its sections, then its own areas. A 
 
 Nothing changes until you save the document. A block you added, moved, or removed is saved with the rest of the document. In a collection with drafts, the changes reach the storefront when you publish.
 
-The blocks of a new document come after it is created: save the form first, then add the blocks on the document's page.
+The blocks of a new document come after it is created: save the form first, then add the blocks on the document's page. One-of-a-kind content, such as a page of frequent questions, takes blocks before its first save.
 
 ## Blocks that are no longer allowed
 

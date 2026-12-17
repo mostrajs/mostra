@@ -165,8 +165,61 @@ Discarding changes and the Admin's live validation run no handler.
 ### Handler timing
 
 - **Once per write**, after the plugin's own checks and before anything is written. When the handler refuses the write, there is nothing to undo, and the workflow emits no event.
-- **In an update, before the body is checked.** `input.document` holds what the editor sent.
+- **In an update, before the body is checked.** `input.document` holds what the editor sent. That can be a part of the document, as [Reading the whole document](#reading-the-whole-document) explains.
 - **In the request.** Keep the handler to a check. Put a side effect that follows a write in a subscriber to the `cms.document.*` events.
+
+### Reading the whole document
+
+`input.document` holds only what the client sent. A save from the Admin sends the [validation scopes](./validation.md#validation-scopes) the editor changed, so a field of another section is missing from it. To check a field that may be missing, read the stored document under the sent one:
+
+```ts
+// src/workflows/hooks/cms-documents.ts
+import { MedusaError } from "@medusajs/framework/utils"
+import { updateCmsDocumentWorkflow } from "@mostrajs/cms/workflows"
+
+updateCmsDocumentWorkflow.hooks.validate(async ({ input, collection, document }) => {
+  if (collection !== "product_settings") {
+    return
+  }
+
+  const values = { ...document, ...input.document }
+
+  if (values.days === null && values.note) {
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Add the number of days")
+  }
+})
+```
+
+The values are complete in a collection without drafts, and for a draft that was never published. A published document in a collection with drafts keeps its changes in a draft version, and `document` is the live content. Read the draft with `getCmsDocumentWorkflow`:
+
+```ts
+// src/workflows/hooks/cms-documents.ts
+import {
+  getCmsDocumentWorkflow,
+  updateCmsDocumentWorkflow,
+} from "@mostrajs/cms/workflows"
+
+updateCmsDocumentWorkflow.hooks.validate(async ({ input, collection, document }, { container }) => {
+  if (collection !== "page") {
+    return
+  }
+
+  const { result } = await getCmsDocumentWorkflow(container).run({
+    input: { collection, id: document.id },
+  })
+  const values = {
+    ...document,
+    ...result.latest_version?.snapshot,
+    ...input.document,
+  }
+
+  // ...check the values
+})
+```
+
+In this snapshot, a media field comes as its record, not as the stored value.
+
+In a create, `document` is `null`. The first save of a singleton also sends only the sections the editor changed. A field missing from `input.document` gets its [default value](./fields.md#default-values), or stays empty.
 
 ### Refusing a write
 

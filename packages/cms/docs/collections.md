@@ -13,6 +13,7 @@ A collection is one entry of the config's `collections`. These are its keys, wit
 | `labels` | `{ singular, plural }`, the names the Admin shows, each a text or a translation | [Translations](./translations.md) |
 | `fields` | The model's columns that the form edits, each with its type and rules | [Fields](./fields.md) |
 | `serverValidation`, `serverPublishValidation` | Rules that check several fields together, at every save or when a document is published | [Validation](./validation.md) |
+| `validationScope` | What a save checks together: each section (`"section"`, the default) or the whole document (`"document"`) | [Validation](./validation.md#validation-scopes) |
 | `drafts` | `true` turns drafts and versions on, and without it the collection is live | [Drafts and versions](./drafts.md) |
 | `singleton` | `true` keeps the collection to one document | [Singletons](#singletons) |
 | `store` | `false` keeps the collection out of the Store API, and an object sets the collection's list and retrieve routes | [Store config](#store-config) |
@@ -20,7 +21,7 @@ A collection is one entry of the config's `collections`. These are its keys, wit
 | `admin.sections` | The form's sections, each field and area in one of them | [Forms](./forms.md#sections) |
 | `admin.useAsTitle` | The field that titles a document | [Pages and tables](./admin.md#tables) |
 | `admin.table` | The columns, order, page size, and filters of the collection's table | [Pages and tables](./admin.md#tables) |
-| `admin.edit` | Where a row is edited: `"page"` (the default) or `"drawer"` | [Pages and tables](./admin.md#editing-a-row) |
+| `admin.edit` | Where a document is edited: `"page"` or `"drawer"`. The default is `"page"` for a list and `"drawer"` for a singleton | [Pages and tables](./admin.md#editing-a-row), [Section editing](#section-editing) |
 | `admin.actions` | The buttons in the header of the collection's table | [Pages and tables](./admin.md#routes) |
 | `admin.description` | The description the table shows under its heading | [Pages and tables](./admin.md#routes) |
 
@@ -108,7 +109,7 @@ The plugin refuses the config when:
 
 ## Singletons
 
-A collection with `singleton: true` holds one document, such as settings or a footer, and that document cannot be deleted. A singleton has no drafts, as every save goes live at once, and no areas. The plugin refuses the config if it has either ([Singleton errors](#singleton-errors)). Each section of a singleton needs a `label`, which titles the section's card and drawer.
+A collection with `singleton: true` holds one document, such as settings or a footer, and that document cannot be deleted. A singleton has no drafts, as every save goes live at once. Each section of a singleton needs a `label`, which titles the section's card and form.
 
 ```ts
 {
@@ -126,11 +127,59 @@ A collection with `singleton: true` holds one document, such as settings or a fo
 
 The Admin shows a singleton's sections on the page of its route:
 
-- **A card per section.** Each card has **Edit**, which opens a drawer that saves only that section's fields.
-- **Created on the first save.** The document exists once an editor saves it for the first time.
-- **No `admin.edit` or `admin.table`.** A singleton takes neither, as editors edit its sections from their cards.
+- **A card per section.** The card shows the section's values, and the number of blocks in each of its areas. **Edit** opens the section in a drawer or on a page, as [Section editing](#section-editing) explains.
+- **Incomplete** shows on a card while a required field of its section is empty, or while an area holds fewer blocks than its `minRows`.
+- **Created on the first save.** The document exists once an editor saves it for the first time. Until then, a card shows the [default values](./fields.md#default-values) of its fields.
+- **One section at a time.** A required field blocks only the save of its own section. Editors can fill in the sections in any order. [Validation scopes](./validation.md#validation-scopes) explains how to change that.
+
+If a colleague makes the first save while your form is open, the server refuses yours with `This collection holds one document, which already exists. Edit it instead.` What you typed stays in the form. On a page, **Reload** opens the stored document. In a drawer, the next **Save** updates it.
 
 Your storefront reads a singleton through the list route, as [Store API](./store-api.md#list-documents) shows.
+
+### Section editing
+
+`admin.edit` sets where the sections of a singleton are edited, and a section's own `edit` overrides it:
+
+```ts
+// src/cms/config.ts, in collections
+{
+  slug: "product_page",
+  model: ProductPageSettings,
+  singleton: true,
+  labels: { singular: "Product page", plural: "Product page" },
+  admin: {
+    sections: [
+      // opens in a drawer
+      { key: "shipping", label: "Shipping and returns", fields: ["shipping_returns"] },
+      // opens on a page of its own
+      { key: "care", label: "Care guide", fields: ["care_guide"], edit: "page" },
+      // has areas, so it opens on a page of its own with nothing set
+      { key: "faq", label: "FAQ", fields: [], areas: ["questions"] },
+    ],
+  },
+  // ...fields, areas
+}
+```
+
+| Section | With `admin.edit: "drawer"` (the default) | With `admin.edit: "page"` |
+|---|---|---|
+| Without `edit` | Its drawer, or a page of its own when it has areas | The singleton's page, shared with the other sections without `edit` |
+| `edit: "drawer"` | Its drawer. Refused when it has areas | Its drawer. Refused when it has areas |
+| `edit: "page"` | A page of its own | A page of its own |
+
+- **A drawer or a page of its own** saves that section alone.
+- **The singleton's page** shows its sections together, with one **Save**. Use it for content that editors fill in as a whole, such as a legal page.
+
+[Page addresses](./admin.md#page-addresses) lists the address of each page.
+
+> [!NOTE]
+> A section's `key` is part of its address in the Admin. Once your own links use a key, keep it. You can change the `label` at any time.
+
+### Areas in a singleton
+
+A singleton can hold [areas](./blocks.md), as any collection does. Its model and the area model need the same relations, as [Areas on a second collection](./blocks.md#areas-on-a-second-collection) shows. A section with areas opens on a page, because a drawer has no blocks.
+
+The editor can add blocks before the first save, which creates the document together with its blocks.
 
 ### Your own cards
 
@@ -141,7 +190,11 @@ Your own cards on a route's page are widgets in the route's zones. Their `data` 
 The plugin refuses a singleton in these cases:
 
 - **A singleton with `drafts: true`**, as every save of a singleton goes live at once: `a singleton takes no "drafts: true", as its page shows no status, publish actions, or version history`.
-- **A singleton with `areas`**: `a singleton cannot have areas`.
-- **A singleton with `admin.edit` or `admin.table`**: `a singleton takes no admin "edit" or "table", as its sections are edited from their cards`.
-- **A singleton with `admin.actions`**: `a singleton takes no admin "actions", as its page has no header`.
-- **A singleton's section without a `label`**: `a singleton's admin section [<index>] needs a "label", which titles its card and its drawer`.
+- **A singleton with `admin.table`**: `a singleton takes no admin "table", as it has no table`.
+- **A singleton with `admin.actions`**: `a singleton takes no admin "actions", as it has no table`.
+- **A singleton's section without a `label`**: `a singleton's admin section [<index>] needs a "label", which titles the section`.
+- **A section with areas and `edit: "drawer"`**: `admin section [<index>] has areas, so it takes no "edit" "drawer", as a drawer has no blocks`.
+- **A section `key` that does not fit an address**: `admin section key "<key>" takes lowercase letters, digits, "_" and "-" only, as it is part of an address`.
+- **A column that cannot be empty, in a singleton edited in more than one place**: `"<field>" is required by its column, which blocks the first save of every other section. Make the column nullable and keep the field's "serverValidation"`. A field with a [`defaultValue`](./fields.md#default-values) does not cause it.
+
+[Validation scope errors](./validation.md#validation-scope-errors) and [Model rule errors](./validation.md#model-rule-errors) list the errors of `validationScope` and of rules, which a singleton can cause too.

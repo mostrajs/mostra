@@ -73,9 +73,25 @@ A singleton keeps the columns, order, and headings of its sections on every rout
 | A list's document | `/app/cms/<slug>/<collection>/<id>` |
 | A table's **Create** and **Add** | `/app/cms/<slug>/tables/<key>/create` |
 | A row edited in a drawer | `/app/cms/<slug>/tables/<key>/<id>/edit` |
-| A singleton's card | `/app/cms/<slug>/sections/<singleton>/<section>/edit` |
+| A singleton's section in a drawer | `/app/cms/<slug>/sections/<singleton>/<section>/edit` |
+| A singleton's page | `/app/cms/<slug>/<singleton>/singleton` |
+| A singleton's section on a page of its own | `/app/cms/<slug>/<singleton>/singleton/<section>` |
 
 The `<slug>` in a document's address is the route's slug, whatever the collection's own slug is. In the example above, a document of `page` opens at `/app/cms/pages/page/<id>`.
+
+Each section of a singleton has one of the last three addresses, as [Section editing](./collections.md#section-editing) explains. The `<section>` is the section's `key`. The word `singleton` stands in place of the document's id, so the address works before the first save, when the document has no id yet.
+
+`@mostrajs/cms/admin-extensions` exports that word as `SINGLETON_ID`. Build your links with it, as this link in a [widget](#widgets) does:
+
+```tsx
+import { Link } from "react-router-dom"
+import { SINGLETON_ID } from "@mostrajs/cms/admin-extensions"
+
+// the FAQ section of the product_page singleton, on the route "settings"
+<Link to={`/cms/settings/product_page/${SINGLETON_ID}/faq`}>Edit the FAQ</Link>
+```
+
+An address works only for the way its section is edited. The drawer address of a section edited on a page shows the Admin's error page.
 
 ### Route errors
 
@@ -118,7 +134,7 @@ Each action is a `CollectionAction`, one of:
 - **`{ type: "route", route: "<slug>" }`** - opens the route's page. The button shows the route's label.
 - **`{ type: "link", label, to }`** - opens `to`, any Admin path that starts with `/`. The `label` is a `ConfigText`, like any other text in the config.
 
-A singleton takes no actions, because its page has no header.
+A singleton takes no actions, because it has no table.
 
 ### Action errors
 
@@ -152,7 +168,7 @@ A singleton takes no actions, because its page has no header.
 }
 ```
 
-A singleton takes neither key, because an editor edits its sections from their cards.
+A singleton takes no `admin.table`, because it has no table. Its `admin.edit` sets where its sections are edited, as [Section editing](./collections.md#section-editing) explains.
 
 ### Table options
 
@@ -185,7 +201,7 @@ Without `admin.table`, the table shows:
 
 ### Editing a row
 
-`admin.edit` takes one of:
+In a list, `admin.edit` takes one of:
 
 - **`"page"`** (the default) - a row opens the document's page with the form and the areas. If the collection has drafts, the page also shows the status and history. The collection needs a route in `admin.routes`, which each collection has by default.
 - **`"drawer"`** - a row opens a drawer over the table. The drawer saves the document's fields live and has no status, publish actions, history, or blocks, so the collection cannot have drafts or areas. You delete a row from the table, after a confirmation.
@@ -253,10 +269,12 @@ type DocumentWidgetData = {
 > [!NOTE]
 > `document` is the stored row. When a published document has changes waiting, `document` holds the published content, not the draft. It never holds what the editor is typing.
 
-The document zones stand only on a document's own page:
+The document zones stand on every page that edits a document:
 
-- A row edited in a drawer has no zone.
-- A singleton's content reaches the zones of its route, through `collections[].document`.
+- **A list's document** has them on its page. A row edited in a drawer has no zone.
+- **A singleton** has them on its page and on each section's own page, once the document is saved for the first time. A section edited in a drawer has no zone.
+
+On a route's page, a widget reads a singleton's content through `collections[].document`.
 
 A widget stands outside the document's form and takes no part when an editor saves the document.
 

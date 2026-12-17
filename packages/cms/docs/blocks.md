@@ -178,11 +178,11 @@ An area, typed as `AreaConfig`, takes these keys:
 | `minRows` | `number` | - | The fewest blocks the area must hold when the document is published, or publishing fails with `Add at least <n> blocks` (`block` when `<n>` is 1). |
 | `maxRows` | `number` | - | The most blocks the area may hold when the document is published, or publishing fails with `Keep at most <n> blocks` (`block` when `<n>` is 1). |
 
-The plugin checks `minRows` and `maxRows` when a document is published, so a draft may hold fewer or more blocks. In a collection without drafts, every save publishes the document.
+The plugin checks `minRows` and `maxRows` when a document is published, so a draft may hold fewer or more blocks. In a collection without drafts, every save publishes the document, so it checks the areas it changes.
 
 ### Areas on a second collection
 
-The area model holds the areas of every collection. For a second collection with areas, add three things to the area model:
+The area model holds the areas of every collection, [singletons](./collections.md#areas-in-a-singleton) included. For a second collection with areas, add three things to the area model:
 
 - a nullable `belongsTo` of its own to the collection
 - the collection's owner column in the check
@@ -347,7 +347,8 @@ Editors add, move, and remove blocks on the document's page, and save them with 
 
 - **Only the areas sent change.** Nothing is written until the document is saved. An area the save leaves out is kept as stored, and the Admin sends only the areas the editor changed. The blocks' order is written as `mostra_rank`.
 - **Drafts.** If the collection has drafts, the block changes of a published document wait in its draft version. They reach the rows the Store API serves when the document is published.
-- **New documents.** The create form holds only the fields, so a new document gets its blocks after it is created.
+- **New documents.** A list's create form holds only the fields, so a new document gets its blocks after it is created. The first save of a singleton can already hold blocks.
+- **New blocks.** A field that a new block leaves out gets its [default value](./fields.md#default-values), also in a stored document.
 - **Removed block types.** When you remove a block type from an area's `blocks`, the blocks of that type stay in place, and an editor can only remove them. The Store API leaves them out.
 
 When you save a document through the [Admin API](./admin-api.md#create-a-document) or the [workflows](./workflows.md), send each area under its name. The area is a list of blocks, in their order. Each block has this shape:
@@ -410,7 +411,7 @@ The plugin refuses the config in these cases, and the message names the model or
 - an area whose name starts with `mostra_`, as [Reserved names](./models.md#reserved-names) explains
 - an area that names a block type the config does not have
 - a block type's areas written under `repeaters`, the earlier name of the key, with `"repeaters" is now "areas"`
-- a singleton with areas, or a collection with areas that is edited in a drawer, because their forms save no blocks
+- a list with areas that is edited in a drawer, or a singleton's section with areas and `edit: "drawer"`, because a drawer has no blocks
 
 ## Deleting
 

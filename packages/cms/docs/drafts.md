@@ -24,7 +24,7 @@ With drafts on:
 
 ## Live collections
 
-A live collection publishes at every save. So the plugin checks creating and saving a document the way it checks publishing: `serverPublishValidation` runs in addition to `serverValidation`.
+A live collection publishes at every save. So the plugin checks creating and saving a document the way it checks publishing: `serverPublishValidation` runs in addition to `serverValidation`. A save of an existing document checks only the [validation scopes](./validation.md#validation-scopes) it changes.
 
 - **No history.** The plugin records no version.
 - **The document's page** has no status, no publish actions, and no history. Its header says that changes go live when you save, and its button is **Save**.
@@ -41,6 +41,8 @@ A document has a status, which the Admin shows as **Draft**, **Published**, or *
 - **A new document** is a draft. Creating it records version 1.
 - **A draft** is saved with **Save**. Saving writes the document's row and records a version. The Store API does not serve a draft.
 - **A published document** is saved with **Save draft**. The document's row, which the Store API serves, stays as it is. Saving records a draft version only, checked for its shape. When you publish the document, the plugin checks the fields that publishing requires and the unique values.
+
+A save checks only the [validation scopes](./validation.md#validation-scopes) it changes. Publishing always checks the whole document.
 
 ## Document actions
 
