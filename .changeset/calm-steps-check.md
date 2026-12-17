@@ -1,8 +1,8 @@
 ---
-"@mostrajs/cms": minor
+"@mostrajs/cms": patch
 ---
 
-**Breaking:** the steps that publish, unpublish and discard a document check it in a `validate` step of their own. A publish follows the current config, and undoing a failed delete no longer loses blocks.
+The steps that publish, unpublish and discard a document check it in a `validate` step of their own. A publish follows the current config, and undoing a failed delete no longer loses blocks.
 
 **Behaviour changes - read before upgrading**
 - The upgrade needs no migration and no change of the config. The points below concern you only when you build a workflow of your own from the steps of `@mostrajs/cms/workflows`. The exported workflows take the same input and return the same result.
