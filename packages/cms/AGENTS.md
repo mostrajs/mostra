@@ -59,10 +59,24 @@ and the Admin **Content** screens. It owns no content table.
 src/
 ├── admin/         - the Admin Content screens
 ├── api/           - Admin and store routes
-├── lib/           - config types, registry and pure helpers; exported as the package root
+├── lib/           - config types, registry and pure helpers, a folder per topic; its index.ts is the package root
+│   ├── config/      - defineConfig, the config types and the checks of its texts
+│   ├── registry/    - the config as the plugin reads it, with its routes and slugs
+│   ├── collection/, block/, area/, field/ - the definition of each: its checks, columns and types
+│   ├── layout/      - the sections of a form, with their texts and validation scopes
+│   ├── document/    - a document's content: its schema, rows, areas, blocks, versions, media and relations
+│   ├── media/, media-provider/ - the media config, and the provider that stores the files
+│   └── model/, cache/ - the checks of a host's data model, and the cache tag of a collection
 ├── modules/cms/   - the module mostra_cms: holds the project's config and the versions' table
 ├── shared/        - pure helpers the plugin and a storefront both use; the ./shared entry
 │   ├── rich-text/   - the rich text format: its features, check and render tree; the ./shared/rich-text entry
 │   └── rich-text/renderers/react/ - the React adapter of the rich text renderer, on the rest of shared/; the ./shared/rich-text/renderers/react entry
 └── workflows/cms/ - workflows and steps
 ```
+
+A save goes through these parts, in this order:
+
+1. The middleware `src/api/middlewares/verify-document-body.ts` checks the shape of the body.
+2. The route in `src/api/admin/cms/collections/[collection]/documents/` runs a workflow.
+3. The workflow in `src/workflows/cms/workflows/` runs its steps. Its JSDoc lists them in order.
+4. The steps read, check and write the document with the functions of `src/lib/document/`.
