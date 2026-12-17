@@ -1,6 +1,6 @@
 import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { addFieldDefaults } from "../../../lib/field/add-field-defaults"
+import { addFieldDefaults } from "../../../lib/field/default-value/add-field-defaults"
 import { getCollection } from "../../../lib/registry/get-collection"
 import type { TakenValues } from "../types/taken-values"
 

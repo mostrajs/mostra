@@ -1,5 +1,5 @@
 import type { RegistryCollection } from "../collection/types/collection"
-import { addFieldDefaults } from "../field/add-field-defaults"
+import { addFieldDefaults } from "../field/default-value/add-field-defaults"
 import type { Registry } from "../registry/types/registry"
 import { buildDocumentShape } from "./build-document-shape"
 import { listDocumentBlocks } from "./list-document-blocks"

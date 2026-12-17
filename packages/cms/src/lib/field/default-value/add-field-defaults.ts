@@ -1,0 +1,23 @@
+import { findDefaultValue } from "./find-default-value"
+import type { AnyField } from "../types/field"
+
+/**
+ * Adds to the values of a new document or a new block every field they leave out. The field gets its default,
+ * or `null` when it starts empty, so the model's own default never reaches a listed column. A value that is
+ * sent stays, `null` included.
+ *
+ * @param fields - The model's fields.
+ * @param values - The submitted values, which may hold more than the fields.
+ * @returns The values with every field.
+ */
+export const addFieldDefaults = (
+  fields: AnyField[],
+  values: Record<string, unknown>
+): Record<string, unknown> => ({
+  ...values,
+  ...Object.fromEntries(
+    fields
+      .filter(({ name }) => values[name] === undefined)
+      .map((field) => [field.name, findDefaultValue(field) ?? null])
+  ),
+})

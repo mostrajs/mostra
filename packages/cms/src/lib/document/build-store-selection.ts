@@ -1,6 +1,6 @@
 import type { RegistryArea } from "../area/types/area"
 import type { RegistryBlock } from "../block/types/block"
-import { listPublicFields } from "../field/list-public-fields"
+import { listPublicFields } from "../field/definition/list-public-fields"
 import type { RegistryCollection } from "../collection/types/collection"
 import type {
   StoreAreaSelection,

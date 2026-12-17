@@ -1,4 +1,4 @@
-import { findDefaultValue } from "../../../../lib/field/find-default-value"
+import { findDefaultValue } from "../../../../lib/field/default-value/find-default-value"
 import type { AnyField } from "../../../../lib/field/types/field"
 import type {
   Media,

@@ -1,4 +1,4 @@
-import { listPublicFields } from "../field/list-public-fields"
+import { listPublicFields } from "../field/definition/list-public-fields"
 import { DOCUMENT_STORE_COLUMNS } from "./constants/document-columns"
 import type { RegistryField } from "../field/types/field"
 
