@@ -58,7 +58,7 @@ An editor runs each action from the document's page, as [Publishing](./user-guid
 - **Discard changes** returns the document to its published content, so the newest published version becomes the one the Admin edits. Nothing is deleted. The discarded drafts stay in the history, and the next version you save is numbered after them.
 - **Delete** takes the document off the storefront and deletes it, with its areas, blocks, and versions. The Admin cannot bring it back.
 
-Publishing takes the latest *saved* version, and is refused when there is nothing new to publish. The current config applies: if you removed a field or an area from the config after the draft was saved, in a block type too, the plugin publishes the draft without it. If you removed a block type from an area, a block of that type that is only in the draft stops the publish, and the error names the block.
+Publishing takes the latest *saved* version, and is refused when there is nothing new to publish.
 
 In the workflows' `validate` hook, your own code can refuse to create, save, publish, unpublish, or delete a document. For example, it can refuse a write to a document that another document points at. [Validate hook](./events-and-hooks.md#validate-hook) explains how.
 
