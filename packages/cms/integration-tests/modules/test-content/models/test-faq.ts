@@ -1,5 +1,5 @@
 import { model } from "@medusajs/framework/utils"
-import { collectionColumns } from "../../../../src/lib/collection/collection-columns"
+import { collectionColumns } from "../../../../src/lib/collection/columns/collection-columns"
 import { TestSection } from "./test-section"
 
 export const TestFaq = model

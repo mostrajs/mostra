@@ -1,4 +1,4 @@
-import { prepareCollectionActions } from "../collection/prepare-collection-actions"
+import { prepareCollectionActions } from "../collection/actions/prepare-collection-actions"
 import type {
   PreparedCollection,
   RegistryCollection,
