@@ -42,8 +42,8 @@ User, 2026-11-21, in the review of `sub-lib-structure-review`:
 ## Problem
 
 `getRegistry` builds the registry on the first call and keeps it, or the error, in a module-level `let`
-(`src/lib/registry/get-registry.ts:12`). A project with an invalid config starts, and learns of it from
-the first CMS request; `sub-lib-structure-review` records the module-level state as a deviation from
+(`src/lib/registry/container/get-registry.ts`). A project with an invalid config starts, and learns of it
+from the first CMS request; `sub-lib-structure-review` records the module-level state as a deviation from
 "plain functions are pure" (`codee-ts-code-conventions` `references/code-layout.md`). Nothing can warn
 about a config: every check throws.
 
@@ -51,9 +51,9 @@ about a config: every check throws.
 
 - `src/modules/cms/index.ts` - `Module(CMS_MODULE, { service })`, no loader;
   `src/modules/cms/service.ts` keeps the plugin's `config` option and returns it from `getConfig()`.
-- `src/lib/registry/get-registry.ts` - `resolveRegistry` reads the config from the CMS module, throws
-  `UNEXPECTED_STATE` without one, and runs `prepareRegistry`; `getRegistry` keeps the result or the
-  error, and logs the error once.
+- `src/lib/registry/container/` - `buildRegistry` (`build-registry.ts`) reads the config from the CMS module,
+  throws `UNEXPECTED_STATE` without one, and runs `prepareRegistry`. `getRegistry` (`get-registry.ts`) keeps
+  the result or the error, and logs the error once.
 - `src/lib` holds about 118 config checks, all of them throws (`buildConfigError` and `MedusaError`),
   most in `field/` (39), `layout/` (18), `collection/` (17) and `registry/` (16). No config check warns.
 - `@medusajs/modules-sdk` `dist/loaders/utils/load-internal.js:484-503` - a module loader that throws is

@@ -49,20 +49,23 @@ can tell what points at a document.
   (`src/lib/model/describe-model.ts:54-64`), not its foreign key. The key is no column of the DML schema:
   Medusa adds it when it builds the entity, named `options.foreignKeyName` or `camelToSnakeCase` of
   `<name>Id` (`@medusajs/utils` `dist/dml/helpers/entity-builder/relationship-helpers.js:8-11`). A config
-  naming `homepage_id` is refused: "is not a column" (`src/lib/field/find-field-column.ts:20-24`).
+  naming `homepage_id` is refused: "is not a column"
+  (`src/lib/field/definition/utils/find-field-column.ts`).
 - The write path takes a `belongsTo`'s key as a plain value, as the area rows' `area_id` shows
-  (`src/lib/document/prepare-document-write.ts:216,228`); `prepareDocumentRow` writes any column key of
-  the values (`:131-144`).
+  (`src/lib/document/rows/prepare-block-row.ts`); `prepareDocumentRow` writes any column key of the values
+  (`src/lib/document/rows/prepare-document-row.ts`).
 - A version keeps the collection's fields (`src/workflows/cms/steps/prepare-cms-version-snapshot.ts:140-150`),
   and a restore runs the update workflow (`restore-cms-document-version.ts:56`), so a relation that is a
   field round-trips and a restored id is checked again.
 - Checks against stored data run in `validate-cms-document` from what earlier read steps gave it:
   `list-cms-taken-values` through the service's `list<Plural>`, which leaves soft-deleted rows out, and
-  `list-cms-document-media`, refused through `findMissingMedia` (`src/lib/document/find-missing-media.ts`).
+  `list-cms-document-media`, refused through `findMissingMedia`
+  (`src/lib/document/media/find-missing-media.ts`).
 - `collection.columns`, which `admin.defaultColumns`, `admin.useAsTitle` and `order` must name, is the
-  model's scalar columns (`src/lib/collection/prepare-collection.ts:63-65`, `validate-table-columns.ts:22-25`).
+  model's scalar columns (`src/lib/collection/definition/prepare-collection.ts`,
+  `src/lib/collection/table/validate-table-columns.ts`).
 - A combobox with `options: { hook }` is drawn by the host's hook (`build-field-config.ts:51-54`) and its
-  value checked as single-line text (`build-document-schema.ts:95-100`).
+  value checked as single-line text (`src/lib/field/schema/build-value-schema.ts`).
 - The Admin's documents route takes no id filter (`documents/validators.ts:4-10`); nothing in the plugin
   resolves a document id to its title.
 - No test model holds a `belongsTo` to another registered collection
@@ -252,8 +255,8 @@ typecheck, lint and format check pass; then one walkthrough in the host closes b
 1. **P1a.1 - A `belongsTo`'s foreign key in the model's description**
    - **Outcome:** `ModelRelation` of a `belongsTo` carries `foreignKey`: `options.foreignKeyName`, or
      `camelToSnakeCase` of `<name>Id`, through Medusa's own `getForeignKey` (`@medusajs/framework/utils`).
-   - **Areas:** `src/lib/model/types.ts`, `src/lib/model/describe-model.ts`,
-     `src/lib/area/validate-area-link.ts` (reads `foreignKey` in place of `` `${owner.name}_id` ``).
+   - **Areas:** `src/lib/model/types/model-description.ts`, `src/lib/model/describe-model.ts`,
+     `src/lib/area/model/validate-area-link.ts` (reads `foreignKey` in place of `` `${owner.name}_id` ``).
    - **Verification:** `describe-model` unit tests - the default key, a camelCase relation name, a
      `foreignKeyName`, and the key absent from `columns`. `yarn test:unit`, `yarn typecheck`, `yarn lint`,
      `yarn format:check`.
@@ -269,21 +272,24 @@ typecheck, lint and format check pass; then one walkthrough in the host closes b
      `serverValidation` refusing `null`. The field takes `options: { hook }`, checked as a combobox's hook
      name is; the Admin draws a field with a hook as the hook's combobox and one without as a text input,
      and shows its value as the combobox's or as text, so the Admin typechecks at every step.
-   - **Areas:** `src/lib/config/types.ts` (`RelationshipField` in `FieldConfig`), `src/lib/field/field-types.ts`,
-     `src/lib/field/types.ts` (`FieldKind`, `RegistryField.relationTo`), `find-field-column.ts` (a
-     `belongsTo`'s key as the field's column, nullable as the relation), `validate-required-columns.ts`,
-     `src/lib/collection/prepare-collection.ts` and `validate-table-columns.ts` (the key among `columns`),
-     `src/lib/block/prepare-block.ts` (the refusal on a block), `src/lib/field/prepare-field.ts`
-     (`relationTo` and the hook projected), `src/lib/field/validate-field-column.ts` and
-     `src/lib/field/validate-options-hook.ts` (the hook checked for a relationship too, its messages naming
-     the field's type), `src/lib/field/validate-field-schema.ts` (the kind in its exhaustive `switch`),
-     `src/lib/collection/validate-relationship-targets.ts` (new, run by `prepare-collection.ts`, which
-     has every collection's config, as `prepare-collection-actions` reads it; it also asks a required
-     `belongsTo` for its field), `src/lib/block/validate-block-fields.ts` (new: the refusal on a block),
-     `src/lib/model/describe-model.ts` (`foreignKeyColumns`, each key as a text column), `src/lib/document/build-document-schema.ts`
-     (`buildValueSchema`, shared with the Admin), `src/lib/collection/types.ts`,
-     `src/admin/cms/common/utils/build-field-config.ts` and `document-fields/document-field-value.tsx`
-     (the kind in their maps).
+   - **Areas:** `src/lib/config/types/field.ts` (`RelationshipField` in `FieldConfig`),
+     `src/lib/field/constants/field-types.ts`, `src/lib/field/types/field.ts` (`FieldKind`,
+     `RegistryField.relationTo`), `src/lib/field/definition/utils/find-field-column.ts` (a `belongsTo`'s key as
+     the field's column, nullable as the relation), `src/lib/field/required/validate-required-columns.ts`,
+     `src/lib/collection/definition/prepare-collection.ts` and
+     `src/lib/collection/table/validate-table-columns.ts` (the key among `columns`),
+     `src/lib/block/prepare-block.ts` (the refusal on a block), `src/lib/field/definition/prepare-field.ts`
+     (`relationTo` and the hook projected), `src/lib/field/definition/validate-field-column.ts` and
+     `src/lib/field/options/validate-options-hook.ts` (the hook checked for a relationship too, its messages
+     naming the field's type), `src/lib/field/server-validation/utils/list-schema-types.ts` (the kind in its
+     exhaustive `switch`), `src/lib/collection/definition/validate-relationship-targets.ts` (new, run by
+     `prepare-collection.ts`, which has every collection's config, as `prepare-collection-actions` reads it;
+     it also asks a required `belongsTo` for its field),
+     `src/lib/block/validate-block-fields.ts` (new: the refusal on a block),
+     `src/lib/model/describe-model.ts` (`foreignKeyColumns`, each key as a text column),
+     `src/lib/field/schema/build-value-schema.ts` (`buildValueSchema`, shared with the Admin),
+     `src/lib/collection/types/collection.ts`, `src/admin/cms/common/utils/build-field-config.ts` and
+     `src/admin/cms/common/document-field-value/document-field-value.tsx` (the kind in their maps).
    - **Verification:** `prepare-registry` unit tests per refusal, a valid relation, and the key in
      `columns`, `defaultColumns` and `useAsTitle`; a `build-document-schema` test of the value; a
      `list-cms-collections` test of `relationTo` and the hook. `yarn test:unit`, `yarn typecheck`,
@@ -316,9 +322,9 @@ typecheck, lint and format check pass; then one walkthrough in the host closes b
      holding a value, the live ids among the submitted ones, one `list<Plural>` per target, as
      `list-cms-taken-values` reads, without its `id: { $ne }` exclusion, so a document may point at
      itself), `validate-cms-document.ts` (a `related` input, `findMissingRelations`
-     in `src/lib/document/`, as `findMissingMedia` is), `create-cms-document.ts`, `update-cms-document.ts`
-     (both branches), `publish-cms-document.ts`, `validate-cms-document.ts` (the workflow), each
-     workflow's JSDoc of its steps, `src/workflows/index.ts`.
+     in `src/lib/document/relations/`, as `findMissingMedia` is in `media/`),
+     `create-cms-document.ts`, `update-cms-document.ts` (both branches), `publish-cms-document.ts`,
+     `validate-cms-document.ts` (the workflow), each workflow's JSDoc of its steps, `src/workflows/index.ts`.
    - **Verification:** unit tests of the step, of `findMissingRelations` and of `validate-cms-document`'s
      new error; HTTP tests - `featured_recipe_id` in the Admin's read, a deleted recipe's id and `""`
      refused on `settings`, a draft recipe's id accepted, the `validate` route reporting it; on `recipe`,

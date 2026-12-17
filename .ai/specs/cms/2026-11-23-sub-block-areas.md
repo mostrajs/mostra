@@ -45,36 +45,37 @@ the rest of its tables. The text here keeps the names it was built with.
 
 ## Current State and Evidence
 
-- `src/lib/config/types.ts` - `BlockConfig.repeaters?: Record<string, AreaConfig>`, "each stored as an
+- `src/lib/config/types/block.ts` - `BlockConfig.repeaters?: Record<string, AreaConfig>`, "each stored as an
   area row whose `parent_id` is the block's id; the block's model needs no relation for it". A
-  collection's `areas` is the same `AreaConfig`. `LayoutBlockSectionConfig` is `LayoutSectionConfig`
-  without `areas` and `position`, and its JSDoc says "a field in none of them shows before them".
+  collection's `areas` is the same `AreaConfig`. `LayoutBlockSectionConfig`
+  (`src/lib/config/types/layout.ts`) is `LayoutSectionConfig` without `areas` and `position`, and
+  its JSDoc says "a field in none of them shows before them".
 - `src/lib/block/prepare-block.ts` - prepares a block's repeaters through `prepareAreas`, the function a
   collection's areas go through, with the kind `"repeater"` for its messages.
-- `src/lib/block/prepare-block-sections.ts` - `validateBlockSectionKeys` refuses `position` and `areas` on
-  a block's section ("a card has no columns and lays no areas out"); `validateFieldSections` runs with no
-  area names.
-- `src/lib/area/prepare-areas.ts` - one checker for "a collection's areas or a block's repeaters": no
-  column of the holder shares a name, none is called `areas`, every block type is registered.
+- `src/lib/block/validate-block-section-keys.ts` - `validateBlockSectionKeys` refuses `position` and `areas`
+  on a block's section ("a card has no columns and lays no areas out"). In
+  `src/lib/block/prepare-block-sections.ts`, `validateFieldSections` runs with no area names.
+- `src/lib/area/definition/prepare-areas.ts` - one checker for "a collection's areas or a block's
+  repeaters": no column of the holder shares a name, none is called `areas`, every block type is registered.
 - `src/admin/cms/common/area-blocks/block-content.tsx` - draws the fields in no section, then each
   section, then each repeater as an `AreaBlocks`; none at `maxDepth`.
 - `src/admin/cms/document-edit-form/document-edit-form.tsx` - a collection's section draws its fields,
   then the areas it names; an area no section names follows as a section of its own. The split comes
   from `sectionDocumentFields` (`src/admin/cms/common/utils/section-document-fields.ts`), a pure function
   of the collection, its fields and its areas.
-- `src/lib/layout/validate-field-sections.ts` - `validateFieldSections` checks that each section names
-  fields and areas that exist, each in one section at most; it does not check that every field is in a
+- `src/lib/layout/sections/validate-field-sections.ts` - `validateFieldSections` checks that each section
+  names fields and areas that exist, each in one section at most; it does not check that every field is in a
   section, for a collection or a block.
 - `jest.config.js` - unit tests run in `node` on `*.unit.spec.[jt]s`; no React component is unit-tested,
   so the Admin's logic is tested through its pure functions.
-- `src/admin-extensions/types.ts` - `CmsBlockValue.areas`, "the block's repeaters, each under its name":
-  the host already reads a block's lists as `areas`.
-- `src/lib/block/types.ts` - `RegistryBlock.repeaters`, and `ClientBlock` picks it, so
+- `src/admin-extensions/types/document-value.ts` - `CmsBlockValue.areas`, "the block's repeaters, each under
+  its name": the host already reads a block's lists as `areas`.
+- `src/lib/block/types/block.ts` - `RegistryBlock.repeaters`, and `ClientBlock` picks it, so
   `GET /admin/cms/collections` answers `blocks[].repeaters`
   (`integration-tests/http/cms/admin-cms-collections.spec.ts`).
-- `src/lib/document/build-store-document.ts` - a store read keys a block's lists by their names (`items`,
-  `content`), not under `repeaters`; a write and a version snapshot do the same
-  (`prepare-document-write.ts`, `prepare-cms-version-snapshot.ts`).
+- `src/lib/document/store/build-store-document.ts` - a store read keys a block's lists by their names
+  (`items`, `content`), not under `repeaters`; a write and a version snapshot do the same
+  (`src/lib/document/rows/prepare-document-write.ts`, `prepare-cms-version-snapshot.ts`).
 - 28 source files, 16 unit test files, 4 integration files (`admin-cms-collections`, `admin-cms-documents`,
   `store-cms-documents`, the test module's `cms-config.ts`) and `README.md` use `repeater(s)`.
 - `.ai/` - the active `sub-collections-and-documents` (121 mentions), the main spec (25), the active
@@ -200,9 +201,9 @@ migration, no backfill: rows, store responses and version snapshots key a block'
 
 ## Contracts
 
-- **Config** (`src/lib/config/types.ts`): `BlockConfig.areas` replaces `BlockConfig.repeaters`;
-  `LayoutBlockSectionConfig` takes `areas` and neither `position` nor `key`; a block with sections lays
-  out every field in them.
+- **Config** (`src/lib/config/types/block.ts` and `layout.ts`): `BlockConfig.areas` replaces
+  `BlockConfig.repeaters`; `LayoutBlockSectionConfig` takes `areas` and neither `position` nor `key`; a block with
+  sections lays out every field in them.
 - **Admin projection** (`GET /admin/cms/collections`): `blocks[].areas` replaces `blocks[].repeaters`.
   The plugin's Admin is the route's only client.
 - **Unchanged:** the store routes, the Admin document routes' bodies and responses, the events, the
@@ -305,17 +306,18 @@ module, and hidden at `maxDepth`, checked in the Admin by the user.
    - **Outcome:** `BlockConfig.areas`, `RegistryBlock.areas`, `ClientBlock` and `ClientCollection`
      picking `areas`, `prepareAreas` without its `kind` parameter, and every internal name, comment and
      test that said repeater; a config with `repeaters` refused by name.
-   - **Areas:** `src/lib/config/types.ts`, `src/lib/block/`, `src/lib/area/`, `src/lib/document/`,
-     `src/lib/collection/` (`types.ts`, `prepare-store-query.ts`), `src/workflows/cms/steps/`
+   - **Areas:** `src/lib/config/types/`, `src/lib/block/`, `src/lib/area/`, `src/lib/document/`,
+     `src/lib/collection/` (`types/collection.ts`, `store/prepare-store-query.ts`), `src/workflows/cms/steps/`
      (`list-cms-collections`, `get-cms-document`, `prepare-cms-version-snapshot`,
      `validate-cms-document`), `src/admin/cms/` (`area-blocks`, `document-edit-form/config.ts`,
-     `document-version-view`, `common/utils/build-document-value.ts`), `src/admin-extensions/types.ts`'s
-     comment, their `__tests__`, `src/lib/registry/__tests__/prepare-registry.unit.spec.ts`,
+     `document-version-view`, `common/utils/build-document-value.ts`),
+     `src/admin-extensions/types/document-value.ts`'s comment, their `__tests__`,
+     `src/lib/registry/definition/__tests__/prepare-registry.unit.spec.ts`,
      `src/admin/utils/__tests__/translate-collection-list.unit.spec.ts`, and
      `integration-tests/modules/test-content/cms-config.ts`.
    - **Changes:** a mechanical rename; the refusal of `repeaters` sits in `prepare-block.ts` beside the
      other config checks of a block.
-   - **Verification:** the refusal's case in `src/lib/registry/__tests__/prepare-registry.unit.spec.ts`,
+   - **Verification:** the refusal's case in `src/lib/registry/definition/__tests__/prepare-registry.unit.spec.ts`,
      beside the block's other refused configs; every existing unit test passing under the new name;
      `yarn test:unit`, `yarn typecheck`, `yarn typecheck:admin`, `yarn lint`, `yarn format:check`; a
      search for `repeater` in `src/` finds only the refusal and its test case.
