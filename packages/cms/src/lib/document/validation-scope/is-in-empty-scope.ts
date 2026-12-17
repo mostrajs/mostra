@@ -1,4 +1,4 @@
-import { isDefaultValue } from "../../field/default-value/is-default-value"
+import { isDefaultValue } from "../../field/default-value/utils/is-default-value"
 import { isFilled } from "../../field/utils/is-filled"
 import type { AnyField } from "../../field/types/field"
 import type { ValidationScope } from "../../layout/types/validation-scope"

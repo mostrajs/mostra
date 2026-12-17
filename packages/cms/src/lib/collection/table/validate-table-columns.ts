@@ -1,5 +1,5 @@
 import { buildConfigError } from "../../config/build-config-error"
-import { validateTableFilters } from "./utils/validate-table-filters"
+import { validateTableFilters } from "./validate-table-filters"
 import {
   DOCUMENT_SYSTEM_COLUMNS,
   SORTABLE_SYSTEM_COLUMNS,

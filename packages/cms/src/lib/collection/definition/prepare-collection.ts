@@ -5,7 +5,7 @@ import { prepareLabels } from "../../config/prepare-labels"
 import { validateAreaLink } from "../../area/model/validate-area-link"
 import { listValidationScopes } from "../../layout/validation-scope/list-validation-scopes"
 import { prepareFieldSections } from "../../layout/sections/prepare-field-sections"
-import { isRequiredByModel } from "../../field/required/is-required-by-model"
+import { isRequiredByModel } from "../../field/required/utils/is-required-by-model"
 import { prepareFields } from "../../field/definition/prepare-fields"
 import { prepareLiveFields } from "../../field/definition/prepare-live-fields"
 import { validateStatusColumn } from "../columns/validate-status-column"
@@ -16,7 +16,7 @@ import {
   prepareStoreQuery,
   type StoreQueryInput,
 } from "../store/prepare-store-query"
-import { validateRelationshipTargets } from "./utils/validate-relationship-targets"
+import { validateRelationshipTargets } from "./validate-relationship-targets"
 import { validateSingleton } from "../singleton/validate-singleton"
 import { validateEditMode } from "../edit-mode/validate-edit-mode"
 import { listEditPlaces } from "../edit-mode/list-edit-places"

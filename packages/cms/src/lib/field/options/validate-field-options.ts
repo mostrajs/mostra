@@ -1,7 +1,7 @@
 import { buildConfigError } from "../../config/build-config-error"
 import type { ModelColumn } from "../../model/types/model-description"
 import { isOptionsHookSource } from "../utils/is-options-hook-source"
-import { validateListedOptions } from "./utils/validate-listed-options"
+import { validateListedOptions } from "./validate-listed-options"
 import { validateOptionsHook } from "./validate-options-hook"
 import type { OptionsFieldConfig } from "../types/field-config"
 

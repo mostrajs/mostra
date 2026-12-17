@@ -3,7 +3,7 @@ import {
   buildDocumentSchema,
   type DocumentSchemaOptions,
 } from "./build-document-schema"
-import { buildDocumentErrors } from "./utils/build-document-errors"
+import { buildDocumentErrors } from "./build-document-errors"
 import type { RegistryCollection } from "../../collection/types/collection"
 import type { DocumentError } from "../types/document-errors"
 import type { Registry } from "../../registry/types/registry"

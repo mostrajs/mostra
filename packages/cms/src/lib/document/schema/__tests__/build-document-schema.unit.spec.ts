@@ -6,7 +6,7 @@ import {
 import { BoldFeature } from "../../../../shared/rich-text/features/bold-feature"
 import { LinkFeature } from "../../../../shared/rich-text/features/link-feature"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
-import { buildDocumentErrors } from "../utils/build-document-errors"
+import { buildDocumentErrors } from "../build-document-errors"
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import { CONTROL_CHARACTERS_MESSAGE } from "../../../../shared/sanitize/constants/control-characters"
 import type { Config } from "../../../config/types/config"

@@ -1,7 +1,7 @@
 import { z } from "@medusajs/framework/zod"
 import { buildConfigError } from "../../config/build-config-error"
 import type { ModelValidation } from "../../config/types/content-type"
-import { isReadableByRule } from "../../field/server-validation/is-readable-by-rule"
+import { isReadableByRule } from "../../field/server-validation/utils/is-readable-by-rule"
 import type {
   FieldSchemas,
   ValidationKey,
