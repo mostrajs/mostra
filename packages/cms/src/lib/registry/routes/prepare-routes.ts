@@ -1,3 +1,4 @@
+import { formatContentTypePath } from "../../config/utils/format-content-type-path"
 import { prepareCollectionActions } from "../../collection/actions/prepare-collection-actions"
 import type {
   PreparedCollection,
@@ -91,7 +92,7 @@ export const prepareRoutes = (
                 children,
                 targets,
                 translationNs,
-                `collection "${collection.slug}"`
+                formatContentTypePath("collection", collection.slug)
               ),
             },
           },

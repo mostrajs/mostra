@@ -1,3 +1,4 @@
+import { formatContentTypePath } from "../../config/utils/format-content-type-path"
 import { AREAS_RELATION } from "../../area/constants/area-relations"
 import { prepareAreas } from "../../area/definition/prepare-areas"
 import { prepareConfigText } from "../../config/prepare-config-text"
@@ -61,7 +62,7 @@ export const prepareCollection = (
   collections: CollectionConfig[],
   translationNs: string | undefined
 ): PreparedCollection => {
-  const path = `collection "${config.slug}"`
+  const path = formatContentTypePath("collection", config.slug)
 
   validateDmlModel(config.model, path)
 

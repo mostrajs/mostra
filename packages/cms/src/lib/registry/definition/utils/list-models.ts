@@ -1,3 +1,4 @@
+import { formatContentTypePath } from "../../../config/utils/format-content-type-path"
 import type { DmlModel } from "../../../config/types/content-type"
 import type { Config } from "../../../config/types/config"
 import {
@@ -6,7 +7,7 @@ import {
 } from "../../../area/constants/area-relations"
 import { DmlEntity } from "@medusajs/framework/utils"
 import { describeModel } from "../../../model/describe-model"
-import { PATH as AREA_PATH } from "../../../area/constants/config-path"
+import { AREA_PATH } from "../../../area/constants/config-path"
 
 /** A registered model, with where the config holds it, for error messages. */
 type ModelEntry = { path: string; model: DmlModel }
@@ -24,14 +25,14 @@ type ModelEntry = { path: string; model: DmlModel }
 export const listModels = (config: Config): ModelEntry[] => {
   const entries = [
     ...config.collections.map(({ slug, model, areas }) => ({
-      path: `collection "${slug}"`,
+      path: formatContentTypePath("collection", slug),
       model,
       areaRelation: Object.keys(areas ?? {}).length
         ? AREAS_RELATION
         : undefined,
     })),
     ...(config.blocks ?? []).map(({ slug, model }) => ({
-      path: `block "${slug}"`,
+      path: formatContentTypePath("block", slug),
       model,
       areaRelation: AREA_RELATION,
     })),

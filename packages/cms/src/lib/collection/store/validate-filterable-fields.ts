@@ -1,6 +1,7 @@
 import type { StoreQueryInput } from "../types/store-query"
 import type { RegistryField } from "../../field/types/field"
 import { buildConfigError } from "../../config/build-config-error"
+import { formatContentTypePath } from "../../config/utils/format-content-type-path"
 
 /**
  * Checks the fields a store list filters by: a public boolean of the collection - a block's field is
@@ -21,7 +22,7 @@ export const validateFilterableFields = (
 
     if (field) {
       throw buildConfigError(
-        `block "${block.slug}": field "${field.name}" is filterable, and a block's field never is`
+        `${formatContentTypePath("block", block.slug)}: field "${field.name}" is filterable, and a block's field never is`
       )
     }
   }

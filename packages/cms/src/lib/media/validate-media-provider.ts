@@ -1,7 +1,7 @@
 import type { MediaProviderClass } from "../config/types/media"
 import { PROVIDER_METHODS } from "./constants/provider-methods"
 import { buildConfigError } from "../config/build-config-error"
-import { PATH } from "./constants/config-path"
+import { MEDIA_PROVIDER_PATH } from "./constants/config-path"
 import { MEDIA_STORES } from "../media-provider/constants/media-stores"
 
 /**
@@ -30,26 +30,30 @@ export const validateMediaProvider = (
     typeof resolve.validateOptions !== "function"
   ) {
     throw buildConfigError(
-      `${PATH}: resolve must be a class extending AbstractMediaProvider`
+      `${MEDIA_PROVIDER_PATH}: resolve must be a class extending AbstractMediaProvider`
     )
   }
 
   if (!resolve.identifier) {
-    throw buildConfigError(`${PATH}: the provider needs a static identifier`)
+    throw buildConfigError(
+      `${MEDIA_PROVIDER_PATH}: the provider needs a static identifier`
+    )
   }
 
   const stores = resolve.stores ?? []
 
   if (!stores.length || stores.some((store) => !MEDIA_STORES.includes(store))) {
     throw buildConfigError(
-      `${PATH}: ${resolve.identifier} needs static stores of "id", "url" or both`
+      `${MEDIA_PROVIDER_PATH}: ${resolve.identifier} needs static stores of "id", "url" or both`
     )
   }
 
   try {
     resolve.validateOptions(options)
   } catch (error) {
-    throw buildConfigError(`${PATH}: ${(error as Error).message}`)
+    throw buildConfigError(
+      `${MEDIA_PROVIDER_PATH}: ${(error as Error).message}`
+    )
   }
 
   return resolve

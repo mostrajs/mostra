@@ -1,6 +1,6 @@
 import type { ModelDescription } from "../../model/types/model-description"
 import { buildConfigError } from "../../config/build-config-error"
-import { PATH } from "../constants/config-path"
+import { AREA_PATH } from "../constants/config-path"
 
 /**
  * Checks the area model's `mostra_parent_id`, the block or row an area sits in: a nullable text column.
@@ -15,7 +15,7 @@ export const validateParentColumn = (description: ModelDescription): void => {
 
   if (parent?.dataType !== "text" || !parent.nullable) {
     throw buildConfigError(
-      `${PATH}: needs a nullable "mostra_parent_id" text column`
+      `${AREA_PATH}: needs a nullable "mostra_parent_id" text column`
     )
   }
 }

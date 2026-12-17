@@ -1,3 +1,4 @@
+import { formatContentTypePath } from "../../config/utils/format-content-type-path"
 import { findAreaModel } from "../../area/model/find-area-model"
 import { prepareAreaModel } from "../../area/model/prepare-area-model"
 import { prepareBlock } from "../../block/prepare-block"
@@ -53,7 +54,11 @@ export const prepareRegistry = (config: Config): Registry => {
   // Without an area model the config has no blocks: a block would have pointed at one.
   if (areaModel) {
     for (const entry of blockConfigs) {
-      validateContentTypeSlug(entry.slug, blocks, `block "${entry.slug}"`)
+      validateContentTypeSlug(
+        entry.slug,
+        blocks,
+        formatContentTypePath("block", entry.slug)
+      )
 
       blocks[entry.slug] = prepareBlock(
         entry,
@@ -66,7 +71,11 @@ export const prepareRegistry = (config: Config): Registry => {
   }
 
   for (const entry of config.collections) {
-    validateContentTypeSlug(entry.slug, prepared, `collection "${entry.slug}"`)
+    validateContentTypeSlug(
+      entry.slug,
+      prepared,
+      formatContentTypePath("collection", entry.slug)
+    )
 
     prepared[entry.slug] = prepareCollection(
       entry,
@@ -89,11 +98,11 @@ export const prepareRegistry = (config: Config): Registry => {
   validateMediaProviderFields(
     [
       ...Object.values(collections).map(({ slug, fields }) => ({
-        path: `collection "${slug}"`,
+        path: formatContentTypePath("collection", slug),
         fields,
       })),
       ...Object.values(blocks).map(({ slug, fields }) => ({
-        path: `block "${slug}"`,
+        path: formatContentTypePath("block", slug),
         fields,
       })),
     ],

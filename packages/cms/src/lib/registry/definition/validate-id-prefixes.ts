@@ -1,4 +1,6 @@
+import { AREA_PATH } from "../../area/constants/config-path"
 import { buildConfigError } from "../../config/build-config-error"
+import { formatContentTypePath } from "../../config/utils/format-content-type-path"
 import type { RegistryBlock } from "../../block/types/block"
 import type { RegistryCollection } from "../../collection/types/collection"
 import type { RegistryAreaModel } from "../../area/types/area-model"
@@ -18,14 +20,14 @@ export const validateIdPrefixes = (
   blocks: Record<string, RegistryBlock>
 ): void => {
   const models = [
-    ...(area ? [{ path: "area", ...area }] : []),
+    ...(area ? [{ path: AREA_PATH, ...area }] : []),
     ...Object.values(collections).map(({ slug, key, idPrefix }) => ({
-      path: `collection "${slug}"`,
+      path: formatContentTypePath("collection", slug),
       key,
       idPrefix,
     })),
     ...Object.values(blocks).map(({ slug, key, idPrefix }) => ({
-      path: `block "${slug}"`,
+      path: formatContentTypePath("block", slug),
       key,
       idPrefix,
     })),

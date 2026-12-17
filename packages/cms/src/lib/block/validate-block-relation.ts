@@ -1,3 +1,4 @@
+import { AREA_PATH } from "../area/constants/config-path"
 import { buildConfigError } from "../config/build-config-error"
 import type { ModelDescription } from "../model/types/model-description"
 
@@ -20,13 +21,13 @@ export const validateBlockRelation = (
 
   if (!relation) {
     throw buildConfigError(
-      `area: ${areaModel.name} needs a hasMany to ${model.name}`
+      `${AREA_PATH}: ${areaModel.name} needs a hasMany to ${model.name}`
     )
   }
 
   if (!areaModel.cascades.includes(relation.name)) {
     throw buildConfigError(
-      `area: ${areaModel.name} must cascade its delete to "${relation.name}"`
+      `${AREA_PATH}: ${areaModel.name} must cascade its delete to "${relation.name}"`
     )
   }
 

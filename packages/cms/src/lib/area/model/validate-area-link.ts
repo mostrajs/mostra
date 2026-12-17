@@ -1,5 +1,6 @@
 import { buildConfigError } from "../../config/build-config-error"
 import { AREAS_RELATION } from "../constants/area-relations"
+import { AREA_PATH } from "../constants/config-path"
 import type { ModelDescription } from "../../model/types/model-description"
 import type { RegistryAreaLink } from "../types/area-model"
 import { matchesColumn } from "./utils/matches-column"
@@ -31,7 +32,7 @@ export const validateAreaLink = (
 
   if (!owner) {
     throw buildConfigError(
-      `area: ${areaModel.name} needs a belongsTo to ${model.name}`
+      `${AREA_PATH}: ${areaModel.name} needs a belongsTo to ${model.name}`
     )
   }
 
@@ -39,13 +40,13 @@ export const validateAreaLink = (
 
   if (!owner.nullable) {
     throw buildConfigError(
-      `area: the belongsTo "${owner.name}" of ${areaModel.name} must be nullable`
+      `${AREA_PATH}: the belongsTo "${owner.name}" of ${areaModel.name} must be nullable`
     )
   }
 
   if (!areaModel.checks.some((check) => matchesColumn(check, ownerColumn))) {
     throw buildConfigError(
-      `area: a check of ${areaModel.name} must name its owner column "${ownerColumn}"`
+      `${AREA_PATH}: a check of ${areaModel.name} must name its owner column "${ownerColumn}"`
     )
   }
 

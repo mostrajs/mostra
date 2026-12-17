@@ -1,3 +1,4 @@
+import { formatContentTypePath } from "../config/utils/format-content-type-path"
 import { AREA_RELATION } from "../area/constants/area-relations"
 import { prepareAreas } from "../area/definition/prepare-areas"
 import { prepareLabels } from "../config/prepare-labels"
@@ -34,7 +35,7 @@ export const prepareBlock = (
   fieldDefaults: FieldDefaults,
   translationNs: string | undefined
 ): RegistryBlock => {
-  const path = `block "${config.slug}"`
+  const path = formatContentTypePath("block", config.slug)
 
   validateDmlModel(config.model, path)
   validateBlockAreasKey(config, path)

@@ -1,8 +1,9 @@
 import { buildConfigError } from "../../config/build-config-error"
+import { formatContentTypePath } from "../../config/utils/format-content-type-path"
 import type { DmlModel } from "../../config/types/content-type"
 import type { Config } from "../../config/types/config"
 import { AREA_RELATION, AREAS_RELATION } from "../constants/area-relations"
-import { PATH } from "../constants/config-path"
+import { AREA_PATH } from "../constants/config-path"
 import { findAreaRelation } from "./utils/find-area-relation"
 
 /**
@@ -22,18 +23,23 @@ export const findAreaModel = (config: Config): DmlModel | undefined => {
           model,
           AREAS_RELATION,
           "hasMany",
-          `collection "${slug}"`
+          formatContentTypePath("collection", slug)
         )
       ),
     ...(config.blocks ?? []).map(({ slug, model }) =>
-      findAreaRelation(model, AREA_RELATION, "belongsTo", `block "${slug}"`)
+      findAreaRelation(
+        model,
+        AREA_RELATION,
+        "belongsTo",
+        formatContentTypePath("block", slug)
+      )
     ),
   ]
   const targets = [...new Set(relations.map(({ target }) => target))]
 
   if (targets.length > 1) {
     throw buildConfigError(
-      `${PATH}: the "${AREAS_RELATION}" and "${AREA_RELATION}" relations point at more than one model: ${targets.join(", ")}`
+      `${AREA_PATH}: the "${AREAS_RELATION}" and "${AREA_RELATION}" relations point at more than one model: ${targets.join(", ")}`
     )
   }
 
