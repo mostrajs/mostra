@@ -1,8 +1,8 @@
-import { buildConfigError } from "../../config/build-config-error"
 import type {
   CollectionConfig,
   ValidationScopeMode,
 } from "../../config/types/collection"
+import { validateAllowedValue } from "../../config/validate-allowed-value"
 import { VALIDATION_SCOPE_MODES } from "../constants/validation-scope"
 
 /**
@@ -19,11 +19,11 @@ export const validateScopeMode = (
 ): ValidationScopeMode => {
   const mode = config.validationScope ?? "section"
 
-  if (!VALIDATION_SCOPE_MODES.includes(mode)) {
-    throw buildConfigError(
-      `${path}: "validationScope" needs ${VALIDATION_SCOPE_MODES.map((known) => `"${known}"`).join(" or ")}`
-    )
-  }
+  validateAllowedValue(
+    mode,
+    VALIDATION_SCOPE_MODES,
+    `${path}: "validationScope"`
+  )
 
   return mode
 }

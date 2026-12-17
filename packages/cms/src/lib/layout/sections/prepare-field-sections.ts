@@ -7,6 +7,7 @@ import { prepareSectionEdit } from "./prepare-section-edit"
 import type { RegistryField } from "../../field/types/field"
 import type { ValidationScopeMode } from "../../config/types/collection"
 import type { LayoutSectionConfig } from "../../config/types/layout"
+import type { CollectionEditing } from "../types/collection-editing"
 import type { RegistryLayoutSection } from "../types/layout-section"
 import { validateOwnSections } from "./validate-own-sections"
 
@@ -32,7 +33,7 @@ export const prepareFieldSections = (
   unique: string[],
   sections: LayoutSectionConfig[],
   validationScope: ValidationScopeMode,
-  editing: { edit: RegistryLayoutSection["edit"]; singleton: boolean },
+  editing: CollectionEditing,
   translationNs: string | undefined,
   path: string
 ): RegistryLayoutSection[] => {

@@ -1,4 +1,5 @@
 import type { LayoutSectionConfig } from "../../config/types/layout"
+import type { CollectionEditing } from "../types/collection-editing"
 import type { RegistryLayoutSection } from "../types/layout-section"
 
 /**
@@ -12,7 +13,7 @@ import type { RegistryLayoutSection } from "../types/layout-section"
  */
 export const prepareSectionEdit = (
   section: Pick<LayoutSectionConfig, "edit" | "areas">,
-  collection: { edit: RegistryLayoutSection["edit"]; singleton: boolean }
+  collection: CollectionEditing
 ): Pick<RegistryLayoutSection, "edit" | "sharesPage"> => {
   if (!collection.singleton) {
     return { edit: collection.edit, sharesPage: false }

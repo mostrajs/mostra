@@ -1,6 +1,8 @@
 import { buildConfigError } from "../../config/build-config-error"
 import type { CollectionConfig } from "../../config/types/collection"
-import { EDIT_MODES } from "../constants/table"
+import type { EditMode } from "../../config/types/edit-mode"
+import { validateAllowedValue } from "../../config/validate-allowed-value"
+import { EDIT_MODES } from "../constants/edit-mode"
 
 /**
  * Checks how a collection's document is edited and returns the mode. `admin.edit` is `"page"` or `"drawer"`,
@@ -16,7 +18,7 @@ import { EDIT_MODES } from "../constants/table"
 export const validateEditMode = (
   config: CollectionConfig,
   path: string
-): "page" | "drawer" => {
+): EditMode => {
   const admin = config.admin ?? {}
 
   if (config.singleton && admin.table !== undefined) {
@@ -25,11 +27,7 @@ export const validateEditMode = (
     )
   }
 
-  if (admin.edit !== undefined && !EDIT_MODES.includes(admin.edit)) {
-    throw buildConfigError(
-      `${path}: admin "edit" needs ${EDIT_MODES.map((mode) => `"${mode}"`).join(" or ")}`
-    )
-  }
+  validateAllowedValue(admin.edit, EDIT_MODES, `${path}: admin "edit"`)
 
   const edit = admin.edit ?? (config.singleton ? "drawer" : "page")
 

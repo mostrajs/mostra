@@ -3,6 +3,7 @@ import type { RegistryArea } from "../../area/types/area"
 import type { ClientBlock } from "../../block/types/block"
 import type { ClientText } from "../../config/types/text"
 import type { Labels } from "../../config/types/content-type"
+import type { EditMode } from "../../config/types/edit-mode"
 import type { TableConfig } from "../../config/types/table"
 import type {
   CollectionAction,
@@ -76,7 +77,7 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
      * Where a list's document is edited, or a singleton's sections that name no `edit`. The default is filled
      * in: `"page"` for a list, `"drawer"` for a singleton.
      */
-    edit: "page" | "drawer"
+    edit: EditMode
     description?: TText
     /** The form's sections, with their position and how each is edited filled in. */
     sections: RegistryLayoutSection<TText>[]

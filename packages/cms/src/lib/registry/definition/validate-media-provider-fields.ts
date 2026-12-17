@@ -1,3 +1,4 @@
+import { formatWordList } from "../../../shared/message/format-word-list"
 import { buildConfigError } from "../../config/build-config-error"
 import type { RegistryField } from "../../field/types/field"
 import type { RegistryMedia } from "../../media/types/media"
@@ -27,8 +28,13 @@ export const validateMediaProviderFields = (
       }
 
       if (!media.stores.includes(field.stores!)) {
+        const stores = formatWordList(
+          media.stores.map((store) => `"${store}"`),
+          "and"
+        )
+
         throw buildConfigError(
-          `${path}: media "${field.name}" stores "${field.stores}", but the media provider "${media.identifier}" stores only ${media.stores.map((store) => `"${store}"`).join(" and ")}`
+          `${path}: media "${field.name}" stores "${field.stores}", but the media provider "${media.identifier}" stores only ${stores}`
         )
       }
     }

@@ -1,9 +1,8 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import type { CollectionConfig } from "../../../config/types/collection"
 import type { Config } from "../../../config/types/config"
+import type { EditMode } from "../../../config/types/edit-mode"
 import { prepareRegistry } from "../prepare-registry"
-
-type EditMode = "page" | "drawer"
 
 /**
  * Builds the test config with one collection changed.

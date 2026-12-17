@@ -1,7 +1,8 @@
 import { buildConfigError } from "../../config/build-config-error"
 import type { CollectionConfig } from "../../config/types/collection"
+import { validateAllowedValue } from "../../config/validate-allowed-value"
+import { EDIT_MODES } from "../constants/edit-mode"
 import { SINGLETON_SECTION_KEY } from "../constants/singleton"
-import { EDIT_MODES } from "../constants/table"
 
 /**
  * Checks how each section of a collection is edited. A list's section names no `edit`. A singleton's names a
@@ -35,11 +36,7 @@ export const validateSectionEdits = (
       )
     }
 
-    if (edit !== undefined && !EDIT_MODES.includes(edit)) {
-      throw buildConfigError(
-        `${where}: "edit" needs ${EDIT_MODES.map((mode) => `"${mode}"`).join(" or ")}`
-      )
-    }
+    validateAllowedValue(edit, EDIT_MODES, `${where}: "edit"`)
 
     if (edit === "drawer" && areas?.length) {
       throw buildConfigError(
