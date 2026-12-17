@@ -18,6 +18,11 @@ When a parent keeps soft-deleted children, a compensation must not call `restore
 of the live rows before deleting, restore, then soft-delete again what came back and was not live, in
 one transaction.
 
+Read those ids from the stored rows, not from a document built from a config. Such a document leaves out the
+rows the config no longer reaches. The compensation then takes them for rows deleted earlier and deletes live
+content, and nothing fails. The CMS did this with the blocks of an area removed from the config and with those
+past `maxDepth`, until `delete-cms-document-content` read the ids itself.
+
 What came back is in the restore's answer: a generated `restore<Model>s(ids)` returns the ids of every
 row it revived, the cascaded ones included, under each model's linkable key (`test_step_id` for
 `TestStep`, `camelToSnakeCase(name).toLowerCase()` + `_id`), so nothing needs to be read again

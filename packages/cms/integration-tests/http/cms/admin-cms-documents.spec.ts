@@ -44,8 +44,8 @@ const deleteThenFailWorkflow = createWorkflow(
 
     deleteCmsDocumentContentStep({
       collection: "recipe",
+      id: input.id,
       delete: write.delete,
-      stored,
     })
     failStep()
   }
@@ -1395,6 +1395,31 @@ medusaIntegrationTestRunner({
         expect(errors[0].error.message).toBe("Stop after the delete")
         expect(live.map(({ id }) => id)).toEqual([kept.id])
         expect(await content.listTestSections({ id: tips.id })).toHaveLength(1)
+      })
+
+      it("restores a deleted recipe with the live step of an area the config no longer has", async () => {
+        const [recipe] = await content.createTestRecipes([
+          { title: "Bean stew", notes: "Simmer" },
+        ])
+        const [aside] = await content.createTestSections([
+          { mostra_name: "aside", recipe_id: recipe.id },
+        ])
+        const [removed, kept] = await content.createTestSteps([
+          { heading: "Gone", mostra_rank: 0, mostra_area_id: aside.id },
+          { heading: "Kept", mostra_rank: 1, mostra_area_id: aside.id },
+        ])
+
+        await content.softDeleteTestSteps([removed.id])
+
+        const { errors } = await deleteThenFailWorkflow(getContainer()).run({
+          input: { id: recipe.id },
+          throwOnError: false,
+        })
+        const steps = await content.listTestSteps({ mostra_area_id: aside.id })
+
+        expect(errors[0].error.message).toBe("Stop after the delete")
+        expect(steps.map(({ id }) => id)).toEqual([kept.id])
+        expect(await content.listTestSections({ id: aside.id })).toHaveLength(1)
       })
     })
 

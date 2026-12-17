@@ -1,3 +1,4 @@
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { TEST_CONTENT_MODULE } from "../../../../../integration-tests/modules/test-content"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { CMS_MODULE } from "../../../../modules/cms"
@@ -22,6 +23,28 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 
 type DeletedRows = { deleted: RowIds; live: RowIds }
 
+/** Query's answer to the read of the recipe's live rows. */
+const LIVE_RECIPE = {
+  id: "trec_1",
+  mostra_areas: [
+    {
+      id: "tsec_1",
+      steps: [{ id: "tstep_1" }, { id: "tstep_2" }],
+      callouts: [{ id: "tcall_1" }],
+    },
+  ],
+}
+
+/**
+ * Builds Query with its graph method.
+ *
+ * @param rows - The live documents the method returns.
+ * @returns Query.
+ */
+const createQuery = (rows: Record<string, unknown>[] = [LIVE_RECIPE]) => ({
+  graph: jest.fn(async (_input: unknown) => ({ data: rows })),
+})
+
 /**
  * Builds the test module's service with the methods a delete and its undo call. A restore of the
  * recipe brings back its area, its live steps and a step an earlier save removed.
@@ -32,27 +55,35 @@ const createTestModuleService = () => ({
   softDeleteTestRecipes: jest.fn(async (_ids: string[]) => undefined),
   softDeleteTestSteps: jest.fn(async (_ids: string[]) => undefined),
   softDeleteTestCallouts: jest.fn(async (_ids: string[]) => undefined),
+  softDeleteTestSettingsLinks: jest.fn(async (_ids: string[]) => undefined),
   restoreTestSteps: jest.fn(async (_ids: string[]) => ({
     test_step_id: ["tstep_2"],
   })),
-  restoreTestRecipes: jest.fn(async (_ids: string[]) => ({
-    test_recipe_id: ["trec_1"],
-    test_section_id: ["tsec_1"],
-    test_step_id: ["tstep_1", "tstep_2", "tstep_old"],
-    test_callout_id: ["tcall_1"],
-  })),
+  restoreTestRecipes: jest.fn(
+    async (_ids: string[]): Promise<Record<string, string[]>> => ({
+      test_recipe_id: ["trec_1"],
+      test_section_id: ["tsec_1"],
+      test_step_id: ["tstep_1", "tstep_2", "tstep_old"],
+      test_callout_id: ["tcall_1"],
+    })
+  ),
 })
 
 /**
  * Builds a container holding the CMS module and the test module.
  *
  * @param service - The test module's service.
+ * @param query - Query.
  * @returns The container.
  */
-const containerFor = (service: ReturnType<typeof createTestModuleService>) => {
+const containerFor = (
+  service: ReturnType<typeof createTestModuleService>,
+  query = createQuery()
+) => {
   const dependencies: Record<string, unknown> = {
     [CMS_MODULE]: { getConfig: () => buildTestConfig() },
     [TEST_CONTENT_MODULE]: service,
+    [ContainerRegistrationKeys.QUERY]: query,
   }
 
   return {
@@ -102,33 +133,6 @@ const catchFailure = async (call: Promise<unknown>) => {
   throw new Error("Expected the call to fail")
 }
 
-const STORED = {
-  id: "trec_1",
-  mostra_areas: [
-    { id: "tsec_1", mostra_name: "sections", mostra_parent_id: null },
-  ],
-  sections: [
-    {
-      id: "tstep_1",
-      mostra_block_type: "step",
-      mostra_rank: 0,
-      mostra_area_id: "tsec_1",
-    },
-    {
-      id: "tstep_2",
-      mostra_block_type: "step",
-      mostra_rank: 1,
-      mostra_area_id: "tsec_1",
-    },
-    {
-      id: "tcall_1",
-      mostra_block_type: "callout",
-      mostra_rank: 2,
-      mostra_area_id: "tsec_1",
-    },
-  ],
-}
-
 const DELETE: RowIds = [
   { key: "TestStep", ids: ["tstep_2"] },
   { key: "TestCallout", ids: ["tcall_1"] },
@@ -140,7 +144,7 @@ describe("deleteCmsDocumentContentStep", () => {
     const { invoke } = getInvokeAndCompensate()
 
     await invoke(
-      { collection: "recipe", delete: DELETE, stored: STORED },
+      { collection: "recipe", delete: DELETE, id: "trec_1" },
       { container: containerFor(service) }
     )
 
@@ -153,7 +157,7 @@ describe("deleteCmsDocumentContentStep", () => {
     const { invoke, compensate } = getInvokeAndCompensate()
 
     const response = await invoke(
-      { collection: "recipe", delete: DELETE.slice(0, 1), stored: STORED },
+      { collection: "recipe", delete: DELETE.slice(0, 1), id: "trec_1" },
       { container: containerFor(service) }
     )
     await compensate(response.compensateInput, {
@@ -172,7 +176,7 @@ describe("deleteCmsDocumentContentStep", () => {
 
     const error = await catchFailure(
       invoke(
-        { collection: "recipe", delete: DELETE, stored: STORED },
+        { collection: "recipe", delete: DELETE, id: "trec_1" },
         { container: containerFor(service) }
       )
     )
@@ -191,7 +195,7 @@ describe("deleteCmsDocumentContentStep", () => {
 
     await expect(
       invoke(
-        { collection: "recipe", delete: DELETE, stored: STORED },
+        { collection: "recipe", delete: DELETE, id: "trec_1" },
         { container: containerFor(service) }
       )
     ).rejects.toBe(failure)
@@ -208,15 +212,17 @@ describe("deleteCmsDocumentContentStep", () => {
 
   it("makes no call and keeps nothing to undo when the write deletes nothing", async () => {
     const service = createTestModuleService()
+    const query = createQuery()
     const { invoke } = getInvokeAndCompensate()
 
     const response = await invoke(
-      { collection: "recipe", delete: [], stored: STORED },
-      { container: containerFor(service) }
+      { collection: "recipe", delete: [], id: "trec_1" },
+      { container: containerFor(service, query) }
     )
 
     expect(response.compensateInput).toBeUndefined()
     expect(service.softDeleteTestSteps).not.toHaveBeenCalled()
+    expect(query.graph).not.toHaveBeenCalled()
   })
 
   it("restores a deleted document and deletes again a block removed before, during compensation", async () => {
@@ -227,7 +233,7 @@ describe("deleteCmsDocumentContentStep", () => {
       {
         collection: "recipe",
         delete: [{ key: "TestRecipe", ids: ["trec_1"] }],
-        stored: STORED,
+        id: "trec_1",
       },
       { container: containerFor(service) }
     )
@@ -239,5 +245,92 @@ describe("deleteCmsDocumentContentStep", () => {
     expect(service.restoreTestRecipes).toHaveBeenCalledWith(["trec_1"])
     expect(service.softDeleteTestSteps).toHaveBeenCalledWith(["tstep_old"])
     expect(service.softDeleteTestCallouts).not.toHaveBeenCalled()
+  })
+
+  it("reads the ids of every live row of the document before the delete", async () => {
+    const service = createTestModuleService()
+    const query = createQuery()
+    const { invoke } = getInvokeAndCompensate()
+
+    await invoke(
+      { collection: "recipe", delete: DELETE, id: "trec_1" },
+      { container: containerFor(service, query) }
+    )
+
+    expect(query.graph).toHaveBeenCalledTimes(1)
+    expect(query.graph).toHaveBeenCalledWith({
+      entity: "test_recipe",
+      fields: [
+        "id",
+        "mostra_areas.id",
+        "mostra_areas.steps.id",
+        "mostra_areas.callouts.id",
+        "mostra_areas.tips.id",
+      ],
+      filters: { id: "trec_1" },
+    })
+    expect(query.graph.mock.invocationCallOrder[0]).toBeLessThan(
+      service.softDeleteTestSteps.mock.invocationCallOrder[0]
+    )
+  })
+
+  it("reads no areas of a collection without them", async () => {
+    const service = createTestModuleService()
+    const query = createQuery([{ id: "tlink_1" }])
+    const { invoke } = getInvokeAndCompensate()
+
+    await invoke(
+      {
+        collection: "settings_link",
+        delete: [{ key: "TestSettingsLink", ids: ["tlink_1"] }],
+        id: "tlink_1",
+      },
+      { container: containerFor(service, query) }
+    )
+
+    expect(query.graph).toHaveBeenCalledWith(
+      expect.objectContaining({ fields: ["id"] })
+    )
+  })
+
+  it("keeps the blocks of an area the config no longer has and those past maxDepth, during compensation", async () => {
+    const service = createTestModuleService()
+    const query = createQuery([
+      {
+        id: "trec_1",
+        mostra_areas: [
+          ...LIVE_RECIPE.mostra_areas,
+          { id: "tsec_aside", steps: [{ id: "tstep_aside" }] },
+          { id: "tsec_deep", steps: [{ id: "tstep_deep" }] },
+        ],
+      },
+    ])
+    service.restoreTestRecipes.mockResolvedValueOnce({
+      test_recipe_id: ["trec_1"],
+      test_section_id: ["tsec_1", "tsec_aside", "tsec_deep"],
+      test_step_id: [
+        "tstep_1",
+        "tstep_2",
+        "tstep_old",
+        "tstep_aside",
+        "tstep_deep",
+      ],
+      test_callout_id: ["tcall_1"],
+    })
+    const { invoke, compensate } = getInvokeAndCompensate()
+
+    const response = await invoke(
+      {
+        collection: "recipe",
+        delete: [{ key: "TestRecipe", ids: ["trec_1"] }],
+        id: "trec_1",
+      },
+      { container: containerFor(service, query) }
+    )
+    await compensate(response.compensateInput, {
+      container: containerFor(service, query),
+    })
+
+    expect(service.softDeleteTestSteps.mock.calls).toEqual([[["tstep_old"]]])
   })
 })

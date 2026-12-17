@@ -144,8 +144,8 @@ export const publishCmsDocumentWorkflow = createWorkflow(
     })
     deleteCmsDocumentContentStep({
       collection: input.collection,
+      id: input.id,
       delete: write.delete,
-      stored,
     })
     clearCmsCacheStep({ collection: input.collection, write })
 

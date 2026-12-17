@@ -1,21 +1,24 @@
-import { pluralize } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
+import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import { listLiveRows } from "../../../lib/document/rows/list-live-rows"
 import { listRevivedRows } from "../../../lib/document/rows/list-revived-rows"
+import { formatEntityName } from "../../../lib/model/format-entity-name"
 import { getCollection } from "../../../lib/registry/container/get-collection"
 import { getRegistry } from "../../../lib/registry/container/get-registry"
 import type {
   DocumentWrite,
   RowIds,
 } from "../../../lib/document/types/document-write"
+import type { Registry } from "../../../lib/registry/types/registry"
 
 export type DeleteCmsDocumentContentInput = {
   /** The collection's slug. */
   collection: string
+  /** The id of the document the rows belong to. */
+  id: string
   /** The delete calls of the write. */
   delete: DocumentWrite["delete"]
-  /** The document as `get-cms-document` read it before the write, whose live rows a restore keeps. */
-  stored: Record<string, unknown>
 }
 
 /** What the compensation restores: the ids this run deleted, and the rows live before it. */
@@ -24,16 +27,43 @@ type DeletedRows = { deleted: RowIds; live: RowIds }
 type Write = (ids: string[]) => Promise<Record<string, string[]> | void>
 
 /**
+ * Lists the fields that read the ids of a document's live rows: its own and, when its collection has areas,
+ * those of its area rows and of their blocks of every configured type.
+ *
+ * @param registry - The resolved registry.
+ * @param collection - The document's collection.
+ * @returns The fields.
+ */
+const listIdFields = (
+  registry: Registry,
+  collection: RegistryCollection
+): string[] => {
+  if (!collection.areas.length) {
+    return ["id"]
+  }
+
+  const blockFields = Object.values(registry.blocks).map(
+    ({ relation }) => `mostra_areas.${relation}.id`
+  )
+
+  return ["id", "mostra_areas.id", ...blockFields]
+}
+
+/**
  * Soft-deletes the rows a write removes - the blocks a save drops, or the document itself - through the
  * generated methods of the collection's module service; the models' cascades soft-delete what hangs
- * under them. A write that removes nothing makes no call and keeps nothing to undo.
+ * under them. A write that removes nothing reads nothing, makes no call and keeps nothing to undo.
+ *
+ * Before the first call it reads the ids of the document's live rows from the database, as a document built
+ * from the config leaves out the blocks the config no longer reaches.
  *
  * Each call is its own transaction. A call that fails after others were made answers a permanent failure
  * holding them, so the compensation restores them; a first call that fails is thrown as it is.
  *
  * The compensation restores the deleted rows, then soft-deletes again what the restore brought back and
- * was not live before the write, as `listRevivedRows` finds it, so a row deleted by an earlier save
- * stays deleted.
+ * was not live before the delete, as `listRevivedRows` finds it, so a row deleted by an earlier save
+ * stays deleted. Rows the config gives no way to read stay restored: those of a block type it no longer
+ * has, and every area row and block of a collection it gives no areas.
  */
 export const deleteCmsDocumentContentStep = createStep(
   "delete-cms-document-content",
@@ -45,7 +75,13 @@ export const deleteCmsDocumentContentStep = createStep(
     const registry = getRegistry(container)
     const { module, collection } = getCollection(container, input.collection)
     const service = container.resolve<Record<string, Write>>(module)
-    const live = listLiveRows(registry, collection, input.stored)
+    const entity = formatEntityName(collection.key)
+    const fields = listIdFields(registry, collection)
+
+    const { data } = await container
+      .resolve(ContainerRegistrationKeys.QUERY)
+      .graph({ entity, fields, filters: { id: input.id } })
+    const live = listLiveRows(registry, collection, data[0])
 
     for (const [index, { key, ids }] of input.delete.entries()) {
       try {
