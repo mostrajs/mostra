@@ -1,9 +1,9 @@
 import type { RegistryCollection } from "../../collection/types/collection"
 import { buildDocumentShape } from "../blocks/build-document-shape"
 import { listDocumentBlocks } from "../blocks/list-document-blocks"
-import type { DocumentAreaRow } from "../types/document-areas"
 import type { RowIds } from "../types/document-write"
 import type { Registry } from "../../registry/types/registry"
+import { listAreaRows } from "../utils/list-area-rows"
 
 /**
  * Lists the live rows of a document as `get-cms-document` reads it, per model: the document, its area
@@ -28,9 +28,7 @@ export const listLiveRows = (
   if (registry.area) {
     live.push({
       key: registry.area.key,
-      ids: ((document.mostra_areas ?? []) as DocumentAreaRow[]).map(
-        ({ id }) => id
-      ),
+      ids: listAreaRows(document).map(({ id }) => id),
     })
   }
 

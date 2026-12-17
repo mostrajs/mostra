@@ -2,6 +2,7 @@ import type { AreasWrite } from "../types/areas-write"
 import type { RegistryArea } from "../../area/types/area"
 import type { SubmittedBlock } from "../types/document-write"
 import { prepareStoredValues } from "./prepare-stored-values"
+import { isStoredBlock } from "./utils/is-stored-block"
 import { generateEntityId } from "@medusajs/framework/utils"
 
 /** How one submitted block is written: created, or updated in place. */
@@ -45,7 +46,7 @@ export const prepareBlockRow = (
   )
   const known = id === undefined ? undefined : storedBlocks.get(id)
 
-  if (known?.block.mostra_block_type !== mostra_block_type) {
+  if (!known || !isStoredBlock(block, known.block)) {
     return {
       action: "create",
       key,

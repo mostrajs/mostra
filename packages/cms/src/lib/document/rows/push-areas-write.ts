@@ -5,7 +5,7 @@ import { MedusaError } from "@medusajs/framework/utils"
 import { listDocumentBlocks } from "../blocks/list-document-blocks"
 import { buildDocumentShape } from "../blocks/build-document-shape"
 import type { AreasWrite } from "../types/areas-write"
-import type { DocumentAreaRow } from "../types/document-areas"
+import { listAreaRows } from "../utils/list-area-rows"
 import { pushAreaWrite } from "./push-area-write"
 import { pushRemovedBlockDeletes } from "./push-removed-block-deletes"
 
@@ -53,7 +53,7 @@ export const pushAreasWrite = (
     registry,
     documentId,
     ownerColumn,
-    storedRows: (stored?.mostra_areas ?? []) as DocumentAreaRow[],
+    storedRows: listAreaRows(stored),
     storedBlocks: new Map(
       storedList.map((placed) => [placed.block.id as string, placed])
     ),

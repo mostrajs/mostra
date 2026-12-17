@@ -1,6 +1,7 @@
 import { findAreaRow } from "../utils/find-area-row"
+import { listAreaRows } from "../utils/list-area-rows"
 import type { RegistryCollection } from "../../collection/types/collection"
-import type { DocumentAreaRow, DocumentAreas } from "../types/document-areas"
+import type { DocumentAreas } from "../types/document-areas"
 import type { Registry } from "../../registry/types/registry"
 import { buildAreaBlocks } from "./build-area-blocks"
 
@@ -23,7 +24,7 @@ export const buildDocumentAreas = (
   collection: RegistryCollection,
   document: Record<string, unknown>
 ): DocumentAreas => {
-  const rows = (document.mostra_areas ?? []) as DocumentAreaRow[]
+  const rows = listAreaRows(document)
 
   return Object.fromEntries(
     collection.areas.map((area) => [

@@ -3,9 +3,9 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import { buildDocumentShape } from "../../../lib/document/blocks/build-document-shape"
 import { listDocumentBlocks } from "../../../lib/document/blocks/list-document-blocks"
+import { listAreaRows } from "../../../lib/document/utils/list-area-rows"
 import { getCollection } from "../../../lib/registry/container/get-collection"
 import { getRegistry } from "../../../lib/registry/container/get-registry"
-import type { DocumentAreaRow } from "../../../lib/document/types/document-areas"
 import type { DocumentWrite } from "../../../lib/document/types/document-write"
 import type { Registry } from "../../../lib/registry/types/registry"
 
@@ -43,7 +43,7 @@ const indexStoredRows = (
   new Map(
     [
       stored,
-      ...((stored.mostra_areas ?? []) as DocumentAreaRow[]),
+      ...listAreaRows(stored),
       ...listDocumentBlocks(
         buildDocumentShape(registry, collection),
         stored

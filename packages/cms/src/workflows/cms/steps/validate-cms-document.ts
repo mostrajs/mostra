@@ -12,6 +12,7 @@ import { getCollection } from "../../../lib/registry/container/get-collection"
 import { getRegistry } from "../../../lib/registry/container/get-registry"
 import { buildDocumentShape } from "../../../lib/document/blocks/build-document-shape"
 import { listDocumentBlocks } from "../../../lib/document/blocks/list-document-blocks"
+import { isStoredBlock } from "../../../lib/document/rows/utils/is-stored-block"
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import type { DocumentShape } from "../../../lib/document/types/document-shape"
 import type { DocumentError } from "../../../lib/document/types/document-errors"
@@ -90,9 +91,7 @@ const findStaleBlockErrors = (
     ({ block, path, area, parent }) => {
       const kept = storedBlocks.some(
         (storedBlock) =>
-          block.id !== undefined &&
-          storedBlock.block.id === block.id &&
-          storedBlock.block.mostra_block_type === block.mostra_block_type &&
+          isStoredBlock(block, storedBlock.block) &&
           storedBlock.area.name === area.name &&
           (storedBlock.parent?.id ?? null) === (parent?.id ?? null)
       )

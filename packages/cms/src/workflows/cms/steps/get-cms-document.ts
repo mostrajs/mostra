@@ -11,10 +11,10 @@ import { buildStoreReadFields } from "../../../lib/document/store/build-store-re
 import { buildStoreSelection } from "../../../lib/document/store/build-store-selection"
 import { formatEntityName } from "../../../lib/model/format-entity-name"
 import { listDocumentBlocks } from "../../../lib/document/blocks/list-document-blocks"
+import { listAreaRows } from "../../../lib/document/utils/list-area-rows"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
 import { getCollection } from "../../../lib/registry/container/get-collection"
 import { getRegistry } from "../../../lib/registry/container/get-registry"
-import type { DocumentAreaRow } from "../../../lib/document/types/document-areas"
 import type { DocumentRow, DocumentStatus } from "../types/document"
 
 type Logger = { warn: (message: string) => void }
@@ -156,7 +156,7 @@ export const getCmsDocumentStep = createStep(
 
     const read: DocumentRow = {
       ...document,
-      mostra_areas: (document.mostra_areas as DocumentAreaRow[]).map(
+      mostra_areas: listAreaRows(document).map(
         ({ id, mostra_name, mostra_parent_id }) => ({
           id,
           mostra_name,
@@ -170,7 +170,7 @@ export const getCmsDocumentStep = createStep(
         ({ block }) => block.id
       )
     )
-    const unheld = (read.mostra_areas as DocumentAreaRow[]).filter(
+    const unheld = listAreaRows(read).filter(
       ({ mostra_parent_id }) =>
         mostra_parent_id !== null && !heldIds.has(mostra_parent_id)
     )
