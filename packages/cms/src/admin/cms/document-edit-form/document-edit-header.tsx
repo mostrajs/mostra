@@ -1,5 +1,6 @@
 import { Button, Heading, Text } from "@medusajs/ui"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
+import { useIsDocumentBusy } from "../../hooks/use-is-document-busy"
 import type { ClientCollection } from "../../../lib/collection/types/collection"
 import { DocumentActionMenu } from "../document-action-menu"
 import type { AdminDocument } from "../../../workflows/cms/types/admin-document"
@@ -24,8 +25,8 @@ type DocumentEditHeaderProps = {
 
 /**
  * The header of a document's form: the document's title, or the collection's name while it has none, a
- * note that a published document's save is a draft, **Save** or **Save draft**, which waits for a change,
- * and the action menu. Without drafts every save is live, so the note says so and the button is **Save**.
+ * note that a published document's save is a draft, **Save** or **Save draft**, which waits for a change
+ * and for a running action, and the action menu. Without drafts every save is live, so the note says so and the button is **Save**.
  * A singleton has no action menu: without drafts it would hold **Delete** alone, which a singleton
  * refuses.
  *
@@ -44,6 +45,7 @@ export const DocumentEditHeader = ({
   onStale,
 }: DocumentEditHeaderProps) => {
   const { t } = useAdminTranslation()
+  const isBusy = useIsDocumentBusy()
   const published = document?.mostra_status === "published"
   const savesDraft = collection.drafts && published
   const title = collection.admin.useAsTitle
@@ -71,7 +73,7 @@ export const DocumentEditHeader = ({
           size="small"
           type="submit"
           isLoading={isSaving}
-          disabled={!isDirty || isSaving}
+          disabled={!isDirty || isBusy}
         >
           {savesDraft ? t("documents.edit.saveDraft") : t("actions.save")}
         </Button>

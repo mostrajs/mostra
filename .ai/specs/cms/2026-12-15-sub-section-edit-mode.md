@@ -340,6 +340,20 @@ Paths are written from `packages/cms/`.
   - Rejected: the form opened with the kept answer and opened anew when a newer one comes. The editor may have
     typed by then.
 
+- **E20. A form is locked while an action on a document runs (user, 2026-12-17).** A save finds the blocks it
+  uploads files for and gives ids to by their place in the list. When the editor moved or removed a block
+  before the answer came, another block got its id, or its picture. So from a click on **Save** to the answer
+  the fields are disabled, and no block can be added, moved or removed. The same holds for a publish, an
+  unpublish, a restore, a discard, a delete and the upload of a file.
+  - The button of the action shows a loader, and the other actions wait. **Discard changes** and **Delete** are
+    in a menu that closes on a click, so a toast with a loader shows that they run.
+  - Every action ends with a toast. A refused save shows one also when its errors are on the fields, as a field
+    may be in a closed tab. A save from an outdated form shows its alert with **Reload** in place of a toast.
+  - The lock covers the whole browser tab, so a form opened during a slow save of another document waits too.
+  - Rejected: a match of the blocks by their content, as it fails for a block the editor types in. A temporary
+    id for each new block would be exact, and is needed only if the form saves by itself one day.
+  - Rejected: `inert` around the fields. It shows nothing, while every field can already be disabled.
+
 ### The save's check
 
 | The write | What the server checks |
@@ -423,10 +437,16 @@ What the server checks, whatever the client:
   compares them with the values the form opened with or last saved. The form's resolver, its body and the
   live validation all use it, so none of them reports a scope the save would not send. After a save, the
   form takes the saved values as its defaults.
-- The document's form stays open after its own save and publish, with the open tab, the open blocks and what
-  the editor typed meanwhile. It takes the version's number, a filled slug and the ids of its new blocks from
+- The document's form stays open after its own save and publish, with the open tab and the open blocks. It
+  takes the version's number, a filled slug and the ids of its new blocks from
   the answer. Reading the document again changes none of these, so a save after a colleague's is refused. The
   form opens anew after a restore, a discard, an unpublish and **Reload**.
+- Every mutation that writes a document or uploads a file has the key `DOCUMENT_ACTION_KEY`, and
+  `useIsDocumentBusy` tells whether one runs (E20). `DocumentFormProvider` hands it to the fields and the blocks
+  through `FormLockContext` of the form toolkit, so every form with the provider is locked. A host's component
+  gets it as `disabled`.
+- `reportServerErrors` in `src/admin/cms/common/utils/` shows why the server refused a save or a publish, for
+  all three forms.
 - Every form opens through `useFreshRead`, which holds it back until its document was read after the page or the
   drawer opened (E19). `useSingletonDocument` does it for a singleton.
 - An area is checked and sent only when its own blocks changed, also when nothing else in the form did.
@@ -609,8 +629,12 @@ the stored `document`.
 | **Save** of a drawer where nothing changed | the form checks and sends everything it shows | unit test of `pickChangedScopes` |
 | Two changed scopes, one of them refused | nothing is written, and the errors of both show | HTTP test |
 | A second save of the same page, without a reload | only what changed since the first one is sent | unit test of `pickChangedScopes`, Admin walkthrough |
-| A value typed while a save runs, or before the page reads the document again | it stays, and the next save sends it | Admin browser test |
-| A new block changed after its first save, without a reload | it is saved under the id the first save gave it | unit test of `listNewBlockIds`, Admin browser test |
+| A field, or a block moved or removed, while a save or a publish runs | the fields and the buttons are disabled until the answer comes (E20) | Admin browser test |
+| A value typed after a save, before the page reads the document again | it stays, and the next save sends it | Admin browser test |
+| A save the server refuses | the form is open again with what the editor typed, and a toast says it failed | Admin browser test, unit test of `reportServerErrors` |
+| The editor leaves the page while a delete or a discard runs | the toast with the loader still turns into its result | Admin browser test |
+| A rich text while the form is locked | it cannot be edited, and its text does not move | Admin browser test |
+| A new block changed after its first save, without a reload | it is saved under the id the first save gave it | unit tests of `listNewBlockIds` and `applyNewBlockIds`, Admin browser test |
 | A colleague saves right after the editor's own save | the editor's next save is refused and keeps what they typed. **Reload** opens the colleague's version | Admin browser test |
 | A form opened again after a colleague saved, without a reload of the Admin | it opens with the colleague's values, on a page and in a drawer | Admin browser test |
 | A collapsible with the key inside a tab with the key | two scopes, each field in the nearest one | registry unit test |
@@ -705,6 +729,7 @@ block each other. The host moves such a singleton to `admin.edit: "page"` and fi
   that are scopes of their own show the same while they are filled in part.
 - [ ] A part that is a scope of its own names the fields it needs, and their labels say when they are required.
 - [ ] A list, with drafts and without, in a drawer and on its page, looks as before and saves every change.
+- [ ] While an action on a document runs, its form is locked and says so, and a toast gives the result.
 - [ ] Medusa does not start with a config this spec refuses, and the message says what to change.
 
 ## Phasing
@@ -1076,3 +1101,4 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
 - 2026-12-16 - Review: a slug is a scope of its own wherever the form shows it (E14).
 - 2026-12-16 - Review: a field with its `defaultValue` counts as empty in a part that is a scope of its own (E15).
 - 2026-12-16 - Review: Zod says whether a rule runs with `null`, a stored value a rule cannot read is `null` for it, and a model's rule is a `z.object()` with nothing around it (E12).
+- 2026-12-17 - Review: a form is locked while an action on a document runs, and every action shows a loader and a toast (E20).

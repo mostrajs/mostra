@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test"
 import { createDocument } from "../../utils/api/create-document"
 import { publishDocument } from "../../utils/api/publish-document"
+import { addRequestGate } from "../../utils/page/add-request-gate"
+import { ACTION_PATH } from "../../utils/page/constants/document-path"
 import { saveDocument } from "../../utils/page/save-document"
 
 test.describe(
@@ -8,7 +10,7 @@ test.describe(
   {
     annotation: [
       { type: "spec", description: "sub-versions-and-drafts" },
-      { type: "spec", description: "sub-section-edit-mode, E4 and E17" },
+      { type: "spec", description: "sub-section-edit-mode, E4, E17 and E20" },
     ],
   },
   () => {
@@ -118,11 +120,19 @@ test.describe(
       await test.step("publish the draft", async () => {
         const publish = page.getByRole("button", { name: "Publish changes" })
 
+        const openGate = await addRequestGate(page, "POST", ACTION_PATH)
+
         await publish.click()
         await page
           .getByRole("alertdialog")
           .getByRole("button", { name: "Publish", exact: true })
           .click()
+        // The form and the other actions are locked until the answer comes.
+        await expect(heading).toBeDisabled()
+        await expect(
+          page.getByRole("button", { name: "Unpublish" })
+        ).toBeDisabled()
+        openGate()
         // The page has read the published version.
         await expect(publish).toBeHidden()
       })

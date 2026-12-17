@@ -7,6 +7,8 @@ import {
 } from "react"
 import type { UseFormReturn } from "react-hook-form"
 import { getDocumentContext } from "../../../../admin-extensions/registry"
+import { FormLockContext } from "../../../components/manager-form-fields"
+import { useIsDocumentBusy } from "../../../hooks/use-is-document-busy"
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
 import { useScopeRecheck } from "../hooks/use-scope-recheck"
 import type { DocumentFormValues } from "../types/document-form"
@@ -69,6 +71,9 @@ const DocumentFormContext = createContext<DocumentFormContextValue | null>(null)
  * over the stored ones, through the context `useDocumentValue` reads, which every copy of
  * `admin-extensions` shares.
  *
+ * It locks the fields and the blocks while an action on a document runs, such as a save or a publish, so
+ * nothing the editor does meets the answer halfway.
+ *
  * @param props - The form, the collection, the edited document's id, the values the form wrote, the
  * callbacks for taken values and server errors, the whole collection, the stored values, and the form's
  * content.
@@ -112,6 +117,8 @@ export const DocumentFormProvider = ({
 
   useScopeRecheck(form, value.optionalScopes)
 
+  const isBusy = useIsDocumentBusy()
+
   const documentSource = useMemo<DocumentSource>(
     () => ({
       subscribe: (onChange) =>
@@ -133,7 +140,9 @@ export const DocumentFormProvider = ({
   return (
     <DocumentFormContext.Provider value={value}>
       <DocumentContext.Provider value={documentSource}>
-        {children}
+        <FormLockContext.Provider value={isBusy}>
+          {children}
+        </FormLockContext.Provider>
       </DocumentContext.Provider>
     </DocumentFormContext.Provider>
   )

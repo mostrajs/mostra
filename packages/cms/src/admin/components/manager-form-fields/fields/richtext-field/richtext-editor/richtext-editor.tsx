@@ -35,8 +35,7 @@ import type { RichTextDocument } from "../../../../../../shared/rich-text/types/
  *
  * In the Markdown view a text area takes the editable area's place and the attributes of `Form.Control`.
  * The editable area stays mounted and hidden, so the editor keeps its document and history, and the
- * features' plugins, such as the drag handle, do not show. In a disabled field they do not show either,
- * and the editable area takes none of the features' classes.
+ * features' plugins, such as the drag handle, do not show. In a disabled field they do not show either.
  *
  * Built from Lexical's extensions under `LexicalExtensionComposer`, which renders no editable area of
  * its own. The entry of the Admin into Lexical, loaded through `RichTextField`; only it imports the
@@ -55,15 +54,15 @@ const RichTextEditor = ({
   const { isFullScreen } = fullScreen
   const editorView = useEditorViewState()
   const isMarkdownView = editorView.view === "markdown"
-  // A disabled field shows no plugin, such as the drag handle, so its text needs no room for one.
+  // A disabled field shows no plugin, such as the drag handle.
   const plugins = config.disabled
     ? []
     : listFieldFeatureParts(settings, (feature) => feature.plugins)
-  const editableClassNames = config.disabled
-    ? []
-    : listFieldFeatureParts(settings, ({ editableClassName }) =>
-        editableClassName ? [editableClassName] : []
-      )
+  // Kept in a disabled field, so the text does not move while a save locks the form.
+  const editableClassNames = listFieldFeatureParts(
+    settings,
+    ({ editableClassName }) => (editableClassName ? [editableClassName] : [])
+  )
   // The element around the editable area, where the plugins draw once it is mounted.
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null)
   // Built once per mounted field: a new extension would build a new editor and drop what was typed.

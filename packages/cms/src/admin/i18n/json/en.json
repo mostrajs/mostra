@@ -84,6 +84,7 @@
       "title": "Delete this document?",
       "description": "This cannot be undone",
       "publishedDescription": "It is removed from the storefront. This cannot be undone.",
+      "pending": "Deleting the document",
       "success": "Document deleted",
       "failed": "Could not delete the document"
     },
@@ -110,6 +111,7 @@
       "action": "Discard changes",
       "title": "Discard unpublished changes?",
       "description": "The document returns to its published content. The discarded draft stays in the history.",
+      "pending": "Discarding changes",
       "success": "Changes discarded",
       "failed": "Could not discard the changes"
     },

@@ -7,6 +7,7 @@ import {
 import type { Media } from "../../../../lib/media-provider/types/media"
 import { sdk } from "../../../lib/client"
 import { queryKeysFactory } from "../../../lib/query-key-factory"
+import { DOCUMENT_ACTION_KEY } from "../documents/constants/document-action"
 import type {
   MediaList,
   MediaListQuery,
@@ -48,6 +49,7 @@ export const useUploadMedia = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: DOCUMENT_ACTION_KEY,
     mutationFn: (file: File) => {
       const body = new FormData()
       body.append("file", file)

@@ -1,13 +1,15 @@
 import { expect, test } from "@playwright/test"
 import { createDocument } from "../../utils/api/create-document"
 import { addRequestGate } from "../../utils/page/add-request-gate"
-import { isSaveRequest } from "../../utils/page/is-save-request"
 import { saveDocument } from "../../utils/page/save-document"
 
 test.describe(
   "the form after a save",
   {
-    annotation: { type: "spec", description: "sub-section-edit-mode, E17" },
+    annotation: {
+      type: "spec",
+      description: "sub-section-edit-mode, E17",
+    },
   },
   () => {
     test("a save keeps the open tab, the open block and what is typed next", async ({
@@ -55,42 +57,6 @@ test.describe(
       await test.step("save the typed value from the version just saved", async () => {
         expect(await saveDocument(page)).toEqual({
           servings: 3,
-          difficulty: "easy",
-          status: "tested",
-          mostra_base_version: 2,
-        })
-      })
-    })
-
-    test("what is typed while a save runs waits for the next save", async ({
-      page,
-    }) => {
-      const { id } = await createDocument(page.request, "recipe", {
-        title: "Pho",
-        notes: "Char the onion",
-        servings: 2,
-        status: "tested",
-      })
-      const servings = page.getByRole("spinbutton", { name: /^Servings/ })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
-      await page.getByRole("tab", { name: "Kitchen" }).click()
-      const openGate = await addRequestGate(page, "POST")
-
-      await test.step("save, and type before the answer comes", async () => {
-        await servings.fill("4")
-        const sent = page.waitForRequest(isSaveRequest)
-        const save = saveDocument(page)
-
-        await sent
-        await servings.fill("6")
-        openGate()
-        expect(await save).toMatchObject({ servings: 4 })
-      })
-
-      await test.step("save the typed value", async () => {
-        await expect(servings).toHaveValue("6")
-        expect(await saveDocument(page)).toEqual({
-          servings: 6,
           difficulty: "easy",
           status: "tested",
           mostra_base_version: 2,

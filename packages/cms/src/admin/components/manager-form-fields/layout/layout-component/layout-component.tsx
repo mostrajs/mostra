@@ -1,6 +1,7 @@
 import { Input, Label, Text } from "@medusajs/ui"
 import { Suspense } from "react"
 import type { FieldValues, UseFormReturn } from "react-hook-form"
+import { useFormLock } from "../../hooks/use-form-lock"
 import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fields-translation"
 import { ExtensionErrorBoundary } from "../../extension-error-boundary"
 import { formatStoredValue } from "../../utils/format-stored-value"
@@ -76,7 +77,7 @@ const UnavailableEntries = ({ bound, message }: UnavailableEntriesProps) => (
  * handlers, configs, errors and input props under their keys, and lets it draw every input, label and
  * error. Under the node's label when it has one, as a group. While a loader imports the component, and
  * with none, or one that throws or fails to load, each item's stored value shows disabled with the
- * reason.
+ * reason. The component gets `disabled` while the form is locked.
  *
  * @param props - The form, the path, the header, the entries, and the component or its loader.
  */
@@ -91,6 +92,7 @@ export const LayoutComponent = <TValues extends FieldValues>({
   componentSource,
 }: LayoutComponentProps<TValues>) => {
   const { t } = useManagerFormFieldsTranslation()
+  const isLocked = useFormLock()
   const NodeComponent =
     component ?? (loadComponent && getLazyComponent(loadComponent))
 
@@ -117,7 +119,10 @@ export const LayoutComponent = <TValues extends FieldValues>({
                 />
               }
             >
-              <NodeComponent {...buildComponentProps(bound)} />
+              <NodeComponent
+                {...buildComponentProps(bound)}
+                {...(isLocked && { disabled: true })}
+              />
             </Suspense>
           </ExtensionErrorBoundary>
         ) : (

@@ -4,7 +4,11 @@ import type { NewBlockId } from "./list-new-block-ids"
 
 /**
  * Writes into a form the ids the server gave its new blocks, so the next save updates these blocks
- * instead of creating them again. A block the editor moved or removed meanwhile gets none.
+ * instead of creating them again.
+ *
+ * A block is found by its path and type alone, so it has to be where it was when it was saved. The form is
+ * locked while a save or a publish runs, so the editor cannot move, remove or add one. A path that has no
+ * block, one of another type or one with an id is left as it is.
  *
  * @param form - The document's form.
  * @param newIds - The ids, as `listNewBlockIds` lists them.

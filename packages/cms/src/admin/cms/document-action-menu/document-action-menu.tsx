@@ -2,6 +2,7 @@ import { ActionMenu } from "@medusajs/dashboard/components"
 import { ArrowUturnLeft, Trash } from "@medusajs/icons"
 import { toast, usePrompt } from "@medusajs/ui"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
+import { useIsDocumentBusy } from "../../hooks/use-is-document-busy"
 import { useNavigate } from "react-router-dom"
 import { isStaleVersionMessage } from "../../../lib/document/stale-version"
 import type { ClientCollection } from "../../../lib/collection/types/collection"
@@ -28,7 +29,8 @@ type DocumentActionMenuProps = {
 /**
  * The action menu of a document's page: **Discard changes** while a published document holds a draft,
  * which returns it to its published content and keeps the draft in the history, and **Delete**, each
- * behind a confirmation. A deleted document's page goes back to the table.
+ * behind a confirmation. The menu closes on a click, so a toast shows that the action runs, and then its
+ * result. Both wait while another action runs. A deleted document's page goes back to the table.
  *
  * @param props - The collection, the document, the form's version, and the callbacks for a discard and
  * for an outdated form.
@@ -41,6 +43,7 @@ export const DocumentActionMenu = ({
   onStale,
 }: DocumentActionMenuProps) => {
   const { t } = useAdminTranslation()
+  const isBusy = useIsDocumentBusy()
   const prompt = usePrompt()
   const navigate = useNavigate()
   const { mutateAsync } = useDeleteDocument(collection.slug)
@@ -65,25 +68,32 @@ export const DocumentActionMenu = ({
       return
     }
 
-    await discard.mutateAsync(
-      { mostra_base_version: baseVersion },
-      {
-        onSuccess: () => {
-          toast.success(t("documents.discard.success"))
-          onDiscarded()
-        },
-        onError: (error) => {
-          if (isStaleVersionMessage(error.message)) {
-            onStale(error.message)
-            return
-          }
+    const toastId = toast.loading(t("documents.discard.pending"), {
+      duration: Infinity,
+    })
 
-          toast.error(t("documents.discard.failed"), {
-            description: error.message,
-          })
-        },
+    // The toast follows the promise, as the mutation's own callbacks do not run once the editor left the
+    // page.
+    try {
+      await discard.mutateAsync(
+        { mostra_base_version: baseVersion },
+        { onSuccess: onDiscarded }
+      )
+      toast.success(t("documents.discard.success"), { id: toastId })
+    } catch (error) {
+      const { message } = error as Error
+
+      if (isStaleVersionMessage(message)) {
+        toast.dismiss(toastId)
+        onStale(message)
+        return
       }
-    )
+
+      toast.error(t("documents.discard.failed"), {
+        id: toastId,
+        description: message,
+      })
+    }
   }
 
   /**
@@ -105,17 +115,22 @@ export const DocumentActionMenu = ({
       return
     }
 
-    await mutateAsync(document.id, {
-      onSuccess: () => {
-        toast.success(t("documents.delete.success"))
-        navigate(buildPath(collection.admin.route), { replace: true })
-      },
-      onError: (error) => {
-        toast.error(t("documents.delete.failed"), {
-          description: error.message,
-        })
-      },
+    const toastId = toast.loading(t("documents.delete.pending"), {
+      duration: Infinity,
     })
+
+    try {
+      await mutateAsync(document.id, {
+        onSuccess: () =>
+          navigate(buildPath(collection.admin.route), { replace: true }),
+      })
+      toast.success(t("documents.delete.success"), { id: toastId })
+    } catch (error) {
+      toast.error(t("documents.delete.failed"), {
+        id: toastId,
+        description: (error as Error).message,
+      })
+    }
   }
 
   return (
@@ -128,6 +143,7 @@ export const DocumentActionMenu = ({
                   {
                     icon: <ArrowUturnLeft />,
                     label: t("documents.discard.action"),
+                    disabled: isBusy,
                     onClick: onDiscard,
                   },
                 ],
@@ -139,6 +155,7 @@ export const DocumentActionMenu = ({
             {
               icon: <Trash />,
               label: t("actions.delete"),
+              disabled: isBusy,
               onClick: onDelete,
             },
           ],

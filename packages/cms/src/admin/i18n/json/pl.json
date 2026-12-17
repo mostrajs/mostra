@@ -86,6 +86,7 @@
       "title": "Usunąć ten dokument?",
       "description": "Tej operacji nie można cofnąć",
       "publishedDescription": "Dokument zniknie ze sklepu. Tej operacji nie można cofnąć.",
+      "pending": "Usuwanie dokumentu",
       "success": "Dokument usunięty",
       "failed": "Nie udało się usunąć dokumentu"
     },
@@ -112,6 +113,7 @@
       "action": "Odrzuć zmiany",
       "title": "Odrzucić nieopublikowane zmiany?",
       "description": "Dokument wróci do opublikowanej treści. Odrzucony szkic zostanie w historii.",
+      "pending": "Odrzucanie zmian",
       "success": "Zmiany odrzucone",
       "failed": "Nie udało się odrzucić zmian"
     },

@@ -3,6 +3,7 @@ import { createDocument } from "../../utils/api/create-document"
 import { publishDocument } from "../../utils/api/publish-document"
 import { updateDocument } from "../../utils/api/update-document"
 import { addRequestGate } from "../../utils/page/add-request-gate"
+import { openDocumentMenu } from "../../utils/page/open-document-menu"
 import { saveDocument } from "../../utils/page/save-document"
 
 test.describe(
@@ -10,7 +11,7 @@ test.describe(
   {
     annotation: [
       { type: "spec", description: "sub-versions-and-drafts" },
-      { type: "spec", description: "sub-section-edit-mode, E17" },
+      { type: "spec", description: "sub-section-edit-mode, E17 and E20" },
     ],
   },
   () => {
@@ -50,6 +51,7 @@ test.describe(
 
         await expect(page.getByText(/^Version 3 was saved/)).toBeVisible()
         await expect(title).toHaveValue("My paella")
+        await expect(title).toBeEnabled()
       })
 
       await test.step("Reload opens the colleague's version", async () => {
@@ -123,18 +125,13 @@ test.describe(
       await expect(title).toHaveValue("Matcha tiramisu")
 
       await test.step("discard the draft", async () => {
-        // The menu's button has no name, so it is found as the last one beside the page's heading.
-        await page
-          .getByRole("heading", { level: 1 })
-          .locator("xpath=ancestor::div[.//button][1]")
-          .getByRole("button")
-          .last()
-          .click()
+        await openDocumentMenu(page)
         await page.getByRole("menuitem", { name: "Discard changes" }).click()
         await page
           .getByRole("alertdialog")
           .getByRole("button", { name: "Discard changes" })
           .click()
+        await expect(page.getByText("Changes discarded")).toBeVisible()
       })
 
       await test.step("the form has the published values, and saves from their version", async () => {

@@ -6,6 +6,7 @@ import {
   type UseFormReturn,
   useFieldArray,
 } from "react-hook-form"
+import { useFormLock } from "../hooks/use-form-lock"
 import { useManagerFormFieldsTranslation } from "../hooks/use-manager-form-fields-translation"
 import { BlockCard } from "./block-card"
 import { OwnError } from "./own-error"
@@ -47,6 +48,9 @@ const labelBySlug = (slug: string): string => slug
  * Each item holds its type under `mostra_block_type` and, once saved, its id under `id`. An error at the
  * list's path shows under the list, and one at an item's path in its card.
  *
+ * While the form is locked, no item can be added, moved or removed. A save finds the items it uploads
+ * files for and gives ids to by their place in the list, so the list must not change until it ends.
+ *
  * @param props - The form, the list's path and label, the types, the label of a type not offered, the
  * new item's values, and what draws an item's content.
  */
@@ -60,6 +64,7 @@ export const BlocksField = <TValues extends FieldValues>({
   renderBlock,
 }: BlocksFieldProps<TValues>) => {
   const { t } = useManagerFormFieldsTranslation()
+  const isLocked = useFormLock()
   const { fields, append, move, remove } = useFieldArray({
     control: form.control as unknown as Control<BlocksFormValues>,
     name,
@@ -117,6 +122,7 @@ export const BlocksField = <TValues extends FieldValues>({
             size="small"
             variant="secondary"
             type="button"
+            disabled={isLocked}
             onClick={() => addBlock(types[0])}
           >
             {addLabel}
@@ -124,7 +130,12 @@ export const BlocksField = <TValues extends FieldValues>({
         ) : (
           <DropdownMenu>
             <DropdownMenu.Trigger asChild>
-              <Button size="small" variant="secondary" type="button">
+              <Button
+                size="small"
+                variant="secondary"
+                type="button"
+                disabled={isLocked}
+              >
                 {addLabel}
               </Button>
             </DropdownMenu.Trigger>

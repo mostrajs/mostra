@@ -21,7 +21,7 @@ import type {
 } from "../common/types/document-form"
 import { pickFormSections } from "../common/utils/pick-form-sections"
 import { sectionDocumentFields } from "../common/utils/section-document-fields"
-import { setServerErrors } from "../common/utils/set-server-errors"
+import { reportServerErrors } from "../common/utils/report-server-errors"
 import { collectFormMedia } from "../document-edit-form/collect-form-media"
 import {
   buildEditDefaults,
@@ -54,7 +54,7 @@ type DocumentDrawerFormProps = {
  * scopes the editor changed, or every field it shows when nothing changed.
  *
  * The fields, the live validation and the media work as in the document form. A save the server refuses
- * shows each error on its field, and the rest in a toast that names their places. A first save refused
+ * shows each error on its field, and a toast that names the places of the rest. A first save refused
  * because the document exists - another editor saved first - reads the page again, so the next save
  * updates it. It reads no route: the shell around it opens and closes the drawer.
  *
@@ -109,24 +109,18 @@ export const DocumentDrawerForm = ({
     useDocumentFormChecks(form)
 
   /**
-   * Shows a refused save's lines on the fields, and the rest in a toast.
+   * Shows why the server refused a save, on the fields and in a toast.
    *
    * @param error - The request's error.
    */
-  const onError = (error: Error) => {
-    const general = setServerErrors(
+  const onError = (error: Error) =>
+    reportServerErrors({
       form,
-      error.message,
-      fields.map(({ name }) => name),
-      collection
-    )
-
-    if (general.length) {
-      toast.error(t("documents.edit.failed"), {
-        description: general.join("\n"),
-      })
-    }
-  }
+      message: error.message,
+      fields: fields.map(({ name }) => name),
+      collection,
+      title: t("documents.edit.failed"),
+    })
 
   const onSubmit = form.handleSubmit(async ({ document: formValues }) => {
     // The live checks' errors stop the save; the resolver cleared them, so they are shown again.
@@ -138,6 +132,7 @@ export const DocumentDrawerForm = ({
     const values = await uploadPending(formValues)
 
     if (!values) {
+      toast.error(t("documents.edit.failed"))
       return
     }
 

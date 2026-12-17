@@ -25,7 +25,7 @@ import {
   sectionDocumentFields,
 } from "../common/utils/section-document-fields"
 import { pickFormSections } from "../common/utils/pick-form-sections"
-import { setServerErrors } from "../common/utils/set-server-errors"
+import { reportServerErrors } from "../common/utils/report-server-errors"
 import type { DocumentFormValues } from "../common/types/document-form"
 import { useDocumentFormMedia } from "../common/hooks/use-document-form-media"
 import { useDocumentFormChecks } from "../common/hooks/use-document-form-checks"
@@ -70,13 +70,13 @@ type DocumentEditFormProps = {
  *
  * Checks and sends the validation scopes the editor changed, each with every field, an emptied one as
  * `null`, and each area whose blocks the editor changed. An area left as it was is not sent, so the
- * server keeps it as stored. After a save the form stays open, with what the editor typed meanwhile, and
- * the next save sends only what changed since.
+ * server keeps it as stored. While a save or another action on the document runs, the fields and the
+ * blocks are locked. After a save the form stays open, and the next save sends only what changed since.
  *
  * The slug, the taken-value check and the live validation work as in the create modal, with the
  * document's id sent along so its own values are not taken. A stored slug counts as the editor's, so it
- * follows its source only once emptied. A save the server refuses shows each error on its field, and the
- * rest in a toast that names their places.
+ * follows its source only once emptied. A save the server refuses shows each error on its field, and a
+ * toast that names the places of the rest.
  * **Save** waits for a change. A slug is locked until the editor unlocks it, unless its field turns the
  * lock off.
  *
@@ -196,12 +196,13 @@ export const DocumentEditForm = ({
       return
     }
 
-    // Copied now, as what the editor types while the save runs is not part of it.
+    // Copied now, as the upload writes the stored values into the form.
     const submitted = structuredClone(form.getValues("document"))
     // The chosen files are uploaded first, and the document sent with their stored values.
     const values = await uploadPending(formValues)
 
     if (!values) {
+      toast.error(t("documents.edit.failed"))
       return
     }
 
@@ -220,24 +221,19 @@ export const DocumentEditForm = ({
           return
         }
 
-        const general = setServerErrors(
+        reportServerErrors({
           form,
-          error.message,
-          formNames,
-          collection
-        )
-
-        if (general.length) {
-          toast.error(t("documents.edit.failed"), {
-            description: general.join("\n"),
-          })
-        }
+          message: error.message,
+          fields: formNames,
+          collection,
+          title: t("documents.edit.failed"),
+        })
       },
     })
   })
 
   /**
-   * Shows a refused publish's lines on the fields, and the rest in a toast.
+   * Shows why the server refused a publish, on the fields and in a toast, or the alert of an outdated form.
    *
    * @param message - The error's message, one `<path>: <message>` per line.
    */
@@ -247,10 +243,12 @@ export const DocumentEditForm = ({
       return
     }
 
-    const general = setServerErrors(form, message, formNames, collection)
-
-    toast.error(t("documents.publishing.publishFailed"), {
-      description: general.length ? general.join("\n") : undefined,
+    reportServerErrors({
+      form,
+      message,
+      fields: formNames,
+      collection,
+      title: t("documents.publishing.publishFailed"),
     })
   }
 

@@ -8,6 +8,7 @@ import {
   usePrompt,
 } from "@medusajs/ui"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
+import { useIsDocumentBusy } from "../../hooks/use-is-document-busy"
 import {
   type AdminDocumentResponse,
   useDocumentStatus,
@@ -40,7 +41,8 @@ type DocumentStatusSectionProps = {
  * always there, so the section keeps its height as the form and the status change.
  *
  * A publish takes the latest saved version, so it waits while the form holds unsaved changes, and it
- * sends the version's number, so a colleague's newer draft is not published unseen.
+ * sends the version's number, so a colleague's newer draft is not published unseen. Both buttons wait
+ * while another action on the document runs.
  *
  * @param props - The collection, the document, whether the form holds unsaved changes, and the
  * callbacks for a publish, a refused one and an unpublish.
@@ -55,6 +57,7 @@ export const DocumentStatusSection = ({
   onUnpublished,
 }: DocumentStatusSectionProps) => {
   const { t } = useAdminTranslation()
+  const isBusy = useIsDocumentBusy()
   const prompt = usePrompt()
   const publish = useDocumentStatus(collection, document.id, "publish")
   const unpublish = useDocumentStatus(collection, document.id, "unpublish")
@@ -140,7 +143,7 @@ export const DocumentStatusSection = ({
               size="small"
               type="button"
               isLoading={publish.isPending}
-              disabled={hasUnsavedChanges || publish.isPending}
+              disabled={hasUnsavedChanges || isBusy}
               onClick={onPublish}
             >
               {published
@@ -154,6 +157,7 @@ export const DocumentStatusSection = ({
               variant="secondary"
               type="button"
               isLoading={unpublish.isPending}
+              disabled={isBusy}
               onClick={onUnpublish}
             >
               {t("documents.publishing.unpublish")}

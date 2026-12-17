@@ -1,0 +1,37 @@
+import { toast } from "@medusajs/ui"
+import type { UseFormReturn } from "react-hook-form"
+import type { ClientCollection } from "../../../../lib/collection/types/collection"
+import type { DocumentFormValues } from "../types/document-form"
+import { setServerErrors } from "./set-server-errors"
+
+type ReportServerErrorsInput = {
+  form: UseFormReturn<DocumentFormValues>
+  /** The error's message, one `<path>: <message>` per line. */
+  message: string
+  /** The names of the fields and areas the form shows. */
+  fields: string[]
+  /** The whole collection, which names the place of an error outside the form. */
+  collection: ClientCollection
+  /** What failed, as the toast's title. */
+  title: string
+}
+
+/**
+ * Shows why the server refused a save or a publish: each error on its field, and always a toast, as the
+ * field may be in a closed tab. The toast lists the errors no field of the form shows.
+ *
+ * @param input - The form, the message, what the form shows, the collection, and the toast's title.
+ */
+export const reportServerErrors = ({
+  form,
+  message,
+  fields,
+  collection,
+  title,
+}: ReportServerErrorsInput): void => {
+  const lines = setServerErrors(form, message, fields, collection)
+
+  toast.error(title, {
+    description: lines.length ? lines.join("\n") : undefined,
+  })
+}

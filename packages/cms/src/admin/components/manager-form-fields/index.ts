@@ -1,4 +1,5 @@
 export * from "./blocks-field"
+export * from "./hooks/use-form-lock"
 export * from "./layout"
 export * from "./manager-form-field"
 export * from "./manager-form-fields"

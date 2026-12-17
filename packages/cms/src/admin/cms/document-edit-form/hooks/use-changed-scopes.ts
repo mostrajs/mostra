@@ -75,7 +75,7 @@ export const useChangedScopes = (
   /**
    * Takes the answer of a save or a publish into the form, which stays open. What a save sent becomes the
    * form's defaults, so the next one sends only what changed since. A slug the server filled goes into
-   * the form, unless the editor typed one meanwhile. A stored slug is the editor's from then on and
+   * the form, unless the form got another one meanwhile. A stored slug is the editor's from then on and
    * follows its source no more. A new block gets the id the server gave it.
    *
    * @param form - The document's form.

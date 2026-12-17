@@ -9,6 +9,7 @@ import type { ListCmsDocumentsInput } from "../../../../workflows/cms/steps/list
 import { sdk } from "../../../lib/client"
 import { queryKeysFactory } from "../../../lib/query-key-factory"
 import { collectionsQueryKeys } from "../collections/collections"
+import { DOCUMENT_ACTION_KEY } from "./constants/document-action"
 import type { DocumentError } from "../../../../lib/document/types/document-errors"
 import type { CmsVersionRecord } from "../../../../workflows/cms/types/version-record"
 import type {
@@ -150,6 +151,7 @@ export const useCreateDocument = (collection: string) => {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: DOCUMENT_ACTION_KEY,
     mutationFn: (document: Record<string, unknown>) =>
       sdk.client.fetch<AdminDocumentResponse>(
         `/admin/cms/collections/${collection}/documents`,
@@ -181,6 +183,7 @@ export const useUpdateDocument = (collection: string, id: string) => {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: DOCUMENT_ACTION_KEY,
     mutationFn: (document: Record<string, unknown>) =>
       sdk.client.fetch<AdminDocumentResponse>(
         `/admin/cms/collections/${collection}/documents/${id}`,
@@ -216,6 +219,7 @@ export const useDocumentStatus = (
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: DOCUMENT_ACTION_KEY,
     mutationFn: (body: { mostra_base_version?: number | null } = {}) =>
       sdk.client.fetch<AdminDocumentResponse>(
         `/admin/cms/collections/${collection}/documents/${id}/${action}`,
@@ -264,6 +268,7 @@ export const useDeleteDocument = (collection: string) => {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: DOCUMENT_ACTION_KEY,
     mutationFn: (id: string) =>
       sdk.client.fetch<{ id: string; object: string; deleted: boolean }>(
         `/admin/cms/collections/${collection}/documents/${id}`,
@@ -372,6 +377,7 @@ export const useDocumentVersionAction = (
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: DOCUMENT_ACTION_KEY,
     mutationFn: (body: { mostra_base_version: number | null }) =>
       sdk.client.fetch<AdminDocumentResponse>(
         `/admin/cms/collections/${collection}/documents/${id}/${path}`,

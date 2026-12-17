@@ -35,8 +35,8 @@ const mapUploadedMedia = (submitted: unknown, sent: unknown): unknown => {
 
 /**
  * Builds the values a form compares the editor's next changes with after a save: those the save sent,
- * in the form's own shape, over the ones saved before. What the editor typed while the save ran is not
- * among them, so it stays a change.
+ * in the form's own shape, over the ones saved before. The form is locked while the save runs, but a
+ * host's component may still write into it, and such a value stays a change.
  *
  * @param savedValues - The values the form opened with or last saved.
  * @param submitted - The form's values when the editor saved.
