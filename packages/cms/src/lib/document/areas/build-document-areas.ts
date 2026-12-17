@@ -11,8 +11,8 @@ import { buildAreaBlocks } from "./build-area-blocks"
  * and under each block its type's areas, built the same way at any depth down to `maxDepth`.
  *
  * An area of the document is its row without a `mostra_parent_id`; a block's area is the row of that name
- * whose `mostra_parent_id` is the block's id. A block whose type is configured but no longer in its area's or
- * area's list is stale, and is marked `mostra_allowed: false`.
+ * whose `mostra_parent_id` is the block's id. A block whose type is configured but no longer in its area's
+ * list is stale, and is marked `mostra_allowed: false`.
  *
  * @param registry - The resolved registry.
  * @param collection - The document's collection.

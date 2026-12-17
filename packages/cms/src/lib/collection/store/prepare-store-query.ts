@@ -38,7 +38,7 @@ import { validateStoreConfig } from "./validate-store-config"
 export const prepareStoreQuery = (
   input: StoreQueryInput,
   config: CollectionStoreConfig = {},
-  path = "store"
+  path: string
 ): StoreQuery => {
   const { columns } = input
   const allowed = [...columns, ...listAreaPaths(input.areas, input, "", 1)]

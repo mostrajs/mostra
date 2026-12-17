@@ -1,6 +1,7 @@
 import type { DocumentError } from "../types/document-errors"
+
 /** One line of an error message: a dot path, a colon, the message. */
-export const ERROR_LINE = /^([A-Za-z_]\w*(?:\.\w+)*): (.+)$/
+const ERROR_LINE = /^([A-Za-z_]\w*(?:\.\w+)*): (.+)$/
 
 /**
  * Writes errors as the message of an `INVALID_DATA` error.

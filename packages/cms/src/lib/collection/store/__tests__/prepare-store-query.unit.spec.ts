@@ -83,8 +83,10 @@ const configWithStore = (store: Config["collections"][number]["store"]) => {
   return config
 }
 
+const PATH = 'collection "recipe"'
+
 describe("prepareStoreQuery", () => {
-  const { list, retrieve } = prepareStoreQuery(INPUT)
+  const { list, retrieve } = prepareStoreQuery(INPUT, undefined, PATH)
 
   it("answers a list's public columns, 20 from the first, without the areas or a hidden field", async () => {
     expect(await prepare(list)).toEqual({
@@ -180,13 +182,17 @@ describe("prepareStoreQuery", () => {
   })
 
   it("takes a filterable boolean as a list's query key, from its text", () => {
-    const { list } = prepareStoreQuery({
-      ...INPUT,
-      fields: [
-        ...INPUT.fields,
-        { ...fieldOf("vegan"), kind: "boolean", store: { filterable: true } },
-      ],
-    })
+    const { list } = prepareStoreQuery(
+      {
+        ...INPUT,
+        fields: [
+          ...INPUT.fields,
+          { ...fieldOf("vegan"), kind: "boolean", store: { filterable: true } },
+        ],
+      },
+      undefined,
+      PATH
+    )
 
     expect(list.schema.parse({ vegan: "true" })).toMatchObject({ vegan: true })
     expect(list.schema.parse({ vegan: "false" })).toMatchObject({
@@ -234,7 +240,9 @@ describe("prepareStoreQuery", () => {
       /block "tip": field "text" is filterable, and a block's field never is/,
     ],
   ])("refuses a filterable %s", (_label, input, message) => {
-    expect(() => prepareStoreQuery({ ...INPUT, ...input })).toThrow(message)
+    expect(() =>
+      prepareStoreQuery({ ...INPUT, ...input }, undefined, PATH)
+    ).toThrow(message)
   })
 
   it("takes only fields on a single document", () => {
@@ -243,10 +251,14 @@ describe("prepareStoreQuery", () => {
   })
 
   it("takes the config's defaults, page size and relations limit", async () => {
-    const configured = prepareStoreQuery(INPUT, {
-      list: { defaults: ["title"], defaultLimit: 12, storeRelationsLimit: 2 },
-      retrieve: { defaults: ["title", "sections"], storeRelationsLimit: 3 },
-    })
+    const configured = prepareStoreQuery(
+      INPUT,
+      {
+        list: { defaults: ["title"], defaultLimit: 12, storeRelationsLimit: 2 },
+        retrieve: { defaults: ["title", "sections"], storeRelationsLimit: 3 },
+      },
+      PATH
+    )
 
     expect(await prepare(configured.list)).toEqual({
       fields: ["title"],
@@ -271,9 +283,9 @@ describe("prepareStoreQuery", () => {
     ["a page size over 100", { list: { defaultLimit: 101 } }],
     ["a page size of 0", { list: { defaultLimit: 0 } }],
   ])("refuses a store config naming %s", (_label, store) => {
-    expect(() =>
-      prepareStoreQuery(INPUT, store, 'collection "recipe"')
-    ).toThrow(/: collection "recipe": store\./)
+    expect(() => prepareStoreQuery(INPUT, store, PATH)).toThrow(
+      /: collection "recipe": store\./
+    )
   })
 
   it("builds every registered collection's query from its config", () => {

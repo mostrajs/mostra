@@ -1,6 +1,7 @@
 import type { DocumentAreaRow } from "../types/document-areas"
+
 /**
- * Finds an area row of a document by its name and what holds it: a document's own area, or a
+ * Finds an area row of a document by its name and what holds it: a document's own area, or an
  * area of one of its blocks.
  *
  * @param rows - The document's area rows.

@@ -1,4 +1,4 @@
-import { describeInputJsonSchema } from "./describe-input-json-schema"
+import type { InputJsonSchema } from "./describe-input-json-schema"
 
 /**
  * Finds the value type a schema's JSON Schema describes. A schema that lets an empty value through, as
@@ -9,7 +9,7 @@ import { describeInputJsonSchema } from "./describe-input-json-schema"
  * @returns The type, or `undefined` when the schema has none JSON Schema can describe.
  */
 export const findSchemaValueType = (
-  json: ReturnType<typeof describeInputJsonSchema>
+  json: InputJsonSchema | undefined
 ): unknown => {
   if (!json) {
     return undefined
