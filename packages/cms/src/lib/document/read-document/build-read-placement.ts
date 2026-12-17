@@ -2,8 +2,8 @@ import { listReachableBlocks } from "../../block/list-reachable-blocks"
 import type { RegistryCollection } from "../../collection/types/collection"
 import type { ReadPlacement } from "../types/read-placement"
 import type { Registry } from "../../registry/types/registry"
-import { isMediaField } from "./utils/is-media-field"
-import { isRichTextField } from "./utils/is-rich-text-field"
+import { isMediaField } from "../../field/utils/is-media-field"
+import { isRichTextField } from "../../field/utils/is-rich-text-field"
 
 /**
  * Lists where a collection's documents hold what a read turns: the collection's media and `richtext`

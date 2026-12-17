@@ -1,4 +1,4 @@
-import type { RegistryField } from "../../../field/types/field"
+import type { RegistryField } from "../types/field"
 
 /**
  * Tells whether a field holds rich text.
