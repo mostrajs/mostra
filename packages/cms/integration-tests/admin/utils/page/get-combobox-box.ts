@@ -1,8 +1,9 @@
 import type { Locator, Page } from "@playwright/test"
 
 /**
- * Gets the box of a combobox of one value, which shows the label of the picked option as a text beside the
- * input. Its last button opens the list. The one before it clears the value, while there is one.
+ * Gets the box of a combobox, which shows the labels of the picked options beside the input. Its last button
+ * opens the list. The ones before it remove the values: one clears the only value, and with several each
+ * value has its own.
  *
  * @param page - The page.
  * @param label - The field's label.

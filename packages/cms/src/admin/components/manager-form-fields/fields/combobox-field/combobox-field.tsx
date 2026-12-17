@@ -26,12 +26,14 @@ type ComboboxBinding = {
   stored: string | string[] | null
   /**
    * The `Combobox`'s own props for the value. An empty field passes an empty text or list: given
-   * `undefined`, the `Combobox` shows the value it remembers itself.
+   * `undefined`, the `Combobox` shows the value it remembers itself. A disabled field passes no `onChange`
+   * and no clear button: the `Combobox` disables its input alone, and its other buttons still work.
    */
   props: {
     value: string | string[]
-    onChange: (next?: string | string[]) => void
+    onChange?: (next?: string | string[]) => void
     displayMode?: "chips"
+    allowClear?: boolean
   }
 }
 
@@ -47,6 +49,8 @@ const bindCombobox = (
   config: ManagerFormFieldConfig,
   field: FieldBinding
 ): ComboboxBinding => {
+  const changeValue = config.disabled ? undefined : field.onChange
+
   if (config.multiple) {
     const values = Array.isArray(field.value)
       ? field.value.filter((held): held is string => typeof held === "string")
@@ -57,7 +61,9 @@ const bindCombobox = (
       stored: values,
       props: {
         value: values,
-        onChange: (next) => field.onChange(Array.isArray(next) ? next : []),
+        onChange:
+          changeValue &&
+          ((next) => changeValue(Array.isArray(next) ? next : [])),
         displayMode: "chips",
       },
     }
@@ -71,8 +77,10 @@ const bindCombobox = (
     stored: value,
     props: {
       value: value ?? "",
-      onChange: (next) =>
-        field.onChange(typeof next === "string" && next ? next : null),
+      onChange:
+        changeValue &&
+        ((next) => changeValue(typeof next === "string" && next ? next : null)),
+      allowClear: !config.disabled && config.clearable !== false,
     },
   }
 }
@@ -168,7 +176,6 @@ const HookCombobox = ({
       onSearchValueChange={onSearchValueChange}
       fetchNextPage={fetchNextPage}
       isFetchingNextPage={isFetchingNextPage}
-      allowClear={config.clearable !== false}
       disabled={config.disabled}
     />
   )
@@ -244,7 +251,6 @@ export const ComboboxField = ({
       name={field.name}
       onBlur={field.onBlur}
       options={limitOptions(listed, binding.chosen, config.maxItems)}
-      allowClear={config.clearable !== false}
       disabled={config.disabled}
     />
   )

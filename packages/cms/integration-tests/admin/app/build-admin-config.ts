@@ -9,7 +9,7 @@ const OTHER_TABS_FIELDS = ["notes", "servings", "difficulty", "status"]
 /**
  * Lays the recipe's first section out in three tabs: **Basics**, **Notes** with a required field, and
  * **Kitchen**, a validation scope of its own with an optional field, a select with a default and a required
- * select. Its cover is a combobox, in the section beside them.
+ * select. Its cover is a combobox, in the section beside them, and its labels are one of several values.
  *
  * @param recipe - The recipe's config.
  * @returns The config with the tabs.
@@ -60,13 +60,22 @@ const buildRecipeWithTabs = (recipe: CollectionConfig): CollectionConfig => {
         admin: { clearable: true },
         serverValidation: z.string(),
       },
-      // The test models have no column for a combobox, so it takes one that no scenario uses.
+      // The test models have no column for a combobox, so these take two that no scenario uses.
       cover: {
         type: "combobox",
         label: "Serving dish",
         options: [
           { value: "bowl", label: "Bowl" },
           { value: "plate", label: "Plate" },
+        ],
+      },
+      labels: {
+        type: "combobox",
+        label: "Taste",
+        multiple: true,
+        options: [
+          { value: "spicy", label: "Spicy" },
+          { value: "sour", label: "Sour" },
         ],
       },
     },

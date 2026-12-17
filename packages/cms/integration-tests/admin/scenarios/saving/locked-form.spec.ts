@@ -5,6 +5,7 @@ import { publishDocument } from "../../utils/api/publish-document"
 import { updateDocument } from "../../utils/api/update-document"
 import { addRequestGate } from "../../utils/page/add-request-gate"
 import { ACTION_PATH } from "../../utils/page/constants/document-path"
+import { getComboboxBox } from "../../utils/page/get-combobox-box"
 import { isSaveRequest } from "../../utils/page/is-save-request"
 import { openBlockMenu } from "../../utils/page/open-block-menu"
 import { openDocumentMenu } from "../../utils/page/open-document-menu"
@@ -121,6 +122,59 @@ test.describe(
 
       await test.step("the text can be edited again", async () => {
         await expect(summary).toHaveAttribute("contenteditable", "true")
+      })
+    })
+
+    test("a combobox keeps its values while a save runs", async ({ page }) => {
+      const { id } = await createDocument(page.request, "recipe", {
+        title: "Laksa",
+        notes: "Toast the paste",
+        status: "tested",
+        cover: "bowl",
+        labels: ["spicy"],
+      })
+      const dish = getComboboxBox(page, "Serving dish")
+      const taste = getComboboxBox(page, "Taste")
+      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await expect(dish.getByRole("button")).toHaveCount(2)
+      await page.getByRole("textbox", { name: /^Title/ }).fill("Curry laksa")
+      const openGate = await addRequestGate(page, "POST")
+      const save = saveDocument(page)
+
+      await test.step("one value cannot be cleared, and a pick does not change it", async () => {
+        await expect(
+          page.getByRole("combobox", { name: "Serving dish" })
+        ).toBeDisabled()
+        await expect(dish.getByRole("button")).toHaveCount(1)
+        await dish.getByRole("button").last().click()
+        await page.getByRole("option", { name: "Plate" }).click()
+        await expect(dish).toHaveText("Bowl")
+      })
+
+      await test.step("several values cannot be removed or added", async () => {
+        await expect(
+          page.getByRole("combobox", { name: "Taste" })
+        ).toBeDisabled()
+        await taste.getByRole("button").first().click()
+        await expect(taste).toHaveText("Spicy")
+        await taste.getByRole("button").last().click()
+        await page.getByRole("option", { name: "Sour" }).click()
+        await page.keyboard.press("Escape")
+        await expect(taste).toHaveText("Spicy")
+      })
+
+      await test.step("after the save nothing is changed, and the value can be cleared", async () => {
+        openGate()
+        await save
+        await expect(dish.getByRole("button")).toHaveCount(2)
+        await expect(dish).toHaveText("Bowl")
+        await expect(taste).toHaveText("Spicy")
+        await expect(
+          page.getByRole("button", { name: "Save", exact: true })
+        ).toBeDisabled()
+        await dish.getByRole("button").first().click()
+
+        expect(await saveDocument(page)).toMatchObject({ cover: null })
       })
     })
 
