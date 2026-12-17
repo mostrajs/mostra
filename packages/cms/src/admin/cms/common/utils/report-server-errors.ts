@@ -2,7 +2,9 @@ import { toast } from "@medusajs/ui"
 import type { UseFormReturn } from "react-hook-form"
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
 import type { DocumentFormValues } from "../types/document-form"
-import { setServerErrors } from "./set-server-errors"
+import { parseDocumentErrors } from "../../../../lib/document/schema/document-errors"
+import { applyServerErrors } from "./apply-server-errors"
+import { listErrorLines } from "./list-error-lines"
 
 type ReportServerErrorsInput = {
   form: UseFormReturn<DocumentFormValues>
@@ -29,7 +31,10 @@ export const reportServerErrors = ({
   collection,
   title,
 }: ReportServerErrorsInput): void => {
-  const lines = setServerErrors(form, message, fields, collection)
+  const errors = parseDocumentErrors(message)
+  const lines = listErrorLines(errors, fields, collection)
+
+  applyServerErrors(form, errors, fields)
 
   toast.error(title, {
     description: lines.length ? lines.join("\n") : undefined,

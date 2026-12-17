@@ -1,5 +1,5 @@
 import type { ClientCollection } from "../../../../../lib/collection/types/collection"
-import { buildEditDefaults } from "../../../document-edit-form/config"
+import { buildEditDefaults } from "../../document-form/utils/build-edit-defaults"
 import { buildDocumentValue } from "../build-document-value"
 
 /** A collection of two fields and one area, whose area takes a hero block. */

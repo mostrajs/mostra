@@ -1,8 +1,8 @@
-import { Spinner } from "@medusajs/icons"
 import { Outlet, type UIMatch, useParams } from "react-router-dom"
 import { RouteBreadcrumb } from "../../../cms/route-breadcrumb"
 import { RoutePage as RouteContent } from "../../../cms/route-page"
 import { useRoute } from "../../../hooks/use-route"
+import { PageLoader } from "../../../cms/common/page-loader"
 
 /**
  * A route's page, at `/cms/<slug>`: the collections it shows, each as its kind draws, and the modal or
@@ -20,11 +20,7 @@ const RoutePage = () => {
   }
 
   if (isPending) {
-    return (
-      <div className="flex justify-center py-16">
-        <Spinner className="text-ui-fg-interactive animate-spin" />
-      </div>
-    )
+    return <PageLoader />
   }
 
   if (!data) {

@@ -1,6 +1,7 @@
 import type { FieldKind } from "../../../../lib/field/types/field"
 import { formatPlainText } from "../../../../shared/rich-text/utils/format-plain-text"
 import type { RichTextDocument } from "../../../../shared/rich-text/types/document"
+import { isEmptyValue } from "./is-empty-value"
 
 /** What an empty value shows. */
 export const EMPTY_FIELD_VALUE = "—"
@@ -26,12 +27,7 @@ export const formatFieldValue = (
   kind: FieldKind | undefined,
   formatters: FieldValueFormatters
 ): string => {
-  if (
-    value === null ||
-    value === undefined ||
-    value === "" ||
-    (Array.isArray(value) && value.length === 0)
-  ) {
+  if (isEmptyValue(value)) {
     return EMPTY_FIELD_VALUE
   }
 

@@ -25,14 +25,14 @@ const pickFields = (
   )
 
 /**
- * Turns a block the form holds into the block a component reads: its type's slug, the fields its type
+ * Builds the block a component reads from a block of the form: its type's slug, the fields its type
  * lists and its areas, already turned. A block whose type the collection does not know has neither.
  *
  * @param block - The block as the form holds it, its areas turned.
- * @param place - Where it sits: its type.
+ * @param place - Its type.
  * @returns The block as a component reads it.
  */
-const toBlockValue = (
+const buildBlockValue = (
   block: Record<string, unknown>,
   { type }: BlockPlace<ClientBlock>
 ): Record<string, unknown> => ({
@@ -63,7 +63,7 @@ export const buildDocumentValue = (
   storedValues: Record<string, unknown> = {}
 ): DocumentValue => {
   const values = { ...storedValues, ...document }
-  const blocks = mapDocumentBlocks(collection, values, toBlockValue)
+  const blocks = mapDocumentBlocks(collection, values, buildBlockValue)
 
   return {
     fields: pickFields(collection.fields, values),

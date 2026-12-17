@@ -1,6 +1,6 @@
 import { SINGLETON_ID } from "../../../../admin-extensions/constants/singleton-id"
 import { buildPath } from "../../common/utils/build-path"
-import type { SectionCard } from "../../page-sections/utils/list-section-cards"
+import type { SectionCard } from "../types/section-card"
 
 /**
  * Builds the path a section's card opens. It is the section's drawer over the route's page, the singleton's

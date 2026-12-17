@@ -1,4 +1,3 @@
-import { Spinner } from "@medusajs/icons"
 import { useMemo, useState } from "react"
 import { useParams } from "react-router-dom"
 import { SINGLETON_ID } from "../../../../../../admin-extensions/constants/singleton-id"
@@ -8,6 +7,7 @@ import { DocumentEditForm } from "../../../../../cms/document-edit-form"
 import { SingletonEditForm } from "../../../../../cms/singleton-edit-form"
 import { useRoute } from "../../../../../hooks/use-route"
 import { useDocument } from "../../../../../hooks/api/documents/documents"
+import { PageLoader } from "../../../../../cms/common/page-loader"
 
 /**
  * A document's page, at `/cms/<route>/<collection>/<id>`: its fields in sections with **Save**, the
@@ -74,11 +74,7 @@ const DocumentPage = () => {
   }
 
   if (!collection || !read) {
-    return (
-      <div className="flex justify-center py-16">
-        <Spinner className="text-ui-fg-interactive animate-spin" />
-      </div>
-    )
+    return <PageLoader />
   }
 
   const { document, latest_version } = read

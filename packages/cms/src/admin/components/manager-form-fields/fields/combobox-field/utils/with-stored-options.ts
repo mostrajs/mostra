@@ -6,13 +6,13 @@ import type { ComboboxOption } from "./limit-options"
  *
  * @param options - The combobox's options.
  * @param stored - The values it holds.
- * @param labelOf - Builds the label of a value no option has.
+ * @param labelOf - Builds the label of a value no option has. The value itself when left out.
  * @returns The options, with the missing values first; the same list when none is missing.
  */
 export const withStoredOptions = (
   options: ComboboxOption[],
   stored: string[],
-  labelOf: (value: string) => string
+  labelOf: (value: string) => string = (value) => value
 ): ComboboxOption[] => {
   const missing = stored.filter(
     (value) => !options.some((option) => option.value === value)

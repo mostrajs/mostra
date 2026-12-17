@@ -4,7 +4,7 @@ import { Container, Heading, StatusBadge, Text } from "@medusajs/ui"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import { DocumentFieldValue } from "../common/document-field-value"
 import { EMPTY_FIELD_VALUE } from "../common/utils/format-field-value"
-import type { SectionCard } from "../page-sections/utils/list-section-cards"
+import type { SectionCard } from "./types/section-card"
 
 type SingletonSectionCardProps = {
   card: SectionCard
