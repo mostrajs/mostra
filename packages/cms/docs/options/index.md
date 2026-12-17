@@ -77,7 +77,7 @@ On every save, the server accepts only the values the config lists. With `multip
 
 ## Option errors
 
-Medusa does not start when a field's options break any of these rules:
+The plugin [refuses the config](../getting-started.md#config-errors) when a field's options break any of these rules:
 
 - A field with an empty list: `<type> "<name>" needs options`.
 - An option with an empty value: `<type> "<name>" has an option with an empty value; admin.clearable lets the editor empty the field`.
