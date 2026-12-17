@@ -646,6 +646,23 @@ describe("prepareRegistry", () => {
     ).toMatchObject({ kind: "combobox", multiple: true, max: 3 })
   })
 
+  it("takes admin.clearable with multiple on a column that takes no null, as it has no effect there", () => {
+    const config = configWithModel(
+      defineDocumentModel("test_tagged", { columns: { tags: model.array() } })
+    )
+    config.collections[0].fields!.tags = {
+      type: "combobox",
+      label: "Tags",
+      multiple: true,
+      options: [{ value: "red", label: "Red" }],
+      serverValidation: z.array(z.string()),
+      admin: { clearable: true },
+    }
+    config.collections[0].admin.sections[0].fields.push("tags")
+
+    expect(() => prepareRegistry(config)).not.toThrow()
+  })
+
   it("keeps the options a combobox on an enum column lists", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.difficulty = {

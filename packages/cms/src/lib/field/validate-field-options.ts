@@ -6,9 +6,10 @@ import { validateOptionsHook } from "./validate-options-hook"
 import type { OptionsFieldConfig } from "./types/field-config"
 
 /**
- * Checks a select's or a combobox's options, and that a field with `admin.clearable` has a column that
- * takes `null`. Only a combobox takes its options from a hook: a select shows its few options in a
- * dropdown, with no search and no pages.
+ * Checks a select's or a combobox's options, and that a field of one value with `admin.clearable` has a
+ * column that takes `null`. With `multiple` the key has no effect, so it is not checked. Only a combobox
+ * takes its options from a hook: a select shows its few options in a dropdown, with no search and no
+ * pages.
  *
  * @param column - The field's column.
  * @param override - The field's config.
@@ -23,8 +24,9 @@ export const validateFieldOptions = (
   path: string
 ): void => {
   const { options } = override
+  const isMultiple = override.type === "combobox" && override.multiple
 
-  if (override.admin?.clearable && !column.nullable) {
+  if (override.admin?.clearable && !isMultiple && !column.nullable) {
     throw buildConfigError(
       `${path}: ${override.type} "${name}" takes admin.clearable only on a nullable column`
     )
