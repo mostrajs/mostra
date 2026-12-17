@@ -24,9 +24,12 @@ type ComboboxBinding = {
   chosen: string[]
   /** What the hook gets: a text or `null` for one value, a list for several. */
   stored: string | string[] | null
-  /** The `Combobox`'s own props for the value. */
+  /**
+   * The `Combobox`'s own props for the value. An empty field passes an empty text or list: given
+   * `undefined`, the `Combobox` shows the value it remembers itself.
+   */
   props: {
-    value?: string | string[]
+    value: string | string[]
     onChange: (next?: string | string[]) => void
     displayMode?: "chips"
   }
@@ -67,7 +70,7 @@ const bindCombobox = (
     chosen: value ? [value] : [],
     stored: value,
     props: {
-      value: value ?? undefined,
+      value: value ?? "",
       onChange: (next) =>
         field.onChange(typeof next === "string" && next ? next : null),
     },
