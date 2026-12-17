@@ -2,16 +2,7 @@ import { buildConfigError } from "../../config/build-config-error"
 import { AREAS_RELATION } from "../constants/area-relations"
 import type { ModelDescription } from "../../model/types/model-description"
 import type { RegistryAreaLink } from "../types/area-model"
-
-/**
- * Tells whether a `CHECK` expression names a column as a whole word.
- *
- * @param expression - The expression.
- * @param column - The column name.
- * @returns Whether the expression names it.
- */
-const matchesColumn = (expression: string, column: string): boolean =>
-  new RegExp(`\\b${column}\\b`).test(expression)
+import { matchesColumn } from "./utils/matches-column"
 
 /**
  * Checks the relations between a model with areas and the area model: the cascade of its `mostra_areas`, the

@@ -1,37 +1,12 @@
-import type { RelationshipMetadata } from "@medusajs/framework/types"
 import { getForeignKey } from "@medusajs/framework/utils"
 import type {
   ModelColumn,
   ModelDescription,
   ModelRelation,
-  RelationType,
 } from "./types/model-description"
 import type { DmlModel } from "../config/types/content-type"
-
-type ParsedProperty = {
-  fieldName: string
-  dataType: { name: string; options?: Record<string, unknown> }
-  nullable: boolean
-  defaultValue?: unknown
-  indexes?: { type: string }[]
-}
-
-/** A relation as its `parse` answers it: Medusa's metadata, the model it points at returned by `entity`. */
-type ParsedRelation = RelationshipMetadata & {
-  type: RelationType
-  nullable: boolean
-  entity: () => DmlModel
-}
-
-/**
- * Tells a parsed relation from a parsed column.
- *
- * @param parsed - The result of a property's `parse`.
- * @returns Whether it is a relation.
- */
-const isParsedRelation = (
-  parsed: ParsedProperty | ParsedRelation
-): parsed is ParsedRelation => "entity" in parsed
+import type { ParsedProperty, ParsedRelation } from "./types/parsed-property"
+import { isParsedRelation } from "./utils/is-parsed-relation"
 
 /**
  * Describes a DML model in the terms the registry works with.
