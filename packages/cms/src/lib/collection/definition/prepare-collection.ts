@@ -17,12 +17,12 @@ import { prepareStoreQuery } from "../store/prepare-store-query"
 import type { StoreQueryInput } from "../types/store-query"
 import { validateRelationshipTargets } from "./validate-relationship-targets"
 import { validateSingleton } from "../singleton/validate-singleton"
-import { validateEditMode } from "../edit-mode/validate-edit-mode"
+import { prepareEditMode } from "../edit-mode/prepare-edit-mode"
 import { listEditPlaces } from "../edit-mode/list-edit-places"
 import { validateDocumentScope } from "../validation-scope/validate-document-scope"
 import { validateFirstSaveColumns } from "../singleton/validate-first-save-columns"
 import { validateSectionEdits } from "../edit-mode/validate-section-edits"
-import { validateScopeMode } from "../validation-scope/validate-scope-mode"
+import { prepareScopeMode } from "../validation-scope/prepare-scope-mode"
 import { validateScopeRules } from "../validation-scope/validate-scope-rules"
 import { validateTableColumns } from "../table/validate-table-columns"
 import { validateColumnNames } from "../../model/validate-column-names"
@@ -75,8 +75,8 @@ export const prepareCollection = (
     .map(({ name }) => name)
 
   validateSingleton(config, path)
-  const edit = validateEditMode(config, path)
-  const validationScopeMode = validateScopeMode(config, path)
+  const edit = prepareEditMode(config, path)
+  const validationScopeMode = prepareScopeMode(config, path)
   validateColumnTypes(description, DOCUMENT_COLUMN_TYPES, path)
   validateStatusColumn(description, path)
   validateColumnNames(description, [...DOCUMENT_COLUMNS, AREAS_RELATION], path)

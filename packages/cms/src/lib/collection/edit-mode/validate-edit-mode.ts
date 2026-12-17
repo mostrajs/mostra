@@ -5,34 +5,30 @@ import { validateAllowedValue } from "../../config/validate-allowed-value"
 import { EDIT_MODES } from "../constants/edit-mode"
 
 /**
- * Checks how a collection's document is edited and returns the mode. `admin.edit` is `"page"` or `"drawer"`,
- * `"page"` by default for a list and `"drawer"` for a singleton. A singleton takes no `admin.table`, as it
- * has no table. A drawer, saved live with no status, publish or blocks, takes no drafts, and no areas of a
- * list. A singleton's section with areas opens on a page whatever the mode.
+ * Checks how a collection's document is edited: on a `"page"` or in a `"drawer"`. A singleton takes no
+ * `admin.table`, as it has no table. A drawer, saved live with no status, publish or blocks, takes no drafts,
+ * and no areas of a list. A singleton's section with areas opens on a page whatever the mode.
  *
  * @param config - The collection's config.
+ * @param edit - The edit mode, its default filled in.
  * @param path - Where the config sits, for error messages.
- * @returns The edit mode, its default filled in.
  * @throws When a singleton names a table, or the mode is unknown or does not fit the collection.
  */
 export const validateEditMode = (
   config: CollectionConfig,
+  edit: EditMode,
   path: string
-): EditMode => {
-  const admin = config.admin ?? {}
-
-  if (config.singleton && admin.table !== undefined) {
+): void => {
+  if (config.singleton && config.admin?.table !== undefined) {
     throw buildConfigError(
       `${path}: a singleton takes no admin "table", as it has no table`
     )
   }
 
-  validateAllowedValue(admin.edit, EDIT_MODES, `${path}: admin "edit"`)
-
-  const edit = admin.edit ?? (config.singleton ? "drawer" : "page")
+  validateAllowedValue(edit, EDIT_MODES, `${path}: admin "edit"`)
 
   if (edit !== "drawer") {
-    return edit
+    return
   }
 
   if (config.drafts === true) {
@@ -46,6 +42,4 @@ export const validateEditMode = (
       `${path}: admin "edit" "drawer" cannot have areas, as a drawer has no blocks`
     )
   }
-
-  return edit
 }
