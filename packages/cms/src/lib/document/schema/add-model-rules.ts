@@ -3,7 +3,7 @@ import type { AnyField } from "../../field/types/field"
 import { listModeSchemas } from "./utils/list-mode-schemas"
 import { isChecked } from "./utils/is-checked"
 import { buildRuleValues } from "./build-rule-values"
-import { isObjectPayload } from "./utils/is-object-payload"
+import { isRecord } from "../../../shared/object/is-record"
 
 /**
  * Adds to an object's schema its model's own rules over its fields together. The rule of every save comes
@@ -74,7 +74,7 @@ export const addModelRules = (
     },
     {
       when: (payload) =>
-        isObjectPayload(payload) &&
+        isRecord(payload.value) &&
         !payload.issues.some((issue) => isField(issue.path?.[0])),
     }
   )

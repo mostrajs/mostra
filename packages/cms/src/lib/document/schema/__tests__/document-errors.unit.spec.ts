@@ -9,6 +9,25 @@ describe("formatDocumentErrors", () => {
       ])
     ).toBe("title: Required\nInvalid input")
   })
+
+  it("writes a message with line breaks in one line", () => {
+    expect(
+      formatDocumentErrors([
+        { path: "title", message: "Too long.\r\n  Use 60 characters.\n" },
+      ])
+    ).toBe("title: Too long. Use 60 characters.")
+  })
+
+  it("marks with an empty path only a general message that reads as a field's error", () => {
+    expect(
+      formatDocumentErrors([
+        { path: "", message: "title: and description must differ" },
+        { path: "", message: "The title and the description must differ" },
+      ])
+    ).toBe(
+      ": title: and description must differ\nThe title and the description must differ"
+    )
+  })
 })
 
 describe("parseDocumentErrors", () => {
@@ -17,6 +36,15 @@ describe("parseDocumentErrors", () => {
       { path: "title", message: "Required" },
       { path: "sections.2.title", message: "Use at least 3 characters" },
       { path: "", message: "Invalid input" },
+    ]
+
+    expect(parseDocumentErrors(formatDocumentErrors(errors))).toEqual(errors)
+  })
+
+  it("reads back a general message that starts as a field's error or as a marked one", () => {
+    const errors = [
+      { path: "", message: "title: and description must differ" },
+      { path: "", message: ": is not allowed in a title" },
     ]
 
     expect(parseDocumentErrors(formatDocumentErrors(errors))).toEqual(errors)

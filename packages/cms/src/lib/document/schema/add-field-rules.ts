@@ -4,7 +4,7 @@ import { isChecked } from "./utils/is-checked"
 import { findFieldMessage } from "./utils/find-field-message"
 import { isInEmptyScope } from "../validation-scope/is-in-empty-scope"
 import { isRefusedByColumn } from "../../field/required/utils/is-refused-by-column"
-import { isObjectPayload } from "./utils/is-object-payload"
+import { isRecord } from "../../../shared/object/is-record"
 
 /**
  * Adds to an object's schema the check of each field that a type cannot say, as `findFieldMessage`
@@ -44,7 +44,7 @@ export const addFieldRules = (
                 (issue.input as Record<string, unknown>)[field.name],
                 rules
               ),
-            when: isObjectPayload,
+            when: (payload) => isRecord(payload.value),
           }
         ),
       schema

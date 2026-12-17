@@ -466,6 +466,10 @@ describe("buildDocumentSchema", () => {
   it("refuses a body that is not an object", () => {
     expect(pathsOf(errorsOf("soup"))).toEqual([""])
   })
+
+  it("refuses a list with one error, none for the fields it cannot have", () => {
+    expect(pathsOf(errorsOf([]))).toEqual([""])
+  })
 })
 
 /**
