@@ -22,7 +22,7 @@ export type PrepareCmsVersionSnapshotInput = {
   collection: string
   /**
    * The document the version records: a body over the stored document, the rows as read after a
-   * publish, or a restored snapshot.
+   * publish, or a restored snapshot. Before a publish, the snapshot to publish.
    */
   document: Record<string, unknown>
   /**
@@ -189,7 +189,9 @@ const reportLeftOut = (
  *
  * The snapshot keeps the collection's fields only, every other column left out, and each area the
  * document holds, its blocks at any depth as `buildBlockSnapshot` keeps them, so a version holds what a
- * write body may hold. A restored snapshot is filtered through the current config the same way: the
+ * write body may hold. So a snapshot recorded under an earlier config loses the fields and the areas the
+ * config no longer has, in its blocks too, and a block of a type its area no longer allows keeps its id and
+ * type. A restored snapshot is filtered through the current config the same way: the
  * keys it loses - a column no longer configured - and the blocks, at any depth, of a type their area no
  * longer allows are left out, each kind logged once at `warn`. Values are compared as JSON stores them,
  * whatever the order of their keys, which a `jsonb` snapshot does not keep, an area left out as an empty

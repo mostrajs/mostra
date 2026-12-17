@@ -2483,6 +2483,55 @@ medusaIntegrationTestRunner({
         ])
       })
 
+      it("publishes a draft recorded before a field and an area left the config, without them", async () => {
+        const headers = await createAdminHeaders(getContainer())
+        const id = await createRecipe(headers)
+        await post(
+          id,
+          {
+            sections: [{ mostra_block_type: "step", heading: "Chop" }],
+            mostra_base_version: 1,
+          },
+          headers
+        )
+        const cms = getContainer().resolve<CmsModuleService>(CMS_MODULE)
+        const [draft] = await cms.listMostraCmsVersions({
+          collection: "recipe",
+          document_id: id,
+          latest: true,
+        })
+        const [step] = (draft.snapshot as { sections: object[] }).sections
+
+        await cms.updateMostraCmsVersions({
+          id: draft.id,
+          snapshot: {
+            ...draft.snapshot,
+            subtitle: "Old",
+            aside: [{ mostra_block_type: "step", heading: "Old" }],
+            sections: [{ ...step, color: "red" }],
+          },
+        })
+
+        const published = await post(
+          `${id}/publish`,
+          { mostra_base_version: 2 },
+          headers
+        )
+
+        expect(published.status).toBe(200)
+        expect(published.data.document).toMatchObject({
+          mostra_status: "published",
+          sections: [expect.objectContaining({ heading: "Chop" })],
+        })
+        expect(published.data.latest_version.snapshot).not.toHaveProperty(
+          "subtitle"
+        )
+        expect(published.data.latest_version.snapshot).not.toHaveProperty(
+          "aside"
+        )
+        expect(await content.listTestSteps({})).toHaveLength(1)
+      })
+
       it("restores an older version as a new draft, the published row left to the store", async () => {
         const headers = await createAdminHeaders(getContainer())
         const id = await createRecipe(headers)

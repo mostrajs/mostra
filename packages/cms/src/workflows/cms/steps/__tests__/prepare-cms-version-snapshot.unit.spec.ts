@@ -133,6 +133,58 @@ describe("prepareCmsVersionSnapshotStep", () => {
     )
   })
 
+  it("leaves out the fields and areas the config no longer has, in blocks too, without a log", async () => {
+    const { snapshot, logger } = await runStep({
+      document: {
+        title: "Soup",
+        subtitle: "Old",
+        aside: [{ id: "tstep_2", mostra_block_type: "step" }],
+        sections: [
+          {
+            id: "tstep_1",
+            mostra_block_type: "step",
+            heading: "Chop",
+            color: "red",
+            notes: [{ id: "ttip_1", mostra_block_type: "tip" }],
+            tips: [
+              {
+                id: "ttip_2",
+                mostra_block_type: "tip",
+                text: "Sharp",
+                color: "red",
+              },
+            ],
+          },
+        ],
+      },
+    })
+
+    expect(snapshot).toEqual({
+      title: "Soup",
+      sections: [
+        {
+          id: "tstep_1",
+          mostra_block_type: "step",
+          heading: "Chop",
+          tips: [{ id: "ttip_2", mostra_block_type: "tip", text: "Sharp" }],
+        },
+      ],
+    })
+    expect(logger.warn).not.toHaveBeenCalled()
+  })
+
+  it("keeps a block whose type its area no longer allows, with its id and type only", async () => {
+    const { snapshot } = await runStep({
+      document: {
+        sections: [{ id: "ttip_1", mostra_block_type: "tip", text: "Sharp" }],
+      },
+    })
+
+    expect(snapshot.sections).toEqual([
+      { id: "ttip_1", mostra_block_type: "tip" },
+    ])
+  })
+
   describe("areas", () => {
     const stored = {
       title: "Soup",
