@@ -238,7 +238,8 @@ such as a file name or `--headed`, and `test:admin:report`, which opens the repo
      |---|---|
      | `lists/edit-on-page` | a save of one section sends nothing of the other |
      | `lists/drafts` | a document is created, saved and published. A changed block is sent with its area and no field |
-     | `singletons/edit-in-drawers` | each section is saved alone, the first time too |
+     | `singletons/edit-by-section` | a section on its own page and one in a drawer are saved alone, the first time too |
+     | `singletons/section-addresses` | each section opens by its own address alone |
      | `singletons/edit-on-page` | a question is saved after the title without a reload, and alone |
      | `saving/changed-fields` | a second save without a reload sends only what changed since the first. A drawer saved without a change sends every field it shows |
      | `saving/slug` | an emptied slug follows the new title and is saved with it |

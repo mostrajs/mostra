@@ -185,8 +185,8 @@ Paths are written from `packages/cms/`.
   document, as "required to publish" would mean nothing otherwise. A new document of a list is checked
   whole too, as one form creates it.
 - **E5. Every section has its card on the route's page (user, 2026-12-15).** The mode decides only what
-  **Edit** opens. This replaces S7 of sub-singleton-areas, one card without values for a singleton edited
-  on its page. A singleton then looks the same in every mode.
+  **Edit** opens. This replaces the first form of S7 of sub-singleton-areas, one card without values for a
+  singleton edited on its page. A singleton then looks the same in every mode.
 - **E6. A section with its own `"page"` opens on a page of its own (user, 2026-12-15).** **Edit** opens what
   its card shows and nothing else, as a drawer does and as the cards of Medusa's **Settings > Store** do.
   The page is at `/app/cms/<route>/<collection>/singleton/<section>`, under the address of the
@@ -212,8 +212,8 @@ Paths are written from `packages/cms/`.
     would pass while section B is incomplete, and then refuse the save of section B.
 - **E9. A section with areas always opens on a page, with no setting (user, 2026-12-15).** A drawer has no
   blocks, so the config has nothing to choose there. The option is for a section without areas, such as
-  one with a long text. This replaces S2 of sub-singleton-areas, where Medusa did not start until a
-  singleton with areas set `"page"`.
+  one with a long text. This replaces the first form of S2 of sub-singleton-areas, where a
+  singleton with areas had to set `"page"`.
   - Rejected: no option at all, areas alone deciding. A long text without areas may need a page too.
 - **E10. The config says what a save checks, and the client names nothing (user, 2026-12-15).** The fields
   and areas in the body give the scopes, as the config places each of them in one. Each such scope is
@@ -230,10 +230,10 @@ Paths are written from `packages/cms/`.
   - Rejected: any text, encoded in the address. A link a host writes by hand stays as plain as a slug.
 - **E12. A rule that reads several scopes takes `null` (user, 2026-12-15).** A scope nobody has filled
   gives the rule `null`. When the rule's object does not accept it, Zod never runs the rule and a broken
-  rule passes. So Medusa does not start when a rule of a singleton names fields of more than one scope and
+  rule passes. So the plugin refuses a config where a rule of a singleton names fields of more than one scope and
   one of those fields does not accept `null`.
   - Rejected: the same only in the docs. The failure is silent.
-  - **A rule inside one scope is not checked at start (user, 2026-12-16).** A rule over a part with
+  - **A rule inside one scope is not checked with the config (user, 2026-12-16).** A rule over a part with
     `validationScope` that does not take `null` refuses the save of the empty part with Zod's message. In a list
     it refuses the saves of other scopes too, while the stored part is empty. The failure shows at the save, so
     the plugin describes it on `serverValidation` and does not refuse the config.
@@ -382,7 +382,7 @@ Without the key on **Delivery**, the body with `title` alone gets 400 at `days`.
 
 **How it is built**
 
-- The start already walks every section to check its names. It also places each name in its scope, and
+- The registry already walks every section to check its names. It also places each name in its scope, and
   keeps them as `validationScopes`, a list of scopes with their names. One scope has every name with
   `"document"`. The projection for the Admin carries the same list, so the Admin works out no scope itself.
 - `listCheckedNames` in `src/lib/document/` turns names into the names to check: every name of each scope that
@@ -418,7 +418,8 @@ What the server checks, whatever the client:
 |---|---|
 | The type and format of every sent value, unknown keys, and the features of a rich text | every save |
 | The required fields and the rules | by the table above |
-| The blocks of every sent area, at any depth, with their required fields and `minRows` and `maxRows` | every save |
+| The blocks of every sent area, at any depth, with the fields that every save requires | every save |
+| `minRows` and `maxRows` of every sent area, at any depth, and the fields that only a publish requires | every save without drafts. With drafts, a publish alone |
 | The number of blocks of an unsent area | a save of a singleton that touches its scope |
 | A unique value taken by another document, a media value without a record, a relation to a missing document | every save that sends the value |
 | A second document of a singleton, and a delete of its document | always refused |
@@ -539,7 +540,11 @@ admin: {
 }
 ```
 
-Start errors:
+Config errors:
+
+The plugin checks the config when the CMS is first used, not when Medusa starts. So Medusa starts with a config
+the plugin refuses, and every CMS route then answers the error. Only the table names are checked at start, until
+[sub-config-start-check](./2026-11-21-sub-config-start-check.md) is built.
 
 - A section with areas that names `"drawer"`: `<path>: admin section [<index>] has areas, so it takes no
   "edit" "drawer", as a drawer has no blocks`.
@@ -653,8 +658,8 @@ the stored `document`.
 | The same rule with its `path` in B | A saves, and the next save of B is refused until the rule passes | unit test of the step |
 | The same rule with its `path` in B, in a list | 400 at the field | unit test of the step |
 | A rule whose issue names no field | 400 at every save, shown in the toast | unit test of the step |
-| A rule of a singleton over two scopes that does not accept `null` | Medusa does not start, and the message names the field | registry unit test |
-| The same rule with `z.coerce.string()` or `.catch()` on the field | Medusa starts, and the rule runs | registry unit test, unit test of `isReadableByRule` |
+| A rule of a singleton over two scopes that does not accept `null` | the config is refused, and the message names the field | registry unit test |
+| The same rule with `z.coerce.string()` or `.catch()` on the field | the config is taken, and the rule runs | registry unit test, unit test of `isReadableByRule` |
 | A rule of a singleton over A and B, whose stored value in B is an option the config has dropped, and a save of A | the rule runs with `null` for that field | unit test of the step |
 | A drawer of A whose field a rule compares with a stored field of B | the live validation compares it with the stored value, and shows no false error | HTTP test of the `validate` route |
 | A component that reads a field of another section | it gets the stored value, or an empty one before the first save | unit test of the document's value, Admin walkthrough |
@@ -680,7 +685,7 @@ the stored `document`.
 | Risk / failure scenario | Severity | Affected area | Mitigation | Residual risk |
 |---|---|---|---|---|
 | A storefront reads a required field that is empty and breaks | medium | storefront | `docs/store-api.md` and `docs/fields.md` say that a field may be empty, and the changeset names the change | a storefront written before the change |
-| A singleton that starts today does not start after the update: a key such as `shippingReturns`, a `NOT NULL` column with sections in several drawers, or a rule over two scopes that does not accept `null` | medium | host's backend | each message says what to change, and the changeset lists the three cases | a host that updates without reading it |
+| The plugin refuses a singleton after the update that it takes today: a key such as `shippingReturns`, a `NOT NULL` column with sections in several drawers, or a rule over two scopes that does not accept `null` | medium | host's backend | each message says what to change, and the changeset lists the three cases | a host that updates without reading it |
 | A change to the forms breaks the edit of lists, which share them | high | Admin | Phase 2 has two parts, the sections and then the changed scopes, and each ends in a walkthrough of every kind of list | a case the walkthrough misses |
 | A host's `validate` hook reads a field from the body that a save from the Admin no longer sends | medium | host's backend | `docs/events-and-hooks.md` says to read the stored document under the body, with an example, and the changeset names the change | a handler that skips its check in silence |
 | A new required field in the config of a list no longer blocks the save of the documents that miss it | low | content | `docs/fields.md` says when a required field is checked, and `"document"` keeps the earlier behavior | an old document stays without the field until its scope changes |
@@ -693,7 +698,8 @@ the stored `document`.
 **Rollout:** the phases go out in one release, and each one leaves the repository working. Without `edit`
 on a section, every singleton without areas keeps its mode. The check by scope and the cards of E5 apply to
 every host at once. A host that wants the earlier check sets `validationScope: "document"`. The three
-configs of the second risk above may stop a host that starts today. No migration is needed.
+configs of the second risk above may be refused in a host that works today, and its CMS routes then answer the
+error. No migration is needed.
 
 **Rollback:** on the earlier version, a host removes `edit` and `validationScope` from its config and sets
 `"page"` on a singleton with areas. The earlier version checks the whole document again, so a singleton saved
@@ -730,7 +736,7 @@ block each other. The host moves such a singleton to `admin.edit: "page"` and fi
 - [ ] A part that is a scope of its own names the fields it needs, and their labels say when they are required.
 - [ ] A list, with drafts and without, in a drawer and on its page, looks as before and saves every change.
 - [ ] While an action on a document runs, its form is locked and says so, and a toast gives the result.
-- [ ] Medusa does not start with a config this spec refuses, and the message says what to change.
+- [ ] With a config this spec refuses, the first use of the CMS answers an error, and the message says what to change.
 
 ## Phasing
 
@@ -1042,7 +1048,7 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
 
 #### 4b The config opens
 
-3. **P4.3 - `edit` on a section, and what the start refuses**
+3. **P4.3 - `edit` on a section, and what the config check refuses**
    - **Outcome:** E1, E7, E9 and E11 in the config.
    - **Areas:** `src/lib/config/types/layout.ts`, `src/lib/layout/prepare-field-sections.ts`,
      `src/lib/collection/validate-edit-mode.ts`, new `src/lib/collection/validate-section-edits.ts` and
@@ -1054,7 +1060,7 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
      `prepareSectionEdit` in `src/lib/layout/` works out `edit` and `sharesPage` of one section. The settings of
      the browser tests get a section in a drawer, one on its own page and one on the singleton's page.
    - **Verification:** registry unit tests: each cell of the table in "Contracts", and each error. A list's
-     section keeps any key. The FAQ of the test module, whose title is `NOT NULL`, still starts. A browser test
+     section keeps any key. The FAQ of the test module, whose title is `NOT NULL`, still passes. A browser test
      of a section on its own page: the card that opens it, its save, and the singleton's page without it.
    - **Verified:** 2026-12-15, the unit tests, both typechecks and all 30 browser tests pass.
 
@@ -1072,7 +1078,7 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
    - **Areas:** `.changeset/`.
    - **Changes:** one changeset for `@mostrajs/cms` with areas in singletons, `edit` on a section,
      `validationScope`, the export of `SINGLETON_ID`, the check by scope, what a `validate` hook gets,
-     what an incomplete document means for a storefront, when a model's rule now runs, and the four configs that no longer start:
+     what an incomplete document means for a storefront, when a model's rule now runs, and the four configs the plugin now refuses:
      the three of the risk table and a model's rule with a transform or a preprocess around its `z.object()`.
    - **Verification:** a review with `codee-medusa-plugin-delivery`.
 
@@ -1102,3 +1108,4 @@ request, and go out in a pull request of their own, as SDLC.md says (user, 2026-
 - 2026-12-16 - Review: a field with its `defaultValue` counts as empty in a part that is a scope of its own (E15).
 - 2026-12-16 - Review: Zod says whether a rule runs with `null`, a stored value a rule cannot read is `null` for it, and a model's rule is a `z.object()` with nothing around it (E12).
 - 2026-12-17 - Review: a form is locked while an action on a document runs, and every action shows a loader and a toast (E20).
+- 2026-12-17 - Review: with drafts, only a publish checks `minRows`, `maxRows` and the fields it requires, and a refused config answers its error at the first use of the CMS.

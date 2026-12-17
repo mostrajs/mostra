@@ -11,12 +11,12 @@
 A singleton cannot have areas today, so a one-of-a-kind page with repeating sections, such as an FAQ or a
 legal page, cannot be a singleton. A store moving from Sanity hit this in six of its eleven singletons
 (feedback, 2026-12-13). This sub-spec lets a singleton take `admin.edit`, as a list does: `"drawer"`, today's cards and drawers,
-stays the default, and `"page"` edits the singleton on a document page with all its sections and one
-**Save**. Areas need `"page"`, in a singleton as in a list. Drafts stay out.
+stays the default, and `"page"` edits the singleton on a document page with one **Save**. A section with
+areas is edited on a page in either mode. Drafts stay out.
 
 ## Problem
 
-`validateSingleton` refuses a singleton with areas at start: `a singleton cannot have areas`. Two
+`validateSingleton` refuses a singleton with areas: `a singleton cannot have areas`. Two
 decisions stand behind the rule (sub-singletons, "Target Behavior", user, 2026-11-18):
 
 - Areas are for content (D4), and a singleton was meant for settings, such as a footer or contact data.
@@ -79,16 +79,16 @@ nothing creates the first document once **Create** is hidden.
 ## Target Behavior
 
 - A singleton takes `admin.edit`. Left out, it is `"drawer"`, and the singleton works as today.
-- A singleton with `edit: "page"` may have areas. Medusa does not start when a singleton has areas
-  without `edit: "page"`, and the message says to set it.
+- A singleton may have areas in either mode. A section with areas always opens on a page (S2).
 - A singleton with `edit: "page"` opens on the document page at `/app/cms/<route>/<collection>/singleton`:
   the word `singleton` stands in place of the id, which the singleton may not have yet. The page shows
-  every section of its form in its column, fields and areas, and one **Save**, as a document of a list
-  does.
-- Before the first save, the page shows each field's empty value and each area without blocks. The first
-  **Save** creates the document with its fields and its blocks. Every later **Save** updates it.
-- When a required field is empty, the server refuses the save, the first one included. Each error shows
-  at its field, and what the editor typed stays.
+  every section that names no `edit` of its own, in its column, with its fields and areas, and one
+  **Save**.
+- Before the first save, the page shows the default of each field and each area without blocks. The first
+  **Save** creates the document with the validation scopes the editor changed. Every later **Save**
+  updates it.
+- When a required field of a changed scope is empty, the server refuses the save, the first one included.
+  Each error shows at its field, and what the editor typed stays.
 - When another editor saved first, the server refuses the create. The page shows the server's message
   with **Reload**, and what the editor typed stays until they click it. **Reload** opens the page with
   the stored document.
@@ -96,8 +96,8 @@ nothing creates the first document once **Create** is hidden.
 - The page has no action menu, so it offers no **Delete**. The server refuses to delete a singleton's
   document, as it does today.
 - A host's widget links to the page with `SINGLETON_ID`, exported from `@mostrajs/cms/admin-extensions`.
-- A route's page shows such a singleton as one card, with its singular label and **Edit**, which opens
-  its page. The route's page keeps its other entries, its child routes and its widgets.
+- A route's page shows a card per section in either mode, with the section's values and **Edit** (S7). The
+  route's page keeps its other entries, its child routes and its widgets.
 - The Store API reads a singleton with areas as it reads any document: the list route returns the
   document, and its areas when `fields` asks for them (D10).
 
@@ -107,21 +107,24 @@ nothing creates the first document once **Create** is hidden.
 
 - **S1. A singleton takes `admin.edit` (user, 2026-12-14).** `"drawer"` draws a card per section, each
   edited in a drawer, as today, and is the default for a singleton, so no host's config changes.
-  `"page"` edits the singleton on a document page, with every section and one **Save**. A list keeps
-  `"page"` as its default.
+  `"page"` edits the singleton on a document page, with one **Save** for every section that names no `edit`
+  of its own. A list keeps `"page"` as its default.
   - Rejected: the mode chosen by the config, areas meaning a page. It hides the behavior, and a
     singleton without areas could not choose the page.
   - Rejected: a focus modal for a section that holds an area, the cards kept. It keeps one save per
     section, but the singletons that need areas hold content, which established CMSs edit in one form.
-- **S2. Areas need `edit: "page"`, in a singleton as in a list (user, 2026-12-14).** The rule
-  `admin "edit" "drawer" cannot have areas` covers both, and `a singleton cannot have areas` goes away.
-  A collection with `edit: "drawer"` still takes no areas.
+- **S2. A singleton takes areas in either mode, and a section with areas opens on a page (user, 2026-12-14,
+  changed 2026-12-15).** A drawer has no blocks. With `admin.edit: "drawer"`, a section with areas gets a page of
+  its own, with nothing set in the config. `a singleton cannot have areas` goes away. A list with
+  `edit: "drawer"` still takes no areas. Detail: [sub-section-edit-mode](./2026-12-15-sub-section-edit-mode.md), E9.
+  - Rejected: areas only in a singleton with `edit: "page"`. One area would move every section out of its
+    drawer.
 - **S3. No drafts here (user, 2026-12-14).** A singleton's save stays live at once, `edit: "page"`
   included. Drafts for a singleton are a later sub-spec.
 - **S4. The first save of the page creates the document, as the drawer's does (user, 2026-12-14).** The
-  page opens with empty values before the singleton has a document, and its first **Save** sends a
-  create with the fields and the areas. When another editor saved first, the server refuses the
-  create, and the page shows the message with **Reload**, as it does for a save from an outdated form.
+  page opens with the defaults of the fields before the singleton has a document, and its first **Save**
+  sends a create with the validation scopes the editor changed. When another editor saved first,
+  the server refuses the create, and the page shows the message with **Reload**, as it does for a save from an outdated form.
   - Rejected: reading the document again at once, so the next **Save** updates it. The editor's form
     would compare their empty areas with the stored ones and send them as changed, so the save would
     delete the other editor's blocks.
@@ -142,11 +145,14 @@ nothing creates the first document once **Create** is hidden.
   `admin.actions` stay refused, as a singleton has no table and its page has no collection header. Every
   section of a singleton still needs a `label`, with either mode, so a switch between the modes never
   breaks the config. The label titles the section, and with `"drawer"` its card and its drawer too.
-  - Rejected: a `label` only with `"drawer"`, as in a list. A singleton with `"page"` and a section
-    without a label would stop the start once switched to `"drawer"`.
-- **S7. A route's page shows a singleton edited on a page as a card (user, 2026-12-14).** The card holds
-  the singleton's singular label and **Edit**, which opens `/app/cms/<route>/<collection>/singleton`. It
-  stands in the main column, in the route's order. The route's page stays as it is for every route.
+  - Rejected: a `label` only with `"drawer"`, as in a list. The plugin would refuse a singleton with `"page"`
+    and a section without a label once it is switched to `"drawer"`.
+- **S7. A route's page shows a card per section, also for a singleton edited on its page (user, 2026-12-14,
+  changed 2026-12-15).** Each card is in its section's column and shows the section's values. **Edit** of a section
+  that shares the singleton's page opens `/app/cms/<route>/<collection>/singleton`. Detail:
+  [sub-section-edit-mode](./2026-12-15-sub-section-edit-mode.md), E5 and E6.
+  - Rejected: one card without values for the whole singleton. The same singleton would look different in each
+    mode.
   - Rejected: the form itself at `/app/cms/<route>` when the route shows that singleton alone. It saves
     a click, but gives one form two addresses and makes the route's page draw a different thing by the
     number of its entries.
@@ -168,21 +174,22 @@ change sits in the config checks and the Admin:
   too, and `validateSingleton` no longer refuses areas. `prepareCollection` fills `admin.edit` with
   `"drawer"` for a singleton, so the projection always carries the mode.
 - **The document page** at `src/admin/routes/cms/[slug]/[collection]/[id]/page.tsx` serves both kinds
-  of collection. For a list, `[id]` is the document's id, as today. For a singleton with `edit: "page"`,
-  `[id]` is `singleton`, and the page reads the document as the route's page does, through
-  `useSingletonDocuments`, then renders `DocumentEditForm` with the document or `null`. No new Admin
-  route. The page passes `latestVersion` as `null`, as a singleton has no versions (S3). It keys the
-  form by the document's id, and by `SINGLETON_ID` before the first save.
-- **`DocumentEditForm`** takes `document: AdminDocument | null`. With `null`, it starts from the empty
-  values. A hook, `useDocumentSave` in `document-edit-form/hooks/`, sends a create while the document
-  does not exist and an update once it does. The body of the create comes from `buildCreatePayload` in
-  `document-edit-form/config.ts`: the fields that are not `null`, and every area. `DocumentDrawerForm`
-  takes its create body from the same function. The header draws no action menu for a singleton.
+  of collection. For a list, `[id]` is the document's id, as today. For a singleton with sections that share
+  its page, `[id]` is `singleton`, and the page renders `SingletonEditForm`. This component reads the document
+  through `useSingletonDocument`, then renders `DocumentEditForm` with the document or `null`. It passes
+  `latestVersion` as `null`, as a singleton has no versions (S3). The form's key has the singleton's slug, the
+  keys of its sections and how many times the form asked to open anew. It leaves out the document's id, so the
+  first save keeps the form open.
+- **`DocumentEditForm`** takes `document: AdminDocument | null`. With `null`, it starts from the defaults of
+  its fields. A hook, `useDocumentSave` in `document-edit-form/hooks/`, sends a create while the document
+  does not exist and an update once it does. The body of a create has the validation scopes the editor changed,
+  each whole. An empty field goes as `null`, so the server does not give it its default. `DocumentDrawerForm`
+  sends the same body. The header draws no action menu for a singleton.
   `LayoutComposer` takes `disableWidgets` while the document does not exist. The history and the version
   view need drafts, so a singleton never shows them.
 
-After its own create, the page reads the singleton again, and the form opens anew under the new id with
-the values the editor saved. When the create is refused because the document exists, the page reads
+After its own create, the page reads the singleton again, and the form stays open. Its next save is an update, as
+the answer gave the document's id. When the create is refused because the document exists, the page reads
 nothing, and the form shows `StaleVersionAlert` with the server's message. Its **Reload** reads the
 singleton again, and the form opens with the stored document. The dashboard's query client does not
 refetch on focus, so the document under the form changes only after the editor's save or **Reload**.
@@ -192,8 +199,8 @@ a ULID, such as `tset_01J...`. The word lives in one constant, `SINGLETON_ID`. T
 builds the address with it, and the document page reads the address with it. A host's widget builds
 the address with it too (S8).
 
-The drawer of a singleton's section, at `@sections/[singleton]/[section]/edit`, opens only for a
-singleton with `edit: "drawer"`.
+The drawer of a singleton's section, at `@sections/[singleton]/[section]/edit`, opens only for a section
+edited in a drawer.
 
 ## Data Model and Persistence
 
@@ -212,12 +219,16 @@ Configuration, in `CollectionConfig.admin`:
 | `table` | allowed | refused |
 | `actions` | allowed | refused |
 | `sections[].label` | optional | required |
-| `areas` | needs `"page"` | needs `"page"` |
+| `areas` | needs `"page"` | in either mode, its section opens on a page |
 
-Start errors:
+Config errors:
 
-- A singleton with areas and no `edit: "page"`:
-  `<path>: a singleton with areas needs admin "edit" "page", as a drawer has no blocks`.
+The plugin checks the config when the CMS is first used, not when Medusa starts. So Medusa starts with a config
+the plugin refuses, and every CMS route then answers the error. Only the table names are checked at start, until
+[sub-config-start-check](./2026-11-21-sub-config-start-check.md) is built.
+
+- A singleton's section with areas that names `edit: "drawer"` is refused, with the message in "Contracts" of
+  `sub-section-edit-mode`.
 - A singleton with `admin.table`: `<path>: a singleton takes no admin "table", as it has no table`. This
   replaces `a singleton takes no admin "edit" or "table"`.
 - An unknown `admin.edit` on a singleton gets the message a list gets: `admin "edit" needs "page" or
@@ -257,11 +268,11 @@ constant breaks no host, while changing the shape of the address does.
 
 | Scenario | Expected behavior | Verification |
 |---|---|---|
-| A singleton with areas and no `admin.edit` | Medusa does not start, the message says to set `"page"` | registry unit test |
-| A singleton with `edit: "drawer"` and areas | Medusa does not start, with the same message | registry unit test |
-| A singleton with `edit: "page"` and `drafts: true` | Medusa does not start, as today | registry unit test |
-| A singleton with `admin.table`, with either mode | Medusa does not start | registry unit test |
-| A section without a label in a singleton with `edit: "page"` | Medusa does not start, as with `"drawer"` | registry unit test |
+| A singleton with areas and no `admin.edit` | its section with areas opens on a page of its own, and the others in drawers | registry unit test |
+| A singleton with `edit: "drawer"` and areas | the same | registry unit test |
+| A singleton with `edit: "page"` and `drafts: true` | the config is refused, as today | registry unit test |
+| A singleton with `admin.table`, with either mode | the config is refused | registry unit test |
+| A section without a label in a singleton with `edit: "page"` | the config is refused, as with `"drawer"` | registry unit test |
 | A singleton without `admin.edit` and without areas | works as today: cards and drawers | registry unit test, existing HTTP tests |
 | The first save of a singleton with areas | the document is created with its fields, area rows and blocks | HTTP test |
 | A save that sends one area alone | that area is written, the fields and the other areas stay | HTTP test |
@@ -269,10 +280,10 @@ constant breaks no host, while changing the shape of the address does.
 | A save with a required field empty, once the document exists | 400, the error shows at its field, and what the editor typed stays | Admin walkthrough |
 | A second editor saves the page for the first time after the first editor's save | the create answers 400, the page shows the message with **Reload**, and what the editor typed stays until they click it | HTTP test for the 400, Admin walkthrough for the page |
 | Two first saves at the same moment | both may pass, as the create reads the count before it writes and the host's table has no constraint, as with `sub-singletons` | none, a known limit |
-| The drawer of a section, opened by its address, for a singleton with `edit: "page"` | the error boundary | Admin walkthrough |
+| The drawer of a section, opened by its address, for a section edited on a page | the error boundary | Admin walkthrough |
 | A delete of the singleton's document through the API | 400, as today | existing HTTP test |
 | The store lists a singleton with `fields` that read its areas | the document with its areas | HTTP test |
-| `/app/cms/<route>/<collection>/singleton` for a list, a singleton with `edit: "drawer"`, or a collection the route does not show | the dashboard's error boundary, naming the collection | Admin walkthrough |
+| `/app/cms/<route>/<collection>/singleton` for a list, a singleton without a section that shares its page, or a collection the route does not show | the dashboard's error boundary, naming the collection | Admin walkthrough |
 | `/app/cms/<route>/<collection>/<id>` for a singleton, with its real id | the error boundary, as a singleton opens only through `singleton` | Admin walkthrough |
 
 ## Risks, Rollout, and Rollback
@@ -289,7 +300,7 @@ constant breaks no host, while changing the shape of the address does.
 page on with `edit: "page"`, adds the area relations to its models and generates the migration.
 
 **Rollback:** a host removes `edit: "page"` and its singleton's areas, or stays on the earlier version.
-On an earlier version, a singleton with areas stops the start, so the host removes them first. The rows
+An earlier version refuses a singleton with areas, so the host removes them first. The rows
 of its areas stay in its tables until the host drops them.
 
 ## Dependencies
@@ -302,7 +313,7 @@ of its areas stay in its tables until the host drops them.
 
 ## Acceptance Criteria
 
-- [ ] A singleton with `edit: "page"` and areas starts, and one with areas without it does not.
+- [ ] The config takes a singleton with areas in either mode, and its section with areas opens on a page.
 - [ ] A singleton without `admin.edit` works as before, its cards and drawers unchanged.
 - [ ] The singleton's page creates the document with its blocks on the first save, and updates it after.
 - [ ] A first save refused because the document exists shows **Reload**, and keeps what the editor
@@ -329,6 +340,9 @@ tests of 1a pass. The walkthrough of 1b passes in the first host.
 - **1c Release.** A changeset.
 
 ## Implementation Plan
+
+The steps say what each of them built. `sub-section-edit-mode` and `sub-default-values` changed some of it later: S2,
+S7, the form's key and the body of a create. The sections above describe the result.
 
 ### Phase 1
 
@@ -484,3 +498,4 @@ changes S2 and S7 here: the mode is set per section, and each section has its ca
 - 2026-12-14 - Review: a refused first save shows **Reload** (S4), `SINGLETON_ID` is exported to hosts (S8), and the breadcrumbs stay those of a document page.
 - 2026-12-15 - Scope: the walkthrough added P1.10, the required fields of blocks without drafts and `updated_at` at every save.
 - 2026-12-15 - Scope: the docs and the changeset moved to `sub-section-edit-mode`, which sets the mode per section.
+- 2026-12-17 - Review: areas in either mode (S2) and a card per section (S7), as `sub-section-edit-mode` decided, and a refused config answers its error at the first use of the CMS.
