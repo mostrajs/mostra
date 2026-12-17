@@ -50,6 +50,21 @@ const findWantedValue = (
 }
 
 /**
+ * Lists the texts the rows hold in a column.
+ *
+ * @param rows - The rows read.
+ * @param column - The column.
+ * @returns The texts, without an empty column's `null`.
+ */
+const listTextValues = (
+  rows: Record<string, unknown>[],
+  column: string
+): string[] =>
+  rows
+    .map((row) => row[column])
+    .filter((value): value is string => typeof value === "string")
+
+/**
  * Reads which values of the collection's unique columns are taken by live documents.
  *
  * A column with a submitted value is looked up by that value. An empty slug column is looked up by the slug
@@ -86,15 +101,12 @@ export const listCmsTakenValuesStep = createStep(
       { select: collection.unique }
     )
 
-    return new StepResponse<TakenValues>(
-      Object.fromEntries(
-        collection.unique.map((column) => [
-          column,
-          rows
-            .map((row) => row[column])
-            .filter((value): value is string => typeof value === "string"),
-        ])
-      )
-    )
+    const taken: TakenValues = {}
+
+    for (const column of collection.unique) {
+      taken[column] = listTextValues(rows, column)
+    }
+
+    return new StepResponse<TakenValues>(taken)
   }
 )

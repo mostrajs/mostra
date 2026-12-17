@@ -138,6 +138,20 @@ const buildNotFoundError = ({
 }
 
 /**
+ * Lists the area rows of a document with what places them alone. A save needs no more of them, and their
+ * blocks are in the document's areas already.
+ *
+ * @param row - The document as Query reads it.
+ * @returns The rows, without their blocks and other columns.
+ */
+const listAreaPlaces = (row: Record<string, unknown>): DocumentAreaRow[] =>
+  listAreaRows(row).map(({ id, mostra_name, mostra_parent_id }) => ({
+    id,
+    mostra_name,
+    mostra_parent_id,
+  }))
+
+/**
  * Lists the area rows whose `mostra_parent_id` names no block the document has.
  *
  * @param registry - The resolved registry.
@@ -217,27 +231,21 @@ export const getCmsDocumentStep = createStep(
       return new StepResponse<DocumentRow>(row)
     }
 
-    const document: DocumentRow = {
-      ...row,
-      mostra_areas: listAreaRows(row).map(
-        ({ id, mostra_name, mostra_parent_id }) => ({
-          id,
-          mostra_name,
-          mostra_parent_id,
-        })
-      ),
-      ...buildDocumentAreas(registry, collection, row),
-    }
+    const areaRows = listAreaPlaces(row)
+    const areas = buildDocumentAreas(registry, collection, row)
+    const document: DocumentRow = { ...row, mostra_areas: areaRows, ...areas }
     // Selected fields leave block types out, so the areas of their blocks are no stray rows.
     const strayRows = selection
       ? []
       : listStrayAreaRows(registry, collection, document)
 
     if (strayRows.length) {
+      const ids = strayRows.map(({ id }) => id).join(", ")
+
       container
         .resolve(ContainerRegistrationKeys.LOGGER)
         .warn(
-          `${LOG_PREFIX} Document "${document.id}" of "${input.collection}" has area rows no block it reads holds: ${strayRows.map(({ id }) => id).join(", ")}`
+          `${LOG_PREFIX} Document "${document.id}" of "${input.collection}" has area rows no block it reads holds: ${ids}`
         )
     }
 

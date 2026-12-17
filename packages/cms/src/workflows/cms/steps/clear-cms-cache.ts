@@ -3,7 +3,10 @@ import { Modules } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { buildCollectionCacheTag } from "../../../lib/cache/build-collection-cache-tag"
 import { getCollection } from "../../../lib/registry/container/get-collection"
-import type { DocumentWrite } from "../../../lib/document/types/document-write"
+import type {
+  DocumentWrite,
+  RowCalls,
+} from "../../../lib/document/types/document-write"
 
 export type ClearCmsCacheInput = {
   /** The collection's slug. */
@@ -11,6 +14,15 @@ export type ClearCmsCacheInput = {
   /** The write the workflow made, the document's own row among its rows. */
   write: DocumentWrite
 }
+
+/**
+ * Lists the ids of the rows the calls write.
+ *
+ * @param calls - The create or the update calls of a write.
+ * @returns The ids.
+ */
+const listRowIds = (calls: RowCalls): unknown[] =>
+  calls.flatMap(({ rows }) => rows.map(({ id }) => id))
 
 /**
  * Clears what the Caching Module holds of the rows a write touched and of the collection's lists, so the
@@ -38,33 +50,27 @@ export const clearCmsCacheStep = createStep(
     }
 
     const { collection } = getCollection(container, input.collection)
-    const operations = [
-      [
-        "created",
-        input.write.create.flatMap(({ rows }) => rows.map(({ id }) => id)),
-      ],
-      [
-        "updated",
-        input.write.update.flatMap(({ rows }) => rows.map(({ id }) => id)),
-      ],
-      ["deleted", input.write.delete.flatMap(({ ids }) => ids)],
+    const createdIds = listRowIds(input.write.create)
+    const updatedIds = listRowIds(input.write.update)
+    const deletedIds = input.write.delete.flatMap(({ ids }) => ids)
+    const changes = [
+      { operation: "created", ids: createdIds },
+      { operation: "updated", ids: updatedIds },
+      { operation: "deleted", ids: deletedIds },
     ] as const
-    const computed = await Promise.all(
-      operations
-        .filter(([, ids]) => ids.length)
-        .map(([operation, ids]) =>
-          caching.computeTags(
-            { rows: ids.map((id) => ({ id })) },
-            { operation }
-          )
-        )
-    )
+    const rowTags = await Promise.all(
+      changes
+        .filter(({ ids }) => ids.length)
+        .map(({ operation, ids }) => {
+          const rows = ids.map((id) => ({ id }))
 
-    await caching.clear({
-      tags: [
-        ...new Set([...computed.flat(), buildCollectionCacheTag(collection)]),
-      ],
-    })
+          return caching.computeTags({ rows }, { operation })
+        })
+    )
+    const collectionTag = buildCollectionCacheTag(collection)
+    const tags = new Set([...rowTags.flat(), collectionTag])
+
+    await caching.clear({ tags: [...tags] })
 
     return new StepResponse(undefined)
   }

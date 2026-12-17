@@ -39,17 +39,33 @@ const buildStoredRowMap = (
   registry: Registry,
   collection: RegistryCollection,
   stored: Record<string, unknown>
-): Map<unknown, Record<string, unknown>> =>
-  new Map(
-    [
-      stored,
-      ...listAreaRows(stored),
-      ...listDocumentBlocks(
-        buildDocumentShape(registry, collection),
-        stored
-      ).map(({ block }) => block),
-    ].map((row) => [row.id, row])
-  )
+): Map<unknown, Record<string, unknown>> => {
+  const shape = buildDocumentShape(registry, collection)
+  const blocks = listDocumentBlocks(shape, stored).map(({ block }) => block)
+  const rows = [stored, ...listAreaRows(stored), ...blocks]
+
+  return new Map(rows.map((row) => [row.id, row]))
+}
+
+/**
+ * Picks the stored values of the columns a row's update writes.
+ *
+ * @param written - The row as the update writes it.
+ * @param stored - The same row as stored, or nothing when the document does not hold it.
+ * @returns The row's id and its stored values, `undefined` for a column the stored row does not hold.
+ */
+const pickStoredColumns = (
+  { id, ...columns }: Record<string, unknown>,
+  stored: Record<string, unknown> | undefined
+): Record<string, unknown> => {
+  const row: Record<string, unknown> = { id }
+
+  for (const column of Object.keys(columns)) {
+    row[column] = stored?.[column]
+  }
+
+  return row
+}
 
 /**
  * Lists what the compensation writes back for the calls made: each row with the stored values of the
@@ -67,20 +83,11 @@ const listStoredRows = (
   stored: Record<string, unknown>,
   calls: DocumentWrite["update"]
 ): StoredRows => {
-  const rows = buildStoredRowMap(registry, collection, stored)
+  const storedRows = buildStoredRowMap(registry, collection, stored)
 
-  return calls.map(({ key, rows: written }) => ({
+  return calls.map(({ key, rows }) => ({
     key,
-    rows: written.map(({ id, ...columns }) => {
-      const row = rows.get(id) ?? {}
-
-      return {
-        id,
-        ...Object.fromEntries(
-          Object.keys(columns).map((column) => [column, row[column]])
-        ),
-      }
-    }),
+    rows: rows.map((row) => pickStoredColumns(row, storedRows.get(row.id))),
   }))
 }
 

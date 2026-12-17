@@ -154,14 +154,21 @@ export const listCmsDocumentsStep = createStep(
         buildCacheOptions(collection, input.cache)
       )
 
-    return new StepResponse<ListCmsDocumentsOutput>({
-      documents: withAreas
-        ? data.map((document) => ({
-            ...document,
-            ...buildDocumentAreas(registry, collection, document),
-          }))
-        : data,
-      count: metadata?.count ?? data.length,
+    const count = metadata?.count ?? data.length
+
+    if (!withAreas) {
+      return new StepResponse<ListCmsDocumentsOutput>({
+        documents: data,
+        count,
+      })
+    }
+
+    const documents = data.map((row) => {
+      const areas = buildDocumentAreas(registry, collection, row)
+
+      return { ...row, ...areas }
     })
+
+    return new StepResponse<ListCmsDocumentsOutput>({ documents, count })
   }
 )
