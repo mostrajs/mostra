@@ -1,7 +1,9 @@
 import { Fragment, type ReactNode } from "react"
 import type { FieldValues, UseFormReturn } from "react-hook-form"
 import { LayoutCollapsible } from "../layout-collapsible"
+import { useNoPartState } from "../hooks/use-no-part-state"
 import { LayoutGroup } from "../layout-group"
+import { LayoutPartHint } from "../layout-part-hint"
 import { LayoutRow } from "../layout-row"
 import { LayoutTabs } from "../layout-tabs"
 import { listComponentItems } from "../utils/list-component-items"
@@ -10,6 +12,7 @@ import type {
   LayoutItemConfig,
 } from "../types/layout-config"
 import type { KeyedItem } from "../types/keyed-item"
+import type { LayoutPartStateHook } from "../types/layout-part"
 
 type FormLayoutProps<
   TItem extends { name: string },
@@ -29,6 +32,11 @@ type FormLayoutProps<
     node: LayoutComponentConfig,
     items: KeyedItem<TItem>[]
   ) => ReactNode
+  /**
+   * The form's hook that describes a tab, a collapsible or a group, the same one on every render. Left
+   * out, no part shows a hint or a mark.
+   */
+  usePartState?: LayoutPartStateHook
 }
 
 /**
@@ -37,8 +45,8 @@ type FormLayoutProps<
  * component node through the form's `renderComponent`. It adds no wrapper, so the section sets the
  * spacing between its items.
  *
- * @param props - The form, the path its items sit under, the layout, the form's items and how the form
- * renders one and a component node.
+ * @param props - The form, the path its items sit under, the layout and the form's items. Then how the form
+ * renders one and a component node, and the hook that describes a part.
  */
 export const FormLayout = <
   TItem extends { name: string },
@@ -50,6 +58,7 @@ export const FormLayout = <
   items,
   renderItem,
   renderComponent,
+  usePartState = useNoPartState,
 }: FormLayoutProps<TItem, TValues>) => {
   /**
    * Renders the item of a name, or nothing when the form holds no item of it.
@@ -75,6 +84,7 @@ export const FormLayout = <
       items={items}
       renderItem={renderItem}
       renderComponent={renderComponent}
+      usePartState={usePartState}
     />
   )
 
@@ -119,6 +129,9 @@ export const FormLayout = <
                 key={`group-${index}`}
                 label={item.label}
                 description={item.description}
+                hint={
+                  <LayoutPartHint part={item} usePartState={usePartState} />
+                }
               >
                 {renderLayout(item.fields)}
               </LayoutGroup>
@@ -130,6 +143,7 @@ export const FormLayout = <
                 form={form}
                 name={name}
                 collapsible={item}
+                usePartState={usePartState}
               >
                 {renderLayout(item.fields)}
               </LayoutCollapsible>
@@ -143,6 +157,7 @@ export const FormLayout = <
                 form={form}
                 name={name}
                 tabs={item.tabs}
+                usePartState={usePartState}
                 renderContent={(tab) => renderLayout(tab.fields)}
               />
             )

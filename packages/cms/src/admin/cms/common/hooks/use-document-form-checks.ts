@@ -5,12 +5,11 @@ import type { DocumentFormValues } from "../types/document-form"
 import type { DocumentError } from "../../../../lib/document/types/document-errors"
 
 /**
- * Keeps what a document form's live checks last reported - the server's errors on the fields and the
- * unique columns whose value another live document holds - and the values the form wrote itself, which
- * the slug fill and the taken-value check share. A save asks it first whether to stop.
+ * Keeps what a document form's live checks last reported: the server's errors on the fields and the
+ * unique columns whose value another live document holds. A save asks it first whether to stop.
  *
  * @param form - The document's form.
- * @returns The values the form wrote, the callbacks the checks report to, and `blockSave`.
+ * @returns The callbacks the checks report to, and `blockSave`.
  */
 export const useDocumentFormChecks = (
   form: UseFormReturn<DocumentFormValues>
@@ -20,8 +19,6 @@ export const useDocumentFormChecks = (
   const takenColumns = useRef(new Set<string>())
   // The server errors on the fields, as the last check reported.
   const serverErrors = useRef<DocumentError[]>([])
-  // Per field, the value the form wrote itself last, so the editor's own typing can be told apart.
-  const autoFilled = useRef<Record<string, string>>({})
 
   const onServerErrorsChange = useCallback((errors: DocumentError[]) => {
     serverErrors.current = errors
@@ -62,5 +59,5 @@ export const useDocumentFormChecks = (
     return false
   }
 
-  return { autoFilled, onServerErrorsChange, onTakenChange, blockSave }
+  return { onServerErrorsChange, onTakenChange, blockSave }
 }

@@ -1,4 +1,5 @@
 export * from "./test-callout"
+export * from "./test-faq"
 export * from "./test-recipe"
 export * from "./test-section"
 export * from "./test-settings"

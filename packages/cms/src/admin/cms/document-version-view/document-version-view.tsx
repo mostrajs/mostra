@@ -9,6 +9,7 @@ import {
   usePrompt,
 } from "@medusajs/ui"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
+import { useIsDocumentBusy } from "../../hooks/use-is-document-busy"
 import type { ClientCollection } from "../../../lib/collection/types/collection"
 import { isStaleVersionMessage } from "../../../lib/document/stale-version"
 import {
@@ -31,6 +32,8 @@ type DocumentVersionViewProps = {
   hasUnsavedChanges: boolean
   /** Goes back to the form of the latest version. */
   onBack: () => void
+  /** Called once the version is restored, as the form then holds outdated values. */
+  onRestored: () => void
   /** Called with the message of a restore from an outdated form. */
   onStale: (message: string) => void
 }
@@ -40,11 +43,11 @@ type DocumentVersionViewProps = {
  * version** and **Back to latest**.
  *
  * A restore, behind a confirmation, saves the version's content as the newest draft; nothing goes live
- * until it is published. It waits while the form holds unsaved changes, and the latest version has
- * nothing to restore.
+ * until it is published. It waits while the form holds unsaved changes and while another action on the
+ * document runs, and the latest version has nothing to restore.
  *
- * @param props - The collection, the document and version ids, the form's version and state, and the
- * callbacks to go back and to report an outdated form.
+ * @param props - The collection, the document and version ids, and the form's version and state. Then the
+ * callbacks to go back, for a restore, and to report an outdated form.
  */
 export const DocumentVersionView = ({
   collection,
@@ -53,9 +56,11 @@ export const DocumentVersionView = ({
   baseVersion,
   hasUnsavedChanges,
   onBack,
+  onRestored,
   onStale,
 }: DocumentVersionViewProps) => {
   const { t } = useAdminTranslation()
+  const isBusy = useIsDocumentBusy()
   const prompt = usePrompt()
   const { getFullDate } = useDate()
   const { data } = useDocumentVersion(collection.slug, documentId, versionId)
@@ -139,7 +144,7 @@ export const DocumentVersionView = ({
   const formatBlocks = (blocks: unknown): string => listBlocks(blocks) || "—"
 
   /**
-   * Restores the version once the editor confirms, then goes back to the form.
+   * Restores the version once the editor confirms.
    */
   const onRestore = async () => {
     const confirmed = await prompt({
@@ -164,7 +169,7 @@ export const DocumentVersionView = ({
               version: version?.version,
             })
           )
-          onBack()
+          onRestored()
         },
         onError: (error) => {
           if (isStaleVersionMessage(error.message)) {
@@ -208,12 +213,7 @@ export const DocumentVersionView = ({
             size="small"
             type="button"
             isLoading={restore.isPending}
-            disabled={
-              !version ||
-              version.latest ||
-              hasUnsavedChanges ||
-              restore.isPending
-            }
+            disabled={!version || version.latest || hasUnsavedChanges || isBusy}
             onClick={onRestore}
           >
             {t("documents.history.restore")}

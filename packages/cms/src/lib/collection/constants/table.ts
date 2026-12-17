@@ -1,4 +1,4 @@
-/** The ways a row of a table is edited. */
+/** The ways a row of a table, or a section of a singleton, is edited. */
 export const EDIT_MODES = ["page", "drawer"]
 
 /** Column types a table cell cannot show as one value. */

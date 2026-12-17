@@ -1,7 +1,10 @@
 import { Button, Text } from "@medusajs/ui"
 import { useState } from "react"
 import { useAdminTranslation } from "../../../../hooks/use-admin-translation"
-import { ManagerFormField } from "../../../../components/manager-form-fields"
+import {
+  ManagerFormField,
+  useFormLock,
+} from "../../../../components/manager-form-fields"
 import { useSlugFill } from "../../hooks/use-slug-fill"
 import { useTakenValueCheck } from "../../hooks/use-taken-value-check"
 import { buildFieldConfig } from "../../utils/build-field-config"
@@ -14,7 +17,7 @@ import type { DocumentFieldProps } from "./document-field"
  * one offered, and on the document page the slug lock.
  *
  * A locked slug is disabled, with a note on what a change does and **Unlock**, which makes it editable
- * until the page is left.
+ * until the page is left. Both buttons wait while the form is locked.
  *
  * @param props - The field.
  */
@@ -22,6 +25,7 @@ export const CheckedDocumentField = ({ field }: DocumentFieldProps) => {
   const { form, collection, documentId, autoFilled, onTakenChange } =
     useDocumentForm()
   const { t } = useAdminTranslation()
+  const isFormLocked = useFormLock()
   const [unlocked, setUnlocked] = useState(false)
   const locked =
     documentId !== undefined &&
@@ -55,6 +59,7 @@ export const CheckedDocumentField = ({ field }: DocumentFieldProps) => {
             size="small"
             variant="secondary"
             type="button"
+            disabled={isFormLocked}
             onClick={() => setUnlocked(true)}
           >
             {t("documents.form.unlock")}
@@ -67,6 +72,7 @@ export const CheckedDocumentField = ({ field }: DocumentFieldProps) => {
             size="small"
             variant="secondary"
             type="button"
+            disabled={isFormLocked}
             onClick={acceptOffer}
           >
             {t("documents.form.useSuggestion", { value: offer })}

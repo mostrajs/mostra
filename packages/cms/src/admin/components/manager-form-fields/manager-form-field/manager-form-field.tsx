@@ -1,6 +1,7 @@
 import { Form } from "@medusajs/dashboard/components"
 import { Text } from "@medusajs/ui"
 import type { ComponentType } from "react"
+import { useFormLock } from "../hooks/use-form-lock"
 import { useManagerFormFieldsTranslation } from "../hooks/use-manager-form-fields-translation"
 import {
   type FieldPath,
@@ -77,6 +78,8 @@ const TOGGLE_TYPES: ManagerFormFieldType[] = ["checkbox", "switch"]
  * `recommendedLength`, a counter under the input shows the value's length against it. A `custom` input
  * draws its own input, so it takes neither.
  *
+ * The input is disabled while the form is locked, through `FormLockContext`. The form keeps its value.
+ *
  * @param props - The form, the path the field sits under, and the field.
  */
 export const ManagerFormField = <TValues extends FieldValues>({
@@ -85,6 +88,7 @@ export const ManagerFormField = <TValues extends FieldValues>({
   field: fieldConfig,
 }: ManagerFormFieldProps<TValues>) => {
   const { t } = useManagerFormFieldsTranslation()
+  const isLocked = useFormLock()
   const FieldInput = FIELD_INPUTS[fieldConfig.type]
   const ownsInput = fieldConfig.type !== "custom"
   const placeholderSource = useWatch({
@@ -93,10 +97,12 @@ export const ManagerFormField = <TValues extends FieldValues>({
     name: `${name}.${fieldConfig.placeholderFrom}` as FieldPath<TValues>,
     disabled: !ownsInput || !fieldConfig.placeholderFrom,
   })
-  const config =
-    typeof placeholderSource === "string" && placeholderSource
-      ? { ...fieldConfig, placeholder: placeholderSource }
-      : fieldConfig
+  const config = {
+    ...fieldConfig,
+    ...(typeof placeholderSource === "string" &&
+      placeholderSource && { placeholder: placeholderSource }),
+    disabled: fieldConfig.disabled || isLocked,
+  }
 
   return (
     <Form.Field

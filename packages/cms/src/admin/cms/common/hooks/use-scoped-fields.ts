@@ -1,0 +1,43 @@
+import { useWatch } from "react-hook-form"
+import type { Field } from "../../../../lib/field/types/field"
+import { useDocumentForm } from "../document-form-provider"
+import { describeScope } from "../utils/describe-scope"
+
+/**
+ * Gives a document's fields with `required` as it is now, which their labels show. A field every save
+ * requires is not required while its optional validation scope is empty, such as a tab with
+ * `validationScope`. The component renders again only when that changes.
+ *
+ * @param fields - The fields.
+ * @returns The fields in their order, each as it was unless its `required` differs now.
+ */
+export const useScopedFields = (fields: Field[]): Field[] => {
+  const { form, collection, optionalScopes } = useDocumentForm()
+  const scopes = fields.map(({ name, required }) =>
+    required === "always"
+      ? optionalScopes.find(({ names }) => names.includes(name))
+      : undefined
+  )
+  const isScoped = scopes.some(Boolean)
+  const required = useWatch({
+    control: form.control,
+    name: "document",
+    disabled: !isScoped,
+    compute: (values) =>
+      scopes.map((scope, index) =>
+        scope
+          ? describeScope(collection, scope, values).required
+          : fields[index].required
+      ),
+  })
+
+  if (!isScoped) {
+    return fields
+  }
+
+  return fields.map((field, index) =>
+    field.required === required[index]
+      ? field
+      : { ...field, required: required[index] }
+  )
+}

@@ -26,6 +26,7 @@ const createTestModuleService = (count: number) => ({
   listAndCountTestTags: jest.fn(async () => [[], 0]),
   listAndCountTestSettings: jest.fn(async () => [[], 0]),
   listAndCountTestSettingsLinks: jest.fn(async () => [[], 0]),
+  listAndCountTestFaqs: jest.fn(async () => [[], 0]),
 })
 
 /**
@@ -133,6 +134,21 @@ describe("listCmsCollectionsStep", () => {
     expect(recipe.blocks[0]).not.toHaveProperty("areaColumn")
   })
 
+  it("requires a block's publish field at every save without drafts, and at a publish with them", async () => {
+    const collections = await runStep(createTestModuleService(0))
+    const listTipFields = (slug: string) =>
+      collections
+        .find((collection) => collection.slug === slug)!
+        .blocks.find((block) => block.slug === "tip")!.fields
+
+    expect(listTipFields("faq")).toContainEqual(
+      expect.objectContaining({ name: "text", required: "always" })
+    )
+    expect(listTipFields("recipe")).toContainEqual(
+      expect.objectContaining({ name: "text", required: "publish" })
+    )
+  })
+
   it("describes a block type once when several areas allow it", async () => {
     const config = buildTestConfig()
     config.collections[0].areas!.extras = {
@@ -153,6 +169,17 @@ describe("listCmsCollectionsStep", () => {
       "callout",
       "tip",
     ])
+  })
+
+  it("carries what a save checks together, without the columns the model requires", async () => {
+    const collections = await runStep(createTestModuleService(0))
+    const settings = collections.find(({ slug }) => slug === "settings")!
+
+    expect(settings.validationScopes).toEqual([
+      { names: ["title"] },
+      { names: ["featured_note", "featured_recipe_id"] },
+    ])
+    expect(settings).not.toHaveProperty("requiredColumns")
   })
 
   it("carries how deep the areas may nest", async () => {

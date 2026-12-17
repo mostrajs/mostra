@@ -1,13 +1,14 @@
 import { Button, Heading, Text } from "@medusajs/ui"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
+import { useIsDocumentBusy } from "../../hooks/use-is-document-busy"
 import type { ClientCollection } from "../../../lib/collection/types/collection"
 import { DocumentActionMenu } from "../document-action-menu"
 import type { AdminDocument } from "../../../workflows/cms/types/admin-document"
 
 type DocumentEditHeaderProps = {
   collection: ClientCollection
-  /** The document's row, as the store reads it. */
-  document: AdminDocument
+  /** The document's row, as the store reads it, or `null` before a singleton's first save. */
+  document: AdminDocument | null
   /** What the form edits: the latest version's content, or the row for a document without versions. */
   content: Record<string, unknown>
   /** The number of the version the form edits; `null` for a document without versions. */
@@ -16,17 +17,21 @@ type DocumentEditHeaderProps = {
   isSaving: boolean
   /** Whether the editor changed anything since the form opened or was saved. */
   isDirty: boolean
+  /** Called once the draft is discarded, as the form then holds outdated values. */
+  onDiscarded: () => void
   /** Called with the message of an action from an outdated form. */
   onStale: (message: string) => void
 }
 
 /**
- * The header of a document's form: the document's title, or the collection's name while it has none, a
- * note that a published document's save is a draft, **Save** or **Save draft**, which waits for a change,
- * and the action menu. Without drafts every save is live, so the note says so and the button is **Save**.
+ * The header of a document's form. It shows the document's title, or the collection's name while it has none,
+ * and a note that a published document's save is a draft. **Save** or **Save draft** waits for a change and
+ * for a running action. The action menu is beside it. Without drafts every save is live, so the note says so
+ * and the button is **Save**. A singleton has no action menu: without drafts it would hold **Delete** alone,
+ * which a singleton refuses.
  *
- * @param props - The collection, the document's row and the content the form edits, the version it
- * edits, whether a save runs and anything changed, and the callback for an outdated form.
+ * @param props - The collection, the document's row, the content the form edits and its version. Then whether
+ * a save runs, whether anything changed, and the callbacks for a discard and for an outdated form.
  */
 export const DocumentEditHeader = ({
   collection,
@@ -35,10 +40,12 @@ export const DocumentEditHeader = ({
   baseVersion,
   isSaving,
   isDirty,
+  onDiscarded,
   onStale,
 }: DocumentEditHeaderProps) => {
   const { t } = useAdminTranslation()
-  const published = document.mostra_status === "published"
+  const isBusy = useIsDocumentBusy()
+  const published = document?.mostra_status === "published"
   const savesDraft = collection.drafts && published
   const title = collection.admin.useAsTitle
     ? content[collection.admin.useAsTitle]
@@ -65,16 +72,19 @@ export const DocumentEditHeader = ({
           size="small"
           type="submit"
           isLoading={isSaving}
-          disabled={!isDirty || isSaving}
+          disabled={!isDirty || isBusy}
         >
           {savesDraft ? t("documents.edit.saveDraft") : t("actions.save")}
         </Button>
-        <DocumentActionMenu
-          collection={collection}
-          document={document}
-          baseVersion={baseVersion}
-          onStale={onStale}
-        />
+        {!collection.singleton && document && (
+          <DocumentActionMenu
+            collection={collection}
+            document={document}
+            baseVersion={baseVersion}
+            onDiscarded={onDiscarded}
+            onStale={onStale}
+          />
+        )}
       </div>
     </div>
   )

@@ -58,8 +58,9 @@ const defineDocumentModel = (
   })
 
 /**
- * Builds the test config with the recipe's model replaced, its one field the model's `title`, and
- * without the settings' relationship to the recipe, whose model it no longer is.
+ * Builds the test config with the recipe's model replaced, its one field the model's `title`. The settings
+ * have no relationship to the recipe, whose model it no longer is. The FAQ is left out, so no collection has
+ * areas.
  *
  * @param documentModel - The model the recipe collection uses.
  * @returns The config.
@@ -68,6 +69,7 @@ const configWithModel = (
   documentModel: ReturnType<typeof defineDocumentModel>
 ): Config => {
   const config = buildTestConfig()
+  config.collections = config.collections.filter(({ slug }) => slug !== "faq")
   config.collections[0] = {
     slug: "recipe",
     model: documentModel,
@@ -79,10 +81,26 @@ const configWithModel = (
   }
   const settings = config.collections.find(({ slug }) => slug === "settings")!
   delete settings.fields!.featured_recipe_id
-  const settingsSection = settings.admin.sections[0] as LayoutSectionConfig
-  settingsSection.fields = settingsSection.fields.filter(
+  const noteSection = settings.admin.sections[1] as LayoutSectionConfig
+  noteSection.fields = noteSection.fields.filter(
     (item) => item !== "featured_recipe_id"
   )
+
+  return config
+}
+
+/**
+ * Builds the test config with the recipe, which has areas, made a singleton without drafts and without
+ * a table, edited on its page.
+ *
+ * @returns The config.
+ */
+const buildRecipeSingletonConfig = (): Config => {
+  const config = buildTestConfig()
+  const recipe = config.collections[0]
+  recipe.singleton = true
+  recipe.drafts = false
+  recipe.admin = { ...recipe.admin, table: undefined, edit: "page" }
 
   return config
 }
@@ -185,13 +203,51 @@ describe("prepareRegistry", () => {
     expect(registry.collections.settings.singleton).toBe(true)
   })
 
-  it("refuses a singleton with areas", () => {
-    const config = buildTestConfig()
-    config.collections[0].singleton = true
-    config.collections[0].drafts = false
+  it("prepares a singleton with areas edited on its page", () => {
+    const recipe = prepareRegistry(buildRecipeSingletonConfig()).collections
+      .recipe
+
+    expect(recipe.singleton).toBe(true)
+    expect(recipe.admin.edit).toBe("page")
+    expect(recipe.areas.map(({ name }) => name)).toEqual(["sections"])
+  })
+
+  it("refuses a singleton edited on its page with drafts", () => {
+    const config = buildRecipeSingletonConfig()
+    config.collections[0].drafts = true
 
     expect(errorOf(config)).toContain(
-      'collection "recipe": a singleton cannot have areas'
+      'collection "recipe": a singleton takes no "drafts: true"'
+    )
+  })
+
+  it.each(["page" as const, "drawer" as const])(
+    "refuses a section without a label in a singleton edited in %s mode",
+    (edit) => {
+      const config = buildTestConfig()
+      const settings = config.collections.find(
+        ({ slug }) => slug === "settings"
+      )!
+      const section = settings.admin.sections[0] as LayoutSectionConfig
+      settings.admin = {
+        ...settings.admin,
+        edit,
+        sections: [{ ...section, label: undefined }],
+      }
+
+      expect(errorOf(config)).toContain(
+        `collection "settings": a singleton's admin section [0] needs a "label", which titles the section`
+      )
+    }
+  )
+
+  it("refuses an unknown edit mode on a singleton", () => {
+    const config = buildTestConfig()
+    const settings = config.collections.find(({ slug }) => slug === "settings")!
+    settings.admin = { ...settings.admin, edit: "modal" as never }
+
+    expect(errorOf(config)).toContain(
+      'collection "settings": admin "edit" needs "page" or "drawer"'
     )
   })
 
@@ -232,18 +288,37 @@ describe("prepareRegistry", () => {
     )
   })
 
-  it.each([
-    ["an edit mode", { edit: "drawer" as const }],
-    ["a table", { table: { columns: [{ field: "title" }] } }],
-  ])("refuses a singleton with %s", (_name, admin) => {
-    const config = buildTestConfig()
-    const settings = config.collections.find(({ slug }) => slug === "settings")!
-    settings.admin = { ...settings.admin, ...admin }
+  it.each([undefined, "page" as const, "drawer" as const])(
+    "refuses a singleton with a table, its edit mode %s",
+    (edit) => {
+      const config = buildTestConfig()
+      const settings = config.collections.find(
+        ({ slug }) => slug === "settings"
+      )!
+      settings.admin = {
+        ...settings.admin,
+        edit,
+        table: { columns: [{ field: "title" }] },
+      }
 
-    expect(errorOf(config)).toContain(
-      'collection "settings": a singleton takes no admin "edit" or "table"'
-    )
-  })
+      expect(errorOf(config)).toContain(
+        'collection "settings": a singleton takes no admin "table", as it has no table'
+      )
+    }
+  )
+
+  it.each(["page" as const, "drawer" as const])(
+    "edits a singleton in %s mode when its config names it",
+    (edit) => {
+      const config = buildTestConfig()
+      const settings = config.collections.find(
+        ({ slug }) => slug === "settings"
+      )!
+      settings.admin = { ...settings.admin, edit }
+
+      expect(prepareRegistry(config).collections.settings.admin.edit).toBe(edit)
+    }
+  )
 
   it("edits a collection's rows on their page and gives it the default table when the config names neither", () => {
     const config = buildTestConfig()
@@ -265,7 +340,7 @@ describe("prepareRegistry", () => {
       columns: [{ field: "name" }, { system: "updated_at" }],
     })
     expect(settings.admin).not.toHaveProperty("table", expect.anything())
-    expect(settings.admin.edit).toBeUndefined()
+    expect(settings.admin.edit).toBe("drawer")
   })
 
   it("titles the default table's rows by their id without useAsTitle", () => {
@@ -490,6 +565,37 @@ describe("prepareRegistry", () => {
     })
   })
 
+  it("lets a select or a combobox be emptied when its column takes null", () => {
+    const config = buildTestConfig()
+    config.collections[0].fields!.cover = {
+      type: "combobox",
+      label: "Cover",
+      options: { hook: "covers" },
+    }
+    const { fields } = prepareRegistry(config).collections.recipe
+    const field = (name: string) => fields.find((each) => each.name === name)
+
+    expect(field("status")).toMatchObject({ kind: "select", clearable: true })
+    expect(field("cover")).toMatchObject({ kind: "combobox", clearable: true })
+    expect(field("difficulty")).toMatchObject({ clearable: false })
+  })
+
+  it("takes from the config that a field cannot be emptied", () => {
+    const config = buildTestConfig()
+    config.collections[0].fields!.cover = {
+      type: "combobox",
+      label: "Cover",
+      options: { hook: "covers" },
+      admin: { clearable: false },
+    }
+
+    expect(
+      prepareRegistry(config).collections.recipe.fields.find(
+        ({ name }) => name === "cover"
+      )
+    ).toMatchObject({ clearable: false })
+  })
+
   it("keeps the hook a combobox on a text column takes its options from", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.cover = {
@@ -540,12 +646,30 @@ describe("prepareRegistry", () => {
     ).toMatchObject({ kind: "combobox", multiple: true, max: 3 })
   })
 
+  it("takes admin.clearable with multiple on a column that takes no null, as it has no effect there", () => {
+    const config = configWithModel(
+      defineDocumentModel("test_tagged", { columns: { tags: model.array() } })
+    )
+    config.collections[0].fields!.tags = {
+      type: "combobox",
+      label: "Tags",
+      multiple: true,
+      options: [{ value: "red", label: "Red" }],
+      serverValidation: z.array(z.string()),
+      admin: { clearable: true },
+    }
+    config.collections[0].admin.sections[0].fields.push("tags")
+
+    expect(() => prepareRegistry(config)).not.toThrow()
+  })
+
   it("keeps the options a combobox on an enum column lists", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.difficulty = {
       type: "combobox",
       label: "Difficulty",
       options: [{ value: "easy", label: "Easy" }],
+      defaultValue: "easy",
     }
 
     expect(
@@ -642,14 +766,18 @@ describe("prepareRegistry", () => {
         label: "Cooking",
         fields: ["servings", "cooked_at"],
         position: "main",
+        edit: "page",
+        sharesPage: false,
       },
       {
         key: "labels",
         label: "Labels",
         fields: ["labels"],
         position: "side",
+        edit: "page",
+        sharesPage: false,
       },
-      { ...rest, position: "main" },
+      { ...rest, position: "main", edit: "page", sharesPage: false },
     ])
   })
 
@@ -684,6 +812,8 @@ describe("prepareRegistry", () => {
       label: "Cooking",
       fields,
       position: "main",
+      edit: "page",
+      sharesPage: false,
     })
   })
 
@@ -729,6 +859,8 @@ describe("prepareRegistry", () => {
       label: "Cooking",
       fields,
       position: "main",
+      edit: "page",
+      sharesPage: false,
     })
   })
 
@@ -760,6 +892,8 @@ describe("prepareRegistry", () => {
       label: "Cooking",
       fields,
       position: "main",
+      edit: "page",
+      sharesPage: false,
     })
   })
 
@@ -807,6 +941,8 @@ describe("prepareRegistry", () => {
       label: "Cooking",
       fields,
       position: "main",
+      edit: "page",
+      sharesPage: false,
     })
   })
 
@@ -1594,6 +1730,20 @@ describe("prepareRegistry", () => {
       'select "difficulty" needs options',
     ],
     [
+      "a select with an option of an empty value",
+      (config) => {
+        config.collections[0].fields!.status = {
+          type: "select",
+          label: "Status",
+          options: [
+            { value: "", label: "None" },
+            { value: "tested", label: "Tested" },
+          ],
+        }
+      },
+      'select "status" has an option with an empty value; admin.clearable lets the editor empty the field',
+    ],
+    [
       "a select repeating an option",
       (config) => {
         config.collections[0].fields!.difficulty = {
@@ -1617,6 +1767,18 @@ describe("prepareRegistry", () => {
         }
       },
       'select "difficulty" offers "medium", which its column does not allow',
+    ],
+    [
+      "a clearable select on a column that takes no null",
+      (config) => {
+        config.collections[0].fields!.difficulty = {
+          type: "select",
+          label: "Difficulty",
+          options: [{ value: "easy", label: "Easy" }],
+          admin: { clearable: true },
+        }
+      },
+      'select "difficulty" takes admin.clearable only on a nullable column',
     ],
     [
       "a select taking its options from a hook",
@@ -1798,7 +1960,7 @@ describe("prepareRegistry", () => {
           serverPublishValidation: z.string(),
         }
       },
-      '"notes" is required by its column, so its field\'s "serverValidation" must refuse an empty value',
+      '"notes" is required by its column, so its field needs a "defaultValue", or a "serverValidation" that refuses an empty value',
     ],
     [
       "a column the database requires with a schema that lets an empty value through",
@@ -1809,7 +1971,7 @@ describe("prepareRegistry", () => {
           serverValidation: z.string().nullish(),
         }
       },
-      '"notes" is required by its column, so its field\'s "serverValidation" must refuse an empty value',
+      '"notes" is required by its column, so its field needs a "defaultValue", or a "serverValidation" that refuses an empty value',
     ],
     [
       "a required key, which the schemas replaced",
@@ -1973,11 +2135,30 @@ describe("prepareRegistry", () => {
       'collection "recipe": "serverValidation" is not a Zod schema',
     ],
     [
-      "a model's rule that does not describe an object",
+      "a model's rule that is no object",
       (config) => {
-        config.collections[0].serverPublishValidation = z.string()
+        config.collections[0].serverPublishValidation = z.string() as never
       },
-      'collection "recipe": "serverPublishValidation" must describe an object of the model\'s fields',
+      'collection "recipe": "serverPublishValidation" must be a z.object() of the model\'s fields, without a transform or a preprocess around it',
+    ],
+    [
+      "a model's rule with a transform around its object",
+      (config) => {
+        config.collections[0].serverValidation = z
+          .object({ title: z.string().nullable() })
+          .transform((values) => values) as never
+      },
+      'collection "recipe": "serverValidation" must be a z.object() of the model\'s fields, without a transform or a preprocess around it',
+    ],
+    [
+      "a block's rule with a preprocess around its object",
+      (config) => {
+        config.blocks![0].serverValidation = z.preprocess(
+          (values) => values,
+          z.object({ heading: z.string().nullable() })
+        ) as never
+      },
+      'block "step": "serverValidation" must be a z.object() of the model\'s fields, without a transform or a preprocess around it',
     ],
     [
       "a model's rule naming a key that is no field",
@@ -2046,13 +2227,14 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
     expect(blocks.callout.schemas.model).toEqual({ save: undefined, publish })
   })
 
-  it("accepts a model's rule that transforms an object of its fields", () => {
+  it("accepts a model's rule with a name of its own", () => {
     const config = buildTestConfig()
     config.collections[0].serverValidation = z
       .object({ title: z.string().nullable() })
-      .transform(({ title }) => ({ title: title?.trim() ?? null }))
+      .refine(() => true)
+      .meta({ id: "RecipeRule" })
 
-    expect(() => prepareRegistry(config)).not.toThrow()
+    expect(errorOf(config)).toBe("")
   })
 
   it("records each field's validation schema apart from the fields", () => {
@@ -2364,6 +2546,8 @@ describe("prepareRegistry, on blocks and areas", () => {
       fields: [],
       areas: ["sections"],
       position: "main",
+      edit: "page",
+      sharesPage: false,
     })
   })
 
@@ -3619,6 +3803,7 @@ describe("prepareRegistry, on the Admin's texts", () => {
         { value: "easy", label: textOf("difficulty.easy") },
         { value: "hard", label: "Hard" },
       ],
+      defaultValue: "easy",
     }
     recipe.areas!.sections.label = textOf("recipe.sections")
     recipe.admin = {
@@ -3768,6 +3953,7 @@ const putTagUnderRecipe = (config: Config): void => {
         label: "Settings",
         collections: ["settings", "settings_link"],
       },
+      { slug: "faq", collections: ["faq"] },
     ],
   }
 }
@@ -3829,7 +4015,7 @@ describe("prepareRegistry, on header actions", () => {
           actions: [{ type: "create" }],
         }
       },
-      'collection "settings": a singleton takes no admin "actions", as its page has no header',
+      'collection "settings": a singleton takes no admin "actions", as it has no table',
     ],
     [
       "a function that throws",

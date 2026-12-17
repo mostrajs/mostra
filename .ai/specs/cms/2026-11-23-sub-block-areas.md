@@ -38,7 +38,7 @@ the rest of its tables. The text here keeps the names it was built with.
   code call one mechanism by two names. A reader of the first host's config cannot tell that `items` of
   `grid` is the same kind of thing as `sections` of `page`.
 - **A block's lists of blocks always stand last.** A block card draws its fields in no section, then its
-  sections, then its repeaters. A block section holds fields only, and the start refuses `areas` on it.
+  sections, then its repeaters. A block section holds fields only, and the config check refuses `areas` on it.
 - **A block's fields in no section are drawn above its sections.** The first host's `hero` lays out
   `image`, `image_alt`, `cta_*` in two sections, and the card draws `label`, `title` and `description`
   above them, though the config never places them there.
@@ -86,7 +86,7 @@ the rest of its tables. The text here keeps the names it was built with.
 - The first host (`apps/backend/src/cms/config.ts` in the first host): `grid` and `grid_item` declare
   `repeaters`; `hero` has fields outside its two sections, while `image_text` has all of its in its one
   section; its storefront reads lists by their names, and no file of it says `repeater`. Its
-  `src/cms/__tests__/cms-config.unit.spec.ts` runs `validateConfig(cmsConfig)`, so a config the start
+  `src/cms/__tests__/cms-config.unit.spec.ts` runs `validateConfig(cmsConfig)`, so a config the plugin
   refuses fails a unit test; `src/modules/content/models/content-area.ts` says "repeater" in a comment.
 - In the common CMS shape a list of blocks is a field of type `blocks` among a collection's or a
   block's `fields`, so it sits in any tab or collapsible. The CMS's fields are a model's columns (D28)
@@ -98,13 +98,14 @@ the rest of its tables. The text here keeps the names it was built with.
 ## Target Behavior
 
 - A block declares its lists of blocks as `areas`, with the `AreaConfig` a collection's areas take. A
-  config with `repeaters` stops the start with an error naming the block and saying to write `areas`.
+  config with `repeaters` is refused at the first use of the CMS, with an error naming the block and saying to
+  write `areas`.
 - `GET /admin/cms/collections` answers a block type's lists as `blocks[].areas`. Everything else the
   Admin and store routes answer is unchanged, and documents saved before read and save as before.
 - A block's section may name the block's areas in `areas`, drawn after the section's fields, as a
   collection's section draws them. An area no section names follows the sections, as today.
 - A block either has no sections, and its card draws its fields in their order, or has sections, and each
-  of its fields sits in exactly one of them. A field left out of a block's sections stops the start with
+  of its fields sits in exactly one of them. A field left out of a block's sections is refused with
   an error naming the block and the fields.
 - A block's section still takes no `position`, as a card has no columns, and takes no `key`, as no
   structure entry names it.
@@ -134,7 +135,7 @@ the rest of its tables. The text here keeps the names it was built with.
 
 The rename runs through the code too: `RegistryBlock.areas`, the Admin's props and comments.
 `prepareAreas` loses its `kind` parameter, since every holder now calls them areas. One thing keeps one
-name in the code, as in the config. The only `repeaters` left is the start's refusal of the old key and
+name in the code, as in the config. The only `repeaters` left is the config check's refusal of the old key and
 its test.
 
 ### A block's sections place its areas
@@ -250,13 +251,13 @@ config restores the earlier names.
 ## Acceptance Criteria
 
 - [ ] No `repeater` is left in `src/`, `integration-tests/` or `README.md` but the refusal of the old key
-  and its test case, and a config with `repeaters` stops the start with its message.
+  and its test case, and a config with `repeaters` is refused with its message.
 - [ ] The lessons and the main spec's Current Status say `areas`; the active sub-specs that say
   `repeaters` point at this one.
 - [ ] `GET /admin/cms/collections` answers `blocks[].areas`; every other route answers as before.
 - [ ] The first host's documents, saved before, read, save and publish as before.
 - [ ] A block's section draws the areas it names after its fields; areas no section names follow.
-- [ ] A block with sections and a field outside them stops the start, and so does a block section with
+- [ ] A block with sections and a field outside them is refused, and so is a block section with
   `position` or `key`.
 - [ ] The first host's `hero` lays out all its fields in sections, and `grid` and `grid_item` use `areas`.
 

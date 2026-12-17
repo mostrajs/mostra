@@ -13,7 +13,7 @@ const collectionOf = (slug: string, route: string, singleton = false) => ({
   slug,
   singleton,
   labels: { singular: `${slug} one`, plural: `${slug} all` },
-  admin: { route, actions: [], sections: [] },
+  admin: { route, edit: "page" as const, actions: [], sections: [] },
 })
 
 /**
@@ -23,7 +23,7 @@ const collectionOf = (slug: string, route: string, singleton = false) => ({
  * @returns The collection.
  */
 const withActions = (actions: CollectionAction<string>[]) => ({
-  admin: { route: "pages", actions, sections: [] },
+  admin: { route: "pages", edit: "page" as const, actions, sections: [] },
 })
 
 describe("buildHeaderActions", () => {

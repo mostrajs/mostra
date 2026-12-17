@@ -15,6 +15,7 @@ import {
   type UseFormReturn,
   useWatch,
 } from "react-hook-form"
+import { useFormLock } from "../hooks/use-form-lock"
 import { useManagerFormFieldsTranslation } from "../hooks/use-manager-form-fields-translation"
 import { BlockSummary } from "./block-summary"
 import { OwnError } from "./own-error"
@@ -42,7 +43,8 @@ type BlockCardProps<TValues extends FieldValues> = {
 /**
  * One item of a `BlocksField` as a collapsible card: its type and summary, its content from
  * `renderBlock` when open, and a menu to move or remove it. An item of a type the list does not offer
- * shows a note and can only be removed.
+ * shows a note and can only be removed. While the form is locked, an item opens and closes, but cannot be
+ * moved or removed.
  *
  * The card opens by itself for an item not saved yet and whenever an error lands in it, and the editor
  * can close it again. The item's id comes from the form's values, not from the key `useFieldArray`
@@ -65,6 +67,7 @@ const BlockCardBase = <TValues extends FieldValues>({
   onRemove,
 }: BlockCardProps<TValues>) => {
   const { t } = useManagerFormFieldsTranslation()
+  const isLocked = useFormLock()
   const path = `${name}.${index}`
   const blocksForm = form as unknown as UseFormReturn<BlocksFormValues>
   const [id, blockType] = useWatch({
@@ -124,13 +127,13 @@ const BlockCardBase = <TValues extends FieldValues>({
                       {
                         icon: <ArrowUpMini />,
                         label: t("blocks.moveUp"),
-                        disabled: index === 0,
+                        disabled: isLocked || index === 0,
                         onClick: () => onMove(index, index - 1),
                       },
                       {
                         icon: <ArrowDownMini />,
                         label: t("blocks.moveDown"),
-                        disabled: index === count - 1,
+                        disabled: isLocked || index === count - 1,
                         onClick: () => onMove(index, index + 1),
                       },
                     ],
@@ -142,6 +145,7 @@ const BlockCardBase = <TValues extends FieldValues>({
                 {
                   icon: <Trash />,
                   label: t("actions.remove"),
+                  disabled: isLocked,
                   onClick: () => onRemove(index),
                 },
               ],

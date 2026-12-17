@@ -4,6 +4,12 @@ import type { SelectGroupOption, SelectOption } from "../../types/field-config"
 import type { ManagerFormInputProps } from "../types/input-props"
 
 /**
+ * The value of the **Clear** option, as `Select` takes no option with an empty one. It never reaches the
+ * form.
+ */
+const CLEAR_VALUE = "mostra_clear"
+
+/**
  * Tells whether a select's options come in groups.
  *
  * @param options - The select's options.
@@ -40,7 +46,8 @@ const renderSelectOptions = (options: SelectOption[] | SelectGroupOption[]) =>
 
 /**
  * The input of a `select` field, bound to the form's value. Without a placeholder of its own it shows
- * the dashboard's "Select".
+ * the dashboard's "Select". While an option is picked, the list ends with **Clear**, unless `clearable` is
+ * `false`.
  *
  * @param props - The field, its binding to the form, and what `Form.Control` hands it.
  */
@@ -50,11 +57,12 @@ export const SelectField = ({
   ...control
 }: ManagerFormInputProps) => {
   const { t } = useManagerFormFieldsTranslation()
+  const value = (field.value as string | null) ?? ""
 
   return (
     <Select
-      value={(field.value as string | null) ?? ""}
-      onValueChange={field.onChange}
+      value={value}
+      onValueChange={(next) => field.onChange(next === CLEAR_VALUE ? "" : next)}
       disabled={config.disabled}
     >
       <Select.Trigger {...control} ref={field.ref} onBlur={field.onBlur}>
@@ -62,6 +70,12 @@ export const SelectField = ({
       </Select.Trigger>
       <Select.Content className="z-50">
         {renderSelectOptions(config.options ?? [])}
+        {config.clearable !== false && value && (
+          <>
+            <Select.Separator />
+            <Select.Item value={CLEAR_VALUE}>{t("actions.clear")}</Select.Item>
+          </>
+        )}
       </Select.Content>
     </Select>
   )

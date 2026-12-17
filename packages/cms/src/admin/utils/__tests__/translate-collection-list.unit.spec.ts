@@ -50,6 +50,7 @@ const fieldOf = (
   kind: "text",
   label: tr("fields.title"),
   searchable: false,
+  nullable: true,
   ...overrides,
 })
 
@@ -86,6 +87,7 @@ const collectionOf = (): CollectionWithCount<ClientText> => ({
     table: {
       columns: [{ field: "title", label: tr("recipe.title") }],
     },
+    edit: "page",
     description: tr("recipe.description"),
     route: "recipe",
     actions: [
@@ -98,6 +100,8 @@ const collectionOf = (): CollectionWithCount<ClientText> => ({
         key: "main",
         label: "Main",
         position: "main",
+        edit: "page",
+        sharesPage: false,
         fields: [
           { type: "row", fields: ["title", "difficulty"] },
           {
@@ -132,6 +136,7 @@ const collectionOf = (): CollectionWithCount<ClientText> => ({
     }),
   ],
   areas: [{ name: "sections", label: tr("recipe.sections"), blocks: ["step"] }],
+  validationScopes: [{ names: ["title", "difficulty", "sections"] }],
   blocks: [blockOf()],
   maxDepth: 4,
 })

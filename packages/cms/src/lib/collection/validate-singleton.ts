@@ -2,12 +2,13 @@ import { buildConfigError } from "../config/build-config-error"
 import type { CollectionConfig } from "../config/types/collection"
 
 /**
- * Checks that a singleton has no areas, which are for content, no drafts, whose status, publish and
- * history its page does not have, and a label on every section, which titles its card and its drawer.
+ * Checks that a singleton has no drafts, whose status, publish and history its page does not have. It also
+ * checks for a label on every section. The label titles the section in either edit mode, so a switch of the
+ * mode never breaks the config.
  *
  * @param config - The collection's config.
  * @param path - Where the config sits, for error messages.
- * @throws When a singleton has areas or drafts, or a section without a label.
+ * @throws When a singleton has drafts, or a section without a label.
  */
 export const validateSingleton = (
   config: CollectionConfig,
@@ -15,10 +16,6 @@ export const validateSingleton = (
 ): void => {
   if (!config.singleton) {
     return
-  }
-
-  if (Object.keys(config.areas ?? {}).length) {
-    throw buildConfigError(`${path}: a singleton cannot have areas`)
   }
 
   if (config.drafts === true) {
@@ -34,7 +31,7 @@ export const validateSingleton = (
 
   if (index !== -1) {
     throw buildConfigError(
-      `${path}: a singleton's admin section [${index}] needs a "label", which titles its card and its drawer`
+      `${path}: a singleton's admin section [${index}] needs a "label", which titles the section`
     )
   }
 }

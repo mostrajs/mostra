@@ -22,5 +22,18 @@ export const FIELD_TYPES: Record<
   relationship: { kind: "relationship", dataTypes: ["text"] },
 }
 
+/** The field types that take a `defaultValue`. */
+export const DEFAULT_VALUE_TYPES: FieldConfig["type"][] = [
+  "text",
+  "textarea",
+  "number",
+  "boolean",
+  "date",
+  "select",
+  "combobox",
+  "text_list",
+  "url",
+]
+
 /** The field types that hold free text and take a recommended length and a placeholder source. */
 export const TEXT_TYPES = ["text", "textarea"]

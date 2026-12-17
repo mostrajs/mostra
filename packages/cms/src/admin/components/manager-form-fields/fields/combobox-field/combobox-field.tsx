@@ -24,17 +24,23 @@ type ComboboxBinding = {
   chosen: string[]
   /** What the hook gets: a text or `null` for one value, a list for several. */
   stored: string | string[] | null
-  /** The `Combobox`'s own props for the value. */
+  /**
+   * The `Combobox`'s own props for the value. An empty field passes an empty text or list: given
+   * `undefined`, the `Combobox` shows the value it remembers itself. A disabled field passes no `onChange`
+   * and no clear button: the `Combobox` disables its input alone, and its other buttons still work.
+   */
   props: {
-    value?: string | string[]
-    onChange: (next?: string | string[]) => void
+    value: string | string[]
+    onChange?: (next?: string | string[]) => void
     displayMode?: "chips"
+    allowClear?: boolean
   }
 }
 
 /**
- * Binds a combobox to the form's value: a list of texts with `multiple`, written back as a list, and a
- * text otherwise, written back as a text or `null`.
+ * Binds a combobox to the form's value. With `multiple` the value is a list of texts, written back as a list.
+ * Otherwise it is a text, written back as a text. A cleared field gets an empty text, the value an empty
+ * field starts with, so a value picked and cleared again leaves the form unchanged.
  *
  * @param config - The field.
  * @param field - Its binding to the form.
@@ -44,6 +50,8 @@ const bindCombobox = (
   config: ManagerFormFieldConfig,
   field: FieldBinding
 ): ComboboxBinding => {
+  const changeValue = config.disabled ? undefined : field.onChange
+
   if (config.multiple) {
     const values = Array.isArray(field.value)
       ? field.value.filter((held): held is string => typeof held === "string")
@@ -54,7 +62,9 @@ const bindCombobox = (
       stored: values,
       props: {
         value: values,
-        onChange: (next) => field.onChange(Array.isArray(next) ? next : []),
+        onChange:
+          changeValue &&
+          ((next) => changeValue(Array.isArray(next) ? next : [])),
         displayMode: "chips",
       },
     }
@@ -67,9 +77,11 @@ const bindCombobox = (
     chosen: value ? [value] : [],
     stored: value,
     props: {
-      value: value ?? undefined,
-      onChange: (next) =>
-        field.onChange(typeof next === "string" && next ? next : null),
+      value: value ?? "",
+      onChange:
+        changeValue &&
+        ((next) => changeValue(typeof next === "string" ? next : "")),
+      allowClear: !config.disabled && config.clearable !== false,
     },
   }
 }
@@ -165,7 +177,6 @@ const HookCombobox = ({
       onSearchValueChange={onSearchValueChange}
       fetchNextPage={fetchNextPage}
       isFetchingNextPage={isFetchingNextPage}
-      allowClear
       disabled={config.disabled}
     />
   )
@@ -177,7 +188,8 @@ const HookCombobox = ({
  * searches itself, or the ones the hook its config gives. A held value the listed options lack shows as
  * an unknown value the editor can remove. With a source named and no hook for it, or a hook that fails
  * or throws, the field is disabled, shows what it holds and says why. The hook's combobox is keyed by
- * its source, so the hook it calls never changes between renders.
+ * its source, so the hook it calls never changes between renders. One value can be cleared unless
+ * `clearable` is `false`.
  *
  * @param props - The field, its binding to the form, and what `Form.Control` hands it.
  */
@@ -240,7 +252,6 @@ export const ComboboxField = ({
       name={field.name}
       onBlur={field.onBlur}
       options={limitOptions(listed, binding.chosen, config.maxItems)}
-      allowClear
       disabled={config.disabled}
     />
   )

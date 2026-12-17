@@ -4,10 +4,9 @@ import type { ClientCollection } from "../../../lib/collection/types/collection"
 import { buildDocumentSchema } from "../../../lib/document/build-document-schema"
 import { mapDocumentBlocks } from "../../../lib/document/map-document-blocks"
 import { buildFieldDefaults } from "../common/utils/build-field-defaults"
+import { normalizeEmptyValue } from "../common/utils/normalize-empty-value"
 import type { DocumentFormValues } from "../common/types/document-form"
 import type { BlockPlace } from "../../../lib/document/types/document-shape"
-import type { Field } from "../../../lib/field/types/field"
-import type { DocumentSchemaMode } from "../../../lib/document/types/document-schema"
 
 /**
  * Turns a stored block into the values its card starts from: its id, its type, its fields' values and
@@ -38,39 +37,34 @@ const buildBlockDefaults = (
 }
 
 /**
- * Turns a stored document into the values its form starts from: its fields' values and each area's
- * blocks at any depth, an area without blocks as an empty list.
+ * Builds the values a document's form starts from: its fields' values and each area's blocks at any depth. An
+ * area without blocks is an empty list. Before the document exists, its fields have their defaults.
  *
- * @param collection - The document's collection.
- * @param fields - The form's fields.
- * @param document - The document as the server returns it, or its latest version's content.
+ * @param collection - The document's collection, reduced to what the form edits, or whole for the values
+ * of the whole document.
+ * @param document - The document as the server returns it, or its latest version's content. `null` before
+ * a singleton's first save.
  * @returns The form's values.
  */
 export const buildEditDefaults = (
   collection: ClientCollection,
-  fields: Field[],
-  document: Record<string, unknown>
+  document: Record<string, unknown> | null
 ): DocumentFormValues => {
-  const blocks = mapDocumentBlocks(collection, document, buildBlockDefaults)
+  const blocks = mapDocumentBlocks(
+    collection,
+    document ?? {},
+    buildBlockDefaults
+  )
 
   return {
     document: {
-      ...buildFieldDefaults(fields, document),
+      ...buildFieldDefaults(collection.fields, document ?? undefined),
       ...Object.fromEntries(
         collection.areas.map(({ name }) => [name, blocks[name] ?? []])
       ),
     },
   }
 }
-
-/**
- * Turns an emptied input into `null`, which clears its column whatever its kind.
- *
- * @param value - The input's value.
- * @returns `null` for an empty text or an empty list, the value otherwise.
- */
-const emptyValueToNull = (value: unknown): unknown =>
-  value === "" || (Array.isArray(value) && value.length === 0) ? null : value
 
 /**
  * Sends every emptied input as `null`, the document's and its blocks' at any depth, and keeps each
@@ -91,7 +85,7 @@ const emptyToNull =
             column,
             type?.areas.some(({ name }) => name === column)
               ? value
-              : emptyValueToNull(value),
+              : normalizeEmptyValue(value),
           ])
         )
     )
@@ -101,61 +95,44 @@ const emptyToNull =
         key,
         collection.areas.some(({ name }) => name === key)
           ? value
-          : emptyValueToNull(value),
+          : normalizeEmptyValue(value),
       ])
     )
   }
 
 /**
- * Builds the form's schema from the collection's schema, the one the server checks, over the fields the
- * form shows and the collection's areas: `shape` for a draft, `publish` for a published document, which
- * keeps what its publish required.
+ * Builds the form's schema from the collection's schema, the one the server checks, over the fields and
+ * areas the form edits. It checks what every save checks, as the server checks what a publish needs. An
+ * optional validation scope passes empty or complete, as on the server.
  *
- * @param collection - The collection the document belongs to.
- * @param mode - The schema's mode.
+ * @param collection - The document's collection, reduced to what the form edits.
  * @returns The schema.
  */
-export const buildEditSchema = (
-  collection: ClientCollection,
-  mode: DocumentSchemaMode
-) =>
+export const buildEditSchema = (collection: ClientCollection) =>
   // The document schema is built from the config at runtime, so its type is only the form's values.
   z.object({
     document: z.preprocess(
       emptyToNull(collection),
-      // The form leaves out the fields it does not show, so only those it holds are required.
-      buildDocumentSchema(z, collection, { mode, partial: true })
+      // The form hands over only the part to check, so only the fields it holds are required.
+      buildDocumentSchema(z, collection, {
+        mode: "shape",
+        partial: true,
+        scopes: collection.validationScopes,
+      })
     ),
   }) as unknown as z.ZodType<DocumentFormValues, DocumentFormValues>
 
 /**
- * Builds the body of a save: the values to send without the areas left as they opened, so the server
- * keeps their rows as they are, and the number of the version the form edits.
+ * Builds the body of a save: the values to send and the number of the version the form edits.
  *
- * @param collection - The document's collection.
  * @param values - The values to send, the chosen files uploaded.
- * @param current - The form's values as the editor left them.
- * @param defaults - The values the form opened with.
  * @param baseVersion - The number of the version the form edits; `null` for a document without versions.
  * @returns The body.
  */
 export const buildUpdatePayload = (
-  collection: ClientCollection,
   values: Record<string, unknown>,
-  current: Record<string, unknown>,
-  defaults: Record<string, unknown>,
   baseVersion: number | null
-): Record<string, unknown> => {
-  const unchangedAreas = collection.areas
-    .map(({ name }) => name)
-    .filter(
-      (name) => JSON.stringify(current[name]) === JSON.stringify(defaults[name])
-    )
-
-  return {
-    ...Object.fromEntries(
-      Object.entries(values).filter(([key]) => !unchangedAreas.includes(key))
-    ),
-    mostra_base_version: baseVersion,
-  }
-}
+): Record<string, unknown> => ({
+  ...values,
+  mostra_base_version: baseVersion,
+})

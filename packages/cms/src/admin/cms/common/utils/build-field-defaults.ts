@@ -1,3 +1,4 @@
+import { findDefaultValue } from "../../../../lib/field/find-default-value"
 import type { AnyField } from "../../../../lib/field/types/field"
 import type {
   Media,
@@ -23,22 +24,25 @@ const toMediaValue = (value: unknown, store: MediaStore): string => {
 }
 
 /**
- * Turns stored values into the values their inputs start from: an empty value becomes the input's own
- * empty value - `null` for a number, a date and a rich text, whose inputs show it empty, as an emptied
- * number input or editor gives it back - and a media field holds its record's id or URL, where the read
- * put the record.
+ * Builds the values the inputs of fields start from. A new document or a new block has no stored values,
+ * so each field starts with its default, as the server stores it. Otherwise each field has its stored
+ * value, and one stored empty stays empty, whatever its default is.
+ *
+ * An empty field gets its input's own empty value. It is `null` for a number, a date and a rich text, as an
+ * emptied input of these gives it back. A media field gets its record's id or URL, where the read put the
+ * record.
  *
  * @param fields - The fields.
- * @param values - The stored values; none for a new block.
+ * @param values - The stored values. Left out for a new document or a new block.
  * @returns The inputs' values, by field name.
  */
 export const buildFieldDefaults = (
   fields: AnyField[],
-  values: Record<string, unknown> = {}
+  values?: Record<string, unknown>
 ): Record<string, unknown> =>
   Object.fromEntries(
     fields.map((field) => {
-      const value = values[field.name]
+      const value = values ? values[field.name] : findDefaultValue(field)
 
       switch (field.kind) {
         case "boolean":

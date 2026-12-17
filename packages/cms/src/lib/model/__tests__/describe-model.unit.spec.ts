@@ -122,7 +122,7 @@ describe("describeModel", () => {
     const { cascades, checks } = describeModel(TestSection)
 
     expect(cascades).toEqual(["steps", "callouts", "tips"])
-    expect(checks).toEqual(["num_nonnulls(recipe_id) = 1"])
+    expect(checks).toEqual(["num_nonnulls(recipe_id, faq_id) = 1"])
   })
 
   it("leaves a check written as a function out of the checks", () => {

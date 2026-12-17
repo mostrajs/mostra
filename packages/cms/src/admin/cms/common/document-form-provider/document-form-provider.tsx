@@ -7,15 +7,20 @@ import {
 } from "react"
 import type { UseFormReturn } from "react-hook-form"
 import { getDocumentContext } from "../../../../admin-extensions/registry"
+import { FormLockContext } from "../../../components/manager-form-fields"
+import { useIsDocumentBusy } from "../../../hooks/use-is-document-busy"
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
+import { useScopeRecheck } from "../hooks/use-scope-recheck"
 import type { DocumentFormValues } from "../types/document-form"
 import { buildDocumentValue } from "../utils/build-document-value"
+import type { ValidationScope } from "../../../../lib/layout/types/validation-scope"
 import type { DocumentError } from "../../../../lib/document/types/document-errors"
 import type { DocumentSource } from "../../../../admin-extensions/types/document-source"
 
 /** What the fields of one document form share. */
 type DocumentFormContextValue = {
   form: UseFormReturn<DocumentFormValues>
+  /** The collection, reduced to the sections the form edits. */
   collection: ClientCollection
   /**
    * The document being edited, whose own unique values are not taken. With it, a slug whose field has
@@ -24,34 +29,65 @@ type DocumentFormContextValue = {
   documentId?: string
   /** Per field, the value the form wrote itself last, shared by the slug fill and the check. */
   autoFilled: MutableRefObject<Record<string, string>>
+  /**
+   * Picks the fields the live validation checks out of the form's, or `undefined` for none. Left out,
+   * as in the create form, it checks every field.
+   */
+  pickCheckedFields?: (
+    fields: Record<string, unknown>
+  ) => Record<string, unknown> | undefined
+  /**
+   * The validation scopes a save of the form takes empty or complete, such as a tab with `validationScope`.
+   * The create form has none, as a create is checked whole.
+   */
+  optionalScopes: ValidationScope[]
   /** Called with whether a unique field's current value is taken. */
   onTakenChange: (column: string, taken: boolean) => void
   /** Called with the server errors the live validation shows now. */
   onServerErrorsChange: (errors: DocumentError[]) => void
 }
 
-type DocumentFormProviderProps = DocumentFormContextValue & {
+type DocumentFormProviderProps = Omit<
+  DocumentFormContextValue,
+  "optionalScopes"
+> & {
+  /** The collection with every section, which `useDocumentValue` reads the document by. */
+  wholeCollection: ClientCollection
+  /**
+   * The values of the stored document in the form's shape, which `useDocumentValue` reads for the
+   * sections the form does not show. Left out for a new document.
+   */
+  storedValues?: Record<string, unknown>
   children: ReactNode
 }
 
 const DocumentFormContext = createContext<DocumentFormContextValue | null>(null)
 
 /**
- * Hands a document form's fields and its live validation the form, the collection, the edited document's
- * id, and what the live checks share. Every value is stable across the form's renders, so the fields reading it render only
- * when one of them changes. It also hands a host's components the document through the context
- * `useDocumentValue` reads, which every copy of `admin-extensions` shares.
+ * Hands a document form's fields and its live validation the form, the collection, the edited document's id,
+ * and what the live checks share. Every value is stable across the form's renders, so the fields reading it
+ * render only when one of them changes. It checks the errors of an optional validation scope again when the
+ * scope changes. It also hands a host's components the whole document, the form's values over the stored
+ * ones. They read it through the context of `useDocumentValue`, which every copy of `admin-extensions`
+ * shares.
  *
- * @param props - The form, the collection, the edited document's id, the values the form wrote, the
- * callbacks for taken values and server errors, and the form's content.
+ * It locks the fields and the blocks while an action on a document runs, such as a save or a publish. So
+ * nothing the editor does meets the answer halfway.
+ *
+ * @param props - The form, the collection, the edited document's id and the values the form wrote. Then the
+ * callbacks for taken values and server errors, the whole collection, the stored values, and the form's
+ * content.
  */
 export const DocumentFormProvider = ({
   form,
   collection,
   documentId,
   autoFilled,
+  pickCheckedFields,
   onTakenChange,
   onServerErrorsChange,
+  wholeCollection,
+  storedValues,
   children,
 }: DocumentFormProviderProps) => {
   const value = useMemo(
@@ -60,6 +96,11 @@ export const DocumentFormProvider = ({
       collection,
       documentId,
       autoFilled,
+      pickCheckedFields,
+      // Only a form that checks the changed scopes alone saves a scope apart from the rest.
+      optionalScopes: pickCheckedFields
+        ? collection.validationScopes.filter(({ optional }) => optional)
+        : [],
       onTakenChange,
       onServerErrorsChange,
     }),
@@ -68,10 +109,15 @@ export const DocumentFormProvider = ({
       collection,
       documentId,
       autoFilled,
+      pickCheckedFields,
       onTakenChange,
       onServerErrorsChange,
     ]
   )
+
+  useScopeRecheck(form, value.optionalScopes)
+
+  const isBusy = useIsDocumentBusy()
 
   const documentSource = useMemo<DocumentSource>(
     () => ({
@@ -81,16 +127,22 @@ export const DocumentFormProvider = ({
           callback: () => onChange(),
         }),
       getDocument: () =>
-        buildDocumentValue(collection, form.getValues("document")),
+        buildDocumentValue(
+          wholeCollection,
+          form.getValues("document"),
+          storedValues
+        ),
     }),
-    [form, collection]
+    [form, wholeCollection, storedValues]
   )
   const DocumentContext = getDocumentContext()
 
   return (
     <DocumentFormContext.Provider value={value}>
       <DocumentContext.Provider value={documentSource}>
-        {children}
+        <FormLockContext.Provider value={isBusy}>
+          {children}
+        </FormLockContext.Provider>
       </DocumentContext.Provider>
     </DocumentFormContext.Provider>
   )
@@ -99,8 +151,8 @@ export const DocumentFormProvider = ({
 /**
  * Reads what the fields of the document form the component sits in share.
  *
- * @returns The form, the collection, the edited document's id, the values the form wrote, and the
- * callbacks for taken values and server errors.
+ * @returns The form, the collection, the edited document's id and the values the form wrote. Also the
+ * optional validation scopes, and the callbacks for taken values and server errors.
  * @throws When the component sits outside a `DocumentFormProvider`.
  */
 export const useDocumentForm = (): DocumentFormContextValue => {

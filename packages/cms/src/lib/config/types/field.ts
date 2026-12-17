@@ -29,9 +29,9 @@ export type FieldAdminConfig = {
 
 /**
  * A field's config. Its top-level keys decide what is saved: the server enforces the data rules -
- * `type`, `options`, `multiple`, `max`, `features` - and the Admin mirrors them; a function -
- * `serverValidation`, `serverPublishValidation`, `serverTransform` - runs on the server only, and the
- * schemas also say whether the field must be filled; Admin code is named, never written here -
+ * `type`, `options`, `multiple`, `max`, `features`, `defaultValue` - and the Admin mirrors them. A
+ * function - `serverValidation`, `serverPublishValidation`, `serverTransform` - runs on the server only,
+ * and the schemas also say whether the field must be filled. Admin code is named, never written here -
  * `options: { hook }`. `admin` holds hints for the editor only.
  */
 type FieldBase = {
@@ -71,14 +71,30 @@ export type FieldStoreConfig = {
   filterable?: true
 }
 
-/** A field whose type says all there is: its input and the kind of column it needs. */
-type PlainField = FieldBase & {
+/** What a field whose new documents may start with a value adds to its config. */
+type WithDefaultValue<TValue> = {
   /**
-   * `number` on a number column, `boolean` on a boolean, `date` on a date and time, `text_list` on an
-   * array.
+   * The value the field gets when a new document, or a new block, leaves it out. The server stores it,
+   * whatever sent the document, and it must pass the field's own checks. An edit never applies it, and
+   * a `.default()` of the model does not reach a listed field. A column that is not nullable needs it,
+   * or a `serverValidation` that refuses `null`. A `boolean` needs neither, as its empty value is
+   * `false`. A unique column takes none.
    */
-  type: "number" | "boolean" | "date" | "text_list"
+  defaultValue?: TValue
 }
+
+/** A number, on a number column. */
+type NumberField = FieldBase & WithDefaultValue<number> & { type: "number" }
+
+/** A switch, on a boolean column. */
+type BooleanField = FieldBase & WithDefaultValue<boolean> & { type: "boolean" }
+
+/** A date and time, on such a column. Its default is an ISO text with an offset. */
+type DateField = FieldBase & WithDefaultValue<string> & { type: "date" }
+
+/** A list of texts, on an array column. */
+type TextListField = FieldBase &
+  WithDefaultValue<string[]> & { type: "text_list" }
 
 /** The editor's hints of a text field. */
 export type TextFieldAdminConfig = FieldAdminConfig & {
@@ -96,10 +112,11 @@ export type TextFieldAdminConfig = FieldAdminConfig & {
 }
 
 /** A field of free text on a text column: `text` in one line, `textarea` in several. */
-type TextField = FieldBase & {
-  type: "text" | "textarea"
-  admin?: TextFieldAdminConfig
-}
+type TextField = FieldBase &
+  WithDefaultValue<string> & {
+    type: "text" | "textarea"
+    admin?: TextFieldAdminConfig
+  }
 
 /** One choice of a select field. */
 export type FieldOption<TText = ConfigText> = {
@@ -118,25 +135,48 @@ export type OptionsHookSource = {
   hook: string
 }
 
-/** A field that takes one of the few options its config lists, picked from a dropdown. */
-type SelectField = FieldBase & {
-  type: "select"
-  options: FieldOption[]
+/** The editor's hints of a select or a combobox. */
+export type OptionsFieldAdminConfig = FieldAdminConfig & {
+  /**
+   * Whether the editor can empty the field once it has a value: with **Clear** in a select's list, and
+   * with a combobox's clear button. Left out, they can when the column is `.nullable()`. `true` needs such
+   * a column. Unused with `multiple`, whose values are removed one by one, and when a component node draws
+   * the field.
+   */
+  clearable?: boolean
 }
+
+/** A field that takes one of the few options its config lists, picked from a dropdown. */
+type SelectField = FieldBase &
+  WithDefaultValue<string> & {
+    type: "select"
+    options: FieldOption[]
+    admin?: OptionsFieldAdminConfig
+  }
 
 /**
  * A field that takes its options searched as the editor types: the ones its config lists, or the ones a
  * hook gives, page by page. One value on a text column - or an enum one, for listed options - or several
  * on an array column with `multiple`.
  */
-type ComboboxField = FieldBase & {
+type ComboboxFieldBase = FieldBase & {
   type: "combobox"
   options: FieldOption[] | OptionsHookSource
-  /** Several values, on an array column, in the order the editor chose them. */
-  multiple?: boolean
+  admin?: OptionsFieldAdminConfig
   /** With `multiple`, the most values the field holds; the Admin offers no more once it holds them. */
   max?: number
 }
+
+/** A combobox of one value, whose default is one value. */
+type SingleComboboxField = ComboboxFieldBase &
+  WithDefaultValue<string> & { multiple?: false }
+
+/** A combobox of several values, whose default is a list. */
+type MultipleComboboxField = ComboboxFieldBase &
+  WithDefaultValue<string[]> & {
+    /** Several values, on an array column, in the order the editor chose them. */
+    multiple: true
+  }
 
 /** Builds a field's value from the text of its `from` column; a slug's must pass the slug format. */
 export type FieldTransform = (text: string) => string
@@ -150,6 +190,10 @@ export type SlugFieldAdminConfig = FieldAdminConfig & {
   lockOnEdit?: boolean
 }
 
+/**
+ * A slug, which a save checks apart from the fields around it. It can be in a section of its own in the
+ * form's side column, with `position: "side"`.
+ */
 type SlugField = FieldBase & {
   type: "slug"
   /** The text column the slug is built from. */
@@ -193,11 +237,12 @@ type MediaField = FieldBase & {
  * A link on a text column, checked against a link policy: the field's own `linkPolicy` over the config's,
  * over the default - `http`, `https`, `mailto`, `tel` and relative links.
  */
-type UrlField = FieldBase & {
-  type: "url"
-  /** The links this field takes, each key replacing the config's `linkPolicy`. */
-  linkPolicy?: Partial<LinkPolicy>
-}
+type UrlField = FieldBase &
+  WithDefaultValue<string> & {
+    type: "url"
+    /** The links this field takes, each key replacing the config's `linkPolicy`. */
+    linkPolicy?: Partial<LinkPolicy>
+  }
 
 /**
  * Formatted text on a text column, edited with a rich text editor: the column holds the editor's
@@ -208,8 +253,8 @@ type UrlField = FieldBase & {
 type RichTextField = FieldBase & {
   type: "richtext"
   /**
-   * The features the field offers and a save accepts, written with the plugin's factories: a list,
-   * which replaces the config's, or a function, run once at start, of `defaultFeatures`, the built-in
+   * The features the field offers and a save accepts, written with the plugin's factories. A list replaces
+   * the config's. A function runs once, when the CMS is first used. It gets `defaultFeatures`, the built-in
    * ones, and `rootFeatures`, the config's `richText.features`, e.g. `({ rootFeatures }) =>
    * [...rootFeatures.filter((feature) => feature.key !== "heading"), HeadingFeature({
    * enabledHeadingSizes: ["h2"] })]`. Of two features with one key, the last wins.
@@ -244,10 +289,14 @@ type RelationshipField = FieldBase & {
  * model, which is only checked against it.
  */
 export type FieldConfig =
-  | PlainField
+  | NumberField
+  | BooleanField
+  | DateField
+  | TextListField
   | TextField
   | SelectField
-  | ComboboxField
+  | SingleComboboxField
+  | MultipleComboboxField
   | SlugField
   | MediaField
   | UrlField

@@ -41,9 +41,9 @@ export type Config = {
     /**
      * The Admin's pages, as a tree: **Content** lists the top-level routes in order, and a route's
      * children sit under its page. Each route has its address, `/cms/<slug>`, and shows its
-     * `collections`, each drawn as its kind does. A list of routes, or a
-     * function of the default, run once at start. When left out, every collection is a top-level route
-     * of its own slug, in config order. Every collection stands on exactly one route.
+     * `collections`, each drawn as its kind does. A list of routes, or a function of the default, run once
+     * when the CMS is first used. When left out, every collection is a top-level route of its own slug, in
+     * config order. Every collection stands on exactly one route.
      *
      * @example
      * routes: [

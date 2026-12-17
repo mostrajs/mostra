@@ -76,6 +76,8 @@ export const prepareField = (
           `${path}: field "${column.name}" description`
         ),
   searchable: column.searchable,
+  nullable: column.nullable,
+  ...("defaultValue" in override && { defaultValue: override.defaultValue }),
   input: override.type === "textarea" ? "textarea" : undefined,
   ...((override.type === "text" || override.type === "textarea") && {
     recommendedLength: override.admin?.recommendedLength,
@@ -91,6 +93,9 @@ export const prepareField = (
       : override.type === "relationship"
         ? override.options
         : undefined,
+  ...((override.type === "select" || override.type === "combobox") && {
+    clearable: override.admin?.clearable ?? column.nullable,
+  }),
   ...(override.type === "relationship" && { relationTo: override.relationTo }),
   from: override.type === "slug" ? override.from : undefined,
   transform:

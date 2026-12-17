@@ -84,6 +84,7 @@ describe("buildDocumentSchema", () => {
             kind: "relationship",
             label: "Target",
             searchable: false,
+            nullable: true,
             relationTo: "recipe",
           },
         ],
@@ -168,6 +169,7 @@ describe("buildDocumentSchema", () => {
         { value: "easy", label: "Easy" },
         { value: "hard", label: "Hard" },
       ],
+      defaultValue: "easy",
     }
     const comboboxRecipe = {
       fields: prepareRegistry(config).collections.recipe.fields,
@@ -398,19 +400,19 @@ describe("buildDocumentSchema", () => {
   it("lets an empty value through a schema that allows one, and a field with no schema", () => {
     expect(
       schemaErrorsOf(
-        { notes: null },
-        { notes: { save: z.string().max(70).nullish() } }
+        { title: null },
+        { title: { save: z.string().max(70).nullish() } }
       )
     ).toEqual([])
     expect(schemaErrorsOf({ notes: "Simmer", servings: null }, {})).toEqual([])
   })
 
   it("runs the schema of a publish at a publish only", () => {
-    const schemas = { notes: { publish: z.string() } }
+    const schemas = { title: { publish: z.string() } }
 
-    expect(schemaErrorsOf({ notes: "" }, schemas)).toEqual([])
-    expect(schemaErrorsOf({ notes: "" }, schemas, "publish")).toEqual([
-      { path: "notes", message: "Required" },
+    expect(schemaErrorsOf({ title: "" }, schemas)).toEqual([])
+    expect(schemaErrorsOf({ title: "" }, schemas, "publish")).toEqual([
+      { path: "title", message: "Required" },
     ])
   })
 
@@ -1122,5 +1124,262 @@ describe("buildDocumentSchema, on areas", () => {
     expect(
       result.success ? [] : pathsOf(buildDocumentErrors(result.error.issues))
     ).toEqual(["sections.0.tips"])
+  })
+})
+
+describe("buildDocumentSchema, on a column that is not nullable", () => {
+  const schemas = { fields: {}, model: {} }
+
+  it("refuses an empty value that is sent, with and without schemas", () => {
+    expect(errorsOf({ notes: "Simmer", difficulty: null })).toEqual([
+      { path: "difficulty", message: "Required" },
+    ])
+    expect(schemaErrorsOf({ difficulty: null }, {})).toEqual([
+      { path: "difficulty", message: "Required" },
+    ])
+    expect(
+      areaErrorsOf(
+        { difficulty: null },
+        { schemas, partial: true, beforeFill: true }
+      )
+    ).toEqual([{ path: "difficulty", message: "Required" }])
+  })
+
+  it("keeps the message of the field's own schema", () => {
+    expect(
+      schemaErrorsOf(
+        { difficulty: null },
+        { difficulty: { save: z.string({ error: "Pick one" }) } }
+      )
+    ).toEqual([{ path: "difficulty", message: "Pick one" }])
+  })
+
+  it("takes an empty value on a nullable column, and a field that is left out", () => {
+    expect(schemaErrorsOf({ servings: null }, {})).toEqual([])
+  })
+
+  it("refuses it in an optional scope left empty too", () => {
+    const scopes = [{ names: ["title", "difficulty"], optional: true as const }]
+    const titleSchemas = {
+      fields: { title: { save: z.string() } },
+      model: {},
+    }
+
+    expect(
+      areaErrorsOf(
+        { title: null, difficulty: null },
+        { scopes, schemas: titleSchemas }
+      )
+    ).toEqual([{ path: "difficulty", message: "Required" }])
+  })
+
+  it("refuses it in a block, at its path", () => {
+    const registry = prepareRegistry(buildTestConfig())
+    const blocks = Object.values(registry.blocks).map((block) => ({
+      ...block,
+      fields: block.fields.map((field) => ({ ...field, nullable: false })),
+    }))
+    const result = buildDocumentSchema(
+      z,
+      { ...registry.collections.recipe, blocks },
+      { mode: "shape", partial: true }
+    ).safeParse({ sections: [{ mostra_block_type: "step", heading: "" }] })
+
+    expect(buildDocumentErrors(result.error?.issues ?? [])).toEqual([
+      { path: "sections.0.heading", message: "Required" },
+    ])
+  })
+})
+
+describe("buildDocumentSchema, before the server adds the defaults", () => {
+  /**
+   * Validates a recipe whose difficulty and switch are required by their schemas.
+   *
+   * @param document - The submitted document.
+   * @param beforeFill - Whether the server has yet to add the defaults.
+   * @returns The paths of the errors.
+   */
+  const pathsBeforeFill = (
+    document: Record<string, unknown>,
+    beforeFill: boolean
+  ) =>
+    pathsOf(
+      areaErrorsOf(document, {
+        beforeFill,
+        schemas: {
+          fields: {
+            difficulty: { save: z.string() },
+            vegan: { save: z.boolean() },
+            notes: { save: z.string() },
+          },
+          model: {},
+        },
+      })
+    )
+
+  it("requires no field left out that gets a value, a switch among them", () => {
+    expect(pathsBeforeFill({ notes: "Simmer" }, true)).toEqual([])
+    expect(pathsBeforeFill({ notes: "Simmer" }, false)).toEqual([
+      "vegan",
+      "difficulty",
+    ])
+  })
+
+  it("requires one sent empty, and one left out without a default", () => {
+    expect(pathsBeforeFill({ difficulty: null }, true)).toEqual([
+      "difficulty",
+      "notes",
+    ])
+  })
+})
+
+describe("buildDocumentSchema, on the checked names", () => {
+  it("checks the fields and areas it is given, and takes any value of the others", () => {
+    const document = {
+      title: "Soup",
+      servings: "four",
+      notes: "",
+      sections: "none",
+    }
+
+    expect(areaErrorsOf(document, { checked: ["title"] })).toEqual([])
+    expect(
+      pathsOf(areaErrorsOf(document, { checked: ["title", "servings"] }))
+    ).toEqual(["servings"])
+    expect(
+      pathsOf(areaErrorsOf(document, { checked: ["notes", "sections"] }))
+    ).toEqual(["sections", "notes"])
+  })
+
+  it("takes a document without the other fields, and refuses an unknown key", () => {
+    expect(areaErrorsOf({ title: "Soup" }, { checked: ["title"] })).toEqual([])
+    expect(
+      areaErrorsOf({ title: "Soup", nope: 1 }, { checked: ["title"] })
+    ).toEqual([{ path: "nope", message: "Unknown field" }])
+  })
+
+  it("checks a block of a checked area whole", () => {
+    expect(
+      pathsOf(
+        areaErrorsOf(
+          { sections: [{ mostra_block_type: "step" }] },
+          { checked: ["sections"], mode: "publish" }
+        )
+      )
+    ).toEqual(["sections.0.heading"])
+  })
+
+  describe("with an optional scope", () => {
+    /**
+     * Validates a recipe whose status, on a nullable column, is required at every save.
+     *
+     * @param document - The submitted document, its notes left out.
+     * @param options - The schema's options.
+     * @returns The paths of the errors.
+     */
+    const pathsWithStatus = (
+      document: Record<string, unknown>,
+      options: Partial<DocumentSchemaOptions>
+    ) =>
+      pathsOf(
+        areaErrorsOf({ notes: "Simmer", ...document }, options, (config) => {
+          Object.assign(config.collections[0].fields!.status, {
+            serverValidation: z.string(),
+          })
+        })
+      )
+
+    it("takes it empty or complete, a switch that is off as empty", () => {
+      const scopes = [
+        { names: ["status", "vegan", "labels"], optional: true as const },
+      ]
+
+      expect(
+        pathsWithStatus({ status: null, vegan: false, labels: [] }, { scopes })
+      ).toEqual([])
+      expect(
+        pathsWithStatus({ status: "tested", vegan: true }, { scopes })
+      ).toEqual([])
+      expect(
+        pathsWithStatus({ status: null, vegan: true }, { scopes })
+      ).toEqual(["status"])
+    })
+
+    it("takes its emptied fields in a body that leaves the others out", () => {
+      const options = {
+        scopes: [{ names: ["status", "servings"], optional: true as const }],
+        partial: true,
+        beforeFill: true,
+      }
+
+      expect(pathsWithStatus({ status: null }, options)).toEqual([])
+      expect(pathsWithStatus({ status: null, servings: 2 }, options)).toEqual([
+        "status",
+      ])
+    })
+
+    it("requires a field of a scope that is not optional, and checks the types of an empty one", () => {
+      expect(
+        pathsWithStatus({ status: null }, { scopes: [{ names: ["status"] }] })
+      ).toEqual(["status"])
+      expect(
+        pathsWithStatus(
+          { status: [] },
+          { scopes: [{ names: ["status"], optional: true }] }
+        )
+      ).toEqual(["status"])
+    })
+  })
+
+  it("checks nothing but the keys when no name is given", () => {
+    expect(areaErrorsOf({ servings: "four" }, { checked: [] })).toEqual([])
+  })
+
+  describe("with a rule over several fields", () => {
+    /**
+     * Validates a document by a rule whose one issue is at the notes.
+     *
+     * @param singleton - Whether the collection is a singleton.
+     * @param checked - The names to check.
+     * @returns The errors.
+     */
+    const ruleErrorsOf = (singleton: boolean, checked: string[]) =>
+      areaErrorsOf(
+        { title: "Soup" },
+        {
+          checked,
+          schemas: {
+            fields: {},
+            model: {
+              save: z
+                .object({ title: z.string(), notes: z.string().nullable() })
+                .refine(({ notes }) => notes !== null, {
+                  path: ["notes"],
+                  message: "Write the notes",
+                }),
+            },
+          },
+        },
+        (config) => {
+          const [recipeConfig] = config.collections
+          recipeConfig.drafts = false
+          recipeConfig.admin = { ...recipeConfig.admin, table: undefined }
+          Object.assign(recipeConfig, singleton && { singleton })
+          Object.assign(recipeConfig.admin, singleton && { edit: "page" })
+        }
+      )
+
+    it("runs it on every field, an unchecked one included", () => {
+      expect(ruleErrorsOf(true, ["title", "notes"])).toEqual([
+        { path: "notes", message: "Write the notes" },
+      ])
+    })
+
+    it("leaves its issue at an unchecked field out in a singleton alone", () => {
+      expect(ruleErrorsOf(true, ["title"])).toEqual([])
+      expect(ruleErrorsOf(false, ["title"])).toEqual([
+        { path: "notes", message: "Write the notes" },
+      ])
+    })
   })
 })

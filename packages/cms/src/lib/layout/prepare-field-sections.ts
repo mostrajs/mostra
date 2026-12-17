@@ -1,8 +1,11 @@
 import { buildConfigError } from "../config/build-config-error"
 import { validateFieldSections } from "./validate-field-sections"
+import { validateScopeKeys } from "./validate-scope-keys"
 import { validateSectionKeys } from "./validate-section-keys"
 import { prepareLayoutTexts } from "./prepare-layout-texts"
+import { prepareSectionEdit } from "./prepare-section-edit"
 import type { RegistryField } from "../field/types/field"
+import type { ValidationScopeMode } from "../config/types/collection"
 import type { LayoutSectionConfig } from "../config/types/layout"
 import type { RegistryLayoutSection } from "./types/layout-section"
 
@@ -31,16 +34,19 @@ const validateOwnSections = (
 }
 
 /**
- * Prepares a collection's form sections: their texts, then the checks, then each section's position.
+ * Prepares a collection's form sections: their texts, then the checks, then each section's position and
+ * how it is edited.
  * Every field and area of the collection sits in one of them.
  *
  * @param fields - The fields of the collection.
  * @param areas - The names of its areas.
  * @param unique - The fields a unique index covers alone.
  * @param sections - Its `admin.sections`.
+ * @param validationScope - What a save of the collection checks together.
+ * @param editing - The collection's edit mode, its default filled in, and whether it is a singleton.
  * @param translationNs - The config's `admin.translationNs`.
  * @param path - Where the config sits, for error messages.
- * @returns The sections, in the main column unless placed on the side.
+ * @returns The sections, in the main column unless placed on the side, each with how it is edited.
  * @throws When the collection has no sections, or at the first section that does not fit.
  */
 export const prepareFieldSections = (
@@ -48,6 +54,8 @@ export const prepareFieldSections = (
   areas: string[],
   unique: string[],
   sections: LayoutSectionConfig[],
+  validationScope: ValidationScopeMode,
+  editing: { edit: RegistryLayoutSection["edit"]; singleton: boolean },
   translationNs: string | undefined,
   path: string
 ): RegistryLayoutSection[] => {
@@ -71,9 +79,11 @@ export const prepareFieldSections = (
     path
   )
   validateSectionKeys(prepared, path)
+  validateScopeKeys(prepared, validationScope, path)
 
   return prepared.map((section) => ({
     ...section,
     position: section.position ?? "main",
+    ...prepareSectionEdit(section, editing),
   }))
 }

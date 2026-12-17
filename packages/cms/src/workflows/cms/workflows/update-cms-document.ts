@@ -57,6 +57,10 @@ export type UpdateCmsDocumentInput = {
  * of any document, checked as a publish and live at once, records no version and reads none: versions
  * left from before drafts were turned off stay stored and unread.
  *
+ * A save checks the validation scopes `document` touches, each whole, over the stored values. So an empty
+ * required field of another scope does not refuse it. With `validationScope: "document"` every save checks
+ * the whole document. The config's defaults go to new blocks alone.
+ *
  * Step order:
  *   1. getCmsCollectionStep - reads whether the collection has drafts
  *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`
@@ -113,13 +117,17 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       document: stored,
     })
 
+    const submitted = transform({ input }, ({ input }) =>
+      Object.keys(input.document)
+    )
+
     const savedRow = when(
       "save-cms-draft",
       { stored, options },
       ({ stored, options }) =>
         !options.drafts || stored.mostra_status !== "published"
     ).then(() => {
-      // A slug sent empty is built from the source the document will have, sent or stored.
+      // An empty slug is built from the source the document will have, sent or stored.
       const current = transform({ input, stored }, ({ input, stored }) => ({
         ...stored,
         ...input.document,
@@ -152,6 +160,8 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         collection: input.collection,
         document: prepared.values,
         areas: prepared.areas,
+        submitted,
+        filled_slugs: prepared.filled_slugs,
         taken,
         stored,
         media,
@@ -219,6 +229,8 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         collection: input.collection,
         document: prepared.values,
         areas: prepared.areas,
+        submitted,
+        filled_slugs: prepared.filled_slugs,
         taken: {},
         stored: base,
         mode: "shape",

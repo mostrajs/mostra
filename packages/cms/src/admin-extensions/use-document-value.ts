@@ -1,5 +1,5 @@
 import { useContext, useRef, useSyncExternalStore } from "react"
-import { isSameValue } from "./is-same-value"
+import { isSameValue } from "../lib/field/is-same-value"
 import { getDocumentContext } from "./registry"
 import type { DocumentValue } from "./types/document-value"
 

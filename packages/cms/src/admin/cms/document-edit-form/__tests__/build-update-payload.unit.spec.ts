@@ -1,42 +1,17 @@
-import type { ClientCollection } from "../../../../lib/collection/types/collection"
 import { buildUpdatePayload } from "../config"
 
-const collection = {
-  areas: [{ name: "sections" }, { name: "sidebar" }],
-} as unknown as ClientCollection
-
-const defaults = {
-  title: "Soup",
-  sections: [{ id: "block_1", mostra_block_type: "step", heading: "Cut" }],
-  sidebar: [],
-}
-
 describe("buildUpdatePayload", () => {
-  it("leaves out the areas left as they opened and sends the changed ones with the version", () => {
-    const current = {
-      ...defaults,
+  it("sends the values with the number of the version the form edits", () => {
+    expect(buildUpdatePayload({ title: "Stew", sidebar: [] }, 3)).toEqual({
       title: "Stew",
-      sidebar: [{ mostra_block_type: "callout", text: "Hot" }],
-    }
-
-    expect(
-      buildUpdatePayload(collection, current, current, defaults, 3)
-    ).toEqual({
-      title: "Stew",
-      sidebar: [{ mostra_block_type: "callout", text: "Hot" }],
+      sidebar: [],
       mostra_base_version: 3,
     })
   })
 
-  it("compares the form's values, not the uploaded ones, and sends no version for a document without versions", () => {
-    const current = { ...defaults, cover: { file: "chosen" } }
-    const values = { ...defaults, cover: "cover.png" }
-
-    expect(
-      buildUpdatePayload(collection, values, current, defaults, null)
-    ).toEqual({
-      title: "Soup",
-      cover: "cover.png",
+  it("sends no version for a document without versions", () => {
+    expect(buildUpdatePayload({ title: "Stew" }, null)).toEqual({
+      title: "Stew",
       mostra_base_version: null,
     })
   })

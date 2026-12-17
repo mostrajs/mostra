@@ -46,6 +46,23 @@ describe("prepareFieldSections", () => {
     ])
   })
 
+  it.each(["page", "drawer"] as const)(
+    "gives a list's sections its %s mode, and no shared page",
+    (edit) => {
+      const config = buildTestConfig()
+      const tag = config.collections.find(({ slug }) => slug === "tag")!
+      tag.admin = { ...tag.admin, edit }
+
+      const { sections } = prepareRegistry(config).collections.tag.admin
+
+      expect(
+        sections.every(
+          (section) => section.edit === edit && !section.sharesPage
+        )
+      ).toBe(true)
+    }
+  )
+
   it("keeps a section without a label, which draws no heading", () => {
     const config = configWithRecipe((recipe) => {
       delete recipe.admin.sections[0].label

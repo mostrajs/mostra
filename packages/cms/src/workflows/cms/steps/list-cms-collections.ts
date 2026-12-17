@@ -6,6 +6,7 @@ import type {
   ClientCollection,
   RegistryCollection,
 } from "../../../lib/collection/types/collection"
+import { prepareLiveFields } from "../../../lib/field/prepare-live-fields"
 import { getRegistry } from "../../../lib/registry/get-registry"
 import type { ClientText } from "../../../lib/config/types/text"
 import type { Registry } from "../../../lib/registry/types/registry"
@@ -17,23 +18,21 @@ type ListAndCount = (
 ) => Promise<[unknown[], number]>
 
 /**
- * Describes a block type for the Admin: what its card shows and checks.
+ * Describes a block type for the Admin: what its card shows and checks. Collections share a block type,
+ * so whether its fields are needed at a publish or at every save depends on the collection.
  *
  * @param block - The registry's block type.
+ * @param drafts - Whether the collection whose areas reach it has drafts.
  * @returns The block type as the Admin sees it.
  */
-const buildClientBlock = ({
+const buildClientBlock = (
+  { slug, idPrefix, labels, fields, areas, admin }: RegistryBlock,
+  drafts: boolean
+): ClientBlock<ClientText> => ({
   slug,
   idPrefix,
   labels,
-  fields,
-  areas,
-  admin,
-}: RegistryBlock): ClientBlock<ClientText> => ({
-  slug,
-  idPrefix,
-  labels,
-  fields,
+  fields: drafts ? fields : prepareLiveFields(fields),
   areas,
   admin,
 })
@@ -59,6 +58,7 @@ const buildClientCollection = (
     unique,
     fields,
     areas,
+    validationScopes,
   }: RegistryCollection,
   { blocks, maxDepth }: Registry
 ): ClientCollection<ClientText> => ({
@@ -73,7 +73,10 @@ const buildClientCollection = (
   unique,
   fields,
   areas,
-  blocks: listReachableBlocks(areas, blocks).map(buildClientBlock),
+  validationScopes,
+  blocks: listReachableBlocks(areas, blocks).map((block) =>
+    buildClientBlock(block, drafts)
+  ),
   maxDepth,
 })
 

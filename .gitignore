@@ -15,6 +15,7 @@ node_modules
 
 # Testing
 coverage
+packages/*/integration-tests/admin/.output/
 
 # Production
 **/build

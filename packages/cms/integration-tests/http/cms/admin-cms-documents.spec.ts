@@ -99,19 +99,22 @@ const buildRichText = (text: string, format = 0) => ({
 const HOT = buildRichText("Hot")
 
 /**
- * `GET` and `POST /admin/cms/collections/:collection/documents`, with `listCmsDocumentsWorkflow`: the
- * recipe collection's page of documents, its search, status filter, field filters and order; a created draft with its
- * slug and authorship, the 400 and 422 a body can get; `GET` and `POST .../documents/:id`, with
- * `updateCmsDocumentWorkflow`: a document read and saved, a column left out kept, the edited document's
- * own slug not taken; `POST .../publish` and `.../unpublish`, with their workflows: a draft published
- * once its fields required at publish are filled, then unpublished; `DELETE .../documents/:id`, a
- * document deleted and its slug freed; `GET .../taken-values`, with `checkCmsTakenValueWorkflow`, the
- * check the Admin runs while a unique value is typed; blocks in an area created, reordered, removed and
- * replaced through those routes, and the compensation of `deleteCmsDocumentContentStep` in a workflow that
- * fails after it; rich text saved, read, refused, validated, restored, and written back by the
- * compensation of `updateCmsDocumentContentStep`;
- * `POST .../validate`, the check without a write the Admin runs while the editor types; and the 404 and
- * 401 around them.
+ * The Admin's routes of documents, on the recipes, with the workflows they run:
+ * - `GET .../documents`: the page of documents, its search, status filter, field filters and order.
+ * - `POST .../documents`: a created draft with its slug, its defaults and authorship, and the 400 and 422 a
+ *   body can get.
+ * - `GET` and `POST .../documents/:id`: a document read and saved, a column left out kept, and the edited
+ *   document's own slug not taken.
+ * - `POST .../publish` and `.../unpublish`: a draft published once its fields required at publish are filled,
+ *   then unpublished.
+ * - `DELETE .../documents/:id`: a document deleted and its slug freed.
+ * - `GET .../taken-values`: the check the Admin runs while a unique value is typed.
+ * - `POST .../validate`: the check without a write the Admin runs while the editor types.
+ * - Blocks in an area created, reordered, removed and replaced through those routes.
+ * - Rich text saved, read, refused, validated and restored.
+ * - The compensation of `deleteCmsDocumentContentStep` and `updateCmsDocumentContentStep`, in workflows that
+ *   fail after them.
+ * - The 404 and 401 around them.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
  */
@@ -425,6 +428,61 @@ medusaIntegrationTestRunner({
         expect(response.data.document.mostra_updated_by).toBe(
           response.data.document.mostra_created_by
         )
+      })
+
+      it("stores the config's default of a field left out, false for a switch, and null for any other", async () => {
+        const headers = await createAdminHeaders(getContainer())
+        const response = await api.post(
+          "/admin/cms/collections/recipe/documents",
+          { title: "Bean stew", notes: "Simmer" },
+          headers
+        )
+        const [stored] = await content.listTestRecipes({ title: "Bean stew" })
+
+        expect(response.status).toBe(200)
+        expect(stored).toMatchObject({
+          difficulty: "easy",
+          vegan: false,
+          servings: null,
+          related_recipe_id: null,
+        })
+      })
+
+      it("answers 400 to an empty value of a column that is not nullable, at a create and an edit", async () => {
+        const [recipe] = await content.createTestRecipes([
+          { title: "Bean stew", notes: "Simmer" },
+        ])
+        const headers = await createAdminHeaders(getContainer())
+
+        /**
+         * Sends a body and returns the response, an error's too.
+         *
+         * @param path - What follows the address of the documents.
+         * @param body - The columns.
+         * @returns The response.
+         */
+        const postRecipe = (path: string, body: Record<string, unknown>) =>
+          api
+            .post(
+              `/admin/cms/collections/recipe/documents${path}`,
+              body,
+              headers
+            )
+            .catch(
+              (error: {
+                response: { status: number; data: { message: string } }
+              }) => error.response
+            )
+
+        const created = await postRecipe("", {
+          notes: "Simmer",
+          difficulty: null,
+        })
+        const updated = await postRecipe(`/${recipe.id}`, { difficulty: null })
+
+        expect([created.status, updated.status]).toEqual([400, 400])
+        expect(created.data.message).toBe("difficulty: Required")
+        expect(updated.data.message).toBe("difficulty: Required")
       })
 
       it("gives a second document of the same title the next free slug", async () => {
@@ -2210,8 +2268,9 @@ medusaIntegrationTestRunner({
           version: 3,
           status: "draft",
           snapshot: expect.objectContaining({
+            // The new block has the field its body left out, and the stored one is as sent.
             sections: [
-              { mostra_block_type: "callout", body: HOT },
+              { mostra_block_type: "callout", body: HOT, image: null },
               { id: chop.id, mostra_block_type: "step", heading: "Dice" },
             ],
           }),
@@ -2653,6 +2712,58 @@ medusaIntegrationTestRunner({
         )
 
         expect(response.data).toEqual({ errors: [] })
+      })
+
+      it("answers 404 for an id that names no document", async () => {
+        const headers = await createAdminHeaders(getContainer())
+        const { response } = await api
+          .post(
+            "/admin/cms/collections/recipe/validate?id=trec_unknown",
+            { title: "Soup", notes: "Simmer" },
+            headers
+          )
+          .catch((error: { response: unknown }) => error)
+
+        expect(response.status).toBe(404)
+        expect(response.data.message).toBe(
+          'Document "trec_unknown" was not found in collection "recipe"'
+        )
+      })
+
+      it("checks the body over the latest version, not over the published row", async () => {
+        // A title shorter than the config takes now, as a row stored before the rule has.
+        const [recipe] = await content.createTestRecipes([
+          { title: "ab", notes: "Simmer", mostra_status: "published" },
+        ])
+        const headers = await createAdminHeaders(getContainer())
+
+        /**
+         * Validates the servings alone, whose scope has the title too.
+         *
+         * @returns The errors.
+         */
+        const validateServings = async () =>
+          (
+            await api.post(
+              `/admin/cms/collections/recipe/validate?id=${recipe.id}`,
+              { servings: 4 },
+              headers
+            )
+          ).data.errors
+
+        const overRow = await validateServings()
+        await api.post(
+          `/admin/cms/collections/recipe/documents/${recipe.id}`,
+          { title: "Bean stew" },
+          headers
+        )
+        const overVersion = await validateServings()
+
+        expect(overRow).toEqual([
+          { path: "title", message: "Use at least 3 characters" },
+        ])
+        expect((await content.retrieveTestRecipe(recipe.id)).title).toBe("ab")
+        expect(overVersion).toEqual([])
       })
 
       it("answers a control character at its field", async () => {

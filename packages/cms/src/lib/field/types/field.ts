@@ -39,6 +39,10 @@ export type Field<TText = string> = {
    */
   required?: "always" | "publish"
   searchable: boolean
+  /** Whether its column takes `null`, so a save may leave the field empty when its schemas allow it. */
+  nullable: boolean
+  /** The config's `defaultValue`, which a new document or a new block gets when it leaves the field out. */
+  defaultValue?: string | number | boolean | string[]
   input?: "textarea"
   /** The length past which a text field's counter warns. */
   recommendedLength?: number
@@ -49,6 +53,8 @@ export type Field<TText = string> = {
    * the hook of the host's Admin that gives them.
    */
   options?: FieldOption<TText>[] | OptionsHookSource
+  /** Whether the editor can empty a select or a combobox once it has a value. */
+  clearable?: boolean
   /** The source column of a slug. */
   from?: string
   /** The collection a relationship's id names a document of. */

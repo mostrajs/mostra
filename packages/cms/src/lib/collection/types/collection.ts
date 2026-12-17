@@ -4,11 +4,15 @@ import type { ClientBlock } from "../../block/types/block"
 import type { ClientText } from "../../config/types/text"
 import type { Labels } from "../../config/types/content-type"
 import type { TableConfig } from "../../config/types/table"
-import type { CollectionAction } from "../../config/types/collection"
+import type {
+  CollectionAction,
+  ValidationScopeMode,
+} from "../../config/types/collection"
 import type { RegistryAreaLink } from "../../area/types/area-model"
 import type { StoreQuery } from "./store-query"
 import type { PreparedFields } from "../../field/types/prepared-fields"
 import type { RegistryLayoutSection } from "../../layout/types/layout-section"
+import type { ValidationScope } from "../../layout/types/validation-scope"
 
 /**
  * What the Admin is told about a collection: what its table and form show and check, with every block
@@ -28,6 +32,7 @@ export type ClientCollection<TText = string> = Pick<
   | "unique"
   | "fields"
   | "areas"
+  | "validationScopes"
 > & {
   blocks: ClientBlock<TText>[]
   /** How many levels of areas a document can nest: its own areas are level 1. */
@@ -67,10 +72,13 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
     useAsTitle?: string
     /** The documents table, the default filled in; none for a singleton. */
     table?: TableConfig<TText>
-    /** Where a row is edited, `"page"` when left out; none for a singleton. */
-    edit?: "page" | "drawer"
+    /**
+     * Where a list's document is edited, or a singleton's sections that name no `edit`. The default is filled
+     * in: `"page"` for a list, `"drawer"` for a singleton.
+     */
+    edit: "page" | "drawer"
     description?: TText
-    /** The form's sections, with their position filled in. */
+    /** The form's sections, with their position and how each is edited filled in. */
     sections: RegistryLayoutSection<TText>[]
   }
   /** The model's scalar columns, system and CMS ones included: what a list shows and orders by. */
@@ -78,6 +86,15 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
   /** The columns a unique index covers alone, which a write must keep free among live documents. */
   unique: string[]
   areas: RegistryArea<TText>[]
+  /** What the config says a save checks together, the default filled in. */
+  validationScope: ValidationScopeMode
+  /** The validation scopes, with every field and area in exactly one of them. */
+  validationScopes: ValidationScope[]
+  /**
+   * The fields whose column is not nullable and which have no default, so a create needs their value
+   * whatever scope they are in.
+   */
+  requiredColumns: string[]
   /** How the documents reach their areas; only for a collection with areas. */
   areaLink?: RegistryAreaLink
   /**

@@ -134,6 +134,10 @@ Regenerate the migrations after any change to a `Test*` model. Commit the new mi
 - `createAdminHeaders(container)` from `integration-tests/utils/admin.ts` signs an admin token for `/admin` routes.
 - Each file sets `jest.setTimeout(60 * 1000)` and states in its JSDoc that it runs manually.
 
+### Admin tests in a browser
+
+`yarn test:admin`, in `packages/cms/`, opens the Admin of the test app in Chromium, edits documents as an editor does, and checks what each save sends. It runs by hand, on the Postgres of the integration tests and a new database each time. How to run the tests, read their report and write one is in [packages/cms/integration-tests/admin/README.md](packages/cms/integration-tests/admin/README.md).
+
 ## Pull requests
 
 Run the validation gate at the repository's root, as [SDLC.md](SDLC.md) lists it:

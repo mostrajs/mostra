@@ -13,6 +13,7 @@ const fieldOf = (name: string, hidden?: true): Field => ({
   kind: "text",
   label: name,
   searchable: false,
+  nullable: true,
   ...(hidden && { store: { hidden } }),
 })
 

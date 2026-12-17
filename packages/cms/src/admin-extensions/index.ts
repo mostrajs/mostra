@@ -1,3 +1,4 @@
+export { SINGLETON_ID } from "./constants/singleton-id"
 export { defineFieldComponent, defineOptionsHook } from "./registry"
 export { useBlockPlace } from "./use-block-place"
 export { useDocumentValue } from "./use-document-value"

@@ -8,14 +8,18 @@ import type { LayoutSectionConfig } from "../../../../../lib/config/types/layout
  * Prepares the test singleton with the given sections, as the Admin receives it.
  *
  * @param sections - The sections of its form.
+ * @param edit - The mode of the sections that name none, `"drawer"` when left out.
  * @returns The collection.
  */
-const settingsWith = (sections: LayoutSectionConfig[]): ClientCollection => {
+const settingsWith = (
+  sections: LayoutSectionConfig[],
+  edit?: "page" | "drawer"
+): ClientCollection => {
   const config = buildTestConfig()
   const settings = config.collections.find(({ slug }) => slug === "settings")!
   // The default routes, so the links stay in reach without the settings' table section.
   delete config.admin!.routes
-  settings.admin = { sections }
+  settings.admin = { sections, edit }
 
   return prepareRegistry(config).collections
     .settings as unknown as ClientCollection
@@ -74,5 +78,60 @@ describe("listSectionCards", () => {
     )
 
     expect([...main, ...side].map(({ key }) => key)).toEqual(["main"])
+  })
+
+  it("tells each card whether its section opens in a drawer, on its own page or on the shared one", () => {
+    const { main } = listSectionCards(
+      settingsWith(
+        [
+          { key: "title", label: "Title", fields: ["title"], edit: "drawer" },
+          {
+            key: "note",
+            label: "Note",
+            fields: ["featured_note"],
+            edit: "page",
+          },
+          { key: "recipe", label: "Recipe", fields: ["featured_recipe_id"] },
+        ],
+        "page"
+      )
+    )
+
+    expect(
+      main.map(({ key, edit, sharesPage }) => ({ key, edit, sharesPage }))
+    ).toEqual([
+      { key: "title", edit: "drawer", sharesPage: false },
+      { key: "note", edit: "page", sharesPage: false },
+      { key: "recipe", edit: "page", sharesPage: true },
+    ])
+  })
+
+  it("gives a section its areas, and a section of areas alone its card", () => {
+    const config = buildTestConfig()
+    const faq = config.collections.find(({ slug }) => slug === "faq")!
+    faq.admin!.sections = [
+      { key: "faq", label: "FAQ", fields: ["title"] },
+      {
+        key: "questions",
+        label: "Questions",
+        fields: [],
+        areas: ["questions"],
+      },
+    ]
+
+    const { main } = listSectionCards(
+      prepareRegistry(config).collections.faq as unknown as ClientCollection
+    )
+
+    expect(
+      main.map(({ key, fields, areas }) => ({
+        key,
+        fields: fields.map(({ name }) => name),
+        areas: areas.map(({ name }) => name),
+      }))
+    ).toEqual([
+      { key: "faq", fields: ["title"], areas: [] },
+      { key: "questions", fields: [], areas: ["questions"] },
+    ])
   })
 })

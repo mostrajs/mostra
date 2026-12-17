@@ -1,6 +1,9 @@
 /** The document as a component reads it, shaped for components rather than as the form holds it. */
 export type DocumentValue = {
-  /** The document's own fields the form holds, by name. */
+  /**
+   * The document's own fields, by name: the form's values, and the stored ones of the sections the form
+   * does not show. The create form gives only the fields it shows.
+   */
   fields: Record<string, unknown>
   /** Each area's blocks, in order. */
   areas: Record<string, BlockValue[]>

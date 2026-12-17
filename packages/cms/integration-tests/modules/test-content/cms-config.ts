@@ -3,6 +3,7 @@ import { FileMediaProvider } from "../../../src/lib/media-provider/file-media-pr
 import { TEST_CONTENT_MODULE } from "./index"
 import {
   TestCallout,
+  TestFaq,
   TestRecipe,
   TestSettings,
   TestSettingsLink,
@@ -116,6 +117,8 @@ export const buildTestConfig = (): Config => ({
             { value: "easy", label: "Easy" },
             { value: "hard", label: "Hard" },
           ],
+          // Its column is not nullable, and the model's own default does not count.
+          defaultValue: "easy",
         },
         status: {
           type: "select",
@@ -160,7 +163,9 @@ export const buildTestConfig = (): Config => ({
       admin: {
         useAsTitle: "name",
         sections: [
-          { key: "tag", label: "Tag", fields: ["name", "slug", "description"] },
+          { key: "tag", label: "Tag", fields: ["name"] },
+          // A section of its own, so a save of the name checks no description.
+          { key: "details", label: "Details", fields: ["slug", "description"] },
         ],
       },
       fields: {
@@ -182,21 +187,65 @@ export const buildTestConfig = (): Config => ({
       labels: { singular: "Settings", plural: "Settings" },
       admin: {
         sections: [
+          { key: "main", label: "Settings", fields: ["title"] },
+          // A section of its own, with a required field the first one is saved without. A save of the
+          // recipe alone leaves that field out.
           {
-            key: "main",
-            label: "Settings",
-            fields: ["title", "featured_note", "featured_recipe_id"],
+            key: "note",
+            label: "Note",
+            fields: ["featured_note", "featured_recipe_id"],
           },
         ],
       },
+      // A rule over both sections, whose error belongs to the first one.
+      serverValidation: z
+        .object({
+          title: z.string().nullable(),
+          featured_note: z.string().nullable(),
+        })
+        .refine(
+          ({ title, featured_note }) =>
+            title !== "Featured" || featured_note !== null,
+          { path: ["title"], message: "Write the featured note first" }
+        ),
       fields: {
-        title: { type: "text", label: "Title" },
-        featured_note: { type: "textarea", label: "Featured note" },
+        // A first save of the note alone stores it.
+        title: { type: "text", label: "Title", defaultValue: "Our shop" },
+        featured_note: {
+          type: "textarea",
+          label: "Featured note",
+          serverPublishValidation: z.string(),
+        },
         featured_recipe_id: {
           type: "relationship",
           relationTo: "recipe",
           label: "Featured recipe",
         },
+      },
+    },
+    {
+      // A singleton with areas, edited on its page with one save, live at once.
+      slug: "faq",
+      model: TestFaq,
+      singleton: true,
+      labels: { singular: "FAQ", plural: "FAQ" },
+      admin: {
+        useAsTitle: "title",
+        edit: "page",
+        sections: [
+          {
+            key: "faq",
+            label: "FAQ",
+            fields: ["title"],
+            areas: ["questions"],
+          },
+        ],
+      },
+      fields: {
+        title: { type: "text", label: "Title", serverValidation: z.string() },
+      },
+      areas: {
+        questions: { label: "Questions", blocks: ["tip"] },
       },
     },
     {
@@ -218,7 +267,13 @@ export const buildTestConfig = (): Config => ({
         sections: [{ key: "link", label: "Link", fields: ["label", "url"] }],
       },
       fields: {
-        label: { type: "text", label: "Label" },
+        // Required at every save, so a create that leaves it out passes by its default alone.
+        label: {
+          type: "text",
+          label: "Label",
+          serverValidation: z.string(),
+          defaultValue: "Learn more",
+        },
         url: { type: "url", label: "URL" },
       },
     },

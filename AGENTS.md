@@ -21,6 +21,9 @@ rules are in [CODE_REVIEW.md](CODE_REVIEW.md).
 - **MUST read the `AGENTS.md` of every package the task changes** before changing code in it.
 - **MUST check `.ai/specs/`** before implementing any non-trivial feature. Follow `codee-spec-writing` for
   spec creation, updates, lifecycle changes, and review workflows.
+- **MUST review code with `codee-code-review`** when the user asks for a review, in any language and
+  whatever the words. A review built into the agent runs only when the user calls it by its command.
+- **MUST read the branch's review note** before fixing what a review found: [CODE_REVIEW.md](CODE_REVIEW.md#keeping-the-findings).
 - **MUST inspect the existing implementation** and related tests before deciding where to make changes.
 - **MUST identify the smallest focused change** that satisfies the request. Prefer what Medusa already
   provides over a helper, and add a file only when the current step needs it.
@@ -180,15 +183,20 @@ Run them at the root. Each runs the script of the same name in every package tha
 - Report what you actually ran and what it returned. Naming a check you did not run, with the reason, is a
   complete answer.
 - When a check fails for a reason that predates the change, report it explicitly.
-- HTTP and workflow integration tests run in the package's folder, manually, when a step's verification
-  asks for them, and the user runs them (user, 2026-11-22): a full `yarn test:integration:http` takes
-  minutes. The agent does not run `yarn test:integration:http`, `:modules` or `yarn test:db:up` on its
-  own. It names in its report the test files the step needs and the command, and runs one only when the
-  user asks for it, a single file over the whole suite. `yarn test:db:up` and `yarn test:db:down` run at
-  the root, and `yarn test:db:generate` is the user's. Unit tests stay the agent's routine check. The
-  CMS's test app is `packages/cms/medusa-config.ts`, with the test module in
-  `packages/cms/integration-tests/modules/test-content/`. How to run and extend its tests is in
-  [CONTRIBUTING.md](CONTRIBUTING.md#testing-the-cms).
+- HTTP, workflow and module integration tests and `yarn test:admin` run in the package's folder, when a
+  step's verification asks for them (user, 2026-12-16). The agent asks once, with the test files and the
+  commands, and runs them after a yes. It runs single files while it works, and the whole `yarn test:admin`
+  once, at the end of a phase. Only one run goes at a time, as the runs share the database.
+- The agent starts the test database itself, with `yarn test:db:up` at the root (user, 2026-12-16).
+  `yarn test:db:generate` is the user's.
+- Unit tests stay the agent's routine check. The CMS's test app is `packages/cms/medusa-config.ts`, with
+  the test module in `packages/cms/integration-tests/modules/test-content/`. How to run and extend its
+  tests is in [CONTRIBUTING.md](CONTRIBUTING.md#testing-the-cms).
+- A change of how a form of the Admin behaves changes, adds or deletes its scenario in
+  `packages/cms/integration-tests/admin/` in the same change (user, 2026-12-15). Where a scenario goes and
+  what it is called is in its [README](packages/cms/integration-tests/admin/README.md).
+- `yarn test:admin` passes before a PR that changes `packages/cms/src/admin/` is opened (user, 2026-12-15).
+  CI does not run it, so the agent asks to run it, as above, and reports the result.
 
 ---
 

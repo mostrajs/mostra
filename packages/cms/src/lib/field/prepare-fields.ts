@@ -3,6 +3,7 @@ import { findFieldColumn } from "./find-field-column"
 import { findRequired } from "./find-required"
 import { prepareField } from "./prepare-field"
 import type { RegistryField } from "./types/field"
+import { validateDefaultValue } from "./validate-default-value"
 import { validateFieldColumn } from "./validate-field-column"
 import { validateFieldSchema } from "./validate-field-schema"
 import { validateMetadataColumn } from "./validate-metadata-column"
@@ -38,9 +39,9 @@ type FieldsConfig = Pick<
  * @param translationNs - The config's `admin.translationNs`, which a field's texts' `t` takes.
  * @returns The fields, per field the slug function of its config, and the schemas of each field and of
  * the model.
- * @throws At the first field that does not fit the model, at a column the model requires that the
- * config does not list or that its field may leave empty, as no write could fill it, or at a model's
- * rule that is not an object of its fields.
+ * @throws At the first field that does not fit the model, or at a `defaultValue` its field refuses. Also at a
+ * column the model requires that no write could fill: the config does not list it, or its field may leave it
+ * empty. Also at a model's rule that is not an object of its fields.
  */
 export const prepareFields = (
   model: ModelDescription,
@@ -77,13 +78,14 @@ export const prepareFields = (
       override.serverPublishValidation,
       path
     )
+    validateDefaultValue(column, override, field, path)
 
     const required = findRequired({
       save: override.serverValidation,
       publish: override.serverPublishValidation,
     })
 
-    validateRequiredField(column, required, name, path)
+    validateRequiredField(column, override, required, path)
 
     return required ? { ...field, required } : field
   })

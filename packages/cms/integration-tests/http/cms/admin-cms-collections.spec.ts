@@ -167,11 +167,37 @@ medusaIntegrationTestRunner({
               },
             ],
           },
+          {
+            slug: "faq",
+            label: "FAQ",
+            collections: [{ collection: "faq", key: "faq" }],
+          },
         ])
         expect(adminOf("settings")).toMatchObject({
           route: "settings",
-          sections: [{ key: "main", position: "main" }],
+          sections: [
+            {
+              key: "main",
+              position: "main",
+              edit: "drawer",
+              sharesPage: false,
+            },
+            {
+              key: "note",
+              position: "main",
+              edit: "drawer",
+              sharesPage: false,
+            },
+          ],
         })
+        expect(
+          response.data.collections.find(
+            ({ slug }: { slug: string }) => slug === "settings"
+          ).validationScopes
+        ).toEqual([
+          { names: ["title"] },
+          { names: ["featured_note", "featured_recipe_id"] },
+        ])
         expect(adminOf("settings").sections[0]).not.toHaveProperty("type")
         expect(adminOf("settings_link")).toMatchObject({ route: "settings" })
         expect(adminOf("settings_link")).not.toHaveProperty("node")

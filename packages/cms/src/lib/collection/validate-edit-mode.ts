@@ -3,42 +3,38 @@ import type { CollectionConfig } from "../config/types/collection"
 import { EDIT_MODES } from "./constants/table"
 
 /**
- * Checks how a collection's rows are edited: a singleton takes neither `admin.edit` nor `admin.table`,
- * as its sections are edited from their cards; `admin.edit` is `"page"` or `"drawer"`; and a drawer,
- * saved live with no status, publish or blocks, takes no drafts and no areas.
+ * Checks how a collection's document is edited and returns the mode. `admin.edit` is `"page"` or `"drawer"`,
+ * `"page"` by default for a list and `"drawer"` for a singleton. A singleton takes no `admin.table`, as it
+ * has no table. A drawer, saved live with no status, publish or blocks, takes no drafts, and no areas of a
+ * list. A singleton's section with areas opens on a page whatever the mode.
  *
  * @param config - The collection's config.
  * @param path - Where the config sits, for error messages.
- * @throws When a singleton names either, or the mode is unknown or does not fit the collection.
+ * @returns The edit mode, its default filled in.
+ * @throws When a singleton names a table, or the mode is unknown or does not fit the collection.
  */
 export const validateEditMode = (
   config: CollectionConfig,
   path: string
-): void => {
+): "page" | "drawer" => {
   const admin = config.admin ?? {}
 
-  if (config.singleton) {
-    if (admin.edit !== undefined || admin.table !== undefined) {
-      throw buildConfigError(
-        `${path}: a singleton takes no admin "edit" or "table", as its sections are edited from their cards`
-      )
-    }
-
-    return
+  if (config.singleton && admin.table !== undefined) {
+    throw buildConfigError(
+      `${path}: a singleton takes no admin "table", as it has no table`
+    )
   }
 
-  if (admin.edit === undefined) {
-    return
-  }
-
-  if (!EDIT_MODES.includes(admin.edit)) {
+  if (admin.edit !== undefined && !EDIT_MODES.includes(admin.edit)) {
     throw buildConfigError(
       `${path}: admin "edit" needs ${EDIT_MODES.map((mode) => `"${mode}"`).join(" or ")}`
     )
   }
 
-  if (admin.edit !== "drawer") {
-    return
+  const edit = admin.edit ?? (config.singleton ? "drawer" : "page")
+
+  if (edit !== "drawer") {
+    return edit
   }
 
   if (config.drafts === true) {
@@ -47,9 +43,11 @@ export const validateEditMode = (
     )
   }
 
-  if (Object.keys(config.areas ?? {}).length) {
+  if (!config.singleton && Object.keys(config.areas ?? {}).length) {
     throw buildConfigError(
       `${path}: admin "edit" "drawer" cannot have areas, as a drawer has no blocks`
     )
   }
+
+  return edit
 }

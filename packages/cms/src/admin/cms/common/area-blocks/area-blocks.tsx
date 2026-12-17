@@ -21,10 +21,10 @@ type AreaBlocksProps = {
 }
 
 /**
- * Edits the blocks of an area, the document's or a block's, as a `BlocksField`: the types it
- * offers are those the area allows, a new block starts with each field's empty value and each of its
- * areas empty, and an open card draws the block's `BlockContent`. A block whose type is no longer
- * allowed keeps its type's label, or its `mostra_block_type` for a type the config dropped.
+ * Edits the blocks of an area, the document's or a block's, as a `BlocksField`. The types it offers are those
+ * the area allows. A new block starts with the defaults of its fields and each of its areas empty. An open
+ * card draws the block's `BlockContent`. A block whose type is no longer allowed keeps its type's label, or
+ * its `mostra_block_type` for a type the config dropped.
  *
  * It sits inside the form's `DocumentFormProvider`, which hands it the form and the collection.
  *
@@ -74,7 +74,7 @@ export const AreaBlocks = ({
   )
 
   /**
-   * Gives a new block's values: each field's empty value and each area empty.
+   * Gives a new block's values: the defaults of its fields, and each area empty.
    *
    * @param type - The block's type.
    * @returns The values.

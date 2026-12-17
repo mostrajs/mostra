@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button, FocusModal, Heading, Text, toast } from "@medusajs/ui"
-import { useMemo } from "react"
+import { useMemo, useRef } from "react"
 import { useForm } from "react-hook-form"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import type { ClientCollection } from "../../../lib/collection/types/collection"
@@ -10,7 +10,7 @@ import { DocumentValidation } from "../common/document-validation"
 import { DocumentFormLayout } from "../common/document-form-layout"
 import { DocumentFormProvider } from "../common/document-form-provider"
 import { sectionDocumentFields } from "../common/utils/section-document-fields"
-import { setServerErrors } from "../common/utils/set-server-errors"
+import { reportServerErrors } from "../common/utils/report-server-errors"
 import type {
   DocumentFormFrame,
   DocumentFormValues,
@@ -40,8 +40,8 @@ type DocumentCreateFormProps = {
  * the editor pauses typing it, until the editor changes the slug, and is sent as shown. Each unique field
  * is checked against the live documents once the editor pauses: a taken value the form filled in moves
  * to its first free `-<n>` form, and one the editor typed blocks the save, with that form offered. A
- * save the server refuses shows each error on its field, and the rest in a toast. The collection's
- * sections show in order, the side ones last, each under its heading when it has one.
+ * save the server refuses shows each error on its field, and a toast that names the places of the rest.
+ * The collection's sections show in order, the side ones last, each under its heading when it has one.
  *
  * @param props - The collection the document belongs to, what to do with the new document, and the
  * form's frame.
@@ -71,7 +71,9 @@ export const DocumentCreateForm = ({
   const { mediaRecords, mediaSource, uploadPending, isUploading } =
     useDocumentFormMedia(form, [])
   const isSaving = isPending || isUploading
-  const { autoFilled, onServerErrorsChange, onTakenChange, blockSave } =
+  // Per field, the value the form wrote itself last, so the editor's own typing can be told apart.
+  const autoFilled = useRef<Record<string, string>>({})
+  const { onServerErrorsChange, onTakenChange, blockSave } =
     useDocumentFormChecks(form)
 
   const onSubmit = form.handleSubmit(async ({ document }) => {
@@ -84,6 +86,7 @@ export const DocumentCreateForm = ({
     const values = await uploadPending(document)
 
     if (!values) {
+      toast.error(t("documents.create.failed"))
       return
     }
 
@@ -97,17 +100,13 @@ export const DocumentCreateForm = ({
         onSaved(created)
       },
       onError: (error) => {
-        const general = setServerErrors(
+        reportServerErrors({
           form,
-          error.message,
-          fields.map(({ name }) => name)
-        )
-
-        if (general.length) {
-          toast.error(t("documents.create.failed"), {
-            description: general.join("\n"),
-          })
-        }
+          message: error.message,
+          fields: fields.map(({ name }) => name),
+          collection,
+          title: t("documents.create.failed"),
+        })
       },
     })
   })
@@ -121,6 +120,7 @@ export const DocumentCreateForm = ({
       <DocumentFormProvider
         form={form}
         collection={collection}
+        wholeCollection={collection}
         autoFilled={autoFilled}
         onTakenChange={onTakenChange}
         onServerErrorsChange={onServerErrorsChange}

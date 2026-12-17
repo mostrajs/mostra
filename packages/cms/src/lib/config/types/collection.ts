@@ -44,6 +44,9 @@ export type CollectionStoreConfig = {
   retrieve?: Pick<QueryConfig<unknown>, "defaults" | "storeRelationsLimit">
 }
 
+/** How a collection's fields and areas are split into what a save checks together. */
+export type ValidationScopeMode = "section" | "document"
+
 export type CollectionConfig = ContentTypeConfig & {
   /**
    * `true` turns drafts and versions on: a save keeps a draft and records a version, and **Publish**
@@ -52,10 +55,21 @@ export type CollectionConfig = ContentTypeConfig & {
    */
   drafts?: boolean
   /**
-   * `true` keeps the collection to one document, which cannot be deleted. A singleton has no areas and
-   * no drafts.
+   * `true` keeps the collection to one document, which cannot be deleted. A singleton has no drafts.
    */
   singleton?: true
+  /**
+   * What a save checks together: the required fields and the areas of each validation scope it changes.
+   * `"section"`, the default, makes every section a scope, without the tabs, collapsibles and groups
+   * that set `validationScope: true`, each of which passes empty or complete. A slug is a scope of its own
+   * in any of them, so it requires nothing around it. `"document"` makes the whole document one scope, so
+   * every save needs all of it. A publish and the create of a list's document check the whole document either
+   * way.
+   *
+   * @example
+   * validationScope: "document"
+   */
+  validationScope?: ValidationScopeMode
   /** `false` keeps the collection out of the store API; an object sets its store routes. */
   store?: false | CollectionStoreConfig
   admin: {
@@ -81,10 +95,12 @@ export type CollectionConfig = ContentTypeConfig & {
      */
     table?: TableConfig
     /**
-     * Where a row of the collection's tables is edited: `"page"`, its document's page, by default, or
-     * `"drawer"`, a drawer over the table, saved live, which takes no drafts and no areas. A
-     * singleton takes none; a collection with `"page"` needs a route in `admin.routes`, as its rows
-     * open a page of its own.
+     * Where a document is edited. A list's rows open on `"page"` by default, each document's own page. With
+     * `"drawer"` they open over the table and are saved live, which takes no drafts and no areas. For a
+     * singleton it is the mode of the sections that name no `edit` of their own. By default each opens in a
+     * `"drawer"` from its card. With `"page"` they are all together on the singleton's page, with one
+     * **Save**. A section with areas never opens in a drawer: under `"drawer"` it opens on a page of its own.
+     * A collection with `"page"` needs a route in `admin.routes`, as its documents open a page of their own.
      *
      * @example
      * edit: "drawer"
@@ -92,10 +108,9 @@ export type CollectionConfig = ContentTypeConfig & {
     edit?: "page" | "drawer"
     description?: ConfigText
     /**
-     * The buttons in the header of the collection's table: a list, which replaces the defaults, or a
-     * function of the defaults, run once at start - a `route` button per child of its route in
-     * `admin.routes`, in order, then `create`.
-     * A singleton takes none, as its page has no header.
+     * The buttons in the header of the collection's table. A list replaces the defaults. A function of the
+     * defaults runs once, when the CMS is first used. The defaults are a `route` button per child of its
+     * route in `admin.routes`, in order, then `create`. A singleton takes none, as it has no table.
      *
      * @example
      * actions: ({ defaultActions }) => [
@@ -106,9 +121,10 @@ export type CollectionConfig = ContentTypeConfig & {
     actions?: DefaultsValue<CollectionAction[], "defaultActions">
     /**
      * The sections of the collection's form, at least one: every field and every area sits in exactly
-     * one of them. A document's page draws a card per section under its header, and a singleton a card
-     * per section, each in its column, on the route that shows it. Other collections' tables stand on
-     * routes, `admin.routes`, not here.
+     * one of them. A document's page draws a card per section under its header. A singleton draws a card
+     * per section, each in its column, on the route that shows it, and each opens as its `edit` says.
+     * Every section of a singleton needs a `label`, which titles it in either mode. Other collections'
+     * tables stand on routes, `admin.routes`, not here.
      *
      * @example
      * sections: [

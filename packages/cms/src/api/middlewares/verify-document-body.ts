@@ -12,12 +12,14 @@ import { getRegistry } from "../../lib/registry/get-registry"
 /**
  * Lets a document body through only when it fits its collection's shape, its areas included.
  *
- * Checks what needs no read; unique values and the rest are the workflow's. A field the workflow fills
- * from its `from` column is not required here, since the workflow checks it once filled. On a route
- * with `:id` the body edits a stored document and may leave fields out, so only the required fields
- * whose keys it holds are required, and `mostra_base_version`, the version the editor's form showed, travels
- * beside the columns as a whole number or `null`; the workflow checks the document as it will be. Runs
- * after
+ * Checks what needs no read. Unique values and the rest are the workflow's. A field the workflow fills, from
+ * its `from` column or with its default when the body leaves it out, is not required here. The workflow
+ * checks it once filled. On a route with `:id`, the body edits a stored document and may leave fields out. So
+ * may the first save of a singleton. Only the required fields whose keys the body holds are required here
+ * then. The workflow checks the rest of each validation scope the body touches. An empty field of an optional
+ * scope passes while the body holds no other value of it, as the stored ones are not read yet. A field whose
+ * column is not nullable does not pass. On a route with `:id`, `mostra_base_version`, the version the
+ * editor's form showed, travels beside the columns as a whole number or `null`. Runs after
  * `ensureCollection`, so the collection is known.
  *
  * @param req - The request, whose body is checked against the `:collection` param.
@@ -46,11 +48,16 @@ export const verifyDocumentBody = (
       )
     }
 
+    const partial = Boolean(req.params.id) || collection.singleton
     const errors = findDocumentErrors(
       getRegistry(req.scope),
       collection,
       req.params.id ? document : req.body,
-      { beforeFill: true, partial: Boolean(req.params.id) }
+      {
+        beforeFill: true,
+        partial,
+        scopes: partial ? collection.validationScopes : undefined,
+      }
     )
 
     if (errors.length) {

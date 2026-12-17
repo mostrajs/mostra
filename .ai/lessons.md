@@ -1,6 +1,6 @@
 # Lessons
 
-This catalog indexes 39 focused lessons. Route the task first, then read only
+This catalog indexes 46 focused lessons. Route the task first, then read only
 records whose modules, areas, or topics match the work.
 
 ## How to use this catalog
@@ -49,9 +49,11 @@ durable rule.
 - [MikroORM writes inserts before updates in one flush](lessons/mikro-orm-writes-inserts-before-updates-in-one-flush.md) - area:backend; topic:orm,database
 - [Module events invalidate the cache only after the workflow](lessons/module-events-invalidate-the-cache-only-after-the-workflow.md) - area:backend; topic:caching,workflows
 - [Zod 4 runs an array's max on a text too](lessons/zod-array-max-also-runs-on-a-text.md) - module:cms; area:backend,admin; topic:validation
+- [Zod runs no refine once a field has a wrong type](lessons/zod-runs-no-refine-once-a-field-has-a-wrong-type.md) - module:cms; area:backend; topic:validation
 
 ## tooling
 
+- [Vite reloads the Admin when it finds a new package](lessons/vite-reloads-the-admin-when-it-finds-a-new-package.md) - area:tooling,testing,admin; topic:testing,tooling
 - [A host's Vite serves its own stale copy of admin-extensions](lessons/a-host-vite-serves-its-own-stale-copy-of-admin-extensions.md) - module:cms; area:tooling,admin; topic:tooling
 - [git loses the rename of a one-line file whose line changes](lessons/git-loses-the-rename-of-a-one-line-file-whose-line-changes.md) - area:tooling,admin; topic:tooling
 - [prettier --write during yarn dev can compile an empty file](lessons/prettier-write-during-yarn-dev-can-compile-an-empty-file.md) - area:tooling; topic:tooling

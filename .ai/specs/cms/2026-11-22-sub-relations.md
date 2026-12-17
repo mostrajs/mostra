@@ -49,7 +49,7 @@ can tell what points at a document.
   (`src/lib/model/describe-model.ts:54-64`), not its foreign key. The key is no column of the DML schema:
   Medusa adds it when it builds the entity, named `options.foreignKeyName` or `camelToSnakeCase` of
   `<name>Id` (`@medusajs/utils` `dist/dml/helpers/entity-builder/relationship-helpers.js:8-11`). A config
-  naming `homepage_id` fails at start: "is not a column" (`src/lib/field/find-field-column.ts:20-24`).
+  naming `homepage_id` is refused: "is not a column" (`src/lib/field/find-field-column.ts:20-24`).
 - The write path takes a `belongsTo`'s key as a plain value, as the area rows' `area_id` shows
   (`src/lib/document/prepare-document-write.ts:216,228`); `prepareDocumentRow` writes any column key of
   the values (`:131-144`).
@@ -110,7 +110,7 @@ Decided (user, 2026-11-22):
   left out of the answer.
 - **The key is a column of the collection:** `admin.defaultColumns`, `admin.useAsTitle` and `order` may
   name it, and a list ordered by it orders by the id.
-- **No relationship field on a block** for now: refused at start, as `list-cms-references` reads
+- **No relationship field on a block** for now: the config is refused, as `list-cms-references` reads
   collections only.
 - **The route answers slugs and field names,** never labels: a label may be a key of the Admin's
   translations, as `validate-cms-singleton` notes; the Admin names them from the projection. Showing the
@@ -196,7 +196,7 @@ All additive; the plugin is not published yet (AGENTS.md, Plugin Contract).
 | A draft version holds the only reference to a deleted document | the delete passes; the draft's publish answers 400 at the field | HTTP test (P1b.1) |
 | A restore of a version whose related document is gone | 400 at the field, nothing written; a required relation's version cannot be restored until it is changed | HTTP test (P1b.1) |
 | A document's relation set to its own id | accepted; left out of its own references | HTTP and workflow tests (P1b.1, P1b.2) |
-| A `relationTo` that is not the model's target, a relationship on a block, a key that is no `belongsTo`'s | the start is refused, naming the collection and the field | registry unit tests (P1a.2) |
+| A `relationTo` that is not the model's target, a relationship on a block, a key that is no `belongsTo`'s | the config is refused, naming the collection and the field | registry unit tests (P1a.2) |
 
 ## Risks, Rollout, and Rollback
 
@@ -222,7 +222,7 @@ foreign key goes with the user's migration.
 ## Acceptance Criteria
 
 - [ ] A `relationship` field on a `belongsTo`'s key passes the registry; a wrong `relationTo`, a field on a
-      block and a key that is no `belongsTo`'s stop the start.
+      block and a key that is no `belongsTo`'s are refused at the first use of the CMS.
 - [ ] A write with an id that names no live document of the target answers 400 with nothing written.
 - [ ] The references route answers the rows that point at a document, itself left out.
 - [ ] The first host's homepage fields are relations, drawn by its `pages` hook, and its `validate` hook
@@ -262,7 +262,7 @@ typecheck, lint and format check pass; then one walkthrough in the host closes b
 2. **P1a.2 - `relationship` in the config, the registry and the projection**
    - **Outcome:** a `relationship` field on a `belongsTo`'s key reaches `GET /admin/cms/collections` with
      its kind and `relationTo`; a write's shape takes one non-empty single-line id or `null`; the key joins
-     `collection.columns`. Refused at start, naming the collection and the field: a key that is no
+     `collection.columns`. Refused in the config, naming the collection and the field: a key that is no
      `belongsTo`'s, a `relationTo` that is no registered collection or not the relation's target, a target
      that is a block, a relationship field on a block, and a field of another type on a `belongsTo`'s key.
      A non-nullable `belongsTo` needs its field, as `validateRequiredColumns` asks of a column, and a

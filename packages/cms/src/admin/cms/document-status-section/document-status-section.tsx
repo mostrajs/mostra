@@ -8,7 +8,11 @@ import {
   usePrompt,
 } from "@medusajs/ui"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
-import { useDocumentStatus } from "../../hooks/api/documents/documents"
+import { useIsDocumentBusy } from "../../hooks/use-is-document-busy"
+import {
+  type AdminDocumentResponse,
+  useDocumentStatus,
+} from "../../hooks/api/documents/documents"
 import type { AdminDocument } from "../../../workflows/cms/types/admin-document"
 
 type DocumentStatusSectionProps = {
@@ -20,8 +24,12 @@ type DocumentStatusSectionProps = {
   baseVersion: number | null
   /** Whether the form holds changes not saved yet, which a publish would leave out. */
   hasUnsavedChanges: boolean
+  /** Called with the answer of a publish, whose version the form edits from then on. */
+  onPublished: (response: AdminDocumentResponse) => void
   /** Called with the message of a publish the server refused, to show its lines on the fields. */
   onPublishRefused: (message: string) => void
+  /** Called once the document is unpublished, which makes a new version of its latest content. */
+  onUnpublished: () => void
 }
 
 /**
@@ -32,20 +40,24 @@ type DocumentStatusSectionProps = {
  * holds unsaved changes, to save them with the header's button before they can be published; it is
  * always there, so the section keeps its height as the form and the status change.
  *
- * A publish takes the latest saved version, so it waits while the form holds unsaved changes, and it
- * sends the version's number, so a colleague's newer draft is not published unseen.
+ * A publish takes the latest saved version, so it waits while the form holds unsaved changes. It sends the
+ * version's number, so a colleague's newer draft is not published unseen. Both buttons wait while another
+ * action on the document runs.
  *
  * @param props - The collection, the document, whether the form holds unsaved changes, and the
- * callback for a refused publish.
+ * callbacks for a publish, a refused one and an unpublish.
  */
 export const DocumentStatusSection = ({
   collection,
   document,
   baseVersion,
   hasUnsavedChanges,
+  onPublished,
   onPublishRefused,
+  onUnpublished,
 }: DocumentStatusSectionProps) => {
   const { t } = useAdminTranslation()
+  const isBusy = useIsDocumentBusy()
   const prompt = usePrompt()
   const publish = useDocumentStatus(collection, document.id, "publish")
   const unpublish = useDocumentStatus(collection, document.id, "unpublish")
@@ -71,8 +83,9 @@ export const DocumentStatusSection = ({
     await publish.mutateAsync(
       { mostra_base_version: baseVersion },
       {
-        onSuccess: () => {
+        onSuccess: (response) => {
           toast.success(t("documents.publishing.published"))
+          onPublished(response)
         },
         onError: (error) => onPublishRefused(error.message),
       }
@@ -97,6 +110,7 @@ export const DocumentStatusSection = ({
     await unpublish.mutateAsync(undefined, {
       onSuccess: () => {
         toast.success(t("documents.publishing.unpublished"))
+        onUnpublished()
       },
       onError: (error) => {
         toast.error(t("documents.publishing.unpublishFailed"), {
@@ -129,7 +143,7 @@ export const DocumentStatusSection = ({
               size="small"
               type="button"
               isLoading={publish.isPending}
-              disabled={hasUnsavedChanges || publish.isPending}
+              disabled={hasUnsavedChanges || isBusy}
               onClick={onPublish}
             >
               {published
@@ -143,6 +157,7 @@ export const DocumentStatusSection = ({
               variant="secondary"
               type="button"
               isLoading={unpublish.isPending}
+              disabled={isBusy}
               onClick={onUnpublish}
             >
               {t("documents.publishing.unpublish")}

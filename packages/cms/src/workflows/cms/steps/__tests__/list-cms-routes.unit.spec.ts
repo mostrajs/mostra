@@ -68,6 +68,13 @@ describe("listCmsRoutesStep", () => {
         parent: undefined,
         children: [],
       },
+      {
+        slug: "faq",
+        label: "FAQ",
+        collections: ["faq"],
+        parent: undefined,
+        children: [],
+      },
     ])
   })
 })

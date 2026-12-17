@@ -24,6 +24,7 @@ const fieldOf = (overrides: Partial<Field>): Field => ({
   kind: "text",
   label: "Title",
   searchable: false,
+  nullable: true,
   ...overrides,
 })
 
@@ -82,6 +83,12 @@ describe("buildFieldConfig", () => {
         })
       ).options
     ).toEqual([{ value: "left", name: "Left" }])
+  })
+
+  it("passes whether the editor can empty the field", () => {
+    expect(
+      buildFieldConfig(fieldOf({ kind: "select", clearable: false })).clearable
+    ).toBe(false)
   })
 
   it("gives a combobox whose options a hook gives the hook registered under its name", () => {

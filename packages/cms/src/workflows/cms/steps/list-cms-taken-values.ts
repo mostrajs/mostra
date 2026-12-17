@@ -1,5 +1,6 @@
 import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
+import { addFieldDefaults } from "../../../lib/field/add-field-defaults"
 import { getCollection } from "../../../lib/registry/get-collection"
 import type { TakenValues } from "../types/taken-values"
 
@@ -20,22 +21,26 @@ type List = (
 /**
  * Reads which values of the collection's unique columns are taken by live documents.
  *
- * A column with a submitted value is looked up by that value, an empty slug column by the slug its
- * field's `serverTransform` builds from the source; either with any `-<n>` suffix as well, so a free value can
- * be picked or suggested. Soft-deleted documents are left out by the generated list method, so their
- * values are free, and so is the edited document's when `id` names it. Without anything to look up,
- * nothing is read.
+ * A column with a submitted value is looked up by that value. An empty slug column is looked up by the slug
+ * its field's `serverTransform` builds from the source. When a new document leaves the source out, its
+ * `defaultValue` takes its place. Either is looked up with any `-<n>` suffix as well, so a free value can be
+ * picked or suggested. Soft-deleted documents are left out by the generated list method, so their values are
+ * free, and so is the edited document's when `id` names it. Without anything to look up, nothing is read.
  */
 export const listCmsTakenValuesStep = createStep(
   "list-cms-taken-values",
   async (input: ListCmsTakenValuesInput, { container }) => {
     const { module, collection } = getCollection(container, input.collection)
+    // The slug of a new document is built once its defaults are added, a source with one included.
+    const document = input.id
+      ? input.document
+      : addFieldDefaults(collection.fields, input.document)
     const conditions: Record<string, unknown>[] = []
 
     for (const column of collection.unique) {
-      const value = input.document[column]
+      const value = document[column]
       const source =
-        input.document[
+        document[
           collection.fields.find(({ name }) => name === column)?.from ?? ""
         ]
       // Only a slug column has a transform to build a value from its source.

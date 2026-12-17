@@ -13,6 +13,7 @@ const fieldOf = (name: string, store?: Field["store"]): Field => ({
   kind: "text",
   label: name,
   searchable: false,
+  nullable: true,
   ...(store && { store }),
 })
 

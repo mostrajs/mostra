@@ -8,9 +8,9 @@ import type { AdminValidateCmsDocumentParamsType } from "./validators"
 /**
  * Checks a document of the collection as a save would, without writing it.
  *
- * Answers 200 with every problem, as `{ path, message }`, so a body that would be refused is not an
- * error here; an empty list means a save would pass these checks. With `id`, the document is the one
- * being edited, and its own unique values are not taken.
+ * Answers 200 with every problem, as `{ path, message }`, so a body that would be refused is not an error
+ * here. An empty list means a save would pass these checks. With `id`, the body is checked over the document
+ * being edited, whose own unique values are not taken, and an unknown one answers 404.
  *
  * @param req - The request, with the collection in its params, the document's columns as its body and
  * the edited document's `id` in its query.

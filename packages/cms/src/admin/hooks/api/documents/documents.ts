@@ -9,6 +9,7 @@ import type { ListCmsDocumentsInput } from "../../../../workflows/cms/steps/list
 import { sdk } from "../../../lib/client"
 import { queryKeysFactory } from "../../../lib/query-key-factory"
 import { collectionsQueryKeys } from "../collections/collections"
+import { DOCUMENT_ACTION_KEY } from "./constants/document-action"
 import type { DocumentError } from "../../../../lib/document/types/document-errors"
 import type { CmsVersionRecord } from "../../../../workflows/cms/types/version-record"
 import type {
@@ -57,6 +58,12 @@ export const documentErrorsQueryKeys = queryKeysFactory<
   { collection: string; document: Record<string, unknown>; id?: string }
 >("cms_document_errors")
 
+/**
+ * How long an answer about documents counts as fresh, in milliseconds. Colleagues edit the same documents,
+ * so every page reads them again when it opens, where the dashboard's default is to wait.
+ */
+const DOCUMENTS_STALE_TIME = 0
+
 export const documentsQueryKeys = queryKeysFactory<
   "cms_documents",
   AdminDocumentsQuery & { collection: string }
@@ -81,6 +88,7 @@ export const documentListQuery = (
         `/admin/cms/collections/${collection}/documents`,
         { query }
       ),
+    staleTime: DOCUMENTS_STALE_TIME,
   })
 
 /**
@@ -98,6 +106,7 @@ export const documentQuery = (collection: string, id: string) =>
       sdk.client.fetch<AdminDocumentResponse>(
         `/admin/cms/collections/${collection}/documents/${id}`
       ),
+    staleTime: DOCUMENTS_STALE_TIME,
   })
 
 /**
@@ -131,7 +140,9 @@ export const useDocument = (
 /**
  * Creates a draft document of a collection.
  *
- * On success the document lists are read again, and so is the collection list, whose counts changed.
+ * On success the answer is kept as the document's own read, so a page already open shows the document
+ * without waiting. A form that opens later still reads it again. The document lists are read again, and so
+ * is the collection list, whose counts changed.
  *
  * @param collection - The collection's slug.
  * @returns The mutation of `POST /admin/cms/collections/:collection/documents`.
@@ -140,12 +151,17 @@ export const useCreateDocument = (collection: string) => {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: DOCUMENT_ACTION_KEY,
     mutationFn: (document: Record<string, unknown>) =>
       sdk.client.fetch<AdminDocumentResponse>(
         `/admin/cms/collections/${collection}/documents`,
         { method: "POST", body: document }
       ),
-    onSuccess: () => {
+    onSuccess: (response) => {
+      queryClient.setQueryData(
+        documentsQueryKeys.detail(response.document.id),
+        response
+      )
       queryClient.invalidateQueries({ queryKey: documentsQueryKeys.lists() })
       queryClient.invalidateQueries({
         queryKey: collectionsQueryKeys.lists(),
@@ -167,6 +183,7 @@ export const useUpdateDocument = (collection: string, id: string) => {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: DOCUMENT_ACTION_KEY,
     mutationFn: (document: Record<string, unknown>) =>
       sdk.client.fetch<AdminDocumentResponse>(
         `/admin/cms/collections/${collection}/documents/${id}`,
@@ -202,6 +219,7 @@ export const useDocumentStatus = (
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: DOCUMENT_ACTION_KEY,
     mutationFn: (body: { mostra_base_version?: number | null } = {}) =>
       sdk.client.fetch<AdminDocumentResponse>(
         `/admin/cms/collections/${collection}/documents/${id}/${action}`,
@@ -220,17 +238,18 @@ export const useDocumentStatus = (
 }
 
 /**
- * Reads a document again, as after a colleague saved a newer version.
+ * Reads a document again, as after a colleague saved a newer version. A document that does not exist
+ * yet, a singleton's before its first save, is found again through the document lists.
  *
- * @param id - The document's id.
- * @returns A function that marks the document's query stale, so the page reads it again.
+ * @param id - The document's id, left out before the document exists.
+ * @returns A function that marks the document's query stale, or the lists', so the page reads it again.
  */
-export const useRefreshDocument = (id: string) => {
+export const useRefreshDocument = (id?: string) => {
   const queryClient = useQueryClient()
 
   return () =>
     queryClient.invalidateQueries({
-      queryKey: documentsQueryKeys.detail(id),
+      queryKey: id ? documentsQueryKeys.detail(id) : documentsQueryKeys.lists(),
     })
 }
 
@@ -249,6 +268,7 @@ export const useDeleteDocument = (collection: string) => {
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: DOCUMENT_ACTION_KEY,
     mutationFn: (id: string) =>
       sdk.client.fetch<{ id: string; object: string; deleted: boolean }>(
         `/admin/cms/collections/${collection}/documents/${id}`,
@@ -341,7 +361,8 @@ export const useDocumentVersion = (
 /**
  * Restores a version as the document's latest, or discards a published document's draft.
  *
- * On success the document, its history and the document lists are read again.
+ * On success the answer is kept as the document's read, so a form opened anew has its values at once. The
+ * history and the document lists are read again.
  *
  * @param collection - The collection's slug.
  * @param id - The document's id.
@@ -356,15 +377,14 @@ export const useDocumentVersionAction = (
   const queryClient = useQueryClient()
 
   return useMutation({
+    mutationKey: DOCUMENT_ACTION_KEY,
     mutationFn: (body: { mostra_base_version: number | null }) =>
       sdk.client.fetch<AdminDocumentResponse>(
         `/admin/cms/collections/${collection}/documents/${id}/${path}`,
         { method: "POST", body }
       ),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: documentsQueryKeys.detail(id),
-      })
+    onSuccess: (response) => {
+      queryClient.setQueryData(documentsQueryKeys.detail(id), response)
       queryClient.invalidateQueries({
         queryKey: documentVersionsQueryKeys.lists(),
       })

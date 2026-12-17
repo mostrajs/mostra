@@ -40,6 +40,10 @@ export type FieldComponentProps<TKey extends string = string> = {
       ref: RefCallback<HTMLElement>
     }
   >
+  /**
+   * Whether to draw the inputs disabled: the CMS disabled a field of the component, or the form is locked
+   * while it is saved or published.
+   */
   disabled: boolean
 }
 
