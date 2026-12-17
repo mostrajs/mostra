@@ -1,43 +1,6 @@
 import { mapDocumentBlocks } from "../blocks/map-document-blocks"
-import type { RegistryField } from "../../field/types/field"
-import { findMediaRecord } from "./utils/find-media-record"
-import { listHeldValues } from "./utils/list-held-values"
-import type { Media } from "../../media-provider/types/media"
-import type { MediaRead, MediaRecords } from "../types/media-read"
-
-/**
- * Puts each media field's record in place of its value in a copy of the document or the block that
- * holds it. A field holding `null` or nothing stays as it is; a single field holding a value no record
- * matches, an empty text included, answers `null`, and a list leaves such values out.
- *
- * @param owner - The document or the block.
- * @param fields - Its media fields.
- * @param records - The records found.
- * @returns The copy.
- */
-const mapFieldRecords = (
-  owner: Record<string, unknown>,
-  fields: RegistryField[],
-  records: MediaRecords
-): Record<string, unknown> => ({
-  ...owner,
-  ...Object.fromEntries(
-    fields
-      .filter(({ name }) => owner[name] !== null && owner[name] !== undefined)
-      .map((field) => {
-        const values = listHeldValues(owner[field.name])
-
-        return [
-          field.name,
-          field.multiple
-            ? values
-                .map((value) => findMediaRecord(records, field.stores!, value))
-                .filter((record): record is Media => record !== undefined)
-            : (findMediaRecord(records, field.stores!, values[0]) ?? null),
-        ]
-      })
-  ),
-})
+import type { MediaRead } from "../types/media-read"
+import { mapFieldRecords } from "./utils/map-field-records"
 
 /**
  * Puts each media field's record in place of its value, in a copy of the document and its blocks at any

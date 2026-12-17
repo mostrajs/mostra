@@ -1,75 +1,7 @@
-import type { DocumentBlock } from "../types/document-areas"
-import type {
-  StoreAreaSelection,
-  StoreBlockSelection,
-  StoreSelection,
-} from "../types/store-selection"
-
-/**
- * Copies the given keys a row holds.
- *
- * @param row - The document or the block.
- * @param keys - The keys to keep.
- * @returns The copy.
- */
-const pickKeys = (
-  row: Record<string, unknown>,
-  keys: string[]
-): Record<string, unknown> =>
-  Object.fromEntries(
-    keys.filter((key) => key in row).map((key) => [key, row[key]])
-  )
-
-/**
- * Tells whether a `metadata` value holds nothing.
- *
- * @param metadata - The value.
- * @returns Whether it is missing or an object without keys.
- */
-const isEmptyMetadata = (metadata: unknown): boolean =>
-  metadata === null ||
-  metadata === undefined ||
-  (typeof metadata === "object" && Object.keys(metadata).length === 0)
-
-/**
- * Keeps the blocks of an area whose type the selection names, each as the selection says, in their order.
- * A block of a type its area no longer allows is left out.
- *
- * @param blocks - The area's blocks.
- * @param selection - What the store answers of the area.
- * @returns The blocks the store answers.
- */
-const pickAreaBlocks = (
-  blocks: unknown,
-  selection: StoreAreaSelection
-): Record<string, unknown>[] =>
-  ((blocks ?? []) as DocumentBlock[])
-    .filter(
-      (block) =>
-        block.mostra_allowed !== false && selection[block.mostra_block_type]
-    )
-    .map((block) => pickBlock(block, selection[block.mostra_block_type]))
-
-/**
- * Keeps of a block its `id`, its `mostra_block_type`, the fields the selection names and its areas, each
- * picked the same way.
- *
- * @param block - The block.
- * @param selection - What the store answers of its type here.
- * @returns The block the store answers.
- */
-const pickBlock = (
-  block: DocumentBlock,
-  selection: StoreBlockSelection
-): Record<string, unknown> => ({
-  ...pickKeys(block, ["id", "mostra_block_type", ...selection.fields]),
-  ...Object.fromEntries(
-    Object.entries(selection.areas).map(([name, areaSelection]) => [
-      name,
-      pickAreaBlocks(block[name], areaSelection),
-    ])
-  ),
-})
+import type { StoreSelection } from "../types/store-selection"
+import { pickKeys } from "./utils/pick-keys"
+import { isEmptyMetadata } from "./utils/is-empty-metadata"
+import { pickAreaBlocks } from "./utils/pick-area-blocks"
 
 /**
  * Turns a published document, read with its areas under their names, into what the store answers: the

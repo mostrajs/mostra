@@ -32,3 +32,9 @@ export type PlacedBlock<Type extends ShapeBlock = ShapeBlock> =
   BlockPlace<Type> & {
     block: Record<string, unknown>
   }
+
+/** Turns one block into what the copy holds in its place, or `null` to leave it out. */
+export type MapBlock<Type extends ShapeBlock> = (
+  block: Record<string, unknown>,
+  place: BlockPlace<Type>
+) => Record<string, unknown> | null

@@ -1,12 +1,12 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { buildDocumentAreas } from "../../areas/build-document-areas"
-import {
-  prepareDocumentWrite,
-  type DocumentSubmission,
-} from "../prepare-document-write"
+import { prepareDocumentWrite } from "../prepare-document-write"
+import type {
+  DocumentSubmission,
+  SubmittedBlock,
+} from "../../types/document-write"
 import type { LayoutSectionConfig } from "../../../config/types/layout"
-import type { SubmittedBlock } from "../../types/document-write"
 import type { Registry } from "../../../registry/types/registry"
 
 const registry = prepareRegistry(buildTestConfig())

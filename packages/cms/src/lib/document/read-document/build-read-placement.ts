@@ -1,25 +1,9 @@
 import { listReachableBlocks } from "../../block/list-reachable-blocks"
 import type { RegistryCollection } from "../../collection/types/collection"
-import type { RegistryField } from "../../field/types/field"
 import type { ReadPlacement } from "../types/read-placement"
 import type { Registry } from "../../registry/types/registry"
-
-/**
- * Tells whether a field holds media.
- *
- * @param field - The field.
- * @returns Whether its kind is `media`.
- */
-const isMediaField = ({ kind }: RegistryField): boolean => kind === "media"
-
-/**
- * Tells whether a field holds rich text.
- *
- * @param field - The field.
- * @returns Whether its kind is `richtext`.
- */
-const isRichTextField = ({ kind }: RegistryField): boolean =>
-  kind === "richtext"
+import { isMediaField } from "./utils/is-media-field"
+import { isRichTextField } from "./utils/is-rich-text-field"
 
 /**
  * Lists where a collection's documents hold what a read turns: the collection's media and `richtext`
