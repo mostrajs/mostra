@@ -27,7 +27,7 @@ type StoredRows = DocumentWrite["update"]
 type Write = (data: unknown) => Promise<unknown>
 
 /**
- * Indexes the rows of a stored document by id: the document itself, its area rows, and its blocks at
+ * Builds a map of the rows of a stored document by id: the document itself, its area rows, and its blocks at
  * any depth.
  *
  * @param registry - The resolved registry.
@@ -35,7 +35,7 @@ type Write = (data: unknown) => Promise<unknown>
  * @param stored - The stored document.
  * @returns The rows by id.
  */
-const indexStoredRows = (
+const buildStoredRowMap = (
   registry: Registry,
   collection: RegistryCollection,
   stored: Record<string, unknown>
@@ -52,7 +52,7 @@ const indexStoredRows = (
   )
 
 /**
- * Builds what the compensation writes back for the calls made: each row with the stored values of the
+ * Lists what the compensation writes back for the calls made: each row with the stored values of the
  * columns it wrote.
  *
  * @param registry - The resolved registry.
@@ -67,7 +67,7 @@ const listStoredRows = (
   stored: Record<string, unknown>,
   calls: DocumentWrite["update"]
 ): StoredRows => {
-  const rows = indexStoredRows(registry, collection, stored)
+  const rows = buildStoredRowMap(registry, collection, stored)
 
   return calls.map(({ key, rows: written }) => ({
     key,
@@ -106,7 +106,7 @@ export const updateCmsDocumentContentStep = createStep(
       try {
         await service[`update${pluralize(key)}`](rows)
       } catch (error) {
-        if (!index) {
+        if (index === 0) {
           throw error
         }
 

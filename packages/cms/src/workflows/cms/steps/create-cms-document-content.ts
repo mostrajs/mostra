@@ -50,7 +50,7 @@ export const createCmsDocumentContentStep = createStep(
       try {
         await service[`create${pluralize(key)}`](rows)
       } catch (error) {
-        if (!index) {
+        if (index === 0) {
           throw error
         }
 

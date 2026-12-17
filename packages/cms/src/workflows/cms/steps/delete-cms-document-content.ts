@@ -51,7 +51,7 @@ export const deleteCmsDocumentContentStep = createStep(
       try {
         await service[`softDelete${pluralize(key)}`](ids)
       } catch (error) {
-        if (!index) {
+        if (index === 0) {
           throw error
         }
 
