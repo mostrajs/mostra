@@ -3,80 +3,13 @@ import type {
   PreparedCollection,
   RegistryCollection,
 } from "../../collection/types/collection"
-import { buildConfigError } from "../../config/build-config-error"
-import { prepareConfigText } from "../../config/prepare-config-text"
 import { prepareConfigValue } from "../../config/prepare-config-value"
-import type { EntryTableContext } from "./prepare-entry-table"
-import { prepareRouteEntries } from "./prepare-route-entries"
 import type { RegistryRoute } from "../types/route"
 import { validateRouteNodes } from "./validate-route-nodes"
-import { type PlacedRoute } from "../types/route"
 import { validateRouteReach } from "./validate-route-reach"
-import type { ClientText } from "../../config/types/text"
 import type { Route } from "../../config/types/route"
 import type { Config } from "../../config/types/config"
-
-/**
- * Names a route's page: its `label`, or its one collection's page label, a singleton's singular and a
- * list's plural; a route of several collections needs a label.
- *
- * @param placed - The route, with its entries.
- * @param collections - Every collection, by slug.
- * @param translationNs - The config's `admin.translationNs`, which a label's `t` takes.
- * @returns The label.
- * @throws When a route of several collections gives none.
- */
-const prepareRouteLabel = (
-  { route, entries }: PlacedRoute,
-  collections: Record<string, PreparedCollection>,
-  translationNs: string | undefined
-): ClientText => {
-  const where = `admin "routes" route "${route.slug}"`
-
-  if (route.label !== undefined) {
-    return prepareConfigText(route.label, translationNs, `${where} label`)
-  }
-
-  if (entries.length > 1) {
-    throw buildConfigError(
-      `${where} needs a "label", as it shows several collections`
-    )
-  }
-
-  const { singleton, labels } = collections[entries[0].collection]
-
-  return singleton ? labels.singular : labels.plural
-}
-
-/**
- * Lists the routes of the tree, each with its label, its collections resolved, its parent's slug and
- * its children's slugs.
- *
- * @param placed - The routes, in the tree's order.
- * @param context - The collections, their configs and the namespace.
- * @returns The routes, in the same order.
- * @throws At the first route whose label or entries do not fit.
- */
-const listRegistryRoutes = (
-  placed: PlacedRoute[],
-  context: EntryTableContext
-): RegistryRoute[] =>
-  placed.map((entry) => ({
-    slug: entry.route.slug,
-    label: prepareRouteLabel(entry, context.collections, context.translationNs),
-    ...(entry.route.description !== undefined && {
-      description: prepareConfigText(
-        entry.route.description,
-        context.translationNs,
-        `admin "routes" route "${entry.route.slug}" description`
-      ),
-    }),
-    collections: prepareRouteEntries(entry, context),
-    parent: entry.parent,
-    children: placed
-      .filter((child) => child.parent === entry.route.slug)
-      .map((child) => child.route.slug),
-  }))
+import { listRegistryRoutes } from "./list-registry-routes"
 
 /**
  * Places every collection in the Admin's routes: the config's `admin.routes`, or a function of the

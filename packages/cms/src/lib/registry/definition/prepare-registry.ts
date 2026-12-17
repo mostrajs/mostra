@@ -2,7 +2,6 @@ import { findAreaModel } from "../../area/model/find-area-model"
 import { prepareAreaModel } from "../../area/model/prepare-area-model"
 import { prepareBlock } from "../../block/prepare-block"
 import { prepareCollection } from "../../collection/definition/prepare-collection"
-import { buildConfigError } from "../../config/build-config-error"
 import type { RegistryBlock } from "../../block/types/block"
 import type { PreparedCollection } from "../../collection/types/collection"
 import { prepareMedia } from "../../media/prepare-media"
@@ -14,61 +13,11 @@ import { prepareRoutes } from "../routes/prepare-routes"
 import { validateContentTypeSlug } from "../slug/validate-content-type-slug"
 import { validateIdPrefixes } from "./validate-id-prefixes"
 import { validateTableNames } from "./validate-table-names"
-import { RESERVED_TRANSLATION_NS } from "../constants/translation-namespaces"
 import { DEFAULT_LINK_POLICY } from "../../../shared/sanitize/constants/link-policy"
 import type { Config } from "../../config/types/config"
-import { DEFAULT_MAX_DEPTH } from "../constants/max-depth"
 import type { Registry } from "../types/registry"
-
-/**
- * Checks how deep a document's areas can nest: a positive whole number.
- *
- * @param depth - The depth, the default filled in.
- * @throws When it is not one.
- */
-const validateMaxDepth = (depth: number): void => {
-  if (!Number.isInteger(depth) || depth < 1) {
-    throw buildConfigError(`maxDepth: needs a positive whole number`)
-  }
-}
-
-/**
- * Resolves how deep a document's areas can nest.
- *
- * @param maxDepth - The config's `maxDepth`.
- * @returns The depth, 4 when left out.
- * @throws When it is not a positive whole number.
- */
-const prepareMaxDepth = (maxDepth: number | undefined): number => {
-  const depth = maxDepth ?? DEFAULT_MAX_DEPTH
-
-  validateMaxDepth(depth)
-
-  return depth
-}
-
-/**
- * Checks the namespace of the config's Admin texts.
- *
- * @param translationNs - The config's `admin.translationNs`.
- * @returns The namespace, or `undefined` when left out.
- * @throws When it is empty, Medusa's or one of the plugin's own.
- */
-const validateTranslationNs = (
-  translationNs: string | undefined
-): string | undefined => {
-  if (
-    translationNs === "" ||
-    (translationNs !== undefined &&
-      RESERVED_TRANSLATION_NS.includes(translationNs))
-  ) {
-    throw buildConfigError(
-      `admin: "translationNs" needs a namespace of the project's own, not "${translationNs}"`
-    )
-  }
-
-  return translationNs
-}
+import { prepareMaxDepth } from "./prepare-max-depth"
+import { validateTranslationNs } from "./validate-translation-ns"
 
 /**
  * Checks a config against its models and resolves it into the registry.

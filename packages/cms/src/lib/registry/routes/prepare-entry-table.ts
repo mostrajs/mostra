@@ -5,6 +5,7 @@ import { validateTable } from "../../collection/table/validate-table"
 import type { ClientText } from "../../config/types/text"
 import type { TableConfig } from "../../config/types/table"
 import type { CollectionConfig } from "../../config/types/collection"
+import { mergeSectionTable } from "./merge-section-table"
 
 /** What resolving a list entry's table reads beside the entry's settings. */
 export type EntryTableContext = {
@@ -15,25 +16,6 @@ export type EntryTableContext = {
   /** The config's `admin.translationNs`, which a column label's `t` takes. */
   translationNs: string | undefined
 }
-
-/**
- * Puts a list entry's settings over a table: each of `columns`, `defaultSort`, `pageSize` and
- * `filters` the entry gives in place of the table's.
- *
- * @param base - The shown collection's table.
- * @param settings - The entry's settings.
- * @returns The table.
- */
-const mergeSectionTable = <TText>(
-  base: TableConfig<TText>,
-  { columns, defaultSort, pageSize, filters }: Partial<TableConfig<TText>>
-): TableConfig<TText> => ({
-  ...base,
-  ...(columns !== undefined && { columns }),
-  ...(defaultSort !== undefined && { defaultSort }),
-  ...(pageSize !== undefined && { pageSize }),
-  ...(filters !== undefined && { filters }),
-})
 
 /**
  * Resolves the table of a list on a route: it names a registered collection that is no singleton, and

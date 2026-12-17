@@ -1,35 +1,10 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
-import {
-  ContainerRegistrationKeys,
-  MedusaError,
-} from "@medusajs/framework/utils"
-import { CMS_MODULE } from "../../../modules/cms"
-import type CmsModuleService from "../../../modules/cms/service"
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
-import { prepareRegistry } from "../definition/prepare-registry"
 import type { Registry } from "../types/registry"
+import { resolveRegistry } from "./resolve-registry"
 
 let resolved: { registry: Registry } | { error: Error } | undefined
-
-/**
- * Builds the registry from the config the project passed to the plugin.
- *
- * @param container - The request's or workflow's container.
- * @returns The registry.
- * @throws When the plugin has no config, or the config is invalid.
- */
-const resolveRegistry = (container: MedusaContainer): Registry => {
-  const config = container.resolve<CmsModuleService>(CMS_MODULE).getConfig()
-
-  if (!config) {
-    throw new MedusaError(
-      MedusaError.Types.UNEXPECTED_STATE,
-      "The CMS plugin was registered without a config"
-    )
-  }
-
-  return prepareRegistry(config)
-}
 
 /**
  * Returns the registry, built once per process. A failure is kept too, logged once, so every CMS
