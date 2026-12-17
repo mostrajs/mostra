@@ -30,7 +30,7 @@ Both search as the editor types and load the next page as the list scrolls. With
 
 Names that start with `mostra:` belong to the plugin:
 
-- Medusa does not start when a config names a `mostra:` hook that the plugin does not ship, or names one on a `relationship`.
+- The plugin [refuses the config](../getting-started.md#config-errors) when it names a `mostra:` hook that the plugin does not ship, or names one on a `relationship`.
 - `defineOptionsHook` and `defineFieldComponent` do not register a `mostra:` name. The browser's console says why.
 
 To change what a built-in hook lists or shows, copy its file from [the plugin's source](https://github.com/mostrajs/mostra/tree/develop/packages/cms/src/admin/extensions/options-hooks), change it, and register it under a name of your own, as [Writing a hook](#writing-a-hook) shows. Each file imports from the plugin only `@mostrajs/cms/admin-extensions`, and its SDK client is the one your Admin already has.
@@ -144,7 +144,7 @@ The Store API returns the stored ids. Your storefront fetches the records itself
 
 ## Hook errors
 
-Medusa does not start when a field's hook breaks any of these rules:
+The plugin [refuses the config](../getting-started.md#config-errors) when a field's hook breaks any of these rules:
 
 - A `select` that names a hook: `select "<name>" lists its options; options from a hook need type "combobox"`.
 - A hook with no name: `<type> "<name>" needs a hook name`.
