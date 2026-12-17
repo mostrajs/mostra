@@ -39,7 +39,8 @@ type ComboboxBinding = {
 
 /**
  * Binds a combobox to the form's value: a list of texts with `multiple`, written back as a list, and a
- * text otherwise, written back as a text or `null`.
+ * text otherwise, written back as a text. A cleared field gets an empty text, the value an empty field
+ * starts with, so a value picked and cleared again leaves the form unchanged.
  *
  * @param config - The field.
  * @param field - Its binding to the form.
@@ -79,7 +80,7 @@ const bindCombobox = (
       value: value ?? "",
       onChange:
         changeValue &&
-        ((next) => changeValue(typeof next === "string" && next ? next : null)),
+        ((next) => changeValue(typeof next === "string" ? next : "")),
       allowClear: !config.disabled && config.clearable !== false,
     },
   }
