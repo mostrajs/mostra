@@ -42,6 +42,33 @@ A listed option's `label` can be a translated text, as [Translatable texts](../t
 
 An enum column states its values, so only a listed set fits it. A field with a hook sits on a text column, or on an array column with `multiple`.
 
+## Clearing a value
+
+Once the field has a value, the editor can empty it: a `select` ends its list with **Clear**, and a `combobox` shows a clear button. Set `admin.clearable` to choose whether they can:
+
+```ts
+// src/cms/config.ts, in a collection's or a block's fields
+image_position: {
+  type: "select",
+  label: "Image position",
+  options: [
+    { value: "left", label: "Left" },
+    { value: "right", label: "Right" },
+  ],
+  admin: { clearable: false },
+},
+```
+
+| `admin.clearable` | What the editor can do |
+|---|---|
+| left out | Empty the field when its column is `.nullable()`. |
+| `true` | Empty the field. The column must be `.nullable()`. |
+| `false` | Change the value to another one, and not empty it. |
+
+- **A required field** can be emptied too, and a save then asks for a value.
+- **With `multiple`**, the key has no effect, because the editor removes each value on its own.
+- **In your own [field component](../field-components.md)**, the key has no effect, because the component draws the input.
+
 ## Server checks
 
 On every save, the server accepts only the values the config lists. With `multiple`, it accepts at most `max` of them, and refuses more with `Choose at most <max> options`.
@@ -53,7 +80,9 @@ On every save, the server accepts only the values the config lists. With `multip
 Medusa does not start when a field's options break any of these rules:
 
 - A field with an empty list: `<type> "<name>" needs options`.
+- An option with an empty value: `<type> "<name>" has an option with an empty value; admin.clearable lets the editor empty the field`.
 - A value listed twice: `<type> "<name>" repeats an option`.
+- `admin.clearable: true` on a field of one value whose column is not `.nullable()`: `<type> "<name>" takes admin.clearable only on a nullable column`.
 - A value that the enum column does not hold: `<type> "<name>" offers "<value>", which its column does not allow`.
 - A combobox with `multiple` on a column that is not an array, or one without it on an array column: `combobox "<name>" holds several values only on an array column, with multiple: true, and one value on a text or an enum column`.
 - A `max` without `multiple`, or one that is not a positive whole number: `combobox "<name>" takes max as a positive whole number, only with multiple: true`.

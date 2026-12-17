@@ -12,7 +12,7 @@ Each workflow that works on a collection's documents takes the collection's slug
 
 | Workflow | Input | What it does |
 |---|---|---|
-| `createCmsDocumentWorkflow` | `{ collection, actor_id, document }` | Creates a document from its fields and areas. In a collection with drafts, the document starts as a draft with version 1. Without drafts, it is published at once. |
+| `createCmsDocumentWorkflow` | `{ collection, actor_id, document }` | Creates a document from its fields and areas. A field you leave out gets its [default value](./fields.md#default-values). In a collection with drafts, the document starts as a draft with version 1. Without drafts, it is published at once. |
 | `updateCmsDocumentWorkflow` | `{ collection, id, actor_id, document, base_version? }` | Saves the fields and areas in `document`. A field you leave out keeps its value. See [Saving](#saving). |
 | `publishCmsDocumentWorkflow` | `{ collection, id, actor_id, base_version? }` | Checks the latest version as publishing requires, then publishes it. |
 | `unpublishCmsDocumentWorkflow` | `{ collection, id, actor_id }` | Turns a published document back into a draft. |
@@ -80,7 +80,7 @@ The two published reads return exactly what the Store API routes answer. So your
 | Workflow | Input | What it does |
 |---|---|---|
 | `listCmsCollectionsWorkflow` | none | Returns `{ collections, routes, media_provider }`: the registered collections with their document counts, the Admin's routes, and what the media picker needs. |
-| `validateCmsDocumentWorkflow` | `{ collection, actor_id, document, id? }` | Checks a document as saving it would, and returns every problem without writing anything. |
+| `validateCmsDocumentWorkflow` | `{ collection, actor_id, document, id? }` | Checks a document as saving it would, and returns every problem without writing anything. With `id`, it checks `document` over the stored document. |
 | `checkCmsTakenValueWorkflow` | `{ collection, column, value, id? }` | Returns `{ taken, suggestion? }` for a unique column: whether a live document holds the value, and the first free `-<n>` form of the value. |
 | `uploadCmsMediaWorkflow` | `{ filename, mimeType, content }` | Stores a file through the config's media provider and returns the file's record. `content` holds the file's content in base64. See [Media](./media/index.md). |
 | `listCmsMediaWorkflow` | `{ q?, mime_type?, limit, offset }` | Searches the media provider's records. If the provider has no search, the workflow refuses. |
@@ -214,6 +214,7 @@ export const POST = async (
 **The workflow checks `document`** against the collection's config, whatever route the document comes through:
 
 - a value that does not fit is refused
+- an empty required field is refused in each [validation scope](./validation.md#validation-scopes) that `document` touches, and anywhere in a new document of a list
 - a taken unique value is refused
 - an empty slug is filled from its source
 

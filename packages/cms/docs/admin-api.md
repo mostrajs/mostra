@@ -146,7 +146,9 @@ Creates a document from its fields and areas. In a collection with drafts, the d
 
 **Request body**
 
-The body holds the document's fields and areas by name, up to 2 MB. An area is a list of blocks, as [Saving areas](./blocks.md#saving-areas) shows.
+The body holds the document's fields and areas by name, up to 2 MB. An area is a list of blocks, as [Saving areas](./blocks.md#saving-areas) shows. A field you leave out gets its [default value](./fields.md#default-values), and an empty slug is filled from its source.
+
+A list's document is checked whole. The first save of a singleton is checked by the [validation scopes](./validation.md#validation-scopes) the body touches.
 
 **Responses**
 
@@ -250,7 +252,7 @@ curl "http://localhost:9000/admin/cms/collections/page/documents/cntpage_01JD8Q0
 
 `POST /admin/cms/collections/:collection/documents/:id`
 
-Saves the fields and areas in the body. A field you leave out keeps its value. Workflow: `updateCmsDocumentWorkflow`.
+Saves the fields and areas in the body. A field you leave out keeps its value. The server checks the [validation scopes](./validation.md#validation-scopes) the body touches, each whole, with the stored values of the fields you leave out. Workflow: `updateCmsDocumentWorkflow`.
 
 **Request body**
 
@@ -614,16 +616,17 @@ Checks a document as saving it would, and writes nothing. Workflow: `validateCms
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `id` | string | - | The document you edit, whose own unique values do not count as taken. |
+| `id` | string | - | The document you edit. The body is checked over its stored values, or over its latest version in a collection with drafts. Its own unique values do not count as taken. |
 
 **Request body**
 
-The document's fields and areas by name, as for a create.
+The document's fields and areas by name. With `id`, send only what changes, as for an update. Only the [validation scopes](./validation.md#validation-scopes) the body touches are checked then. Without `id`, the body is checked as for a create.
 
 **Responses**
 
 `200` answers `{ errors }`, every problem a save would meet, each `{ path, message }`, even when a save would be refused. An empty list means that a save passes these checks.
 
+- **`404`** for an `id` that names no document.
 - **`401`**, **`404`** for an unknown collection, and **`500`** for a config that breaks a rule.
 
 **Example**

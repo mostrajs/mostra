@@ -21,20 +21,23 @@ A section is a `LayoutSectionConfig`:
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `key` | `string` | Required | The section's name, unique in the collection. |
+| `key` | `string` | Required | The section's name, unique in the collection. In a singleton, it takes lowercase letters, digits, `_`, and `-` only. |
 | `label` | `ConfigText` | - | The section's heading. |
 | `description` | `ConfigText` | - | A text under the section's heading. |
 | `fields` | `LayoutItemConfig[]` | Required | The section's fields and [nodes](#nodes), in the order shown. |
 | `areas` | `string[]` | - | The areas drawn after the section's fields. |
 | `position` | `"main" \| "side"` | `"main"` | The column the section stands in: `main`, or `side` beside it. |
+| `edit` | `"page" \| "drawer"` | The singleton's `admin.edit` | Where a section of a singleton is edited, as [Section editing](./collections.md#section-editing) explains. A list's section takes none. |
 
-A section without a `label` draws its fields with no heading, which suits the one section of a small form. Each section of a singleton needs a `label`, because the label titles the section's card and drawer.
+A section without a `label` draws its fields with no heading, which suits the one section of a small form. Each section of a singleton needs a `label`, because the label titles the section's card and form.
+
+A save checks the required fields of the sections it changes, not those of the whole form. [Validation scopes](./validation.md#validation-scopes) explains the rule and how to change it.
 
 ### Sections in the Admin
 
 - A section lays out only the fields and areas of its own collection. A table of another collection stands on a route, beside the collection ([The Admin's routes](./admin.md#routes)).
 - A document's page draws a card for each section under the page header, which holds **Save**.
-- A singleton draws a card for each section on the route that shows it. Each card stands in its section's column, and an editor edits the section's fields in a drawer.
+- A singleton draws a card for each section on the route that shows it. Each card stands in its section's column, and **Edit** opens the section in a drawer or on a page, as [Section editing](./collections.md#section-editing) explains.
 - A block's card can take sections, which have no `key`. The card draws the fields that sit in no section before the sections.
 
 ### Section errors
@@ -50,10 +53,14 @@ A message names the section as `admin section "<label>"`, or by its place, `admi
 - An area name that is no area: `admin section "<label>" names "<name>", which is not an area`.
 - A field or an area in two sections: `"<name>" is in more than one admin section`, or `area "<name>" is in more than one admin section`.
 - A field or an area in no section: `"<name>" sit in no admin section; place each in one`, naming each of them.
+- A list's section with `edit`: `admin section [<index>] takes no "edit", as a list's document is edited whole`.
+- A singleton's section with an unknown `edit`: `admin section [<index>]: "edit" needs "page" or "drawer"`.
+
+[Singleton errors](./collections.md#singleton-errors) lists the other errors of a singleton's section.
 
 ## Nodes
 
-A section's `fields` lists field names, and nodes that lay several fields out. A node stores nothing: each field keeps its column, and a save sends the same values whatever the layout.
+A section's `fields` lists field names, and nodes that lay several fields out. A node stores nothing, and each field keeps its column. Only `validationScope` on a node changes what a save checks.
 
 ```ts
 // src/cms/config.ts, in a collection
@@ -87,15 +94,17 @@ admin: {
 | Node | Keys | What the Admin shows |
 |---|---|---|
 | `row` | `fields`, two field names or more | The fields side by side, each at least 200px wide, so a narrow column stacks them. |
-| `group` | `label`, `description`, `fields` | The fields in a bordered box under the label. |
-| `collapsible` | `label`, `description`, `initCollapsed`, `fields` | The fields in a box under a header that opens and closes it. It opens with the form unless `initCollapsed` is `true`. |
-| `tabs` | `tabs`, two tabs or more, each `{ label, description, fields }` | One tab at a time, the first one open. |
+| `group` | `label`, `description`, `validationScope`, `fields` | The fields in a bordered box under the label. |
+| `collapsible` | `label`, `description`, `initCollapsed`, `validationScope`, `fields` | The fields in a box under a header that opens and closes it. It opens with the form unless `initCollapsed` is `true`. |
+| `tabs` | `tabs`, two tabs or more, each `{ label, description, validationScope, fields }` | One tab at a time, the first one open. |
 | `component` | `component`, `fields`, `label`, `description` | Your own component, as [Field components](./field-components.md) explains. |
 
 `description` is optional wherever a node takes it. Every `label` and `description` is a `ConfigText`, a text or a translation, as [Translations](./translations.md) explains.
 
+`validationScope: true` on a tab, a collapsible, or a group checks that part apart from the rest of the section. A save can then leave the part empty. [Optional parts](./validation.md#optional-parts) explains when its required fields must be filled and what the form shows.
+
 - **Errors out of sight.** A closed collapsible and a tab that is not open show how many errors their fields hold.
-- **Values out of sight.** A closed collapsible and a hidden tab keep what the editor entered in them, and a save sends it.
+- **Values out of sight.** A closed collapsible and a hidden tab keep what the editor entered in them. A save sends it with the other changes.
 
 ### Node nesting
 

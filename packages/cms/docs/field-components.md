@@ -119,7 +119,10 @@ What the plugin draws around the component depends on how many fields the node h
 | `fields` | The config of each field, shaped as below |
 | `errors` | The error message of each field |
 | `inputProps` | The `name` of each field in the form, and the `id`, `aria-*`, and `ref` to spread on the main input of the field. The label and the error then point at that input, and the form focuses it when saving fails |
-| `disabled` | Whether the plugin disabled one of the fields of the component. When it did, draw the inputs disabled |
+| `disabled` | Whether to draw the inputs disabled. It is `true` when the plugin disabled one of the fields, and while a save, a publish, or another action on a document runs |
+
+> [!WARNING]
+> Always pass `disabled` to your inputs. The plugin locks the form while an action runs, so an editor cannot change a value that is being saved. It cannot lock an input that your component draws.
 
 Each entry of `fields` holds:
 
@@ -189,6 +192,7 @@ type BlockValue = {
 Edge cases:
 
 - **In the create form**, `fields` holds only the fields that the form shows.
+- **In a form of one section**, such as a singleton's drawer, `fields` and `areas` also hold the other sections, as they were last saved. Before the singleton's first save, those fields hold their [default values](./fields.md#default-values).
 - **Outside the plugin's document forms**, `useDocumentValue` throws.
 
 ### `useBlockPlace()`

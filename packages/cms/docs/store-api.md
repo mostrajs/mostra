@@ -106,7 +106,7 @@ Lists one page of the collection's published documents, newest published first. 
 - **`404`** for an unknown collection, or one with `store: false`, with `Collection "<slug>" was not found`.
 - **`500`** for a config that breaks a rule, as [Config errors](./getting-started.md#config-errors) explains.
 
-A [singleton](./collections.md#singletons) is read through this route, with `limit=1`. Its document is `documents[0]`, absent until the document is first saved.
+A [singleton](./collections.md#singletons) is read through this route, with `limit=1`. Its document is `documents[0]`, absent until the document is first saved. A list leaves areas out by default, so name a singleton's areas in `fields`, such as `fields=title,questions`.
 
 **Example**
 
@@ -163,6 +163,8 @@ Returns one published document by its id. Workflow: `getPublishedCmsDocumentWork
 - **Every public field, under its name.** A date comes as ISO text, and a list as an array. A `select` or a `combobox` comes as the stored value. A `relationship` comes as the id of the related document, which you fetch with a request of its own. A `richtext` field comes as an object, in [the plugin's rich text format](./rich-text/rendering.md#rich-text-format).
 - **Each media field**, as its media record in place of the stored value, as `null`, or as a list of records, as [Media](./media/index.md#media-records) explains.
 - **Each area**, as a list of the area's blocks in their order. Each block carries `id`, `mostra_block_type`, its public fields, and its own areas, nested to any depth. A block of a type its area no longer allows is left out, and the server logs a warning with its id.
+
+Any field can be `null`, a required one too. In a collection without drafts, a save checks only the sections it changes. The document goes live even when a required field of another section is empty. Handle each field as one that may be empty, or have every save check the whole document, as [Validation scopes](./validation.md#validation-scopes) explains.
 
 It never holds what the plugin keeps for its own bookkeeping: `mostra_status`, `mostra_created_by`, `mostra_updated_by`, `created_at`, `deleted_at`, and a block's place in its area. Pass every stored link through `sanitizeUrl` before you render it, as [Rendering links](./text-and-links.md#rendering-links) explains.
 
