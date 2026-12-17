@@ -5,11 +5,7 @@ import { useForm } from "react-hook-form"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import type { ClientCollection } from "../../../lib/collection/types/collection"
 import { MediaFieldsProvider } from "../../components/media"
-import {
-  documentsQueryKeys,
-  useCreateDocument,
-  useUpdateDocument,
-} from "../../hooks/api/documents/documents"
+import { documentsQueryKeys } from "../../hooks/api/documents/documents"
 import { DocumentFormLayout } from "../common/document-form-layout"
 import { DocumentFormProvider } from "../common/document-form-provider"
 import { DocumentValidation } from "../common/document-validation"
@@ -22,12 +18,10 @@ import type {
 import { pickFormSections } from "../common/utils/pick-form-sections"
 import { sectionDocumentFields } from "../common/utils/section-document-fields"
 import { reportServerErrors } from "../common/utils/report-server-errors"
-import { collectFormMedia } from "../document-edit-form/collect-form-media"
-import {
-  buildEditDefaults,
-  buildUpdatePayload,
-} from "../document-edit-form/config"
-import { useChangedScopes } from "../document-edit-form/hooks/use-changed-scopes"
+import { listFormMedia } from "../common/document-form/utils/list-form-media"
+import { buildEditDefaults } from "../common/document-form/utils/build-edit-defaults"
+import { useDocumentSave } from "../common/document-form/hooks/use-document-save"
+import { useChangedScopes } from "../common/document-form/hooks/use-changed-scopes"
 import type { AdminDocument } from "../../../workflows/cms/types/admin-document"
 
 type DocumentDrawerFormProps = {
@@ -70,8 +64,7 @@ export const DocumentDrawerForm = ({
 }: DocumentDrawerFormProps) => {
   const { t } = useAdminTranslation()
   const queryClient = useQueryClient()
-  const create = useCreateDocument(collection.slug)
-  const update = useUpdateDocument(collection.slug, document?.id ?? "")
+  const { save, isPending } = useDocumentSave(collection, document)
   // The sections the form edits, with the fields and areas they hold.
   const formCollection = useMemo(
     () => pickFormSections(collection, sections),
@@ -85,7 +78,7 @@ export const DocumentDrawerForm = ({
   }, [formCollection, fields])
 
   const initialMedia = useMemo(
-    () => (document ? collectFormMedia(formCollection, document) : []),
+    () => (document ? listFormMedia(formCollection, document) : []),
     [formCollection, document]
   )
   const defaultValues = useMemo(
@@ -104,7 +97,7 @@ export const DocumentDrawerForm = ({
   const form = useForm<DocumentFormValues>({ resolver, defaultValues })
   const { mediaRecords, mediaSource, uploadPending, isUploading } =
     useDocumentFormMedia(form, initialMedia)
-  const isSaving = create.isPending || update.isPending || isUploading
+  const isSaving = isPending || isUploading
   const { onServerErrorsChange, onTakenChange, blockSave } =
     useDocumentFormChecks(form)
 
@@ -144,21 +137,16 @@ export const DocumentDrawerForm = ({
       onSaved()
     }
 
-    if (document) {
-      await update.mutateAsync(buildUpdatePayload(values, null), {
-        onSuccess,
-        onError,
-      })
-      return
-    }
-
-    await create.mutateAsync(values, {
+    await save(values, null, {
       onSuccess,
       onError: (error) => {
         // Another editor may have saved first: the page reads the document, which the next save updates.
-        queryClient.invalidateQueries({
-          queryKey: documentsQueryKeys.lists(),
-        })
+        if (!document) {
+          queryClient.invalidateQueries({
+            queryKey: documentsQueryKeys.lists(),
+          })
+        }
+
         onError(error)
       },
     })

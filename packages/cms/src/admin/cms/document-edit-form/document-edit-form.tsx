@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import type { ClientCollection } from "../../../lib/collection/types/collection"
 import { SINGLETON_EXISTS_MESSAGE } from "../../../lib/collection/constants/singleton"
+import { buildEditedDocument } from "../../../lib/document/version/build-edited-document"
 import { isStaleVersionMessage } from "../../../lib/document/version/stale-version"
 import { MediaFieldsProvider } from "../../components/media"
 import {
@@ -19,7 +20,7 @@ import { DocumentValidation } from "../common/document-validation"
 import { DocumentFormLayout } from "../common/document-form-layout"
 import { DocumentFormProvider } from "../common/document-form-provider"
 import { PageBlocksContext } from "../page-layout/page-blocks-context"
-import { collectFormMedia } from "./collect-form-media"
+import { listFormMedia } from "../common/document-form/utils/list-form-media"
 import {
   type DocumentFieldSection,
   sectionDocumentFields,
@@ -29,10 +30,10 @@ import { reportServerErrors } from "../common/utils/report-server-errors"
 import type { DocumentFormValues } from "../common/types/document-form"
 import { useDocumentFormMedia } from "../common/hooks/use-document-form-media"
 import { useDocumentFormChecks } from "../common/hooks/use-document-form-checks"
-import { buildEditDefaults } from "./config"
+import { buildEditDefaults } from "../common/document-form/utils/build-edit-defaults"
 import { DocumentEditHeader } from "./document-edit-header"
-import { useChangedScopes } from "./hooks/use-changed-scopes"
-import { useDocumentSave } from "./hooks/use-document-save"
+import { useChangedScopes } from "../common/document-form/hooks/use-changed-scopes"
+import { useDocumentSave } from "../common/document-form/hooks/use-document-save"
 import { DocumentSectionCard } from "./document-section-card"
 import { StaleVersionAlert } from "./stale-version-alert"
 import type { DocumentWidgetData } from "../../../admin-extensions/types/widget-data"
@@ -142,14 +143,13 @@ export const DocumentEditForm = ({
   const [viewedVersionId, setViewedVersionId] = useState<string>()
   // The form stays mounted while a version is shown, so what the editor typed is kept.
   const formSections = viewedVersionId ? "hidden" : "contents"
-  // The form edits the latest version; a document without versions is its row.
   const content = useMemo(
-    () => ({ ...(document ?? {}), ...(latestVersion?.snapshot ?? {}) }),
+    () => buildEditedDocument(document, latestVersion?.snapshot),
     [document, latestVersion]
   )
   // The records the read holds in place of media values, which the pickers show.
   const initialMedia = useMemo(
-    () => collectFormMedia(formCollection, content),
+    () => listFormMedia(formCollection, content),
     [formCollection, content]
   )
   const defaultValues = useMemo(

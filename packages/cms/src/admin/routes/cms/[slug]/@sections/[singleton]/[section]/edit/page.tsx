@@ -1,11 +1,10 @@
 import { RouteDrawer } from "@medusajs/dashboard/components"
 import { Heading } from "@medusajs/ui"
-import { useMemo } from "react"
 import { useParams } from "react-router-dom"
 import { useSingletonDocument } from "../../../../../../../cms/common/hooks/use-singleton-document"
 import { DocumentDrawerRouteForm } from "../../../../../../../cms/document-drawer-form"
 import { buildPath } from "../../../../../../../cms/common/utils/build-path"
-import { useRoute } from "../../../../../../../hooks/use-route"
+import { useSingletonSection } from "../../../../../../../cms/common/hooks/use-singleton-section"
 
 /**
  * The drawer over a route's page that edits one section of a singleton the route shows, the singleton
@@ -20,26 +19,19 @@ import { useRoute } from "../../../../../../../hooks/use-route"
  */
 const SingletonSectionEditPage = () => {
   const { slug, singleton, section: key } = useParams()
-  const route = useRoute(slug!)
-  const collection = route.data?.collections.find(
-    (candidate) => candidate.slug === singleton && candidate.singleton
-  )
-  const section = collection?.admin.sections.find(
-    (candidate) => candidate.key === key && candidate.edit === "drawer"
-  )
+  const { collection, section, sections, isMissing } = useSingletonSection({
+    route: slug!,
+    singleton,
+    section: key!,
+    edit: "drawer",
+  })
   const { document, isError, error } = useSingletonDocument(collection?.slug)
-  // The same array across renders, as the form builds its schema and defaults from it.
-  const sections = useMemo(() => [key!], [key])
-
-  if (route.isError) {
-    throw route.error
-  }
 
   if (isError) {
     throw error
   }
 
-  if (route.isSuccess && !section) {
+  if (isMissing) {
     throw new Error(
       `No section "${key}" of "${singleton}" edited in a drawer in "${slug}"`
     )

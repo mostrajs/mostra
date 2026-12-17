@@ -8,7 +8,7 @@ import { useCollectionList } from "../../hooks/use-collection-list"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import { buildHeaderActions } from "../common/utils/build-header-actions"
 import { DocumentListTable } from "../document-list-table"
-import { useTableRows } from "../page-sections/hooks/use-table-rows"
+import { useTableRows } from "./hooks/use-table-rows"
 
 /** A list among other collections shares the page with them, so it shows fewer rows. */
 const SHARED_LIST_PAGE_SIZE = 10

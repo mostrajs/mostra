@@ -1,28 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useWatch } from "react-hook-form"
 import { useDocumentErrors } from "../../../hooks/api/documents/documents"
-import { isPendingMediaValue } from "../../../components/media"
 import { useDocumentForm } from "../document-form-provider"
+import { isEmptyValue } from "../utils/is-empty-value"
+import { omitPendingMedia } from "./utils/omit-pending-media"
 
 /** How long the editor pauses before the document is checked, in milliseconds. */
 const CHECK_DELAY = 400
-
-/**
- * Leaves out the chosen files not uploaded yet: the server cannot find them, and the save uploads them
- * first.
- *
- * @param value - A field's value.
- * @returns The value without chosen files, `null` for a field holding only one.
- */
-const withoutPendingMedia = (value: unknown): unknown => {
-  if (isPendingMediaValue(value)) {
-    return null
-  }
-
-  return Array.isArray(value)
-    ? value.filter((item) => !isPendingMediaValue(item))
-    : value
-}
 
 /**
  * Asks the server to check the document's own fields once the editor pauses, and shows its errors on
@@ -75,7 +59,7 @@ export const DocumentValidation = () => {
           Object.fromEntries(
             Object.entries(picked).map(([name, value]) => [
               name,
-              withoutPendingMedia(value),
+              omitPendingMedia(value),
             ])
           )
       )
@@ -92,18 +76,12 @@ export const DocumentValidation = () => {
       return
     }
 
-    const shown = (checked ? data!.errors : []).filter(({ path }) => {
-      const value = checked![path]
-
-      return (
+    const shown = (checked ? data!.errors : []).filter(
+      ({ path }) =>
         path &&
         !collection.unique.includes(path) &&
-        value !== undefined &&
-        value !== null &&
-        value !== "" &&
-        !(Array.isArray(value) && value.length === 0)
-      )
-    })
+        !isEmptyValue(checked![path])
+    )
 
     for (const path of marked.current) {
       const name = `document.${path}` as const

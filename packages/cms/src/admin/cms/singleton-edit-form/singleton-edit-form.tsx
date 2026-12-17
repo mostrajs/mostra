@@ -1,9 +1,9 @@
-import { Spinner } from "@medusajs/icons"
 import { useState } from "react"
 import type { ClientCollection } from "../../../lib/collection/types/collection"
 import { useSingletonDocument } from "../common/hooks/use-singleton-document"
 import { DocumentDetailsSection } from "../document-details-section"
 import { DocumentEditForm } from "../document-edit-form"
+import { PageLoader } from "../common/page-loader"
 
 type SingletonEditFormProps = {
   /** The singleton. */
@@ -42,11 +42,7 @@ export const SingletonEditForm = ({
   }
 
   if (document === undefined) {
-    return (
-      <div className="flex justify-center py-16">
-        <Spinner className="text-ui-fg-interactive animate-spin" />
-      </div>
-    )
+    return <PageLoader />
   }
 
   return (
