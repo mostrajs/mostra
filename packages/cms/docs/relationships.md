@@ -144,3 +144,5 @@ Both return the live rows of any collection that point at the document, leaving 
 ## Relationships in the Store API
 
 The Store API returns the id as stored, under the field key. A `manyToMany` field returns its list of ids, sorted. Your storefront reads the target from the store route of the target collection. That route serves only published documents, so treat a target that the storefront cannot read as missing.
+
+With `store: { filterable: true }`, the field filters the list route by the related documents. `?tag_ids=tag_1` lists the documents related to that tag, and `?tag_ids[]=tag_1&tag_ids[]=tag_2` those related to either. A filter keeps its parameter when the field moves from an array column to a `manyToMany`. [Store filters](./fields.md#store-filters) shows the other kinds.

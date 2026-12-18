@@ -166,7 +166,7 @@ type FieldStoreConfig = {
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `hidden` | `true` | public | Keeps the field out of every Store API answer. |
-| `filterable` | `true` | not a parameter | Makes the field a parameter of the list route, such as `?featured=true`. Only a public `boolean` field of a collection takes it. |
+| `filterable` | `true` | not a parameter | Makes the field a parameter of the list route, such as `?featured=true`. A public field of a collection takes it, when it is a `boolean`, `relationship`, `select`, `combobox` or `text_list` field. |
 
 When a field has `hidden: true`:
 
@@ -174,10 +174,23 @@ When a field has `hidden: true`:
 - If the field belongs to a block, the blocks in the area come without it.
 - The list route cannot sort by the field.
 
+### Store filters
+
+A filterable field filters the list route by its kind:
+
+| Field | Parameter | Lists the documents that |
+|---|---|---|
+| `boolean` | `true` or `false` | have that value |
+| `relationship`, `select`, `combobox` | one value or a list | have one of the values |
+| `text_list`, or a `combobox` with `multiple` | one value or a list | hold one of the values in their list |
+| `relationship` on a `manyToMany` | one id or a list | are related to one of the documents |
+
+For example, `?tag_ids=tag_1` lists the documents with that tag, and `?tag_ids[]=tag_1&tag_ids[]=tag_2` those with either tag. A comma does not split a value, so `?labels=salt,pepper` looks for the label `salt,pepper`. [List documents](./store-api.md#list-documents) shows the parameters.
+
 ### Filterable field errors
 
 The plugin refuses the config when it has:
 
-- a filterable field that is not a boolean
+- a filterable field of another type than `boolean`, `relationship`, `select`, `combobox` or `text_list`
 - a filterable field that is hidden
 - any filterable field of a block
