@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import { createDocument } from "../../utils/api/create-document"
 import { addRequestGate } from "../../utils/page/add-request-gate"
+import { DOCUMENT_PATH } from "../../utils/page/constants/document-path"
 import { saveDocument } from "../../utils/page/save-document"
 
 test.describe(
@@ -96,6 +97,55 @@ test.describe(
             },
           ],
           mostra_base_version: 2,
+        })
+      })
+    })
+
+    test("a read that fails after a save keeps the form and what is typed", async ({
+      page,
+    }) => {
+      const { id } = await createDocument(page.request, "recipe", {
+        title: "Pho",
+        notes: "Char the onion",
+        status: "tested",
+      })
+      const title = page.getByRole("textbox", { name: /^Title/ })
+      let failedReads = 0
+      await page.goto(`/app/cms/recipe/recipe/${id}`)
+
+      await test.step("change the title, and save while every read of the document fails", async () => {
+        await title.fill("Beef pho")
+        await page.route(
+          ({ pathname }) => DOCUMENT_PATH.test(pathname),
+          (route) =>
+            route.request().method() === "GET"
+              ? route.fulfill({ status: 500, json: { message: "Server down" } })
+              : route.continue()
+        )
+        page.on("response", (answer) => {
+          if (
+            answer.url().includes(`/documents/${id}`) &&
+            answer.status() === 500
+          ) {
+            failedReads += 1
+          }
+        })
+
+        expect(await saveDocument(page)).toMatchObject({ title: "Beef pho" })
+        // The read after the save, and the Admin's one retry of it.
+        await expect.poll(() => failedReads).toBe(2)
+      })
+
+      await test.step("the form stays, and takes what is typed", async () => {
+        await title.fill("Chicken pho")
+        await expect(page.getByText("500 - Internal server error")).toBeHidden()
+      })
+
+      await test.step("save again once the reads pass", async () => {
+        await page.unrouteAll()
+
+        expect(await saveDocument(page)).toMatchObject({
+          title: "Chicken pho",
         })
       })
     })

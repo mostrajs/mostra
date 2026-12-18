@@ -37,12 +37,13 @@ type DocumentStatusSectionProps = {
  * changes - and in one row **Publish** for a draft, **Publish changes** for a published document with a
  * newer draft, and **Unpublish** for a published one, each behind a confirmation. A line under them
  * says what a publish takes, that the document is live with nothing to publish, or, while the form
- * holds unsaved changes, to save them with the header's button before they can be published; it is
- * always there, so the section keeps its height as the form and the status change.
+ * holds unsaved changes, to save them first. The line is always there, so the section keeps its height as
+ * the form and the status change.
  *
  * A publish takes the latest saved version, so it waits while the form holds unsaved changes. It sends the
- * version's number, so a colleague's newer draft is not published unseen. Both buttons wait while another
- * action on the document runs.
+ * version's number, so a colleague's newer draft is not published unseen. An unpublish waits for unsaved
+ * changes too, as the form opens anew after it and would drop them. Both buttons wait while another action
+ * on the document runs.
  *
  * @param props - The collection, the document, whether the form holds unsaved changes, and the
  * callbacks for a publish, a refused one and an unpublish.
@@ -157,7 +158,7 @@ export const DocumentStatusSection = ({
               variant="secondary"
               type="button"
               isLoading={unpublish.isPending}
-              disabled={isBusy}
+              disabled={hasUnsavedChanges || isBusy}
               onClick={onUnpublish}
             >
               {t("documents.publishing.unpublish")}
@@ -168,7 +169,7 @@ export const DocumentStatusSection = ({
         <Text size="small" leading="compact" className="text-ui-fg-subtle">
           {hasUnsavedChanges
             ? published
-              ? t("documents.publishing.saveDraftToPublish")
+              ? t("documents.publishing.saveFirst")
               : t("documents.publishing.saveToPublish")
             : canPublish
               ? t("documents.publishing.publishesSaved")

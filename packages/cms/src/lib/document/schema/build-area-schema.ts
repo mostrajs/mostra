@@ -79,7 +79,10 @@ export const buildAreaSchema = (
   const { z, blocks, rules, maxDepth } = context
 
   if (level > maxDepth) {
-    return z.array(z.unknown()).max(0, TOO_DEEP_MESSAGE)
+    // A refinement, not `.max(0)`: Zod 4 runs `.max()` on a text too, so a text would also be too deep.
+    return z
+      .array(z.unknown())
+      .refine((blocks) => !blocks.length, { message: TOO_DEEP_MESSAGE })
   }
 
   const schemas = new Map(

@@ -195,41 +195,48 @@ medusaIntegrationTestRunner({
       })
     })
 
-    /**
-     * Fails today: the route first checks the body without `serverPublishValidation`, and answers those errors
-     * alone. Once it answers both, Jest reports this test, and `failing` has to go.
-     */
-    it.failing(
-      "answers the errors of both changed sections and writes nothing when each misses its required field",
-      async () => {
-        const created = await createTag({ name: "Spicy", description: "Hot" })
-        const id = created.data.document.id
-        const updated = await getResponse(
-          api.post(
-            `/admin/cms/collections/tag/documents/${id}`,
-            { name: null, description: null, mostra_base_version: null },
-            admin
-          )
+    it("answers the errors of both changed sections and writes nothing when each misses its required field", async () => {
+      const created = await createTag({ name: "Spicy", description: "Hot" })
+      const id = created.data.document.id
+      const updated = await getResponse(
+        api.post(
+          `/admin/cms/collections/tag/documents/${id}`,
+          { name: null, description: null, mostra_base_version: null },
+          admin
         )
-        const read = await api.get(`/store/cms/tag/${id}`, store)
+      )
+      const read = await api.get(`/store/cms/tag/${id}`, store)
 
-        expect(updated.status).toBe(400)
-        expect(updated.data.message.split("\n").sort()).toEqual([
-          "description: Required",
-          "name: Required",
-        ])
-        expect(read.data.document).toMatchObject({
-          name: "Spicy",
-          description: "Hot",
-        })
-      }
-    )
+      expect(updated.status).toBe(400)
+      expect(updated.data.message.split("\n").sort()).toEqual([
+        "description: Required",
+        "name: Required",
+      ])
+      expect(read.data.document).toMatchObject({
+        name: "Spicy",
+        description: "Hot",
+      })
+    })
 
     it("refuses a tag without what a publish needs", async () => {
       const created = await createTag({ name: "Spicy" })
 
       expect(created.status).toBe(400)
       expect(created.data.message).toContain("description")
+    })
+
+    it("answers what a create misses, the fields a publish needs among them, at once", async () => {
+      const created = await createTag({ name: null })
+      const [, count] = await getContainer()
+        .resolve<TestContentModuleService>(TEST_CONTENT_MODULE)
+        .listAndCountTestTags()
+
+      expect(created.status).toBe(400)
+      expect(created.data.message.split("\n").sort()).toEqual([
+        "description: Required",
+        "name: Required",
+      ])
+      expect(count).toBe(0)
     })
   },
 })

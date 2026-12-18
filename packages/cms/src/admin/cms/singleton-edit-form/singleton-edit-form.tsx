@@ -19,11 +19,11 @@ type SingletonEditFormProps = {
  * save. The side shows when and by whom the document was created and changed.
  *
  * The form opens once the document was read after the page opened. It stays open while the document is read
- * again, as after a save. It opens anew for other sections or another singleton, and when the form asks for
- * it.
+ * again, as after a save, and when that read fails. It opens anew for other sections or another singleton, and
+ * when the form asks for it.
  *
  * @param props - The singleton, the sections' keys, and whether they all take the main column.
- * @throws The requests' error, for the dashboard's error boundary.
+ * @throws The requests' error while there is no document to show, for the dashboard's error boundary.
  */
 export const SingletonEditForm = ({
   collection,
@@ -37,7 +37,7 @@ export const SingletonEditForm = ({
     reopened
   )
 
-  if (isError) {
+  if (isError && document === undefined) {
     throw error
   }
 

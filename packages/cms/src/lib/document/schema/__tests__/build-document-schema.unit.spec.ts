@@ -929,6 +929,43 @@ describe("buildDocumentSchema, on areas", () => {
     ).toEqual([{ path: "sections", message: "Keep at most 2 blocks" }])
   })
 
+  it("answers a text sent in place of an area with limits once, as not a list", () => {
+    /**
+     * Sets how many blocks the recipe's area takes.
+     *
+     * @param config - The config, changed in place.
+     */
+    const pushAreaLimits = (config: Config) => {
+      config.collections[0].areas!.sections.minRows = 2
+      config.collections[0].areas!.sections.maxRows = 3
+    }
+    /**
+     * Validates a recipe whose area is the given text, at a publish.
+     *
+     * @param sections - The text sent in place of the area.
+     * @returns The errors.
+     */
+    const findTextAreaErrors = (sections: string) =>
+      findAreaErrors(
+        { title: "Soup", notes: "Simmer", sections },
+        { mode: "publish" },
+        pushAreaLimits
+      )
+
+    expect(findTextAreaErrors("a")).toEqual([
+      {
+        path: "sections",
+        message: "Invalid input: expected array, received string",
+      },
+    ])
+    expect(findTextAreaErrors("abcdef")).toEqual([
+      {
+        path: "sections",
+        message: "Invalid input: expected array, received string",
+      },
+    ])
+  })
+
   it("applies a block field's validation with its own message", () => {
     expect(
       findAreaErrors(
@@ -1164,6 +1201,38 @@ describe("buildDocumentSchema, on blocks at any depth", () => {
       {
         path: "sections.0.tips.0.tips",
         message: "Blocks cannot be nested this deep",
+      },
+    ])
+  })
+
+  it("answers a text sent in place of an area past maxDepth once, as not a list", () => {
+    /**
+     * Sets that the areas nest two levels deep.
+     *
+     * @param config - The config, changed in place.
+     */
+    const pushMaxDepth = (config: Config) => {
+      config.maxDepth = 2
+    }
+
+    expect(
+      findAreaErrors(
+        {
+          notes: "Simmer",
+          sections: [
+            {
+              mostra_block_type: "step",
+              tips: [{ mostra_block_type: "step", tips: "Too deep" }],
+            },
+          ],
+        },
+        {},
+        pushMaxDepth
+      )
+    ).toEqual([
+      {
+        path: "sections.0.tips.0.tips",
+        message: "Invalid input: expected array, received string",
       },
     ])
   })

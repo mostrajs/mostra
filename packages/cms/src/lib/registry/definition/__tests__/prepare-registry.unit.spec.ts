@@ -2717,6 +2717,42 @@ describe("prepareRegistry, on blocks and areas", () => {
       'collection "recipe": area "sections" allows "nope", which is not a configured block',
     ],
     [
+      "an area's minRows of 0",
+      (config) => {
+        config.collections[0].areas!.sections.minRows = 0
+      },
+      'collection "recipe": area "sections" takes minRows as a positive whole number',
+    ],
+    [
+      "an area's negative minRows",
+      (config) => {
+        config.collections[0].areas!.sections.minRows = -1
+      },
+      'collection "recipe": area "sections" takes minRows as a positive whole number',
+    ],
+    [
+      "an area's minRows that is not whole",
+      (config) => {
+        config.collections[0].areas!.sections.minRows = 1.5
+      },
+      'collection "recipe": area "sections" takes minRows as a positive whole number',
+    ],
+    [
+      "an area's maxRows of 0",
+      (config) => {
+        config.collections[0].areas!.sections.maxRows = 0
+      },
+      'collection "recipe": area "sections" takes maxRows as a positive whole number',
+    ],
+    [
+      "an area's minRows over its maxRows",
+      (config) => {
+        config.collections[0].areas!.sections.minRows = 3
+        config.collections[0].areas!.sections.maxRows = 2
+      },
+      'collection "recipe": area "sections" takes a minRows no larger than its maxRows',
+    ],
+    [
       "an area under the prefix of Mostra's packages",
       (config) => {
         config.collections[0].areas = {
@@ -2807,6 +2843,13 @@ describe("prepareRegistry, on blocks and areas", () => {
       'block "step": area "tips" allows "nope", which is not a configured block',
     ],
     [
+      "a block area's maxRows that is not whole",
+      (config) => {
+        config.blocks![0].areas!.tips.maxRows = 2.5
+      },
+      'block "step": area "tips" takes maxRows as a positive whole number',
+    ],
+    [
       "a block area with the name of a column",
       (config) => {
         config.blocks![0].areas = {
@@ -2850,6 +2893,14 @@ describe("prepareRegistry, on blocks and areas", () => {
     breakConfig(config)
 
     expect(findRegistryError(config)).toContain(expected)
+  })
+
+  it("takes an area whose minRows equals its maxRows", () => {
+    const config = buildTestConfig()
+    config.collections[0].areas!.sections.minRows = 2
+    config.collections[0].areas!.sections.maxRows = 2
+
+    expect(() => prepareRegistry(config)).not.toThrow()
   })
 
   it.each<[string, Parameters<typeof defineKitModels>[0], string]>([

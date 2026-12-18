@@ -2804,6 +2804,32 @@ medusaIntegrationTestRunner({
         expect(response.data).toEqual({ errors: [] })
       })
 
+      it("leaves the taken values of a published document's draft to the publish, as its save does", async () => {
+        const [, recipe] = await content.createTestRecipes([
+          { slug: "soup", notes: "Boil" },
+          {
+            title: "Bean stew",
+            slug: "bean-stew",
+            notes: "Simmer",
+            mostra_status: "published",
+          },
+        ])
+        const headers = await createAdminHeaders(getContainer())
+        const validated = await api.post(
+          `/admin/cms/collections/recipe/validate?id=${recipe.id}`,
+          { slug: "soup" },
+          headers
+        )
+        const saved = await api.post(
+          `/admin/cms/collections/recipe/documents/${recipe.id}`,
+          { slug: "soup" },
+          headers
+        )
+
+        expect(validated.data).toEqual({ errors: [] })
+        expect(saved.status).toBe(200)
+      })
+
       it("answers 404 for an id that names no document", async () => {
         const headers = await createAdminHeaders(getContainer())
         const { response } = await api
