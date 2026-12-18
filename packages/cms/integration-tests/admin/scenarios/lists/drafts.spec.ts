@@ -158,5 +158,38 @@ test.describe(
         })
       })
     })
+
+    test("a published document is unpublished only once its changes are saved", async ({
+      page,
+    }) => {
+      const { id } = await createDocument(page.request, "recipe", {
+        title: "Paella",
+        notes: "Do not stir",
+        status: "tested",
+      })
+      await publishDocument(page.request, "recipe", id, 1)
+      const unpublish = page.getByRole("button", { name: "Unpublish" })
+      const saveFirst = page.getByText("Save your changes first")
+      await page.goto(`/app/cms/recipe/recipe/${id}`)
+
+      await test.step("change the title, and the unpublish waits", async () => {
+        await expect(unpublish).toBeEnabled()
+        await page
+          .getByRole("textbox", { name: /^Title/ })
+          .fill("Seafood paella")
+
+        await expect(unpublish).toBeDisabled()
+        await expect(saveFirst).toBeVisible()
+      })
+
+      await test.step("save the draft, and the unpublish is there again", async () => {
+        expect(await saveDocument(page, page, "Save draft")).toMatchObject({
+          title: "Seafood paella",
+        })
+
+        await expect(unpublish).toBeEnabled()
+        await expect(saveFirst).toBeHidden()
+      })
+    })
   }
 )
