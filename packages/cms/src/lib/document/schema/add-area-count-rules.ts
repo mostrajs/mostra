@@ -13,11 +13,16 @@ export const addAreaCountRules = (
   list: zod.ZodArray,
   { minRows, maxRows }: Pick<RegistryArea<unknown>, "minRows" | "maxRows">
 ): zod.ZodArray => {
+  // Refinements, not `.min()` and `.max()`: Zod 4 runs those on a text too, so a text would also miss the limit.
   const withMin = minRows
-    ? list.min(minRows, formatAreaCountMessage("minRows", minRows))
+    ? list.refine((blocks) => blocks.length >= minRows, {
+        message: formatAreaCountMessage("minRows", minRows),
+      })
     : list
 
   return maxRows
-    ? withMin.max(maxRows, formatAreaCountMessage("maxRows", maxRows))
+    ? withMin.refine((blocks) => blocks.length <= maxRows, {
+        message: formatAreaCountMessage("maxRows", maxRows),
+      })
     : withMin
 }

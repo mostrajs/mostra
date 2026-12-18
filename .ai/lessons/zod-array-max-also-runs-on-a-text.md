@@ -12,4 +12,5 @@ length check runs on anything with a `length`, and a text has one (checked with 
 A refinement does not run once the type check failed: `z.array(z.string()).refine((list) =>
 list.length <= 3, { message })` reports only `invalid_type` for a text. Use a refinement for a size
 limit on a list whose wrong values must be reported once; `buildDocumentSchema` does so for a media
-field's `max`.
+field's `max`. `.min()` runs on a text the same way. So `buildAreaSchema` uses refinements for an area's
+`minRows`, `maxRows` and `maxDepth`.
