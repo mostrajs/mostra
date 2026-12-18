@@ -154,7 +154,7 @@ A list's document is checked whole. The first save of a singleton is checked by 
 
 `200` answers `{ document, latest_version }`, as [Get a document](#get-a-document) describes them.
 
-- **`400`** for a body that does not fit the collection, with a line per problem.
+- **`400`** for a body that does not fit the collection, with a line per problem. Each line is `<path>: <message>`, where the path is the dot path of the field, such as `sections.0.title`. A problem of the whole document is its message alone, or `: <message>` when the message itself starts like `<path>: `.
 - **`400`** in a singleton that already holds its document, with `This collection holds one document, which already exists. Edit it instead.`
 - **`422`** for a unique value another document holds, with `"<value>" is used by another document`.
 - **`401`**, **`404`** for an unknown collection, and **`500`** for a config that breaks a rule.
@@ -266,7 +266,7 @@ The document's fields and areas by name, as for a create, up to 2 MB, and:
 
 `200` answers `{ document, latest_version }`.
 
-- **`400`** for a body that does not fit the collection, with a line per problem.
+- **`400`** for a body that does not fit the collection, with a line per problem, as [Create a document](#create-a-document) describes it.
 - **`400`** for a `mostra_base_version` that is not the latest version, with the message that names the newer version.
 - **`404`** for a deleted or unknown document.
 - **`422`** for a unique value another document holds.
@@ -342,7 +342,7 @@ Publishes the latest version. Workflow: `publishCmsDocumentWorkflow`.
 
 `200` answers `{ document, latest_version }`.
 
-- **`400`** for an empty field that publishing requires, with a line per field.
+- **`400`** for an empty field that publishing requires, with a line per field, as [Create a document](#create-a-document) describes it.
 - **`400`** for a document with nothing new to publish, with `Document "<id>" is already published`.
 - **`400`** for a `mostra_base_version` that is not the latest version.
 - **`422`** for a unique value another document holds.

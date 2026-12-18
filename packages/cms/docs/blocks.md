@@ -175,8 +175,8 @@ An area, typed as `AreaConfig`, takes these keys:
 |---|---|---|---|
 | `label` | `ConfigText` | required | The heading of the area in the Admin, as a text or a translation. |
 | `blocks` | `string[]` | required | The slugs of the block types the area takes, each one from the config's `blocks`. |
-| `minRows` | `number` | - | The fewest blocks the area must hold when the document is published, or publishing fails with `Add at least <n> blocks` (`block` when `<n>` is 1). |
-| `maxRows` | `number` | - | The most blocks the area may hold when the document is published, or publishing fails with `Keep at most <n> blocks` (`block` when `<n>` is 1). |
+| `minRows` | `number` | - | The fewest blocks the area must hold when the document is published, or publishing fails with `Add at least <n> blocks` (`block` when `<n>` is 1). A whole number from 1, no larger than `maxRows`. |
+| `maxRows` | `number` | - | The most blocks the area may hold when the document is published, or publishing fails with `Keep at most <n> blocks` (`block` when `<n>` is 1). A whole number from 1. |
 
 The plugin checks `minRows` and `maxRows` when a document is published, so a draft may hold fewer or more blocks. In a collection without drafts, every save publishes the document, so it checks the areas it changes.
 
@@ -410,6 +410,8 @@ The plugin refuses the config in these cases, and the message names the model or
 - an area named after a column of the model that holds it, because the Store API returns areas beside the columns
 - an area whose name starts with `mostra_`, as [Reserved names](./models.md#reserved-names) explains
 - an area that names a block type the config does not have
+- an area's `minRows` or `maxRows` that is not a whole number from 1, with `area "<name>" takes <key> as a positive whole number`
+- an area whose `minRows` is larger than its `maxRows`, with `area "<name>" takes a minRows no larger than its maxRows`
 - a block type's areas written under `repeaters`, the earlier name of the key, with `"repeaters" is now "areas"`
 - a list with areas that is edited in a drawer, or a singleton's section with areas and `edit: "drawer"`, because a drawer has no blocks
 

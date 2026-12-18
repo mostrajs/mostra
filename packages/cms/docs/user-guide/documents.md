@@ -43,10 +43,12 @@ The **Status** section of a document's page holds the actions that change what t
 
 Each action asks you to confirm it.
 
-- **Publish** and **Publish changes** put the last saved version on the storefront. While the form holds unsaved changes, they wait and show **Save your changes first**.
+- **Publish** and **Publish changes** put the last saved version on the storefront.
 - **Unpublish** takes the document off the storefront and makes it a draft.
 - **Discard changes** returns the document to its published content. The discarded draft stays in the history.
 - **Delete** takes the document off the storefront and deletes it, with its blocks and its history. It cannot be undone.
+
+While the form holds unsaved changes, **Publish**, **Publish changes** and **Unpublish** wait and show **Save your changes first**.
 
 ## History
 
