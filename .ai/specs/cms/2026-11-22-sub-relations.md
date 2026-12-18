@@ -22,8 +22,9 @@ given one. What to do about them at an unpublish or a delete is the host's: it b
 first host's homepage settings are its proof: its hook keeps a page in use as a homepage from
 vanishing. The server comes first; the plugin's own picker and titles wait for
 [sub-admin-building-blocks](./ended/2026-11-22-sub-admin-building-blocks.md), and meanwhile a
-host's options hook draws the field. `manyToMany`, which a blog's tags need, and the store's populated
-relations follow in later phases, on the same contract. Takes over 5a, 5c and 5d of
+host's options hook draws the field. Phase 3 adds `manyToMany`, which a blog's categories and tags
+need, under a key of ids such as `tag_ids`. Phase 4 lets a store list filter by a relation or a list of
+ids, then adds a related document to an answer when `fields` names it. Takes over 5a, 5c and 5d of
 `sub-collections-and-documents` (user, 2026-11-22).
 
 ## Open Questions
@@ -70,6 +71,39 @@ can tell what points at a document.
   resolves a document id to its title.
 - No test model holds a `belongsTo` to another registered collection
   (`integration-tests/modules/test-content/models/`).
+- `query.graph` filters by a field of a related model in SQL, through `EXISTS` or a subquery, when every
+  hop is a DML relation, a module link, or a read-only link's key in the same database. Any other filter
+  runs in memory after the fetch. `query.index()` and the Index Module are deprecated
+  (`@medusajs/query` 2.22.7, `AGENTS.md`, "Architecture"). Phase 4a's filters build on this.
+- A store list filters only by a public boolean with `store: { filterable: true }`
+  (`src/lib/collection/store/validate-filterable-fields.ts`), read with Medusa's `booleanString`
+  (`src/lib/collection/store/prepare-store-query.ts`). `list-cms-documents` hands the filters to
+  `query.graph` as they are, and `mostra_status` wins over a filter of that name.
+- Medusa's store lists take a filter as one value or a list. `category_id` of the product routes is
+  `z.union([z.string(), z.array(z.string())])` (`@medusajs/medusa` 2.22.7,
+  `api/utils/common-validators/products/index.js:15`).
+- Medusa's filters take `$in`, `$overlap` and `$contains` (`@medusajs/types` 2.22.7,
+  `dal/utils.d.ts:21-41`). Postgres runs the last two on array columns. No test of this repository runs
+  them through `query.graph` yet.
+- A `manyToMany` on both models makes Medusa derive a pivot table from the two table names, sorted, the
+  second pluralized, unless `pivotTable` names it (`@medusajs/utils` 2.22.7,
+  `dml/helpers/entity-builder/define-relationship.js:416-436`). The host's migration creates it.
+- A generated `update<Plural>` takes a `manyToMany` as a list of ids and replaces the set. The repository
+  assigns the list to the relation, and an empty list detaches every row (`@medusajs/utils` 2.22.7,
+  `dal/mikro-orm/mikro-orm-repository.js:187-232`). Medusa's docs show the same for a create:
+  [Manage Relationships](https://docs.medusajs.com/learn/fundamentals/data-models/manage-relationships#manage-many-to-many-relationship).
+- Medusa's soft-delete filter applies to a populated relation too, so a read leaves out a deleted related
+  row. Medusa joins the relation with a `LEFT JOIN`, so the row that has it is still found
+  (`@medusajs/utils` 2.22.7, `dal/mikro-orm/mikro-orm-repository.js:954-963`).
+- The Caching Module tags a cached `query.graph` result with each entity it finds, the rows of a relation
+  included (`@medusajs/caching` 2.22.7, `dist/utils/parser.js:36-59`). When `clear-cms-cache` clears the
+  tags of a deleted document, it also clears each cached read that has the document in a relation. This
+  works only while the cache keeps the relation's rows, `<relation>: [{ id }]`, and the plugin builds the
+  key from them after the read.
+- `describeModel` keeps a `manyToMany` among `relations` and gives it no column
+  (`src/lib/model/describe-model.ts`). No config field can name it, as only a `belongsTo`'s key becomes a
+  column (`src/lib/field/definition/validate-relationship-field.ts`).
+- `@medusajs/framework/utils` exports `singularize` beside `pluralize`.
 
 ## Target Behavior
 
@@ -86,7 +120,17 @@ can tell what points at a document.
   workflow but composes no step; the step serves a host's own workflows.
 - Until the plugin's picker, a `relationship` field with `options: { hook }` is drawn as that hook's
   combobox and checked as a relation all the same.
-- The store answers the id until Phase 4.
+- The store answers the id. From Phase 4b it adds the related document when `fields` names the
+  relation.
+- Phase 3: a `relationship` field on a `manyToMany` has the key `<singular>_ids`, such as `tag_ids` for
+  `tags`. A write holds a list of ids, and `[]` clears the relation. Every id must name a live document of
+  the target. The references route answers the rows that hold a document through the pivot.
+- Phase 4a: a store list filters by a field with `store: { filterable: true }`: a relationship of either
+  kind, a `select`, a `combobox` or a `text_list`. `?category_ids=cat_1` or
+  `?category_ids[]=cat_1&category_ids[]=cat_2` answers the documents that hold any of the values, with
+  `count` and pages from the database.
+- Phase 4b: `fields=*,tags.name` adds each published related document with the fields it names, one level
+  deep. A commerce entity stays an id (main spec D9).
 
 ## Proposed Solution
 
@@ -98,7 +142,7 @@ Decided (user, 2026-11-22):
   not a name after the relation: the Admin and a write body hold the id, under the
   name the row has.
 - **A draft may be referenced:** a relation takes any live (not deleted) document of its target; the
-  store answers a relation's document only once it is published (Phase 4).
+  store answers a relation's document only once it is published (Phase 4b).
 - **The plugin reads references; the host decides** (user, 2026-11-22). An unpublish or a delete is not
   refused by the plugin for a reference: a host that must keep a document - a page in use as a homepage,
   which D21 leaves to the settings - registers a `validate` hook of `sub-workflow-hooks` and refuses
@@ -107,8 +151,8 @@ Decided (user, 2026-11-22):
   trip it.
 - **References are rows:** `list-cms-references` reads the live rows, which are what the store serves. An
   id held only in a draft version is not among them; publishing that draft once its target is gone is
-  refused by the write check. Before Phase 4 the store answers a draft page's id too, and a storefront
-  treats a page it cannot read as missing.
+  refused by the write check. The store answers a draft page's id too, and a storefront treats a page it
+  cannot read as missing. Phase 4b leaves the draft out of a populated relation.
 - **A reference from the same collection counts,** except a document's reference to itself, which is
   left out of the answer.
 - **The key is a column of the collection:** `admin.defaultColumns`, `admin.useAsTitle` and `order` may
@@ -127,12 +171,49 @@ Decided (user, 2026-11-22):
   model telling the kind; `list-cms-related-documents` reads a list of ids as it reads one, and
   `list-cms-references` answers the same shape once it reads through a pivot.
 
+Decided for phases 3 and 4 (user, 2026-12-18):
+
+- **`manyToMany` first, then the store's filters, then populated relations.** A blog's categories and
+  tags need `manyToMany`, and its filter needs the relation. The first host's blog waits for 4a and builds
+  on it with no stopgap.
+- **The key of a `manyToMany` is `<singular>_ids`:** `singularize` of the relation's name with `_ids`, as
+  a `belongsTo`'s key is `<relation>_id`. The config names the key, as for a `belongsTo`. A write, a
+  version, the Admin and the store hold the list of ids under it.
+- **A `manyToMany` keeps no order.** A read answers the ids sorted by id, so a version or a page does not
+  change between two reads. An order, such as a primary category, needs a pivot model with a rank, which
+  `pivotEntity` allows later under the same key.
+- **A write replaces the set.** The write passes `<relation>: ids` to the generated create or update, and
+  Medusa adds and removes the pivot rows. `[]` clears the relation. A list that holds an id twice is
+  refused at the field.
+- **The pivot follows the row.** The plugin writes a document's pivot rows with its row: at a create, at a
+  save of a draft never published, and at a publish. A draft version of a published document keeps the
+  list in its snapshot only.
+- **The key is no column of the table.** `admin.defaultColumns`, `admin.useAsTitle` and `order` cannot
+  name it, until Phase 2 shows a list of titles in a cell. The store's `fields` and `defaults` can.
+- **Until Phase 2,** a `manyToMany` field with `options: { hook }` is drawn as the hook's combobox with
+  `multiple`, and one without a hook as the input of a `text_list`.
+- **A filter takes the shape of Medusa's store lists:** one value or a list, `?category_ids=cat_1` or
+  `?category_ids[]=cat_1&category_ids[]=cat_2`. A list matches a document that holds any of the values.
+  A comma does not split a value, as a `select` value may hold one.
+- **A filter is declared on the field,** with `store: { filterable: true }`, as for a boolean today. It
+  takes a relationship of either kind, a `select`, a `combobox` and a `text_list`. A field of one value
+  filters with `$in`, a field on an array column with `$overlap`, and a `manyToMany` through its pivot
+  with `{ <relation>: { id: { $in } } }`.
+- **A filter keeps its parameter when the field changes kind.** A host that moves `category_ids` from an
+  array column to a `manyToMany` keeps `?category_ids=` and its answer.
+- **The exported list workflow takes the same values in `filters`.** It turns each value of a filterable
+  field into the field's operator, so a host's route gets the store's answer. A value that is an object, a
+  host's own operator, passes as it is.
+- **The store adds a related document only when `fields` names it** (Phase 4b), such as
+  `fields=*,tags.name`. Without it, the key holds the ids. The document comes one level deep, published,
+  with its public fields only, and each path counts toward the store relations limit. A commerce entity
+  stays an id (main spec D9), and a storefront reads it through Medusa's store API.
+
 ### Alternatives Considered
 
 - **Medusa's module links** (`defineLink`). Rejected: links join models of different modules; inside one
-  module a DML relation is Medusa's way, a link adds a pivot table even for one id, is written outside
-  the module service the plugin writes through, and cannot be filtered by `query.graph` without the Index
-  Module.
+  module a DML relation is Medusa's way, a link adds a pivot table even for one id, and it is written
+  outside the module service the plugin writes through.
 - **`relationTo` left out,** the target read from the model alone. Rejected for an explicit shape, as an
   established CMS has it (user, 2026-11-22); the registry checks the two agree.
 - **`ON DELETE SET NULL`.** Rejected: a homepage the settings hold (D21) would vanish at a
@@ -148,6 +229,15 @@ Decided (user, 2026-11-22):
   the hook today, and the key can come additively.
 - **A text column with a hook,** as the host has it. Kept only as the Admin's drawing until Phase 2: it
   checks nothing on the server.
+- **An array column of ids for a relation within one module** (2026-12-18). Rejected: nothing checks an
+  id, a deleted target stays in the list, and no read finds the documents that hold a target. It stays
+  right for a commerce entity, which is in another module.
+- **A filter value split at commas,** `?category_ids=cat_1,cat_2`. Rejected for Medusa's own shape, which a
+  storefront already writes for products.
+- **Related documents in every answer.** Rejected: an answer grows with every relation, and a storefront
+  that needs only the ids pays for the documents.
+- **An ordered `manyToMany` now.** Left for later: a blog's categories and tags need no order, and a pivot
+  model with a rank comes under the same key.
 
 ## Data Model and Persistence
 
@@ -172,7 +262,8 @@ The plugin adds no table. A relation is the host's DML on its own models:
 
 ## Contracts
 
-All additive; the plugin is not published yet (AGENTS.md, Plugin Contract).
+All additive. The contract changes freely until a project depends on a published version
+(`packages/cms/AGENTS.md`, Plugin Contract), and the first host uses the plugin through yalc.
 
 - **Config:** `RelationshipField` in `FieldConfig`: `type: "relationship"`, `relationTo`, `label`,
   optional `options: { hook }`, `serverValidation`, `admin`.
@@ -186,6 +277,19 @@ All additive; the plugin is not published yet (AGENTS.md, Plugin Contract).
 - **Store API:** unchanged; a relationship field is a public column.
 - **Cost:** a write reads once per target its relationship fields name; a read of references once per
   relationship field that targets the collection, on the foreign key's index.
+- **Config (Phase 3):** a `relationship` field takes the key of a `manyToMany`, `<singular>_ids`. The
+  projection gives it `multiple: true`.
+- **Writes (Phase 3):** a body holds a list of ids or `[]` under the key. An id that names no live
+  document, or an id held twice, answers 400 `INVALID_DATA` at the field's path.
+- **Reads (Phase 3):** the Admin's and the store's documents hold the key, with the ids sorted by id.
+- **Config (Phase 4a):** `store: { filterable: true }` on a relationship, `select`, `combobox` or
+  `text_list` field. The config refuses it on any other kind, on a hidden field, and on a block's field,
+  as today.
+- **Store API (Phase 4a):** a filterable field is a parameter of the list route, one value or a list. An
+  empty value answers 400. `listPublishedCmsDocumentsWorkflow` takes the same values in `filters`.
+- **Store API (Phase 4b):** `fields` may name `<relation>.<field>` of a relation to a collection. The
+  answer holds it under the relation's name: a document or `null` for a `belongsTo`, a list for a
+  `manyToMany`.
 
 ## Edge Cases and Failure Scenarios
 
@@ -200,6 +304,16 @@ All additive; the plugin is not published yet (AGENTS.md, Plugin Contract).
 | A restore of a version whose related document is gone | 400 at the field, nothing written; a required relation's version cannot be restored until it is changed | HTTP test (P1b.1) |
 | A document's relation set to its own id | accepted; left out of its own references | HTTP and workflow tests (P1b.1, P1b.2) |
 | A `relationTo` that is not the model's target, a relationship on a block, a key that is no `belongsTo`'s | the config is refused, naming the collection and the field | registry unit tests (P1a.2) |
+| A key `<singular>_ids` that names no `manyToMany` of the model | the config is refused, naming the collection and the field | registry unit tests (P3.1) |
+| A write holds an id twice under a `manyToMany` key | 400 at the field, nothing written | unit and HTTP tests (P3.1, P3.3) |
+| A write sends `[]` | every pivot row of the document is removed | HTTP test (P3.3) |
+| A draft version of a published document changes its tags | the pivot keeps the published set until the publish | HTTP test (P3.3) |
+| A write fails after the pivot rows were written | the compensation writes the stored ids back | workflow test (P3.3) |
+| A tag is deleted while recipes hold it | their reads leave it out, and the next save that still sends its id is refused at the field | HTTP test (P3.4) |
+| A tag is deleted after the store cached a read of a recipe that has it | the next read answers without the tag | HTTP test (P3.4) |
+| The references of a tag | each recipe that holds it, once | HTTP test (P3.4) |
+| A filter value no document holds | an empty page with `count` 0 | HTTP test (4a) |
+| A filter on a field that is not filterable | 400, as today | HTTP test (4a) |
 
 ## Risks, Rollout, and Rollback
 
@@ -208,11 +322,15 @@ All additive; the plugin is not published yet (AGENTS.md, Plugin Contract).
 | A page in use is unpublished or deleted where no host's hook refuses it. | medium | content | `sub-workflow-hooks` before `sub-singletons`' Phase 3; the first host's hook refuses it for its homepages. | A host without a hook, by its own choice. |
 | A save checks an id while another editor deletes its target, and both pass. | low | content | Accepted: the check and a host's refusal run in their own workflows, and a soft delete does not trip the foreign key. | A row pointing at a deleted document; the store answers its id, and the next save refuses it. |
 | A host's migration to `belongsTo` adds a foreign key over existing ids. | medium | data | The host's spec says every stored id must name an existing page, and none be `""`, first; the user reviews the migration. | A failed migration until the ids are fixed. |
+| `$overlap` or a filter through the pivot runs in memory, and `count` and pages are wrong. | medium | store | The HTTP test of 4a checks `count` and a second page for each kind of field. | None once it passes. |
+| A host renames a relation, so its key changes. | low | config | The config refuses a key that names no relation, at the first use of the CMS. | A draft version that holds the old key, which a publish leaves out, as for a removed field. |
 
-**Rollout:** additive; a host opts in per field.
+**Rollout:** additive; a host opts in per field. For a `manyToMany`, the host adds the relation on both
+models, and its migration creates the pivot.
 
 **Rollback:** the host's field goes back to `type: "combobox"` and its model to a text column; the
-foreign key goes with the user's migration.
+foreign key goes with the user's migration. A `manyToMany` field goes back to an array column with a
+`combobox`, its ids copied by the host's script before its migration drops the pivot.
 
 ## Dependencies
 
@@ -221,6 +339,9 @@ foreign key goes with the user's migration.
   title) and for Q1.
 - `sub-singletons`' Phase 3 waits for Phase 1 and for `sub-workflow-hooks`, whose `validate` hook its
   host registers.
+- Phase 3 needs Phase 1 only. Until Phase 2, a host's options hook draws the field, with `multiple`.
+- Phase 4a needs Phase 3 for the filter of a `manyToMany`, and 4b needs it for its populated list.
+- The first host's blog waits for the release of 4a.
 
 ## Acceptance Criteria
 
@@ -231,6 +352,13 @@ foreign key goes with the user's migration.
 - [ ] The first host's homepage fields are relations, drawn by its `pages` hook, and its `validate` hook
       refuses an unpublish and a delete of a homepage page - one walkthrough with `sub-singletons`'
       Phase 3.
+- [ ] A recipe's tags are written, replaced and cleared through `tag_ids`, and a missing or repeated id is
+      refused.
+- [ ] The references of a tag list the recipes that hold it.
+- [ ] `?tag_ids=` and `?tag_ids[]=` list the recipes that hold any of the tags, with a right `count` over
+      two pages.
+- [ ] `fields=*,tags.name` adds the tags of a recipe, and `fields=*,related_recipe.title` answers `null`
+      for a related recipe that is a draft.
 
 ## Phasing
 
@@ -238,13 +366,19 @@ foreign key goes with the user's migration.
 |---|---|---|
 | **1 Relations on the server** | `belongsTo` fields: the registry, the write check, the read of references and its route | 5b |
 | **2 The plugin's picker** | A combobox over the target's documents with `q` and `useAsTitle`, its stored value labelled through the Admin list's `id`; the `id` and a relation shown by its title on cards and cells come from 2a of `sub-admin-building-blocks` | 2a of `sub-admin-building-blocks`; Q1 |
-| **3 `manyToMany`** | A list of ids (`<singular>_ids`), the write's relation property, references through the pivot; the test module's tags on recipes | Phase 1 |
-| **4 Store reads** | A relation's published document under the relation's name, relation filters with a correct `count` and pagination (5d) | Phase 1 |
+| **3 `manyToMany`** | The key `<singular>_ids`: the registry, the write through the relation, the check of every id, the read as ids, and the references through the pivot, on the test module's tags of recipes | Phase 1 |
+| **4a Store filters** | A filterable relationship, `select`, `combobox` or `text_list`, one value or a list, any of them, with a correct `count` and pagination (5d) | Phase 3 |
+| **4b Populated relations** | A related document under the relation's name when `fields` names it, one level deep, published and public only | Phase 3 |
 
 **Exit gate of Phase 1:** P1a.1 to P1b.2 done; plugin unit tests, HTTP tests, typecheck, admin
 typecheck, lint and format check pass; then one walkthrough in the host closes both this phase and
 `sub-singletons`' Phase 3, which starts once P1b.2 and `sub-workflow-hooks` are done: the homepage fields
 `relationship`s drawn by the `pages` hook, a homepage page refused by the host's hook.
+
+**Exit gate of Phase 3:** P3.1 to P3.5 are done. Plugin unit tests, the HTTP tests of P3.3 and P3.4,
+typecheck, admin typecheck, lint and format check pass, and `yarn test:admin` passes, run after the user's yes. Then the
+user's walkthrough in the test app: a recipe's tags saved, published, replaced and cleared, and read from
+the store.
 
 ## Implementation Plan
 
@@ -367,17 +501,99 @@ typecheck, lint and format check pass; then one walkthrough in the host closes b
   delete of a homepage page while another page passes (user, 2026-11-22). Committed in `8888f31`,
   `80aca67` and `3393f0d`.
 
-### Phases 2 to 4
+### Phase 3
+
+1. **P3.1 - The key of a `manyToMany` in the registry**
+   - **Outcome:** `describeModel` gives a `manyToMany` its key, `singularize` of the relation's name with
+     `_ids`. A `relationship` field on that key passes, with `multiple: true` in the projection. Its value is
+     a list of non-empty single-line ids, with no id twice. Refused in the config, naming the collection and
+     the field: a key that names no `manyToMany`, a `relationTo` that is not its target, a field of another
+     type on the key, and the key in `admin.defaultColumns`, `admin.useAsTitle` or `order`. The store's
+     `fields` and `defaults` may name the key.
+   - **Areas:** `src/lib/model/types/model-description.ts`, `src/lib/model/describe-model.ts`,
+     `src/lib/field/definition/utils/find-field-column.ts`,
+     `src/lib/field/definition/validate-relationship-field.ts`,
+     `src/lib/collection/definition/validate-relationship-targets.ts`, `src/lib/field/types/field.ts`,
+     `src/lib/field/definition/prepare-field.ts`, `src/lib/collection/definition/prepare-collection.ts`,
+     `src/lib/collection/store/prepare-store-query.ts`, `src/lib/field/schema/build-value-schema.ts`.
+   - **Verification:** `describe-model` and `prepare-registry` unit tests for the key, each refusal and a
+     valid field, and a `build-document-schema` test of a list, `[]` and an id held twice. `yarn test:unit`,
+     `yarn typecheck`, `yarn typecheck:admin`, `yarn lint`, `yarn format:check`.
+   - **Verified:** 1869 unit tests, typecheck, admin typecheck, lint and format check pass (2026-12-18). The
+     key is `ModelRelation.idsKey`, named by `formatIdsKey`, and a nullable array column of
+     `idsKeyColumns`, which a `relationship` field may sit on. `buildRelationshipSchema` checks the value.
+     The Admin list's filters leave the key out, as it is no column.
+
+2. **P3.2 - The test module's tags on recipes**
+   - **Outcome:** `TestRecipe.tags` and `TestTag.recipes`, a `manyToMany` with `mappedBy` on both sides.
+     The recipe collection gets its field `tag_ids` in P3.3. Until P3.3, a store read would ask
+     `query.graph` for `tag_ids`, which the model does not have.
+   - **Areas:** `integration-tests/modules/test-content/models/test-recipe.ts`, `test-tag.ts`.
+   - **Changes:** you generate the migration with `yarn test:db:generate`.
+   - **Verification:** the migration creates the pivot and changes no other table. The pivot's foreign keys
+     are `on delete cascade`, which the create's compensation needs, as it deletes a new document for good.
+     `yarn typecheck`, `yarn lint`, `yarn format:check`, and `yarn test:integration:http` passes as before.
+   - **Verified:** the user's `Migration20261218180924` creates `test_recipe_test_tags` alone, its foreign
+     keys `on delete cascade`. 1869 unit tests, 260 HTTP tests, typecheck, lint and format check pass
+     (2026-12-18).
+
+3. **P3.3 - The write and the read**
+   - **Outcome:** the recipe collection gets the field `tag_ids`, `relationTo: "tag"`, in its form. A
+     create, an update, a publish and a restore pass `<relation>: ids` to the generated method, and a
+     compensation writes the stored ids back. The Admin's read and the store's read get `<relation>.id`
+     from `query.graph` and answer the key with the ids sorted by id. A version keeps the key in its
+     snapshot.
+   - **Areas:** `integration-tests/modules/test-content/cms-config.ts`,
+     `src/lib/document/rows/prepare-stored-values.ts`, `prepare-document-row.ts`,
+     `src/workflows/cms/steps/create-cms-document-content.ts`, `update-cms-document-content.ts`,
+     `get-cms-document.ts`, `list-cms-documents.ts`, `src/lib/document/store/build-store-read-fields.ts`,
+     `build-store-document.ts`, and one helper of its own in `src/lib/document/relations/` for each
+     direction between the key and the relation.
+   - **Verification:** unit tests of the two helpers and of the compensation's rows. HTTP tests in
+     `integration-tests/http/cms/relationships.spec.ts`: a write, a replace and a clear, a draft version of
+     a published recipe that leaves the pivot as it is until its publish, a restore, and the store's sorted
+     ids.
+
+4. **P3.4 - The check and the references**
+   - **Outcome:** every id of the list must name a live document of the target, and each missing one gives
+     an error at the field that names it. The references of a document read the rows that hold it through
+     the pivot. A deleted target is left out of every read. Its delete clears the cached store reads of
+     the documents that have it, through the tags Medusa gives a relation's rows.
+   - **Areas:** `src/workflows/cms/steps/list-cms-related-documents.ts`,
+     `src/lib/document/relations/find-missing-relations.ts`,
+     `src/workflows/cms/steps/list-cms-references.ts`.
+   - **Verification:** unit tests of both steps and of `findMissingRelations`. HTTP tests in
+     `integration-tests/http/cms/relationships.spec.ts` and
+     `integration-tests/http/cms/workflows/references.spec.ts`, a deleted tag included. One HTTP test reads
+     a recipe from the store through the cache, deletes one of its tags, and reads the recipe without it.
+
+5. **P3.5 - The field in the Admin, the docs and the changeset**
+   - **Outcome:** a field with a hook is drawn as the hook's combobox with `multiple`, and one without as
+     the input of a `text_list`. A read-only view shows the list. The docs describe the field, and a
+     changeset announces it.
+   - **Areas:** `src/admin/cms/common/field/utils/build-field-config.ts`,
+     `src/admin/cms/common/document-field-value/document-field-value.tsx`, a scenario under
+     `integration-tests/admin/scenarios/saving/`, `docs/relationships.md`, `docs/models.md`, a file in
+     `.changeset/`.
+   - **Verification:** `yarn typecheck:admin`. The new scenario, then the whole `yarn test:admin`, run
+     after the user's yes.
+
+### Phase 4a and 4b
 
 Written when each is next, by its goal above.
 
+### Phase 2
+
+Written once Q1 is answered, by its goal above.
+
 ## Short Tracker
 
-- `done` - Phase 1 (1a and 1b)
-- `pending` - Phase 2: the plugin's picker, once Q1 is answered. It also draws the relationship filter of a
+- `done` - Phase 1 (1a and 1b), P3.1 and P3.2
+- `pending` - Phase 3 / P3.3: the write and the read of `tag_ids`
+- `pending` - Phase 4a, then 4b, by their goals
+- `blocked` - Phase 2: the plugin's picker, on Q1. It also draws the relationship filter of a
   table, which 2d of [sub-admin-building-blocks](./ended/2026-11-22-sub-admin-building-blocks.md) leaves to
   it.
-- `pending` - Phases 3 and 4, by their goals
 
 ## Short Changelog
 
@@ -387,3 +603,7 @@ Written when each is next, by its goal above.
   is the host's, through `sub-workflow-hooks` (user).
 - 2026-11-24 - Phase 2's picker takes the relationship filter of a table from 2d of
   `sub-admin-building-blocks`.
+- 2026-12-18 - Module links are no longer rejected for their filters: `query.graph` filters through them
+  without the Index Module.
+- 2026-12-18 - Phase 3 `manyToMany` comes first. Phase 4 splits into 4a, the store's filters, lists of
+  ids included, and 4b, related documents on request in `fields` (user).
