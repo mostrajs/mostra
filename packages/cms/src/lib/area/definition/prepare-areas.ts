@@ -8,8 +8,8 @@ import { validateArea } from "./validate-area"
 /**
  * Resolves the areas of whatever holds them - a collection or a block - with their
  * labels prepared, and checks them: every block type they name is configured, no area shares its name
- * with a column of the holder, which a read returns beside the areas, and none takes the prefix of the
- * plugin's own keys.
+ * with a column of the holder, which a read returns beside the areas, none takes the prefix of the
+ * plugin's own keys, and each takes a `minRows` and a `maxRows` a document can fit.
  *
  * @param areas - The holder's `areas` config.
  * @param holder - The model of what holds the areas.
