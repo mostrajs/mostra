@@ -571,6 +571,9 @@ the store.
      `integration-tests/http/cms/relationships.spec.ts` and
      `integration-tests/http/cms/workflows/references.spec.ts`, a deleted tag included. One HTTP test reads
      a recipe from the store through the cache, deletes one of its tags, and reads the recipe without it.
+   - **Verified:** 1896 unit tests, the 24 tests of both HTTP files, typecheck, admin typecheck, lint and
+     format check pass (2026-12-18). `listHeldIds` lists the ids of either kind of field, for the step and
+     for `findMissingRelations`.
 
 5. **P3.5 - The field in the Admin, the docs and the changeset**
    - **Outcome:** a field with a hook is drawn as the hook's combobox with `multiple`, and one without as
@@ -582,6 +585,9 @@ the store.
      `.changeset/`.
    - **Verification:** `yarn typecheck:admin`. The new scenario, then the whole `yarn test:admin`, run
      after the user's yes.
+   - **Verified:** the new scenario and the whole `yarn test:admin`, 54 tests, pass (2026-12-18). The
+     read-only views already showed a list. The Admin sends an emptied field as `null`, which clears the
+     relation as `[]` does. The changeset waits for the pull request, as SDLC.md writes it then.
 
 ### Phase 4a and 4b
 
@@ -593,8 +599,8 @@ Written once Q1 is answered, by its goal above.
 
 ## Short Tracker
 
-- `done` - Phase 1 (1a and 1b), and P3.1 to P3.3
-- `pending` - Phase 3 / P3.4: the check of every id, and a deleted tag in the reads and the cache
+- `done` - Phase 1 (1a and 1b), and P3.1 to P3.5
+- `pending` - Phase 3 / exit gate: the user's walkthrough in the test app
 - `pending` - Phase 4a, then 4b, by their goals
 - `blocked` - Phase 2: the plugin's picker, on Q1. It also draws the relationship filter of a
   table, which 2d of [sub-admin-building-blocks](./ended/2026-11-22-sub-admin-building-blocks.md) leaves to
