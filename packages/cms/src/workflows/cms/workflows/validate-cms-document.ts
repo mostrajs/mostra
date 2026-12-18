@@ -13,6 +13,7 @@ import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
 import { listCmsRelatedDocumentsStep } from "../steps/list-cms-related-documents"
 import { validateCmsDocumentStep } from "../steps/validate-cms-document"
 import { buildPreparedContent } from "../utils/build-prepared-content"
+import type { TakenValues } from "../types/taken-values"
 import { buildEditedDocument } from "../../../lib/document/version/build-edited-document"
 
 export type ValidateCmsDocumentWorkflowInput = {
@@ -44,7 +45,9 @@ export type ValidateCmsDocumentWorkflowInput = {
  *      areas, or throws `NOT_FOUND`
  *   3. when("get-cms-edited-version"), with an `id` and drafts: listCmsVersionsStep - reads the latest
  *      version with its snapshot
- *   4. listCmsTakenValuesStep - reads the unique values live documents already hold
+ *   4. when("check-cms-taken-values"), unless the `id` names a published document with drafts:
+ *      listCmsTakenValuesStep - reads the unique values live documents already hold. The save of a published
+ *      document's draft checks none, as its publish checks them
  *   5. prepareCmsDocumentInputStep - adds the defaults and fills empty slugs, as a save would
  *   6. listCmsDocumentMediaStep - reads the media records the submitted values name
  *   7. listCmsRelatedDocumentsStep - reads the live documents the submitted relationships name
@@ -84,16 +87,28 @@ export const validateCmsDocumentWorkflow = createWorkflow(
       ({ row, latestList }) =>
         row && buildEditedDocument(row, latestList?.versions[0]?.snapshot)
     )
-    // An empty slug is built from the source the document will have, sent or stored.
-    const current = transform({ input, stored }, ({ input, stored }) => ({
-      ...stored,
-      ...input.document,
-    }))
-    const taken = listCmsTakenValuesStep({
-      collection: input.collection,
-      document: current,
-      id: input.id,
+    const listedTaken = when(
+      "check-cms-taken-values",
+      { row, options },
+      ({ row, options }) =>
+        !options.drafts || row?.mostra_status !== "published"
+    ).then(() => {
+      // An empty slug is built from the source the document will have, sent or stored.
+      const current = transform({ input, stored }, ({ input, stored }) => ({
+        ...stored,
+        ...input.document,
+      }))
+
+      return listCmsTakenValuesStep({
+        collection: input.collection,
+        document: current,
+        id: input.id,
+      })
     })
+    const taken = transform(
+      { listedTaken },
+      ({ listedTaken }): TakenValues => listedTaken ?? {}
+    )
     const prepared = prepareCmsDocumentInputStep({
       collection: input.collection,
       actor_id: input.actor_id,
