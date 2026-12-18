@@ -16,7 +16,7 @@ import type { CmsVersionRecord } from "../../types/version-record"
  * @param status - Its status.
  * @returns The row.
  */
-const rowOf = (status: DocumentRow["mostra_status"]): DocumentRow => ({
+const buildRow = (status: DocumentRow["mostra_status"]): DocumentRow => ({
   id: "trec_1",
   mostra_status: status,
   updated_at: "2026-11-09T10:00:00.000Z",
@@ -29,7 +29,7 @@ const rowOf = (status: DocumentRow["mostra_status"]): DocumentRow => ({
  * @param status - Its status.
  * @returns The version, with a snapshot holding another title.
  */
-const versionOf = (status: CmsVersionRecord["status"]) =>
+const buildVersion = (status: CmsVersionRecord["status"]) =>
   ({
     id: "cmsver_4",
     version: 4,
@@ -39,10 +39,16 @@ const versionOf = (status: CmsVersionRecord["status"]) =>
 
 describe("buildAdminDocumentRead", () => {
   it("keeps the row and the latest version apart", () => {
-    const read = buildAdminDocumentRead(rowOf("published"), versionOf("draft"))
+    const read = buildAdminDocumentRead(
+      buildRow("published"),
+      buildVersion("draft")
+    )
 
     expect(read).toEqual({
-      document: { ...rowOf("published"), mostra_has_unpublished_changes: true },
+      document: {
+        ...buildRow("published"),
+        mostra_has_unpublished_changes: true,
+      },
       latest_version: {
         id: "cmsver_4",
         version: 4,
@@ -54,29 +60,29 @@ describe("buildAdminDocumentRead", () => {
 
   it("marks no unpublished changes on a draft, or under a published latest version", () => {
     expect(
-      buildAdminDocumentRead(rowOf("draft"), versionOf("draft")).document
+      buildAdminDocumentRead(buildRow("draft"), buildVersion("draft")).document
         .mostra_has_unpublished_changes
     ).toBe(false)
     expect(
-      buildAdminDocumentRead(rowOf("published"), versionOf("published"))
+      buildAdminDocumentRead(buildRow("published"), buildVersion("published"))
         .document.mostra_has_unpublished_changes
     ).toBe(false)
   })
 
   it("answers no latest version for a document saved before versions", () => {
-    expect(buildAdminDocumentRead(rowOf("draft")).latest_version).toBeNull()
+    expect(buildAdminDocumentRead(buildRow("draft")).latest_version).toBeNull()
   })
 
   it("leaves out the area rows", () => {
     const row: DocumentRow = {
-      ...rowOf("draft"),
+      ...buildRow("draft"),
       mostra_areas: [
         { id: "tsec_1", mostra_name: "sections", mostra_parent_id: null },
       ],
     }
 
     expect(buildAdminDocumentRead(row).document).toEqual({
-      ...rowOf("draft"),
+      ...buildRow("draft"),
       mostra_has_unpublished_changes: false,
     })
   })
@@ -90,7 +96,11 @@ describe("buildAdminListedDocument", () => {
 
   it("gives a published document the version the store serves, and its waiting draft", () => {
     expect(
-      buildAdminListedDocument(rowOf("published"), [versions[0]], [versions[1]])
+      buildAdminListedDocument(
+        buildRow("published"),
+        [versions[0]],
+        [versions[1]]
+      )
     ).toMatchObject({
       mostra_published_version: 4,
       mostra_has_unpublished_changes: true,
@@ -99,7 +109,7 @@ describe("buildAdminListedDocument", () => {
 
   it("gives a draft no published version, an unpublished one included", () => {
     expect(
-      buildAdminListedDocument(rowOf("draft"), [versions[0]], [versions[1]])
+      buildAdminListedDocument(buildRow("draft"), [versions[0]], [versions[1]])
     ).toMatchObject({
       mostra_published_version: null,
       mostra_has_unpublished_changes: false,
@@ -120,7 +130,7 @@ describe("completeAdminDocumentRead", () => {
     },
   }
   const read = buildAdminDocumentRead(
-    { ...rowOf("published"), cover: "old.jpg" },
+    { ...buildRow("published"), cover: "old.jpg" },
     {
       id: "cmsver_1",
       collection: "recipe",
@@ -147,7 +157,7 @@ describe("completeAdminDocumentRead", () => {
   it("leaves out each block's rank and area id at any depth", () => {
     const completed = completeAdminDocumentRead(
       buildAdminDocumentRead({
-        ...rowOf("draft"),
+        ...buildRow("draft"),
         sections: [
           {
             id: "tstep_1",
@@ -228,7 +238,7 @@ describe("completeAdminDocumentRead, on rich text", () => {
   it("parses the row's rich text at any depth, and reads plain text as paragraphs", () => {
     const completed = completeAdminDocumentRead(
       buildAdminDocumentRead({
-        ...rowOf("draft"),
+        ...buildRow("draft"),
         cover: JSON.stringify(document),
         sections: [
           {
@@ -260,8 +270,8 @@ describe("completeAdminDocumentRead, on rich text", () => {
 
   it("keeps a snapshot's document, and reads an empty value as null", () => {
     const completed = completeAdminDocumentRead(
-      buildAdminDocumentRead({ ...rowOf("draft"), cover: null }, {
-        ...versionOf("draft"),
+      buildAdminDocumentRead({ ...buildRow("draft"), cover: null }, {
+        ...buildVersion("draft"),
         snapshot: { title: "Soup", cover: document },
       } as CmsVersionRecord),
       media

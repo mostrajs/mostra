@@ -81,7 +81,7 @@ const buildEditor = (markdown: string): LexicalEditor => {
  * @param editor - The editor.
  * @returns The document.
  */
-const documentOf = (editor: LexicalEditor) =>
+const getEditorDocument = (editor: LexicalEditor) =>
   editor.read(
     () => editor.getEditorState().toJSON() as unknown as RichTextDocument
   )
@@ -92,7 +92,7 @@ const documentOf = (editor: LexicalEditor) =>
  * @param editor - The editor.
  * @returns The texts, in order.
  */
-const blockTextsOf = (editor: LexicalEditor) =>
+const listBlockTexts = (editor: LexicalEditor) =>
   editor.read(() =>
     $getRoot()
       .getChildren()
@@ -126,12 +126,12 @@ const openView = (
 describe("formatMarkdown and applyMarkdown", () => {
   it("bring a document of the default features back unchanged, a line break included", () => {
     const editor = buildEditor(DEFAULT_DOCUMENT_MARKDOWN)
-    const before = documentOf(editor)
+    const before = getEditorDocument(editor)
 
     const markdown = openView(editor, DEFAULT_FEATURES)
 
     expect(markdown).toBe(DEFAULT_DOCUMENT_MARKDOWN)
-    expect(documentOf(editor)).toEqual(before)
+    expect(getEditorDocument(editor)).toEqual(before)
     expect(
       editor.read(() =>
         $getRoot()
@@ -181,7 +181,7 @@ describe("formatMarkdown and applyMarkdown", () => {
           .map((node) => node.getFormat())
       )
     ).toEqual([0])
-    expect(blockTextsOf(editor)).toEqual(["under x2"])
+    expect(listBlockTexts(editor)).toEqual(["under x2"])
   })
 
   it("keeps what the field lacks as its Markdown in a paragraph", () => {
@@ -197,7 +197,7 @@ describe("formatMarkdown and applyMarkdown", () => {
           .map((block) => block.getType())
       )
     ).toEqual(["paragraph", "paragraph"])
-    expect(blockTextsOf(editor)).toEqual(["## Title", "**bold**"])
+    expect(listBlockTexts(editor)).toEqual(["## Title", "**bold**"])
   })
 
   it("writes a horizontal rule as --- and reads it back only in a field with the feature", () => {
@@ -216,7 +216,7 @@ describe("formatMarkdown and applyMarkdown", () => {
           .map((block) => block.getType())
       )
     ).toEqual(["paragraph", "horizontalrule", "paragraph"])
-    expect(blockTextsOf(withoutRule)).toEqual(["Before", "---", "After"])
+    expect(listBlockTexts(withoutRule)).toEqual(["Before", "---", "After"])
   })
 
   it("makes a link only in a field with links", () => {
@@ -248,7 +248,7 @@ describe("formatMarkdown and applyMarkdown", () => {
           })
       )
     ).toEqual(["https://example.com"])
-    expect(blockTextsOf(withoutLink)).toEqual(["[a](https://example.com)"])
+    expect(listBlockTexts(withoutLink)).toEqual(["[a](https://example.com)"])
   })
 
   it("makes an empty document of an empty text", () => {
@@ -261,12 +261,12 @@ describe("formatMarkdown and applyMarkdown", () => {
       HISTORY_MERGE_TAG
     )
 
-    expect(isDocumentEmpty(documentOf(editor))).toBe(true)
+    expect(isDocumentEmpty(getEditorDocument(editor))).toBe(true)
   })
 
   it("leave no selection, and undo in one step to the document before the view", () => {
     const editor = buildEditor("Before *the view*")
-    const before = documentOf(editor)
+    const before = getEditorDocument(editor)
 
     openView(editor, DEFAULT_FEATURES)
     applyMarkdown(
@@ -283,11 +283,11 @@ describe("formatMarkdown and applyMarkdown", () => {
     )
 
     expect(editor.read(() => $getSelection())).toBeNull()
-    expect(blockTextsOf(editor)).toEqual(["Before the edit"])
+    expect(listBlockTexts(editor)).toEqual(["Before the edit"])
 
     editor.dispatchCommand(UNDO_COMMAND, undefined)
 
-    expect(documentOf(editor)).toEqual(before)
+    expect(getEditorDocument(editor)).toEqual(before)
     expect(
       editor.read(() =>
         $getRoot()

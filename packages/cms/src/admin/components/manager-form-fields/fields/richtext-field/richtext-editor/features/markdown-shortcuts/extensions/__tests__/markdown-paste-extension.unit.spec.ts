@@ -65,7 +65,7 @@ const buildEditor = (
  * @param data - The clipboard's content by type.
  * @returns Whether a handler took the paste.
  */
-const paste = (editor: LexicalEditor, data: Record<string, string>) => {
+const applyPaste = (editor: LexicalEditor, data: Record<string, string>) => {
   let handled = false
 
   editor.update(
@@ -107,7 +107,9 @@ describe("MarkdownPasteExtension", () => {
       { key: "unorderedList", props: {} },
     ])
 
-    expect(paste(editor, { "text/plain": "## Title\n- one\n- two" })).toBe(true)
+    expect(applyPaste(editor, { "text/plain": "## Title\n- one\n- two" })).toBe(
+      true
+    )
     expect(readBlocks(editor)).toEqual(
       expect.arrayContaining(["heading:h2", "list"])
     )
@@ -116,7 +118,7 @@ describe("MarkdownPasteExtension", () => {
   it("leaves a quote as text in a field without blockquote", () => {
     const editor = buildEditor([{ key: "bold", props: {} }])
 
-    paste(editor, { "text/plain": "> quote\nnext line" })
+    applyPaste(editor, { "text/plain": "> quote\nnext line" })
 
     expect(readBlocks(editor)).not.toContain("quote")
   })
@@ -124,7 +126,7 @@ describe("MarkdownPasteExtension", () => {
   it("merges an inline paste into the paragraph, its text formatted", () => {
     const editor = buildEditor([{ key: "bold", props: {} }], "Hot ")
 
-    paste(editor, { "text/plain": "**deal**" })
+    applyPaste(editor, { "text/plain": "**deal**" })
 
     const paragraph = editor.getEditorState().read(() => {
       const block = $getRoot().getFirstChild()
@@ -150,7 +152,7 @@ describe("MarkdownPasteExtension", () => {
     ])
 
     expect(
-      paste(editor, {
+      applyPaste(editor, {
         "text/plain": "## Siemka",
         "text/html": "<span>## Siemka</span>",
       })
@@ -165,23 +167,25 @@ describe("MarkdownPasteExtension", () => {
     ])
 
     expect(
-      paste(editor, {
+      applyPaste(editor, {
         "text/plain": "First paragraph\nSecond paragraph",
         "text/html": "<p>First paragraph</p><p>Second paragraph</p>",
       })
     ).toBe(false)
     expect(
-      paste(editor, {
+      applyPaste(editor, {
         "text/plain": "the user_id column",
         "text/html": "<p>the <b>user_id</b> column</p>",
       })
     ).toBe(false)
     expect(
-      paste(editor, {
+      applyPaste(editor, {
         "text/plain": "## Title",
         "application/x-lexical-editor": "{}",
       })
     ).toBe(false)
-    expect(paste(editor, { "text/plain": "https://example.com" })).toBe(false)
+    expect(applyPaste(editor, { "text/plain": "https://example.com" })).toBe(
+      false
+    )
   })
 })

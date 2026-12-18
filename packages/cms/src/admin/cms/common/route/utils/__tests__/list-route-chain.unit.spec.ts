@@ -8,7 +8,7 @@ import { listRouteChain } from "../list-route-chain"
  * @param parent - The slug of its parent, if any.
  * @returns The route.
  */
-const routeOf = (slug: string, parent?: string): RegistryRoute => ({
+const buildRoute = (slug: string, parent?: string): RegistryRoute => ({
   slug,
   label: slug,
   collections: [{ collection: `${slug}_collection`, key: slug }],
@@ -17,9 +17,9 @@ const routeOf = (slug: string, parent?: string): RegistryRoute => ({
 })
 
 const routes = [
-  routeOf("pages"),
-  routeOf("settings", "pages"),
-  routeOf("homepages", "settings"),
+  buildRoute("pages"),
+  buildRoute("settings", "pages"),
+  buildRoute("homepages", "settings"),
 ]
 
 describe("listRouteChain", () => {

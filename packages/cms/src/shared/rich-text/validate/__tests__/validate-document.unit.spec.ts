@@ -25,7 +25,7 @@ const settings: RichTextSettings = { features: FEATURES }
  * @param keys - The keys of the features the field lacks.
  * @returns The settings.
  */
-const settingsWithout = (
+const buildSettingsWithout = (
   ...keys: ResolvedRichTextFeature["key"][]
 ): RichTextSettings => ({
   features: FEATURES.filter((feature) => !keys.includes(feature.key)),
@@ -243,7 +243,7 @@ describe("validateDocument", () => {
     (key, block, named) => {
       const document = buildDocument(block)
 
-      expect(validateDocument(document, settingsWithout(key))).toEqual([
+      expect(validateDocument(document, buildSettingsWithout(key))).toEqual([
         {
           path: ["root", "children", 0],
           message: `Remove the ${named}: this field does not allow them`,
@@ -284,7 +284,7 @@ describe("validateDocument", () => {
     const document = buildParagraphDocument([
       buildElement("link", [buildText("a")], { url: "https://example.com" }),
     ])
-    expect(validateDocument(document, settingsWithout("link"))).toEqual([
+    expect(validateDocument(document, buildSettingsWithout("link"))).toEqual([
       {
         path: FIRST_TEXT,
         message: "Remove the links: this field does not allow them",
@@ -301,9 +301,9 @@ describe("validateDocument", () => {
       )
     )
 
-    expect(validateDocument(document, settingsWithout("orderedList"))).toEqual(
-      []
-    )
+    expect(
+      validateDocument(document, buildSettingsWithout("orderedList"))
+    ).toEqual([])
   })
 
   it("refuses a heading in a field whose heading feature has no level", () => {
@@ -408,9 +408,9 @@ describe("validateDocument", () => {
 
   it("refuses bold in a field without the bold feature", () => {
     const document = buildParagraphDocument([buildText("a", { format: 1 })])
-    expect(validateDocument(document, settingsWithout("bold"))[0].message).toBe(
-      "Remove the bold formatting: this field does not allow it"
-    )
+    expect(
+      validateDocument(document, buildSettingsWithout("bold"))[0].message
+    ).toBe("Remove the bold formatting: this field does not allow it")
   })
 
   it("refuses inline CSS on a text and on a paragraph", () => {
@@ -555,7 +555,9 @@ describe("validateDocument", () => {
       })
     )
 
-    expect(validateDocument(document, settingsWithout("orderedList"))).toEqual([
+    expect(
+      validateDocument(document, buildSettingsWithout("orderedList"))
+    ).toEqual([
       {
         path: ["root", "children", 0],
         message: "Remove the numbered lists: this field does not allow them",

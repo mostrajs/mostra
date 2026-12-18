@@ -24,7 +24,7 @@ const EXPECTED_LABELS = {
  * @param fields - The recipe's fields, as the list answers them.
  * @returns Per field name, its label.
  */
-const labelsOf = (fields: { name: string; label: unknown }[]) =>
+const pickExpectedLabels = (fields: { name: string; label: unknown }[]) =>
   Object.fromEntries(
     fields
       .filter(({ name }) => name in EXPECTED_LABELS)
@@ -63,7 +63,7 @@ medusaIntegrationTestRunner({
           await listCmsCollectionsWorkflow(getContainer()).run()
         const recipe = result.collections.find(({ slug }) => slug === "recipe")
 
-        expect(labelsOf(recipe!.fields)).toEqual(EXPECTED_LABELS)
+        expect(pickExpectedLabels(recipe!.fields)).toEqual(EXPECTED_LABELS)
         expect(result).not.toHaveProperty("translation_ns")
       })
     })
@@ -91,31 +91,31 @@ medusaIntegrationTestRunner({
       it("marks a singleton and leaves a list collection unmarked", async () => {
         const headers = await createAdminHeaders(getContainer())
         const response = await api.get("/admin/cms/collections", headers)
-        const singletonOf = (slug: string) =>
+        const isSingleton = (slug: string) =>
           response.data.collections.find(
             (collection: { slug: string }) => collection.slug === slug
           )?.singleton
 
-        expect(singletonOf("settings")).toBe(true)
-        expect(singletonOf("recipe")).toBe(false)
+        expect(isSingleton("settings")).toBe(true)
+        expect(isSingleton("recipe")).toBe(false)
       })
 
       it("returns each collection's header actions, a singleton's none", async () => {
         const headers = await createAdminHeaders(getContainer())
         const response = await api.get("/admin/cms/collections", headers)
-        const actionsOf = (slug: string) =>
+        const findActions = (slug: string) =>
           response.data.collections.find(
             (collection: { slug: string }) => collection.slug === slug
           )?.admin.actions
 
-        expect(actionsOf("recipe")).toEqual([{ type: "create" }])
-        expect(actionsOf("settings")).toEqual([])
+        expect(findActions("recipe")).toEqual([{ type: "create" }])
+        expect(findActions("settings")).toEqual([])
       })
 
       it("returns the routes in the tree's order, the settings and their links on one route, and each collection's route", async () => {
         const headers = await createAdminHeaders(getContainer())
         const response = await api.get("/admin/cms/collections", headers)
-        const adminOf = (slug: string) =>
+        const findAdmin = (slug: string) =>
           response.data.collections.find(
             (collection: { slug: string }) => collection.slug === slug
           )?.admin
@@ -173,7 +173,7 @@ medusaIntegrationTestRunner({
             collections: [{ collection: "faq", key: "faq" }],
           },
         ])
-        expect(adminOf("settings")).toMatchObject({
+        expect(findAdmin("settings")).toMatchObject({
           route: "settings",
           sections: [
             {
@@ -198,10 +198,10 @@ medusaIntegrationTestRunner({
           { names: ["title"] },
           { names: ["featured_note", "featured_recipe_id"] },
         ])
-        expect(adminOf("settings").sections[0]).not.toHaveProperty("type")
-        expect(adminOf("settings_link")).toMatchObject({ route: "settings" })
-        expect(adminOf("settings_link")).not.toHaveProperty("node")
-        expect(adminOf("recipe")).toMatchObject({ route: "recipe" })
+        expect(findAdmin("settings").sections[0]).not.toHaveProperty("type")
+        expect(findAdmin("settings_link")).toMatchObject({ route: "settings" })
+        expect(findAdmin("settings_link")).not.toHaveProperty("node")
+        expect(findAdmin("recipe")).toMatchObject({ route: "recipe" })
       })
 
       it("returns the recipe's areas with every block type they reach, a block's areas and maxDepth included", async () => {
@@ -235,7 +235,7 @@ medusaIntegrationTestRunner({
           searchable: false,
           maxFileSize: 10 * 1024 * 1024,
         })
-        expect(labelsOf(recipe.fields)).toEqual(EXPECTED_LABELS)
+        expect(pickExpectedLabels(recipe.fields)).toEqual(EXPECTED_LABELS)
         expect(response.data).not.toHaveProperty("translation_ns")
         expect(
           recipe.fields.find(({ name }: { name: string }) => name === "gallery")

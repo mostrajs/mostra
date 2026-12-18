@@ -278,7 +278,7 @@ describe("prepareCmsVersionSnapshotStep", () => {
     })
 
     it("keeps a step's tips as a body holds them, and counts the area when a tip changes", async () => {
-      const step = (text: string) => ({
+      const buildStep = (text: string) => ({
         id: "tstep_1",
         mostra_block_type: "step",
         heading: "Chop",
@@ -296,8 +296,8 @@ describe("prepareCmsVersionSnapshotStep", () => {
       })
 
       const { snapshot, changed_fields } = await runStep({
-        document: { title: "Soup", sections: [step("Blunt")] },
-        previous: { title: "Soup", sections: [step("Sharp")] },
+        document: { title: "Soup", sections: [buildStep("Blunt")] },
+        previous: { title: "Soup", sections: [buildStep("Sharp")] },
       })
 
       expect(snapshot.sections).toEqual([

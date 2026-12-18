@@ -7,7 +7,7 @@ import { findPageTable } from "../find-page-table"
  * @param entries - Its entries, by collection and key.
  * @returns The route.
  */
-const routeOf = (
+const buildRoute = (
   entries: [string, string][]
 ): Pick<RegistryRoute<string>, "collections"> => ({
   collections: entries.map(([collection, key]) => ({ collection, key })),
@@ -21,7 +21,7 @@ const collections = [
 
 describe("findPageTable", () => {
   it("finds a list on the route by its entry's key", () => {
-    const route = routeOf([
+    const route = buildRoute([
       ["tag", "tag"],
       ["recipe", "dishes"],
     ])
@@ -31,7 +31,7 @@ describe("findPageTable", () => {
   })
 
   it("finds nothing for a key the page has no table under, a singleton's and a list's slug under another key included", () => {
-    const route = routeOf([
+    const route = buildRoute([
       ["settings", "settings"],
       ["recipe", "dishes"],
     ])

@@ -28,7 +28,7 @@ const collection = {
  * @param filters - The table's filters.
  * @returns The table.
  */
-const tableWith = (filters: unknown): TableConfig =>
+const buildTable = (filters: unknown): TableConfig =>
   ({ columns: [{ field: "title" }], filters }) as TableConfig
 
 /**
@@ -37,7 +37,7 @@ const tableWith = (filters: unknown): TableConfig =>
  * @param table - The table.
  * @returns The message, or an empty text when the check passed.
  */
-const errorOf = (table: TableConfig): string => {
+const findErrorMessage = (table: TableConfig): string => {
   try {
     validateTableFilters(table, collection, 'collection "recipe"', "table")
     return ""
@@ -48,8 +48,8 @@ const errorOf = (table: TableConfig): string => {
 
 describe("validateTableFilters", () => {
   it("takes select and boolean fields, and a table without filters", () => {
-    expect(errorOf(tableWith(["vegan", "difficulty"]))).toBe("")
-    expect(errorOf(tableWith(undefined))).toBe("")
+    expect(findErrorMessage(buildTable(["vegan", "difficulty"]))).toBe("")
+    expect(findErrorMessage(buildTable(undefined))).toBe("")
   })
 
   it.each<[string, unknown, string]>([
@@ -76,6 +76,6 @@ describe("validateTableFilters", () => {
     ],
     ["a field twice", ["vegan", "vegan"], 'table filters "vegan" twice'],
   ])("refuses %s", (_name, filters, message) => {
-    expect(errorOf(tableWith(filters))).toContain(message)
+    expect(findErrorMessage(buildTable(filters))).toContain(message)
   })
 })

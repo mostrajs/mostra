@@ -6,7 +6,7 @@ import { isEscapeInside } from "../is-escape-inside"
  * @param children - The nodes it contains.
  * @returns The stand-in, typed as a node.
  */
-const nodeHolding = (...children: object[]): Node =>
+const buildContainingNode = (...children: object[]): Node =>
   ({
     contains: (other: unknown) => children.includes(other as object),
   }) as unknown as Node
@@ -14,7 +14,7 @@ const nodeHolding = (...children: object[]): Node =>
 const editableArea = {} as Node
 const toolbarButton = {} as Node
 const popoverInput = {} as Node
-const wrapper = nodeHolding(editableArea, toolbarButton)
+const wrapper = buildContainingNode(editableArea, toolbarButton)
 
 describe("isEscapeInside", () => {
   it("answers yes for Escape in the editable area or on a toolbar button", () => {

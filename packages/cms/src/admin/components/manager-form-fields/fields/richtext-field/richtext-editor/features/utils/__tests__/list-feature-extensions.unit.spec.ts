@@ -21,7 +21,7 @@ const SHORTCUTS: ResolvedRichTextFeature = {
  * @param features - The field's features.
  * @returns Each extension's name, in order.
  */
-const nameExtensions = (features: ResolvedRichTextFeature[]): string[] =>
+const listExtensionNames = (features: ResolvedRichTextFeature[]): string[] =>
   listFeatureExtensions({ features }).map(
     (argument: AnyLexicalExtensionArgument) =>
       Array.isArray(argument) ? argument[0].name : argument.name
@@ -29,11 +29,11 @@ const nameExtensions = (features: ResolvedRichTextFeature[]): string[] =>
 
 describe("listFeatureExtensions", () => {
   it("adds typed and pasted Markdown only with the Markdown shortcuts feature", () => {
-    expect(nameExtensions([HEADING, SHORTCUTS])).toEqual([
+    expect(listExtensionNames([HEADING, SHORTCUTS])).toEqual([
       MarkdownShortcutsExtension.name,
       MarkdownPasteExtension.name,
     ])
-    expect(nameExtensions([HEADING])).toEqual([])
+    expect(listExtensionNames([HEADING])).toEqual([])
   })
 
   it("adds the link extension, with the field's policy, only with the link feature", () => {
@@ -42,7 +42,7 @@ describe("listFeatureExtensions", () => {
     })
 
     expect(Array.isArray(link) && link[0]).toBe(LinkExtension)
-    expect(nameExtensions([{ key: "bold", props: {} }])).toEqual([])
+    expect(listExtensionNames([{ key: "bold", props: {} }])).toEqual([])
   })
 
   it("gives the shortcuts the Markdown of the field's features", () => {
@@ -69,14 +69,14 @@ describe("listFeatureExtensions", () => {
      * @param name - The extension's name.
      * @returns Its transformers, or none when the field lacks it.
      */
-    const transformersOf = (name: string) =>
+    const listTransformers = (name: string) =>
       extensions.flatMap((argument) =>
         Array.isArray(argument) && argument[0].name === name
           ? (argument[1] as { transformers: unknown[] }).transformers
           : []
       )
 
-    expect(transformersOf(MarkdownShortcutsExtension.name)).toEqual([])
-    expect(transformersOf(MarkdownPasteExtension.name)).toEqual([])
+    expect(listTransformers(MarkdownShortcutsExtension.name)).toEqual([])
+    expect(listTransformers(MarkdownPasteExtension.name)).toEqual([])
   })
 })

@@ -11,7 +11,7 @@ import type { LayoutSectionConfig } from "../../../../../lib/config/types/layout
  * @param edit - The mode of the sections that name none, `"drawer"` when left out.
  * @returns The collection.
  */
-const settingsWith = (
+const buildSettings = (
   sections: LayoutSectionConfig[],
   edit?: "page" | "drawer"
 ): ClientCollection => {
@@ -41,7 +41,7 @@ const describeCards = (cards: ReturnType<typeof listSectionCards>["main"]) =>
 describe("listSectionCards", () => {
   it("keys each section's card by its key and places it in its column", () => {
     const { main, side } = listSectionCards(
-      settingsWith([
+      buildSettings([
         {
           key: "note",
           label: "Note",
@@ -68,7 +68,7 @@ describe("listSectionCards", () => {
 
   it("draws no card beyond the sections, a singleton's fields all in them", () => {
     const { main, side } = listSectionCards(
-      settingsWith([
+      buildSettings([
         {
           key: "main",
           label: "Settings",
@@ -82,7 +82,7 @@ describe("listSectionCards", () => {
 
   it("tells each card whether its section opens in a drawer, on its own page or on the shared one", () => {
     const { main } = listSectionCards(
-      settingsWith(
+      buildSettings(
         [
           { key: "title", label: "Title", fields: ["title"], edit: "drawer" },
           {

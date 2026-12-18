@@ -27,7 +27,7 @@ const fakeT: TranslateText = (key, { ns, ...options }) =>
  * @param options - i18next's options, if any.
  * @returns The translation.
  */
-const tr = (
+const buildTranslation = (
   key: string,
   options?: TranslatedText["options"]
 ): TranslatedText => ({
@@ -43,12 +43,12 @@ const tr = (
  * @param overrides - Keys to replace.
  * @returns The field.
  */
-const fieldOf = (
+const buildField = (
   overrides: Partial<Field<ClientText>> = {}
 ): Field<ClientText> => ({
   name: "title",
   kind: "text",
-  label: tr("fields.title"),
+  label: buildTranslation("fields.title"),
   searchable: false,
   nullable: true,
   ...overrides,
@@ -59,14 +59,18 @@ const fieldOf = (
  *
  * @returns The block type.
  */
-const blockOf = (): ClientBlock<ClientText> => ({
+const buildBlock = (): ClientBlock<ClientText> => ({
   slug: "step",
   idPrefix: "tstep",
-  labels: { singular: tr("step.singular"), plural: "Steps" },
-  fields: [fieldOf({ name: "heading", label: tr("step.heading") })],
-  areas: [{ name: "tips", label: tr("step.tips"), blocks: ["tip"] }],
+  labels: { singular: buildTranslation("step.singular"), plural: "Steps" },
+  fields: [
+    buildField({ name: "heading", label: buildTranslation("step.heading") }),
+  ],
+  areas: [
+    { name: "tips", label: buildTranslation("step.tips"), blocks: ["tip"] },
+  ],
   admin: {
-    sections: [{ label: tr("step.main"), fields: ["heading"] }],
+    sections: [{ label: buildTranslation("step.main"), fields: ["heading"] }],
   },
 })
 
@@ -75,24 +79,24 @@ const blockOf = (): ClientBlock<ClientText> => ({
  *
  * @returns The collection.
  */
-const collectionOf = (): CollectionWithCount<ClientText> => ({
+const buildCollection = (): CollectionWithCount<ClientText> => ({
   slug: "recipe",
   idPrefix: "trec",
-  labels: { singular: tr("recipe.singular"), plural: "Recipes" },
+  labels: { singular: buildTranslation("recipe.singular"), plural: "Recipes" },
   drafts: true,
   singleton: false,
   store: true,
   count: 2,
   admin: {
     table: {
-      columns: [{ field: "title", label: tr("recipe.title") }],
+      columns: [{ field: "title", label: buildTranslation("recipe.title") }],
     },
     edit: "page",
-    description: tr("recipe.description"),
+    description: buildTranslation("recipe.description"),
     route: "recipe",
     actions: [
       { type: "collection", collection: "tag" },
-      { type: "link", label: tr("recipe.import"), to: "/import" },
+      { type: "link", label: buildTranslation("recipe.import"), to: "/import" },
       { type: "create" },
     ],
     sections: [
@@ -108,11 +112,13 @@ const collectionOf = (): CollectionWithCount<ClientText> => ({
             type: "tabs",
             tabs: [
               {
-                label: tr("recipe.tab"),
+                label: buildTranslation("recipe.tab"),
                 fields: [
                   {
                     type: "collapsible",
-                    label: tr("recipe.more", { context: "short" }),
+                    label: buildTranslation("recipe.more", {
+                      context: "short",
+                    }),
                     fields: ["title"],
                   },
                 ],
@@ -127,17 +133,23 @@ const collectionOf = (): CollectionWithCount<ClientText> => ({
   columns: ["title"],
   unique: [],
   fields: [
-    fieldOf({ description: tr("fields.titleHint") }),
-    fieldOf({
+    buildField({ description: buildTranslation("fields.titleHint") }),
+    buildField({
       name: "difficulty",
       kind: "select",
       label: "Difficulty",
-      options: [{ value: "easy", label: tr("difficulty.easy") }],
+      options: [{ value: "easy", label: buildTranslation("difficulty.easy") }],
     }),
   ],
-  areas: [{ name: "sections", label: tr("recipe.sections"), blocks: ["step"] }],
+  areas: [
+    {
+      name: "sections",
+      label: buildTranslation("recipe.sections"),
+      blocks: ["step"],
+    },
+  ],
   validationScopes: [{ names: ["title", "difficulty", "sections"] }],
-  blocks: [blockOf()],
+  blocks: [buildBlock()],
   maxDepth: 4,
 })
 
@@ -146,9 +158,9 @@ const collectionOf = (): CollectionWithCount<ClientText> => ({
  *
  * @returns The collection as the walk returns it.
  */
-const translatedOf = () =>
+const translateRecipe = () =>
   translateCollectionList(
-    { collections: [collectionOf()], routes: [], media_provider: null },
+    { collections: [buildCollection()], routes: [], media_provider: null },
     fakeT
   ).collections[0]
 
@@ -158,12 +170,12 @@ const translatedOf = () =>
  * @param recipe - The translated collection.
  * @returns The section.
  */
-const mainSectionOf = (recipe: ReturnType<typeof translatedOf>) =>
+const getMainSection = (recipe: ReturnType<typeof translateRecipe>) =>
   recipe.admin.sections[0] as RegistryLayoutSection<string>
 
 describe("translateCollectionList", () => {
   it("turns every translation into its text, at any depth, with its namespace and options", () => {
-    const recipe = translatedOf()
+    const recipe = translateRecipe()
 
     expect(recipe.labels.singular).toBe("cms-test:recipe.singular")
     expect(recipe.admin.description).toBe("cms-test:recipe.description")
@@ -184,7 +196,7 @@ describe("translateCollectionList", () => {
       { value: "easy", label: "cms-test:difficulty.easy" },
     ])
     expect(recipe.areas[0].label).toBe("cms-test:recipe.sections")
-    expect(mainSectionOf(recipe).fields[1]).toEqual({
+    expect(getMainSection(recipe).fields[1]).toEqual({
       type: "tabs",
       tabs: [
         {
@@ -209,12 +221,12 @@ describe("translateCollectionList", () => {
   })
 
   it("keeps a string as written and a node's or an action's own type as it is", () => {
-    const recipe = translatedOf()
+    const recipe = translateRecipe()
 
     expect(recipe.labels.plural).toBe("Recipes")
     expect(recipe.fields[1].label).toBe("Difficulty")
     expect(recipe.admin.sections[0].label).toBe("Main")
-    expect(mainSectionOf(recipe).fields[0]).toEqual({
+    expect(getMainSection(recipe).fields[0]).toEqual({
       type: "row",
       fields: ["title", "difficulty"],
     })
@@ -228,11 +240,11 @@ describe("translateCollectionList", () => {
   it("keeps the response's other keys, and translates a route's label", () => {
     const list = translateCollectionList(
       {
-        collections: [collectionOf()],
+        collections: [buildCollection()],
         routes: [
           {
             slug: "recipes",
-            label: tr("recipe.route"),
+            label: buildTranslation("recipe.route"),
             collections: [{ collection: "recipe", key: "recipe" }],
             children: ["tags"],
           },

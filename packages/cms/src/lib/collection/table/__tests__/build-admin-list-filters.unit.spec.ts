@@ -8,7 +8,7 @@ import { buildAdminListFilters } from "../build-admin-list-filters"
  * @param kind - The field's kind.
  * @returns The field.
  */
-const fieldOf = (name: string, kind: FieldKind): Field => ({
+const buildField = (name: string, kind: FieldKind): Field => ({
   name,
   kind,
   label: name,
@@ -18,10 +18,10 @@ const fieldOf = (name: string, kind: FieldKind): Field => ({
 
 /** A collection's fields, one of each kind the schema reads and one it leaves out. */
 const schema = buildAdminListFilters([
-  fieldOf("title", "text"),
-  fieldOf("difficulty", "select"),
-  fieldOf("related_recipe_id", "relationship"),
-  fieldOf("vegan", "boolean"),
+  buildField("title", "text"),
+  buildField("difficulty", "select"),
+  buildField("related_recipe_id", "relationship"),
+  buildField("vegan", "boolean"),
 ])
 
 describe("buildAdminListFilters", () => {

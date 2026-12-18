@@ -75,7 +75,7 @@ medusaIntegrationTestRunner({
      * @param headers - The request's headers; the store's key by default.
      * @returns The response.
      */
-    const read = (url: string, headers: Headers = store) =>
+    const fetchStoreRoute = (url: string, headers: Headers = store) =>
       getResponse(api.get(url, headers))
 
     /**
@@ -122,7 +122,9 @@ medusaIntegrationTestRunner({
           ],
         })
 
-        const { status, data } = await read(`/store/cms/recipe/${recipe.id}`)
+        const { status, data } = await fetchStoreRoute(
+          `/store/cms/recipe/${recipe.id}`
+        )
 
         expect(status).toBe(200)
         expect(data.document.status).toBe("draft")
@@ -159,9 +161,9 @@ medusaIntegrationTestRunner({
           ],
         })
 
-        const byId = await read(`/store/cms/recipe/${recipe.id}`)
-        const bySlug = await read("/store/cms/recipe/slug/bean-stew")
-        const list = await read("/store/cms/recipe")
+        const byId = await fetchStoreRoute(`/store/cms/recipe/${recipe.id}`)
+        const bySlug = await fetchStoreRoute("/store/cms/recipe/slug/bean-stew")
+        const list = await fetchStoreRoute("/store/cms/recipe")
 
         expect(byId.status).toBe(200)
         expect(byId.data.document).toEqual(
@@ -246,9 +248,11 @@ medusaIntegrationTestRunner({
           `/store/cms/recipe/${deleted.id}`,
           "/store/cms/recipe/slug/lost-stew",
         ]) {
-          expect((await read(url)).status).toBe(404)
+          expect((await fetchStoreRoute(url)).status).toBe(404)
         }
-        expect((await read("/store/cms/recipe")).data.documents).toEqual([])
+        expect(
+          (await fetchStoreRoute("/store/cms/recipe")).data.documents
+        ).toEqual([])
       })
 
       it("pages the newest published first, counting every published recipe", async () => {
@@ -262,7 +266,7 @@ medusaIntegrationTestRunner({
         )
         await content.createTestRecipes([{ title: "Draft", notes: "Simmer" }])
 
-        const page = await read("/store/cms/recipe?limit=2&offset=1")
+        const page = await fetchStoreRoute("/store/cms/recipe?limit=2&offset=1")
 
         expect(page.data).toMatchObject({ count: 3, limit: 2, offset: 1 })
         expect(
@@ -275,17 +279,17 @@ medusaIntegrationTestRunner({
         ["a key the list does not take", "/store/cms/recipe?nope=1"],
         ["a key a document does not take", "/store/cms/recipe/trec_1?limit=1"],
       ])("answers 400 to %s", async (_label, url) => {
-        expect((await read(url)).status).toBe(400)
+        expect((await fetchStoreRoute(url)).status).toBe(400)
       })
 
       it("answers 400 without a publishable key", async () => {
-        expect((await read("/store/cms/recipe", { headers: {} })).status).toBe(
-          400
-        )
+        expect(
+          (await fetchStoreRoute("/store/cms/recipe", { headers: {} })).status
+        ).toBe(400)
       })
 
       it("answers 404 for an unknown collection", async () => {
-        expect((await read("/store/cms/nope")).status).toBe(404)
+        expect((await fetchStoreRoute("/store/cms/nope")).status).toBe(404)
       })
     })
 
@@ -315,7 +319,9 @@ medusaIntegrationTestRunner({
       it("answers only the columns selected, id always", async () => {
         const id = await publishRecipeWithBlocks("Bean stew")
 
-        const answer = await read(`/store/cms/recipe/${id}?fields=title`)
+        const answer = await fetchStoreRoute(
+          `/store/cms/recipe/${id}?fields=title`
+        )
 
         expect(answer.data.document).toEqual({ id, title: "Bean stew" })
       })
@@ -323,7 +329,9 @@ medusaIntegrationTestRunner({
       it("answers a list with its areas when fields add them", async () => {
         const id = await publishRecipeWithBlocks("Bean stew")
 
-        const list = await read("/store/cms/recipe?fields=title,*sections")
+        const list = await fetchStoreRoute(
+          "/store/cms/recipe?fields=title,*sections"
+        )
 
         expect(list.data.documents).toEqual([
           {
@@ -350,10 +358,10 @@ medusaIntegrationTestRunner({
       it("answers only the block types and fields selected, through a block's areas", async () => {
         const id = await publishRecipeWithBlocks("Bean stew")
 
-        const steps = await read(
+        const steps = await fetchStoreRoute(
           `/store/cms/recipe/${id}?fields=sections.step.heading`
         )
-        const tips = await read(
+        const tips = await fetchStoreRoute(
           `/store/cms/recipe/${id}?fields=sections.step.tips.tip.text`
         )
 
@@ -391,7 +399,7 @@ medusaIntegrationTestRunner({
       it("never answers a hidden field, even when fields name it", async () => {
         const id = await publishRecipeWithBlocks("Bean stew")
 
-        const document = await read(
+        const document = await fetchStoreRoute(
           `/store/cms/recipe/${id}?fields=title,notes`
         )
 
@@ -402,13 +410,15 @@ medusaIntegrationTestRunner({
         await publishRecipe({ title: "Apple pie" })
         await publishRecipe({ title: "Bean stew" })
 
-        const titles = async (order: string) =>
+        const listTitles = async (order: string) =>
           (
-            await read(`/store/cms/recipe?order=${order}&fields=title`)
+            await fetchStoreRoute(
+              `/store/cms/recipe?order=${order}&fields=title`
+            )
           ).data.documents.map(({ title }: { title: string }) => title)
 
-        expect(await titles("title")).toEqual(["Apple pie", "Bean stew"])
-        expect(await titles("-title")).toEqual(["Bean stew", "Apple pie"])
+        expect(await listTitles("title")).toEqual(["Apple pie", "Bean stew"])
+        expect(await listTitles("-title")).toEqual(["Bean stew", "Apple pie"])
       })
 
       it.each([
@@ -419,13 +429,13 @@ medusaIntegrationTestRunner({
           "/store/cms/recipe?fields=*sections&limit=51",
         ],
       ])("answers 400 to %s", async (_label, url) => {
-        expect((await read(url)).status).toBe(400)
+        expect((await fetchStoreRoute(url)).status).toBe(400)
       })
 
       it("answers 400 to a block path deeper than the relations limit", async () => {
         const id = await publishRecipeWithBlocks("Bean stew")
 
-        const deep = await read(
+        const deep = await fetchStoreRoute(
           `/store/cms/recipe/${id}?fields=sections.step.tips.step.tips.tip.text`
         )
 
@@ -438,29 +448,31 @@ medusaIntegrationTestRunner({
         const vegan = await publishRecipe({ title: "Bean stew", vegan: true })
         const meat = await publishRecipe({ title: "Beef stew", vegan: false })
 
-        const ids = async (query: string) =>
-          (await read(`/store/cms/recipe?${query}`)).data.documents.map(
-            ({ id }: { id: string }) => id
-          )
+        const listIds = async (query: string) =>
+          (
+            await fetchStoreRoute(`/store/cms/recipe?${query}`)
+          ).data.documents.map(({ id }: { id: string }) => id)
 
-        expect(await ids("vegan=true")).toEqual([vegan.id])
-        expect(await ids("vegan=false")).toEqual([meat.id])
-        expect((await read("/store/cms/recipe?vegan=true")).data.count).toBe(1)
+        expect(await listIds("vegan=true")).toEqual([vegan.id])
+        expect(await listIds("vegan=false")).toEqual([meat.id])
+        expect(
+          (await fetchStoreRoute("/store/cms/recipe?vegan=true")).data.count
+        ).toBe(1)
       })
 
       it.each([
         ["a value that is no boolean", "/store/cms/recipe?vegan=maybe"],
         ["a field that is not filterable", "/store/cms/recipe?title=Soup"],
       ])("answers 400 to %s", async (_label, url) => {
-        expect((await read(url)).status).toBe(400)
+        expect((await fetchStoreRoute(url)).status).toBe(400)
       })
     })
 
     describe("cached reads", () => {
       it("lists a recipe published after an empty list was read", async () => {
-        const empty = await read("/store/cms/recipe")
+        const empty = await fetchStoreRoute("/store/cms/recipe")
         const recipe = await publishRecipe({ title: "Bean stew" })
-        const list = await read("/store/cms/recipe")
+        const list = await fetchStoreRoute("/store/cms/recipe")
 
         expect(empty.data.documents).toEqual([])
         expect(list.data.documents).toEqual([
@@ -470,7 +482,7 @@ medusaIntegrationTestRunner({
 
       it("stops serving a recipe unpublished after it was read", async () => {
         const recipe = await publishRecipe({ title: "Bean stew" })
-        const before = await read(`/store/cms/recipe/${recipe.id}`)
+        const before = await fetchStoreRoute(`/store/cms/recipe/${recipe.id}`)
 
         await api.post(
           `/admin/cms/collections/recipe/documents/${recipe.id}/unpublish`,
@@ -479,7 +491,9 @@ medusaIntegrationTestRunner({
         )
 
         expect(before.status).toBe(200)
-        expect((await read(`/store/cms/recipe/${recipe.id}`)).status).toBe(404)
+        expect(
+          (await fetchStoreRoute(`/store/cms/recipe/${recipe.id}`)).status
+        ).toBe(404)
       })
 
       it("keeps the published answer while a draft waits, and answers the draft once published", async () => {
@@ -491,7 +505,7 @@ medusaIntegrationTestRunner({
           ],
         })
         const url = `/store/cms/recipe/${recipe.id}`
-        const before = await read(url)
+        const before = await fetchStoreRoute(url)
         const [kept] = before.data.document.sections
 
         const draft = (
@@ -507,14 +521,14 @@ medusaIntegrationTestRunner({
             admin
           )
         ).data
-        const waiting = await read(url)
+        const waiting = await fetchStoreRoute(url)
 
         await api.post(
           `/admin/cms/collections/recipe/documents/${recipe.id}/publish`,
           { mostra_base_version: draft.latest_version.version },
           admin
         )
-        const after = await read(url)
+        const after = await fetchStoreRoute(url)
 
         expect(waiting.data).toEqual(before.data)
         expect(after.data.document.title).toBe("Bean soup")

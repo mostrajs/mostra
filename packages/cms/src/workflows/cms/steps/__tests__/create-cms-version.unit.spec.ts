@@ -43,7 +43,7 @@ const createCmsService = (latestId?: string) => ({
  * @param service - The service.
  * @returns The container.
  */
-const containerFor = (service: ReturnType<typeof createCmsService>) => ({
+const buildContainer = (service: ReturnType<typeof createCmsService>) => ({
   resolve: jest.fn((registrationName: string) => {
     if (registrationName === CMS_MODULE) {
       return service
@@ -52,7 +52,7 @@ const containerFor = (service: ReturnType<typeof createCmsService>) => ({
   }),
 })
 
-type Container = ReturnType<typeof containerFor>
+type Container = ReturnType<typeof buildContainer>
 const [invoke, compensate] = createCmsVersionStep as unknown as [
   (
     input: CreateCmsVersionInput,
@@ -79,7 +79,7 @@ describe("createCmsVersionStep", () => {
     const service = createCmsService("cmsver_old")
 
     const response = await invoke(INPUT, {
-      container: containerFor(service),
+      container: buildContainer(service),
     })
 
     expect(service.createCmsVersion).toHaveBeenCalledWith(INPUT)
@@ -94,7 +94,7 @@ describe("createCmsVersionStep", () => {
 
     await compensate(
       { id: "cmsver_new", previous_latest_id: "cmsver_old" },
-      { container: containerFor(service) }
+      { container: buildContainer(service) }
     )
 
     expect(service.deleteMostraCmsVersions).toHaveBeenCalledWith(["cmsver_new"])
@@ -112,7 +112,7 @@ describe("createCmsVersionStep", () => {
 
     await compensate(
       { id: "cmsver_new", previous_latest_id: null },
-      { container: containerFor(service) }
+      { container: buildContainer(service) }
     )
 
     expect(service.updateMostraCmsVersions).not.toHaveBeenCalled()

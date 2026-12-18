@@ -37,22 +37,22 @@ describe("formatFieldValue", () => {
   })
 
   it("writes rich text as its first line of text, and one without text as a dash", () => {
-    const paragraph = (text: string) => ({
+    const buildParagraph = (text: string) => ({
       type: "paragraph",
       children: text ? [{ type: "text", text }] : [],
     })
-    const document = (...texts: string[]) => ({
-      root: { type: "root", children: texts.map(paragraph) },
+    const buildDocument = (...texts: string[]) => ({
+      root: { type: "root", children: texts.map(buildParagraph) },
     })
 
     expect(
       formatFieldValue(
-        document("", "Free delivery", "Today"),
+        buildDocument("", "Free delivery", "Today"),
         "richtext",
         formatters
       )
     ).toBe("Free delivery")
-    expect(formatFieldValue(document(""), "richtext", formatters)).toBe(
+    expect(formatFieldValue(buildDocument(""), "richtext", formatters)).toBe(
       EMPTY_FIELD_VALUE
     )
   })

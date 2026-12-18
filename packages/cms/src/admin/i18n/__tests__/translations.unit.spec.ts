@@ -38,7 +38,7 @@ const listTexts = (tree: object, prefix = ""): [string, string][] =>
  * @param key - The key.
  * @returns The key without its suffix.
  */
-const toBaseKey = (key: string) => key.replace(PLURAL_SUFFIX, "")
+const normalizePluralKey = (key: string) => key.replace(PLURAL_SUFFIX, "")
 
 /**
  * Lists the keys of a translation tree as dotted paths, a plural key once without its suffix.
@@ -47,7 +47,7 @@ const toBaseKey = (key: string) => key.replace(PLURAL_SUFFIX, "")
  * @returns The keys, sorted.
  */
 const listKeys = (tree: object): string[] =>
-  [...new Set(listTexts(tree).map(([key]) => toBaseKey(key)))].sort()
+  [...new Set(listTexts(tree).map(([key]) => normalizePluralKey(key)))].sort()
 
 /**
  * Lists the keys of a translation tree that have plural forms, without their suffix.
@@ -60,7 +60,7 @@ const listPluralKeys = (tree: object): string[] => [
     listTexts(tree)
       .map(([key]) => key)
       .filter((key) => PLURAL_SUFFIX.test(key))
-      .map(toBaseKey)
+      .map(normalizePluralKey)
   ),
 ]
 
@@ -74,7 +74,7 @@ const listInterpolations = (tree: object): Record<string, string[]> => {
   const names: Record<string, Set<string>> = {}
 
   for (const [key, text] of listTexts(tree)) {
-    const baseKey = toBaseKey(key)
+    const baseKey = normalizePluralKey(key)
     names[baseKey] ??= new Set()
 
     for (const [, name] of text.matchAll(INTERPOLATION)) {

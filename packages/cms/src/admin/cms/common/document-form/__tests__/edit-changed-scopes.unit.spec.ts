@@ -13,7 +13,7 @@ import { buildClientCollection } from "../../../../../lib/__tests__/utils/build-
  * @param ownScope - Whether the second tab is a validation scope of its own.
  * @returns The collection.
  */
-const recipeWithTabs = (ownScope: boolean): ClientCollection => {
+const buildRecipeWithTabs = (ownScope: boolean): ClientCollection => {
   const config = buildTestConfig()
   const recipe = config.collections.find(({ slug }) => slug === "recipe")!
   const laidOut = ["title", "servings", "status"]
@@ -85,23 +85,23 @@ const findErrors = (
 
 describe("the form's check of the changed scopes", () => {
   it("passes while an unchanged scope misses a required field", () => {
-    expect(findErrors(recipeWithTabs(true), { title: "Stew" })).toEqual([])
+    expect(findErrors(buildRecipeWithTabs(true), { title: "Stew" })).toEqual([])
   })
 
   it("refuses a changed scope without its required field", () => {
-    expect(findErrors(recipeWithTabs(true), { servings: 2 })).toEqual([
+    expect(findErrors(buildRecipeWithTabs(true), { servings: 2 })).toEqual([
       "status",
     ])
   })
 
   it("refuses a required field of another tab of the same scope", () => {
-    expect(findErrors(recipeWithTabs(false), { title: "Stew" })).toEqual([
+    expect(findErrors(buildRecipeWithTabs(false), { title: "Stew" })).toEqual([
       "status",
     ])
   })
 
   it("refuses an untouched form with an empty required field", () => {
-    expect(findErrors(recipeWithTabs(false), {})).toEqual(["status"])
+    expect(findErrors(buildRecipeWithTabs(false), {})).toEqual(["status"])
   })
 
   it("passes once the editor empties the whole tab, one field after the other", () => {
@@ -113,17 +113,21 @@ describe("the form's check of the changed scopes", () => {
     }
 
     expect(
-      findErrors(recipeWithTabs(true), { servings: null, status: "" }, stored)
+      findErrors(
+        buildRecipeWithTabs(true),
+        { servings: null, status: "" },
+        stored
+      )
     ).toEqual([])
     expect(
       findErrors(
-        recipeWithTabs(true),
+        buildRecipeWithTabs(true),
         { status: "" },
         { ...stored, servings: null }
       )
     ).toEqual([])
-    expect(findErrors(recipeWithTabs(true), { status: "" }, stored)).toEqual([
-      "status",
-    ])
+    expect(
+      findErrors(buildRecipeWithTabs(true), { status: "" }, stored)
+    ).toEqual(["status"])
   })
 })

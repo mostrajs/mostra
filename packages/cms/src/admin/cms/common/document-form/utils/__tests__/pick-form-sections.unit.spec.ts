@@ -10,7 +10,7 @@ import { pickFormSections } from "../pick-form-sections"
  * @param sections - The sections of its form, or those of the test config when left out.
  * @returns The collection.
  */
-const recipeWith = (sections?: LayoutSectionConfig[]): ClientCollection => {
+const buildRecipe = (sections?: LayoutSectionConfig[]): ClientCollection => {
   const config = buildTestConfig()
   const recipe = config.collections.find(({ slug }) => slug === "recipe")!
 
@@ -36,13 +36,13 @@ const describeNames = ({ admin, fields, areas }: ClientCollection) => ({
 
 describe("pickFormSections", () => {
   it("gives the collection itself without keys", () => {
-    const recipe = recipeWith()
+    const recipe = buildRecipe()
 
     expect(pickFormSections(recipe)).toBe(recipe)
   })
 
   it("keeps every field and area with the keys of every section", () => {
-    const recipe = recipeWith()
+    const recipe = buildRecipe()
 
     expect(
       describeNames(pickFormSections(recipe, ["recipe", "media", "content"]))
@@ -50,7 +50,7 @@ describe("pickFormSections", () => {
   })
 
   it("keeps one section with its fields, and leaves out an area of another section", () => {
-    expect(describeNames(pickFormSections(recipeWith(), ["media"]))).toEqual({
+    expect(describeNames(pickFormSections(buildRecipe(), ["media"]))).toEqual({
       sections: ["media"],
       fields: ["cover", "gallery"],
       areas: [],
@@ -58,16 +58,18 @@ describe("pickFormSections", () => {
   })
 
   it("keeps the area of a section of areas alone", () => {
-    expect(describeNames(pickFormSections(recipeWith(), ["content"]))).toEqual({
-      sections: ["content"],
-      fields: [],
-      areas: ["sections"],
-    })
+    expect(describeNames(pickFormSections(buildRecipe(), ["content"]))).toEqual(
+      {
+        sections: ["content"],
+        fields: [],
+        areas: ["sections"],
+      }
+    )
   })
 
   it("keeps the fields inside a section's tabs, rows and component nodes", () => {
     const laidOut = ["title", "notes", "servings", "vegan", "labels"]
-    const recipe = recipeWith([
+    const recipe = buildRecipe([
       {
         key: "product",
         label: "Product",
@@ -94,7 +96,7 @@ describe("pickFormSections", () => {
       {
         key: "rest",
         label: "Rest",
-        fields: recipeWith()
+        fields: buildRecipe()
           .fields.map(({ name }) => name)
           .filter((name) => !laidOut.includes(name)),
         areas: ["sections"],
@@ -107,7 +109,7 @@ describe("pickFormSections", () => {
   })
 
   it("leaves the whole collection as it was", () => {
-    const recipe = recipeWith()
+    const recipe = buildRecipe()
     const before = describeNames(recipe)
 
     pickFormSections(recipe, ["media"])

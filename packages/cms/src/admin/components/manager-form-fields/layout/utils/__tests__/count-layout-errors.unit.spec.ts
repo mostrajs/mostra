@@ -8,7 +8,7 @@ import { countLayoutErrors } from "../count-layout-errors"
  * @param errors - The errors, as react-hook-form shapes them.
  * @returns The same object.
  */
-const asErrors = (errors: object) => errors as FieldErrors
+const buildFieldErrors = (errors: object) => errors as FieldErrors
 
 describe("countLayoutErrors", () => {
   it("counts one error per failing field under the path", () => {
@@ -25,7 +25,7 @@ describe("countLayoutErrors", () => {
     }
 
     expect(
-      countLayoutErrors(asErrors(errors), "document", [
+      countLayoutErrors(buildFieldErrors(errors), "document", [
         "title",
         "slug",
         "cover",
@@ -47,9 +47,11 @@ describe("countLayoutErrors", () => {
     )
 
     expect(
-      countLayoutErrors(asErrors({ document: { sections } }), "document", [
-        "sections",
-      ])
+      countLayoutErrors(
+        buildFieldErrors({ document: { sections } }),
+        "document",
+        ["sections"]
+      )
     ).toBe(4)
   })
 
@@ -61,7 +63,7 @@ describe("countLayoutErrors", () => {
     }
 
     expect(
-      countLayoutErrors(asErrors(errors), "document.sections.0", [
+      countLayoutErrors(buildFieldErrors(errors), "document.sections.0", [
         "cta_label",
         "cta_href",
       ])
@@ -69,7 +71,9 @@ describe("countLayoutErrors", () => {
   })
 
   it("counts nothing without errors", () => {
-    expect(countLayoutErrors(asErrors({}), "document", ["title"])).toBe(0)
+    expect(countLayoutErrors(buildFieldErrors({}), "document", ["title"])).toBe(
+      0
+    )
   })
 
   it("counts the errors of a component node's fields by their names, not the component's keys", () => {
@@ -86,6 +90,8 @@ describe("countLayoutErrors", () => {
       },
     ])
 
-    expect(countLayoutErrors(asErrors(errors), "document", names)).toBe(1)
+    expect(countLayoutErrors(buildFieldErrors(errors), "document", names)).toBe(
+      1
+    )
   })
 })

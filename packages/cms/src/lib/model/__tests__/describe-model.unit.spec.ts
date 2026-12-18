@@ -12,20 +12,20 @@ describe("describeModel", () => {
 
   it("describes a column's type, nullability, default and search", () => {
     const { columns } = describeModel(TestRecipe)
-    const column = (name: string) =>
+    const findColumn = (name: string) =>
       columns.find((candidate) => candidate.name === name)
 
-    expect(column("title")).toMatchObject({
+    expect(findColumn("title")).toMatchObject({
       dataType: "text",
       nullable: true,
       searchable: true,
     })
-    expect(column("vegan")).toMatchObject({
+    expect(findColumn("vegan")).toMatchObject({
       dataType: "boolean",
       hasDefault: true,
     })
-    expect(column("difficulty")?.choices).toEqual(["easy", "hard"])
-    expect(column("notes")).toMatchObject({
+    expect(findColumn("difficulty")?.choices).toEqual(["easy", "hard"])
+    expect(findColumn("notes")).toMatchObject({
       nullable: false,
       hasDefault: false,
     })
@@ -44,7 +44,7 @@ describe("describeModel", () => {
         pair_b: model.text(),
       })
       .indexes([{ on: ["pair_a", "pair_b"], unique: true }])
-    const unique = (name: string) =>
+    const isUnique = (name: string) =>
       describeModel(Coded).columns.find((candidate) => candidate.name === name)
         ?.unique
 
@@ -52,8 +52,8 @@ describe("describeModel", () => {
       describeModel(TestRecipe).columns.find(({ name }) => name === "slug")
         ?.unique
     ).toBe(true)
-    expect(unique("code")).toBe(true)
-    expect(unique("pair_a")).toBe(false)
+    expect(isUnique("code")).toBe(true)
+    expect(isUnique("pair_a")).toBe(false)
   })
 
   it("leaves relations out of the columns, a belongsTo's foreign key among them", () => {
@@ -83,12 +83,12 @@ describe("describeModel", () => {
         })
         .nullable(),
     })
-    const foreignKey = (relation: string) =>
+    const findForeignKey = (relation: string) =>
       describeModel(Referrer).relations.find(({ name }) => name === relation)
         ?.foreignKey
 
-    expect(foreignKey("featuredTarget")).toBe("featured_target_id")
-    expect(foreignKey("linked")).toBe("link_target_id")
+    expect(findForeignKey("featuredTarget")).toBe("featured_target_id")
+    expect(findForeignKey("linked")).toBe("link_target_id")
     expect(
       describeModel(Target).relations.map(({ foreignKey: key }) => key)
     ).toEqual([undefined, undefined])

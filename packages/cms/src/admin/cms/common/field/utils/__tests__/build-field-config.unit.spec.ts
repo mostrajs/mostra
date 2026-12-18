@@ -19,7 +19,7 @@ afterEach(() => {
  * @param overrides - The keys the test sets.
  * @returns The field.
  */
-const fieldOf = (overrides: Partial<Field>): Field => ({
+const buildField = (overrides: Partial<Field>): Field => ({
   name: "title",
   kind: "text",
   label: "Title",
@@ -32,7 +32,10 @@ describe("buildFieldConfig", () => {
   it("describes a text field with its label and description", () => {
     expect(
       buildFieldConfig(
-        fieldOf({ description: "The line above the title", required: "always" })
+        buildField({
+          description: "The line above the title",
+          required: "always",
+        })
       )
     ).toEqual({
       type: "text",
@@ -47,29 +50,31 @@ describe("buildFieldConfig", () => {
   it("passes a text field's recommended length and placeholder source", () => {
     expect(
       buildFieldConfig(
-        fieldOf({ recommendedLength: 60, placeholderFrom: "headline" })
+        buildField({ recommendedLength: 60, placeholderFrom: "headline" })
       )
     ).toMatchObject({ recommendedLength: 60, placeholderFrom: "headline" })
   })
 
   it("passes when a field must be filled as its word, and none for an optional field", () => {
-    expect(buildFieldConfig(fieldOf({ required: "always" })).required).toBe(
+    expect(buildFieldConfig(buildField({ required: "always" })).required).toBe(
       "always"
     )
-    expect(buildFieldConfig(fieldOf({ required: "publish" })).required).toBe(
+    expect(buildFieldConfig(buildField({ required: "publish" })).required).toBe(
       "publish"
     )
-    expect(buildFieldConfig(fieldOf({})).required).toBeUndefined()
+    expect(buildFieldConfig(buildField({})).required).toBeUndefined()
   })
 
   it("renders a textarea input as a textarea and each kind as its type", () => {
-    expect(buildFieldConfig(fieldOf({ input: "textarea" })).type).toBe(
+    expect(buildFieldConfig(buildField({ input: "textarea" })).type).toBe(
       "textarea"
     )
-    expect(buildFieldConfig(fieldOf({ kind: "slug" })).type).toBe("text")
-    expect(buildFieldConfig(fieldOf({ kind: "number" })).type).toBe("number")
-    expect(buildFieldConfig(fieldOf({ kind: "boolean" })).type).toBe("switch")
-    expect(buildFieldConfig(fieldOf({ kind: "text_list" })).type).toBe(
+    expect(buildFieldConfig(buildField({ kind: "slug" })).type).toBe("text")
+    expect(buildFieldConfig(buildField({ kind: "number" })).type).toBe("number")
+    expect(buildFieldConfig(buildField({ kind: "boolean" })).type).toBe(
+      "switch"
+    )
+    expect(buildFieldConfig(buildField({ kind: "text_list" })).type).toBe(
       "chip-input"
     )
   })
@@ -77,7 +82,7 @@ describe("buildFieldConfig", () => {
   it("gives a select its options as the select names them", () => {
     expect(
       buildFieldConfig(
-        fieldOf({
+        buildField({
           kind: "select",
           options: [{ value: "left", label: "Left" }],
         })
@@ -87,7 +92,8 @@ describe("buildFieldConfig", () => {
 
   it("passes whether the editor can empty the field", () => {
     expect(
-      buildFieldConfig(fieldOf({ kind: "select", clearable: false })).clearable
+      buildFieldConfig(buildField({ kind: "select", clearable: false }))
+        .clearable
     ).toBe(false)
   })
 
@@ -101,7 +107,7 @@ describe("buildFieldConfig", () => {
 
     expect(
       buildFieldConfig(
-        fieldOf({ kind: "combobox", options: { hook: "products" } })
+        buildField({ kind: "combobox", options: { hook: "products" } })
       )
     ).toMatchObject({
       type: "combobox",
@@ -113,7 +119,7 @@ describe("buildFieldConfig", () => {
 
   it("leaves a combobox without a hook when no one registered its name", () => {
     const config = buildFieldConfig(
-      fieldOf({ kind: "combobox", options: { hook: "products" } })
+      buildField({ kind: "combobox", options: { hook: "products" } })
     )
 
     expect(config).toMatchObject({
@@ -125,7 +131,7 @@ describe("buildFieldConfig", () => {
 
   it("gives a combobox with listed options those options and no source", () => {
     const config = buildFieldConfig(
-      fieldOf({
+      buildField({
         kind: "combobox",
         options: [{ value: "left", label: "Left" }],
       })
@@ -142,7 +148,7 @@ describe("buildFieldConfig", () => {
   it("gives a combobox of several values its multiple and its max as maxItems", () => {
     expect(
       buildFieldConfig(
-        fieldOf({
+        buildField({
           kind: "combobox",
           options: { hook: "products" },
           multiple: true,
@@ -154,7 +160,7 @@ describe("buildFieldConfig", () => {
 
   it("gives a combobox of one value neither multiple nor maxItems", () => {
     const config = buildFieldConfig(
-      fieldOf({
+      buildField({
         kind: "combobox",
         options: { hook: "products" },
         multiple: false,
@@ -166,13 +172,13 @@ describe("buildFieldConfig", () => {
   })
 
   it("describes a date field as a date", () => {
-    expect(buildFieldConfig(fieldOf({ kind: "date" })).type).toBe("date")
+    expect(buildFieldConfig(buildField({ kind: "date" })).type).toBe("date")
   })
 
   it("gives a media field what it stores, its types and how many files it holds", () => {
     expect(
       buildFieldConfig(
-        fieldOf({
+        buildField({
           kind: "media",
           stores: "id",
           mimeTypes: ["image/png"],
@@ -187,7 +193,7 @@ describe("buildFieldConfig", () => {
   })
 
   it("gives no media settings to another kind", () => {
-    expect(buildFieldConfig(fieldOf({})).media).toBeUndefined()
+    expect(buildFieldConfig(buildField({})).media).toBeUndefined()
   })
 
   it("gives a richtext field its features, each with its options", () => {
@@ -200,11 +206,11 @@ describe("buildFieldConfig", () => {
     ]
 
     expect(
-      buildFieldConfig(fieldOf({ kind: "richtext", features }))
+      buildFieldConfig(buildField({ kind: "richtext", features }))
     ).toMatchObject({ type: "richtext", richText: { features } })
   })
 
   it("gives no rich text settings to another kind", () => {
-    expect(buildFieldConfig(fieldOf({})).richText).toBeUndefined()
+    expect(buildFieldConfig(buildField({})).richText).toBeUndefined()
   })
 })

@@ -9,7 +9,7 @@ import type { CollectionAction } from "../../../../../../lib/config/types/collec
  * @param singleton - Whether it holds one document.
  * @returns The collection.
  */
-const collectionOf = (slug: string, route: string, singleton = false) => ({
+const buildCollection = (slug: string, route: string, singleton = false) => ({
   slug,
   singleton,
   labels: { singular: `${slug} one`, plural: `${slug} all` },
@@ -22,16 +22,16 @@ const collectionOf = (slug: string, route: string, singleton = false) => ({
  * @param actions - Its resolved actions.
  * @returns The collection.
  */
-const withActions = (actions: CollectionAction<string>[]) => ({
+const buildCollectionWithActions = (actions: CollectionAction<string>[]) => ({
   admin: { route: "pages", edit: "page" as const, actions, sections: [] },
 })
 
 describe("buildHeaderActions", () => {
   const targets = {
     collections: [
-      collectionOf("page", "pages"),
-      collectionOf("page_settings", "settings", true),
-      collectionOf("redirect", "redirects"),
+      buildCollection("page", "pages"),
+      buildCollection("page_settings", "settings", true),
+      buildCollection("redirect", "redirects"),
     ],
     routes: [{ slug: "site", label: "Site" }],
   }
@@ -39,7 +39,7 @@ describe("buildHeaderActions", () => {
   it("turns each action into a button, in the actions' order, a collection's and a route's at the route's page", () => {
     expect(
       buildHeaderActions(
-        withActions([
+        buildCollectionWithActions([
           { type: "link", label: "Import", to: "/import-pages" },
           { type: "collection", collection: "page_settings" },
           { type: "collection", collection: "redirect" },
@@ -62,7 +62,7 @@ describe("buildHeaderActions", () => {
   it("leaves out an action naming a collection or a route the lists lack", () => {
     expect(
       buildHeaderActions(
-        withActions([
+        buildCollectionWithActions([
           { type: "collection", collection: "gone" },
           { type: "route", route: "gone" },
         ]),
@@ -75,7 +75,12 @@ describe("buildHeaderActions", () => {
 
   it("shows no button for a collection without actions", () => {
     expect(
-      buildHeaderActions(withActions([]), "page", targets, "Create")
+      buildHeaderActions(
+        buildCollectionWithActions([]),
+        "page",
+        targets,
+        "Create"
+      )
     ).toEqual([])
   })
 })

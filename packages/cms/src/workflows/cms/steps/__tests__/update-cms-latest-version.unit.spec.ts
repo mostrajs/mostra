@@ -36,7 +36,7 @@ const createCmsService = (latestId: string) => ({
  * @param service - The service.
  * @returns The container.
  */
-const containerFor = (service: ReturnType<typeof createCmsService>) => ({
+const buildContainer = (service: ReturnType<typeof createCmsService>) => ({
   resolve: jest.fn((registrationName: string) => {
     if (registrationName === CMS_MODULE) {
       return service
@@ -45,7 +45,7 @@ const containerFor = (service: ReturnType<typeof createCmsService>) => ({
   }),
 })
 
-type Container = ReturnType<typeof containerFor>
+type Container = ReturnType<typeof buildContainer>
 const [invoke, compensate] = updateCmsLatestVersionStep as unknown as [
   (
     input: UpdateCmsLatestVersionInput,
@@ -67,7 +67,7 @@ describe("updateCmsLatestVersionStep", () => {
   it("takes latest from the current version before it gives it to the new one", async () => {
     const service = createCmsService("cmsver_5")
 
-    const response = await invoke(INPUT, { container: containerFor(service) })
+    const response = await invoke(INPUT, { container: buildContainer(service) })
 
     expect(service.updateMostraCmsVersions.mock.calls).toEqual([
       [{ id: "cmsver_5", latest: false }],
@@ -82,7 +82,7 @@ describe("updateCmsLatestVersionStep", () => {
   it("changes nothing when the version is latest already", async () => {
     const service = createCmsService("cmsver_3")
 
-    const response = await invoke(INPUT, { container: containerFor(service) })
+    const response = await invoke(INPUT, { container: buildContainer(service) })
 
     expect(service.updateMostraCmsVersions).not.toHaveBeenCalled()
     expect(response.compensateInput).toBeNull()
@@ -93,7 +93,7 @@ describe("updateCmsLatestVersionStep", () => {
 
     await compensate(
       { from: "cmsver_5", to: "cmsver_3" },
-      { container: containerFor(service) }
+      { container: buildContainer(service) }
     )
 
     expect(service.updateMostraCmsVersions.mock.calls).toEqual([

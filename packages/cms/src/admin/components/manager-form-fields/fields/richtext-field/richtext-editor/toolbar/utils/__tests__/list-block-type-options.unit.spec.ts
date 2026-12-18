@@ -10,7 +10,7 @@ const QUOTE: ResolvedRichTextFeature = { key: "blockquote", props: {} }
  * @param sizes - The levels.
  * @returns The feature.
  */
-const headingOf = (
+const buildHeadingFeature = (
   ...sizes: ("h1" | "h2" | "h3" | "h4")[]
 ): ResolvedRichTextFeature => ({
   key: "heading",
@@ -21,13 +21,13 @@ describe("listBlockTypeOptions", () => {
   it("offers a paragraph, the heading feature's sizes and a quote, in that order whatever the field's", () => {
     expect(
       listBlockTypeOptions(
-        { features: [BOLD, headingOf("h2", "h3"), QUOTE] },
+        { features: [BOLD, buildHeadingFeature("h2", "h3"), QUOTE] },
         "paragraph"
       )
     ).toEqual({ options: ["paragraph", "h2", "h3", "quote"], visible: true })
     expect(
       listBlockTypeOptions(
-        { features: [QUOTE, headingOf("h2", "h3")] },
+        { features: [QUOTE, buildHeadingFeature("h2", "h3")] },
         "paragraph"
       ).options
     ).toEqual(["paragraph", "h2", "h3", "quote"])
@@ -51,7 +51,8 @@ describe("listBlockTypeOptions", () => {
       visible: false,
     })
     expect(
-      listBlockTypeOptions({ features: [headingOf()] }, "paragraph").visible
+      listBlockTypeOptions({ features: [buildHeadingFeature()] }, "paragraph")
+        .visible
     ).toBe(false)
     expect(listBlockTypeOptions({ features: [BOLD] }, "list").visible).toBe(
       false
@@ -64,11 +65,11 @@ describe("listBlockTypeOptions", () => {
       options: ["paragraph"],
       visible: true,
     })
-    expect(listBlockTypeOptions({ features: [headingOf("h2")] }, "h4")).toEqual(
-      {
-        options: ["paragraph", "h2"],
-        visible: true,
-      }
-    )
+    expect(
+      listBlockTypeOptions({ features: [buildHeadingFeature("h2")] }, "h4")
+    ).toEqual({
+      options: ["paragraph", "h2"],
+      visible: true,
+    })
   })
 })

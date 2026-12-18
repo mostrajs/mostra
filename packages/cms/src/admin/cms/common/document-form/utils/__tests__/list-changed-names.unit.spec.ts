@@ -12,13 +12,13 @@ describe("listChangedNames", () => {
   })
 
   it("compares by content: a date, a list and a block", () => {
-    const values = () => ({
+    const buildValues = () => ({
       cooked_at: new Date("2026-12-01T10:00:00.000Z"),
       labels: ["hot"],
       sections: [{ id: "blk_1", mostra_block_type: "step", heading: "Cut" }],
     })
 
-    expect(listChangedNames(values(), values(), {})).toEqual([])
+    expect(listChangedNames(buildValues(), buildValues(), {})).toEqual([])
   })
 
   it.each([

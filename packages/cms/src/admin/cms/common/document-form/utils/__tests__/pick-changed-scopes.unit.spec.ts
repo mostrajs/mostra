@@ -27,14 +27,14 @@ const saved = {
  * @param autoFilled - The values the form wrote itself.
  * @returns The picked values.
  */
-const pick = (
+const pickScopes = (
   changes: Partial<Record<keyof typeof saved, unknown>>,
   autoFilled: Record<string, string> = {}
 ) => pickChangedScopes(collection, { ...saved, ...changes }, saved, autoFilled)
 
 describe("pickChangedScopes", () => {
   it("picks the changed scope whole, its empty fields included, and no other", () => {
-    expect(pick({ title: "Stew" })).toEqual({
+    expect(pickScopes({ title: "Stew" })).toEqual({
       title: "Stew",
       note: "",
       cover: "",
@@ -42,7 +42,7 @@ describe("pickChangedScopes", () => {
   })
 
   it("picks each changed scope", () => {
-    expect(Object.keys(pick({ title: "Stew", days: 2 }))).toEqual([
+    expect(Object.keys(pickScopes({ title: "Stew", days: 2 }))).toEqual([
       "title",
       "note",
       "cover",
@@ -53,12 +53,12 @@ describe("pickChangedScopes", () => {
   it("picks every field and no unchanged area when nothing changed or a change was undone", () => {
     const fields = { title: "Soup", note: "", cover: "", slug: "", days: null }
 
-    expect(pick({})).toEqual(fields)
-    expect(pick({ title: "Soup" })).toEqual(fields)
+    expect(pickScopes({})).toEqual(fields)
+    expect(pickScopes({ title: "Soup" })).toEqual(fields)
   })
 
   it("counts a chosen file as a change", () => {
-    expect(pick({ cover: "pending:1" })).toEqual({
+    expect(pickScopes({ cover: "pending:1" })).toEqual({
       title: "Soup",
       note: "",
       cover: "pending:1",
@@ -68,7 +68,7 @@ describe("pickChangedScopes", () => {
   it("picks a changed area with the fields of its scope", () => {
     const sections = [{ ...saved.sections[0], heading: "Chop" }]
 
-    expect(pick({ sections })).toEqual({
+    expect(pickScopes({ sections })).toEqual({
       title: "Soup",
       note: "",
       cover: "",
@@ -77,7 +77,9 @@ describe("pickChangedScopes", () => {
   })
 
   it("leaves a slug the form filled out of a change of its source", () => {
-    expect(pick({ title: "Stew", slug: "stew" }, { slug: "stew" })).toEqual({
+    expect(
+      pickScopes({ title: "Stew", slug: "stew" }, { slug: "stew" })
+    ).toEqual({
       title: "Stew",
       note: "",
       cover: "",
@@ -85,7 +87,7 @@ describe("pickChangedScopes", () => {
   })
 
   it("picks a slug the editor typed alone", () => {
-    expect(pick({ slug: "my-stew" }, { slug: "stew" })).toEqual({
+    expect(pickScopes({ slug: "my-stew" }, { slug: "stew" })).toEqual({
       slug: "my-stew",
     })
   })

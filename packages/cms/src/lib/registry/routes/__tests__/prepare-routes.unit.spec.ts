@@ -26,7 +26,7 @@ const LINKS_TABLE = {
  * @param routes - The routes; the test config's own when left out, none when `null`.
  * @returns The config.
  */
-const configWith = (
+const buildConfigWithRoutes = (
   routes?: NonNullable<Config["admin"]>["routes"] | null
 ): Config => {
   const config = buildTestConfig()
@@ -48,7 +48,7 @@ const configWith = (
  * @param sections - The singleton's sections.
  * @returns The config.
  */
-const withSettingsSections = (
+const addSettingsSections = (
   config: Config,
   sections: LayoutSectionConfig[]
 ): Config => {
@@ -65,7 +65,7 @@ const withSettingsSections = (
  * @param route - The route.
  * @returns The route's parts, in that order.
  */
-const summaryOf = (route: RegistryRoute) => [
+const describeRoute = (route: RegistryRoute) => [
   route.slug,
   route.label,
   route.parent,
@@ -75,9 +75,9 @@ const summaryOf = (route: RegistryRoute) => [
 
 describe("prepareRoutes", () => {
   it("makes every collection a top-level route of its own slug without routes, named by its page label", () => {
-    const registry = prepareRegistry(configWith(null))
+    const registry = prepareRegistry(buildConfigWithRoutes(null))
 
-    expect(registry.routes.map(summaryOf)).toEqual([
+    expect(registry.routes.map(describeRoute)).toEqual([
       ["recipe", "Recipes", undefined, ["recipe"], []],
       ["tag", "Tags", undefined, ["tag"], []],
       ["settings", "Settings", undefined, ["settings"], []],
@@ -88,7 +88,7 @@ describe("prepareRoutes", () => {
   })
 
   it("shows the settings and their links on one route, the links' table the collection's own", () => {
-    const registry = prepareRegistry(configWith())
+    const registry = prepareRegistry(buildConfigWithRoutes())
 
     expect(
       registry.routes.find(({ slug }) => slug === "settings")
@@ -109,7 +109,7 @@ describe("prepareRoutes", () => {
 
   it("places a list, a route of the settings and their links under it, and a list beside, in the tree's order", () => {
     const registry = prepareRegistry(
-      configWith([
+      buildConfigWithRoutes([
         {
           slug: "recipes",
           collections: ["recipe"],
@@ -125,7 +125,7 @@ describe("prepareRoutes", () => {
       ])
     )
 
-    expect(registry.routes.map(summaryOf)).toEqual([
+    expect(registry.routes.map(describeRoute)).toEqual([
       ["recipes", "Recipes", undefined, ["recipe"], ["site_settings"]],
       [
         "site_settings",
@@ -142,7 +142,7 @@ describe("prepareRoutes", () => {
 
   it("resolves a route of several collections: its label, a list's heading, table and column, a singleton's key alone", () => {
     const registry = prepareRegistry(
-      configWith([
+      buildConfigWithRoutes([
         {
           slug: "kitchen",
           label: ({ t }) => t("kitchen.label"),
@@ -196,7 +196,7 @@ describe("prepareRoutes", () => {
 
   it("puts a list entry's settings over its collection's table, its column labels prepared", () => {
     const registry = prepareRegistry(
-      configWith([
+      buildConfigWithRoutes([
         { slug: "recipe", collections: ["recipe"] },
         { slug: "tag", collections: ["tag"] },
         {
@@ -223,7 +223,7 @@ describe("prepareRoutes", () => {
 
   it("gives a list's table the route's children as buttons only when the route shows that list alone", () => {
     const registry = prepareRegistry(
-      configWith([
+      buildConfigWithRoutes([
         {
           slug: "recipes",
           collections: ["recipe"],
@@ -246,7 +246,7 @@ describe("prepareRoutes", () => {
 
   it("lists a singleton's route's children, which stand under its sections", () => {
     const registry = prepareRegistry(
-      configWith([
+      buildConfigWithRoutes([
         { slug: "recipe", collections: ["recipe"] },
         {
           slug: "settings",
@@ -273,7 +273,7 @@ describe("prepareRoutes", () => {
         ),
       }))
     })
-    const registry = prepareRegistry(configWith(routes))
+    const registry = prepareRegistry(buildConfigWithRoutes(routes))
 
     expect(routes).toHaveBeenCalledTimes(1)
     expect(registry.routes.map(({ slug }) => slug)).toEqual([
@@ -285,7 +285,7 @@ describe("prepareRoutes", () => {
   })
 
   it("keeps a singleton's sections in their order, each in its column", () => {
-    const config = withSettingsSections(configWith(), [
+    const config = addSettingsSections(buildConfigWithRoutes(), [
       { key: "note", label: "Note", fields: ["featured_note"] },
       {
         key: "title",
@@ -308,23 +308,27 @@ describe("prepareRoutes", () => {
   it.each<[string, () => Config, string]>([
     [
       "a route list that is no list",
-      () => configWith((() => "recipe") as unknown as () => Route[]),
+      () => buildConfigWithRoutes((() => "recipe") as unknown as () => Route[]),
       'admin "routes" must be a list of routes',
     ],
     [
       "a route without a slug",
-      () => configWith([{ collections: ["recipe"] } as unknown as Route]),
+      () =>
+        buildConfigWithRoutes([
+          { collections: ["recipe"] } as unknown as Route,
+        ]),
       'admin "routes": a route needs a "slug" of text',
     ],
     [
       "a slug not snake_case",
-      () => configWith([{ slug: "Recipes", collections: ["recipe"] }]),
+      () =>
+        buildConfigWithRoutes([{ slug: "Recipes", collections: ["recipe"] }]),
       'admin "routes": route "Recipes": not snake_case, or repeated',
     ],
     [
       "a slug twice in the tree",
       () =>
-        configWith([
+        buildConfigWithRoutes([
           {
             slug: "recipes",
             collections: ["recipe"],
@@ -335,13 +339,13 @@ describe("prepareRoutes", () => {
     ],
     [
       "a route naming no collection",
-      () => configWith([{ slug: "nope", collections: ["nope"] }]),
+      () => buildConfigWithRoutes([{ slug: "nope", collections: ["nope"] }]),
       'admin "routes": route "nope" "collection" "nope" is not a collection',
     ],
     [
       "a collection on two routes",
       () =>
-        configWith([
+        buildConfigWithRoutes([
           { slug: "recipes", collections: ["recipe"] },
           { slug: "cooking", collections: ["recipe"] },
         ]),
@@ -349,18 +353,21 @@ describe("prepareRoutes", () => {
     ],
     [
       "a route without collections",
-      () => configWith([{ slug: "recipe" } as Route]),
+      () => buildConfigWithRoutes([{ slug: "recipe" } as Route]),
       'admin "routes": route "recipe" "collections" must be a list of one collection at least',
     ],
     [
       "a route of no collections",
-      () => configWith([{ slug: "site", label: "Site", collections: [] }]),
+      () =>
+        buildConfigWithRoutes([
+          { slug: "site", label: "Site", collections: [] },
+        ]),
       'route "site" "collections" must be a list of one collection at least',
     ],
     [
       "a route of several collections without a label",
       () =>
-        configWith([
+        buildConfigWithRoutes([
           { slug: "site", collections: ["recipe", "tag"] },
           { slug: "settings", collections: ["settings", "settings_link"] },
         ]),
@@ -369,7 +376,7 @@ describe("prepareRoutes", () => {
     [
       "a collection twice on one route",
       () =>
-        configWith([
+        buildConfigWithRoutes([
           { slug: "site", label: "Site", collections: ["recipe", "recipe"] },
         ]),
       '"recipe" is on two routes; its documents have one address',
@@ -377,7 +384,7 @@ describe("prepareRoutes", () => {
     [
       "a singleton's entry with a list's key",
       () =>
-        configWith([
+        buildConfigWithRoutes([
           { slug: "recipe", collections: ["recipe"] },
           {
             slug: "site",
@@ -394,7 +401,7 @@ describe("prepareRoutes", () => {
     [
       "a list's entry in an unknown column",
       () =>
-        configWith([
+        buildConfigWithRoutes([
           {
             slug: "site",
             label: "Site",
@@ -411,7 +418,7 @@ describe("prepareRoutes", () => {
     [
       "a list's entry whose table names no field",
       () =>
-        configWith([
+        buildConfigWithRoutes([
           {
             slug: "site",
             label: "Site",
@@ -428,7 +435,7 @@ describe("prepareRoutes", () => {
     [
       "a list's entry whose columns leave out the collection's first order",
       () =>
-        configWith([
+        buildConfigWithRoutes([
           { slug: "recipe", collections: ["recipe"] },
           { slug: "tag", collections: ["tag"] },
           {
@@ -445,7 +452,7 @@ describe("prepareRoutes", () => {
     [
       "a key two collections of a page share",
       () =>
-        configWith([
+        buildConfigWithRoutes([
           {
             slug: "site",
             label: "Site",
@@ -462,7 +469,7 @@ describe("prepareRoutes", () => {
     [
       "a collection on no route",
       () =>
-        configWith([
+        buildConfigWithRoutes([
           { slug: "recipe", collections: ["recipe"] },
           { slug: "settings", collections: ["settings"] },
           { slug: "links", collections: ["settings_link"] },
@@ -472,7 +479,7 @@ describe("prepareRoutes", () => {
     [
       "a section naming another collection, as table sections did",
       () =>
-        withSettingsSections(configWith(), [
+        addSettingsSections(buildConfigWithRoutes(), [
           SETTINGS_MAIN,
           {
             type: "table",
@@ -511,7 +518,7 @@ describe("prepareRoutes", () => {
     ],
   ])("refuses a section key that is %s", (_name, sections, message) => {
     expect(
-      findRegistryError(withSettingsSections(configWith(), sections))
+      findRegistryError(addSettingsSections(buildConfigWithRoutes(), sections))
     ).toContain(message)
   })
 })
