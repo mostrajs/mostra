@@ -7,14 +7,64 @@ import type {
 import type { DmlModel } from "../config/types/content-type"
 import type { ParsedProperty, ParsedRelation } from "./types/parsed-property"
 import { isParsedRelation } from "./utils/is-parsed-relation"
+import { formatIdsKey } from "./format-ids-key"
+
+/**
+ * Describes a relation of a model, with its key: a `belongsTo`'s foreign key, as Medusa names it, or a
+ * `manyToMany`'s key of ids.
+ *
+ * @param name - The relation's property.
+ * @param parsed - The relation as its `parse` answers it.
+ * @returns The relation.
+ */
+const describeRelation = (
+  name: string,
+  parsed: ParsedRelation
+): ModelRelation => {
+  const target = parsed.entity()
+  const relation: ModelRelation = {
+    name,
+    type: parsed.type,
+    target: target.parse().name,
+    model: target,
+    nullable: parsed.nullable,
+  }
+
+  if (parsed.type === "belongsTo") {
+    relation.foreignKey = getForeignKey(parsed)
+  }
+
+  if (parsed.type === "manyToMany") {
+    relation.idsKey = formatIdsKey(name)
+  }
+
+  return relation
+}
+
+/**
+ * Describes a `manyToMany`'s key of ids as a column a field may name: a list, nullable as a write may
+ * leave it empty.
+ *
+ * @param idsKey - The key.
+ * @returns The column.
+ */
+const describeIdsKeyColumn = (idsKey: string): ModelColumn => ({
+  name: idsKey,
+  dataType: "array",
+  nullable: true,
+  hasDefault: false,
+  searchable: false,
+  unique: false,
+})
 
 /**
  * Describes a DML model in the terms the registry works with.
  *
  * @param entity - The DML model.
  * @returns Its names, id prefix, columns, relations, cascades and checks; the id and relations are
- * left out of the columns, and a `belongsTo`'s foreign key, which Medusa names as it builds the entity,
- * is a column of `foreignKeyColumns` instead; a check written as a function is left out of the checks.
+ * left out of the columns. A `belongsTo`'s foreign key, which Medusa names as it builds the entity, is a
+ * column of `foreignKeyColumns` instead, and a `manyToMany`'s key of ids one of `idsKeyColumns`; a check
+ * written as a function is left out of the checks.
  */
 export const describeModel = (entity: DmlModel): ModelDescription => {
   const { name, tableName, schema, indexes, cascades, checks } = entity.parse()
@@ -23,6 +73,7 @@ export const describeModel = (entity: DmlModel): ModelDescription => {
     .map((index) => String(index.on[0]))
   const columns: ModelColumn[] = []
   const foreignKeyColumns: ModelColumn[] = []
+  const idsKeyColumns: ModelColumn[] = []
   const relations: ModelRelation[] = []
   let idPrefix: string | undefined
 
@@ -32,28 +83,23 @@ export const describeModel = (entity: DmlModel): ModelDescription => {
     ).parse(key)
 
     if (isParsedRelation(parsed)) {
-      const target = parsed.entity()
-      const foreignKey =
-        parsed.type === "belongsTo" ? getForeignKey(parsed) : undefined
+      const relation = describeRelation(key, parsed)
 
-      relations.push({
-        name: key,
-        type: parsed.type,
-        target: target.parse().name,
-        model: target,
-        nullable: parsed.nullable,
-        ...(foreignKey && { foreignKey }),
-      })
+      relations.push(relation)
 
-      if (foreignKey) {
+      if (relation.foreignKey) {
         foreignKeyColumns.push({
-          name: foreignKey,
+          name: relation.foreignKey,
           dataType: "text",
-          nullable: parsed.nullable,
+          nullable: relation.nullable,
           hasDefault: false,
           searchable: false,
-          unique: uniqueByIndex.includes(foreignKey),
+          unique: uniqueByIndex.includes(relation.foreignKey),
         })
+      }
+
+      if (relation.idsKey) {
+        idsKeyColumns.push(describeIdsKeyColumn(relation.idsKey))
       }
       continue
     }
@@ -82,6 +128,7 @@ export const describeModel = (entity: DmlModel): ModelDescription => {
     idPrefix,
     columns,
     foreignKeyColumns,
+    idsKeyColumns,
     relations,
     cascades: cascades.delete ?? [],
     checks: (checks ?? []).flatMap((check) =>

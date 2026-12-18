@@ -57,7 +57,7 @@ export type Field<TText = string> = {
   clearable?: boolean
   /** The source column of a slug. */
   from?: string
-  /** The collection a relationship's id names a document of. */
+  /** The collection whose documents a relationship's ids name. */
   relationTo?: string
   /**
    * How a slug is built from its source: `default` is `normalizeSlug`, which the Admin can run too;
@@ -70,7 +70,10 @@ export type Field<TText = string> = {
   stores?: MediaStore
   /** The MIME types a media field's picker offers and takes, exact or `type/*`. */
   mimeTypes?: string[]
-  /** Whether a media field or a combobox holds several values, on an array column. */
+  /**
+   * Whether a media field or a combobox holds several values, on an array column, or a relationship the
+   * ids of several documents, on a `manyToMany`.
+   */
   multiple?: boolean
   /** The most values a `multiple` media field or combobox holds; no limit when left out. */
   max?: number

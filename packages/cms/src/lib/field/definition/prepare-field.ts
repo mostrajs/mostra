@@ -66,7 +66,11 @@ export const prepareField = (
   ...((override.type === "select" || override.type === "combobox") && {
     clearable: override.admin?.clearable ?? column.nullable,
   }),
-  ...(override.type === "relationship" && { relationTo: override.relationTo }),
+  ...(override.type === "relationship" && {
+    relationTo: override.relationTo,
+    // A `manyToMany`'s key of ids is the one array column a relationship takes.
+    multiple: column.dataType === "array",
+  }),
   from: override.type === "slug" ? override.from : undefined,
   transform:
     override.type === "slug"

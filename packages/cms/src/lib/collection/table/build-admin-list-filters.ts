@@ -9,8 +9,18 @@ const textFilter = z
   .transform((value) => (Array.isArray(value) ? value : [value]))
 
 /**
- * Builds the schema of the Admin list's `filters`: a key per `select`, `relationship` and `boolean`
- * field of the collection, a select's or a relationship's one value or several, a boolean read with
+ * Tells whether the Admin list filters by a field: a `select`, a `boolean`, or a relationship on a
+ * `belongsTo`'s foreign key. A `manyToMany`'s key of ids is no column, so a filter cannot name it.
+ *
+ * @param field - The field.
+ * @returns Whether the list takes a filter of the field.
+ */
+const isAdminListFilter = ({ kind, multiple }: RegistryField): boolean =>
+  ADMIN_FILTER_KINDS.includes(kind) && !(kind === "relationship" && multiple)
+
+/**
+ * Builds the schema of the Admin list's `filters`: a key per `select`, `boolean` and `belongsTo`
+ * relationship field of the collection, a select's or a relationship's one value or several, a boolean read with
  * Medusa's `booleanString`. It takes every such field, not only those a table names, as a table of a
  * host's own, exported by `sub-admin-blocks-export`, sends them too. It is strict, so any other key
  * answers 400.
@@ -23,7 +33,7 @@ export const buildAdminListFilters = (fields: RegistryField[]) =>
     .strictObject(
       Object.fromEntries(
         fields
-          .filter(({ kind }) => ADMIN_FILTER_KINDS.includes(kind))
+          .filter(isAdminListFilter)
           .map(({ name, kind }) => [
             name,
             (kind === "boolean"

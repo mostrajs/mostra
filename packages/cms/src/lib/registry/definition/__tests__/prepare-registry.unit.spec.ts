@@ -4166,6 +4166,7 @@ describe("prepareRegistry, on relationships", () => {
     columns: {
       referred_by: model.hasMany(() => RelReferrer, { mappedBy: "target" }),
       required_by: model.hasMany(() => RelRequired, { mappedBy: "target" }),
+      tagged_in: model.manyToMany(() => RelTagged, { mappedBy: "targets" }),
     },
   })
   const RelReferrer = defineDocumentModel("test_rel_referrer", {
@@ -4182,6 +4183,36 @@ describe("prepareRegistry, on relationships", () => {
       target: model.belongsTo(() => RelTarget, { mappedBy: "required_by" }),
     },
   })
+  const RelTagged = defineDocumentModel("test_rel_tagged", {
+    prefix: "trg",
+    columns: {
+      targets: model.manyToMany(() => RelTarget, { mappedBy: "tagged_in" }),
+    },
+  })
+
+  /**
+   * Builds the test config with a collection that holds documents of the target through a `manyToMany`.
+   *
+   * @returns The config, the tagged collection last.
+   */
+  const buildConfigWithManyToMany = (): Config => {
+    const config = buildConfigWithRelation()
+    config.collections.push({
+      slug: "rel_tagged",
+      model: RelTagged,
+      labels: { singular: "Tagged", plural: "Tagged" },
+      admin: buildOneSectionAdmin(["target_ids"]),
+      fields: {
+        target_ids: {
+          type: "relationship",
+          relationTo: "rel_target",
+          label: "Targets",
+        },
+      },
+    })
+
+    return config
+  }
 
   /**
    * Builds the test config with a target collection and a collection pointing at it.
@@ -4230,6 +4261,109 @@ describe("prepareRegistry, on relationships", () => {
       }),
     ])
     expect(referrer.columns).toContain("target_id")
+  })
+
+  it("prepares a relationship on a manyToMany's key as a field of several ids", () => {
+    const tagged = prepareRegistry(buildConfigWithManyToMany()).collections
+      .rel_tagged
+
+    expect(tagged.fields).toEqual([
+      expect.objectContaining({
+        name: "target_ids",
+        kind: "relationship",
+        relationTo: "rel_target",
+        multiple: true,
+        nullable: true,
+      }),
+    ])
+    expect(tagged.columns).not.toContain("target_ids")
+    expect(tagged.storeColumns).toContain("target_ids")
+    expect(tagged.storeQuery.list.config.allowed).toContain("target_ids")
+  })
+
+  it("marks a relationship on a belongsTo's key as a field of one id", () => {
+    const [field] = prepareRegistry(buildConfigWithRelation()).collections
+      .rel_referrer.fields
+
+    expect(field.multiple).toBe(false)
+  })
+
+  it("lets the store name a manyToMany's key in its defaults", () => {
+    const config = buildConfigWithManyToMany()
+    config.collections.at(-1)!.store = {
+      list: { defaults: ["id", "target_ids"] },
+    }
+
+    expect(findRegistryError(config)).toBe("")
+  })
+
+  it("leaves a manyToMany's key out of the Admin list's filters", () => {
+    const { adminListFilters } = prepareRegistry(buildConfigWithManyToMany())
+      .collections.rel_tagged
+
+    expect(adminListFilters.safeParse({ target_ids: "trt_1" }).success).toBe(
+      false
+    )
+  })
+
+  it.each<[string, (config: Config) => void, string]>([
+    [
+      "another field type on a manyToMany's key",
+      (config) => {
+        config.collections.at(-1)!.fields!.target_ids = {
+          type: "text_list",
+          label: "Targets",
+        }
+      },
+      'collection "rel_tagged": "target_ids" is the key of the relation "targets", so its field must be a relationship',
+    ],
+    [
+      "a manyToMany relationship to a collection of another model",
+      (config) => {
+        config.collections.at(-1)!.fields!.target_ids = {
+          type: "relationship",
+          relationTo: "tag",
+          label: "Targets",
+        }
+      },
+      '"relationTo" "tag" is registered for TestTag, but the relation "targets" points at TestRelTarget',
+    ],
+    [
+      "a key of ids that names no manyToMany",
+      (config) => {
+        config.collections.at(-1)!.fields!.tag_ids = {
+          type: "relationship",
+          relationTo: "tag",
+          label: "Tags",
+        }
+      },
+      'collection "rel_tagged": "tag_ids" is not a column of test_rel_tagged',
+    ],
+    [
+      "a manyToMany's key as the title",
+      (config) => {
+        config.collections.at(-1)!.admin = {
+          ...config.collections.at(-1)!.admin,
+          useAsTitle: "target_ids",
+        }
+      },
+      'admin "useAsTitle" "target_ids" is not a scalar column',
+    ],
+    [
+      "a manyToMany's key as a column of the table",
+      (config) => {
+        config.collections.at(-1)!.admin = {
+          ...config.collections.at(-1)!.admin,
+          table: { columns: [{ field: "target_ids" }] },
+        }
+      },
+      'admin "table" column [0] "field" "target_ids" is not a scalar column',
+    ],
+  ])("refuses %s", (_name, breakConfig, expected) => {
+    const config = buildConfigWithManyToMany()
+    breakConfig(config)
+
+    expect(findRegistryError(config)).toContain(expected)
   })
 
   it("lets the table show a relationship's key", () => {

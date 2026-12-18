@@ -94,6 +94,37 @@ describe("describeModel", () => {
     ).toEqual([undefined, undefined])
   })
 
+  it("gives a manyToMany its key of ids, which is no column of the table", () => {
+    const Tag = model.define("test_ids_tag", {
+      id: model.id({ prefix: "titg" }).primaryKey(),
+      posts: model.manyToMany(() => Post, { mappedBy: "tags" }),
+      featuredPosts: model.manyToMany(() => Post, {
+        mappedBy: "relatedTags",
+      }),
+    })
+    const Post = model.define("test_ids_post", {
+      id: model.id({ prefix: "tipo" }).primaryKey(),
+      tags: model.manyToMany(() => Tag, { mappedBy: "posts" }),
+      relatedTags: model.manyToMany(() => Tag, { mappedBy: "featuredPosts" }),
+    })
+    const description = describeModel(Post)
+
+    expect(description.relations.map(({ idsKey }) => idsKey)).toEqual([
+      "tag_ids",
+      "related_tag_ids",
+    ])
+    expect(description.idsKeyColumns).toEqual([
+      expect.objectContaining({
+        name: "tag_ids",
+        dataType: "array",
+        nullable: true,
+      }),
+      expect.objectContaining({ name: "related_tag_ids" }),
+    ])
+    expect(description.columns.map(({ name }) => name)).not.toContain("tag_ids")
+    expect(description.foreignKeyColumns).toEqual([])
+  })
+
   it("describes relations with their type, target, model and nullability", () => {
     const { relations } = describeModel(TestSection)
 
