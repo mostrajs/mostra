@@ -5,12 +5,12 @@ import { MediaValue } from "./media-value"
 import { RelationshipValue } from "./relationship-value"
 import { SelectValue } from "./select-value"
 import { TextValue } from "./text-value"
-import type { DocumentValueProps } from "./types/document-value-props"
+import type { DocumentFieldValueProps } from "./types/document-field-value-props"
 
-/** The read-only view of each field kind, one file each in `values/`, as the form keeps its inputs. */
+/** The read-only view of each field kind, a component folder each, as the form keeps its inputs. */
 const DOCUMENT_FIELD_VALUES: Record<
   FieldKind,
-  ComponentType<DocumentValueProps>
+  ComponentType<DocumentFieldValueProps>
 > = {
   text: TextValue,
   number: TextValue,
@@ -35,7 +35,7 @@ export const DocumentFieldValue = ({
   field,
   value,
   pageValues,
-}: DocumentValueProps) => {
+}: DocumentFieldValueProps) => {
   const Value = DOCUMENT_FIELD_VALUES[field.kind]
 
   return <Value field={field} value={value} pageValues={pageValues} />

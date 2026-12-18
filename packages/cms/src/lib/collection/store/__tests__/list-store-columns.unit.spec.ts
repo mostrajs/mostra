@@ -8,7 +8,7 @@ import { listStoreColumns } from "../list-store-columns"
  * @param hidden - Whether the store leaves it out.
  * @returns The field.
  */
-const fieldOf = (name: string, hidden?: true): Field => ({
+const buildField = (name: string, hidden?: true): Field => ({
   name,
   kind: "text",
   label: name,
@@ -17,7 +17,11 @@ const fieldOf = (name: string, hidden?: true): Field => ({
   ...(hidden && { store: { hidden } }),
 })
 
-const FIELDS = [fieldOf("title"), fieldOf("notes", true), fieldOf("slug")]
+const FIELDS = [
+  buildField("title"),
+  buildField("notes", true),
+  buildField("slug"),
+]
 
 describe("listStoreColumns", () => {
   it("answers the document's columns, metadata and the public fields of a model with metadata", () => {

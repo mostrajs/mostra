@@ -41,7 +41,9 @@ const createTestModuleService = () => ({
  * @param service - The test module's service.
  * @returns The container.
  */
-const containerFor = (service: ReturnType<typeof createTestModuleService>) => {
+const buildContainer = (
+  service: ReturnType<typeof createTestModuleService>
+) => {
   const dependencies: Record<string, unknown> = {
     [CMS_MODULE]: { getConfig: () => buildTestConfig() },
     [TEST_CONTENT_MODULE]: service,
@@ -63,7 +65,7 @@ const containerFor = (service: ReturnType<typeof createTestModuleService>) => {
  * @returns Both handlers.
  */
 const getInvokeAndCompensate = () => {
-  type Container = ReturnType<typeof containerFor>
+  type Container = ReturnType<typeof buildContainer>
   const [invoke, compensate] = createCmsDocumentContentStep as unknown as [
     (
       input: CreateCmsDocumentContentInput,
@@ -108,7 +110,7 @@ describe("createCmsDocumentContentStep", () => {
 
     await invoke(
       { collection: "recipe", create: CREATE },
-      { container: containerFor(service) }
+      { container: buildContainer(service) }
     )
 
     expect(service.createTestRecipes).toHaveBeenCalledWith(CREATE[0].rows)
@@ -120,10 +122,10 @@ describe("createCmsDocumentContentStep", () => {
 
     const response = await invoke(
       { collection: "recipe", create: CREATE },
-      { container: containerFor(service) }
+      { container: buildContainer(service) }
     )
     await compensate(response.compensateInput, {
-      container: containerFor(service),
+      container: buildContainer(service),
     })
 
     expect(response.compensateInput).toEqual([
@@ -136,7 +138,7 @@ describe("createCmsDocumentContentStep", () => {
     const service = createTestModuleService()
     const { compensate } = getInvokeAndCompensate()
 
-    await compensate(undefined, { container: containerFor(service) })
+    await compensate(undefined, { container: buildContainer(service) })
 
     expect(service.deleteTestRecipes).not.toHaveBeenCalled()
   })
@@ -155,7 +157,7 @@ describe("createCmsDocumentContentStep", () => {
             { key: "TestSection", rows: [{ id: "tsec_1", name: "sections" }] },
           ],
         },
-        { container: containerFor(service) }
+        { container: buildContainer(service) }
       )
     )
 
@@ -174,7 +176,7 @@ describe("createCmsDocumentContentStep", () => {
     await expect(
       invoke(
         { collection: "recipe", create: CREATE },
-        { container: containerFor(service) }
+        { container: buildContainer(service) }
       )
     ).rejects.toBe(failure)
   })

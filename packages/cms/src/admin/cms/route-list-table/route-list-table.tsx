@@ -1,7 +1,7 @@
 import { DataTable } from "@medusajs/dashboard/components"
 import { Container } from "@medusajs/ui"
 import { useCollectionList } from "../../hooks/use-collection-list"
-import { buildPath } from "../common/utils/build-path"
+import { buildPath } from "../common/route/utils/build-path"
 import { useRouteColumns } from "./columns"
 import type { RouteRow } from "./types/route-row"
 

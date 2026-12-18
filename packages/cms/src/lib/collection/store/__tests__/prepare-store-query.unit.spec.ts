@@ -17,7 +17,7 @@ import type { Config } from "../../../config/types/config"
  * @param hidden - Whether the store leaves it out.
  * @returns The field.
  */
-const fieldOf = (name: string, hidden?: true): Field => ({
+const buildField = (name: string, hidden?: true): Field => ({
   name,
   kind: "text",
   label: name,
@@ -27,7 +27,11 @@ const fieldOf = (name: string, hidden?: true): Field => ({
 })
 
 /** The collection's fields: a title, a slug and a hidden note. */
-const FIELDS = [fieldOf("title"), fieldOf("slug"), fieldOf("notes", true)]
+const FIELDS = [
+  buildField("title"),
+  buildField("slug"),
+  buildField("notes", true),
+]
 
 /**
  * A collection of a title, a slug, a hidden note, `metadata` and an area of steps and callouts; a step
@@ -40,11 +44,11 @@ const INPUT: StoreQueryInput = {
   blocks: {
     step: {
       slug: "step",
-      fields: [fieldOf("heading"), fieldOf("note", true)],
+      fields: [buildField("heading"), buildField("note", true)],
       areas: [{ name: "tips", label: "Tips", blocks: ["tip", "step"] }],
     },
-    callout: { slug: "callout", fields: [fieldOf("body")], areas: [] },
-    tip: { slug: "tip", fields: [fieldOf("text")], areas: [] },
+    callout: { slug: "callout", fields: [buildField("body")], areas: [] },
+    tip: { slug: "tip", fields: [buildField("text")], areas: [] },
   },
   maxDepth: 2,
 }
@@ -56,7 +60,7 @@ const INPUT: StoreQueryInput = {
  * @param query - The request's query.
  * @returns The fields and the pagination Medusa prepares.
  */
-const prepare = async (
+const prepareQuery = async (
   { schema, config }: StoreRouteQuery,
   query: Record<string, unknown> = {}
 ) => {
@@ -77,7 +81,9 @@ const prepare = async (
  * @param store - The collection's `store` config.
  * @returns The config.
  */
-const configWithStore = (store: Config["collections"][number]["store"]) => {
+const buildConfigWithStore = (
+  store: Config["collections"][number]["store"]
+) => {
   const config = buildTestConfig()
   config.collections[0].store = store
   return config
@@ -89,7 +95,7 @@ describe("prepareStoreQuery", () => {
   const { list, retrieve } = prepareStoreQuery(INPUT, undefined, PATH)
 
   it("answers a list's public columns, 20 from the first, without the areas or a hidden field", async () => {
-    expect(await prepare(list)).toEqual({
+    expect(await prepareQuery(list)).toEqual({
       fields: [
         "id",
         "metadata",
@@ -103,7 +109,7 @@ describe("prepareStoreQuery", () => {
   })
 
   it("answers a single document's public columns with its areas by name", async () => {
-    expect((await prepare(retrieve)).fields).toEqual([
+    expect((await prepareQuery(retrieve)).fields).toEqual([
       "id",
       "metadata",
       "mostra_published_at",
@@ -117,7 +123,7 @@ describe("prepareStoreQuery", () => {
   it("lets a client select an area's blocks by type and field, through a block's areas", async () => {
     expect(
       (
-        await prepare(retrieve, {
+        await prepareQuery(retrieve, {
           fields:
             "sections.step.heading,sections.callout.*,sections.step.tips.tip.text",
         })
@@ -133,7 +139,7 @@ describe("prepareStoreQuery", () => {
   it("leaves out a block path without a type, a hidden block field, and one past the depth", async () => {
     expect(
       (
-        await prepare(retrieve, {
+        await prepareQuery(retrieve, {
           fields:
             "sections.heading,sections.step.note,sections.step.tips.step.tips.tip.text",
         })
@@ -142,12 +148,12 @@ describe("prepareStoreQuery", () => {
   })
 
   it("lets Medusa read fields: replacing, adding, removing, and an area whole", async () => {
-    expect((await prepare(list, { fields: "title" })).fields).toEqual([
+    expect((await prepareQuery(list, { fields: "title" })).fields).toEqual([
       "id",
       "title",
     ])
     expect(
-      (await prepare(list, { fields: "+*sections,-metadata" })).fields
+      (await prepareQuery(list, { fields: "+*sections,-metadata" })).fields
     ).toEqual([
       "id",
       "mostra_published_at",
@@ -160,15 +166,15 @@ describe("prepareStoreQuery", () => {
 
   it("leaves out without an error a hidden field and an unknown one", async () => {
     expect(
-      (await prepare(list, { fields: "title,notes,nope" })).fields
+      (await prepareQuery(list, { fields: "title,notes,nope" })).fields
     ).toEqual(["id", "title"])
   })
 
   it("orders by an allowed field, and refuses any other", async () => {
-    expect((await prepare(list, { order: "-title" })).pagination).toMatchObject(
-      { order: { title: "DESC" } }
-    )
-    await expect(prepare(list, { order: "notes" })).rejects.toMatchObject({
+    expect(
+      (await prepareQuery(list, { order: "-title" })).pagination
+    ).toMatchObject({ order: { title: "DESC" } })
+    await expect(prepareQuery(list, { order: "notes" })).rejects.toMatchObject({
       type: "invalid_data",
     })
   })
@@ -187,7 +193,11 @@ describe("prepareStoreQuery", () => {
         ...INPUT,
         fields: [
           ...INPUT.fields,
-          { ...fieldOf("vegan"), kind: "boolean", store: { filterable: true } },
+          {
+            ...buildField("vegan"),
+            kind: "boolean",
+            store: { filterable: true },
+          },
         ],
       },
       undefined,
@@ -206,7 +216,9 @@ describe("prepareStoreQuery", () => {
     [
       "a field that is not a boolean",
       {
-        fields: [{ ...fieldOf("title"), store: { filterable: true as const } }],
+        fields: [
+          { ...buildField("title"), store: { filterable: true as const } },
+        ],
       },
       /field "title" is filterable, but only a boolean field can be filterable/,
     ],
@@ -215,7 +227,7 @@ describe("prepareStoreQuery", () => {
       {
         fields: [
           {
-            ...fieldOf("vegan"),
+            ...buildField("vegan"),
             kind: "boolean" as const,
             store: { hidden: true as const, filterable: true as const },
           },
@@ -231,7 +243,7 @@ describe("prepareStoreQuery", () => {
           tip: {
             slug: "tip",
             fields: [
-              { ...fieldOf("text"), store: { filterable: true as const } },
+              { ...buildField("text"), store: { filterable: true as const } },
             ],
             areas: [],
           },
@@ -260,11 +272,11 @@ describe("prepareStoreQuery", () => {
       PATH
     )
 
-    expect(await prepare(configured.list)).toEqual({
+    expect(await prepareQuery(configured.list)).toEqual({
       fields: ["title"],
       pagination: { skip: 0, take: 12, order: undefined },
     })
-    expect((await prepare(configured.retrieve)).fields).toEqual([
+    expect((await prepareQuery(configured.retrieve)).fields).toEqual([
       "sections",
       "title",
     ])
@@ -290,7 +302,7 @@ describe("prepareStoreQuery", () => {
 
   it("builds every registered collection's query from its config", () => {
     const registry = prepareRegistry(
-      configWithStore({ list: { defaultLimit: 5 } })
+      buildConfigWithStore({ list: { defaultLimit: 5 } })
     )
 
     expect(registry.collections.recipe.storeQuery.list.config).toMatchObject({
@@ -307,7 +319,7 @@ describe("prepareStoreQuery", () => {
   })
 
   it("still builds the query of a collection kept out of the store", () => {
-    const registry = prepareRegistry(configWithStore(false))
+    const registry = prepareRegistry(buildConfigWithStore(false))
 
     expect(registry.collections.recipe.store).toBe(false)
     expect(registry.collections.recipe.storeQuery.list.config.isList).toBe(true)

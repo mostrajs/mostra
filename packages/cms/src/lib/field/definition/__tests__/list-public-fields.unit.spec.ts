@@ -8,7 +8,7 @@ import { listPublicFields } from "../list-public-fields"
  * @param store - The field's `store` config, if any.
  * @returns The field.
  */
-const fieldOf = (name: string, store?: Field["store"]): Field => ({
+const buildField = (name: string, store?: Field["store"]): Field => ({
   name,
   kind: "text",
   label: name,
@@ -21,10 +21,10 @@ describe("listPublicFields", () => {
   it("keeps the fields the store may answer, in their order, and leaves out a hidden one", () => {
     expect(
       listPublicFields([
-        fieldOf("title"),
-        fieldOf("notes", { hidden: true }),
-        fieldOf("vegan", { filterable: true }),
-        fieldOf("slug"),
+        buildField("title"),
+        buildField("notes", { hidden: true }),
+        buildField("vegan", { filterable: true }),
+        buildField("slug"),
       ])
     ).toEqual(["title", "vegan", "slug"])
   })

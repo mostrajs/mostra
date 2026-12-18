@@ -31,7 +31,9 @@ import { DEFAULT_LINK_POLICY } from "../../../../../../../../shared/sanitize/con
  * @param key - The feature's key.
  * @returns The feature.
  */
-const resolvedOf = (key: RichTextFeatureKey): ResolvedRichTextFeature => {
+const buildResolvedFeature = (
+  key: RichTextFeatureKey
+): ResolvedRichTextFeature => {
   switch (key) {
     case "heading":
       return { key, props: { enabledHeadingSizes: ["h2"] } }
@@ -57,7 +59,7 @@ const buildFieldEditor = (
   const editor = buildEditorFromExtensions(
     buildFieldEditorExtension({
       name: "body",
-      settings: { features: keys.map(resolvedOf) },
+      settings: { features: keys.map(buildResolvedFeature) },
     })
   )
 
@@ -115,14 +117,14 @@ const $readFirstBlock = (): ElementNode => {
  * @param editor - The editor.
  * @param run - What dispatches the command.
  */
-const dispatch = (editor: LexicalEditor, run: () => void) =>
+const applyUpdate = (editor: LexicalEditor, run: () => void) =>
   editor.update(run, { discrete: true })
 
 describe("buildFieldEditorExtension", () => {
   it("applies the formats of the field's features and stops the others, a shortcut's included", () => {
     const editor = buildFieldEditor(["bold"])
 
-    dispatch(editor, () => {
+    applyUpdate(editor, () => {
       editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold")
       editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic")
       editor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline")
@@ -138,7 +140,7 @@ describe("buildFieldEditorExtension", () => {
   it("applies inline code, whose feature key is not Lexical's name of it", () => {
     const editor = buildFieldEditor(["inlineCode"])
 
-    dispatch(editor, () => {
+    applyUpdate(editor, () => {
       editor.dispatchCommand(FORMAT_TEXT_COMMAND, "code")
       editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold")
     })
@@ -155,7 +157,7 @@ describe("buildFieldEditorExtension", () => {
   it("lets a format the field lacks be removed from a stored text", () => {
     const editor = buildFieldEditor(["bold"], ["italic"])
 
-    dispatch(editor, () => {
+    applyUpdate(editor, () => {
       editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic")
     })
 
@@ -165,7 +167,7 @@ describe("buildFieldEditorExtension", () => {
   it("stops a list in a field without lists, and an alignment in any field", () => {
     const editor = buildFieldEditor(["bold"])
 
-    dispatch(editor, () => {
+    applyUpdate(editor, () => {
       editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined)
       editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, "center")
     })
@@ -182,7 +184,7 @@ describe("buildFieldEditorExtension", () => {
   it("makes a bulleted list in a field with the unordered list feature", () => {
     const editor = buildFieldEditor(["unorderedList"])
 
-    dispatch(editor, () => {
+    applyUpdate(editor, () => {
       editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined)
     })
 
@@ -194,7 +196,7 @@ describe("buildFieldEditorExtension", () => {
   it("stops a numbered list in a field with the unordered list feature only", () => {
     const editor = buildFieldEditor(["unorderedList"])
 
-    dispatch(editor, () => {
+    applyUpdate(editor, () => {
       editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined)
     })
 
@@ -215,7 +217,7 @@ describe("buildFieldEditorExtension", () => {
     (_name, features, types) => {
       const editor = buildFieldEditor([...features])
 
-      dispatch(editor, () => {
+      applyUpdate(editor, () => {
         editor.dispatchCommand(INSERT_HORIZONTAL_RULE_COMMAND, undefined)
       })
 
@@ -243,7 +245,7 @@ describe("buildFieldEditorExtension", () => {
             children: [{ type: "horizontalrule", version: 1 }],
           },
         }),
-        settings: { features: [resolvedOf("bold")] },
+        settings: { features: [buildResolvedFeature("bold")] },
       })
     )
 
@@ -264,7 +266,7 @@ describe("buildFieldEditorExtension", () => {
   ] as const)("makes %s only when it may", (_name, features, url, made) => {
     const editor = buildFieldEditor([...features])
 
-    dispatch(editor, () => {
+    applyUpdate(editor, () => {
       editor.dispatchCommand(TOGGLE_LINK_COMMAND, url)
     })
 

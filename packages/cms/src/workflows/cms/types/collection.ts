@@ -12,4 +12,6 @@ export type CollectionOptions = {
   slug: string
   /** Whether its documents have drafts and versions. */
   drafts: boolean
+  /** Whether it holds one document. */
+  singleton: boolean
 }

@@ -1,4 +1,4 @@
-import { normalizeEmptyValue } from "../../utils/normalize-empty-value"
+import { normalizeEmptyValue } from "../../field/utils/normalize-empty-value"
 
 /**
  * Turns every emptied input of a document or of one block into `null`. An area stays a list, an empty one

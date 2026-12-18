@@ -16,7 +16,7 @@ import {
  * @param fields - The first section's layout.
  * @returns The collection, as the Admin reads it.
  */
-const collectionWith = (fields: LayoutItemConfig[]) => {
+const buildCollection = (fields: LayoutItemConfig[]) => {
   const config = buildTestConfig()
   const recipeConfig = config.collections[0]
   const laidOut = collectLayoutNames(fields)
@@ -41,13 +41,13 @@ const collectionWith = (fields: LayoutItemConfig[]) => {
 describe("getCreateFields", () => {
   it("shows the fields required always or at publish", () => {
     expect(
-      getCreateFields(collectionWith(["servings"])).map(({ name }) => name)
+      getCreateFields(buildCollection(["servings"])).map(({ name }) => name)
     ).toEqual(["title", "notes"])
   })
 
   it("adds the other fields of a component node that edits a required one", () => {
     const names = getCreateFields(
-      collectionWith([
+      buildCollection([
         {
           type: "component",
           component: "pair",
@@ -66,7 +66,7 @@ describe("getCreateFields", () => {
 
 describe("the values of the create form", () => {
   /** The recipe whose difficulty, on a column that is not nullable, is shown beside the notes. */
-  const withDifficulty = collectionWith([
+  const withDifficulty = buildCollection([
     {
       type: "component",
       component: "pair",
@@ -81,7 +81,7 @@ describe("the values of the create form", () => {
    * @param changes - What the editor changed since the form opened.
    * @returns The body to send, or the errors by field.
    */
-  const checkForm = (
+  const validateForm = (
     collection: ClientCollection,
     changes: Record<string, unknown>
   ) => {
@@ -107,23 +107,25 @@ describe("the values of the create form", () => {
 
   it("sends an empty field as null, and leaves out those it does not show", () => {
     expect(
-      checkForm(collectionWith(["servings"]), { notes: "Simmer" })
+      validateForm(buildCollection(["servings"]), { notes: "Simmer" })
     ).toEqual({ body: { title: null, notes: "Simmer" } })
   })
 
   it("refuses a default the editor emptied on a column that is not nullable", () => {
     expect(
-      checkForm(withDifficulty, { notes: "Simmer", difficulty: "" })
+      validateForm(withDifficulty, { notes: "Simmer", difficulty: "" })
     ).toEqual({ errors: ["difficulty: Required"] })
   })
 
   it("refuses a required slug left empty", () => {
-    const collection = collectionWith(["servings"])
+    const collection = buildCollection(["servings"])
     const fields = collection.fields.map((field) =>
       field.kind === "slug" ? { ...field, required: "always" as const } : field
     )
 
-    expect(checkForm({ ...collection, fields }, { notes: "Simmer" })).toEqual({
+    expect(
+      validateForm({ ...collection, fields }, { notes: "Simmer" })
+    ).toEqual({
       errors: ["slug: Required"],
     })
   })

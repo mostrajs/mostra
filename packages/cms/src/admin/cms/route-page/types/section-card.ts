@@ -1,6 +1,6 @@
 import type { RegistryArea } from "../../../../lib/area/types/area"
 import type { Field } from "../../../../lib/field/types/field"
-import type { DocumentFieldSection } from "../../common/utils/section-document-fields"
+import type { DocumentFieldSection } from "../../common/layout/utils/build-document-field-sections"
 
 /**
  * One card of a singleton on its route's page: a section of the singleton's form, and the fields and

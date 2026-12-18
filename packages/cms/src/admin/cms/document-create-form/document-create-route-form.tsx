@@ -1,6 +1,6 @@
 import { RouteFocusModal, useRouteModal } from "@medusajs/dashboard/components"
 import type { ClientCollection } from "../../../lib/collection/types/collection"
-import { buildPath } from "../common/utils/build-path"
+import { buildPath } from "../common/route/utils/build-path"
 import { DocumentCreateForm } from "./document-create-form"
 
 type DocumentCreateRouteFormProps = {

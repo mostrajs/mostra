@@ -66,7 +66,7 @@ const defineDocumentModel = (
  * @param documentModel - The model the recipe collection uses.
  * @returns The config.
  */
-const configWithModel = (
+const buildConfigWithModel = (
   documentModel: ReturnType<typeof defineDocumentModel>
 ): Config => {
   const config = buildTestConfig()
@@ -160,11 +160,11 @@ describe("prepareRegistry", () => {
 
   it("makes a field a publish needs required always in a collection without drafts", () => {
     const { tag, recipe } = prepareRegistry(buildTestConfig()).collections
-    const required = (fields: typeof tag.fields, name: string) =>
+    const findRequiredMode = (fields: typeof tag.fields, name: string) =>
       fields.find((field) => field.name === name)?.required
 
-    expect(required(tag.fields, "description")).toBe("always")
-    expect(required(recipe.fields, "title")).toBe("publish")
+    expect(findRequiredMode(tag.fields, "description")).toBe("always")
+    expect(findRequiredMode(recipe.fields, "title")).toBe("publish")
   })
 
   it("turns a collection's drafts on with drafts: true, and off with false", () => {
@@ -402,12 +402,12 @@ describe("prepareRegistry", () => {
 
   it("works out from the schemas when a field must be filled", () => {
     const { fields } = prepareRegistry(buildTestConfig()).collections.recipe
-    const required = (name: string) =>
+    const findRequiredMode = (name: string) =>
       fields.find((field) => field.name === name)?.required
 
-    expect(required("notes")).toBe("always")
-    expect(required("title")).toBe("publish")
-    expect(required("servings")).toBeUndefined()
+    expect(findRequiredMode("notes")).toBe("always")
+    expect(findRequiredMode("title")).toBe("publish")
+    expect(findRequiredMode("servings")).toBeUndefined()
   })
 
   it("makes a field required always when its every-save schema refuses an empty value", () => {
@@ -467,12 +467,12 @@ describe("prepareRegistry", () => {
 
   it("tells a slug built by normalizeSlug from one built by its own transform", () => {
     const config = buildTestConfig()
-    const slug = () =>
+    const findSlugTransform = () =>
       prepareRegistry(config).collections.recipe.fields.find(
         ({ name }) => name === "slug"
       )?.transform
 
-    expect(slug()).toBe("default")
+    expect(findSlugTransform()).toBe("default")
 
     config.collections[0].fields!.slug = {
       type: "slug",
@@ -481,7 +481,7 @@ describe("prepareRegistry", () => {
       serverTransform: (text) => text,
     }
 
-    expect(slug()).toBe("custom")
+    expect(findSlugTransform()).toBe("custom")
   })
 
   it("builds the fields the config lists, in its order", () => {
@@ -535,14 +535,18 @@ describe("prepareRegistry", () => {
 
   it("takes each field's type, label and options from its config", () => {
     const { fields } = prepareRegistry(buildTestConfig()).collections.recipe
-    const field = (name: string) => fields.find((each) => each.name === name)
+    const findField = (name: string) =>
+      fields.find((each) => each.name === name)
 
-    expect(field("cover")).toMatchObject({
+    expect(findField("cover")).toMatchObject({
       kind: "media",
       label: "Cover",
     })
-    expect(field("notes")).toMatchObject({ kind: "text", input: "textarea" })
-    expect(field("difficulty")).toMatchObject({
+    expect(findField("notes")).toMatchObject({
+      kind: "text",
+      input: "textarea",
+    })
+    expect(findField("difficulty")).toMatchObject({
       kind: "select",
       options: [
         { value: "easy", label: "Easy" },
@@ -559,11 +563,18 @@ describe("prepareRegistry", () => {
       options: { hook: "covers" },
     }
     const { fields } = prepareRegistry(config).collections.recipe
-    const field = (name: string) => fields.find((each) => each.name === name)
+    const findField = (name: string) =>
+      fields.find((each) => each.name === name)
 
-    expect(field("status")).toMatchObject({ kind: "select", clearable: true })
-    expect(field("cover")).toMatchObject({ kind: "combobox", clearable: true })
-    expect(field("difficulty")).toMatchObject({ clearable: false })
+    expect(findField("status")).toMatchObject({
+      kind: "select",
+      clearable: true,
+    })
+    expect(findField("cover")).toMatchObject({
+      kind: "combobox",
+      clearable: true,
+    })
+    expect(findField("difficulty")).toMatchObject({ clearable: false })
   })
 
   it("takes from the config that a field cannot be emptied", () => {
@@ -633,7 +644,7 @@ describe("prepareRegistry", () => {
   })
 
   it("takes admin.clearable with multiple on a column that takes no null, as it has no effect there", () => {
-    const config = configWithModel(
+    const config = buildConfigWithModel(
       defineDocumentModel("test_tagged", { columns: { tags: model.array() } })
     )
     config.collections[0].fields!.tags = {
@@ -885,21 +896,24 @@ describe("prepareRegistry", () => {
 
   it("records a component node in a section, a tab and a collapsible as the config writes it", () => {
     const config = buildTestConfig()
-    const node = (fields: string[]) =>
+    const buildComponentNode = (fields: string[]) =>
       ({ type: "component", component: "pair", fields }) as const
     const fields: LayoutItemConfig[] = [
-      node(["title", "servings"]),
+      buildComponentNode(["title", "servings"]),
       {
         type: "tabs",
         tabs: [
-          { label: "Kitchen", fields: [node(["vegan", "difficulty"])] },
+          {
+            label: "Kitchen",
+            fields: [buildComponentNode(["vegan", "difficulty"])],
+          },
           {
             label: "More",
             fields: [
               {
                 type: "collapsible",
                 label: "Notes",
-                fields: [node(["notes", "labels"])],
+                fields: [buildComponentNode(["notes", "labels"])],
               },
             ],
           },
@@ -934,12 +948,12 @@ describe("prepareRegistry", () => {
 
   it("locks a slug on the document page unless its field turns the lock off", () => {
     const config = buildTestConfig()
-    const lockOf = () =>
+    const findLockOnEdit = () =>
       prepareRegistry(config).collections.recipe.fields.find(
         ({ name }) => name === "slug"
       )?.lockOnEdit
 
-    expect(lockOf()).toBe(true)
+    expect(findLockOnEdit()).toBe(true)
 
     config.collections[0].fields!.slug = {
       type: "slug",
@@ -948,7 +962,7 @@ describe("prepareRegistry", () => {
       admin: { lockOnEdit: false },
     }
 
-    expect(lockOf()).toBe(false)
+    expect(findLockOnEdit()).toBe(false)
   })
 
   it("stops at the first problem", () => {
@@ -2175,12 +2189,12 @@ describe("prepareRegistry", () => {
 describe("prepareRegistry, on the columns the plugin writes", () => {
   it("accepts a model holding them all", () => {
     expect(
-      findRegistryError(configWithModel(defineDocumentModel("test_doc")))
+      findRegistryError(buildConfigWithModel(defineDocumentModel("test_doc")))
     ).toBe("")
   })
 
   it("builds a slug with normalizeSlug unless the field brings its own transform", () => {
-    const custom = (text: string) => `custom-${text.length}`
+    const formatCustomSlug = (text: string) => `custom-${text.length}`
     const config = buildTestConfig()
 
     expect(prepareRegistry(config).collections.recipe.slugTransforms).toEqual({
@@ -2191,11 +2205,11 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
       type: "slug",
       label: "Slug",
       from: "title",
-      serverTransform: custom,
+      serverTransform: formatCustomSlug,
     }
 
     expect(prepareRegistry(config).collections.recipe.slugTransforms.slug).toBe(
-      custom
+      formatCustomSlug
     )
   })
 
@@ -2268,7 +2282,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
   })
 
   it("refuses a component node owning a unique field", () => {
-    const config = configWithModel(
+    const config = buildConfigWithModel(
       defineDocumentModel("test_unique_doc", {
         columns: {
           code: model.text().unique().nullable(),
@@ -2307,7 +2321,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
       columns: { [name]: model.number().nullable() },
     })
 
-    expect(findRegistryError(configWithModel(documentModel))).toContain(
+    expect(findRegistryError(buildConfigWithModel(documentModel))).toContain(
       `needs a "${name}"`
     )
   })
@@ -2319,7 +2333,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
       },
     })
 
-    expect(findRegistryError(configWithModel(documentModel))).toContain(
+    expect(findRegistryError(buildConfigWithModel(documentModel))).toContain(
       '"mostra_status" must be an enum of draft and published'
     )
   })
@@ -2329,7 +2343,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
       columns: { metadata: model.text().nullable() },
     })
 
-    expect(findRegistryError(configWithModel(documentModel))).toContain(
+    expect(findRegistryError(buildConfigWithModel(documentModel))).toContain(
       '"metadata" must be a json column'
     )
   })
@@ -2337,14 +2351,14 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
   it("refuses an id without a prefix", () => {
     const documentModel = defineDocumentModel("test_doc", { prefix: "" })
 
-    expect(findRegistryError(configWithModel(documentModel))).toContain(
+    expect(findRegistryError(buildConfigWithModel(documentModel))).toContain(
       'collection "recipe": the id of TestDoc needs a prefix'
     )
   })
 
   it("refuses a table under the prefix of Mostra's packages", () => {
     expect(
-      findRegistryError(configWithModel(defineDocumentModel("mostra_doc")))
+      findRegistryError(buildConfigWithModel(defineDocumentModel("mostra_doc")))
     ).toContain('collection "recipe": the table "mostra_doc" of MostraDoc')
   })
 
@@ -2353,7 +2367,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
       columns: { mostra_rank: model.number().nullable() },
     })
 
-    expect(findRegistryError(configWithModel(documentModel))).toContain(
+    expect(findRegistryError(buildConfigWithModel(documentModel))).toContain(
       'collection "recipe": "mostra_rank" of TestDoc starts with "mostra_"'
     )
   })
@@ -2418,7 +2432,7 @@ const defineKitModels = ({
  * @param models - The models from `defineKitModels`.
  * @returns The config.
  */
-const kitConfig = ({
+const buildKitConfig = ({
   Kit,
   KitBlock,
 }: ReturnType<typeof defineKitModels>): Config => ({
@@ -2495,7 +2509,7 @@ describe("prepareRegistry, on blocks and areas", () => {
   })
 
   it("leaves a collection without areas without an area link", () => {
-    const config = configWithModel(defineDocumentModel("test_doc"))
+    const config = buildConfigWithModel(defineDocumentModel("test_doc"))
 
     expect(prepareRegistry(config).collections.recipe).toMatchObject({
       areas: [],
@@ -2504,7 +2518,7 @@ describe("prepareRegistry, on blocks and areas", () => {
   })
 
   it("needs no area model for a config without areas or blocks", () => {
-    const config = configWithModel(defineDocumentModel("test_doc"))
+    const config = buildConfigWithModel(defineDocumentModel("test_doc"))
     delete config.blocks
 
     expect(prepareRegistry(config)).toMatchObject({
@@ -2584,7 +2598,7 @@ describe("prepareRegistry, on blocks and areas", () => {
   })
 
   it("accepts a kit whose models are tied as the plugin expects", () => {
-    expect(findRegistryError(kitConfig(defineKitModels()))).toBe("")
+    expect(findRegistryError(buildKitConfig(defineKitModels()))).toBe("")
   })
 
   it.each<[string, (config: Config) => void, string]>([
@@ -2945,9 +2959,9 @@ describe("prepareRegistry, on blocks and areas", () => {
       'block "kit_block": id prefix "tkit" is already used by collection "kit"',
     ],
   ])("refuses %s", (_name, options, expected) => {
-    expect(findRegistryError(kitConfig(defineKitModels(options)))).toContain(
-      expected
-    )
+    expect(
+      findRegistryError(buildKitConfig(defineKitModels(options)))
+    ).toContain(expected)
   })
 })
 
@@ -2992,16 +3006,17 @@ describe("prepareRegistry, on media", () => {
 
   it("describes a media field with its settings, JPG, PNG and WebP its picker's types by default", () => {
     const { fields } = prepareRegistry(buildTestConfig()).collections.recipe
-    const field = (name: string) => fields.find((each) => each.name === name)
+    const findField = (name: string) =>
+      fields.find((each) => each.name === name)
 
-    expect(field("cover")).toMatchObject({
+    expect(findField("cover")).toMatchObject({
       kind: "media",
       stores: "id",
       mimeTypes: ["image/jpeg", "image/png", "image/webp"],
       multiple: false,
       max: undefined,
     })
-    expect(field("gallery")).toMatchObject({
+    expect(findField("gallery")).toMatchObject({
       kind: "media",
       stores: "id",
       mimeTypes: ["image/png", "application/pdf"],
@@ -3193,13 +3208,13 @@ describe("prepareRegistry, on links", () => {
    * @param config - The config.
    * @returns The links.
    */
-  const linksOf = (config: Config) =>
+  const findLinkPolicy = (config: Config) =>
     prepareRegistry(config).collections.recipe.fields.find(
       ({ name }) => name === "cover"
     )?.linkPolicy
 
   it("gives a url field the default links, then the config's, then its own over them", () => {
-    expect(linksOf(buildLinkConfig())).toEqual({
+    expect(findLinkPolicy(buildLinkConfig())).toEqual({
       protocols: ["http", "https", "mailto", "tel"],
       relative: true,
     })
@@ -3207,7 +3222,7 @@ describe("prepareRegistry, on links", () => {
     const withConfigLinks = buildLinkConfig()
     withConfigLinks.linkPolicy = { protocols: ["https"] }
 
-    expect(linksOf(withConfigLinks)).toEqual({
+    expect(findLinkPolicy(withConfigLinks)).toEqual({
       protocols: ["https"],
       relative: true,
     })
@@ -3215,7 +3230,7 @@ describe("prepareRegistry, on links", () => {
     const withOwnLinks = buildLinkConfig({ relative: false })
     withOwnLinks.linkPolicy = { protocols: ["https"] }
 
-    expect(linksOf(withOwnLinks)).toEqual({
+    expect(findLinkPolicy(withOwnLinks)).toEqual({
       protocols: ["https"],
       relative: false,
     })
@@ -3325,7 +3340,7 @@ describe("prepareRegistry, on rich text", () => {
    * @param config - The config.
    * @returns The field.
    */
-  const fieldOf = (config: Config) =>
+  const findCoverField = (config: Config) =>
     prepareRegistry(config).collections.recipe.fields.find(
       ({ name }) => name === "cover"
     )
@@ -3358,7 +3373,7 @@ describe("prepareRegistry, on rich text", () => {
   ]
 
   it("gives a richtext field the built-in features, headings h2 to h4 and the default links", () => {
-    const field = fieldOf(buildRichTextConfig())
+    const field = findCoverField(buildRichTextConfig())
 
     expect(field).toMatchObject({
       kind: "richtext",
@@ -3377,7 +3392,7 @@ describe("prepareRegistry, on rich text", () => {
       ],
     }
 
-    expect(fieldOf(withConfig)?.features).toEqual([
+    expect(findCoverField(withConfig)?.features).toEqual([
       { key: "bold", props: {} },
       {
         key: "link",
@@ -3393,7 +3408,9 @@ describe("prepareRegistry, on rich text", () => {
     const withOwn = buildRichTextConfig({ features: [ItalicFeature()] })
     withOwn.richText = { features: [BoldFeature()] }
 
-    expect(fieldOf(withOwn)?.features).toEqual([{ key: "italic", props: {} }])
+    expect(findCoverField(withOwn)?.features).toEqual([
+      { key: "italic", props: {} },
+    ])
   })
 
   it("resolves a link feature's policy over the default one, leaving the config's to url fields", () => {
@@ -3402,7 +3419,7 @@ describe("prepareRegistry, on rich text", () => {
     })
     config.linkPolicy = { protocols: ["mailto"], relative: false }
 
-    expect(fieldOf(config)?.features).toEqual([
+    expect(findCoverField(config)?.features).toEqual([
       {
         key: "link",
         props: { linkPolicy: { protocols: ["https"], relative: true } },
@@ -3412,7 +3429,7 @@ describe("prepareRegistry, on rich text", () => {
     const withoutOwn = buildRichTextConfig()
     withoutOwn.linkPolicy = { protocols: ["mailto"], relative: false }
 
-    expect(fieldOf(withoutOwn)?.features).toEqual(DEFAULT_FEATURES)
+    expect(findCoverField(withoutOwn)?.features).toEqual(DEFAULT_FEATURES)
   })
 
   it("gives the config's features function the built-in features", () => {
@@ -3422,7 +3439,7 @@ describe("prepareRegistry, on rich text", () => {
         defaultFeatures.filter((feature) => feature.key !== "link"),
     }
 
-    expect(fieldOf(config)?.features).toEqual(
+    expect(findCoverField(config)?.features).toEqual(
       DEFAULT_FEATURES.filter((feature) => feature.key !== "link")
     )
   })
@@ -3471,7 +3488,9 @@ describe("prepareRegistry, on rich text", () => {
       ],
     })
 
-    expect(fieldOf(config)?.features?.map((feature) => feature.key)).toEqual([
+    expect(
+      findCoverField(config)?.features?.map((feature) => feature.key)
+    ).toEqual([
       "bold",
       "italic",
       "underline",
@@ -3489,7 +3508,9 @@ describe("prepareRegistry, on rich text", () => {
       "heading",
     ])
     expect(
-      fieldOf(config)?.features?.find((feature) => feature.key === "heading")
+      findCoverField(config)?.features?.find(
+        (feature) => feature.key === "heading"
+      )
     ).toEqual({ key: "heading", props: { enabledHeadingSizes: ["h3"] } })
   })
 
@@ -3499,13 +3520,13 @@ describe("prepareRegistry, on rich text", () => {
       features: [HeadingFeature({ enabledHeadingSizes: ["h4", "h2", "h4"] })],
     })
 
-    expect(fieldOf(all)?.features).toEqual([
+    expect(findCoverField(all)?.features).toEqual([
       {
         key: "heading",
         props: { enabledHeadingSizes: ["h1", "h2", "h3", "h4", "h5", "h6"] },
       },
     ])
-    expect(fieldOf(some)?.features).toEqual([
+    expect(findCoverField(some)?.features).toEqual([
       { key: "heading", props: { enabledHeadingSizes: ["h2", "h4"] } },
     ])
   })
@@ -3521,7 +3542,7 @@ describe("prepareRegistry, on rich text", () => {
       ],
     })
 
-    expect(fieldOf(config)?.features).toEqual([
+    expect(findCoverField(config)?.features).toEqual([
       { key: "underline", props: {} },
       { key: "strikethrough", props: {} },
       { key: "inlineCode", props: {} },
@@ -3539,7 +3560,7 @@ describe("prepareRegistry, on rich text", () => {
       ],
     })
 
-    expect(fieldOf(config)?.features).toEqual([
+    expect(findCoverField(config)?.features).toEqual([
       { key: "markdownShortcuts", props: {} },
       { key: "fullScreen", props: {} },
       { key: "dragHandle", props: {} },
@@ -3551,7 +3572,7 @@ describe("prepareRegistry, on rich text", () => {
       features: [HeadingFeature({ enabledHeadingSizes: [] })],
     })
 
-    expect(fieldOf(config)?.features).toEqual([
+    expect(findCoverField(config)?.features).toEqual([
       { key: "heading", props: { enabledHeadingSizes: [] } },
     ])
   })
@@ -3741,7 +3762,7 @@ describe("prepareRegistry, on rich text", () => {
   })
 
   it("refuses a richtext field on a searchable column", () => {
-    const config = configWithModel(
+    const config = buildConfigWithModel(
       defineDocumentModel("test_searchable_body", {
         columns: { body: model.text().searchable().nullable() },
       })
@@ -3762,12 +3783,12 @@ describe("prepareRegistry, on rich text", () => {
      * @param config - The config.
      * @returns The keys.
      */
-    const keysOf = (config: Config) =>
-      fieldOf(config)?.features?.map(({ key }) => key)
+    const listFeatureKeys = (config: Config) =>
+      findCoverField(config)?.features?.map(({ key }) => key)
 
-    expect(keysOf(buildRichTextConfig())).not.toContain("markdownView")
+    expect(listFeatureKeys(buildRichTextConfig())).not.toContain("markdownView")
     expect(
-      keysOf(
+      listFeatureKeys(
         buildRichTextConfig({
           features: ({
             defaultFeatures,
@@ -3797,7 +3818,7 @@ const textOf =
  * @param key - The key.
  * @returns The translation.
  */
-const translationOf = (key: string) => ({
+const buildTranslation = (key: string) => ({
   type: "translation",
   key,
   ns: "cms-test",
@@ -3820,7 +3841,7 @@ describe("prepareRegistry, on the Admin's texts", () => {
 
     expect(fields.find(({ name }) => name === "title")?.label).toBe("Title")
     expect(fields.find(({ name }) => name === "servings")?.label).toEqual(
-      translationOf("recipe.servings")
+      buildTranslation("recipe.servings")
     )
     expect(fields.find(({ name }) => name === "cooked_at")?.label).toEqual({
       type: "translation",
@@ -3891,41 +3912,41 @@ describe("prepareRegistry, on the Admin's texts", () => {
     const prepared = registry.collections.recipe
 
     expect(prepared.labels).toEqual({
-      singular: translationOf("recipe.singular"),
+      singular: buildTranslation("recipe.singular"),
       plural: "Recipes",
     })
     expect(prepared.admin.description).toEqual(
-      translationOf("recipe.description")
+      buildTranslation("recipe.description")
     )
     expect(prepared.admin.actions.at(-1)).toEqual({
       type: "link",
-      label: translationOf("recipe.import"),
+      label: buildTranslation("recipe.import"),
       to: "/import",
     })
     expect(
       prepared.fields.find(({ name }) => name === "title")?.description
-    ).toEqual(translationOf("fields.titleHint"))
+    ).toEqual(buildTranslation("fields.titleHint"))
     expect(
       prepared.fields.find(({ name }) => name === "difficulty")?.options
     ).toEqual([
-      { value: "easy", label: translationOf("difficulty.easy") },
+      { value: "easy", label: buildTranslation("difficulty.easy") },
       { value: "hard", label: "Hard" },
     ])
-    expect(prepared.areas[0].label).toEqual(translationOf("recipe.sections"))
+    expect(prepared.areas[0].label).toEqual(buildTranslation("recipe.sections"))
     expect(prepared.admin.sections[0]).toMatchObject({
-      label: translationOf("recipe.main"),
+      label: buildTranslation("recipe.main"),
       fields: [
         {
           type: "tabs",
           tabs: [
-            { label: translationOf("recipe.tab"), fields: ["title"] },
+            { label: buildTranslation("recipe.tab"), fields: ["title"] },
             {
               label: "Other",
               fields: [
                 {
                   type: "group",
-                  label: translationOf("recipe.group"),
-                  description: translationOf("recipe.groupHint"),
+                  label: buildTranslation("recipe.group"),
+                  description: buildTranslation("recipe.groupHint"),
                   fields: ["slug"],
                 },
               ],
@@ -3935,9 +3956,9 @@ describe("prepareRegistry, on the Admin's texts", () => {
       ],
     })
     expect(registry.blocks.step).toMatchObject({
-      labels: { singular: translationOf("step.singular"), plural: "Steps" },
-      areas: [{ name: "tips", label: translationOf("step.tips") }],
-      admin: { sections: [{ label: translationOf("step.main") }] },
+      labels: { singular: buildTranslation("step.singular"), plural: "Steps" },
+      areas: [{ name: "tips", label: buildTranslation("step.tips") }],
+      admin: { sections: [{ label: buildTranslation("step.main") }] },
     })
   })
 
@@ -4167,7 +4188,7 @@ describe("prepareRegistry, on relationships", () => {
    *
    * @returns The config, the referrer's collection last.
    */
-  const configWithRelation = (): Config => {
+  const buildConfigWithRelation = (): Config => {
     const config = buildTestConfig()
     config.collections.push(
       {
@@ -4197,8 +4218,8 @@ describe("prepareRegistry, on relationships", () => {
   }
 
   it("prepares a relationship on a belongsTo's key, with its target and hook", () => {
-    const referrer =
-      prepareRegistry(configWithRelation()).collections.rel_referrer
+    const referrer = prepareRegistry(buildConfigWithRelation()).collections
+      .rel_referrer
 
     expect(referrer.fields).toEqual([
       expect.objectContaining({
@@ -4212,7 +4233,7 @@ describe("prepareRegistry, on relationships", () => {
   })
 
   it("lets the table show a relationship's key", () => {
-    const config = configWithRelation()
+    const config = buildConfigWithRelation()
     config.collections.at(-1)!.admin = {
       ...config.collections.at(-1)!.admin,
       useAsTitle: "target_id",
@@ -4223,7 +4244,7 @@ describe("prepareRegistry, on relationships", () => {
   })
 
   it("takes a required relationship whose schema refuses null", () => {
-    const config = configWithRelation()
+    const config = buildConfigWithRelation()
     config.collections.push({
       slug: "rel_required",
       model: RelRequired,
@@ -4378,7 +4399,7 @@ describe("prepareRegistry, on relationships", () => {
       'field "title" is a relationship, which a block cannot hold',
     ],
   ])("refuses %s", (_name, breakConfig, expected) => {
-    const config = configWithRelation()
+    const config = buildConfigWithRelation()
     breakConfig(config)
 
     expect(findRegistryError(config)).toContain(expected)

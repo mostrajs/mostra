@@ -61,7 +61,7 @@ the rest of its tables. The text here keeps the names it was built with.
   section, then each repeater as an `AreaBlocks`; none at `maxDepth`.
 - `src/admin/cms/document-edit-form/document-edit-form.tsx` - a collection's section draws its fields,
   then the areas it names; an area no section names follows as a section of its own. The split comes
-  from `sectionDocumentFields` (`src/admin/cms/common/utils/section-document-fields.ts`), a pure function
+  from `buildDocumentFieldSections` (`src/admin/cms/common/layout/utils/build-document-field-sections.ts`), a pure function
   of the collection, its fields and its areas.
 - `src/lib/layout/sections/validate-field-sections.ts` - `validateFieldSections` checks that each section
   names fields and areas that exist, each in one section at most; it does not check that every field is in a
@@ -148,7 +148,7 @@ sub-spec adds it). `validateBlockSectionKeys` refuses `position` and `key` and n
 already checks a collection's sections against its areas: each named area exists and sits in one
 section.
 
-In the Admin, `sectionDocumentFields` takes the sections instead of the collection, so a block splits its
+In the Admin, `buildDocumentFieldSections` takes the sections instead of the collection, so a block splits its
 fields and areas the way a collection does. `BlockContent` draws a section's fields, then its areas
 through `AreaBlocks`, then the areas no section names. `maxDepth` still hides a block's areas at the last
 level, wherever they stand.
@@ -223,7 +223,7 @@ migration, no backfill: rows, store responses and version snapshots key a block'
 | A version saved before the rename | Opens and restores as before | `admin-cms-documents` versions cases, unchanged |
 | A block section names an area of another block | The start stops, naming the section and the area | Registry unit test |
 | A block section names an area at `maxDepth` | The section draws its fields; the area is hidden at that level, as today | Admin check by the user |
-| A block section of areas alone | Kept, drawn as the areas' heading and lists | `sectionDocumentFields` unit test |
+| A block section of areas alone | Kept, drawn as the areas' heading and lists | `buildDocumentFieldSections` unit test |
 | A block with sections leaves a field out | The start stops, naming the block and the fields | Registry unit test |
 | A block section with `position` or `key` | Refused | Registry unit test |
 
@@ -283,8 +283,8 @@ pages open and save.
 **Prerequisites:** Phase 1.
 
 **Exit gate:** registry unit tests (a block section's areas, `position` and `key` refused) and
-`sectionDocumentFields` unit tests in a new
-`src/admin/cms/common/utils/__tests__/section-document-fields.unit.spec.ts` (a block's sections with
+`buildDocumentFieldSections` unit tests in a new
+`src/admin/cms/common/layout/utils/__tests__/build-document-field-sections.unit.spec.ts` (a block's sections with
 areas, a section of areas alone, an area in no section); the validation commands; an area placed between two sections of a block in the test
 module, and hidden at `maxDepth`, checked in the Admin by the user.
 
@@ -310,7 +310,7 @@ module, and hidden at `maxDepth`, checked in the Admin by the user.
      `src/lib/collection/` (`types/collection.ts`, `store/prepare-store-query.ts`), `src/workflows/cms/steps/`
      (`list-cms-collections`, `get-cms-document`, `prepare-cms-version-snapshot`,
      `validate-cms-document`), `src/admin/cms/` (`area-blocks`, `document-edit-form/config.ts`,
-     `document-version-view`, `common/utils/build-document-value.ts`),
+     `document-version-view`, `common/document-form/utils/build-document-value.ts`),
      `src/admin-extensions/types/document-value.ts`'s comment, their `__tests__`,
      `src/lib/registry/definition/__tests__/prepare-registry.unit.spec.ts`,
      `src/admin/utils/__tests__/translate-collection-list.unit.spec.ts`, and

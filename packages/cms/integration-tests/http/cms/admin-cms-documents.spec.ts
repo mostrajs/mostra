@@ -306,7 +306,7 @@ medusaIntegrationTestRunner({
          * @param query - The query string.
          * @returns The titles, sorted.
          */
-        const titlesOf = async (query: string): Promise<string[]> => {
+        const listTitles = async (query: string): Promise<string[]> => {
           const headers = await createAdminHeaders(getContainer())
           const response = await api.get(
             `/admin/cms/collections/recipe/documents?${query}`,
@@ -338,14 +338,14 @@ medusaIntegrationTestRunner({
         ])("filters by %s", async (_name, query, titles) => {
           await seedFilterValues()
 
-          expect(await titlesOf(query)).toEqual(titles)
+          expect(await listTitles(query)).toEqual(titles)
         })
 
         it("filters by a relationship's id", async () => {
           const ids = await seedFilterValues()
 
           expect(
-            await titlesOf(`filters[related_recipe_id]=${ids["Tomato soup"]}`)
+            await listTitles(`filters[related_recipe_id]=${ids["Tomato soup"]}`)
           ).toEqual(["Pea soup"])
         })
 
@@ -2123,17 +2123,17 @@ medusaIntegrationTestRunner({
           "/admin/cms/collections/recipe/documents",
           headers
         )
-        const listed = (id: string) =>
+        const findListedDocument = (id: string) =>
           list.data.documents.find(
             (document: { id: string }) => document.id === id
           )
 
-        expect(listed(published)).toMatchObject({
+        expect(findListedDocument(published)).toMatchObject({
           title: "Bean stew",
           mostra_published_version: 2,
           mostra_has_unpublished_changes: true,
         })
-        expect(listed(draft)).toMatchObject({
+        expect(findListedDocument(draft)).toMatchObject({
           title: "Pie",
           mostra_published_version: null,
         })

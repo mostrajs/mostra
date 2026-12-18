@@ -10,7 +10,7 @@ const WHERE = 'collection "page": field "title" label'
  * @param translationNs - The config's namespace.
  * @returns The error's message, or `""`.
  */
-const errorOf = (text: unknown, translationNs?: string): string => {
+const findErrorMessage = (text: unknown, translationNs?: string): string => {
   try {
     prepareConfigText(text as ConfigText, translationNs, WHERE)
     return ""
@@ -98,6 +98,6 @@ describe("prepareConfigText", () => {
       `${WHERE} must be a text or a function of { t }`,
     ],
   ])("refuses %s, naming its place", (_case, text, translationNs, message) => {
-    expect(errorOf(text, translationNs)).toContain(message)
+    expect(findErrorMessage(text, translationNs)).toContain(message)
   })
 })

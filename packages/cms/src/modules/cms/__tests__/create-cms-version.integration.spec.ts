@@ -12,7 +12,7 @@ jest.setTimeout(60 * 1000)
  * @param overrides - The keys to change.
  * @returns The version's input.
  */
-const versionOf = (
+const buildVersion = (
   overrides: Partial<CreateCmsVersionInput> = {}
 ): CreateCmsVersionInput => ({
   collection: "recipe",
@@ -42,7 +42,7 @@ moduleIntegrationTestRunner<CmsModuleService>({
      * @param documentId - The document's id.
      * @returns Each version's number and whether it is the latest.
      */
-    const versionsOf = async (documentId = "trec_1") =>
+    const listVersions = async (documentId = "trec_1") =>
       (
         await service.listMostraCmsVersions(
           { collection: "recipe", document_id: documentId },
@@ -52,9 +52,9 @@ moduleIntegrationTestRunner<CmsModuleService>({
 
     describe("createCmsVersion", () => {
       it("numbers a document's versions from 1 and keeps the newest one latest", async () => {
-        await service.createCmsVersion(versionOf())
+        await service.createCmsVersion(buildVersion())
         const second = await service.createCmsVersion(
-          versionOf({ changed_fields: ["title"] })
+          buildVersion({ changed_fields: ["title"] })
         )
 
         expect(second).toMatchObject({
@@ -62,30 +62,30 @@ moduleIntegrationTestRunner<CmsModuleService>({
           latest: true,
           changed_fields: ["title"],
         })
-        expect(await versionsOf()).toEqual([
+        expect(await listVersions()).toEqual([
           { version: 1, latest: false },
           { version: 2, latest: true },
         ])
       })
 
       it("numbers each document apart", async () => {
-        await service.createCmsVersion(versionOf())
+        await service.createCmsVersion(buildVersion())
         const other = await service.createCmsVersion(
-          versionOf({ document_id: "trec_2" })
+          buildVersion({ document_id: "trec_2" })
         )
 
         expect(other).toMatchObject({ version: 1, latest: true })
-        expect(await versionsOf()).toEqual([{ version: 1, latest: true }])
+        expect(await listVersions()).toEqual([{ version: 1, latest: true }])
       })
 
       it("keeps one latest version and distinct numbers under two calls at once", async () => {
-        await service.createCmsVersion(versionOf())
+        await service.createCmsVersion(buildVersion())
 
         const results = await Promise.allSettled([
-          service.createCmsVersion(versionOf({ snapshot: { title: "A" } })),
-          service.createCmsVersion(versionOf({ snapshot: { title: "B" } })),
+          service.createCmsVersion(buildVersion({ snapshot: { title: "A" } })),
+          service.createCmsVersion(buildVersion({ snapshot: { title: "B" } })),
         ])
-        const versions = await versionsOf()
+        const versions = await listVersions()
         const numbers = versions.map(({ version }) => version)
 
         // Whether the second call is refused depends on whether the two overlap in the database.
@@ -96,16 +96,16 @@ moduleIntegrationTestRunner<CmsModuleService>({
       })
 
       it("numbers a version after the highest one, when latest was moved back", async () => {
-        const first = await service.createCmsVersion(versionOf())
-        const second = await service.createCmsVersion(versionOf())
+        const first = await service.createCmsVersion(buildVersion())
+        const second = await service.createCmsVersion(buildVersion())
         // One at a time, as the unique index refuses two latest versions even for a moment.
         await service.updateMostraCmsVersions({ id: second.id, latest: false })
         await service.updateMostraCmsVersions({ id: first.id, latest: true })
 
-        const third = await service.createCmsVersion(versionOf())
+        const third = await service.createCmsVersion(buildVersion())
 
         expect(third).toMatchObject({ version: 3, latest: true })
-        expect(await versionsOf()).toEqual([
+        expect(await listVersions()).toEqual([
           { version: 1, latest: false },
           { version: 2, latest: false },
           { version: 3, latest: true },
@@ -113,11 +113,11 @@ moduleIntegrationTestRunner<CmsModuleService>({
       })
 
       it("never gives the number of a deleted version again", async () => {
-        await service.createCmsVersion(versionOf())
-        const second = await service.createCmsVersion(versionOf())
+        await service.createCmsVersion(buildVersion())
+        const second = await service.createCmsVersion(buildVersion())
         await service.softDeleteMostraCmsVersions([second.id])
 
-        const third = await service.createCmsVersion(versionOf())
+        const third = await service.createCmsVersion(buildVersion())
 
         expect(third.version).toBe(3)
       })

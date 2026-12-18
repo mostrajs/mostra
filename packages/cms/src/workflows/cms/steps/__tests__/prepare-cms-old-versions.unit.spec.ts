@@ -21,7 +21,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
  * @param statuses - Each version's status, newest first; the newest is the latest.
  * @returns The versions, numbered down from their count.
  */
-const versionsOf = (statuses: CmsVersionRecord["status"][]) =>
+const buildVersions = (statuses: CmsVersionRecord["status"][]) =>
   statuses.map(
     (status, index) =>
       ({
@@ -64,13 +64,13 @@ const runStep = async (versions: CmsVersionRecord[], max?: number) => {
 
 describe("prepareCmsOldVersionsStep", () => {
   it("keeps every version within the limit", async () => {
-    expect(await runStep(versionsOf(["draft", "published", "draft"]))).toEqual(
-      []
-    )
+    expect(
+      await runStep(buildVersions(["draft", "published", "draft"]))
+    ).toEqual([])
   })
 
   it("picks the oldest over the limit, never the latest published", async () => {
-    const versions = versionsOf([
+    const versions = buildVersions([
       "draft",
       "draft",
       "draft",

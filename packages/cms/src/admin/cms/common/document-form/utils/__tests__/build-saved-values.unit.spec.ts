@@ -1,4 +1,4 @@
-import { pickChangedScopes } from "../../../utils/pick-changed-scopes"
+import { pickChangedScopes } from "../pick-changed-scopes"
 import { buildSavedValues } from "../build-saved-values"
 
 describe("buildSavedValues", () => {

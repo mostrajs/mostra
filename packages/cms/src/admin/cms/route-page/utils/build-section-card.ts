@@ -1,6 +1,6 @@
 import { collectLayoutNames } from "../../../components/manager-form-fields/layout/utils/collect-layout-names"
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
-import type { DocumentFieldSection } from "../../common/utils/section-document-fields"
+import type { DocumentFieldSection } from "../../common/layout/utils/build-document-field-sections"
 import type { SectionCard } from "../types/section-card"
 
 /**

@@ -8,7 +8,7 @@ import type { DocumentRow } from "../../../../../workflows/cms/types/document"
  * @param value - The field's value.
  * @returns The document.
  */
-const documentOf = (id: string, value: unknown): DocumentRow => ({
+const buildDocument = (id: string, value: unknown): DocumentRow => ({
   id,
   mostra_status: "published",
   updated_at: "2026-11-23",
@@ -20,11 +20,11 @@ describe("listPageValues", () => {
     expect(
       listPageValues(
         [
-          documentOf("a", "page_2"),
-          documentOf("b", null),
-          documentOf("c", "page_1"),
-          documentOf("d", "page_2"),
-          documentOf("e", ""),
+          buildDocument("a", "page_2"),
+          buildDocument("b", null),
+          buildDocument("c", "page_1"),
+          buildDocument("d", "page_2"),
+          buildDocument("e", ""),
         ],
         "target_id"
       )
@@ -34,7 +34,7 @@ describe("listPageValues", () => {
   it("takes a list field's values apart", () => {
     expect(
       listPageValues(
-        [documentOf("a", ["x", "y"]), documentOf("b", ["y", "z"])],
+        [buildDocument("a", ["x", "y"]), buildDocument("b", ["y", "z"])],
         "target_id"
       )
     ).toEqual(["x", "y", "z"])

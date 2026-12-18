@@ -23,7 +23,7 @@ medusaIntegrationTestRunner({
      * @param filename - The file's name.
      * @returns The body.
      */
-    const formOf = (content: Buffer, filename = "photo.png") => {
+    const buildForm = (content: Buffer, filename = "photo.png") => {
       const form = new FormData()
       form.append(
         "file",
@@ -47,7 +47,7 @@ medusaIntegrationTestRunner({
         const content = Buffer.from("png bytes")
         const response = await api.post(
           "/admin/cms/media",
-          formOf(content),
+          buildForm(content),
           headers
         )
         const { media } = response.data
@@ -74,7 +74,7 @@ medusaIntegrationTestRunner({
         const { response } = await api
           .post(
             "/admin/cms/media",
-            formOf(Buffer.alloc(10 * 1024 * 1024 + 1)),
+            buildForm(Buffer.alloc(10 * 1024 * 1024 + 1)),
             headers
           )
           .catch((error: { response: unknown }) => error)
@@ -97,7 +97,7 @@ medusaIntegrationTestRunner({
 
       it("refuses a request without an admin session", async () => {
         const { response } = await api
-          .post("/admin/cms/media", formOf(Buffer.from("png bytes")))
+          .post("/admin/cms/media", buildForm(Buffer.from("png bytes")))
           .catch((error: { response: unknown }) => error)
 
         expect(response.status).toBe(401)

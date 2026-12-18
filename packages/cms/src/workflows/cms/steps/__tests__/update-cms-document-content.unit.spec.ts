@@ -41,7 +41,9 @@ const createTestModuleService = () => ({
  * @param service - The test module's service.
  * @returns The container.
  */
-const containerFor = (service: ReturnType<typeof createTestModuleService>) => {
+const buildContainer = (
+  service: ReturnType<typeof createTestModuleService>
+) => {
   const dependencies: Record<string, unknown> = {
     [CMS_MODULE]: { getConfig: () => buildTestConfig() },
     [TEST_CONTENT_MODULE]: service,
@@ -63,7 +65,7 @@ const containerFor = (service: ReturnType<typeof createTestModuleService>) => {
  * @returns Both handlers.
  */
 const getInvokeAndCompensate = () => {
-  type Container = ReturnType<typeof containerFor>
+  type Container = ReturnType<typeof buildContainer>
   const [invoke, compensate] = updateCmsDocumentContentStep as unknown as [
     (
       input: UpdateCmsDocumentContentInput,
@@ -140,7 +142,7 @@ describe("updateCmsDocumentContentStep", () => {
 
     await invoke(
       { collection: "recipe", update: UPDATE, stored: STORED },
-      { container: containerFor(service) }
+      { container: buildContainer(service) }
     )
 
     expect(service.updateTestRecipes).toHaveBeenCalledWith(UPDATE[0].rows)
@@ -152,10 +154,10 @@ describe("updateCmsDocumentContentStep", () => {
 
     const response = await invoke(
       { collection: "recipe", update: UPDATE, stored: STORED },
-      { container: containerFor(service) }
+      { container: buildContainer(service) }
     )
     await compensate(response.compensateInput, {
-      container: containerFor(service),
+      container: buildContainer(service),
     })
 
     expect(service.updateTestRecipes).toHaveBeenLastCalledWith([
@@ -167,7 +169,7 @@ describe("updateCmsDocumentContentStep", () => {
     const service = createTestModuleService()
     const { compensate } = getInvokeAndCompensate()
 
-    await compensate(undefined, { container: containerFor(service) })
+    await compensate(undefined, { container: buildContainer(service) })
 
     expect(service.updateTestRecipes).not.toHaveBeenCalled()
   })
@@ -182,10 +184,10 @@ describe("updateCmsDocumentContentStep", () => {
         update: [...UPDATE, STEP_UPDATE],
         stored: STORED,
       },
-      { container: containerFor(service) }
+      { container: buildContainer(service) }
     )
     await compensate(response.compensateInput, {
-      container: containerFor(service),
+      container: buildContainer(service),
     })
 
     expect(service.updateTestSteps).toHaveBeenLastCalledWith([
@@ -237,10 +239,10 @@ describe("updateCmsDocumentContentStep", () => {
         ],
         stored,
       },
-      { container: containerFor(service) }
+      { container: buildContainer(service) }
     )
     await compensate(response.compensateInput, {
-      container: containerFor(service),
+      container: buildContainer(service),
     })
 
     expect(service.updateTestTips).toHaveBeenLastCalledWith([
@@ -260,7 +262,7 @@ describe("updateCmsDocumentContentStep", () => {
           update: [...UPDATE, STEP_UPDATE],
           stored: STORED,
         },
-        { container: containerFor(service) }
+        { container: buildContainer(service) }
       )
     )
 
@@ -282,7 +284,7 @@ describe("updateCmsDocumentContentStep", () => {
     await expect(
       invoke(
         { collection: "recipe", update: UPDATE, stored: STORED },
-        { container: containerFor(service) }
+        { container: buildContainer(service) }
       )
     ).rejects.toBe(failure)
   })

@@ -7,7 +7,7 @@ import {
 } from "../../../../components/manager-form-fields"
 import { useSlugFill } from "../../hooks/use-slug-fill"
 import { useTakenValueCheck } from "../../hooks/use-taken-value-check"
-import { buildFieldConfig } from "../../utils/build-field-config"
+import { buildFieldConfig } from "../../field/utils/build-field-config"
 import { useDocumentForm } from "../../document-form-provider"
 import type { DocumentFieldProps } from "./document-field"
 

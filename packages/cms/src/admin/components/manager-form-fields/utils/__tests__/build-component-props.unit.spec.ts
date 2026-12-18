@@ -26,7 +26,7 @@ const bindField = (name: string, value: unknown): FieldBinding => ({
  * @param overrides - What the test sets.
  * @returns The binding.
  */
-const bindingOf = (
+const buildBinding = (
   key: string,
   overrides: Partial<ComponentFieldBinding> = {}
 ): ComponentFieldBinding => ({
@@ -39,7 +39,7 @@ const bindingOf = (
 
 describe("buildComponentProps", () => {
   it("hands each field's value, config, error and input props under its key", () => {
-    const href = bindingOf("href", {
+    const href = buildBinding("href", {
       config: {
         name: "cta_href",
         label: "Link",
@@ -74,8 +74,8 @@ describe("buildComponentProps", () => {
   })
 
   it("writes and blurs the field of the key it is given", () => {
-    const href = bindingOf("href")
-    const external = bindingOf("external")
+    const href = buildBinding("href")
+    const external = buildBinding("external")
     const props = buildComponentProps([href, external])
 
     props.onChange("external", true)
@@ -88,8 +88,8 @@ describe("buildComponentProps", () => {
 
   it("is disabled when any of its fields is", () => {
     const props = buildComponentProps([
-      bindingOf("href"),
-      bindingOf("external", {
+      buildBinding("href"),
+      buildBinding("external", {
         config: {
           name: "external",
           label: "External",

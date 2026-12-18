@@ -17,7 +17,7 @@ import {
   useDocumentVersionAction,
 } from "../../hooks/api/documents/documents"
 import type { Field } from "../../../lib/field/types/field"
-import { findSummaryField } from "../common/utils/find-summary-field"
+import { findSummaryField } from "../common/field/utils/find-summary-field"
 import type { SubmittedBlock } from "../../../lib/document/types/document-write"
 
 type DocumentVersionViewProps = {

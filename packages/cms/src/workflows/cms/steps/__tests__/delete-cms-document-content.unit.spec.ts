@@ -76,7 +76,7 @@ const createTestModuleService = () => ({
  * @param query - Query.
  * @returns The container.
  */
-const containerFor = (
+const buildContainer = (
   service: ReturnType<typeof createTestModuleService>,
   query = createQuery()
 ) => {
@@ -102,7 +102,7 @@ const containerFor = (
  * @returns Both handlers.
  */
 const getInvokeAndCompensate = () => {
-  type Container = ReturnType<typeof containerFor>
+  type Container = ReturnType<typeof buildContainer>
   const [invoke, compensate] = deleteCmsDocumentContentStep as unknown as [
     (
       input: DeleteCmsDocumentContentInput,
@@ -145,7 +145,7 @@ describe("deleteCmsDocumentContentStep", () => {
 
     await invoke(
       { collection: "recipe", delete: DELETE, id: "trec_1" },
-      { container: containerFor(service) }
+      { container: buildContainer(service) }
     )
 
     expect(service.softDeleteTestSteps).toHaveBeenCalledWith(["tstep_2"])
@@ -158,10 +158,10 @@ describe("deleteCmsDocumentContentStep", () => {
 
     const response = await invoke(
       { collection: "recipe", delete: DELETE.slice(0, 1), id: "trec_1" },
-      { container: containerFor(service) }
+      { container: buildContainer(service) }
     )
     await compensate(response.compensateInput, {
-      container: containerFor(service),
+      container: buildContainer(service),
     })
 
     expect(service.restoreTestSteps).toHaveBeenCalledWith(["tstep_2"])
@@ -177,7 +177,7 @@ describe("deleteCmsDocumentContentStep", () => {
     const error = await catchFailure(
       invoke(
         { collection: "recipe", delete: DELETE, id: "trec_1" },
-        { container: containerFor(service) }
+        { container: buildContainer(service) }
       )
     )
 
@@ -196,7 +196,7 @@ describe("deleteCmsDocumentContentStep", () => {
     await expect(
       invoke(
         { collection: "recipe", delete: DELETE, id: "trec_1" },
-        { container: containerFor(service) }
+        { container: buildContainer(service) }
       )
     ).rejects.toBe(failure)
   })
@@ -205,7 +205,7 @@ describe("deleteCmsDocumentContentStep", () => {
     const service = createTestModuleService()
     const { compensate } = getInvokeAndCompensate()
 
-    await compensate(undefined, { container: containerFor(service) })
+    await compensate(undefined, { container: buildContainer(service) })
 
     expect(service.restoreTestSteps).not.toHaveBeenCalled()
   })
@@ -217,7 +217,7 @@ describe("deleteCmsDocumentContentStep", () => {
 
     const response = await invoke(
       { collection: "recipe", delete: [], id: "trec_1" },
-      { container: containerFor(service, query) }
+      { container: buildContainer(service, query) }
     )
 
     expect(response.compensateInput).toBeUndefined()
@@ -235,10 +235,10 @@ describe("deleteCmsDocumentContentStep", () => {
         delete: [{ key: "TestRecipe", ids: ["trec_1"] }],
         id: "trec_1",
       },
-      { container: containerFor(service) }
+      { container: buildContainer(service) }
     )
     await compensate(response.compensateInput, {
-      container: containerFor(service),
+      container: buildContainer(service),
     })
 
     expect(service.softDeleteTestRecipes).toHaveBeenCalledWith(["trec_1"])
@@ -254,7 +254,7 @@ describe("deleteCmsDocumentContentStep", () => {
 
     await invoke(
       { collection: "recipe", delete: DELETE, id: "trec_1" },
-      { container: containerFor(service, query) }
+      { container: buildContainer(service, query) }
     )
 
     expect(query.graph).toHaveBeenCalledTimes(1)
@@ -285,7 +285,7 @@ describe("deleteCmsDocumentContentStep", () => {
         delete: [{ key: "TestSettingsLink", ids: ["tlink_1"] }],
         id: "tlink_1",
       },
-      { container: containerFor(service, query) }
+      { container: buildContainer(service, query) }
     )
 
     expect(query.graph).toHaveBeenCalledWith(
@@ -325,10 +325,10 @@ describe("deleteCmsDocumentContentStep", () => {
         delete: [{ key: "TestRecipe", ids: ["trec_1"] }],
         id: "trec_1",
       },
-      { container: containerFor(service, query) }
+      { container: buildContainer(service, query) }
     )
     await compensate(response.compensateInput, {
-      container: containerFor(service, query),
+      container: buildContainer(service, query),
     })
 
     expect(service.softDeleteTestSteps.mock.calls).toEqual([[["tstep_old"]]])

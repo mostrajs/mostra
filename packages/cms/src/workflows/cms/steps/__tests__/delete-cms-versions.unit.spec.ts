@@ -33,7 +33,7 @@ const createCmsService = () => ({
  * @param service - The service.
  * @returns The container.
  */
-const containerFor = (service: ReturnType<typeof createCmsService>) => ({
+const buildContainer = (service: ReturnType<typeof createCmsService>) => ({
   resolve: jest.fn((registrationName: string) => {
     if (registrationName === CMS_MODULE) {
       return service
@@ -42,7 +42,7 @@ const containerFor = (service: ReturnType<typeof createCmsService>) => ({
   }),
 })
 
-type Container = ReturnType<typeof containerFor>
+type Container = ReturnType<typeof buildContainer>
 const [invoke, compensate] = deleteCmsVersionsStep as unknown as [
   (
     input: DeleteCmsVersionsInput,
@@ -60,10 +60,10 @@ describe("deleteCmsVersionsStep", () => {
 
     const response = await invoke(
       { ids: ["cmsver_1", "cmsver_2"] },
-      { container: containerFor(service) }
+      { container: buildContainer(service) }
     )
     await compensate(response.compensateInput, {
-      container: containerFor(service),
+      container: buildContainer(service),
     })
 
     expect(service.softDeleteMostraCmsVersions).toHaveBeenCalledWith([
@@ -81,10 +81,10 @@ describe("deleteCmsVersionsStep", () => {
 
     const response = await invoke(
       { ids: [] },
-      { container: containerFor(service) }
+      { container: buildContainer(service) }
     )
     await compensate(response.compensateInput, {
-      container: containerFor(service),
+      container: buildContainer(service),
     })
 
     expect(service.softDeleteMostraCmsVersions).not.toHaveBeenCalled()

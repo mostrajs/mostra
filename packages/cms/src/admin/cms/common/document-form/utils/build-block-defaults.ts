@@ -1,6 +1,6 @@
 import type { ClientBlock } from "../../../../../lib/block/types/block"
 import type { BlockPlace } from "../../../../../lib/document/types/document-shape"
-import { buildFieldDefaults } from "../../utils/build-field-defaults"
+import { buildFieldDefaults } from "../../field/utils/build-field-defaults"
 
 /**
  * Turns a stored block into the values its card starts from: its id, its type, its fields' values and

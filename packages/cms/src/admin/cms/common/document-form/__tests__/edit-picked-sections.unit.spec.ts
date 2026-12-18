@@ -1,7 +1,7 @@
 import { buildTestConfig } from "../../../../../lib/__tests__/fixtures"
 import type { ClientCollection } from "../../../../../lib/collection/types/collection"
-import { pickChangedScopes } from "../../utils/pick-changed-scopes"
-import { pickFormSections } from "../../utils/pick-form-sections"
+import { pickChangedScopes } from "../utils/pick-changed-scopes"
+import { pickFormSections } from "../utils/pick-form-sections"
 import { buildEditDefaults } from "../utils/build-edit-defaults"
 import { buildEditSchema } from "../utils/build-edit-schema"
 import { buildUpdatePayload } from "../utils/build-update-payload"
@@ -13,7 +13,7 @@ import { buildClientCollection } from "../../../../../lib/__tests__/utils/build-
  *
  * @returns The collection.
  */
-const faqCollection = (): ClientCollection => {
+const buildFaqCollection = (): ClientCollection => {
   const config = buildTestConfig()
   const faq = config.collections.find(({ slug }) => slug === "faq")!
   faq.admin = {
@@ -35,7 +35,7 @@ const stored = {
 
 describe("the form of one section of a document", () => {
   it("starts from the section's fields alone", () => {
-    const heading = pickFormSections(faqCollection(), ["heading"])
+    const heading = pickFormSections(buildFaqCollection(), ["heading"])
 
     expect(buildEditDefaults(heading, stored)).toEqual({
       document: { title: "Help" },
@@ -43,7 +43,7 @@ describe("the form of one section of a document", () => {
   })
 
   it("starts from the section's areas alone", () => {
-    const list = pickFormSections(faqCollection(), ["list"])
+    const list = pickFormSections(buildFaqCollection(), ["list"])
 
     expect(Object.keys(buildEditDefaults(list, stored).document)).toEqual([
       "questions",
@@ -51,7 +51,7 @@ describe("the form of one section of a document", () => {
   })
 
   it("passes without a required field of another section", () => {
-    const list = pickFormSections(faqCollection(), ["list"])
+    const list = pickFormSections(buildFaqCollection(), ["list"])
     const values = buildEditDefaults(list, {
       questions: stored.questions,
     })
@@ -60,7 +60,7 @@ describe("the form of one section of a document", () => {
   })
 
   it("refuses its own required field left empty", () => {
-    const heading = pickFormSections(faqCollection(), ["heading"])
+    const heading = pickFormSections(buildFaqCollection(), ["heading"])
     const result = buildEditSchema(heading).safeParse(
       buildEditDefaults(heading, null)
     )
@@ -71,7 +71,7 @@ describe("the form of one section of a document", () => {
   })
 
   it("creates the document with the section's fields alone", () => {
-    const heading = pickFormSections(faqCollection(), ["heading"])
+    const heading = pickFormSections(buildFaqCollection(), ["heading"])
     const defaults = buildEditDefaults(heading, null).document
     const values = { ...defaults, title: "Help" }
 
@@ -83,7 +83,7 @@ describe("the form of one section of a document", () => {
   })
 
   it("updates the document with the section's fields alone", () => {
-    const heading = pickFormSections(faqCollection(), ["heading"])
+    const heading = pickFormSections(buildFaqCollection(), ["heading"])
     const defaults = buildEditDefaults(heading, stored).document
     const values = { ...defaults, title: "Questions" }
 

@@ -1,7 +1,7 @@
 import type { ClientCollection } from "../../../../../lib/collection/types/collection"
 import { mapDocumentBlocks } from "../../../../../lib/document/blocks/map-document-blocks"
 import type { DocumentFormValues } from "../../types/document-form"
-import { buildFieldDefaults } from "../../utils/build-field-defaults"
+import { buildFieldDefaults } from "../../field/utils/build-field-defaults"
 import { buildBlockDefaults } from "./build-block-defaults"
 
 /**

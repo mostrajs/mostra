@@ -19,7 +19,7 @@ const textOf =
  * @param key - The key.
  * @returns The translation.
  */
-const translationOf = (key: string) => ({
+const buildTranslation = (key: string) => ({
   type: "translation",
   key,
   ns: "cms-test",
@@ -78,7 +78,7 @@ describe("prepareLayoutTexts", () => {
     expect(prepareLayoutTexts(sections, "cms-test", "collection")).toEqual([
       {
         key: "main",
-        label: translationOf("main"),
+        label: buildTranslation("main"),
         description: "Plain",
         position: "side",
         areas: ["sections"],
@@ -89,26 +89,26 @@ describe("prepareLayoutTexts", () => {
             type: "tabs",
             tabs: [
               {
-                label: translationOf("tab"),
-                description: translationOf("tabHint"),
+                label: buildTranslation("tab"),
+                description: buildTranslation("tabHint"),
                 fields: [
                   {
                     type: "collapsible",
-                    label: translationOf("more"),
-                    description: translationOf("moreHint"),
+                    label: buildTranslation("more"),
+                    description: buildTranslation("moreHint"),
                     initCollapsed: true,
                     fields: [
                       {
                         type: "group",
-                        label: translationOf("group"),
-                        description: translationOf("groupHint"),
+                        label: buildTranslation("group"),
+                        description: buildTranslation("groupHint"),
                         fields: [
                           {
                             type: "component",
                             component: "box",
                             fields: ["title"],
-                            label: translationOf("box"),
-                            description: translationOf("boxHint"),
+                            label: buildTranslation("box"),
+                            description: buildTranslation("boxHint"),
                           },
                         ],
                       },

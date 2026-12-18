@@ -1,9 +1,9 @@
 import { getOptionsHook } from "../../../../../admin-extensions/registry"
 import { isOptionsHookSource } from "../../../../../lib/field/utils/is-options-hook-source"
 import { ExtensionErrorBoundary } from "../../../../components/manager-form-fields/extension-error-boundary"
-import { labelOptionValues } from "../../utils/label-option-values"
+import { labelOptionValues } from "../utils/label-option-values"
 import { HookOptionLabels } from "./hook-option-labels"
-import type { DocumentValueProps } from "../types/document-value-props"
+import type { DocumentFieldValueProps } from "../types/document-field-value-props"
 
 /**
  * The read-only view of a `combobox` or a `relationship` field, as its input finds its options: the
@@ -17,7 +17,7 @@ export const ComboboxValue = ({
   field,
   value,
   pageValues,
-}: DocumentValueProps) => {
+}: DocumentFieldValueProps) => {
   if (!isOptionsHookSource(field.options)) {
     return <>{labelOptionValues(value, field.options ?? [])}</>
   }

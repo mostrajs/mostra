@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useWatch } from "react-hook-form"
 import { useDocumentErrors } from "../../../hooks/api/documents/documents"
 import { useDocumentForm } from "../document-form-provider"
-import { isEmptyValue } from "../utils/is-empty-value"
+import { isEmptyValue } from "../field/utils/is-empty-value"
 import { omitPendingMedia } from "./utils/omit-pending-media"
 
 /** How long the editor pauses before the document is checked, in milliseconds. */

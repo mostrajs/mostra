@@ -12,7 +12,7 @@ import { listEditorItems } from "../list-editor-items"
  * @param keys - The format features whose formats the text has.
  * @returns Per format feature, whether the text has its format.
  */
-const formatsOf = (...keys: TextFormatKey[]): SelectionState["formats"] =>
+const buildFormats = (...keys: TextFormatKey[]): SelectionState["formats"] =>
   Object.fromEntries(
     Object.values(FEATURE_DEFINITIONS).flatMap(({ key, textFormat }) =>
       textFormat ? [[key, keys.includes(key as TextFormatKey)]] : []
@@ -21,7 +21,7 @@ const formatsOf = (...keys: TextFormatKey[]): SelectionState["formats"] =>
 
 /** A caret in a paragraph with no format, list or link. */
 const NO_FORMAT_SELECTION: SelectionState = {
-  formats: formatsOf(),
+  formats: buildFormats(),
   block: "paragraph",
   listType: null,
   link: null,
@@ -35,7 +35,7 @@ const NO_FORMAT_SELECTION: SelectionState = {
  * @param selection - What the selection holds; a plain caret when left out.
  * @returns The context.
  */
-const contextOf = (
+const buildContext = (
   features: readonly ResolvedRichTextFeature[] = [],
   selection: Partial<SelectionState> = {}
 ): EditorItemContext => ({
@@ -64,13 +64,13 @@ const isShown = (
   features: readonly ResolvedRichTextFeature[] = [],
   selection: Partial<SelectionState> = {}
 ): boolean =>
-  listEditorItems(contextOf(features, selection)).some(
+  listEditorItems(buildContext(features, selection)).some(
     (item) => item.key === key
   )
 
 describe("listEditorItems", () => {
   it("lists the toolbar's items in their order, the text formats and the lists each in a group", () => {
-    const toolbar = listEditorItems(contextOf(EVERY_FEATURE)).filter(
+    const toolbar = listEditorItems(buildContext(EVERY_FEATURE)).filter(
       ({ placement }) => placement === "toolbar"
     )
 
@@ -94,11 +94,11 @@ describe("listEditorItems", () => {
 
   it("lists the same order whatever the field's order of its features", () => {
     const keys = listEditorItems(
-      contextOf([...DEFAULT_FEATURES].reverse())
+      buildContext([...DEFAULT_FEATURES].reverse())
     ).map(({ key }) => key)
 
     expect(keys).toEqual(
-      listEditorItems(contextOf(DEFAULT_FEATURES)).map(({ key }) => key)
+      listEditorItems(buildContext(DEFAULT_FEATURES)).map(({ key }) => key)
     )
   })
 
@@ -106,7 +106,7 @@ describe("listEditorItems", () => {
     const formatKeys = Object.values(FEATURE_DEFINITIONS)
       .filter(({ textFormat }) => textFormat !== undefined)
       .map(({ key }) => key)
-    const formatItemKeys = listEditorItems(contextOf(EVERY_FEATURE))
+    const formatItemKeys = listEditorItems(buildContext(EVERY_FEATURE))
       .filter(({ group }) => group === "format")
       .map(({ key }) => key)
 
@@ -114,7 +114,7 @@ describe("listEditorItems", () => {
   })
 
   it("holds the Markdown view's item alone in the Actions menu", () => {
-    const actionItemKeys = listEditorItems(contextOf(EVERY_FEATURE))
+    const actionItemKeys = listEditorItems(buildContext(EVERY_FEATURE))
       .filter(({ placement }) => placement === "actions")
       .map(({ key }) => key)
 
@@ -122,13 +122,15 @@ describe("listEditorItems", () => {
   })
 
   it("gives every item a key of its own", () => {
-    const keys = listEditorItems(contextOf(EVERY_FEATURE)).map(({ key }) => key)
+    const keys = listEditorItems(buildContext(EVERY_FEATURE)).map(
+      ({ key }) => key
+    )
 
     expect(new Set(keys).size).toBe(keys.length)
   })
 
   it("lists only undo and redo for a field without features", () => {
-    expect(listEditorItems(contextOf()).map(({ key }) => key)).toEqual([
+    expect(listEditorItems(buildContext()).map(({ key }) => key)).toEqual([
       "history",
     ])
   })
@@ -136,9 +138,9 @@ describe("listEditorItems", () => {
   it("shows a format's button with its feature, or over text that has the format", () => {
     expect(isShown("underline")).toBe(false)
     expect(isShown("underline", [{ key: "underline", props: {} }])).toBe(true)
-    expect(isShown("underline", [], { formats: formatsOf("underline") })).toBe(
-      true
-    )
+    expect(
+      isShown("underline", [], { formats: buildFormats("underline") })
+    ).toBe(true)
   })
 
   it("shows a list's button with its feature, or inside its list", () => {

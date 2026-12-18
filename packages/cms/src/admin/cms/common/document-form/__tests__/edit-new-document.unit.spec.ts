@@ -1,7 +1,7 @@
 import { buildTestConfig } from "../../../../../lib/__tests__/fixtures"
 import type { ClientCollection } from "../../../../../lib/collection/types/collection"
 import { prepareRegistry } from "../../../../../lib/registry/definition/prepare-registry"
-import { pickChangedScopes } from "../../utils/pick-changed-scopes"
+import { pickChangedScopes } from "../utils/pick-changed-scopes"
 import { buildSavedValues } from "../utils/build-saved-values"
 import { buildEditDefaults } from "../utils/build-edit-defaults"
 import { buildEditSchema } from "../utils/build-edit-schema"
@@ -12,7 +12,9 @@ import { buildEditSchema } from "../utils/build-edit-schema"
  * @param sections - The fields of each of its sections.
  * @returns The collection.
  */
-const settingsWithSections = (...sections: string[][]): ClientCollection => {
+const buildSettingsWithSections = (
+  ...sections: string[][]
+): ClientCollection => {
   const config = buildTestConfig()
   const settings = config.collections.find(({ slug }) => slug === "settings")!
   settings.admin = {
@@ -49,7 +51,7 @@ describe("the form of a document before its first save", () => {
   const TWO_SECTIONS = [["title", "featured_recipe_id"], ["featured_note"]]
 
   it("starts with the defaults of the fields, and a stored document with what it stores", () => {
-    const collection = settingsWithSections(...ONE_SECTION)
+    const collection = buildSettingsWithSections(...ONE_SECTION)
 
     expect(buildEditDefaults(collection, null).document.title).toBe("Our shop")
     expect(
@@ -59,7 +61,7 @@ describe("the form of a document before its first save", () => {
   })
 
   it("sends the default beside the changed field, at the first save and at the next one", () => {
-    const collection = settingsWithSections(...ONE_SECTION)
+    const collection = buildSettingsWithSections(...ONE_SECTION)
     const opened = buildEditDefaults(collection, null).document
     const typed = { ...opened, featured_note: "Free delivery" }
     const first = buildSave(collection, typed, opened)
@@ -79,7 +81,7 @@ describe("the form of a document before its first save", () => {
   })
 
   it("sends a default the editor emptied as null", () => {
-    const collection = settingsWithSections(...TWO_SECTIONS)
+    const collection = buildSettingsWithSections(...TWO_SECTIONS)
     const opened = buildEditDefaults(collection, null).document
 
     expect(buildSave(collection, { ...opened, title: "" }, opened)).toEqual({
@@ -89,7 +91,7 @@ describe("the form of a document before its first save", () => {
   })
 
   it("leaves the default of another section to the server, and still has it at the next save", () => {
-    const collection = settingsWithSections(...TWO_SECTIONS)
+    const collection = buildSettingsWithSections(...TWO_SECTIONS)
     const opened = buildEditDefaults(collection, null).document
     const typed = { ...opened, featured_note: "Free delivery" }
     const first = buildSave(collection, typed, opened)
