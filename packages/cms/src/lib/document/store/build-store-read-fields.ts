@@ -1,26 +1,35 @@
 import { AREA_ROW_FIELDS } from "../constants/tree-columns"
 import type { StoreSelection } from "../types/store-selection"
 import type { Registry } from "../../registry/types/registry"
+import type { RegistryCollection } from "../../collection/types/collection"
 import { hasSelectedAreas } from "./utils/has-selected-areas"
 import { pushBlockColumns } from "./utils/push-block-columns"
 
 /**
  * Turns what the store answers of a document into the fields `query.graph` reads: the document's columns, the
- * other paths as they are, and, when an area is selected, the area rows and each selected block type's
- * relation with only the columns selected of it in any area, and those that place it.
+ * ids of each `manyToMany` whose key of ids is selected, the other paths as they are, and, when an area is
+ * selected, the area rows and each selected block type's relation with only the columns selected of it in any
+ * area, and those that place it.
  *
  * Every area row of a document has the document's id, so the rows of a block's area come with the document's.
  * A block type no path names is not read, and its blocks are not in the tree.
  *
  * @param registry - The registry, which names each block type's relation.
+ * @param collection - The document's collection, which names the relation of each key of ids.
  * @param selection - What the store answers.
  * @returns The fields.
  */
 export const buildStoreReadFields = (
   registry: Registry,
+  collection: Pick<RegistryCollection, "idsKeyRelations">,
   selection: StoreSelection
 ): string[] => {
-  const fields = [...selection.columns, ...selection.paths]
+  const columnFields = selection.columns.map((column) => {
+    const relation = collection.idsKeyRelations[column]
+
+    return relation ? `${relation}.id` : column
+  })
+  const fields = [...columnFields, ...selection.paths]
   const blockColumns = new Map<string, Set<string>>()
 
   if (hasSelectedAreas(selection)) {

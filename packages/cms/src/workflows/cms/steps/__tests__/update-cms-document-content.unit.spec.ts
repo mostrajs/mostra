@@ -165,6 +165,30 @@ describe("updateCmsDocumentContentStep", () => {
     ])
   })
 
+  it("writes a manyToMany's stored ids back under its relation during compensation", async () => {
+    const service = createTestModuleService()
+    const { invoke, compensate } = getInvokeAndCompensate()
+    const update: DocumentWrite["update"] = [
+      { key: "TestRecipe", rows: [{ id: "trec_1", tags: ["ttag_3"] }] },
+    ]
+
+    const response = await invoke(
+      {
+        collection: "recipe",
+        update,
+        stored: { ...STORED, tag_ids: ["ttag_1", "ttag_2"] },
+      },
+      { container: buildContainer(service) }
+    )
+    await compensate(response.compensateInput, {
+      container: buildContainer(service),
+    })
+
+    expect(service.updateTestRecipes).toHaveBeenLastCalledWith([
+      { id: "trec_1", tags: ["ttag_1", "ttag_2"] },
+    ])
+  })
+
   it("does nothing during compensation when the run wrote nothing", async () => {
     const service = createTestModuleService()
     const { compensate } = getInvokeAndCompensate()

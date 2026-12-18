@@ -5,6 +5,7 @@ import {
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import { buildDocumentAreas } from "../../../lib/document/areas/build-document-areas"
+import { prepareManyToManyRead } from "../../../lib/document/relations/prepare-many-to-many-read"
 import { buildStoreReadFields } from "../../../lib/document/store/build-store-read-fields"
 import { buildStoreSelection } from "../../../lib/document/store/build-store-selection"
 import { hasSelectedAreas } from "../../../lib/document/store/utils/has-selected-areas"
@@ -107,7 +108,8 @@ const buildListFilters = ({
 /**
  * Lists one page of a collection's documents, with the total count.
  *
- * Reads through Query, which leaves out soft-deleted documents; it loads no relations. `q` reaches the
+ * Reads through Query, which leaves out soft-deleted documents. It loads no relations but the ids of a
+ * `manyToMany` the store's selection names, which it answers under the key of ids, sorted. `q` reaches the
  * model's generated list method, Medusa's free-text search over the columns marked `.searchable()`; on a
  * model without any it filters nothing. Reads the database unless `cache` is set; a cached read is
  * tagged with the collection's list tag too, as an empty page gets no tag of its own.
@@ -140,7 +142,9 @@ export const listCmsDocumentsStep = createStep(
     }
 
     const entity = formatEntityName(collection.key)
-    const fields = selection ? buildStoreReadFields(registry, selection) : ["*"]
+    const fields = selection
+      ? buildStoreReadFields(registry, collection, selection)
+      : ["*"]
     const filters = buildListFilters(input)
     const direction = order.startsWith("-") ? "DESC" : "ASC"
     const pagination = {
@@ -154,15 +158,18 @@ export const listCmsDocumentsStep = createStep(
       .resolve(ContainerRegistrationKeys.QUERY)
       .graph({ entity, fields, filters, pagination }, cacheOptions)
     const count = metadata?.count ?? data.length
+    const rows = data.map((row) =>
+      prepareManyToManyRead(collection.idsKeyRelations, row)
+    )
 
     if (!withAreas) {
       return new StepResponse<ListCmsDocumentsOutput>({
-        documents: data,
+        documents: rows,
         count,
       })
     }
 
-    const documents = data.map((row) => {
+    const documents = rows.map((row) => {
       const areas = buildDocumentAreas(registry, collection, row)
 
       return { ...row, ...areas }

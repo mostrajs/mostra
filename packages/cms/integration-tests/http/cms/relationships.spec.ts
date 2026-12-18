@@ -3,6 +3,7 @@ import { TEST_CONTENT_MODULE } from "../../modules/test-content"
 import type TestContentModuleService from "../../modules/test-content/service"
 import { createAdminHeaders } from "../../utils/admin"
 import { getResponse } from "../../utils/get-response"
+import { createStoreHeaders } from "../../utils/store"
 
 jest.setTimeout(60 * 1000)
 
@@ -14,15 +15,21 @@ type Headers = { headers: Record<string, string> }
  * the create, the update, the publish of a draft, the restore of a version and the `validate` route; the
  * references route answers the rows pointing at a document.
  *
+ * A recipe's tags, a `manyToMany` under `tag_ids`: a write replaces the set and `[]` clears it, a draft of a
+ * published recipe keeps the published tags until it is published, a restore brings a version's tags
+ * back, and the Admin and the store answer the ids sorted.
+ *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
  */
 medusaIntegrationTestRunner({
   testSuite: ({ api, getContainer }) => {
     let admin: Headers
+    let store: Headers
     let content: TestContentModuleService
 
     beforeEach(async () => {
       admin = await createAdminHeaders(getContainer())
+      store = await createStoreHeaders(getContainer())
       content =
         getContainer().resolve<TestContentModuleService>(TEST_CONTENT_MODULE)
     })
@@ -261,6 +268,130 @@ medusaIntegrationTestRunner({
         expect(restored.data.message).toBe(
           `related_recipe_id: The document "${relatedId}" was not found`
         )
+      })
+    })
+
+    describe("a recipe's tags", () => {
+      /**
+       * Creates tags in the database, each named after its id's place.
+       *
+       * @param count - How many.
+       * @returns Their ids, in the order created.
+       */
+      const createTags = async (count: number): Promise<string[]> => {
+        const names = Array.from({ length: count }, (_, index) => ({
+          name: `Tag ${index + 1}`,
+        }))
+
+        return (await content.createTestTags(names)).map(({ id }) => id)
+      }
+
+      /**
+       * Creates a recipe through the Admin, its first version recorded.
+       *
+       * @param tagIds - Its tags.
+       * @returns The response's document.
+       */
+      const createRecipe = async (tagIds: string[]) =>
+        (
+          await post("recipe/documents", {
+            title: "Bean stew",
+            notes: "Simmer",
+            tag_ids: tagIds,
+          })
+        ).data.document
+
+      /**
+       * Reads a recipe from the store.
+       *
+       * @param id - The recipe's id.
+       * @returns The store's document.
+       */
+      const readStoreRecipe = async (id: string) =>
+        (await api.get(`/store/cms/recipe/${id}`, store)).data.document
+
+      it("writes, replaces and clears a recipe's tags", async () => {
+        const [first, second, third] = await createTags(3)
+        const created = await createRecipe([first, second])
+
+        const replaced = await post(`recipe/documents/${created.id}`, {
+          tag_ids: [third],
+          mostra_base_version: 1,
+        })
+        const cleared = await post(`recipe/documents/${created.id}`, {
+          tag_ids: [],
+          mostra_base_version: 2,
+        })
+        const [stored] = await content.listTestRecipes(
+          { id: created.id },
+          { relations: ["tags"] }
+        )
+
+        expect(created.tag_ids).toEqual([first, second].sort())
+        expect(replaced.data.document.tag_ids).toEqual([third])
+        expect(cleared.data.document.tag_ids).toEqual([])
+        expect(stored.tags).toEqual([])
+      })
+
+      it("refuses a tag held twice, at its field", async () => {
+        const [first] = await createTags(1)
+
+        const created = await post("recipe/documents", {
+          notes: "Simmer",
+          tag_ids: [first, first],
+        })
+
+        expect(created.status).toBe(400)
+        expect(created.data.message).toContain(
+          "tag_ids: Choose each document once"
+        )
+      })
+
+      it("keeps a published recipe's tags until its draft is published, and the store answers them sorted", async () => {
+        const [first, second, third] = await createTags(3)
+        const created = await createRecipe([second, first])
+        await post(`recipe/documents/${created.id}/publish`, {
+          mostra_base_version: 1,
+        })
+        const published = await readStoreRecipe(created.id)
+
+        await post(`recipe/documents/${created.id}`, {
+          tag_ids: [third],
+          mostra_base_version: 2,
+        })
+        const whileDraft = await readStoreRecipe(created.id)
+
+        await post(`recipe/documents/${created.id}/publish`, {
+          mostra_base_version: 3,
+        })
+        const republished = await readStoreRecipe(created.id)
+
+        expect(published.tag_ids).toEqual([first, second].sort())
+        expect(whileDraft.tag_ids).toEqual([first, second].sort())
+        expect(republished.tag_ids).toEqual([third])
+      })
+
+      it("brings a version's tags back at a restore", async () => {
+        const [first, second] = await createTags(2)
+        const created = await createRecipe([first])
+        await post(`recipe/documents/${created.id}`, {
+          tag_ids: [second],
+          mostra_base_version: 1,
+        })
+        const firstVersion = (
+          await api.get(
+            `/admin/cms/collections/recipe/documents/${created.id}/versions`,
+            admin
+          )
+        ).data.versions.at(-1)
+
+        const restored = await post(
+          `recipe/documents/${created.id}/versions/${firstVersion.id}/restore`,
+          { mostra_base_version: 2 }
+        )
+
+        expect(restored.status).toBe(200)
+        expect(restored.data.document.tag_ids).toEqual([first])
       })
     })
   },

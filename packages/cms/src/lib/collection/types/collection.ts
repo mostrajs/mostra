@@ -96,6 +96,11 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
    * whatever scope they are in.
    */
   requiredColumns: string[]
+  /**
+   * Each `manyToMany` field's key of ids with the relation a write and a read go through, e.g.
+   * `{ tag_ids: "tags" }`, from `buildIdsKeyRelations`.
+   */
+  idsKeyRelations: Record<string, string>
   /** How the documents reach their areas; only for a collection with areas. */
   areaLink?: RegistryAreaLink
   /**

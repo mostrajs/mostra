@@ -14,6 +14,7 @@ const registry = prepareRegistry(buildTestConfig())
 const buildReadFields = (fields: string[]) =>
   buildStoreReadFields(
     registry,
+    registry.collections.recipe,
     buildStoreSelection(registry, registry.collections.recipe, fields)
   ).sort()
 
@@ -22,6 +23,14 @@ describe("buildStoreReadFields", () => {
     expect(buildReadFields(["title", "campaign.title"])).toEqual([
       "campaign.title",
       "id",
+      "title",
+    ])
+  })
+
+  it("reads the ids of a manyToMany whose key of ids is selected", () => {
+    expect(buildReadFields(["title", "tag_ids"])).toEqual([
+      "id",
+      "tags.id",
       "title",
     ])
   })

@@ -16,6 +16,7 @@ import { buildAdminListFilters } from "../table/build-admin-list-filters"
 import { prepareStoreQuery } from "../store/prepare-store-query"
 import type { StoreQueryInput } from "../types/store-query"
 import { validateRelationshipTargets } from "./validate-relationship-targets"
+import { buildIdsKeyRelations } from "./build-ids-key-relations"
 import { validateSingleton } from "../singleton/validate-singleton"
 import { prepareEditMode } from "../edit-mode/prepare-edit-mode"
 import { listEditPlaces } from "../edit-mode/list-edit-places"
@@ -194,6 +195,7 @@ export const prepareCollection = (
     validationScopeMode,
     validationScopes,
     requiredColumns,
+    idsKeyRelations: buildIdsKeyRelations(description, fields),
     areaLink,
     storeColumns,
     adminListFilters: buildAdminListFilters(fields),

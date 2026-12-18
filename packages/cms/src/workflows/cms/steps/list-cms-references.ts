@@ -17,6 +17,23 @@ export type ListCmsReferencesInput = {
 type ReferenceSource = { collection: RegistryCollection; field: string }
 
 /**
+ * Builds the filter that finds the rows whose field holds a document: its foreign key, or for a
+ * `manyToMany` the relation's rows, which Query reads through the pivot table.
+ *
+ * @param source - The field and its collection.
+ * @param id - The document's id.
+ * @returns The filter.
+ */
+const buildReferenceFilter = (
+  { collection, field }: ReferenceSource,
+  id: string
+): Record<string, unknown> => {
+  const relation = collection.idsKeyRelations[field]
+
+  return relation ? { [relation]: { id } } : { [field]: id }
+}
+
+/**
  * Lists the relationship fields of every collection that point at a collection.
  *
  * @param registry - The resolved registry.
@@ -42,8 +59,8 @@ const listReferenceSources = (
 
 /**
  * Reads the live rows pointing at a document: for every relationship field of any collection whose
- * `relationTo` is the document's collection, the rows whose key holds its id, one `query.graph` per
- * field, which leaves soft-deleted rows out. A document pointing at itself is left out of its own
+ * `relationTo` is the document's collection, the rows whose key holds its id, or whose `manyToMany` holds
+ * it, one `query.graph` per field, which leaves soft-deleted rows out. A document pointing at itself is left out of its own
  * references. Without a field pointing at the collection, nothing is read.
  */
 export const listCmsReferencesStep = createStep(
@@ -55,11 +72,12 @@ export const listCmsReferencesStep = createStep(
     )
     const query = container.resolve(ContainerRegistrationKeys.QUERY)
     const references = await Promise.all(
-      sources.map(async ({ collection, field }): Promise<Reference[]> => {
+      sources.map(async (source): Promise<Reference[]> => {
+        const { collection, field } = source
         const { data } = await query.graph({
           entity: formatEntityName(collection.key),
           fields: ["id"],
-          filters: { [field]: input.id },
+          filters: buildReferenceFilter(source, input.id),
         })
         const ids = (data as { id: string }[]).map(({ id }) => id)
         const isOwnCollection = collection.slug === input.collection

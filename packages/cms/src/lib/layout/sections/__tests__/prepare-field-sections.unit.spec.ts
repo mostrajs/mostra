@@ -89,7 +89,7 @@ describe("prepareFieldSections", () => {
           "slug",
         ]
       },
-      'collection "recipe": "servings", "vegan", "cooked_at", "difficulty", "status", "labels", "notes", "summary", "related_recipe_id" sit in no admin section',
+      'collection "recipe": "servings", "vegan", "cooked_at", "difficulty", "status", "labels", "notes", "summary", "related_recipe_id", "tag_ids" sit in no admin section',
     ],
     [
       "an area no section holds",

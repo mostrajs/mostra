@@ -507,6 +507,7 @@ describe("prepareRegistry", () => {
       "gallery",
       "summary",
       "related_recipe_id",
+      "tag_ids",
     ])
   })
 
@@ -4277,8 +4278,17 @@ describe("prepareRegistry, on relationships", () => {
       }),
     ])
     expect(tagged.columns).not.toContain("target_ids")
+    expect(tagged.idsKeyRelations).toEqual({ target_ids: "targets" })
     expect(tagged.storeColumns).toContain("target_ids")
     expect(tagged.storeQuery.list.config.allowed).toContain("target_ids")
+  })
+
+  it("leaves a manyToMany the config lists no field for out of the relations a read loads", () => {
+    const { rel_target } = prepareRegistry(
+      buildConfigWithManyToMany()
+    ).collections
+
+    expect(rel_target.idsKeyRelations).toEqual({})
   })
 
   it("marks a relationship on a belongsTo's key as a field of one id", () => {

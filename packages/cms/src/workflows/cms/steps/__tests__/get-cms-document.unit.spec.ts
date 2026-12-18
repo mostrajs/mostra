@@ -94,6 +94,7 @@ describe("getCmsDocumentStep", () => {
         entity: "test_recipe",
         fields: [
           "*",
+          "tags.id",
           "mostra_areas.*",
           "mostra_areas.steps.*",
           "mostra_areas.callouts.*",
@@ -221,7 +222,7 @@ describe("getCmsDocumentStep", () => {
     await runStep({ collection: "recipe", id: "trec_1" }, query, config)
 
     expect(query.graph).toHaveBeenCalledWith(
-      expect.objectContaining({ fields: ["*"] }),
+      expect.objectContaining({ fields: ["*", "tags.id"] }),
       {}
     )
   })
@@ -235,10 +236,31 @@ describe("getCmsDocumentStep", () => {
     )
 
     expect(query.graph).toHaveBeenCalledWith(
-      expect.objectContaining({ fields: ["*"] }),
+      expect.objectContaining({ fields: ["*", "tags.id"] }),
       {}
     )
     expect(document).toEqual({ id: "trec_1", mostra_status: "draft" })
+  })
+
+  it("answers a manyToMany's ids under its key of ids, sorted", async () => {
+    const query = createQuery([
+      {
+        id: "trec_1",
+        mostra_status: "draft",
+        tags: [{ id: "ttag_2" }, { id: "ttag_1" }],
+      },
+    ])
+
+    const document = await runStep(
+      { collection: "recipe", id: "trec_1", with_areas: false },
+      query
+    )
+
+    expect(document).toEqual({
+      id: "trec_1",
+      mostra_status: "draft",
+      tag_ids: ["ttag_1", "ttag_2"],
+    })
   })
 
   it("answers not found for an unknown or deleted document", async () => {

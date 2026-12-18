@@ -553,11 +553,16 @@ the store.
      `integration-tests/http/cms/relationships.spec.ts`: a write, a replace and a clear, a draft version of
      a published recipe that leaves the pivot as it is until its publish, a restore, and the store's sorted
      ids.
+   - **Verified:** 1885 unit tests, 264 HTTP tests, typecheck, admin typecheck, lint and format check pass
+     (2026-12-18). The collection's `idsKeyRelations` maps each key to its relation, which
+     `prepareManyToManyWrite` and `prepareManyToManyRead` use. Two parts came forward, so the recipe's form
+     and the references of a tag work at once: the Admin draws the field as the hook's combobox with
+     `multiple` or as a chip input, and `list-cms-references` reads through the pivot, with a unit test.
 
 4. **P3.4 - The check and the references**
    - **Outcome:** every id of the list must name a live document of the target, and each missing one gives
      an error at the field that names it. The references of a document read the rows that hold it through
-     the pivot. A deleted target is left out of every read. Its delete clears the cached store reads of
+     the pivot, built in P3.3. A deleted target is left out of every read. Its delete clears the cached store reads of
      the documents that have it, through the tags Medusa gives a relation's rows.
    - **Areas:** `src/workflows/cms/steps/list-cms-related-documents.ts`,
      `src/lib/document/relations/find-missing-relations.ts`,
@@ -569,8 +574,8 @@ the store.
 
 5. **P3.5 - The field in the Admin, the docs and the changeset**
    - **Outcome:** a field with a hook is drawn as the hook's combobox with `multiple`, and one without as
-     the input of a `text_list`. A read-only view shows the list. The docs describe the field, and a
-     changeset announces it.
+     the input of a `text_list`, both built in P3.3. A read-only view shows the list. The docs describe the
+     field, and a changeset announces it.
    - **Areas:** `src/admin/cms/common/field/utils/build-field-config.ts`,
      `src/admin/cms/common/document-field-value/document-field-value.tsx`, a scenario under
      `integration-tests/admin/scenarios/saving/`, `docs/relationships.md`, `docs/models.md`, a file in
@@ -588,8 +593,8 @@ Written once Q1 is answered, by its goal above.
 
 ## Short Tracker
 
-- `done` - Phase 1 (1a and 1b), P3.1 and P3.2
-- `pending` - Phase 3 / P3.3: the write and the read of `tag_ids`
+- `done` - Phase 1 (1a and 1b), and P3.1 to P3.3
+- `pending` - Phase 3 / P3.4: the check of every id, and a deleted tag in the reads and the cache
 - `pending` - Phase 4a, then 4b, by their goals
 - `blocked` - Phase 2: the plugin's picker, on Q1. It also draws the relationship filter of a
   table, which 2d of [sub-admin-building-blocks](./ended/2026-11-22-sub-admin-building-blocks.md) leaves to

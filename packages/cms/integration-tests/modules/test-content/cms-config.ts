@@ -72,6 +72,7 @@ export const buildTestConfig = (): Config => ({
               "notes",
               "summary",
               "related_recipe_id",
+              "tag_ids",
             ],
           },
           {
@@ -150,6 +151,8 @@ export const buildTestConfig = (): Config => ({
           relationTo: "recipe",
           label: "Related recipe",
         },
+        // The ids of the recipe's tags, through the `tags` manyToMany.
+        tag_ids: { type: "relationship", relationTo: "tag", label: "Tags" },
       },
       areas: {
         sections: { label: "Sections", blocks: ["step", "callout"] },
