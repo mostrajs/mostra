@@ -12,7 +12,9 @@ import { getRegistry } from "../../lib/registry/container/get-registry"
 /**
  * Lets a document body through only when it fits its collection's shape, its areas included.
  *
- * Checks what needs no read. Unique values and the rest are the workflow's. A field the workflow fills, from
+ * In a collection without drafts every write goes live, so the body is checked as a publish, as the workflow
+ * checks it. The fields a publish needs and the `minRows` and `maxRows` of each sent area are refused here
+ * with the rest, not at a later save. Checks what needs no read. Unique values and the rest are the workflow's. A field the workflow fills, from
  * its `from` column or with its default when the body leaves it out, is not required here. The workflow
  * checks it once filled. On a route with `:id`, the body edits a stored document and may leave fields out. So
  * may the first save of a singleton. Only the required fields whose keys the body holds are required here
@@ -54,6 +56,7 @@ export const verifyDocumentBody = (
       collection,
       req.params.id ? document : req.body,
       {
+        mode: collection.drafts ? "shape" : "publish",
         beforeFill: true,
         partial,
         scopes: partial ? collection.validationScopes : undefined,
