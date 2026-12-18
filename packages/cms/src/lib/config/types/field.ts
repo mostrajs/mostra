@@ -65,8 +65,10 @@ export type FieldStoreConfig = {
    */
   hidden?: true
   /**
-   * Makes the field a query parameter of the collection's store list, matching its value:
-   * `?vegan=true`. A collection's field only, a public one, and a boolean.
+   * Makes the field a query parameter of the collection's store list. A collection's field only, a
+   * public one: a boolean, matching its value, `?vegan=true`, or a relationship of either kind, a
+   * `select`, a `combobox` or a `text_list`, which takes one value or a list and matches a document that
+   * holds any of them, `?tag_ids[]=tag_1&tag_ids[]=tag_2`.
    */
   filterable?: true
 }

@@ -23,8 +23,11 @@ first host's homepage settings are its proof: its hook keeps a page in use as a 
 vanishing. The server comes first; the plugin's own picker and titles wait for
 [sub-admin-building-blocks](./ended/2026-11-22-sub-admin-building-blocks.md), and meanwhile a
 host's options hook draws the field. Phase 3 adds `manyToMany`, which a blog's categories and tags
-need, under a key of ids such as `tag_ids`. Phase 4 lets a store list filter by a relation or a list of
-ids, then adds a related document to an answer when `fields` names it. Takes over 5a, 5c and 5d of
+need, under a key of ids such as `tag_ids`. Phase 4a lets a store list filter by a field or a list of ids.
+Phase 4b gives the Store API its relations: Medusa's shape of a filter, with `$and`, `$or`, a date's
+operators and a relation's own filters, extended with `$exists`, and a related document in an answer when
+`fields` names it. A list can then keep the categories that have posts. The Store API keeps the shape of
+Medusa's store routes (main spec D20). Takes over 5a, 5c and 5d of
 `sub-collections-and-documents` (user, 2026-11-22).
 
 ## Open Questions
@@ -104,6 +107,38 @@ can tell what points at a document.
   (`src/lib/model/describe-model.ts`). No config field can name it, as only a `belongsTo`'s key becomes a
   column (`src/lib/field/definition/validate-relationship-field.ts`).
 - `@medusajs/framework/utils` exports `singularize` beside `pluralize`.
+- `createFindParams` gives every store list `fields`, `limit`, `offset` and `order`. `prepareListQuery`
+  drops a field outside `allowed` without an error (`@medusajs/framework` 2.22.7,
+  `http/utils/get-query-config.js:24-70`). The plugin's `allowed` is the store columns and the areas'
+  paths (`src/lib/collection/store/prepare-store-query.ts`), so `fields=*,tags.name` answers no tags today.
+- Medusa's store routes take no operator from a client, except `$and`, `$or` and a date's operators. Each
+  route lists its keys and turns them into Query's filters: `category_id` into `{ categories: { id } }`
+  (`@medusajs/medusa` 2.22.7, `api/utils/common-validators/products/index.js:15-41`). No store route of
+  Medusa filters by whether a relation holds rows.
+- The product list's schema is Medusa's whole shape of a filter. It holds the product's own keys, a date's
+  `createOperatorMap`, and `variants`, an object named after the relation that holds the variant's own keys.
+  `applyAndAndOrOperators` adds `$and` and `$or` at both levels (`@medusajs/medusa` 2.22.7,
+  `api/store/products/validators.js:28-57`, `api/utils/common-validators/common.js:52-55`).
+- `createOperatorMap` takes a value, a list, or `$eq`, `$ne`, `$in`, `$nin`, `$like`, `$ilike`, `$re`,
+  `$contains`, `$gt`, `$gte`, `$lt` and `$lte`, and no `$exists`. Medusa's store routes use it on
+  `created_at`, `updated_at` and `deleted_at` only (`@medusajs/medusa` 2.22.7,
+  `api/utils/validators.js:80-107`). `OperatorMap` of `@medusajs/types` holds `$exists`.
+- `AllowedFieldFilter` matches each path of `fields` exactly against `allowed`
+  (`@medusajs/framework` 2.22.7, `http/utils/field-filtering/field-validator.js:13-23`). A host's
+  middleware on `/store/cms/*` adds a path to `req.allowed`, which `validateAndTransformQuery` reads
+  (`src/api/middlewares/verify-store-query.ts`, `docs/store-api.md`, "Custom data"). The plugin passes
+  such a path to `query.graph` as it is, so a draft target or a hidden column comes through it today.
+- Every cached store read carries its collection's tag (`src/workflows/cms/utils/build-cache-options.ts`).
+  `clear-cms-cache` clears the tag of the collection it writes (`src/workflows/cms/steps/clear-cms-cache.ts`).
+  A cached read holds no tag of a collection it only filters by.
+- A collection without drafts writes every document `published`
+  (`src/workflows/cms/steps/prepare-cms-write.ts`), so `mostra_status: "published"` names the live
+  documents of any collection.
+- Payload adds a `join` field to the target, and a join with `count: true` answers `totalDocs`. Its docs
+  describe no filter of a list by a join ([Join field](https://payloadcms.com/docs/fields/join),
+  [Queries](https://payloadcms.com/docs/queries/overview)). Sanity filters with a subquery built from
+  `references()` and `count()`, such as `count(*[_type == "post" && references(^._id)]) > 0`
+  ([GROQ functions](https://www.sanity.io/docs/groq-functions)).
 
 ## Target Behavior
 
@@ -129,8 +164,13 @@ can tell what points at a document.
   kind, a `select`, a `combobox` or a `text_list`. `?category_ids=cat_1` or
   `?category_ids[]=cat_1&category_ids[]=cat_2` answers the documents that hold any of the values, with
   `count` and pages from the database.
-- Phase 4b: `fields=*,tags.name` adds each published related document with the fields it names, one level
-  deep. A commerce entity stays an id (main spec D9).
+- Phase 4b, fields: a host adds `tags.name` to `req.allowed`, and `fields=*,tags.name` adds each published
+  related document with the fields it names, one level deep. A commerce entity stays an id (main spec D9).
+- Phase 4b, filters: a store list takes Medusa's shape of a filter. `$and` and `$or` combine filters, a date field
+  takes `createOperatorMap`, and a relation the config makes filterable takes an object of its target's
+  filters, such as `?posts[tag_ids]=tag_1`. `?posts[id][$exists]=true` answers the categories that have at
+  least one published post. A draft or deleted post never counts, and `count` and pages come from the
+  database. A post's publish, unpublish or delete changes the answer at the next read.
 
 ## Proposed Solution
 
@@ -208,6 +248,51 @@ Decided for phases 3 and 4 (user, 2026-12-18):
   `fields=*,tags.name`. Without it, the key holds the ids. The document comes one level deep, published,
   with its public fields only, and each path counts toward the store relations limit. A commerce entity
   stays an id (main spec D9), and a storefront reads it through Medusa's store API.
+- **A relation's paths reach `allowed` through `req.allowed`** (Phase 4b, user, 2026-12-18), as for Medusa's
+  own store routes. The config gets no key for it. For every path to a registered collection, from
+  `fields` or `req.allowed`, the read leaves out a draft or deleted target, turns `*<relation>` into the
+  target's public fields, and reads one level only.
+
+Decided for Phase 4b (user, 2026-12-18):
+
+- **Fields and filters of relations are one sub-phase.** Both read the same relations, so what they share
+  is built once, in its first step, and neither part can take another shape of it.
+- **What the two share:**
+  - one map of the collection's relations, built by the registry: each relation of the model to a
+    registered collection, with its name, its kind and its target's slug
+  - one rule of a visible related document, published and not deleted, which the filter adds to Query
+    and the read applies to the related rows
+  - the target's fields from one source: its public fields for `*<relation>`, and its filterable fields, a
+    part of them, for a relation's filter
+  - the relation's name as the key in both, `posts[...]` in a filter and `posts.title` in `fields`, as
+    Medusa names `variants` in both
+- **A setting of a relation goes under `store.relations.<relation>`,** the one place the config names a
+  relation, as `filterable` does.
+- **The Store API keeps the shape of Medusa's store routes**, as main spec D20 sets it. A filter is a
+  named key the route turns into Query's filter. An extension, such as `$exists`, is added only where
+  Medusa's shape cannot say what is needed.
+- **One shape of a filter, as the product list's.** A field's key takes one value or a list, as in 4a. A
+  boolean takes `true` or `false`. A `date` field becomes filterable and takes `createOperatorMap`. `$and`
+  and `$or` come from `applyAndAndOrOperators`, at the top and inside a relation's object. A text field
+  takes no operator, as no store route of Medusa gives one, and `$re` on text would let a client load the
+  database.
+- **A relation is filtered as Medusa filters `variants`.** The relation's name is a key whose object holds
+  the target collection's filterable fields, with their kinds and operators. It reaches one level, so a
+  relation's object holds no relation and no key of a `manyToMany`. A `belongsTo`'s key is a column, so
+  it stays.
+- **`$exists` is the one extension.** `<relation>[id][$exists]=true` keeps the documents that have at least
+  one published related document, as no key of Medusa says it. `false` answers 400, as the subquery a
+  relation's filter becomes cannot answer the documents without any.
+- **The config makes a relation filterable,** with `store: { relations: { <relation>: { filterable: true } } }`
+  on the collection whose model holds it, as `store: { filterable: true }` makes a field filterable. The
+  relation, such as a category's `posts`, needs no field. It is a `belongsTo`, `hasMany` or `manyToMany`
+  to a model a collection registers.
+- **A related document counts when it is published and not deleted.** The plugin adds
+  `mostra_status: "published"` to every relation's filter. A draft never published has pivot rows, and
+  counting it would tell the store that the draft exists.
+- **A write clears the cached lists that filter by it.** `clear-cms-cache` also clears the tag of each
+  collection whose relation filter targets the collection written, so a category's first post shows at the
+  next read.
 
 ### Alternatives Considered
 
@@ -238,6 +323,22 @@ Decided for phases 3 and 4 (user, 2026-12-18):
   that needs only the ids pays for the documents.
 - **An ordered `manyToMany` now.** Left for later: a blog's categories and tags need no order, and a pivot
   model with a rank comes under the same key.
+- **The storefront keeps the categories that have posts, from 4b's `fields=*,posts.id`**, as Medusa's
+  storefront reads `*products` (2026-12-18). Rejected as the way to the list of categories: the store reads every post id of every
+  category, and the store relations limit may cut the list. A storefront still may, through `fields`.
+- **A flag per relation,** `?has_posts=true` (2026-12-18). Rejected for Medusa's shape, where a relation
+  is an object of its own filters: the flag says only one thing, and `posts[tag_ids]=` covers more.
+- **`selectable: true` on a relation in the config,** for its paths in `fields` (2026-12-18). Rejected
+  (user): Medusa's `req.allowed` already adds a path, and the plugin's guarantees apply to every path.
+- **Fields and filters of relations as two sub-phases, 4b and 4c** (2026-12-18). Rejected (user): the two
+  read the same relations, and two phases could build the map of relations and the rule of a visible
+  document twice, in two shapes.
+- **Every operator of `createOperatorMap` on every field.** Rejected: Medusa gives none on text in its store
+  routes, and `$re` from a client can load the database.
+- **A count per document, as Payload's join with `count: true`.** Left for later: a list of terms needs
+  only which have any, and a count needs a query of its own per document.
+- **One query per category with 4a's filter and `limit=1`.** Rejected: the queries grow with the
+  categories and tags.
 
 ## Data Model and Persistence
 
@@ -287,9 +388,20 @@ All additive. The contract changes freely until a project depends on a published
   as today.
 - **Store API (Phase 4a):** a filterable field is a parameter of the list route, one value or a list. An
   empty value answers 400. `listPublishedCmsDocumentsWorkflow` takes the same values in `filters`.
-- **Store API (Phase 4b):** `fields` may name `<relation>.<field>` of a relation to a collection. The
+- **Store API (Phase 4b), fields:** `fields` may name `<relation>.<field>` of a relation to a collection. The
   answer holds it under the relation's name: a document or `null` for a `belongsTo`, a list for a
-  `manyToMany`.
+  `manyToMany`. A path outside `allowed` is still dropped, as Medusa's middleware does. A host adds a
+  relation's path to `req.allowed`.
+- **Config (Phase 4b):** `store: { relations: { <relation>: { filterable: true } } }` on a collection. The
+  config refuses a relation that is no `belongsTo`, `hasMany` or `manyToMany` of the model, one whose
+  target no collection registers, and one named as a parameter of the list: `fields`, `limit`, `offset`,
+  `order`, `$and` or `$or`. `store: { filterable: true }` also takes a `date` field.
+- **Store API (Phase 4b), filters:** the list takes `$and` and `$or` of its filters, `createOperatorMap` on a
+  filterable `date` field, and an object per filterable relation that holds the target's filterable
+  fields, `$and`, `$or`, and `id` with `$exists: true`. `listPublishedCmsDocumentsWorkflow` takes the same
+  shape in `filters`. A key the shape does not hold answers 400.
+- **Cache (Phase 4b):** a write of a collection clears the tag of each collection that filters by a
+  relation to it.
 
 ## Edge Cases and Failure Scenarios
 
@@ -314,6 +426,17 @@ All additive. The contract changes freely until a project depends on a published
 | The references of a tag | each recipe that holds it, once | HTTP test (P3.4) |
 | A filter value no document holds | an empty page with `count` 0 | HTTP test (4a) |
 | A filter on a field that is not filterable | 400, as today | HTTP test (4a) |
+| A tag held only by a draft recipe never published | left out of `?recipes[id][$exists]=true` | HTTP test (P4b.6) |
+| A tag held only by a deleted recipe | left out | HTTP test (P4b.6) |
+| A tag held by two published recipes | answered once, and counted once | HTTP test (P4b.6) |
+| A recipe with a new tag is published after the store cached the list of tags | the next read answers the tag | HTTP test (P4b.6) |
+| `recipes[id][$exists]=false`, a relation the config does not make filterable, or a hidden field of the target | 400 | HTTP test (P4b.6) |
+| `$or` of a tag's filter and a status | the recipes that match either, each once | HTTP test (P4b.6) |
+| `fields` names `tags.name`, and one tag of the recipe is a draft | the list holds the published tags only | workflow test (P4b.6) |
+| `fields` names `related_recipe.title`, and the related recipe is a draft or deleted | `related_recipe: null` | workflow test (P4b.6) |
+| `fields` names `*tags` | each tag with its public fields only, no hidden field and no `mostra_` column | workflow test (P4b.6) |
+| `fields` names a relation's path the route's `allowed` does not hold | dropped, as Medusa's middleware does | HTTP test (P4b.6) |
+| A relation's filter of the target's own relation or `manyToMany` key, `recipes[tag_ids]` | 400, one level only | unit test (P4b.2) |
 
 ## Risks, Rollout, and Rollback
 
@@ -323,6 +446,8 @@ All additive. The contract changes freely until a project depends on a published
 | A save checks an id while another editor deletes its target, and both pass. | low | content | Accepted: the check and a host's refusal run in their own workflows, and a soft delete does not trip the foreign key. | A row pointing at a deleted document; the store answers its id, and the next save refuses it. |
 | A host's migration to `belongsTo` adds a foreign key over existing ids. | medium | data | The host's spec says every stored id must name an existing page, and none be `""`, first; the user reviews the migration. | A failed migration until the ids are fixed. |
 | `$overlap` or a filter through the pivot runs in memory, and `count` and pages are wrong. | medium | store | The HTTP test of 4a checks `count` and a second page for each kind of field. | None once it passes. |
+| A relation's filter runs in memory, or a deleted related document passes the subquery. | medium | store | The HTTP test of P4b.6 checks `count`, a second page and a deleted recipe. If the soft-delete filter does not reach the subquery, the filter names `deleted_at: null`. | None once it passes. |
+| `query.graph` filters no populated relation by status, so a draft target would come through `fields`. | medium | store | P4b.4 starts with a workflow test of a draft tag, and the read leaves out the rows the rule of P4b.1 does not keep. | None once it passes. |
 | A host renames a relation, so its key changes. | low | config | The config refuses a key that names no relation, at the first use of the CMS. | A draft version that holds the old key, which a publish leaves out, as for a removed field. |
 
 **Rollout:** additive; a host opts in per field. For a `manyToMany`, the host adds the relation on both
@@ -340,8 +465,10 @@ foreign key goes with the user's migration. A `manyToMany` field goes back to an
 - `sub-singletons`' Phase 3 waits for Phase 1 and for `sub-workflow-hooks`, whose `validate` hook its
   host registers.
 - Phase 3 needs Phase 1 only. Until Phase 2, a host's options hook draws the field, with `multiple`.
-- Phase 4a needs Phase 3 for the filter of a `manyToMany`, and 4b needs it for its populated list.
+- Phase 4a needs Phase 3 for the filter of a `manyToMany`, and 4b needs it for its populated list and the
+  filter through a pivot.
 - The first host's blog waits for the release of 4a.
+- The first host's lists of categories and tags with posts wait for the release of 4b.
 
 ## Acceptance Criteria
 
@@ -359,6 +486,9 @@ foreign key goes with the user's migration. A `manyToMany` field goes back to an
       two pages.
 - [ ] `fields=*,tags.name` adds the tags of a recipe, and `fields=*,related_recipe.title` answers `null`
       for a related recipe that is a draft.
+- [ ] `?recipes[id][$exists]=true` lists the tags that have a published recipe, with a right `count` over
+      two pages, and the list follows a recipe's publish and delete at the next read.
+- [ ] `$or` and `$and` combine the recipe's filters, and a date field takes `$gte` and `$lt`.
 
 ## Phasing
 
@@ -368,7 +498,7 @@ foreign key goes with the user's migration. A `manyToMany` field goes back to an
 | **2 The plugin's picker** | A combobox over the target's documents with `q` and `useAsTitle`, its stored value labelled through the Admin list's `id`; the `id` and a relation shown by its title on cards and cells come from 2a of `sub-admin-building-blocks` | 2a of `sub-admin-building-blocks`; Q1 |
 | **3 `manyToMany`** | The key `<singular>_ids`: the registry, the write through the relation, the check of every id, the read as ids, and the references through the pivot, on the test module's tags of recipes | Phase 1 |
 | **4a Store filters** | A filterable relationship, `select`, `combobox` or `text_list`, one value or a list, any of them, with a correct `count` and pagination (5d) | Phase 3 |
-| **4b Populated relations** | A related document under the relation's name when `fields` names it, one level deep, published and public only | Phase 3 |
+| **4b Relations in the Store API: filters and fields** | Medusa's shape of a filter: `$and` and `$or`, a date's `createOperatorMap`, and a filterable relation's object with `$exists`, with a correct `count` and pagination. A related document under the relation's name when `fields` names it, one level deep, a draft or deleted target and the target's hidden fields left out. A write clears the cached lists that filter by it | Phase 3 |
 
 **Exit gate of Phase 1:** P1a.1 to P1b.2 done; plugin unit tests, HTTP tests, typecheck, admin
 typecheck, lint and format check pass; then one walkthrough in the host closes both this phase and
@@ -379,6 +509,15 @@ typecheck, lint and format check pass; then one walkthrough in the host closes b
 typecheck, admin typecheck, lint and format check pass, and `yarn test:admin` passes, run after the user's yes. Then the
 user's walkthrough in the test app: a recipe's tags saved, published, replaced and cleared, and read from
 the store.
+
+**Exit gate of Phase 4a:** P4a.1 to P4a.4 are done. Plugin unit tests, the HTTP tests of P4a.3, typecheck,
+admin typecheck, lint and format check pass. Then the user's walkthrough in the test app: the store's list
+of recipes filtered by a tag, a related recipe, a status and a label, with one value and with a list.
+
+**Exit gate of Phase 4b:** P4b.1 to P4b.6 are done. Plugin unit tests, the HTTP and workflow tests of P4b.6, typecheck,
+lint and format check pass. Then the user's walkthrough in the test app: the store's list of tags with
+recipes, before and after a recipe with a new tag is published and deleted, the recipes filtered with
+`$or` and a date, and a recipe read with `fields=*,tags.name` while one of its tags is a draft.
 
 ## Implementation Plan
 
@@ -589,9 +728,141 @@ the store.
      read-only views already showed a list. The Admin sends an emptied field as `null`, which clears the
      relation as `[]` does. The changeset waits for the pull request, as SDLC.md writes it then.
 
-### Phase 4a and 4b
+### Phase 4a
 
-Written when each is next, by its goal above.
+1. **P4a.1 - The filterable fields in the config and the store's schema**
+   - **Outcome:** `store: { filterable: true }` passes on a relationship of either kind, a `select`, a
+     `combobox` and a `text_list`. It is still refused on a hidden field, on a block's field and on any
+     other type. The list route takes a parameter per such field: one non-empty value or a list of them,
+     as Medusa's store lists take `category_id`. An empty value answers 400, and a comma splits nothing. A
+     boolean keeps `booleanString`. The schema of one value or a list is the Admin list's `textFilter`,
+     moved to a helper of its own that both use.
+   - **Areas:** `src/lib/collection/store/validate-filterable-fields.ts`,
+     `src/lib/collection/store/prepare-filterable-fields.ts`, `src/lib/collection/store/prepare-store-query.ts`,
+     `src/lib/collection/table/build-admin-list-filters.ts`, and the helper of the schema beside them.
+   - **Verification:** `prepare-registry` unit tests: each kind that takes a filter, each refusal, and a
+     schema that takes one value and a list and refuses an empty value. `yarn test:unit`, `yarn typecheck`,
+     `yarn lint`, `yarn format:check`.
+   - **Verified:** 1924 unit tests, typecheck, admin typecheck, lint and format check pass (2026-12-18). The
+     schema is `buildFieldFilter` in `src/lib/collection/utils/`, a boolean's and a list's both, and the kinds
+     are `STORE_FILTER_KINDS`. The tests sit in `prepare-store-query.unit.spec.ts` beside the boolean's, as the
+     check needs no model.
+
+2. **P4a.2 - The values as operators**
+   - **Outcome:** a helper turns each value of a filterable field into the field's operator: `$in` for a
+     field of one value (a `belongsTo`, a `select`, a `combobox` on a text or enum column), `$overlap` for
+     an array column (a `text_list`, a `multiple` combobox), and `{ <relation>: { id: { $in } } }` for a
+     `manyToMany`, its key replaced by its relation. A boolean passes as it is, and so does a value that is
+     an object, a host's own operator. `list-cms-documents` runs it on its `filters`, so the store's route
+     and the exported `listPublishedCmsDocumentsWorkflow` answer the same.
+   - **Areas:** a helper in `src/lib/collection/store/`, `src/workflows/cms/steps/list-cms-documents.ts`,
+     the JSDoc of `list-published-cms-documents.ts`.
+   - **Verification:** unit tests of the helper, one per kind and the object passed as it is, and of the
+     step's filters. `yarn test:unit`, `yarn typecheck`, `yarn lint`, `yarn format:check`.
+   - **Verified:** 1924 unit tests, typecheck, lint and format check pass (2026-12-18). The helper is
+     `buildStoreFilters`, and `isArrayColumnField` in `src/lib/field/utils/` tells an array column. The test
+     config's filterable fields of P4a.3 came forward, as the step's unit tests read that config.
+
+3. **P4a.3 - The test config and the HTTP tests**
+   - **Outcome:** the recipe's `tag_ids`, `related_recipe_id`, `status` and `labels` are filterable.
+   - **Areas:** `integration-tests/modules/test-content/cms-config.ts`,
+     `integration-tests/http/cms/store-cms-documents.spec.ts`,
+     `integration-tests/http/cms/workflows/read-published-cms-documents.spec.ts`.
+   - **Verification:** HTTP tests, run after the user's yes:
+     - each kind with one value and with a list, which matches a recipe that holds any of them
+     - `count` and a second page for `$overlap` and for the pivot
+     - an empty value and a field that is not filterable, which answer 400
+     - the workflow, which takes the same values in `filters`
+   - **Verified:** the 30 tests of `store-cms-documents.spec.ts` and the 7 of
+     `read-published-cms-documents.spec.ts` pass (2026-12-18). `$overlap` and the filter through the pivot
+     run in SQL: `count` and the second page are right, and a recipe that holds two of the tags counts once.
+     A recipe a tag filter matches still answers every tag in `tag_ids`.
+
+4. **P4a.4 - The docs**
+   - **Outcome:** the docs describe the filters of each kind. The changeset waits for the pull request.
+   - **Areas:** `docs/fields.md`, `docs/store-api.md`, `docs/relationships.md`.
+   - **Verification:** every link and anchor resolves, and each example matches the config types.
+   - **Verified:** `docs/fields.md` has "Store filters", which `docs/store-api.md`, `docs/workflows.md` and
+     `docs/relationships.md` link to (2026-12-18).
+
+### Phase 4b
+
+1. **P4b.1 - What filters and fields share**
+   - **Outcome:** the registry gives each collection a map of its model's relations to registered
+     collections: the name, the kind and the target's slug. One helper gives the rule of a visible related
+     document, `mostra_status: "published"` on a live row, and one gives a target's public and filterable
+     fields from its registry entry.
+   - **Areas:** `src/lib/collection/types/collection.ts`, the registry's preparation in
+     `src/lib/collection/definition/`, helpers beside them in `src/lib/collection/store/`.
+   - **Verification:** `prepare-registry` unit tests: a `belongsTo`, a `hasMany` and a `manyToMany` to a
+     collection in the map, a relation to a block or an area left out, and the target's fields. `yarn test:unit`,
+     `yarn typecheck`, `yarn lint`, `yarn format:check`.
+
+2. **P4b.2 - The shape of a filter in the config and the store's schema**
+   - **Outcome:** `store.relations` takes `filterable: true` per relation of the map, checked as the contract
+     says, and `store: { filterable: true }` takes a `date` field. The list's schema holds:
+     - the filterable fields, as in 4a, and a `date` field with `createOperatorMap`
+     - an object per filterable relation: the target's filterable fields, without a key of a `manyToMany`,
+       and `id` with `$exists: true`
+     - `$and` and `$or` from `applyAndAndOrOperators`, at the top and in each relation's object
+   - **Areas:** `src/lib/config/types/collection.ts`, `src/lib/config/types/field.ts`,
+     `src/lib/collection/constants/store-query.ts`, the check and the schema in `src/lib/collection/store/`.
+   - **Verification:** `prepare-registry` and `prepare-store-query` unit tests: each kind of relation that
+     passes, each refusal, a relation or a key of a `manyToMany` in a relation's object refused,
+     `$exists: false` refused, and `$and` at both levels. `yarn test:unit`, `yarn typecheck`, `yarn lint`,
+     `yarn format:check`.
+
+3. **P4b.3 - The shape of a filter as Query's filters**
+   - **Outcome:** `buildStoreFilters` walks `$and`, `$or` and each relation's object. It turns a key of ids
+     into its relation's filter as in 4a, passes a date's operators as they are, and adds the rule of P4b.1
+     to each relation's object. The store's route and `listPublishedCmsDocumentsWorkflow` answer the same.
+   - **Areas:** `src/lib/collection/store/build-store-filters.ts`, the JSDoc of
+     `src/workflows/cms/workflows/list-published-cms-documents.ts`.
+   - **Verification:** unit tests of the helper: a key of ids inside `$or` and inside a relation's object,
+     a date's operators, and the rule added at each relation. `yarn test:unit`, `yarn typecheck`,
+     `yarn lint`, `yarn format:check`.
+
+4. **P4b.4 - Related documents in `fields`**
+   - **Outcome:** a path to a relation of the map, from `fields` or `req.allowed`, reads one level deep.
+     `*<relation>` becomes the target's public fields. A related row the rule of P4b.1 does not keep is left
+     out of a list, and a `belongsTo` answers `null` for it. A path to anything else, such as a host's
+     module link, passes as today.
+   - **Areas:** `src/lib/document/store/build-store-read-fields.ts`, `src/lib/document/store/build-store-document.ts`,
+     `src/workflows/cms/steps/list-cms-documents.ts`, `src/workflows/cms/steps/get-cms-document.ts`.
+   - **Verification:** first a workflow test of a recipe with a draft tag read with `fields=*,tags.name`,
+     which shows whether `query.graph` leaves the draft out or the read must. Then unit tests of the read
+     fields and the store document. `yarn test:unit`, `yarn typecheck`, `yarn lint`, `yarn format:check`.
+
+5. **P4b.5 - The cache of the lists that filter by a relation**
+   - **Outcome:** `clear-cms-cache` also clears the tag of each collection whose relation filter targets
+     the collection written. The registry lists those collections per target, once, from the map of P4b.1.
+   - **Areas:** `src/workflows/cms/steps/clear-cms-cache.ts`, the registry's preparation.
+   - **Verification:** unit tests of the step: the tags of a write of a target, and of a collection no
+     filter targets. `yarn test:unit`, `yarn typecheck`, `yarn lint`, `yarn format:check`.
+
+6. **P4b.6 - The test config, the HTTP and workflow tests, and the docs**
+   - **Outcome:** the tag makes `recipes` filterable, the recipe makes `related_by` filterable, a `hasMany`,
+     and a date field of the recipe is filterable. The docs describe the shape of a filter, the relation's
+     config, related documents in `fields`, and what counts as a related document. The changeset waits for
+     the pull request.
+   - **Areas:** `integration-tests/modules/test-content/cms-config.ts`,
+     `integration-tests/http/cms/store-cms-documents.spec.ts`,
+     `integration-tests/http/cms/workflows/read-published-cms-documents.spec.ts`, `docs/store-api.md`,
+     `docs/fields.md`, `docs/relationships.md`, `docs/collections.md`.
+   - **Verification:** HTTP and workflow tests, run after the user's yes. The first test checks that a
+     relation's filter with `$exists` runs in SQL and leaves out a deleted recipe, before the others are
+     written:
+     - a tag of a published recipe is answered, and a tag of only a draft or a deleted recipe is not
+     - `count` and a second page, and a tag of two recipes once
+     - `recipes[status]=...` with a filterable field of the recipe, and `related_by[id][$exists]=true`
+     - `$or` and `$and` at both levels, and a date's `$gte` and `$lt`
+     - a cached list of tags answers a new tag after its recipe is published
+     - `$exists=false`, a relation not filterable and a hidden field of the target answer 400
+     - the workflow takes the same shape in `filters`
+     - the workflow reads `tags.name`, `*tags` and `related_recipe.title` with the scenarios of "Edge Cases"
+     - the route drops a relation's path its `allowed` does not hold
+
+   Every link and anchor of the docs resolves, and each example matches the config types.
 
 ### Phase 2
 
@@ -601,7 +872,9 @@ Written once Q1 is answered, by its goal above.
 
 - `done` - Phase 1 (1a and 1b), and P3.1 to P3.5
 - `pending` - Phase 3 / exit gate: the user's walkthrough in the test app
-- `pending` - Phase 4a, then 4b, by their goals
+- `done` - P4a.1 to P4a.4
+- `pending` - Phase 4a / exit gate: the user's walkthrough in the test app
+- `pending` - Phase 4b / P4b.1: what filters and fields share
 - `blocked` - Phase 2: the plugin's picker, on Q1. It also draws the relationship filter of a
   table, which 2d of [sub-admin-building-blocks](./ended/2026-11-22-sub-admin-building-blocks.md) leaves to
   it.
@@ -618,3 +891,5 @@ Written once Q1 is answered, by its goal above.
   without the Index Module.
 - 2026-12-18 - Phase 3 `manyToMany` comes first. Phase 4 splits into 4a, the store's filters, lists of
   ids included, and 4b, related documents on request in `fields` (user).
+- 2026-12-18 - Phase 4b holds the relations of the Store API: Medusa's shape of a filter, extended with
+  `$exists`, and related documents in `fields`, whose paths come through `req.allowed` (user).

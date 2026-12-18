@@ -3,6 +3,7 @@ import {
   MedusaError,
 } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
+import { buildStoreFilters } from "../../../lib/collection/store/build-store-filters"
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import { buildDocumentAreas } from "../../../lib/document/areas/build-document-areas"
 import { prepareManyToManyRead } from "../../../lib/document/relations/prepare-many-to-many-read"
@@ -36,7 +37,11 @@ export type ListCmsDocumentsInput = {
    * types and block fields they name are read. The Admin leaves it out and reads the columns.
    */
   fields?: string[]
-  /** The store's filters on its filterable fields, as Medusa validated them: `{ vegan: true }`. */
+  /**
+   * Values of the collection's filterable fields, as the store's list route validated them: a boolean,
+   * or one value or a list, of which a document must hold any, `{ vegan: true, tag_ids: ["tag_1"] }`. An
+   * object passes to Query as it is, and so does the value of a key that is no filterable field.
+   */
   filters?: Record<string, unknown>
 }
 
@@ -81,18 +86,19 @@ const validateOrderColumn = (
 }
 
 /**
- * Builds the filters of the page: the store's own, then the search and the status, which keep their value
- * over a filter of the same name.
+ * Builds the filters of the page: the store's own, each in its field's operator through
+ * `buildStoreFilters`, then the search and the status, which keep their value over a filter of the same
+ * name.
  *
+ * @param collection - The documents' collection.
  * @param input - The step's input.
  * @returns The filters.
  */
-const buildListFilters = ({
-  filters,
-  q,
-  status,
-}: ListCmsDocumentsInput): Record<string, unknown> => {
-  const listFilters = { ...filters }
+const buildListFilters = (
+  collection: RegistryCollection,
+  { filters, q, status }: ListCmsDocumentsInput
+): Record<string, unknown> => {
+  const listFilters = buildStoreFilters(collection, filters)
 
   if (q) {
     listFilters.q = q
@@ -108,9 +114,11 @@ const buildListFilters = ({
 /**
  * Lists one page of a collection's documents, with the total count.
  *
- * Reads through Query, which leaves out soft-deleted documents. It loads no relations but the ids of a
- * `manyToMany` the store's selection names, which it answers under the key of ids, sorted. `q` reaches the
- * model's generated list method, Medusa's free-text search over the columns marked `.searchable()`; on a
+ * Reads through Query, which leaves out soft-deleted documents. A filterable field's values match a
+ * document that holds any of them: `$in` on a column of one value, `$overlap` on an array column, and
+ * the ids of a `manyToMany` through its pivot. It loads no relations but the ids of a `manyToMany` the
+ * store's selection names, which it answers under the key of ids, sorted. `q` reaches the model's
+ * generated list method, Medusa's free-text search over the columns marked `.searchable()`; on a
  * model without any it filters nothing. Reads the database unless `cache` is set; a cached read is
  * tagged with the collection's list tag too, as an empty page gets no tag of its own.
  *
@@ -145,7 +153,7 @@ export const listCmsDocumentsStep = createStep(
     const fields = selection
       ? buildStoreReadFields(registry, collection, selection)
       : ["*"]
-    const filters = buildListFilters(input)
+    const filters = buildListFilters(collection, input)
     const direction = order.startsWith("-") ? "DESC" : "ASC"
     const pagination = {
       skip: input.offset,

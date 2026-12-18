@@ -212,15 +212,51 @@ describe("prepareStoreQuery", () => {
     expect(list.schema.safeParse({ title: "Soup" }).success).toBe(false)
   })
 
+  it.each<[string, Partial<Field>]>([
+    ["a relationship on a belongsTo", { kind: "relationship" }],
+    [
+      "a relationship on a manyToMany",
+      { kind: "relationship", multiple: true },
+    ],
+    ["a select", { kind: "select" }],
+    ["a combobox", { kind: "combobox" }],
+    ["a combobox of several values", { kind: "combobox", multiple: true }],
+    ["a text_list", { kind: "text_list" }],
+  ])(
+    "takes a filterable %s as one value or a list, and refuses an empty value",
+    (_label, field) => {
+      const { list } = prepareStoreQuery(
+        {
+          ...INPUT,
+          fields: [
+            ...INPUT.fields,
+            { ...buildField("tags"), ...field, store: { filterable: true } },
+          ],
+        },
+        undefined,
+        PATH
+      )
+
+      expect(list.schema.parse({ tags: "tag_1" })).toMatchObject({
+        tags: ["tag_1"],
+      })
+      expect(list.schema.parse({ tags: ["tag_1", "tag_2"] })).toMatchObject({
+        tags: ["tag_1", "tag_2"],
+      })
+      expect(list.schema.safeParse({ tags: "" }).success).toBe(false)
+      expect(list.schema.safeParse({ tags: [] }).success).toBe(false)
+    }
+  )
+
   it.each([
     [
-      "a field that is not a boolean",
+      "a field of another kind",
       {
         fields: [
           { ...buildField("title"), store: { filterable: true as const } },
         ],
       },
-      /field "title" is filterable, but only a boolean field can be filterable/,
+      /field "title" is filterable, but only a boolean, relationship, select, combobox or text_list field can be filterable/,
     ],
     [
       "a hidden field",

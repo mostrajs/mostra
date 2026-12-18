@@ -132,6 +132,29 @@ describe("listCmsDocumentsStep", () => {
     })
   })
 
+  it("turns each value of a filterable field into its field's operator", async () => {
+    const query = createQuery()
+
+    await runStep(
+      {
+        filters: {
+          status: "tested",
+          related_recipe_id: ["trec_1", "trec_2"],
+          labels: ["quick", "cheap"],
+          tag_ids: "ttag_1",
+        },
+      },
+      query
+    )
+
+    expect(query.graph.mock.calls[0][0].filters).toEqual({
+      status: { $in: ["tested"] },
+      related_recipe_id: { $in: ["trec_1", "trec_2"] },
+      labels: { $overlap: ["quick", "cheap"] },
+      tags: { id: { $in: ["ttag_1"] } },
+    })
+  })
+
   it("passes q and status as filters", async () => {
     const query = createQuery()
 

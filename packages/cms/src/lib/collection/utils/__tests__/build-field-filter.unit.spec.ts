@@ -1,0 +1,33 @@
+import { buildFieldFilter } from "../build-field-filter"
+
+describe("buildFieldFilter", () => {
+  it("reads one value or a list as a list", () => {
+    const filter = buildFieldFilter({ kind: "select" })
+
+    expect(filter.parse("easy")).toEqual(["easy"])
+    expect(filter.parse(["easy", "hard"])).toEqual(["easy", "hard"])
+  })
+
+  it("splits no value at a comma", () => {
+    expect(
+      buildFieldFilter({ kind: "text_list" }).parse("salt,pepper")
+    ).toEqual(["salt,pepper"])
+  })
+
+  it.each<[string, unknown]>([
+    ["an empty value", ""],
+    ["an empty list", []],
+    ["a list that holds an empty value", ["easy", ""]],
+  ])("refuses %s", (_name, value) => {
+    expect(
+      buildFieldFilter({ kind: "relationship" }).safeParse(value).success
+    ).toBe(false)
+  })
+
+  it("reads a boolean from its text", () => {
+    const filter = buildFieldFilter({ kind: "boolean" })
+
+    expect(filter.parse("true")).toBe(true)
+    expect(filter.safeParse("maybe").success).toBe(false)
+  })
+})

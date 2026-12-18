@@ -36,7 +36,8 @@ type Headers = { headers: Record<string, string> }
 /**
  * `GET /store/cms/:collection`, `/:collection/:id` and `/:collection/slug/:slug`: published recipes in
  * the store's shape, by id, by slug and in a list, with their blocks, a block's area, an image and rich text;
- * a draft, an unpublished and a deleted recipe never served; paging and its limits; the query keys the
+ * a draft, an unpublished and a deleted recipe never served; paging and its limits; the filters of each
+ * kind of field, one value or a list, with their count and pages; the query keys the
  * routes refuse; the publishable key; and the cached reads answering every write at once, a draft of a
  * published recipe left out until it is published. `store: false` and a collection without a slug field
  * wait for the second collection of 1i.
@@ -460,9 +461,153 @@ medusaIntegrationTestRunner({
         ).toBe(1)
       })
 
+      /**
+       * Creates published recipes to filter: each with a status, labels, tags and a related recipe, the
+       * newest published last, so a list answers them from the last to the first.
+       *
+       * @returns The tags' and the recipes' ids, in the order created.
+       */
+      const createFilteredRecipes = async () => {
+        const tags = (
+          await content.createTestTags([
+            { name: "Soup" },
+            { name: "Stew" },
+            { name: "Salad" },
+          ])
+        ).map(({ id }) => id)
+
+        /**
+         * Creates a recipe published on a day of November.
+         *
+         * @param day - The day it was published.
+         * @param recipe - Its columns and tags.
+         * @returns Its id.
+         */
+        const createRecipe = async (
+          day: number,
+          recipe: Record<string, unknown>
+        ) => {
+          const [created] = await content.createTestRecipes([
+            {
+              title: `Recipe ${day}`,
+              notes: "Simmer",
+              mostra_status: "published",
+              mostra_published_at: new Date(`2026-11-0${day}T10:00:00.000Z`),
+              ...recipe,
+            },
+          ])
+
+          return created.id
+        }
+
+        const first = await createRecipe(1, {
+          status: "tested",
+          labels: ["quick"],
+          tags: [tags[0]],
+        })
+        const second = await createRecipe(2, {
+          status: "draft",
+          labels: ["cheap", "quick"],
+          tags: [tags[0], tags[1]],
+          related_recipe_id: first,
+        })
+        const third = await createRecipe(3, {
+          labels: ["slow"],
+          tags: [tags[2]],
+          related_recipe_id: first,
+        })
+        const fourth = await createRecipe(4, { related_recipe_id: second })
+
+        return { tags, recipes: [first, second, third, fourth] }
+      }
+
+      /**
+       * Lists the ids of the published recipes a store query answers.
+       *
+       * @param query - The list's query.
+       * @returns The ids, in the list's order.
+       */
+      const listRecipeIds = async (query: string) =>
+        (
+          await fetchStoreRoute(`/store/cms/recipe?${query}`)
+        ).data.documents.map(({ id }: { id: string }) => id)
+
+      it("lists the recipes that hold a filter's value, or any value of its list, for each kind of field", async () => {
+        const { tags, recipes } = await createFilteredRecipes()
+        const [first, second, third, fourth] = recipes
+
+        expect(await listRecipeIds(`tag_ids=${tags[0]}`)).toEqual([
+          second,
+          first,
+        ])
+        expect(
+          await listRecipeIds(`tag_ids[]=${tags[1]}&tag_ids[]=${tags[2]}`)
+        ).toEqual([third, second])
+        expect(await listRecipeIds(`related_recipe_id=${first}`)).toEqual([
+          third,
+          second,
+        ])
+        expect(
+          await listRecipeIds(
+            `related_recipe_id[]=${first}&related_recipe_id[]=${second}`
+          )
+        ).toEqual([fourth, third, second])
+        expect(await listRecipeIds("status=tested")).toEqual([first])
+        expect(await listRecipeIds("status[]=tested&status[]=draft")).toEqual([
+          second,
+          first,
+        ])
+        expect(await listRecipeIds("labels=quick")).toEqual([second, first])
+        expect(await listRecipeIds("labels[]=cheap&labels[]=slow")).toEqual([
+          third,
+          second,
+        ])
+      })
+
+      it("counts and pages the recipes a label or a tag matches, each once", async () => {
+        const { tags, recipes } = await createFilteredRecipes()
+        const [first] = recipes
+
+        const byLabel = await fetchStoreRoute(
+          "/store/cms/recipe?labels[]=quick&labels[]=cheap&limit=1&offset=1"
+        )
+        const byTag = await fetchStoreRoute(
+          `/store/cms/recipe?tag_ids[]=${tags[0]}&tag_ids[]=${tags[1]}&limit=1&offset=1`
+        )
+
+        for (const page of [byLabel, byTag]) {
+          expect(page.data).toMatchObject({ count: 2, limit: 1, offset: 1 })
+          expect(
+            page.data.documents.map(({ id }: { id: string }) => id)
+          ).toEqual([first])
+        }
+      })
+
+      it("answers every tag of a recipe a tag filter matches", async () => {
+        const { tags, recipes } = await createFilteredRecipes()
+
+        const page = await fetchStoreRoute(
+          `/store/cms/recipe?tag_ids=${tags[1]}&fields=id,tag_ids`
+        )
+
+        expect(page.data.documents).toEqual([
+          { id: recipes[1], tag_ids: [tags[0], tags[1]].sort() },
+        ])
+      })
+
+      it("answers an empty page for a value no recipe holds", async () => {
+        await createFilteredRecipes()
+
+        const page = await fetchStoreRoute("/store/cms/recipe?labels=spicy")
+
+        expect(page.data).toMatchObject({ count: 0, documents: [] })
+      })
+
       it.each([
         ["a value that is no boolean", "/store/cms/recipe?vegan=maybe"],
         ["a field that is not filterable", "/store/cms/recipe?title=Soup"],
+        ["an empty value", "/store/cms/recipe?tag_ids="],
+        ["a list that holds an empty value", "/store/cms/recipe?status[]="],
       ])("answers 400 to %s", async (_label, url) => {
         expect((await fetchStoreRoute(url)).status).toBe(400)
       })

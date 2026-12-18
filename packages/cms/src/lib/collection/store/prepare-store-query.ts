@@ -1,4 +1,3 @@
-import { productValidators } from "@medusajs/framework/utils"
 import {
   createFindParams,
   createSelectParams,
@@ -7,6 +6,7 @@ import { z } from "@medusajs/framework/zod"
 import type { CollectionStoreConfig } from "../../config/types/collection"
 import { STORE_PAGE_SIZE, STORE_PAGE_SIZE_MAX } from "../constants/store-query"
 import type { StoreQuery, StoreQueryInput } from "../types/store-query"
+import { buildFieldFilter } from "../utils/build-field-filter"
 import { listAreaPaths } from "./utils/list-area-paths"
 import { prepareFilterableFields } from "./prepare-filterable-fields"
 import { validateStoreConfig } from "./validate-store-config"
@@ -18,8 +18,8 @@ import { validateStoreConfig } from "./validate-store-config"
  * The schemas are Medusa's: `createFindParams` for the list, without `with_deleted`, as the store never
  * reads deleted documents, and with its `limit` kept at 100 at most, which Medusa leaves open; and
  * `createSelectParams` for a single document. Both are strict, so any other key answers 400. The list
- * takes a key per field with `store: { filterable: true }` too, a boolean read with Medusa's
- * `booleanString`, which Medusa hands on as `req.filterableFields`.
+ * takes a key per field with `store: { filterable: true }` too, through `buildFieldFilter`, as Medusa's
+ * store lists take `category_id`: one value or a list. Medusa hands them on as `req.filterableFields`.
  *
  * `allowed`, what a client may select with `fields`, is the collection's store columns, as
  * `listStoreColumns` lists them, and each area with the path of every block type and public block field
@@ -46,9 +46,9 @@ export const prepareStoreQuery = (
   validateStoreConfig(config, allowed, input.areas, path)
 
   const filters = Object.fromEntries(
-    prepareFilterableFields(input, path).map(({ name }) => [
-      name,
-      productValidators.booleanString().optional(),
+    prepareFilterableFields(input, path).map((field) => [
+      field.name,
+      buildFieldFilter(field).optional(),
     ])
   )
 
