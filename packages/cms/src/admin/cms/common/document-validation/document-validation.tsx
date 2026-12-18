@@ -22,6 +22,9 @@ const CHECK_DELAY = 400
  * An edit checks the fields of the validation scopes the editor changed, as a save does, and asks nothing
  * while none changed. A change undone takes its errors away. The create form checks every field.
  *
+ * A check that fails takes the errors of the one before away and shows none, so they do not stop the save,
+ * which checks the document on the server anyway.
+ *
  * It sits inside the form's `DocumentFormProvider`, which hands it the form, the collection, the edited
  * document's id, and where the errors it shows are reported.
  */
@@ -68,15 +71,19 @@ export const DocumentValidation = () => {
     return () => clearTimeout(timeout)
   }, [names, values, pickCheckedFields])
 
-  const { data } = useDocumentErrors(collection.slug, checked, documentId)
+  const { data, isError } = useDocumentErrors(
+    collection.slug,
+    checked,
+    documentId
+  )
 
   useEffect(() => {
     // The answer is on its way.
-    if (checked && !data) {
+    if (checked && !data && !isError) {
       return
     }
 
-    const shown = (checked ? data!.errors : []).filter(
+    const shown = (checked && data ? data.errors : []).filter(
       ({ path }) =>
         path &&
         !collection.unique.includes(path) &&
@@ -97,7 +104,7 @@ export const DocumentValidation = () => {
 
     marked.current = shown.map(({ path }) => path)
     onServerErrorsChange(shown)
-  }, [data, checked, collection.unique, form, onServerErrorsChange])
+  }, [data, isError, checked, collection.unique, form, onServerErrorsChange])
 
   return null
 }
