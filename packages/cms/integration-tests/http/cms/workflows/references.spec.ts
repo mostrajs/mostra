@@ -8,7 +8,8 @@ jest.setTimeout(60 * 1000)
 
 /**
  * The references of a document: the live rows of every collection whose relationship points at it, the
- * document itself left out, and a delete the plugin does not refuse for them.
+ * document itself left out, a tag's recipes read through the pivot, and a delete the plugin does not
+ * refuse for them.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
  */
@@ -59,6 +60,29 @@ medusaIntegrationTestRunner({
         ])
       )
       expect(result).toHaveLength(2)
+    })
+
+    it("lists each recipe that holds a tag once, through the pivot", async () => {
+      const [tag, otherTag] = await content.createTestTags([
+        { name: "Hot" },
+        { name: "Cold" },
+      ])
+      const holderId = await createRecipe()
+      const deletedHolderId = await createRecipe()
+      await createRecipe()
+      await content.updateTestRecipes([
+        { id: holderId, tags: [tag.id, otherTag.id] },
+        { id: deletedHolderId, tags: [tag.id] },
+      ])
+      await content.softDeleteTestRecipes([deletedHolderId])
+
+      const { result } = await listCmsReferencesWorkflow(getContainer()).run({
+        input: { collection: "tag", id: tag.id },
+      })
+
+      expect(result).toEqual([
+        { collection: "recipe", field: "tag_ids", id: holderId },
+      ])
     })
 
     it("leaves a soft-deleted row out of the references", async () => {

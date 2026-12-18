@@ -2,6 +2,7 @@ import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryField } from "../../../lib/field/types/field"
 import { getCollection } from "../../../lib/registry/container/get-collection"
+import { listHeldIds } from "../../../lib/document/relations/list-held-ids"
 import type { RelatedDocuments } from "../types/related-documents"
 
 export type ListCmsRelatedDocumentsInput = {
@@ -16,11 +17,12 @@ type List = (
   config: { select: string[] }
 ) => Promise<{ id: string }[]>
 
-/** A relationship field with the id it holds, and the collection the id is of. */
+/** A relationship field with one id it holds, and the collection the id is of. */
 type HeldRelation = { field: string; target: string; id: string }
 
 /**
- * Lists the relationship fields that hold an id.
+ * Lists the ids the relationship fields hold, one entry per id: a `belongsTo`'s one id, or each id of a
+ * `manyToMany`'s list.
  *
  * @param fields - The collection's fields.
  * @param document - The values to check.
@@ -30,13 +32,15 @@ const listHeldRelations = (
   fields: RegistryField[],
   document: Record<string, unknown>
 ): HeldRelation[] =>
-  fields.flatMap(({ name, kind, relationTo }) => {
-    const id = document[name]
-
-    return kind === "relationship" && typeof id === "string" && id
-      ? [{ field: name, target: relationTo!, id }]
-      : []
-  })
+  fields
+    .filter(({ kind }) => kind === "relationship")
+    .flatMap(({ name, relationTo }) =>
+      listHeldIds(document[name]).map((id) => ({
+        field: name,
+        target: relationTo!,
+        id,
+      }))
+    )
 
 /**
  * Lists the ids the relations hold of one collection.
@@ -80,9 +84,11 @@ export const listCmsRelatedDocumentsStep = createStep(
     const related: RelatedDocuments = {}
 
     for (const { field, target, id } of relations) {
-      const isLive = liveIds.get(target)?.includes(id)
+      related[field] ??= []
 
-      related[field] = isLive ? [id] : []
+      if (liveIds.get(target)?.includes(id)) {
+        related[field].push(id)
+      }
     }
 
     return new StepResponse<RelatedDocuments>(related)

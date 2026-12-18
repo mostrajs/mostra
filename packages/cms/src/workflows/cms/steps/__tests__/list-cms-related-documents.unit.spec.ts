@@ -27,6 +27,10 @@ const createTestModuleService = (ids: string[] = []) => ({
     async (_filters: Record<string, unknown>, _config: { select: string[] }) =>
       ids.map((id) => ({ id }))
   ),
+  listTestTags: jest.fn(
+    async (_filters: Record<string, unknown>, _config: { select: string[] }) =>
+      ids.map((id) => ({ id }))
+  ),
 })
 
 /**
@@ -101,6 +105,33 @@ describe("listCmsRelatedDocumentsStep", () => {
       )
     ).resolves.toEqual({})
     expect(service.listTestRecipes).not.toHaveBeenCalled()
+  })
+
+  it("reads every id of a manyToMany's list in one read of its target", async () => {
+    const service = createTestModuleService(["ttag_1"])
+
+    await expect(
+      runStep(
+        {
+          collection: "recipe",
+          document: { tag_ids: ["ttag_1", "ttag_gone"] },
+        },
+        service
+      )
+    ).resolves.toEqual({ tag_ids: ["ttag_1"] })
+    expect(service.listTestTags).toHaveBeenCalledWith(
+      { id: ["ttag_1", "ttag_gone"] },
+      { select: ["id"] }
+    )
+  })
+
+  it("reads nothing for an empty list", async () => {
+    const service = createTestModuleService()
+
+    await expect(
+      runStep({ collection: "recipe", document: { tag_ids: [] } }, service)
+    ).resolves.toEqual({})
+    expect(service.listTestTags).not.toHaveBeenCalled()
   })
 
   it("reads a recipe pointing at itself as any other", async () => {

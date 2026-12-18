@@ -17,7 +17,8 @@ type Headers = { headers: Record<string, string> }
  *
  * A recipe's tags, a `manyToMany` under `tag_ids`: a write replaces the set and `[]` clears it, a draft of a
  * published recipe keeps the published tags until it is published, a restore brings a version's tags
- * back, and the Admin and the store answer the ids sorted.
+ * back, and the Admin and the store answer the ids sorted. Every id must name a live tag; a deleted tag
+ * leaves every read, a cached store read included, and its references list the recipes that hold it.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
  */
@@ -369,6 +370,79 @@ medusaIntegrationTestRunner({
         expect(published.tag_ids).toEqual([first, second].sort())
         expect(whileDraft.tag_ids).toEqual([first, second].sort())
         expect(republished.tag_ids).toEqual([third])
+      })
+
+      it("refuses each tag that names no live tag, at its field", async () => {
+        const [first, deleted] = await createTags(2)
+        await content.softDeleteTestTags([deleted])
+
+        const created = await post("recipe/documents", {
+          notes: "Simmer",
+          tag_ids: [first, deleted, "ttag_unknown"],
+        })
+
+        expect(created.status).toBe(400)
+        expect(created.data.message).toContain(
+          `tag_ids: The document "${deleted}" was not found`
+        )
+        expect(created.data.message).toContain(
+          'tag_ids: The document "ttag_unknown" was not found'
+        )
+      })
+
+      it("leaves a deleted tag out of the reads, and refuses the next save that still sends it", async () => {
+        const [kept, deleted] = await createTags(2)
+        const created = await createRecipe([kept, deleted])
+
+        await content.softDeleteTestTags([deleted])
+        const read = await api.get(
+          `/admin/cms/collections/recipe/documents/${created.id}`,
+          admin
+        )
+        const saved = await post(`recipe/documents/${created.id}`, {
+          tag_ids: [kept, deleted],
+          mostra_base_version: 1,
+        })
+
+        expect(read.data.document.tag_ids).toEqual([kept])
+        expect(saved.status).toBe(400)
+        expect(saved.data.message).toBe(
+          `tag_ids: The document "${deleted}" was not found`
+        )
+      })
+
+      it("clears a cached store read of a recipe when one of its tags is deleted", async () => {
+        const [kept, deleted] = await createTags(2)
+        const created = await createRecipe([kept, deleted])
+        await post(`recipe/documents/${created.id}/publish`, {
+          mostra_base_version: 1,
+        })
+        const cached = await readStoreRecipe(created.id)
+
+        await api.delete(
+          `/admin/cms/collections/tag/documents/${deleted}`,
+          admin
+        )
+        const afterDelete = await readStoreRecipe(created.id)
+
+        expect(cached.tag_ids).toEqual([kept, deleted].sort())
+        expect(afterDelete.tag_ids).toEqual([kept])
+      })
+
+      it("answers the recipes that hold a tag as its references", async () => {
+        const [tag] = await createTags(1)
+        const created = await createRecipe([tag])
+
+        const response = await api.get(
+          `/admin/cms/collections/tag/documents/${tag}/references`,
+          admin
+        )
+
+        expect(response.data).toEqual({
+          references: [
+            { collection: "recipe", field: "tag_ids", id: created.id },
+          ],
+        })
       })
 
       it("brings a version's tags back at a restore", async () => {
