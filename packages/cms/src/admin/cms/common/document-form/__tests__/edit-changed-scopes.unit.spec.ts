@@ -1,7 +1,7 @@
 import { buildTestConfig } from "../../../../../lib/__tests__/fixtures"
 import type { ClientCollection } from "../../../../../lib/collection/types/collection"
 import { z } from "@medusajs/framework/zod"
-import { pickChangedScopes } from "../../utils/pick-changed-scopes"
+import { pickChangedScopes } from "../utils/pick-changed-scopes"
 import { buildEditDefaults } from "../utils/build-edit-defaults"
 import { buildEditSchema } from "../utils/build-edit-schema"
 import { buildClientCollection } from "../../../../../lib/__tests__/utils/build-client-collection"

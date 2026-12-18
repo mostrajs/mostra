@@ -66,7 +66,8 @@ export type UpdateCmsDocumentInput = {
  * Step order:
  *   1. getCmsCollectionStep - reads whether the collection has drafts
  *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`
- *   3. listCmsVersionsStep - reads the latest version with its snapshot, used with drafts only
+ *   3. when("get-cms-saved-version"), with drafts: listCmsVersionsStep - reads the latest version with
+ *      its snapshot
  *   4. validateCmsBaseVersionStep - refuses a save from a version that is no longer the latest
  *   5. the `validate` hook - a host's handler, given the input, the collection and the stored row,
  *      refuses the save by throwing; a no-op without one. It runs before the branches, so the body it
@@ -99,16 +100,21 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       collection: input.collection,
       id: input.id,
     })
-    const latestList = listCmsVersionsStep({
-      collection: input.collection,
-      document_id: input.id,
-      latest: true,
-      with_snapshot: true,
-    })
+    const latestList = when(
+      "get-cms-saved-version",
+      { options },
+      ({ options }) => options.drafts
+    ).then(() =>
+      listCmsVersionsStep({
+        collection: input.collection,
+        document_id: input.id,
+        latest: true,
+        with_snapshot: true,
+      })
+    )
     const latest = transform(
-      { latestList, options },
-      ({ latestList, options }) =>
-        options.drafts ? latestList.versions[0] : undefined
+      { latestList },
+      ({ latestList }) => latestList?.versions[0]
     )
 
     validateCmsBaseVersionStep({ latest, base_version: input.base_version })

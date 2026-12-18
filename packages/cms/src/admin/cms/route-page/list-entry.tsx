@@ -6,7 +6,7 @@ import type {
 } from "../../../lib/registry/types/route"
 import { useCollectionList } from "../../hooks/use-collection-list"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
-import { buildHeaderActions } from "../common/utils/build-header-actions"
+import { buildHeaderActions } from "../common/route/utils/build-header-actions"
 import { DocumentListTable } from "../document-list-table"
 import { useTableRows } from "./hooks/use-table-rows"
 

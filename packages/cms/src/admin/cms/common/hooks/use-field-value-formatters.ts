@@ -1,7 +1,7 @@
 import { useDate } from "@medusajs/dashboard/hooks"
 import { useMemo } from "react"
 import { useAdminTranslation } from "../../../hooks/use-admin-translation"
-import type { FieldValueFormatters } from "../utils/format-field-value"
+import type { FieldValueFormatters } from "../field/utils/format-field-value"
 
 /**
  * Gives `formatFieldValue` the editor's language: a date in full, as the dashboard writes it, and a

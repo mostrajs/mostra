@@ -10,7 +10,7 @@ import {
   LayoutComponent,
   ManagerFormField,
 } from "../../../components/manager-form-fields"
-import { buildFieldConfig } from "../utils/build-field-config"
+import { buildFieldConfig } from "../field/utils/build-field-config"
 
 type ComponentNodeProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>

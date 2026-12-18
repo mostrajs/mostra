@@ -1,7 +1,7 @@
 import { buildTestConfig } from "../../../../../lib/__tests__/fixtures"
 import type { ClientCollection } from "../../../../../lib/collection/types/collection"
 import { prepareRegistry } from "../../../../../lib/registry/definition/prepare-registry"
-import { pickChangedScopes } from "../../utils/pick-changed-scopes"
+import { pickChangedScopes } from "../utils/pick-changed-scopes"
 import { buildSavedValues } from "../utils/build-saved-values"
 import { buildEditDefaults } from "../utils/build-edit-defaults"
 import { buildEditSchema } from "../utils/build-edit-schema"

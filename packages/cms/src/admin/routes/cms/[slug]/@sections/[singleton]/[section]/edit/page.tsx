@@ -3,7 +3,7 @@ import { Heading } from "@medusajs/ui"
 import { useParams } from "react-router-dom"
 import { useSingletonDocument } from "../../../../../../../cms/common/hooks/use-singleton-document"
 import { DocumentDrawerRouteForm } from "../../../../../../../cms/document-drawer-form"
-import { buildPath } from "../../../../../../../cms/common/utils/build-path"
+import { buildPath } from "../../../../../../../cms/common/route/utils/build-path"
 import { useSingletonSection } from "../../../../../../../cms/common/hooks/use-singleton-section"
 
 /**

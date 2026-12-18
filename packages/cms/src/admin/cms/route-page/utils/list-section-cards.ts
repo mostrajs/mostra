@@ -1,5 +1,5 @@
 import type { ClientCollection } from "../../../../lib/collection/types/collection"
-import { sectionDocumentFields } from "../../common/utils/section-document-fields"
+import { buildDocumentFieldSections } from "../../common/layout/utils/build-document-field-sections"
 import type { SectionCard } from "../types/section-card"
 import { buildSectionCard } from "./build-section-card"
 
@@ -13,7 +13,7 @@ import { buildSectionCard } from "./build-section-card"
 export const listSectionCards = (
   collection: ClientCollection
 ): { main: SectionCard[]; side: SectionCard[] } => {
-  const { main, side } = sectionDocumentFields(
+  const { main, side } = buildDocumentFieldSections(
     collection,
     collection.fields,
     collection.areas

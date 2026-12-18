@@ -1,8 +1,8 @@
 import { RouteFocusModal } from "@medusajs/dashboard/components"
 import { useParams } from "react-router-dom"
 import { DocumentCreateRouteForm } from "../../../../../../cms/document-create-form"
-import { buildPath } from "../../../../../../cms/common/utils/build-path"
-import { findPageTable } from "../../../../../../cms/common/utils/find-page-table"
+import { buildPath } from "../../../../../../cms/common/route/utils/build-path"
+import { findPageTable } from "../../../../../../cms/common/route/utils/find-page-table"
 import { useCollection } from "../../../../../../hooks/use-collection"
 import { useRoute } from "../../../../../../hooks/use-route"
 

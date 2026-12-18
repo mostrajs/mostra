@@ -1,6 +1,7 @@
 import {
   createWorkflow,
   transform,
+  when,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
@@ -28,7 +29,8 @@ export type GetCmsDocumentWorkflowInput = {
  * Step order:
  *   1. getCmsCollectionStep - reads whether the collection has drafts
  *   2. getCmsDocumentStep - reads the live document, or throws `NOT_FOUND`
- *   3. listCmsVersionsStep - reads its latest version with the snapshot, if it has one
+ *   3. when("get-cms-read-version"), with drafts: listCmsVersionsStep - reads its latest version with
+ *      the snapshot, if it has one
  *   4. listCmsDocumentMediaStep - reads the media records the row and the snapshot name, which the read
  *      holds in place of their values
  *
@@ -39,19 +41,20 @@ export const getCmsDocumentWorkflow = createWorkflow(
   (input: GetCmsDocumentWorkflowInput) => {
     const options = getCmsCollectionStep({ collection: input.collection })
     const document = getCmsDocumentStep(input)
-    const latest = listCmsVersionsStep({
-      collection: input.collection,
-      document_id: input.id,
-      latest: true,
-      with_snapshot: true,
-    })
-    const read = transform(
-      { options, document, latest },
-      ({ options, document, latest }) =>
-        buildAdminDocumentRead(
-          document,
-          options.drafts ? latest.versions[0] : null
-        )
+    const latest = when(
+      "get-cms-read-version",
+      { options },
+      ({ options }) => options.drafts
+    ).then(() =>
+      listCmsVersionsStep({
+        collection: input.collection,
+        document_id: input.id,
+        latest: true,
+        with_snapshot: true,
+      })
+    )
+    const read = transform({ document, latest }, ({ document, latest }) =>
+      buildAdminDocumentRead(document, latest?.versions[0])
     )
 
     const readMedia = listCmsDocumentMediaStep({

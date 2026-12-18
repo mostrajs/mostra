@@ -23,10 +23,10 @@ import { PageBlocksContext } from "../page-layout/page-blocks-context"
 import { listFormMedia } from "../common/document-form/utils/list-form-media"
 import {
   type DocumentFieldSection,
-  sectionDocumentFields,
-} from "../common/utils/section-document-fields"
-import { pickFormSections } from "../common/utils/pick-form-sections"
-import { reportServerErrors } from "../common/utils/report-server-errors"
+  buildDocumentFieldSections,
+} from "../common/layout/utils/build-document-field-sections"
+import { pickFormSections } from "../common/document-form/utils/pick-form-sections"
+import { reportServerErrors } from "../common/document-form/utils/report-server-errors"
 import type { DocumentFormValues } from "../common/types/document-form"
 import { useDocumentFormMedia } from "../common/hooks/use-document-form-media"
 import { useDocumentFormChecks } from "../common/hooks/use-document-form-checks"
@@ -122,7 +122,11 @@ export const DocumentEditForm = ({
   const { fields, areas } = formCollection
   const { save, isPending } = useDocumentSave(collection, document)
   const { main: mainSections, side: sideSections } = useMemo(() => {
-    const { main, side } = sectionDocumentFields(formCollection, fields, areas)
+    const { main, side } = buildDocumentFieldSections(
+      formCollection,
+      fields,
+      areas
+    )
 
     return inMainColumn
       ? { main: [...main, ...side], side: [] }

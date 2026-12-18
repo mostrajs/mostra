@@ -43,10 +43,10 @@ export type CreateCmsDocumentInput = {
  * in a collection without drafts it is published at once, checked as a publish, and has no version.
  *
  * Step order:
- *   1. getCmsCollectionStep - reads whether the collection has drafts
- *   2. listCmsDocumentsStep - reads one live document from the database, which a singleton may hold
- *      only one of; a list collection's too, as the workflow cannot read the registry to skip it
- *   3. validateCmsSingletonStep - refuses a create in a singleton that holds its document
+ *   1. getCmsCollectionStep - reads whether the collection has drafts and whether it is a singleton
+ *   2. when("validate-cms-singleton-create"), in a singleton: listCmsDocumentsStep, which reads one live
+ *      document from the database -> validateCmsSingletonStep, which refuses a create in a singleton
+ *      that holds its document
  *   4. listCmsTakenValuesStep - reads the unique values live documents already hold
  *   5. prepareCmsDocumentInputStep - adds the defaults of the fields left out, fills empty slugs with a
  *      free value, stamps the authorship
@@ -75,16 +75,23 @@ export const createCmsDocumentWorkflow = createWorkflow(
   "create-cms-document",
   (input: CreateCmsDocumentInput) => {
     const options = getCmsCollectionStep({ collection: input.collection })
-    const existing = listCmsDocumentsStep({
-      collection: input.collection,
-      limit: 1,
-      offset: 0,
-    })
 
-    validateCmsSingletonStep({
-      collection: input.collection,
-      operation: "create",
-      count: existing.count,
+    when(
+      "validate-cms-singleton-create",
+      { options },
+      ({ options }) => options.singleton
+    ).then(() => {
+      const existing = listCmsDocumentsStep({
+        collection: input.collection,
+        limit: 1,
+        offset: 0,
+      })
+
+      validateCmsSingletonStep({
+        collection: input.collection,
+        operation: "create",
+        count: existing.count,
+      })
     })
 
     const taken = listCmsTakenValuesStep({

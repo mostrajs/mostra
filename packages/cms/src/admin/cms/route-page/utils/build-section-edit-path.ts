@@ -1,5 +1,5 @@
 import { SINGLETON_ID } from "../../../../admin-extensions/constants/singleton-id"
-import { buildPath } from "../../common/utils/build-path"
+import { buildPath } from "../../common/route/utils/build-path"
 import type { SectionCard } from "../types/section-card"
 
 /**

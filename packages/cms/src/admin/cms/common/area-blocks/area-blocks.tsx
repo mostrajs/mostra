@@ -7,8 +7,8 @@ import {
   type BlocksFieldType,
 } from "../../../components/manager-form-fields"
 import { useDocumentForm } from "../document-form-provider"
-import { buildFieldDefaults } from "../utils/build-field-defaults"
-import { findSummaryField } from "../utils/find-summary-field"
+import { buildFieldDefaults } from "../field/utils/build-field-defaults"
+import { findSummaryField } from "../field/utils/find-summary-field"
 import { BlockContent } from "./block-content"
 
 type AreaBlocksProps = {

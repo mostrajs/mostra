@@ -1,8 +1,8 @@
 import { isOptionsHookSource } from "../../../../../lib/field/utils/is-options-hook-source"
-import { EMPTY_FIELD_VALUE } from "../../utils/format-field-value"
+import { EMPTY_FIELD_VALUE } from "../../field/utils/format-field-value"
 import { ComboboxValue } from "../combobox-value"
 import { RelationTitles } from "./relation-titles"
-import type { DocumentValueProps } from "../types/document-value-props"
+import type { DocumentFieldValueProps } from "../types/document-field-value-props"
 
 /**
  * The read-only view of a `relationship` field: by the labels of its host's options hook, as a
@@ -14,7 +14,7 @@ export const RelationshipValue = ({
   field,
   value,
   pageValues,
-}: DocumentValueProps) => {
+}: DocumentFieldValueProps) => {
   if (isOptionsHookSource(field.options) || !field.relationTo) {
     return <ComboboxValue field={field} value={value} pageValues={pageValues} />
   }

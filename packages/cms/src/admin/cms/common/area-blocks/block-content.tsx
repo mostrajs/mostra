@@ -11,7 +11,7 @@ import {
 } from "../../../components/manager-form-fields"
 import { ComponentNode } from "../component-node"
 import { useDocumentForm } from "../document-form-provider"
-import { buildFieldConfig } from "../utils/build-field-config"
+import { buildFieldConfig } from "../field/utils/build-field-config"
 import { AreaBlocks } from "./area-blocks"
 
 type BlockContentProps = {

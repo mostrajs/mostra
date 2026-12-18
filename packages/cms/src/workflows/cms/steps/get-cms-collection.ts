@@ -21,6 +21,7 @@ export const getCmsCollectionStep = createStep(
     return new StepResponse<CollectionOptions>({
       slug: collection.slug,
       drafts: collection.drafts,
+      singleton: collection.singleton,
     })
   }
 )

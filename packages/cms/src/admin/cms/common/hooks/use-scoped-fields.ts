@@ -2,7 +2,7 @@ import { useWatch } from "react-hook-form"
 import { findOptionalScope } from "../../../../lib/document/validation-scope/find-optional-scope"
 import type { Field } from "../../../../lib/field/types/field"
 import { useDocumentForm } from "../document-form-provider"
-import { describeScope } from "../utils/describe-scope"
+import { describeScope } from "../layout/utils/describe-scope"
 
 /**
  * Gives a document's fields with `required` as it is now, which their labels show. A field every save

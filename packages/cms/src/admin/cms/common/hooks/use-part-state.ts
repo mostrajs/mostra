@@ -2,8 +2,8 @@ import { useMemo } from "react"
 import { useWatch } from "react-hook-form"
 import type { LayoutPartStateHook } from "../../../components/manager-form-fields"
 import { useDocumentForm } from "../document-form-provider"
-import { describeScope } from "../utils/describe-scope"
-import { findPartScope } from "../utils/find-part-scope"
+import { describeScope } from "../layout/utils/describe-scope"
+import { findPartScope } from "../layout/utils/find-part-scope"
 
 /**
  * Describes a tab, a collapsible or a group of a document's form for the toolkit, when it is an optional

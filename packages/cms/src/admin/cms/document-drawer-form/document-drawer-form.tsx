@@ -15,9 +15,9 @@ import type {
   DocumentFormFrame,
   DocumentFormValues,
 } from "../common/types/document-form"
-import { pickFormSections } from "../common/utils/pick-form-sections"
-import { sectionDocumentFields } from "../common/utils/section-document-fields"
-import { reportServerErrors } from "../common/utils/report-server-errors"
+import { pickFormSections } from "../common/document-form/utils/pick-form-sections"
+import { buildDocumentFieldSections } from "../common/layout/utils/build-document-field-sections"
+import { reportServerErrors } from "../common/document-form/utils/report-server-errors"
 import { listFormMedia } from "../common/document-form/utils/list-form-media"
 import { buildEditDefaults } from "../common/document-form/utils/build-edit-defaults"
 import { useDocumentSave } from "../common/document-form/hooks/use-document-save"
@@ -72,7 +72,7 @@ export const DocumentDrawerForm = ({
   )
   const { fields } = formCollection
   const shownSections = useMemo(() => {
-    const { main, side } = sectionDocumentFields(formCollection, fields)
+    const { main, side } = buildDocumentFieldSections(formCollection, fields)
 
     return [...main, ...side]
   }, [formCollection, fields])

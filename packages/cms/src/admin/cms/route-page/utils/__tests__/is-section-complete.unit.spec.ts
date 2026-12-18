@@ -1,5 +1,5 @@
 import type { Field } from "../../../../../lib/field/types/field"
-import { buildFieldDefaults } from "../../../common/utils/build-field-defaults"
+import { buildFieldDefaults } from "../../../common/field/utils/build-field-defaults"
 import { isSectionComplete } from "../is-section-complete"
 
 const title: Field = {

@@ -1,4 +1,4 @@
-import { buildPath } from "../../common/utils/build-path"
+import { buildPath } from "../../common/route/utils/build-path"
 
 /**
  * Builds the path of the drawer that edits a row of a drawer-edited list's table, over the route's page

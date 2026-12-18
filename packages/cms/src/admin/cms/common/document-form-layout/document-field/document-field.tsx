@@ -2,7 +2,7 @@ import { memo } from "react"
 import type { Field } from "../../../../../lib/field/types/field"
 import { ManagerFormField } from "../../../../components/manager-form-fields"
 import { useScopedFields } from "../../hooks/use-scoped-fields"
-import { buildFieldConfig } from "../../utils/build-field-config"
+import { buildFieldConfig } from "../../field/utils/build-field-config"
 import { useDocumentForm } from "../../document-form-provider"
 import { CheckedDocumentField } from "./checked-document-field"
 

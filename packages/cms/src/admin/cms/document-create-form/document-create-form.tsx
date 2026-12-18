@@ -9,8 +9,8 @@ import { useCreateDocument } from "../../hooks/api/documents/documents"
 import { DocumentValidation } from "../common/document-validation"
 import { DocumentFormLayout } from "../common/document-form-layout"
 import { DocumentFormProvider } from "../common/document-form-provider"
-import { sectionDocumentFields } from "../common/utils/section-document-fields"
-import { reportServerErrors } from "../common/utils/report-server-errors"
+import { buildDocumentFieldSections } from "../common/layout/utils/build-document-field-sections"
+import { reportServerErrors } from "../common/document-form/utils/report-server-errors"
 import type {
   DocumentFormFrame,
   DocumentFormValues,
@@ -55,7 +55,7 @@ export const DocumentCreateForm = ({
   const { mutateAsync, isPending } = useCreateDocument(collection.slug)
   const fields = useMemo(() => getCreateFields(collection), [collection])
   const { main, side } = useMemo(
-    () => sectionDocumentFields(collection, fields),
+    () => buildDocumentFieldSections(collection, fields),
     [collection, fields]
   )
 

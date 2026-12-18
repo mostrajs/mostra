@@ -2,8 +2,8 @@ import { TriangleRightMini } from "@medusajs/icons"
 import { Fragment } from "react"
 import { Link, useMatches } from "react-router-dom"
 import { useCollectionList } from "../../hooks/use-collection-list"
-import { buildPath } from "../common/utils/build-path"
-import { listRouteChain } from "../common/utils/list-route-chain"
+import { buildPath } from "../common/route/utils/build-path"
+import { listRouteChain } from "../common/route/utils/list-route-chain"
 
 type RouteBreadcrumbProps = {
   /** The route's slug, from the URL. */

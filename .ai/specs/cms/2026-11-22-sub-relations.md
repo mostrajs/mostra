@@ -288,7 +288,7 @@ typecheck, lint and format check pass; then one walkthrough in the host closes b
      `src/lib/block/validate-block-fields.ts` (new: the refusal on a block),
      `src/lib/model/describe-model.ts` (`foreignKeyColumns`, each key as a text column),
      `src/lib/field/schema/build-value-schema.ts` (`buildValueSchema`, shared with the Admin),
-     `src/lib/collection/types/collection.ts`, `src/admin/cms/common/utils/build-field-config.ts` and
+     `src/lib/collection/types/collection.ts`, `src/admin/cms/common/field/utils/build-field-config.ts` and
      `src/admin/cms/common/document-field-value/document-field-value.tsx` (the kind in their maps).
    - **Verification:** `prepare-registry` unit tests per refusal, a valid relation, and the key in
      `columns`, `defaultColumns` and `useAsTitle`; a `build-document-schema` test of the value; a
