@@ -102,7 +102,7 @@ npx medusa db:generate content
 npx medusa db:migrate
 ```
 
-The pages appear under **Content** in the Admin, and the Store API serves them at `/store/cms/page`.
+The pages appear under **Mostra** in the Admin, and the Store API serves them at `/store/cms/page`.
 
 The Admin shows a label written as a string the same in every language. [Translations](./translations.md) shows how to translate it.
 
@@ -110,7 +110,7 @@ The Admin shows a label written as a string the same in every language. [Transla
 
 Medusa checks one rule when it starts: the [table names](./models.md#table-names) of your content models. If a table starts with `mostra_`, Medusa does not start.
 
-The plugin checks everything else the first time something calls the CMS. That can be the Admin opening **Content**, a storefront calling the Store API, or your code running a workflow of the plugin. The plugin then checks the config against your models, and stops at the first rule the config breaks:
+The plugin checks everything else the first time something calls the CMS. That can be the Admin opening **Mostra**, a storefront calling the Store API, or your code running a workflow of the plugin. The plugin then checks the config against your models, and stops at the first rule the config breaks:
 
 - **The server log** shows the problem once, as `[cms] The CMS config is invalid: <where>: <problem>`. `<where>` names the place in the config, such as `collection "page"`.
 - **Every CMS route** answers `500`, with the same message, until Medusa restarts.

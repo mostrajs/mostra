@@ -11,7 +11,7 @@ You don't host a separate CMS, and you don't copy product data between two syste
 ## Features
 
 - Content as Medusa data models in a module of your own, described by one typed config
-- Admin screens under **Content**: tables with filters and sorting, and forms in sections and tabs
+- Admin screens under **Mostra**: tables with filters and sorting, and forms in sections and tabs
 - Editing on a page or in a drawer, and routes that group collections into pages
 - Drafts and versions per collection: **Publish**, **Unpublish**, **Discard**, and a version history to restore from
 - Singletons for one-of-a-kind content such as site settings

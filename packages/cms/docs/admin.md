@@ -1,6 +1,6 @@
 # Pages and tables
 
-This page explains how the plugin lays out the Admin's **Content** pages. It covers the routes that group collections into pages, each collection's table, where a row is edited, and the widgets you can add. The form's sections are in [Forms](./forms.md), the fields themselves in [Fields](./fields.md), and inputs of your own in [Field components](./field-components.md).
+This page explains how the plugin lays out the Admin's **Mostra** pages. It covers the routes that group collections into pages, each collection's table, where a row is edited, and the widgets you can add. The form's sections are in [Forms](./forms.md), the fields themselves in [Fields](./fields.md), and inputs of your own in [Field components](./field-components.md).
 
 ## Routes
 
@@ -34,11 +34,11 @@ Each route is a `Route`:
 |---|---|---|---|
 | `slug` | `string` | Required | The route's address, in snake_case. |
 | `collections` | `RouteEntry[]` | Required | The collections the route's page shows, one or several. |
-| `label` | `ConfigText` | On a route of one collection, that collection's page label | The route's name in **Content**, required on a route of several collections. |
-| `description` | `ConfigText` | On a route of one collection, that collection's description in **Content** | The text under the route's name in **Content**, and under the page heading on a route of one list. |
+| `label` | `ConfigText` | On a route of one collection, that collection's page label | The route's name in **Mostra**, required on a route of several collections. |
+| `description` | `ConfigText` | On a route of one collection, that collection's description in **Mostra** | The text under the route's name in **Mostra**, and under the page heading on a route of one list. |
 | `children` | `Route[]` | - | The routes under this route's page. |
 
-**Content** lists the top-level routes in config order, each by its `label`. A route's page draws each collection by its kind: a list as a table, a singleton as its sections. Every collection stands on exactly one route.
+**Mostra** lists the top-level routes in config order, each by its `label`. A route's page draws each collection by its kind: a list as a table, a singleton as its sections. Every collection stands on exactly one route.
 
 On a route that shows one list, the child routes are buttons on the list's table. On any other route, the child routes are listed under the route's collections. The breadcrumbs follow the tree.
 

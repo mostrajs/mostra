@@ -1,6 +1,6 @@
 # Admin API
 
-This page is the reference of the plugin's Admin routes, under `/admin/cms`, such as `http://localhost:9000/admin/cms` in development. The Admin's **Content** screens call them, and your own Admin code may call them too. The routes that serve published documents to a storefront are in [Store API](./store-api.md).
+This page is the reference of the plugin's Admin routes, under `/admin/cms`, such as `http://localhost:9000/admin/cms` in development. The Admin's **Mostra** screens call them, and your own Admin code may call them too. The routes that serve published documents to a storefront are in [Store API](./store-api.md).
 
 ## Authentication
 

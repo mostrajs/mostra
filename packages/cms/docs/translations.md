@@ -112,7 +112,7 @@ The buttons, statuses, messages, and form inputs of the plugin come in English a
 
 | Namespace | Holds | Keys listed in |
 |---|---|---|
-| `medusa-plugin-cms` | The **Content** screens | `src/admin/i18n/json/en.json` |
+| `medusa-plugin-cms` | The **Mostra** screens | `src/admin/i18n/json/en.json` |
 | `manager-form-fields` | The form inputs, including media | `src/admin/components/manager-form-fields/i18n/json/en.json` |
 
 ### Overriding texts
