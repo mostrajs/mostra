@@ -17,12 +17,14 @@ import { PageLoader } from "../../../../../cms/common/page-loader"
  * other id names a document of a list, which is read only then.
  *
  * The form opens once the document was read after the page opened. It stays open while the page reads the
- * document again, as after a save. It opens anew for another document, and when the form asks for it.
+ * document again, as after a save, and when that read fails. It opens anew for another document, and when the
+ * form asks for it.
  *
  * An unknown document fails its request with a 404, which reaches the dashboard's error boundary.
  *
- * @throws The requests' errors, for the dashboard's error boundary. Also an error for a collection the route
- * does not show as a list, or as a singleton with sections that share its page.
+ * @throws The requests' errors while there is no document to show, for the dashboard's error boundary. Also
+ * an error for a collection the route does not show as a list, or as a singleton with sections that share its
+ * page.
  */
 const DocumentPage = () => {
   const { slug, collection: name, id } = useParams()
@@ -63,7 +65,7 @@ const DocumentPage = () => {
     )
   }
 
-  if (list.isError) {
+  if (list.isError && !read) {
     throw list.error
   }
 

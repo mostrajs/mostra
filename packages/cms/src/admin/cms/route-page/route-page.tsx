@@ -29,7 +29,8 @@ type RoutePageProps = {
  * Customize Layout alone. A route of one list keeps the routes under it as its table's buttons.
  *
  * @param props - The route and its collections.
- * @throws The singletons' requests' error, for the dashboard's error boundary.
+ * @throws The singletons' requests' error while their documents are not read, for the dashboard's error
+ * boundary. A later read that fails keeps the documents shown.
  */
 export const RoutePage = ({ route, collections }: RoutePageProps) => {
   const { t } = useAdminTranslation()
@@ -52,7 +53,7 @@ export const RoutePage = ({ route, collections }: RoutePageProps) => {
   )
   const alone = collections.length === 1 && !collections[0].singleton
 
-  if (isError) {
+  if (isError && !documents) {
     throw error
   }
 

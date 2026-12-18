@@ -13,9 +13,10 @@ import { useAdminTranslation } from "../../../../../../../hooks/use-admin-transl
 /**
  * The drawer over a route's page that edits a row of one of the page's tables, named by its key, of a
  * drawer-edited collection. It has the collection's whole form, every section of it. A save is live and goes
- * back to the page. The form opens once the row was read after the drawer opened.
+ * back to the page. The form opens once the row was read after the drawer opened, and stays open when a later
+ * read fails.
  *
- * @throws The requests' errors, and an error for a key under which the page shows no table or for a
+ * @throws The requests' errors while there is no row to show, and an error for a key under which the page shows no table or for a
  * collection that is not edited in a drawer, for the dashboard's error boundary.
  */
 const TableDocumentEditPage = () => {
@@ -34,7 +35,7 @@ const TableDocumentEditPage = () => {
     throw route.error
   }
 
-  if (document.isError) {
+  if (document.isError && !read) {
     throw document.error
   }
 

@@ -51,7 +51,8 @@ type DocumentListTableProps = {
  * that table, or the collection's `admin.table`.
  *
  * @param props - The collection and what the page decides.
- * @throws The request's error, for the dashboard's error boundary.
+ * @throws The request's error while there are no documents to show, for the dashboard's error boundary. A
+ * later read that fails keeps the documents shown.
  */
 export const DocumentListTable = ({
   collection,
@@ -85,7 +86,7 @@ export const DocumentListTable = ({
     rowActions
   )
 
-  if (isError) {
+  if (isError && !data) {
     throw error
   }
 
