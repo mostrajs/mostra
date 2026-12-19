@@ -6,7 +6,7 @@
 **Area:** backend
 **Related:** [main-spec](./2026-11-04-main-spec.md), D6,
 [sub-config-start-check](./2026-11-21-sub-config-start-check.md),
-[sub-relations](./2026-11-22-sub-relations.md),
+[sub-store-query-flow](./2026-12-19-sub-store-query-flow.md),
 [sub-table-prefix](./ended/2026-12-06-sub-table-prefix.md),
 [sub-lib-structure-review](./ended/2026-11-21-sub-lib-structure-review.md)
 
@@ -259,7 +259,7 @@ None. No model, table or migration changes.
 | A step still imports a removed accessor | medium | workflows | `yarn typecheck` fails on the import | none |
 | A moved helper changes an error message | medium | registry | `prepare-registry*.unit.spec.ts` pass unchanged | none |
 | A test mocks `getConfig` and the step now calls `getCollection` | low | tests | one test helper builds the service's mock from a config | none |
-| This sub-spec and sub-relations change the same files | medium | `collection/`, steps | Phase 1 starts once the current phase of sub-relations is merged | a rebase of the steps' imports |
+| This sub-spec and sub-store-query-flow change the same files | medium | `collection/`, steps | Phase 1 starts once sub-store-query-flow is merged | a rebase of the steps' imports |
 
 **Rollout:** a patch release of the plugin, as no route, answer or option changes. A host needs no step.
 
@@ -267,7 +267,7 @@ None. No model, table or migration changes.
 
 ## Dependencies
 
-- The current phase of [sub-relations](./2026-11-22-sub-relations.md) merged, as it changes
+- [sub-store-query-flow](./2026-12-19-sub-store-query-flow.md) merged, as it changes
   `lib/collection/store/` and `list-cms-documents.ts`.
 - The helper rule of `codee-ts-code-conventions`, merged in codee-skills and installed here with
   `npx skills update`, before Phase 2.
@@ -289,7 +289,7 @@ None. No model, table or migration changes.
 **Goal:** steps and middlewares read the registry through the service, and the module-level state is
 gone. A host runs as before.
 
-**Prerequisites:** the current phase of sub-relations merged.
+**Prerequisites:** sub-store-query-flow merged.
 
 **Exit gate:** the gate of AGENTS.md passes, and the HTTP tests of `integration-tests/http/cms/` pass on
 the user's yes. In a linked host, the Admin's collections, a document's page and a store read work.
@@ -399,7 +399,7 @@ private helpers.
 
 ## Short Tracker
 
-- `pending` - Phase 1 / P1.1, once the current phase of sub-relations is merged
+- `pending` - Phase 1 / P1.1, once sub-store-query-flow is merged
 - `pending` - Phase 2, once the helper rule is installed from codee-skills
 
 ## Short Changelog
