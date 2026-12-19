@@ -4249,6 +4249,36 @@ describe("prepareRegistry, on relationships", () => {
     return config
   }
 
+  it("maps each relation of every kind to the collection it points at, the area model left out", () => {
+    const { collections } = prepareRegistry(buildTestConfig())
+
+    expect(collections.recipe.relations).toEqual({
+      related_recipe: { type: "belongsTo", target: "recipe" },
+      related_by: { type: "hasMany", target: "recipe" },
+      featured_in: { type: "hasMany", target: "settings" },
+      tags: { type: "manyToMany", target: "tag" },
+    })
+    expect(collections.tag.relations).toEqual({
+      recipes: { type: "manyToMany", target: "recipe" },
+    })
+    expect(collections.settings.relations).toEqual({
+      featured_recipe: { type: "belongsTo", target: "recipe" },
+    })
+  })
+
+  it("maps no relation to a model no collection registers", () => {
+    const withRelation = prepareRegistry(buildConfigWithRelation())
+    const withManyToMany = prepareRegistry(buildConfigWithManyToMany())
+
+    expect(withRelation.collections.rel_target.relations).toEqual({
+      referred_by: { type: "hasMany", target: "rel_referrer" },
+    })
+    expect(withManyToMany.collections.rel_target.relations).toEqual({
+      referred_by: { type: "hasMany", target: "rel_referrer" },
+      tagged_in: { type: "manyToMany", target: "rel_tagged" },
+    })
+  })
+
   it("prepares a relationship on a belongsTo's key, with its target and hook", () => {
     const referrer = prepareRegistry(buildConfigWithRelation()).collections
       .rel_referrer

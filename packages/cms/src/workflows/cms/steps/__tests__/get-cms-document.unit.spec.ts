@@ -394,6 +394,33 @@ describe("getCmsDocumentStep", () => {
     expect(logger.warn).not.toHaveBeenCalled()
   })
 
+  it("asks for published related documents only when the fields go through a relation", async () => {
+    const throughRelation = createQuery([{ id: "trec_1" }])
+    const idsOnly = createQuery([{ id: "trec_1" }])
+
+    await runStep(
+      {
+        collection: "recipe",
+        id: "trec_1",
+        fields: ["title", "related_recipe.title"],
+      },
+      throughRelation
+    )
+    await runStep(
+      { collection: "recipe", id: "trec_1", fields: ["title", "tag_ids"] },
+      idsOnly
+    )
+
+    expect(throughRelation.graph.mock.calls[0][0]).toMatchObject({
+      context: {
+        mostra: {
+          populateWhere: { related_recipe: { mostra_status: "published" } },
+        },
+      },
+    })
+    expect(idsOnly.graph.mock.calls[0][0]).not.toHaveProperty("context")
+  })
+
   it("answers not found for an unknown collection", async () => {
     await expect(
       runStep({ collection: "unknown", id: "trec_1" })

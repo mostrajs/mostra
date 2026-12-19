@@ -6,6 +6,7 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import { buildDocumentAreas } from "../../../lib/document/areas/build-document-areas"
 import { prepareManyToManyRead } from "../../../lib/document/relations/prepare-many-to-many-read"
+import { buildStoreReadContext } from "../../../lib/document/store/build-store-read-context"
 import { buildStoreReadFields } from "../../../lib/document/store/build-store-read-fields"
 import { buildStoreSelection } from "../../../lib/document/store/build-store-selection"
 import { hasSelectedAreas } from "../../../lib/document/store/utils/has-selected-areas"
@@ -52,6 +53,14 @@ export type GetCmsDocumentInput = {
       id?: never
     }
 )
+
+/** What the step hands `query.graph`. */
+type GraphConfig = {
+  entity: string
+  fields: string[]
+  filters: Record<string, unknown>
+  context?: Record<string, unknown>
+}
 
 /**
  * Takes the column of a collection's slug field.
@@ -203,7 +212,9 @@ const listStrayAreaRows = (
  * either; the area rows, a block's areas included, as every area points at its document, are
  * followed through every configured block type's relation. With `with_areas` set to `false`, only the
  * document's own columns are read. With `fields`, only what they select is read, through
- * `buildStoreSelection` and `buildStoreReadFields`, and `with_areas` is theirs to say.
+ * `buildStoreSelection` and `buildStoreReadFields`, and `with_areas` is theirs to say. A path through a
+ * relation to a registered collection reads its published documents only, through the Query context of
+ * `buildStoreReadContext`, which the host's module service reads as it extends `MostraService`.
  *
  * An area row whose `mostra_parent_id` names no block the read holds - one left behind by a row deleted
  * outside the plugin, of a block type no longer configured, or past `maxDepth` - is left out, and logged
@@ -229,10 +240,16 @@ export const getCmsDocumentStep = createStep(
       : listAllFields(registry, collection, withAreas)
     const filters = buildDocumentFilters(collection, input)
     const cacheOptions = buildCacheOptions(collection, input.cache)
+    const context = selection && buildStoreReadContext(collection, selection)
+    const graphConfig: GraphConfig = { entity, fields, filters }
+
+    if (context) {
+      graphConfig.context = context
+    }
 
     const { data } = await container
       .resolve(ContainerRegistrationKeys.QUERY)
-      .graph({ entity, fields, filters }, cacheOptions)
+      .graph(graphConfig, cacheOptions)
     const [found] = data
 
     if (!found) {

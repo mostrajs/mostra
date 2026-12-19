@@ -14,6 +14,7 @@ import type { StoreQuery } from "./store-query"
 import type { PreparedFields } from "../../field/types/prepared-fields"
 import type { RegistryLayoutSection } from "../../layout/types/layout-section"
 import type { ValidationScope } from "../../layout/types/validation-scope"
+import type { RelationType } from "../../model/types/model-description"
 
 /**
  * What the Admin is told about a collection: what its table and form show and check, with every block
@@ -46,6 +47,13 @@ type RegistryCollectionPlace<TText = ClientText> = {
   route: string
   /** The buttons of the table's header, resolved from the node's children and the config's `actions`. */
   actions: CollectionAction<TText>[]
+}
+
+/** A relation of a collection's model to another registered collection, which a store read may follow. */
+export type CollectionRelation = {
+  type: RelationType
+  /** The slug of the collection it points at. */
+  target: string
 }
 
 /** A collection the plugin writes through its module's service, placed in the Admin's routes. */
@@ -101,6 +109,12 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
    * `{ tag_ids: "tags" }`, from `buildIdsKeyRelations`.
    */
   idsKeyRelations: Record<string, string>
+  /**
+   * Each relation of the model to a registered collection, by its name, from `buildCollectionRelations`:
+   * `{ tags: { type: "manyToMany", target: "tag" } }`. A relation to a block, an area or a model no
+   * collection registers is left out.
+   */
+  relations: Record<string, CollectionRelation>
   /** How the documents reach their areas; only for a collection with areas. */
   areaLink?: RegistryAreaLink
   /**

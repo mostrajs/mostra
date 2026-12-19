@@ -7,6 +7,7 @@ import { buildStoreFilters } from "../../../lib/collection/store/build-store-fil
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import { buildDocumentAreas } from "../../../lib/document/areas/build-document-areas"
 import { prepareManyToManyRead } from "../../../lib/document/relations/prepare-many-to-many-read"
+import { buildStoreReadContext } from "../../../lib/document/store/build-store-read-context"
 import { buildStoreReadFields } from "../../../lib/document/store/build-store-read-fields"
 import { buildStoreSelection } from "../../../lib/document/store/build-store-selection"
 import { hasSelectedAreas } from "../../../lib/document/store/utils/has-selected-areas"
@@ -48,6 +49,15 @@ export type ListCmsDocumentsInput = {
 export type ListCmsDocumentsOutput = {
   documents: DocumentRow[]
   count: number
+}
+
+/** What the step hands `query.graph`. */
+type GraphConfig = {
+  entity: string
+  fields: string[]
+  filters: Record<string, unknown>
+  pagination: { skip: number; take: number; order: Record<string, string> }
+  context?: Record<string, unknown>
 }
 
 /** Newest edits first, when the caller sends no `order`. */
@@ -123,7 +133,9 @@ const buildListFilters = (
  * tagged with the collection's list tag too, as an empty page gets no tag of its own.
  *
  * With `fields`, reads only what they select, through `buildStoreSelection` and `buildStoreReadFields`,
- * and builds each document's areas when they name one, as `get-cms-document` does.
+ * and builds each document's areas when they name one, as `get-cms-document` does. A path through a
+ * relation to a registered collection reads its published documents only, through the Query context of
+ * `buildStoreReadContext`, which the host's module service reads as it extends `MostraService`.
  *
  * @throws `NOT_FOUND` for an unknown collection, and `INVALID_DATA` for an `order` that is not a
  * scalar column of its model, or that holds rich text, and for `fields` naming an area on a page of more
@@ -161,10 +173,16 @@ export const listCmsDocumentsStep = createStep(
       order: { [column]: direction },
     }
     const cacheOptions = buildCacheOptions(collection, input.cache)
+    const context = selection && buildStoreReadContext(collection, selection)
+    const graphConfig: GraphConfig = { entity, fields, filters, pagination }
+
+    if (context) {
+      graphConfig.context = context
+    }
 
     const { data, metadata } = await container
       .resolve(ContainerRegistrationKeys.QUERY)
-      .graph({ entity, fields, filters, pagination }, cacheOptions)
+      .graph(graphConfig, cacheOptions)
     const count = metadata?.count ?? data.length
     const rows = data.map((row) =>
       prepareManyToManyRead(collection.idsKeyRelations, row)

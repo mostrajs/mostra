@@ -1,0 +1,6 @@
+{
+  "name": "test-host",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Plays a host's middleware in the CMS's test app. Medusa loads a plugin's code from .medusa/server/src."
+}

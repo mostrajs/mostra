@@ -7,9 +7,9 @@ import { buildTestConfig } from "./integration-tests/modules/test-content/cms-co
 
 /**
  * The app the integration tests run: the plugin's own `src` with the CMS module, a test module holding the
- * content models, and a module of the project's own under the key `cms`. It is not part of the published
- * package. The Caching Module is on, as in a host project, so the tests see what the store's cached reads
- * and their invalidation do.
+ * content models, a module of the project's own under the key `cms`, and a plugin that plays a host's
+ * middleware. It is not part of the published package. The Caching Module is on, as in a host project,
+ * so the tests see what the store's cached reads and their invalidation do.
  */
 export default defineConfig({
   featureFlags: {
@@ -26,6 +26,13 @@ export default defineConfig({
       cookieSecret: "test",
     },
   },
+  // A host's middleware on the store routes, which adds the relation paths the tests select.
+  plugins: [
+    {
+      resolve: path.join(__dirname, "integration-tests/plugins/test-host"),
+      options: {},
+    },
+  ],
   modules: {
     [Modules.CACHING]: {
       resolve: "@medusajs/medusa/caching",

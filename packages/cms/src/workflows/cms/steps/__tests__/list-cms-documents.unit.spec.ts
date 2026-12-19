@@ -257,6 +257,21 @@ describe("listCmsDocumentsStep", () => {
     ])
   })
 
+  it("asks for published related documents only when the fields go through a relation", async () => {
+    const throughRelation = createQuery()
+    const idsOnly = createQuery()
+
+    await runStep({ fields: ["title", "tags.name"] }, throughRelation)
+    await runStep({ fields: ["title", "tag_ids"] }, idsOnly)
+
+    expect(throughRelation.graph.mock.calls[0][0]).toMatchObject({
+      context: {
+        mostra: { populateWhere: { tags: { mostra_status: "published" } } },
+      },
+    })
+    expect(idsOnly.graph.mock.calls[0][0]).not.toHaveProperty("context")
+  })
+
   it("refuses a page of more than 50 that reads areas, reading nothing", async () => {
     const query = createQuery()
 

@@ -36,7 +36,8 @@ type Headers = { headers: Record<string, string> }
 /**
  * `GET /store/cms/:collection`, `/:collection/:id` and `/:collection/slug/:slug`: published recipes in
  * the store's shape, by id, by slug and in a list, with their blocks, a block's area, an image and rich text;
- * a draft, an unpublished and a deleted recipe never served; paging and its limits; the filters of each
+ * a draft, an unpublished and a deleted recipe never served; paging and its limits; the relation paths a
+ * host adds to `req.allowed`, which the test plugin `integration-tests/plugins/test-host` adds; the filters of each
  * kind of field, one value or a list, with their count and pages; the query keys the
  * routes refuse; the publishable key; and the cached reads answering every write at once, a draft of a
  * published recipe left out until it is published. `store: false` and a collection without a slug field
@@ -60,7 +61,12 @@ medusaIntegrationTestRunner({
       // The database is emptied between tests without events, so the cache is cleared by hand.
       await getContainer()
         .resolve<ICachingModuleService>(Modules.CACHING)
-        .clear({ tags: [buildCollectionCacheTag({ key: "TestRecipe" })] })
+        .clear({
+          tags: [
+            buildCollectionCacheTag({ key: "TestRecipe" }),
+            buildCollectionCacheTag({ key: "TestTag" }),
+          ],
+        })
     })
 
     afterEach(async () => {
@@ -441,6 +447,134 @@ medusaIntegrationTestRunner({
         )
 
         expect(deep.status).toBe(400)
+      })
+    })
+
+    describe("relation paths a host allows", () => {
+      it("hands them to the step, which answers a related recipe, and a recipe's tags without their names", async () => {
+        const [soup, stew] = await content.createTestTags([
+          { name: "Soup" },
+          { name: "Stew" },
+        ])
+        const [stock] = await content.createTestRecipes([
+          {
+            title: "Stock",
+            notes: "Simmer",
+            mostra_status: "published",
+            mostra_published_at: new Date("2026-11-01T10:00:00.000Z"),
+          },
+        ])
+        const [beanStew] = await content.createTestRecipes([
+          {
+            title: "Bean stew",
+            notes: "Simmer",
+            mostra_status: "published",
+            mostra_published_at: new Date("2026-11-02T10:00:00.000Z"),
+            related_recipe_id: stock.id,
+            tags: [soup.id, stew.id],
+          },
+        ])
+
+        const page = await fetchStoreRoute(
+          "/store/cms/recipe?fields=title,related_recipe.title,tags.name"
+        )
+
+        expect(page.status).toBe(200)
+        expect(page.data.documents[0]).toEqual({
+          id: beanStew.id,
+          title: "Bean stew",
+          related_recipe: expect.objectContaining({ title: "Stock" }),
+        })
+      })
+
+      /**
+       * Creates a recipe in a status, published on a day of November when it is published.
+       *
+       * @param title - Its title.
+       * @param status - Its status.
+       * @param recipe - Its other columns and its tags.
+       * @returns Its id.
+       */
+      const createRecipe = async (
+        title: string,
+        status: "draft" | "published",
+        recipe: Record<string, unknown> = {}
+      ) => {
+        const [created] = await content.createTestRecipes([
+          {
+            title,
+            notes: "Simmer",
+            mostra_status: status,
+            mostra_published_at:
+              status === "published"
+                ? new Date("2026-11-01T10:00:00.000Z")
+                : null,
+            ...recipe,
+          },
+        ])
+
+        return created.id
+      }
+
+      it("answers a tag's published recipes only, with the tags' count and pages as without fields", async () => {
+        const [soup, stew] = await content.createTestTags([
+          {
+            name: "Soup",
+            mostra_status: "published",
+            mostra_published_at: new Date("2026-11-02T10:00:00.000Z"),
+          },
+          {
+            name: "Stew",
+            mostra_status: "published",
+            mostra_published_at: new Date("2026-11-01T10:00:00.000Z"),
+          },
+        ])
+        await createRecipe("Bean stew", "published", {
+          tags: [soup.id, stew.id],
+        })
+        await createRecipe("Draft soup", "draft", { tags: [soup.id] })
+        const deleted = await createRecipe("Old soup", "published", {
+          tags: [soup.id],
+        })
+        await content.softDeleteTestRecipes([deleted])
+
+        const withRecipes = await fetchStoreRoute(
+          "/store/cms/tag?fields=+recipes.title&limit=1"
+        )
+        const withoutFields = await fetchStoreRoute("/store/cms/tag?limit=1")
+
+        expect(withRecipes.data).toMatchObject({
+          count: 2,
+          limit: 1,
+          offset: 0,
+        })
+        expect(withRecipes.data.count).toBe(withoutFields.data.count)
+        expect(withRecipes.data.documents[0].id).toBe(soup.id)
+        expect(withoutFields.data.documents[0].id).toBe(soup.id)
+        expect(
+          withRecipes.data.documents[0].recipes.map(
+            ({ title }: { title: string }) => title
+          )
+        ).toEqual(["Bean stew"])
+      })
+
+      it("answers null for a draft related recipe, keeping its id", async () => {
+        const draft = await createRecipe("Draft stock", "draft")
+        const recipe = await createRecipe("Bean stew", "published", {
+          related_recipe_id: draft,
+        })
+
+        const page = await fetchStoreRoute(
+          "/store/cms/recipe?fields=+related_recipe.title"
+        )
+
+        expect(page.data.documents).toEqual([
+          expect.objectContaining({
+            id: recipe,
+            related_recipe_id: draft,
+            related_recipe: null,
+          }),
+        ])
       })
     })
 

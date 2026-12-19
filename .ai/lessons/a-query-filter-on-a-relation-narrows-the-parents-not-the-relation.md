@@ -20,3 +20,11 @@ extra rows are easy to miss when the code that builds the answer drops them anyw
 Rule: to narrow the rows of a relation, start the query at the related entity and filter it there -
 `query.graph({ entity: "test_section", filters: { recipe_id, name: "sections", parent_id: null } })`
 answers that area row alone, with its blocks. A filter on a relation is for choosing parents.
+
+To keep every parent and narrow the loaded rows in the same read, give MikroORM `populateWhere` in its
+object form, such as `{ recipes: { mostra_status: "published" } }`. Medusa's `buildQuery` copies a module
+service's `config.options` into the find options (`@medusajs/utils`, `modules-sdk/build-query.js`), but
+`query.graph` has no typed option for it. The way through is Query's `context`: the module service takes
+it out of `filters.context` in its `list` and `listAndCount` methods and sets `config.options.populateWhere`,
+as Medusa's Product module does for `/store/product-tags`. The CMS does it in `MostraService`; checked
+through the store route for a `belongsTo` and a `manyToMany` on Medusa 2.22.7 (2026-12-19).
