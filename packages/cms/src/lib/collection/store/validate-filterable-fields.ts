@@ -5,7 +5,7 @@ import { formatContentTypePath } from "../../config/utils/format-content-type-pa
 import { STORE_FILTER_KINDS } from "../constants/store-query"
 
 /**
- * Checks the fields a store list filters by: a public field of the collection, a boolean, a
+ * Checks the fields a store list filters by: a public field of the collection, a boolean, a date, a
  * relationship of either kind, a `select`, a `combobox` or a `text_list`. A block's field is never one,
  * as blocks are not filterable.
  *
@@ -38,7 +38,7 @@ export const validateFilterableFields = (
 
     if (!STORE_FILTER_KINDS.includes(field.kind)) {
       throw buildConfigError(
-        `${path}: field "${field.name}" is filterable, but only a boolean, relationship, select, combobox or text_list field can be filterable`
+        `${path}: field "${field.name}" is filterable, but only a boolean, date, relationship, select, combobox or text_list field can be filterable`
       )
     }
   }

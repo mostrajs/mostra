@@ -36,4 +36,9 @@ export type StoreQueryInput = {
   blocks: Record<string, Pick<RegistryBlock, "slug" | "fields" | "areas">>
   /** How many levels of areas a document nests: its own areas are level 1. */
   maxDepth: number
+  /**
+   * The target's fields each relation's filter takes, by the relation's name, from `listRelationFilters`;
+   * a relation to a collection with `store: false` has none.
+   */
+  relations: Record<string, RegistryField[]>
 }

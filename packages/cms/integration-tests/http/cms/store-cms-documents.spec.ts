@@ -771,6 +771,7 @@ medusaIntegrationTestRunner({
               notes: "Simmer",
               mostra_status: "published",
               mostra_published_at: new Date(`2026-11-0${day}T10:00:00.000Z`),
+              cooked_at: new Date(`2026-10-0${day}T18:00:00.000Z`),
               ...recipe,
             },
           ])
@@ -842,6 +843,37 @@ medusaIntegrationTestRunner({
         ])
       })
 
+      it("lists the recipes that match any filter of $or, each once", async () => {
+        const { tags, recipes } = await createFilteredRecipes()
+        const [first, second, third] = recipes
+
+        expect(
+          await listRecipeIds(
+            `$or[0][status]=tested&$or[1][tag_ids]=${tags[2]}&$or[2][tag_ids]=${tags[0]}`
+          )
+        ).toEqual([third, second, first])
+      })
+
+      it("lists the recipes cooked in a range of dates", async () => {
+        const { recipes } = await createFilteredRecipes()
+        const [, second, third] = recipes
+
+        expect(
+          await listRecipeIds(
+            "cooked_at[$gte]=2026-10-02&cooked_at[$lt]=2026-10-04"
+          )
+        ).toEqual([third, second])
+      })
+
+      it("drops an unknown key inside $or, with the item it leaves empty", async () => {
+        const { recipes } = await createFilteredRecipes()
+        const [first] = recipes
+
+        expect(
+          await listRecipeIds("$or[0][foo]=1&$or[1][status]=tested")
+        ).toEqual([first])
+      })
+
       it("counts and pages the recipes a label or a tag matches, each once", async () => {
         const { tags, recipes } = await createFilteredRecipes()
         const [first] = recipes
@@ -886,6 +918,152 @@ medusaIntegrationTestRunner({
         ["a field that is not filterable", "/store/cms/recipe?title=Soup"],
         ["an empty value", "/store/cms/recipe?tag_ids="],
         ["a list that holds an empty value", "/store/cms/recipe?status[]="],
+        ["an unknown key", "/store/cms/recipe?foo=1"],
+        [
+          "a date that is no date",
+          "/store/cms/recipe?cooked_at[$gte]=yesterday",
+        ],
+      ])("answers 400 to %s", async (_label, url) => {
+        expect((await fetchStoreRoute(url)).status).toBe(400)
+      })
+    })
+
+    describe("a relation's filter", () => {
+      /**
+       * Creates published tags, the first published last, so the list answers them in this order.
+       *
+       * @param names - Their names.
+       * @returns Their ids.
+       */
+      const createOrderedTags = async (names: string[]) => {
+        const created = await content.createTestTags(
+          names.map((name, index) => ({
+            name,
+            mostra_status: "published" as const,
+            mostra_published_at: new Date(
+              `2026-11-${String(names.length - index).padStart(2, "0")}T10:00:00.000Z`
+            ),
+          }))
+        )
+
+        return created.map(({ id }) => id)
+      }
+
+      /**
+       * Creates a recipe in a status with its tags.
+       *
+       * @param status - Its status.
+       * @param recipe - Its other columns and its tags.
+       * @returns Its id.
+       */
+      const createTaggedRecipe = async (
+        status: "draft" | "published",
+        recipe: Record<string, unknown>
+      ) => {
+        const [created] = await content.createTestRecipes([
+          {
+            title: "Recipe",
+            notes: "Simmer",
+            mostra_status: status,
+            ...recipe,
+          },
+        ])
+
+        return created.id
+      }
+
+      /**
+       * Lists the ids of the tags a store query answers.
+       *
+       * @param query - The list's query.
+       * @returns The ids, in the list's order.
+       */
+      const listTagIds = async (query: string) =>
+        (await fetchStoreRoute(`/store/cms/tag?${query}`)).data.documents.map(
+          ({ id }: { id: string }) => id
+        )
+
+      it("lists the tags with a published recipe, each once, with their count and pages", async () => {
+        const [soup, stew, drafted, deleted] = await createOrderedTags([
+          "Soup",
+          "Stew",
+          "Drafted",
+          "Deleted",
+          "Empty",
+        ])
+        await createTaggedRecipe("published", { tags: [soup, stew] })
+        await createTaggedRecipe("published", { tags: [soup] })
+        await createTaggedRecipe("draft", { tags: [drafted] })
+        const removed = await createTaggedRecipe("published", {
+          tags: [deleted],
+        })
+        await content.softDeleteTestRecipes([removed])
+
+        const first = await fetchStoreRoute(
+          "/store/cms/tag?recipes[id][$exists]=true&limit=1"
+        )
+        const second = await fetchStoreRoute(
+          "/store/cms/tag?recipes[id][$exists]=true&limit=1&offset=1"
+        )
+
+        expect(first.data).toMatchObject({ count: 2, limit: 1, offset: 0 })
+        expect(
+          first.data.documents.map(({ id }: { id: string }) => id)
+        ).toEqual([soup])
+        expect(second.data).toMatchObject({ count: 2, offset: 1 })
+        expect(
+          second.data.documents.map(({ id }: { id: string }) => id)
+        ).toEqual([stew])
+      })
+
+      it("lists the tags whose published recipe matches the target's filter", async () => {
+        const [quick, slow] = await createOrderedTags(["Quick", "Slow"])
+        await createTaggedRecipe("published", { vegan: true, tags: [quick] })
+        await createTaggedRecipe("published", { vegan: false, tags: [slow] })
+        await createTaggedRecipe("draft", { vegan: true, tags: [slow] })
+
+        expect(await listTagIds("recipes[vegan]=true")).toEqual([quick])
+        expect(
+          await listTagIds("$or[0][recipes][vegan]=true&$or[1][name]=Slow")
+        ).toEqual([quick])
+      })
+
+      it("lists a tag at the next read once its recipe is published", async () => {
+        const [tag] = await createOrderedTags(["Soup"])
+        const created = (
+          await api.post(
+            "/admin/cms/collections/recipe/documents",
+            { title: "Bean stew", notes: "Simmer", tag_ids: [tag] },
+            admin
+          )
+        ).data
+        const before = await listTagIds("recipes[id][$exists]=true")
+
+        await api.post(
+          `/admin/cms/collections/recipe/documents/${created.document.id}/publish`,
+          { mostra_base_version: created.latest_version.version },
+          admin
+        )
+
+        expect(before).toEqual([])
+        expect(await listTagIds("recipes[id][$exists]=true")).toEqual([tag])
+      })
+
+      it("drops an unknown key inside a relation's object", async () => {
+        const [tag] = await createOrderedTags(["Soup"])
+        await createTaggedRecipe("published", { tags: [tag] })
+
+        expect(await listTagIds("recipes[foo]=1&recipes[vegan]=false")).toEqual(
+          [tag]
+        )
+      })
+
+      it.each([
+        ["$exists false", "/store/cms/tag?recipes[id][$exists]=false"],
+        [
+          "a relation that is no relation",
+          "/store/cms/tag?posts[id][$exists]=true",
+        ],
       ])("answers 400 to %s", async (_label, url) => {
         expect((await fetchStoreRoute(url)).status).toBe(400)
       })

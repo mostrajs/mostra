@@ -13,8 +13,6 @@ import { validateStatusColumn } from "../columns/validate-status-column"
 import { listStoreColumns } from "../store/list-store-columns"
 import { prepareCollectionTable } from "../table/prepare-collection-table"
 import { buildAdminListFilters } from "../table/build-admin-list-filters"
-import { prepareStoreQuery } from "../store/prepare-store-query"
-import type { StoreQueryInput } from "../types/store-query"
 import { validateRelationshipTargets } from "./validate-relationship-targets"
 import { buildIdsKeyRelations } from "./build-ids-key-relations"
 import { buildCollectionRelations } from "./build-collection-relations"
@@ -43,13 +41,14 @@ import { NON_SCALAR_TYPES } from "../constants/table"
 import type { FieldDefaults } from "../../field/types/field-defaults"
 
 /**
- * Describes a collection from its model and checks the config against it, its texts prepared.
+ * Describes a collection from its model and checks the config against it, its texts prepared. Its store
+ * routes' query waits for every collection, as a relation's filter reads its target's fields:
+ * `prepareStoreQueries` adds it.
  *
  * @param config - The collection's config.
  * @param areaModel - The area model, `undefined` for a config with no areas.
  * @param blocks - The config's block types, which its areas may allow.
  * @param fieldDefaults - What the config gives every field.
- * @param reach - The registry's block types and how deep areas nest, which the store's queries follow.
  * @param collections - Every collection's config, in config order, which its relationships name.
  * @param translationNs - The config's `admin.translationNs`, which its texts' `t` takes.
  * @returns The collection.
@@ -60,10 +59,9 @@ export const prepareCollection = (
   areaModel: ModelDescription | undefined,
   blocks: BlockConfig[],
   fieldDefaults: FieldDefaults,
-  reach: Pick<StoreQueryInput, "blocks" | "maxDepth">,
   collections: CollectionConfig[],
   translationNs: string | undefined
-): PreparedCollection => {
+): Omit<PreparedCollection, "storeQuery"> => {
   const path = formatContentTypePath("collection", config.slug)
 
   validateDmlModel(config.model, path)
@@ -201,15 +199,5 @@ export const prepareCollection = (
     areaLink,
     storeColumns,
     adminListFilters: buildAdminListFilters(fields),
-    storeQuery: prepareStoreQuery(
-      {
-        fields,
-        columns: storeColumns,
-        areas,
-        ...reach,
-      },
-      config.store || undefined,
-      path
-    ),
   }
 }

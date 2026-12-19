@@ -333,14 +333,18 @@ version (`packages/cms/AGENTS.md`, "Plugin Contract"), and the first host uses t
 | The single document's route with `fields=+tags.name` | the same answer as the list's | HTTP test (P1a.3) |
 | A cached tag read whose only recipe is a draft, then the recipe is published | the next read answers the recipe | HTTP test (P1a.4) |
 | A host's service extends `MedusaService` and a store read names a relation's path | the read fails, `context` in its `where`. A read without such a path works | by hand once in P1a.2, the symptom in the docs (P1a.5) |
-| `?recipes[id][$exists]=true` on the tags | the tags with a published recipe, a tag of two recipes once, a tag of only a draft or a deleted recipe left out, `count` over two pages right | HTTP test (Phase 1b) |
-| `?$or[0][vegan]=true&$or[1][tag_ids]=t1` | the recipes that match either, each once | HTTP test (Phase 1b) |
-| `?cooked_at[$gte]=...&cooked_at[$lt]=...` | the recipes in the range | HTTP test (Phase 1b) |
-| `?foo=1`, `?recipes[id][$exists]=false` | 400 | HTTP test (Phase 1b) |
-| `?$or[0][foo]=1&$or[1][vegan]=true` | `foo` dropped | HTTP test (Phase 1b) |
-| The workflow gets `{ recipes: { mostra_status: "draft" } }` | the rule wins, a draft recipe does not count | unit test (Phase 1b) |
-| `tag_ids=t1` and `tags[...]` in one request | both conditions apply, joined with `$and` | unit test (Phase 1b) |
-| A recipe's publish after the store cached `?recipes[id][$exists]=true` | the next read answers the new tag | HTTP test (Phase 1b) |
+| `?recipes[id][$exists]=true` on the tags | the tags with a published recipe, a tag of two recipes once, a tag of only a draft or a deleted recipe left out, `count` over two pages right | HTTP test (P1b.2) |
+| `?recipes[vegan]=true` on the tags, and inside `$or` | the tags with a published vegan recipe, a draft vegan recipe left out | HTTP test (P1b.2) |
+| `?recipes[foo]=1&recipes[vegan]=false` | `foo` dropped | HTTP test (P1b.2) |
+| `?$or[0][status]=tested&$or[1][tag_ids]=t1` | the recipes that match either, each once | HTTP test (P1b.1) |
+| `?cooked_at[$gte]=...&cooked_at[$lt]=...` | the recipes in the range | HTTP test (P1b.1) |
+| `?foo=1`, `?recipes[id][$exists]=false`, `?posts[id][$exists]=true` on the tags | 400 | HTTP test (P1b.1, P1b.2) |
+| `tags[id][$exists]=true` when the tag collection has `store: false` | 400, as an unknown key | unit test (P1b.2) |
+| `?$or[0][foo]=1&$or[1][status]=tested` | `foo` dropped, and the item it leaves empty too, as an empty item of `$or` would match every recipe | HTTP test (P1b.1) |
+| `?cooked_at[$gte]=yesterday` | 400, as a date filter takes ISO 8601 only | HTTP test (P1b.1) |
+| The workflow gets `{ recipes: { mostra_status: "draft" } }` | the rule wins, a draft recipe does not count | unit test (P1b.2) |
+| `tag_ids=t1` and `tags[...]` in one request | both conditions apply, joined with `$and` | unit test (P1b.2) |
+| A recipe's publish after the store cached `?recipes[id][$exists]=true` | the next read answers the new tag | HTTP test (P1b.2) |
 
 ## Risks, Rollout, and Rollback
 
@@ -482,10 +486,49 @@ tags' names and a tag with its published recipes in the test app.
 
 ### Sub-phase 1b
 
-Medusa's shape of a filter, written in detail once 1a is done: the schema of a filterable relation built
-from its target's prepared fields, `$and` and `$or` strict at the top level only, a
-date's `createOperatorMap`, `$exists`, the rule added in `buildStoreFilters`, its HTTP tests, and the docs
-of the filters.
+1. **P1b.1 - A date's operators, and `$and` and `$or` on the collection's own fields**
+   - **Outcome:** a filterable `date` field takes Medusa's `createOperatorMap()`. The list's filters go
+     through `applyAndAndOrOperators` as a plain object, and the list's schema is strict after it, so an
+     unknown key answers 400 at the top level and is dropped inside `$and` and `$or` (Finding 1).
+     `buildStoreFilters` builds each item of `$and` and `$or` as it builds the top level, and leaves out
+     an item the schema emptied, as an empty item of `$or` would match every document. A date's value
+     is ISO 8601, so a malformed one answers 400 before the database.
+   - **Areas:** `src/lib/collection/constants/store-query.ts` (`STORE_FILTER_KINDS`),
+     `src/lib/collection/utils/build-field-filter.ts` or a store filter of its own, as the Admin list
+     filters no date, `src/lib/collection/store/prepare-store-query.ts`,
+     `src/lib/collection/store/build-store-filters.ts`, the test config (`cooked_at` filterable).
+   - **Verification:** unit tests of `prepareStoreQuery`'s schema and of `buildStoreFilters`. After the
+     user's yes, the HTTP tests of the rows of "Edge Cases" for `$or`, the date range, `?foo=1` and a key
+     dropped in `$or`. `yarn test:unit`, `yarn typecheck`, `yarn lint`, `yarn format:check`.
+
+2. **P1b.2 - A relation's object**
+   - **Outcome:** the list takes an object under the name of each relation of the map whose target has
+     `store` on: the target's filterable fields without its keys of a `manyToMany`, `$and`, `$or`, and
+     `id` with `$exists: true` only. Its schema is plain, so an unknown key inside is dropped. A relation
+     to a collection with `store: false` takes no object, so its name answers 400 as an unknown key. The
+     schema needs the target's prepared fields (Finding 5), so `storeQuery` is built in
+     `prepareRegistry` once every collection is prepared, not in `prepareCollection`.
+     `buildStoreFilters` builds a relation's object with the target's own filters, then sets
+     `mostra_status: "published"` and `deleted_at: null` over the caller's value. A key that two
+     conditions take, `tags` from `tag_ids` and from the relation's object, goes into `$and` with both.
+     Medusa turns off
+     MikroORM's `autoJoinRefsForFilters` (`@medusajs/utils`, `dal/mikro-orm/mikro-orm-create-connection.js:81`),
+     so the soft delete filter may not reach a relation in the `where`. The HTTP test of a deleted recipe
+     checks it.
+   - **Areas:** `src/lib/collection/store/prepare-store-query.ts`,
+     `src/lib/collection/store/utils/build-relation-filter.ts` and `build-field-filters.ts`,
+     `src/lib/collection/store/list-relation-filters.ts`, `src/lib/collection/store/prepare-store-queries.ts`,
+     `src/lib/collection/definition/prepare-collection.ts`, `src/lib/registry/definition/prepare-registry.ts`,
+     `src/lib/collection/store/build-store-filters.ts`, `src/workflows/cms/steps/list-cms-documents.ts`.
+   - **Verification:** unit tests of the relation's schema, of `buildStoreFilters` (the rule over the
+     caller's value, `tag_ids` and `tags[...]` joined with `$and`, an object inside `$or`) and of
+     `prepareRegistry`. After the user's yes, the HTTP tests of the remaining rows of "Edge Cases" marked
+     Phase 1b. `yarn test:unit`, `yarn typecheck`, `yarn lint`, `yarn format:check`.
+
+3. **P1b.3 - The docs of the filters**
+   - **Outcome:** `docs/store-api.md` describes `$and`, `$or`, a date's operators and a relation's object,
+     and `docs/relationships.md` the tags that have posts.
+   - **Order:** after the exit gate of 1b, with P1a.5.
 
 ## Short Tracker
 
@@ -495,7 +538,11 @@ of the filters.
   its unit tests done, its HTTP tests wait for their run
 - `in progress` - Sub-phase 1a / P1a.4: the cache of related collections; the code and its unit tests
   done, its HTTP test waits for its run
-- `pending` - Sub-phase 1b, detailed once 1a is done
+- `in progress` - Sub-phase 1b / P1b.1: a date's operators, and `$and` and `$or`; the code and its unit
+  tests done, its HTTP tests wait for their run
+- `in progress` - Sub-phase 1b / P1b.2: a relation's object; the code and its unit tests done, its HTTP
+  tests wait for their run
+- `pending` - P1b.3: the docs of the filters, with P1a.5
 - `pending` - P1a.5: the docs, with the docs of 1b
 
 ## Short Changelog
@@ -510,3 +557,5 @@ of the filters.
   a document and a related document (user).
 - 2026-12-19 - P1a.4: the collections related to the one written come from the relation maps at each
   write, not from a list in the registry, as the maps already hold them.
+- 2026-12-19 - Sub-phase 1b written in detail: `storeQuery` moves to `prepareRegistry`, and a relation's
+  rule adds `deleted_at: null`.

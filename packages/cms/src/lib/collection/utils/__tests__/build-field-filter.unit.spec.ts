@@ -30,4 +30,24 @@ describe("buildFieldFilter", () => {
     expect(filter.parse("true")).toBe(true)
     expect(filter.safeParse("maybe").success).toBe(false)
   })
+
+  it("reads a date as a value, a list or Medusa's operators", () => {
+    const filter = buildFieldFilter({ kind: "date" })
+
+    expect(filter.parse("2026-11-01")).toBe("2026-11-01")
+    expect(filter.parse(["2026-11-01", "2026-11-02"])).toEqual([
+      "2026-11-01",
+      "2026-11-02",
+    ])
+    expect(
+      filter.parse({ $gte: "2026-11-01T00:00:00Z", $lt: "2026-12-01" })
+    ).toEqual({ $gte: "2026-11-01T00:00:00Z", $lt: "2026-12-01" })
+  })
+
+  it("refuses a date that is no ISO 8601 date", () => {
+    const filter = buildFieldFilter({ kind: "date" })
+
+    expect(filter.safeParse("yesterday").success).toBe(false)
+    expect(filter.safeParse({ $gte: "11/01/2026" }).success).toBe(false)
+  })
 })

@@ -15,6 +15,7 @@ import { formatEntityName } from "../../../lib/model/format-entity-name"
 import { isRichTextField } from "../../../lib/field/utils/is-rich-text-field"
 import { getCollection } from "../../../lib/registry/container/get-collection"
 import { getRegistry } from "../../../lib/registry/container/get-registry"
+import type { Registry } from "../../../lib/registry/types/registry"
 import type { DocumentStatus, DocumentRow } from "../types/document"
 import { buildCacheOptions } from "../utils/build-cache-options"
 
@@ -41,7 +42,8 @@ export type ListCmsDocumentsInput = {
   /**
    * Values of the collection's filterable fields, as the store's list route validated them: a boolean,
    * or one value or a list, of which a document must hold any, `{ vegan: true, tag_ids: ["tag_1"] }`. An
-   * object passes to Query as it is, and so does the value of a key that is no filterable field.
+   * object passes to Query as it is, and so does the value of a key that is no filterable field. `$and`
+   * and `$or` take a list of such filters.
    */
   filters?: Record<string, unknown>
 }
@@ -97,18 +99,18 @@ const validateOrderColumn = (
 
 /**
  * Builds the filters of the page: the store's own, each in its field's operator through
- * `buildStoreFilters`, then the search and the status, which keep their value over a filter of the same
- * name.
+ * `buildStoreFilters`, a relation's object with its target's, then the search and the status, which keep
+ * their value over a filter of the same name.
  *
- * @param collection - The documents' collection.
+ * @param collections - Every collection, by slug, which a relation's object reaches.
  * @param input - The step's input.
  * @returns The filters.
  */
 const buildListFilters = (
-  collection: RegistryCollection,
-  { filters, q, status }: ListCmsDocumentsInput
+  collections: Registry["collections"],
+  { collection, filters, q, status }: ListCmsDocumentsInput
 ): Record<string, unknown> => {
-  const listFilters = buildStoreFilters(collection, filters)
+  const listFilters = buildStoreFilters(collections, collection, filters)
 
   if (q) {
     listFilters.q = q
@@ -126,7 +128,8 @@ const buildListFilters = (
  *
  * Reads through Query, which leaves out soft-deleted documents. A filterable field's values match a
  * document that holds any of them: `$in` on a column of one value, `$overlap` on an array column, and
- * the ids of a `manyToMany` through its pivot. It loads no relations but those the store's selection
+ * the ids of a `manyToMany` through its pivot. A relation's object matches a document with a related
+ * document that meets it, published and not deleted whatever the caller sends. It loads no relations but those the store's selection
  * names: the ids of a `manyToMany` whose key of ids it names, which it answers under the key, sorted, and
  * each relation to a registered collection it names, which it answers under the relation's name. `q` reaches the model's
  * generated list method, Medusa's free-text search over the columns marked `.searchable()`; on a
@@ -167,7 +170,7 @@ export const listCmsDocumentsStep = createStep(
     const fields = selection
       ? buildStoreReadFields(registry, collection, selection)
       : ["*"]
-    const filters = buildListFilters(collection, input)
+    const filters = buildListFilters(registry.collections, input)
     const direction = order.startsWith("-") ? "DESC" : "ASC"
     const pagination = {
       skip: input.offset,

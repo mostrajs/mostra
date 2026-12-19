@@ -51,6 +51,7 @@ const INPUT: StoreQueryInput = {
     tip: { slug: "tip", fields: [buildField("text")], areas: [] },
   },
   maxDepth: 2,
+  relations: {},
 }
 
 /**
@@ -222,6 +223,59 @@ describe("prepareStoreQuery", () => {
     expect(list.schema.safeParse({ title: "Soup" }).success).toBe(false)
   })
 
+  describe("combining filters", () => {
+    const { list } = prepareStoreQuery(
+      {
+        ...INPUT,
+        fields: [
+          ...INPUT.fields,
+          {
+            ...buildField("vegan"),
+            kind: "boolean",
+            store: { filterable: true },
+          },
+          {
+            ...buildField("cooked_at"),
+            kind: "date",
+            store: { filterable: true },
+          },
+        ],
+      },
+      undefined,
+      PATH
+    )
+
+    it("takes a date's operators", () => {
+      expect(
+        list.schema.parse({
+          cooked_at: { $gte: "2026-11-01", $lt: "2026-12-01" },
+        })
+      ).toMatchObject({ cooked_at: { $gte: "2026-11-01", $lt: "2026-12-01" } })
+    })
+
+    it("takes $and and $or of the list's filters, each read as at the top level", () => {
+      expect(
+        list.schema.parse({
+          $or: [{ vegan: "true" }, { cooked_at: "2026-11-01" }],
+          $and: [{ vegan: "false" }],
+        })
+      ).toMatchObject({
+        $or: [{ vegan: true }, { cooked_at: "2026-11-01" }],
+        $and: [{ vegan: false }],
+      })
+    })
+
+    it("drops an unknown key inside $or, and refuses one at the top level", () => {
+      expect(
+        list.schema.parse({ $or: [{ foo: "1", vegan: "true" }] })
+      ).toMatchObject({ $or: [{ vegan: true }] })
+      expect(list.schema.parse({ $or: [{ foo: "1" }] })).toMatchObject({
+        $or: [{}],
+      })
+      expect(list.schema.safeParse({ foo: "1" }).success).toBe(false)
+    })
+  })
+
   it.each<[string, Partial<Field>]>([
     ["a relationship on a belongsTo", { kind: "relationship" }],
     [
@@ -266,7 +320,7 @@ describe("prepareStoreQuery", () => {
           { ...buildField("title"), store: { filterable: true as const } },
         ],
       },
-      /field "title" is filterable, but only a boolean, relationship, select, combobox or text_list field can be filterable/,
+      /field "title" is filterable, but only a boolean, date, relationship, select, combobox or text_list field can be filterable/,
     ],
     [
       "a hidden field",
@@ -361,6 +415,63 @@ describe("prepareStoreQuery", () => {
         "sections.callout.image",
         "sections.step.tips.tip.text",
       ]),
+    })
+  })
+
+  describe("a relation's object", () => {
+    const { collections } = prepareRegistry(buildTestConfig())
+    const tags = collections.tag.storeQuery.list.schema
+    const recipes = collections.recipe.storeQuery.list.schema
+
+    it("takes the target's filterable fields, read as at the top level", () => {
+      expect(
+        tags.parse({ recipes: { vegan: "true", status: "tested" } })
+      ).toMatchObject({ recipes: { vegan: true, status: ["tested"] } })
+    })
+
+    it("takes id with $exists true only", () => {
+      expect(
+        recipes.parse({ tags: { id: { $exists: "true" } } })
+      ).toMatchObject({ tags: { id: { $exists: true } } })
+      expect(
+        recipes.safeParse({ tags: { id: { $exists: "false" } } }).success
+      ).toBe(false)
+    })
+
+    it("drops an unknown key and the target's key of a manyToMany", () => {
+      expect(
+        tags.parse({ recipes: { foo: "1", tag_ids: "ttag_1", vegan: "true" } })
+      ).toEqual({ limit: 20, offset: 0, recipes: { vegan: true } })
+    })
+
+    it("takes $and and $or inside it, and sits inside the list's $or", () => {
+      expect(
+        tags.parse({
+          recipes: { $or: [{ vegan: "true" }, { status: "tested" }] },
+          $or: [{ recipes: { id: { $exists: "true" } } }],
+        })
+      ).toMatchObject({
+        recipes: { $or: [{ vegan: true }, { status: ["tested"] }] },
+        $or: [{ recipes: { id: { $exists: true } } }],
+      })
+    })
+
+    it("is refused for a relation to a collection kept out of the store", () => {
+      const config = buildTestConfig()
+      const keptOut = prepareRegistry({
+        ...config,
+        collections: config.collections.map((collection) =>
+          collection.slug === "tag"
+            ? { ...collection, store: false }
+            : collection
+        ),
+      })
+
+      expect(
+        keptOut.collections.recipe.storeQuery.list.schema.safeParse({
+          tags: { id: { $exists: "true" } },
+        }).success
+      ).toBe(false)
     })
   })
 

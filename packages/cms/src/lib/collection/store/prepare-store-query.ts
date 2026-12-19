@@ -1,3 +1,4 @@
+import { applyAndAndOrOperators } from "@medusajs/medusa/api/utils/common-validators/common"
 import {
   createFindParams,
   createSelectParams,
@@ -6,7 +7,8 @@ import { z } from "@medusajs/framework/zod"
 import type { CollectionStoreConfig } from "../../config/types/collection"
 import { STORE_PAGE_SIZE, STORE_PAGE_SIZE_MAX } from "../constants/store-query"
 import type { StoreQuery, StoreQueryInput } from "../types/store-query"
-import { buildFieldFilter } from "../utils/build-field-filter"
+import { buildFieldFilters } from "./utils/build-field-filters"
+import { buildRelationFilter } from "./utils/build-relation-filter"
 import { listAreaPaths } from "./utils/list-area-paths"
 import { prepareFilterableFields } from "./prepare-filterable-fields"
 import { validateStoreConfig } from "./validate-store-config"
@@ -19,7 +21,11 @@ import { validateStoreConfig } from "./validate-store-config"
  * reads deleted documents, and with its `limit` kept at 100 at most, which Medusa leaves open; and
  * `createSelectParams` for a single document. Both are strict, so any other key answers 400. The list
  * takes a key per field with `store: { filterable: true }` too, through `buildFieldFilter`, as Medusa's
- * store lists take `category_id`: one value or a list. Medusa hands them on as `req.filterableFields`.
+ * store lists take `category_id`: one value or a list, and a date's operators. Each relation in `relations`
+ * takes an object of its target's filters, through `buildRelationFilter`, as Medusa's product list takes
+ * `variants`. `$and` and `$or` combine them, through Medusa's `applyAndAndOrOperators` on a plain object, so an unknown key inside them is
+ * dropped, as Medusa's product list drops it; the list is strict after it, so one at the top level answers
+ * 400. Medusa hands them on as `req.filterableFields`.
  *
  * `allowed`, what a client may select with `fields`, is the collection's allowed store columns, as
  * `listStoreColumns` lists them, and each area with the path of every block type and public block field
@@ -27,8 +33,8 @@ import { validateStoreConfig } from "./validate-store-config"
  * config's, or the default store columns - a single document's with the areas by name. Medusa applies
  * both, `fields`' syntax included.
  *
- * @param input - The collection's fields and store columns, its areas, and the block types and the depth
- * they reach.
+ * @param input - The collection's fields and store columns, its areas, the block types and the depth
+ * they reach, and the filters of its relations.
  * @param config - The collection's `store` config, if any.
  * @param path - Where the config sits, for error messages.
  * @returns The list's and the single document's query.
@@ -48,11 +54,15 @@ export const prepareStoreQuery = (
 
   validateStoreConfig(config, allowed, input.areas, path)
 
-  const filters = Object.fromEntries(
-    prepareFilterableFields(input, path).map((field) => [
-      field.name,
-      buildFieldFilter(field).optional(),
+  const fieldFilters = buildFieldFilters(prepareFilterableFields(input, path))
+  const relationFilters = Object.fromEntries(
+    Object.entries(input.relations).map(([name, fields]) => [
+      name,
+      buildRelationFilter(fields).optional(),
     ])
+  )
+  const combinedFilters = applyAndAndOrOperators(
+    z.object({ ...fieldFilters, ...relationFilters })
   )
 
   const defaultLimit = config.list?.defaultLimit ?? STORE_PAGE_SIZE
@@ -63,7 +73,7 @@ export const prepareStoreQuery = (
   return {
     list: {
       schema: z
-        .strictObject({ ...findParams.shape, ...filters })
+        .strictObject({ ...combinedFilters.shape, ...findParams.shape })
         .refine(({ limit }) => limit <= STORE_PAGE_SIZE_MAX, {
           path: ["limit"],
           message: `Use a limit of at most ${STORE_PAGE_SIZE_MAX}`,

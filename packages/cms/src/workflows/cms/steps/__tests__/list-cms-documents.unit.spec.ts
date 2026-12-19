@@ -155,6 +155,41 @@ describe("listCmsDocumentsStep", () => {
     })
   })
 
+  it("turns a relation's object into its target's filters, its documents published and not deleted", async () => {
+    const query = createQuery()
+
+    await runStep(
+      {
+        filters: {
+          $or: [
+            { related_recipe: { vegan: true, mostra_status: "draft" } },
+            { tags: { id: { $exists: true } } },
+          ],
+        },
+      },
+      query
+    )
+
+    expect(query.graph.mock.calls[0][0].filters).toEqual({
+      $or: [
+        {
+          related_recipe: {
+            vegan: true,
+            mostra_status: "published",
+            deleted_at: null,
+          },
+        },
+        {
+          tags: {
+            id: { $exists: true },
+            mostra_status: "published",
+            deleted_at: null,
+          },
+        },
+      ],
+    })
+  })
+
   it("passes q and status as filters", async () => {
     const query = createQuery()
 

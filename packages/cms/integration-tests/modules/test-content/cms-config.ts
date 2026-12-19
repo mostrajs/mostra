@@ -110,6 +110,7 @@ export const buildTestConfig = (): Config => ({
           type: "date",
           label: ({ t }) =>
             t("fields.cookedAt", { ns: "translation", context: "short" }),
+          store: { filterable: true },
         },
         difficulty: {
           type: "select",
