@@ -10,7 +10,7 @@ import type {
   ValidationScopeMode,
 } from "../../config/types/collection"
 import type { RegistryAreaLink } from "../../area/types/area-model"
-import type { StoreQuery } from "./store-query"
+import type { StoreColumns, StoreQuery } from "./store-query"
 import type { PreparedFields } from "../../field/types/prepared-fields"
 import type { RegistryLayoutSection } from "../../layout/types/layout-section"
 import type { ValidationScope } from "../../layout/types/validation-scope"
@@ -118,10 +118,10 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
   /** How the documents reach their areas; only for a collection with areas. */
   areaLink?: RegistryAreaLink
   /**
-   * The document's columns the store answers, from `listStoreColumns`: what `storeQuery` allows and what
-   * a store read selects start from it.
+   * The document's columns the store answers, from `listStoreColumns`: by default, and when `fields` names
+   * them. What `storeQuery` allows and what a store read selects start from them.
    */
-  storeColumns: string[]
+  storeColumns: StoreColumns
   /** What the collection's store routes hand to Medusa's `validateAndTransformQuery`. */
   storeQuery: StoreQuery
   /** The schema of the Admin list's `filters`, from `buildAdminListFilters`. */

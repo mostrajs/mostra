@@ -24,6 +24,35 @@ describe("prepareManyToManyRead", () => {
     expect(prepareManyToManyRead(RELATIONS, row)).toEqual(row)
   })
 
+  it("fills a key of ids only when a store selection names it", () => {
+    const row = { id: "trec_1", tags: [{ id: "ttag_1" }] }
+
+    expect(
+      prepareManyToManyRead(RELATIONS, row, {
+        columns: ["id", "tag_ids"],
+        relations: {},
+      })
+    ).toEqual({ id: "trec_1", tag_ids: ["ttag_1"] })
+    expect(
+      prepareManyToManyRead(RELATIONS, row, { columns: ["id"], relations: {} })
+    ).toEqual({ id: "trec_1" })
+  })
+
+  it("keeps a relation's rows when a store selection names the relation", () => {
+    const tags = [
+      { id: "ttag_2", name: "Stew" },
+      { id: "ttag_1", name: "Soup" },
+    ]
+
+    expect(
+      prepareManyToManyRead(
+        RELATIONS,
+        { id: "trec_1", tags },
+        { columns: ["id", "tag_ids"], relations: { tags: ["id", "name"] } }
+      )
+    ).toEqual({ id: "trec_1", tag_ids: ["ttag_1", "ttag_2"], tags })
+  })
+
   it("leaves the row it was given unchanged", () => {
     const row = { id: "trec_1", tags: [{ id: "ttag_1" }] }
 

@@ -272,6 +272,23 @@ describe("listCmsDocumentsStep", () => {
     expect(idsOnly.graph.mock.calls[0][0]).not.toHaveProperty("context")
   })
 
+  it("keeps the rows of a relation the fields name, beside its key of ids", async () => {
+    const tags = [
+      { id: "ttag_2", name: "Stew" },
+      { id: "ttag_1", name: "Soup" },
+    ]
+
+    const result = await runStep(
+      { fields: ["tag_ids", "tags.name"] },
+      createQuery([buildDocument({ tags })])
+    )
+
+    expect(result.documents[0]).toMatchObject({
+      tag_ids: ["ttag_1", "ttag_2"],
+      tags,
+    })
+  })
+
   it("refuses a page of more than 50 that reads areas, reading nothing", async () => {
     const query = createQuery()
 

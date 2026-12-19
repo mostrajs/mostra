@@ -8,4 +8,9 @@ export type MediaRecords = Record<MediaStore, Media[]>
 export type MediaRead = {
   placement: ReadPlacement
   records: MediaRecords
+  /**
+   * Where the documents' related documents have media and rich text, by the relation's name, from
+   * `buildRelationPlacements`; none when the read follows no relation.
+   */
+  relations?: Record<string, ReadPlacement>
 }

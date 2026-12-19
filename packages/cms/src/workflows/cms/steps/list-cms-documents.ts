@@ -126,8 +126,9 @@ const buildListFilters = (
  *
  * Reads through Query, which leaves out soft-deleted documents. A filterable field's values match a
  * document that holds any of them: `$in` on a column of one value, `$overlap` on an array column, and
- * the ids of a `manyToMany` through its pivot. It loads no relations but the ids of a `manyToMany` the
- * store's selection names, which it answers under the key of ids, sorted. `q` reaches the model's
+ * the ids of a `manyToMany` through its pivot. It loads no relations but those the store's selection
+ * names: the ids of a `manyToMany` whose key of ids it names, which it answers under the key, sorted, and
+ * each relation to a registered collection it names, which it answers under the relation's name. `q` reaches the model's
  * generated list method, Medusa's free-text search over the columns marked `.searchable()`; on a
  * model without any it filters nothing. Reads the database unless `cache` is set; a cached read is
  * tagged with the collection's list tag too, as an empty page gets no tag of its own.
@@ -135,7 +136,8 @@ const buildListFilters = (
  * With `fields`, reads only what they select, through `buildStoreSelection` and `buildStoreReadFields`,
  * and builds each document's areas when they name one, as `get-cms-document` does. A path through a
  * relation to a registered collection reads its published documents only, through the Query context of
- * `buildStoreReadContext`, which the host's module service reads as it extends `MostraService`.
+ * `buildStoreReadContext`, which the host's module service reads as it extends `MostraService`. A key of
+ * ids read with its relation's path so holds the ids of the published documents only.
  *
  * @throws `NOT_FOUND` for an unknown collection, and `INVALID_DATA` for an `order` that is not a
  * scalar column of its model, or that holds rich text, and for `fields` naming an area on a page of more
@@ -173,7 +175,7 @@ export const listCmsDocumentsStep = createStep(
       order: { [column]: direction },
     }
     const cacheOptions = buildCacheOptions(collection, input.cache)
-    const context = selection && buildStoreReadContext(collection, selection)
+    const context = selection && buildStoreReadContext(selection)
     const graphConfig: GraphConfig = { entity, fields, filters, pagination }
 
     if (context) {
@@ -185,7 +187,7 @@ export const listCmsDocumentsStep = createStep(
       .graph(graphConfig, cacheOptions)
     const count = metadata?.count ?? data.length
     const rows = data.map((row) =>
-      prepareManyToManyRead(collection.idsKeyRelations, row)
+      prepareManyToManyRead(collection.idsKeyRelations, row, selection)
     )
 
     if (!withAreas) {

@@ -26,8 +26,8 @@ export type PrepareCmsStoreDocumentsInput = {
 
 /**
  * Turns published documents into what the store answers, through `buildStoreDocument`: the columns,
- * areas, block types and block fields `fields` select, or the route's defaults, with media records and
- * rich text documents in place of their values. A project running a store workflow without `fields` so
+ * areas, block types and block fields `fields` select, or the route's defaults, and the related documents
+ * of each relation they select, with media records and rich text documents in place of their values. A project running a store workflow without `fields` so
  * gets what the API answers without them.
  *
  * A block of a type its area no longer allows is left out of the answer, and logged once per document at

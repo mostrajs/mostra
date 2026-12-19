@@ -212,8 +212,14 @@ Decided (user, 2026-12-19):
   service's reads without a step in the host. The plugin does not check at start that the host's service
   extends it.
 - **A related document answers what `allowed` and `fields` let through,** as the single document does: its
-  media fields with their records and its rich text fields as documents. `mostra_status` and a hidden
-  field stay out whatever `allowed` holds, and so does an area, whose blocks sit two levels down.
+  media fields with their records and its rich text fields as documents. A hidden field stays out
+  whatever `allowed` holds, and so does an area, whose blocks sit two levels down.
+- **The store answers `mostra_status` by default, and the authorship when `fields` names it** (user,
+  2026-12-19), on a document and a related document alike. The prefix `mostra_` reserves a name for the
+  plugin and says nothing of what the store answers. `mostra_created_by` and `mostra_updated_by` hold Admin
+  user ids, so a client gets them only by naming them, as Payload keeps `createdBy` and `updatedBy` out of
+  its API. A block's own columns, such as `mostra_rank`, stay out, as the answer's order and nesting carry
+  them.
 - **A relation's filter takes the target's own flag,** with no key of its own: a relation's object takes the
   fields the target collection marks `store: { filterable: true }`, and `id` with `$exists: true`. An
   inverse relation, such as a tag's `recipes`, has no field of its own and is filtered the same way. D20
@@ -267,16 +273,20 @@ version (`packages/cms/AGENTS.md`, "Plugin Contract"), and the first host uses t
   service extends it, and the docs say what it does (Proposed Solution).
 - **Query context of the plugin:** `context: QueryContext({ mostra: { populateWhere } })`, read only by
   `MostraService`. Internal: a host does not build it.
+- **Store API, columns:** `defaults` add `mostra_status` to `id`, `mostra_published_at`, `updated_at`,
+  `metadata` and the public fields. `allowed` adds `mostra_created_by` and `mostra_updated_by` to them.
 - **Store API, `fields`:** a path `<relation>.<field>` or `*<relation>` of a relation to a registered
   collection, once a host's middleware adds it to `req.allowed` (`<relation>.<field>`, or `<relation>` for
   `*<relation>`).
   - The answer holds the relation under its name: a document or `null` for a `belongsTo`, a list for a
     `hasMany` or a `manyToMany`, published documents only.
-  - A related document holds `id`, `mostra_published_at` and `updated_at`, and the fields named.
-    `*<relation>` names every public field of the target.
+  - A related document holds `id`, `mostra_status`, `mostra_published_at` and `updated_at`, and the
+    columns named, the authorship included. `*<relation>` names the target's default columns.
   - A media field answers its record and a rich text field its document, as on the single document.
-  - A related document holds no `mostra_status`, no hidden field and no area. A path to any of them is
-    dropped, as is a path deeper than one level.
+  - A related document holds no hidden field, no area and no key of ids of its own,
+    whose ids sit one more relation down. A path to any of them is dropped, as is a path deeper than one
+    level.
+  - A relation to a collection with `store: false` answers nothing: every path to it is dropped.
   - A path outside the map, such as a host's module link, passes as today.
 - **Config:** no new key. `store: { filterable: true }` also takes a `date` field.
 - **Store API, filters of the list:**
@@ -312,10 +322,12 @@ version (`packages/cms/AGENTS.md`, "Plugin Contract"), and the first host uses t
 | A tag of one published and one draft recipe, read with `fields=+recipes.title` | the published recipe only, and the tags' `count` and pages as without `fields` | HTTP test (P1a.2) |
 | A recipe whose `related_recipe` is a draft, read with `related_recipe.title` | `related_recipe: null`, and `related_recipe_id` as stored | HTTP test (P1a.2) |
 | A deleted related recipe | left out, as Medusa's soft delete filter keeps it out of a populated relation | HTTP test (P1a.2) |
-| `tags.name` | each tag with `id`, `name`, `mostra_published_at`, `updated_at`, and no `mostra_status` | HTTP test (P1a.3) |
+| `tags.name` | each tag with `id`, `name`, `mostra_status`, `mostra_published_at` and `updated_at` | HTTP test (P1a.3) |
+| A single document with and without `fields=+mostra_created_by,+mostra_updated_by` | the authorship only when named | HTTP test (P1a.3) |
 | `*related_recipe` | the target's public fields, `cover` with its media record and `summary` as a document, no `notes`, no area | HTTP test (P1a.3) |
 | `related_recipe.notes`, a hidden field a host's middleware allowed | dropped | HTTP test (P1a.3) |
 | `tags.recipes.title`, two levels | dropped | HTTP test (P1a.3) |
+| `tags.name` when the tag collection has `store: false` | dropped | unit test (P1a.3) |
 | `tag_ids` read alone | every id, as today, and no context reaches the service | unit test (P1a.3) |
 | `tag_ids` read with `tags.name` | the ids of the published tags, as both read one relation | HTTP test (P1a.3) |
 | The single document's route with `fields=+tags.name` | the same answer as the list's | HTTP test (P1a.3) |
@@ -354,8 +366,9 @@ then switches its module service and adds its relation paths to `req.allowed`.
 
 - [ ] A tag read with `recipes.title` answers its published recipes only, and a recipe's draft
       `related_recipe` answers `null`, in one `query.graph` per read.
-- [ ] A related document holds `id`, `mostra_published_at`, `updated_at` and the public fields named, its
-      media and rich text as on the single document, and no `mostra_status`, hidden field or area.
+- [ ] A related document holds `id`, `mostra_status`, `mostra_published_at`, `updated_at` and the columns
+      named, its media and rich text as on the single document, and no hidden field or area.
+- [ ] The store answers `mostra_status` by default, and the authorship only when `fields` names it.
 - [ ] The test module's service extends `MostraService`, and the docs say what it does.
 - [ ] `?recipes[id][$exists]=true` lists the tags with a published recipe, with a right `count` over two
       pages, and follows a recipe's publish at the next read through the cache.
@@ -477,7 +490,8 @@ of the filters.
 
 - `done` - Sub-phase 1a / P1a.1: the test plugin that plays the host's middleware
 - `done` - Sub-phase 1a / P1a.2: `MostraService` and drafts left out through Query's context
-- `pending` - Sub-phase 1a / P1a.3: relation paths in the store's selection and answer, next
+- `in progress` - Sub-phase 1a / P1a.3: relation paths in the store's selection and answer; the code and
+  its unit tests done, its HTTP tests wait for their run
 - `pending` - Sub-phase 1b, detailed once 1a is done
 - `pending` - P1a.5: the docs, with the docs of 1b
 
@@ -487,3 +501,7 @@ of the filters.
   was traced against Medusa's product list (user).
 - 2026-12-19 - A relation's filter takes the target field's flag, with no key of its own, and a related
   document answers its media and rich text (user).
+- 2026-12-19 - P1a.3: a related document leaves out its own keys of ids, and a relation to a collection
+  with `store: false` answers nothing.
+- 2026-12-19 - The store answers `mostra_status` by default and the authorship when `fields` names it, on
+  a document and a related document (user).

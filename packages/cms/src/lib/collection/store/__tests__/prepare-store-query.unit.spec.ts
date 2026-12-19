@@ -100,6 +100,7 @@ describe("prepareStoreQuery", () => {
         "id",
         "metadata",
         "mostra_published_at",
+        "mostra_status",
         "slug",
         "title",
         "updated_at",
@@ -113,6 +114,7 @@ describe("prepareStoreQuery", () => {
       "id",
       "metadata",
       "mostra_published_at",
+      "mostra_status",
       "sections",
       "slug",
       "title",
@@ -157,11 +159,19 @@ describe("prepareStoreQuery", () => {
     ).toEqual([
       "id",
       "mostra_published_at",
+      "mostra_status",
       "sections.*",
       "slug",
       "title",
       "updated_at",
     ])
+  })
+
+  it("answers the authorship only when fields name it", async () => {
+    expect((await prepareQuery(list)).fields).not.toContain("mostra_created_by")
+    expect(
+      (await prepareQuery(list, { fields: "+mostra_created_by" })).fields
+    ).toContain("mostra_created_by")
   })
 
   it("leaves out without an error a hidden field and an unknown one", async () => {

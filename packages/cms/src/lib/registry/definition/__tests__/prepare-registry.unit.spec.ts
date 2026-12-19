@@ -4309,7 +4309,7 @@ describe("prepareRegistry, on relationships", () => {
     ])
     expect(tagged.columns).not.toContain("target_ids")
     expect(tagged.idsKeyRelations).toEqual({ target_ids: "targets" })
-    expect(tagged.storeColumns).toContain("target_ids")
+    expect(tagged.storeColumns.defaults).toContain("target_ids")
     expect(tagged.storeQuery.list.config.allowed).toContain("target_ids")
   })
 

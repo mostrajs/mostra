@@ -85,7 +85,10 @@ medusaIntegrationTestRunner({
           title: "Bean stew",
           sections: [],
         })
-        expect(byId.result.document).not.toHaveProperty("mostra_status")
+        expect(byId.result.document).toMatchObject({
+          mostra_status: "published",
+        })
+        expect(byId.result.document).not.toHaveProperty("mostra_created_by")
         expect(bySlug.result).toEqual(byId.result)
       })
 

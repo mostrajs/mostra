@@ -214,7 +214,9 @@ const listStrayAreaRows = (
  * document's own columns are read. With `fields`, only what they select is read, through
  * `buildStoreSelection` and `buildStoreReadFields`, and `with_areas` is theirs to say. A path through a
  * relation to a registered collection reads its published documents only, through the Query context of
- * `buildStoreReadContext`, which the host's module service reads as it extends `MostraService`.
+ * `buildStoreReadContext`, which the host's module service reads as it extends `MostraService`, and keeps
+ * them under the relation's name. A key of ids read with its relation's path so holds the ids of the
+ * published documents only.
  *
  * An area row whose `mostra_parent_id` names no block the read holds - one left behind by a row deleted
  * outside the plugin, of a block type no longer configured, or past `maxDepth` - is left out, and logged
@@ -240,7 +242,7 @@ export const getCmsDocumentStep = createStep(
       : listAllFields(registry, collection, withAreas)
     const filters = buildDocumentFilters(collection, input)
     const cacheOptions = buildCacheOptions(collection, input.cache)
-    const context = selection && buildStoreReadContext(collection, selection)
+    const context = selection && buildStoreReadContext(selection)
     const graphConfig: GraphConfig = { entity, fields, filters }
 
     if (context) {
@@ -256,7 +258,11 @@ export const getCmsDocumentStep = createStep(
       throw buildNotFoundError(input)
     }
 
-    const row = prepareManyToManyRead(collection.idsKeyRelations, found)
+    const row = prepareManyToManyRead(
+      collection.idsKeyRelations,
+      found,
+      selection
+    )
 
     if (!withAreas) {
       return new StepResponse<DocumentRow>(row)

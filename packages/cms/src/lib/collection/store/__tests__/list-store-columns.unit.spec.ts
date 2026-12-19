@@ -24,9 +24,10 @@ const FIELDS = [
 ]
 
 describe("listStoreColumns", () => {
-  it("answers the document's columns, metadata and the public fields of a model with metadata", () => {
-    expect(listStoreColumns(FIELDS, true)).toEqual([
+  it("answers the document's columns, its status, metadata and the public fields by default, for a model with metadata", () => {
+    expect(listStoreColumns(FIELDS, true).defaults).toEqual([
       "id",
+      "mostra_status",
       "mostra_published_at",
       "updated_at",
       "metadata",
@@ -36,12 +37,24 @@ describe("listStoreColumns", () => {
   })
 
   it("leaves metadata out for a model without it", () => {
-    expect(listStoreColumns(FIELDS, false)).toEqual([
+    expect(listStoreColumns(FIELDS, false).defaults).toEqual([
       "id",
+      "mostra_status",
       "mostra_published_at",
       "updated_at",
       "title",
       "slug",
     ])
+  })
+
+  it("allows the authorship beside the defaults, and never a hidden field", () => {
+    const { defaults, allowed } = listStoreColumns(FIELDS, true)
+
+    expect(allowed).toEqual([
+      ...defaults,
+      "mostra_created_by",
+      "mostra_updated_by",
+    ])
+    expect(allowed).not.toContain("notes")
   })
 })

@@ -35,6 +35,17 @@ describe("buildStoreReadFields", () => {
     ])
   })
 
+  it("reads the columns selected of a relation's target, and its id once beside the key of ids", () => {
+    expect(buildReadFields(["tag_ids", "tags.name"])).toEqual([
+      "id",
+      "tags.id",
+      "tags.mostra_published_at",
+      "tags.mostra_status",
+      "tags.name",
+      "tags.updated_at",
+    ])
+  })
+
   it("reads the area rows and, of each selected block type, only its selected columns and its place", () => {
     expect(
       buildReadFields(["sections.step.heading", "sections.step.tips.tip.text"])

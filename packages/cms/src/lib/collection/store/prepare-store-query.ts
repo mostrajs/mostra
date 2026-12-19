@@ -21,11 +21,11 @@ import { validateStoreConfig } from "./validate-store-config"
  * takes a key per field with `store: { filterable: true }` too, through `buildFieldFilter`, as Medusa's
  * store lists take `category_id`: one value or a list. Medusa hands them on as `req.filterableFields`.
  *
- * `allowed`, what a client may select with `fields`, is the collection's store columns, as
+ * `allowed`, what a client may select with `fields`, is the collection's allowed store columns, as
  * `listStoreColumns` lists them, and each area with the path of every block type and public block field
  * under it (main spec D20); it is never empty, so a project's `allowFields` adds to it. `defaults` are the
- * config's, or those columns - a single document's with the areas by name. Medusa applies both, `fields`'
- * syntax included.
+ * config's, or the default store columns - a single document's with the areas by name. Medusa applies
+ * both, `fields`' syntax included.
  *
  * @param input - The collection's fields and store columns, its areas, and the block types and the depth
  * they reach.
@@ -41,7 +41,10 @@ export const prepareStoreQuery = (
   path: string
 ): StoreQuery => {
   const { columns } = input
-  const allowed = [...columns, ...listAreaPaths(input.areas, input, "", 1)]
+  const allowed = [
+    ...columns.allowed,
+    ...listAreaPaths(input.areas, input, "", 1),
+  ]
 
   validateStoreConfig(config, allowed, input.areas, path)
 
@@ -68,7 +71,7 @@ export const prepareStoreQuery = (
       config: {
         isList: true,
         defaultLimit,
-        defaults: config.list?.defaults ?? columns,
+        defaults: config.list?.defaults ?? columns.defaults,
         allowed,
         storeRelationsLimit: config.list?.storeRelationsLimit,
       },
@@ -77,7 +80,7 @@ export const prepareStoreQuery = (
       schema: z.strictObject(createSelectParams().shape),
       config: {
         defaults: config.retrieve?.defaults ?? [
-          ...columns,
+          ...columns.defaults,
           ...input.areas.map(({ name }) => name),
         ],
         allowed,

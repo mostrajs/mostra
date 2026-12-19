@@ -7,8 +7,8 @@ import { pushBlockColumns } from "./utils/push-block-columns"
 
 /**
  * Turns what the store answers of a document into the fields `query.graph` reads: the document's columns, the
- * ids of each `manyToMany` whose key of ids is selected, the other paths as they are, and, when an area is
- * selected, the area rows and each selected block type's relation with only the columns selected of it in any
+ * ids of each `manyToMany` whose key of ids is selected, the columns selected of each relation's target, the
+ * other paths as they are, and, when an area is selected, the area rows and each selected block type's relation with only the columns selected of it in any
  * area, and those that place it.
  *
  * Every area row of a document has the document's id, so the rows of a block's area come with the document's.
@@ -29,7 +29,10 @@ export const buildStoreReadFields = (
 
     return relation ? `${relation}.id` : column
   })
-  const fields = [...columnFields, ...selection.paths]
+  const relationFields = Object.entries(selection.relations).flatMap(
+    ([relation, columns]) => columns.map((column) => `${relation}.${column}`)
+  )
+  const fields = [...columnFields, ...relationFields, ...selection.paths]
   const blockColumns = new Map<string, Set<string>>()
 
   if (hasSelectedAreas(selection)) {
@@ -48,5 +51,6 @@ export const buildStoreReadFields = (
     }
   }
 
-  return fields
+  // A key of ids and its relation's columns both read the relation's `id`.
+  return [...new Set(fields)]
 }
