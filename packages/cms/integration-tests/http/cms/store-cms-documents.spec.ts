@@ -903,6 +903,39 @@ medusaIntegrationTestRunner({
         ])
       })
 
+      it("answers a tag's recipe published after the tag was read with none", async () => {
+        const [tag] = await content.createTestTags([
+          {
+            name: "Soup",
+            mostra_status: "published",
+            mostra_published_at: new Date("2026-11-01T10:00:00.000Z"),
+          },
+        ])
+        const created = (
+          await api.post(
+            "/admin/cms/collections/recipe/documents",
+            { title: "Bean stew", notes: "Simmer", tag_ids: [tag.id] },
+            admin
+          )
+        ).data
+        const url = `/store/cms/tag/${tag.id}?fields=+recipes.title`
+        const before = await fetchStoreRoute(url)
+
+        await api.post(
+          `/admin/cms/collections/recipe/documents/${created.document.id}/publish`,
+          { mostra_base_version: created.latest_version.version },
+          admin
+        )
+        const after = await fetchStoreRoute(url)
+
+        expect(before.data.document.recipes).toEqual([])
+        expect(
+          after.data.document.recipes.map(
+            ({ title }: { title: string }) => title
+          )
+        ).toEqual(["Bean stew"])
+      })
+
       it("stops serving a recipe unpublished after it was read", async () => {
         const recipe = await publishRecipe({ title: "Bean stew" })
         const before = await fetchStoreRoute(`/store/cms/recipe/${recipe.id}`)

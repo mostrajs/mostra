@@ -2,7 +2,9 @@ import type { ICachingModuleService } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { buildCollectionCacheTag } from "../../../lib/cache/build-collection-cache-tag"
+import { listRelatedCacheTags } from "../../../lib/cache/list-related-cache-tags"
 import { getCollection } from "../../../lib/registry/container/get-collection"
+import { getRegistry } from "../../../lib/registry/container/get-registry"
 import type {
   DocumentWrite,
   RowCalls,
@@ -32,7 +34,9 @@ const listRowIds = (calls: RowCalls): unknown[] =>
  * The tags are the Caching Module's own, `computeTags` with the operation of each row: `created`,
  * `updated` or `deleted`. Every row has its id before the write, a new one included, and the
  * document's tag is among them, so a cached read of the document goes whatever block changed. The
- * collection's tag is added as it is, for a cached read that found nothing.
+ * collection's tag is added as it is, for a cached read that found nothing. So is the tag of each
+ * collection with a relation to it, from `listRelatedCacheTags`: a cached read of a tag whose only recipe
+ * was a draft holds no tag of the recipe, nor does a list filtered by a relation.
  *
  * Without the Caching Module it does nothing. It has no compensation: after a rollback the next read
  * fills the cache again from what is stored.
@@ -68,7 +72,11 @@ export const clearCmsCacheStep = createStep(
         })
     )
     const collectionTag = buildCollectionCacheTag(collection)
-    const tags = new Set([...rowTags.flat(), collectionTag])
+    const relatedTags = listRelatedCacheTags(
+      getRegistry(container).collections,
+      input.collection
+    )
+    const tags = new Set([...rowTags.flat(), collectionTag, ...relatedTags])
 
     await caching.clear({ tags: [...tags] })
 

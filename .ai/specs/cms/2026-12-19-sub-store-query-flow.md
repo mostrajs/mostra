@@ -460,8 +460,9 @@ Phase 4a).
 
 4. **P1a.4 - The cache of related collections**
    - **Outcome:** `clear-cms-cache` also clears the collection tag of each collection that has a
-     relation to the collection written. The registry lists them per target, from the map of P1a.2.
-   - **Areas:** `src/workflows/cms/steps/clear-cms-cache.ts`, the registry's preparation.
+     relation to the collection written. `listRelatedCacheTags` finds them in the relation maps of P1a.2
+     at each write, so the registry keeps no second list of them.
+   - **Areas:** `src/workflows/cms/steps/clear-cms-cache.ts`, `src/lib/cache/list-related-cache-tags.ts`.
    - **Verification:** unit tests of the step: a write of a target, and of a collection no relation
      targets. After the user's yes, the HTTP test of a cached tag read whose only recipe is published
      after it. `yarn test:unit`, `yarn typecheck`, `yarn lint`, `yarn format:check`.
@@ -492,6 +493,8 @@ of the filters.
 - `done` - Sub-phase 1a / P1a.2: `MostraService` and drafts left out through Query's context
 - `in progress` - Sub-phase 1a / P1a.3: relation paths in the store's selection and answer; the code and
   its unit tests done, its HTTP tests wait for their run
+- `in progress` - Sub-phase 1a / P1a.4: the cache of related collections; the code and its unit tests
+  done, its HTTP test waits for its run
 - `pending` - Sub-phase 1b, detailed once 1a is done
 - `pending` - P1a.5: the docs, with the docs of 1b
 
@@ -505,3 +508,5 @@ of the filters.
   with `store: false` answers nothing.
 - 2026-12-19 - The store answers `mostra_status` by default and the authorship when `fields` names it, on
   a document and a related document (user).
+- 2026-12-19 - P1a.4: the collections related to the one written come from the relation maps at each
+  write, not from a list in the registry, as the maps already hold them.

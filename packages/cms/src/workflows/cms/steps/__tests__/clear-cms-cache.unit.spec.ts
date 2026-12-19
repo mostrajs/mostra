@@ -34,11 +34,13 @@ const createCaching = () => ({
  *
  * @param write - The write the workflow made.
  * @param caching - The Caching Module, or `undefined` for an app without one.
+ * @param collection - The slug of the collection written.
  * @returns Nothing; the test reads the module's calls.
  */
 const runStep = async (
   write: DocumentWrite,
-  caching: ReturnType<typeof createCaching> | undefined
+  caching: ReturnType<typeof createCaching> | undefined,
+  collection = "recipe"
 ): Promise<void> => {
   const container = {
     resolve: jest.fn(
@@ -61,11 +63,11 @@ const runStep = async (
     context: { container: typeof container }
   ) => Promise<unknown>
 
-  await invoke({ collection: "recipe", write }, { container })
+  await invoke({ collection, write }, { container })
 }
 
 describe("clearCmsCacheStep", () => {
-  it("clears the tags of every row a write touched, by its operation, and the collection's tag", async () => {
+  it("clears the tags of every row a write touched, by its operation, the collection's tag and the tags of the collections related to it", async () => {
     const caching = createCaching()
 
     await runStep(
@@ -101,7 +103,50 @@ describe("clearCmsCacheStep", () => {
         "deleted:ttip_1",
         "Row:list:*",
         "TestRecipe:list:*",
+        "TestTag:list:*",
+        "TestSettings:list:*",
       ].sort()
+    )
+  })
+
+  it("clears the tag of a collection whose relation points at the one written", async () => {
+    const caching = createCaching()
+
+    await runStep(
+      {
+        create: [],
+        update: [{ key: "TestTag", rows: [{ id: "ttag_1" }] }],
+        delete: [],
+      },
+      caching,
+      "tag"
+    )
+
+    expect(caching.clear.mock.calls[0][0].tags.sort()).toEqual(
+      [
+        "updated:ttag_1",
+        "Row:list:*",
+        "TestTag:list:*",
+        "TestRecipe:list:*",
+      ].sort()
+    )
+  })
+
+  it("clears no other collection's tag when no relation points at the one written", async () => {
+    const caching = createCaching()
+
+    await runStep(
+      {
+        create: [],
+        update: [{ key: "TestFaq", rows: [{ id: "tfaq_1" }] }],
+        delete: [],
+      },
+      caching,
+      "faq"
+    )
+
+    expect(caching.clear.mock.calls[0][0].tags.sort()).toEqual(
+      ["updated:tfaq_1", "Row:list:*", "TestFaq:list:*"].sort()
     )
   })
 
