@@ -9,6 +9,12 @@ import { toComboboxOptions } from "./utils/to-combobox-options"
 import { withStoredOptions } from "./utils/with-stored-options"
 import type { FieldOptionsHook } from "../../types/options-hook"
 
+/**
+ * The class every combobox takes. `isolate` gives it a stacking context of its own, so its clear button,
+ * which the dashboard lifts with `z-[1]`, stays under a prompt's overlay, which takes no z-index.
+ */
+const COMBOBOX_CLASS_NAME = "isolate"
+
 type HookComboboxProps = ManagerFormInputProps & {
   useOptions: FieldOptionsHook
 }
@@ -39,6 +45,7 @@ const UnavailableCombobox = ({
         value={binding.props.value}
         displayMode={binding.props.displayMode}
         ref={field.ref}
+        className={COMBOBOX_CLASS_NAME}
         name={field.name}
         options={withStoredOptions([], binding.chosen)}
         disabled
@@ -94,6 +101,7 @@ const HookCombobox = ({
       {...control}
       {...binding.props}
       ref={field.ref}
+      className={COMBOBOX_CLASS_NAME}
       name={field.name}
       onBlur={field.onBlur}
       options={limitOptions(shown, binding.chosen, config.maxItems)}
@@ -173,6 +181,7 @@ export const ComboboxField = ({
       {...control}
       {...binding.props}
       ref={field.ref}
+      className={COMBOBOX_CLASS_NAME}
       name={field.name}
       onBlur={field.onBlur}
       options={limitOptions(listed, binding.chosen, config.maxItems)}
