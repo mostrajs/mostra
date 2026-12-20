@@ -40,8 +40,8 @@
       "sourceType": "github"
     },
     "codee-medusa-backend-conventions": {
-      "commit": "e58df0c1bf4fb5e657f4b295f89833d86151b07f",
-      "computedHash": "da3837dc05e2dc5042167d6418979aaf34af47f40f21307ac8e00177cff2c394",
+      "commit": "24d45aeacaf472912f19a3451c9c801192296c1f",
+      "computedHash": "8b8e11af7acb1248ffb1121c028f02f5b2440e3afe12c49172cfd0e53a4505c1",
       "installMode": "copy",
       "skillPath": "frameworks/medusa/codee-medusa-backend-conventions/SKILL.md",
       "source": "codee-sh/codee-skills",
@@ -159,8 +159,8 @@
       "sourceType": "github"
     },
     "codee-ts-code-conventions": {
-      "commit": "e58df0c1bf4fb5e657f4b295f89833d86151b07f",
-      "computedHash": "59f051687bb5445bd54f10e726968e54bee13e0f564d7bc81e934cc6e7889360",
+      "commit": "24d45aeacaf472912f19a3451c9c801192296c1f",
+      "computedHash": "09499a51ca9ad933516ce51047147ffb8b999cd9a00cbee8053131b59e2ac8d2",
       "skillPath": "general/codee-ts-code-conventions/SKILL.md",
       "source": "codee-sh/codee-skills",
       "sourceType": "github"
