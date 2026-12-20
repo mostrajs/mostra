@@ -37,6 +37,7 @@ durable rule.
 - [A unique index violation answers 400, not 422](lessons/a-unique-index-violation-answers-400-not-422.md) - area:backend; topic:orm,validation
 - [A cycle of cascades makes every soft delete throw](lessons/a-cycle-of-cascades-makes-every-soft-delete-throw.md) - area:backend; topic:dml,orm
 - [applyAndAndOrOperators drops strict from the schema it merges](lessons/applyandandoroperators-drops-strict-from-the-schema-it-merges.md) - area:backend; topic:validation,api-routes
+- [createOperatorMap takes text operators on a date](lessons/createoperatormap-takes-text-operators-on-a-date.md) - module:cms; area:backend; topic:validation,api-routes
 - [An empty cached query result carries no tags](lessons/an-empty-cached-query-result-carries-no-tags.md) - area:backend; topic:caching
 - [A Query filter on a relation narrows the parents, not the relation](lessons/a-query-filter-on-a-relation-narrows-the-parents-not-the-relation.md) - area:backend; topic:orm
 - [A module service in a step hides its class statics](lessons/a-module-service-in-a-step-hides-its-class-statics.md) - area:backend; topic:workflows
@@ -52,6 +53,7 @@ durable rule.
 - [Medusa toHandle keeps letters outside ASCII](lessons/medusa-tohandle-keeps-letters-outside-ascii.md) - area:backend; topic:validation
 - [MikroORM writes inserts before updates in one flush](lessons/mikro-orm-writes-inserts-before-updates-in-one-flush.md) - area:backend; topic:orm,database
 - [Module events invalidate the cache only after the workflow](lessons/module-events-invalidate-the-cache-only-after-the-workflow.md) - area:backend; topic:caching,workflows
+- [Two conditions on one relation in $and match separate rows](lessons/two-conditions-on-one-relation-in-and-match-separate-rows.md) - module:cms; area:backend; topic:orm
 - [Zod 4 runs an array's max on a text too](lessons/zod-array-max-also-runs-on-a-text.md) - module:cms; area:backend,admin; topic:validation
 - [Zod runs no refine once a field has a wrong type](lessons/zod-runs-no-refine-once-a-field-has-a-wrong-type.md) - module:cms; area:backend; topic:validation
 

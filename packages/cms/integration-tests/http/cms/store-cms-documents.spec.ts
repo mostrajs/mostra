@@ -865,6 +865,60 @@ medusaIntegrationTestRunner({
         ).toEqual([third, second])
       })
 
+      it("lists the recipes cooked on a date, or on any date but it", async () => {
+        const { recipes } = await createFilteredRecipes()
+        const [first, second, third, fourth] = recipes
+
+        expect(
+          await listRecipeIds("cooked_at=2026-10-02T18:00:00.000Z")
+        ).toEqual([second])
+        expect(
+          await listRecipeIds("cooked_at[$ne]=2026-10-02T18:00:00.000Z")
+        ).toEqual([fourth, third, first])
+        expect(
+          await listRecipeIds(
+            "cooked_at[$in][]=2026-10-01T18:00:00.000Z&cooked_at[$in][]=2026-10-03T18:00:00.000Z"
+          )
+        ).toEqual([third, first])
+        expect(await listRecipeIds("cooked_at[$gt]=2026-10-03")).toEqual([
+          fourth,
+          third,
+        ])
+        expect(
+          await listRecipeIds("cooked_at[$lte]=2026-10-02T18:00:00Z")
+        ).toEqual([second, first])
+      })
+
+      it("lists the recipes that match every filter of $and", async () => {
+        const { recipes } = await createFilteredRecipes()
+        const [first, second] = recipes
+
+        expect(
+          await listRecipeIds("$and[0][labels]=quick&$and[1][status]=tested")
+        ).toEqual([first])
+        expect(
+          await listRecipeIds(
+            "$and[0][cooked_at][$gte]=2026-10-02&$and[1][cooked_at][$lt]=2026-10-03"
+          )
+        ).toEqual([second])
+      })
+
+      it("combines $or with a filter at the top level", async () => {
+        const { tags, recipes } = await createFilteredRecipes()
+        const [first, second] = recipes
+
+        expect(
+          await listRecipeIds(
+            `labels=quick&$or[0][status]=tested&$or[1][tag_ids]=${tags[1]}`
+          )
+        ).toEqual([second, first])
+        expect(
+          await listRecipeIds(
+            `labels=slow&$or[0][status]=tested&$or[1][tag_ids]=${tags[1]}`
+          )
+        ).toEqual([])
+      })
+
       it("drops an unknown key inside $or, with the item it leaves empty", async () => {
         const { recipes } = await createFilteredRecipes()
         const [first] = recipes
@@ -872,6 +926,28 @@ medusaIntegrationTestRunner({
         expect(
           await listRecipeIds("$or[0][foo]=1&$or[1][status]=tested")
         ).toEqual([first])
+      })
+
+      it("drops the status inside $or, so a draft stays out", async () => {
+        const published = await publishRecipe({ title: "Bean stew" })
+        await content.createTestRecipes([
+          { title: "Draft stew", notes: "Simmer", mostra_status: "draft" },
+        ])
+
+        expect(await listRecipeIds("$or[0][mostra_status]=draft")).toEqual([
+          published.id,
+        ])
+      })
+
+      it("filters by nothing when $or keeps no item, and drops a $or nested in $and", async () => {
+        const { recipes } = await createFilteredRecipes()
+
+        expect(await listRecipeIds("$or[0][foo]=1")).toHaveLength(
+          recipes.length
+        )
+        expect(
+          await listRecipeIds("$and[0][$or][0][status]=tested")
+        ).toHaveLength(recipes.length)
       })
 
       it("counts and pages the recipes a label or a tag matches, each once", async () => {
@@ -919,9 +995,26 @@ medusaIntegrationTestRunner({
         ["an empty value", "/store/cms/recipe?tag_ids="],
         ["a list that holds an empty value", "/store/cms/recipe?status[]="],
         ["an unknown key", "/store/cms/recipe?foo=1"],
+        ["$or that is no list", "/store/cms/recipe?$or=1"],
+        ["$and that is no list", "/store/cms/recipe?$and=1"],
         [
           "a date that is no date",
           "/store/cms/recipe?cooked_at[$gte]=yesterday",
+        ],
+        ["the status", "/store/cms/recipe?mostra_status=draft"],
+        ["the deletion date", "/store/cms/recipe?deleted_at[$exists]=true"],
+        ["an operator on a boolean", "/store/cms/recipe?vegan[$ne]=true"],
+        ["an operator on a select", "/store/cms/recipe?status[$ne]=tested"],
+        [
+          "an unknown operator on a date",
+          "/store/cms/recipe?cooked_at[$foo]=2026-10-01",
+        ],
+        ["$like on a date", "/store/cms/recipe?cooked_at[$like]=2026-10-01"],
+        ["$ilike on a date", "/store/cms/recipe?cooked_at[$ilike]=2026-10-01"],
+        ["$re on a date", "/store/cms/recipe?cooked_at[$re]=2026-10-01"],
+        [
+          "$contains on a date",
+          "/store/cms/recipe?cooked_at[$contains]=2026-10-01",
         ],
       ])("answers 400 to %s", async (_label, url) => {
         expect((await fetchStoreRoute(url)).status).toBe(400)
@@ -983,6 +1076,43 @@ medusaIntegrationTestRunner({
           ({ id }: { id: string }) => id
         )
 
+      /**
+       * Lists the ids of the recipes a store query answers, sorted, as these recipes share no publish
+       * date to order them by.
+       *
+       * @param query - The list's query.
+       * @returns The ids, sorted.
+       */
+      const listSortedRecipeIds = async (query: string) =>
+        (await fetchStoreRoute(`/store/cms/recipe?${query}`)).data.documents
+          .map(({ id }: { id: string }) => id)
+          .sort()
+
+      /**
+       * Creates recipes related through `related_recipe`, as posts point at their author: a published
+       * vegan base cooked in October, a draft vegan one, and a published recipe pointing at each, and a
+       * published recipe that only a draft points at.
+       *
+       * @returns The recipes' ids.
+       */
+      const createRelatedRecipes = async () => {
+        const base = await createTaggedRecipe("published", {
+          vegan: true,
+          cooked_at: new Date("2026-10-05T18:00:00.000Z"),
+        })
+        const drafted = await createTaggedRecipe("draft", { vegan: true })
+        const lonely = await createTaggedRecipe("published", {})
+        const toBase = await createTaggedRecipe("published", {
+          related_recipe_id: base,
+        })
+        const toDrafted = await createTaggedRecipe("published", {
+          related_recipe_id: drafted,
+        })
+        await createTaggedRecipe("draft", { related_recipe_id: lonely })
+
+        return { base, lonely, toBase, toDrafted }
+      }
+
       it("lists the tags with a published recipe, each once, with their count and pages", async () => {
         const [soup, stew, drafted, deleted] = await createOrderedTags([
           "Soup",
@@ -1023,9 +1153,135 @@ medusaIntegrationTestRunner({
         await createTaggedRecipe("draft", { vegan: true, tags: [slow] })
 
         expect(await listTagIds("recipes[vegan]=true")).toEqual([quick])
+        expect(await listTagIds("recipes[vegan]=false")).toEqual([slow])
+      })
+
+      it("lists the tags that match any relation's object of $or", async () => {
+        const [quick, tested, none] = await createOrderedTags([
+          "Quick",
+          "Tested",
+          "None",
+        ])
+        await createTaggedRecipe("published", { vegan: true, tags: [quick] })
+        await createTaggedRecipe("published", {
+          status: "tested",
+          tags: [tested],
+        })
+        await createTaggedRecipe("draft", { vegan: true, tags: [none] })
+
         expect(
-          await listTagIds("$or[0][recipes][vegan]=true&$or[1][name]=Slow")
-        ).toEqual([quick])
+          await listTagIds(
+            "$or[0][recipes][vegan]=true&$or[1][recipes][status]=tested"
+          )
+        ).toEqual([quick, tested])
+      })
+
+      it("lists the tags that match the $or inside a relation's object", async () => {
+        const [quick, tested] = await createOrderedTags([
+          "Quick",
+          "Tested",
+          "None",
+        ])
+        await createTaggedRecipe("published", { vegan: true, tags: [quick] })
+        await createTaggedRecipe("published", {
+          status: "tested",
+          tags: [tested],
+        })
+
+        expect(
+          await listTagIds(
+            "recipes[$or][0][vegan]=true&recipes[$or][1][status]=tested"
+          )
+        ).toEqual([quick, tested])
+      })
+
+      it("lists the tags whose published recipe was cooked in a range, through a date's operators", async () => {
+        const [october, november] = await createOrderedTags([
+          "October",
+          "November",
+        ])
+        await createTaggedRecipe("published", {
+          cooked_at: new Date("2026-10-10T18:00:00.000Z"),
+          tags: [october],
+        })
+        await createTaggedRecipe("published", {
+          cooked_at: new Date("2026-11-10T18:00:00.000Z"),
+          tags: [november],
+        })
+
+        expect(
+          await listTagIds(
+            "recipes[cooked_at][$gte]=2026-10-01&recipes[cooked_at][$lt]=2026-11-01"
+          )
+        ).toEqual([october])
+      })
+
+      it("lists the recipes with every tag of $and, and with any tag of a list", async () => {
+        const [first, second] = await createOrderedTags(["First", "Second"])
+        const both = await createTaggedRecipe("published", {
+          tags: [first, second],
+        })
+        const onlyFirst = await createTaggedRecipe("published", {
+          tags: [first],
+        })
+        const onlySecond = await createTaggedRecipe("published", {
+          tags: [second],
+        })
+
+        expect(
+          await listSortedRecipeIds(
+            `$and[0][tag_ids]=${first}&$and[1][tag_ids]=${second}`
+          )
+        ).toEqual([both])
+        expect(
+          await listSortedRecipeIds(`tag_ids[]=${first}&tag_ids[]=${second}`)
+        ).toEqual([both, onlyFirst, onlySecond].sort())
+      })
+
+      it("applies both a key of ids and the relation's object", async () => {
+        const [published] = await createOrderedTags(["Published"])
+        const [drafted] = await content.createTestTags([
+          { name: "Drafted", mostra_status: "draft" },
+        ])
+        const withPublished = await createTaggedRecipe("published", {
+          tags: [published],
+        })
+        await createTaggedRecipe("published", { tags: [drafted.id] })
+
+        expect(
+          await listSortedRecipeIds(
+            `tag_ids[]=${published}&tag_ids[]=${drafted.id}&tags[id][$exists]=true`
+          )
+        ).toEqual([withPublished])
+        expect(
+          await listSortedRecipeIds(
+            `tag_ids[]=${published}&tag_ids[]=${drafted.id}`
+          )
+        ).toHaveLength(2)
+      })
+
+      it("lists the recipes whose published belongsTo target matches its object", async () => {
+        const { toBase } = await createRelatedRecipes()
+
+        expect(await listSortedRecipeIds("related_recipe[vegan]=true")).toEqual(
+          [toBase]
+        )
+        expect(
+          await listSortedRecipeIds("related_recipe[id][$exists]=true")
+        ).toEqual([toBase])
+        expect(
+          await listSortedRecipeIds(
+            "related_recipe[cooked_at][$gte]=2026-10-01"
+          )
+        ).toEqual([toBase])
+      })
+
+      it("lists the recipes that a published recipe points at, through a hasMany", async () => {
+        const { base } = await createRelatedRecipes()
+
+        expect(
+          await listSortedRecipeIds("related_by[id][$exists]=true")
+        ).toEqual([base])
       })
 
       it("lists a tag at the next read once its recipe is published", async () => {
@@ -1058,8 +1314,38 @@ medusaIntegrationTestRunner({
         )
       })
 
+      it("never matches a draft or deleted recipe, whatever status or deletion its object asks for", async () => {
+        const [published, drafted, deleted] = await createOrderedTags([
+          "Published",
+          "Drafted",
+          "Deleted",
+        ])
+        await createTaggedRecipe("published", { tags: [published] })
+        await createTaggedRecipe("draft", { tags: [drafted] })
+        const removed = await createTaggedRecipe("published", {
+          tags: [deleted],
+        })
+        await content.softDeleteTestRecipes([removed])
+
+        expect(await listTagIds("recipes[mostra_status]=draft")).toEqual([
+          published,
+        ])
+        expect(
+          await listTagIds("$or[0][recipes][mostra_status]=draft")
+        ).toEqual([published])
+        expect(await listTagIds("recipes[deleted_at][$exists]=true")).toEqual([
+          published,
+        ])
+      })
+
       it.each([
         ["$exists false", "/store/cms/tag?recipes[id][$exists]=false"],
+        ["$exists without a value", "/store/cms/tag?recipes[id][$exists]="],
+        ["id with another operator", "/store/cms/tag?recipes[id][$eq]=trec_1"],
+        [
+          "a malformed date in a relation's object",
+          "/store/cms/tag?recipes[cooked_at][$gte]=yesterday",
+        ],
         [
           "a relation that is no relation",
           "/store/cms/tag?posts[id][$exists]=true",

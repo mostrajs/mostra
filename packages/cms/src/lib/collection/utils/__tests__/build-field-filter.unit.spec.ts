@@ -31,7 +31,7 @@ describe("buildFieldFilter", () => {
     expect(filter.safeParse("maybe").success).toBe(false)
   })
 
-  it("reads a date as a value, a list or Medusa's operators", () => {
+  it("reads a date as a value, a list or a comparison operator", () => {
     const filter = buildFieldFilter({ kind: "date" })
 
     expect(filter.parse("2026-11-01")).toBe("2026-11-01")
@@ -50,4 +50,15 @@ describe("buildFieldFilter", () => {
     expect(filter.safeParse("yesterday").success).toBe(false)
     expect(filter.safeParse({ $gte: "11/01/2026" }).success).toBe(false)
   })
+
+  it.each(["$like", "$ilike", "$re", "$contains", "$foo"])(
+    "refuses %s on a date, as a date column takes comparisons only",
+    (operator) => {
+      expect(
+        buildFieldFilter({ kind: "date" }).safeParse({
+          [operator]: "2026-11-01",
+        }).success
+      ).toBe(false)
+    }
+  )
 })

@@ -291,8 +291,9 @@ version (`packages/cms/AGENTS.md`, "Plugin Contract"), and the first host uses t
 - **Config:** no new key. `store: { filterable: true }` also takes a `date` field.
 - **Store API, filters of the list:**
   - `$and` and `$or`, each a list of the list's filters.
-  - A filterable `date` field takes Medusa's `createOperatorMap`: a value, a list, or `$eq`, `$ne`, `$in`,
-    `$nin`, `$gt`, `$gte`, `$lt`, `$lte` and the rest of the map.
+  - A filterable `date` field takes a value, a list, or `$eq`, `$ne`, `$in`, `$nin`, `$gt`, `$gte`, `$lt`
+    and `$lte`: the comparisons of Medusa's `createOperatorMap`. Its text operators, such as `$like`, and
+    any other operator answer 400, as a date column cannot take them.
   - A relation of the map takes an object under its name: the fields its target marks filterable, but
     no key of a `manyToMany` of the target, `$and`, `$or`, and `id` with `$exists: true` only:
     `?recipes[id][$exists]=true`, `?recipes[status]=tested`.
@@ -336,6 +337,22 @@ version (`packages/cms/AGENTS.md`, "Plugin Contract"), and the first host uses t
 | `?recipes[id][$exists]=true` on the tags | the tags with a published recipe, a tag of two recipes once, a tag of only a draft or a deleted recipe left out, `count` over two pages right | HTTP test (P1b.2) |
 | `?recipes[vegan]=true` on the tags, and inside `$or` | the tags with a published vegan recipe, a draft vegan recipe left out | HTTP test (P1b.2) |
 | `?recipes[foo]=1&recipes[vegan]=false` | `foo` dropped | HTTP test (P1b.2) |
+| `?$and[0][tag_ids]=A&$and[1][tag_ids]=B` | only the recipes with both tags, as each item matches its own row; `tag_ids[]=A&tag_ids[]=B` answers those with either | HTTP test (P1b.2) |
+| `?$and[0][labels]=quick&$and[1][status]=tested`, and a date's range split over `$and` | the recipes that match every item | HTTP test (P1b.1) |
+| `?labels=quick&$or[0][...]&$or[1][...]` | the top level and `$or` both apply | HTTP test (P1b.1) |
+| `?cooked_at=<date>`, `$ne`, `$in`, `$gt`, `$lte` | each comparison as Medusa's `createOperatorMap` reads it | HTTP test (P1b.1) |
+| `?cooked_at[$like]=...`, `$ilike`, `$re`, `$contains`, `$foo` | 400, as a date takes comparisons only: Medusa's map takes the text operators too, and the database answered 500 | HTTP and unit test (P1b.1) |
+| `?mostra_status=draft`, `?deleted_at[$exists]=true`, `?$and=1`, `?vegan[$ne]=true`, `?status[$ne]=tested` | 400 | HTTP test (P1b.1) |
+| `?$or[0][mostra_status]=draft` | the status dropped, a draft left out | HTTP test (P1b.1) |
+| `?recipes[mostra_status]=draft` on the tags, inside `$or`, and `?recipes[deleted_at][$exists]=true` | the keys dropped, a draft or deleted recipe left out | HTTP test (P1b.2) |
+| `?$or[0][foo]=1`, `?$and[0][$or][0][status]=tested` | no filter, as `$or` keeps no item and a nested `$or` is dropped | HTTP test (P1b.1) |
+| `?$or[0][recipes][vegan]=true&$or[1][recipes][status]=tested` on the tags, and the same `$or` inside `recipes` | the tags with a published recipe that matches either | HTTP test (P1b.2) |
+| `?recipes[cooked_at][$gte]=...&recipes[cooked_at][$lt]=...` on the tags | the tags with a published recipe cooked in the range | HTTP test (P1b.2) |
+| `?related_recipe[vegan]=true`, `related_recipe[id][$exists]=true`, `related_recipe[cooked_at][$gte]=...` | the recipes whose published `belongsTo` target matches, a draft target left out | HTTP test (P1b.2) |
+| `?related_by[id][$exists]=true` | the recipes a published recipe points at, through a `hasMany`, one that only a draft points at left out | HTTP test (P1b.2) |
+| `?tag_ids[]=published&tag_ids[]=drafted&tags[id][$exists]=true` | the recipe of the published tag only | HTTP test (P1b.2) |
+| `recipes[id][$exists]=`, `recipes[id][$eq]=...`, `recipes[cooked_at][$gte]=yesterday`, `$or=1` | 400 | HTTP test (P1b.1, P1b.2) |
+| The workflow gets `$or` and `{ tags: { id: { $exists: true }, mostra_status: "draft" } }` | the store's shape, the rule over the draft status | workflow test (P1b.2) |
 | `?$or[0][status]=tested&$or[1][tag_ids]=t1` | the recipes that match either, each once | HTTP test (P1b.1) |
 | `?cooked_at[$gte]=...&cooked_at[$lt]=...` | the recipes in the range | HTTP test (P1b.1) |
 | `?foo=1`, `?recipes[id][$exists]=false`, `?posts[id][$exists]=true` on the tags | 400 | HTTP test (P1b.1, P1b.2) |
@@ -487,7 +504,8 @@ tags' names and a tag with its published recipes in the test app.
 ### Sub-phase 1b
 
 1. **P1b.1 - A date's operators, and `$and` and `$or` on the collection's own fields**
-   - **Outcome:** a filterable `date` field takes Medusa's `createOperatorMap()`. The list's filters go
+   - **Outcome:** a filterable `date` field takes the comparisons of Medusa's `createOperatorMap()`,
+     in a strict object of its own. The list's filters go
      through `applyAndAndOrOperators` as a plain object, and the list's schema is strict after it, so an
      unknown key answers 400 at the top level and is dropped inside `$and` and `$or` (Finding 1).
      `buildStoreFilters` builds each item of `$and` and `$or` as it builds the top level, and leaves out
@@ -534,14 +552,10 @@ tags' names and a tag with its published recipes in the test app.
 
 - `done` - Sub-phase 1a / P1a.1: the test plugin that plays the host's middleware
 - `done` - Sub-phase 1a / P1a.2: `MostraService` and drafts left out through Query's context
-- `in progress` - Sub-phase 1a / P1a.3: relation paths in the store's selection and answer; the code and
-  its unit tests done, its HTTP tests wait for their run
-- `in progress` - Sub-phase 1a / P1a.4: the cache of related collections; the code and its unit tests
-  done, its HTTP test waits for its run
-- `in progress` - Sub-phase 1b / P1b.1: a date's operators, and `$and` and `$or`; the code and its unit
-  tests done, its HTTP tests wait for their run
-- `in progress` - Sub-phase 1b / P1b.2: a relation's object; the code and its unit tests done, its HTTP
-  tests wait for their run
+- `done` - Sub-phase 1a / P1a.3: relation paths in the store's selection and answer
+- `done` - Sub-phase 1a / P1a.4: the cache of related collections
+- `done` - Sub-phase 1b / P1b.1: a date's operators, and `$and` and `$or`
+- `done` - Sub-phase 1b / P1b.2: a relation's object
 - `pending` - P1b.3: the docs of the filters, with P1a.5
 - `pending` - P1a.5: the docs, with the docs of 1b
 
@@ -559,3 +573,6 @@ tags' names and a tag with its published recipes in the test app.
   write, not from a list in the registry, as the maps already hold them.
 - 2026-12-19 - Sub-phase 1b written in detail: `storeQuery` moves to `prepareRegistry`, and a relation's
   rule adds `deleted_at: null`.
+- 2026-12-20 - P1a.3, P1a.4, P1b.1 and P1b.2 done: their unit, HTTP and workflow tests pass.
+- 2026-12-20 - A date filter takes the comparisons only, as the text operators of Medusa's
+  `createOperatorMap` answered 500 on a date column and an unknown operator was dropped.

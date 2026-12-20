@@ -265,6 +265,17 @@ describe("prepareStoreQuery", () => {
       })
     })
 
+    it("drops $or and $and nested in an item of $and", () => {
+      expect(
+        list.schema.parse({
+          $and: [{ $or: [{ vegan: "true" }], vegan: "false" }],
+        })
+      ).toMatchObject({ $and: [{ vegan: false }] })
+      expect(
+        list.schema.parse({ $and: [{ $or: [{ vegan: "true" }] }] })
+      ).toMatchObject({ $and: [{}] })
+    })
+
     it("drops an unknown key inside $or, and refuses one at the top level", () => {
       expect(
         list.schema.parse({ $or: [{ foo: "1", vegan: "true" }] })

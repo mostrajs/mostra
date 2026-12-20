@@ -1,4 +1,3 @@
-import { createOperatorMap } from "@medusajs/medusa/api/utils/validators"
 import { productValidators } from "@medusajs/framework/utils"
 import { z } from "@medusajs/framework/zod"
 import type { RegistryField } from "../../field/types/field"
@@ -17,11 +16,32 @@ const VALUES_FILTER = z
  */
 const DATE_VALUE = z.union([z.iso.date(), z.iso.datetime({ offset: true })])
 
+/** A date filter's value, or a list of them, which matches any. */
+const DATE_VALUES = z.union([DATE_VALUE, z.array(DATE_VALUE)])
+
+/**
+ * The operators a date filter takes: the comparisons of Medusa's `createOperatorMap`, without its text
+ * operators such as `$like`, which a date column cannot take. The object is strict, so any other
+ * operator answers 400 rather than being dropped or reaching the database.
+ */
+const DATE_OPERATORS = z.strictObject({
+  $eq: DATE_VALUES.optional(),
+  $ne: DATE_VALUES.optional(),
+  $in: z.array(DATE_VALUE).optional(),
+  $nin: z.array(DATE_VALUE).optional(),
+  $gt: DATE_VALUE.optional(),
+  $gte: DATE_VALUE.optional(),
+  $lt: DATE_VALUE.optional(),
+  $lte: DATE_VALUE.optional(),
+})
+
+/** A date filter: a value, a list, or an object of operators such as `{ $gte, $lt }`. */
+const DATE_FILTER = z.union([DATE_VALUES, DATE_OPERATORS])
+
 /**
  * Builds the schema of a list's filter on a field, the Admin's and the store's alike: a boolean read
- * with Medusa's `booleanString`, a date through Medusa's `createOperatorMap`, a value, a list or an
- * object of operators such as `{ $gte, $lt }`, and any other field's one value or several, read as a
- * list.
+ * with Medusa's `booleanString`, a date as a value, a list or an object of comparison operators such
+ * as `{ $gte, $lt }`, and any other field's one value or several, read as a list.
  *
  * @param field - The field.
  * @returns The filter's schema.
@@ -32,7 +52,7 @@ export const buildFieldFilter = ({ kind }: Pick<RegistryField, "kind">) => {
   }
 
   if (kind === "date") {
-    return createOperatorMap(DATE_VALUE)
+    return DATE_FILTER
   }
 
   return VALUES_FILTER

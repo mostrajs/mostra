@@ -198,6 +198,49 @@ medusaIntegrationTestRunner({
           "Bean soup",
         ])
       })
+
+      it("takes $or and a relation's object, whose related documents stay published whatever it asks", async () => {
+        const [published, drafted] = await content.createTestTags([
+          { name: "Soup", mostra_status: "published" as const },
+          { name: "Stew", mostra_status: "draft" as const },
+        ])
+        await content.createTestRecipes(
+          [
+            { title: "Bean soup", tags: [published.id] },
+            { title: "Beef stew", tags: [drafted.id] },
+            { title: "Lentil salad", status: "tested" },
+          ].map((recipe, index) => ({
+            notes: "Simmer",
+            mostra_status: "published" as const,
+            mostra_published_at: new Date(Date.UTC(2026, 10, index + 1)),
+            ...recipe,
+          }))
+        )
+
+        /**
+         * Lists the titles of the published recipes the filters match.
+         *
+         * @param filters - The workflow's filters.
+         * @returns The titles, the newest published first.
+         */
+        const listTitles = async (filters: Record<string, unknown>) =>
+          (
+            await listPublishedCmsDocumentsWorkflow(getContainer()).run({
+              input: { collection: "recipe", limit: 20, offset: 0, filters },
+            })
+          ).result.documents.map(({ title }) => title)
+
+        expect(
+          await listTitles({
+            tags: { id: { $exists: true }, mostra_status: "draft" },
+          })
+        ).toEqual(["Bean soup"])
+        expect(
+          await listTitles({
+            $or: [{ status: "tested" }, { tags: { id: { $exists: true } } }],
+          })
+        ).toEqual(["Lentil salad", "Bean soup"])
+      })
     })
 
     describe("the collection's cache tag", () => {
