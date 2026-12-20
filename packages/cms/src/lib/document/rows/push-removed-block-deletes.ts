@@ -1,6 +1,6 @@
 import type { AreasWrite } from "../types/areas-write"
-import type { PlacedBlock } from "../types/document-shape"
-import type { RegistryBlock } from "../../block/types/block"
+import type { PlacedBlock } from "../admin-shared/types/document-shape"
+import type { RegistryBlock } from "../../block"
 import { listRemovedBlocks } from "./utils/list-removed-blocks"
 import { pushDeletedId } from "./utils/push-deleted-id"
 

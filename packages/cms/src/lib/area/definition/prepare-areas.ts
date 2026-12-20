@@ -1,8 +1,10 @@
-import { prepareConfigText } from "../../config/prepare-config-text"
-import type { ModelDescription } from "../../model/types/model-description"
-import type { RegistryArea } from "../types/area"
-import type { AreaConfig } from "../../config/types/area"
-import type { BlockConfig } from "../../config/types/block"
+import {
+  prepareConfigText,
+  type AreaConfig,
+  type BlockConfig,
+} from "../../config"
+import type { ModelDescription } from "../../model"
+import type { RegistryArea } from "../admin-shared/types/area"
 import { validateArea } from "./validate-area"
 
 /**

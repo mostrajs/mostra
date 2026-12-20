@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "../../../../src/lib/config/types/collection"
+import type { CollectionConfig } from "../../../../src/lib/config/admin-shared/types/collection"
 
 /**
  * Puts the tag's slug and its required description in a group that is a validation scope of its own.

@@ -1,6 +1,9 @@
-import type { Registry } from "../../registry/types/registry"
-import type { RegistryCollection } from "../../collection/types/collection"
-import type { SubmittedBlock, DocumentWrite } from "../types/document-write"
+import type { Registry } from "../../registry"
+import type { RegistryCollection } from "../../collection"
+import type {
+  SubmittedBlock,
+  DocumentWrite,
+} from "../admin-shared/types/document-write"
 import { MedusaError } from "@medusajs/framework/utils"
 import { listStoredBlocks } from "../blocks/list-stored-blocks"
 import type { AreasWrite } from "../types/areas-write"

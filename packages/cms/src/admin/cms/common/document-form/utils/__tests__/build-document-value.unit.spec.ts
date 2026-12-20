@@ -1,4 +1,4 @@
-import type { ClientCollection } from "../../../../../../lib/collection/types/collection"
+import type { ClientCollection } from "../../../../../../lib/collection/admin-shared/types/collection"
 import { buildEditDefaults } from "../build-edit-defaults"
 import { buildDocumentValue } from "../build-document-value"
 

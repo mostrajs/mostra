@@ -1,5 +1,5 @@
 import { buildConfigError } from "./build-config-error"
-import type { ConfigValue } from "./types/config-value"
+import type { ConfigValue } from "./admin-shared/types/config-value"
 
 /**
  * Prepares a config value that may be a function: the value as it is, or what the function returns for

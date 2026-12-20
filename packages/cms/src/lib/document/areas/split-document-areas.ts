@@ -1,5 +1,5 @@
-import type { RegistryCollection } from "../../collection/types/collection"
-import type { SubmittedBlock } from "../types/document-write"
+import type { RegistryCollection } from "../../collection"
+import type { SubmittedBlock } from "../admin-shared/types/document-write"
 
 /**
  * Splits a document's values from its areas, as the areas are written to rows of their own.

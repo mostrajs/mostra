@@ -3,6 +3,7 @@ import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { buildReadPlacement } from "../../../../lib/document/read-document/build-read-placement"
 import { prepareRegistry } from "../../../../lib/registry/definition/prepare-registry"
 import { CMS_MODULE } from "../../../../modules/cms"
+import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import {
   type PrepareCmsStoreDocumentsInput,
   prepareCmsStoreDocumentsStep,
@@ -42,7 +43,7 @@ const runStep = async (
   }
 ): Promise<StoreDocument[]> => {
   const dependencies: Record<string, unknown> = {
-    [CMS_MODULE]: { getConfig: () => buildTestConfig() },
+    [CMS_MODULE]: buildTestCmsModule(buildTestConfig()),
     [ContainerRegistrationKeys.LOGGER]: logger,
   }
   const container = {

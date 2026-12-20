@@ -1,13 +1,11 @@
-import { formatContentTypePath } from "../../../config/utils/format-content-type-path"
-import type { DmlModel } from "../../../config/types/content-type"
-import type { Config } from "../../../config/types/config"
 import {
-  AREAS_RELATION,
-  AREA_RELATION,
-} from "../../../area/constants/area-relations"
+  formatContentTypePath,
+  type DmlModel,
+  type Config,
+} from "../../../config"
+import { AREAS_RELATION, AREA_RELATION, AREA_PATH } from "../../../area"
 import { DmlEntity } from "@medusajs/framework/utils"
-import { describeModel } from "../../../model/describe-model"
-import { AREA_PATH } from "../../../area/constants/config-path"
+import { describeModel } from "../../../model"
 
 /** A registered model, with where the config holds it, for error messages. */
 type ModelEntry = { path: string; model: DmlModel }

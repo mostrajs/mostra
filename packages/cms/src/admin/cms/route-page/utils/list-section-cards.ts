@@ -1,4 +1,4 @@
-import type { ClientCollection } from "../../../../lib/collection/types/collection"
+import type { ClientCollection } from "../../../../lib/collection/admin-shared"
 import { buildDocumentFieldSections } from "../../common/layout/utils/build-document-field-sections"
 import type { SectionCard } from "../types/section-card"
 import { buildSectionCard } from "./build-section-card"

@@ -1,9 +1,8 @@
-import { buildConfigError } from "../../config/build-config-error"
-import type { FieldConfig } from "../../config/types/field"
-import type { ModelColumn } from "../../model/types/model-description"
+import { buildConfigError, type FieldConfig } from "../../config"
+import type { ModelColumn } from "../../model"
 import { DEFAULT_VALUE_TYPES } from "../constants/field-types"
 import { isRequiredByModel } from "./utils/is-required-by-model"
-import type { RegistryField } from "../types/field"
+import type { RegistryField } from "../admin-shared/types/field"
 
 /**
  * Checks that a field whose column is not nullable gets a value from the config. The value comes from its

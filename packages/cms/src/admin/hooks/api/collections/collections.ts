@@ -1,9 +1,9 @@
 import { queryOptions, useQuery } from "@tanstack/react-query"
-import type { ClientMediaProvider } from "../../../../lib/media/types/media"
-import type { RegistryRoute } from "../../../../lib/registry/types/route"
+import type { ClientMediaProvider } from "../../../../lib/media/admin-shared"
+import type { RegistryRoute } from "../../../../lib/registry/admin-shared"
 import { sdk } from "../../../lib/client"
 import { queryKeysFactory } from "../../../lib/query-key-factory"
-import type { ClientText } from "../../../../lib/config/types/text"
+import type { ClientText } from "../../../../lib/config/admin-shared"
 import type { CollectionWithCount } from "../../../../workflows/cms/types/collection"
 
 /**

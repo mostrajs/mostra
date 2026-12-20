@@ -1,6 +1,7 @@
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
-import type { ClientMediaProvider } from "../../../../lib/media/types/media"
+import type { ClientMediaProvider } from "../../../../lib/media/admin-shared/types/media"
 import { CMS_MODULE } from "../../../../modules/cms"
+import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import { getCmsMediaProviderStep } from "../get-cms-media-provider"
 import type { Config } from "../../../../lib/config/types/config"
 
@@ -16,30 +17,19 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 /**
  * Runs the step with a container holding the CMS module.
  *
- * The registry is built once per process, so a config other than the test config needs the step
- * loaded afresh, with a registry of its own.
- *
  * @param config - The config the CMS module holds; the test config when left out.
  * @returns The step's output.
  */
 const runStep = async (config?: Config): Promise<ClientMediaProvider> => {
-  let step = getCmsMediaProviderStep
-
-  if (config) {
-    jest.isolateModules(() => {
-      step = require("../get-cms-media-provider").getCmsMediaProviderStep
-    })
-  }
-
   const container = {
     resolve: jest.fn((registrationName: string) => {
       if (registrationName === CMS_MODULE) {
-        return { getConfig: () => config ?? buildTestConfig() }
+        return buildTestCmsModule(config ?? buildTestConfig())
       }
       throw new Error(`Unexpected dependency: ${registrationName}`)
     }),
   }
-  const invoke = step as unknown as (
+  const invoke = getCmsMediaProviderStep as unknown as (
     input: void,
     context: { container: typeof container }
   ) => Promise<{ output: ClientMediaProvider }>

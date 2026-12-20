@@ -1,12 +1,13 @@
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { FileMediaProvider } from "../../../../lib/media-provider/file-media-provider"
 import { CMS_MODULE } from "../../../../modules/cms"
+import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import { listCmsMediaStep } from "../list-cms-media"
 import type { Config } from "../../../../lib/config/types/config"
 import type {
   MediaList,
   MediaListQuery,
-} from "../../../../lib/media-provider/types/media-list"
+} from "../../../../lib/media-provider/admin-shared/types/media-list"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -38,31 +39,22 @@ class SearchableProvider extends FileMediaProvider {
 }
 
 /**
- * Runs the step with a container holding the CMS module. The registry is built once per process, so
- * a config other than the test config needs the step loaded afresh.
+ * Runs the step with a container holding the CMS module.
  *
  * @param query - The search.
  * @param config - The config the CMS module holds; the test config when left out.
  * @returns What the step resolves to.
  */
 const runStep = (query: MediaListQuery, config?: Config) => {
-  let step = listCmsMediaStep
-
-  if (config) {
-    jest.isolateModules(() => {
-      step = require("../list-cms-media").listCmsMediaStep
-    })
-  }
-
   const container = {
     resolve: (name: string) => {
       if (name === CMS_MODULE) {
-        return { getConfig: () => config ?? buildTestConfig() }
+        return buildTestCmsModule(config ?? buildTestConfig())
       }
       throw new Error(`Unexpected dependency: ${name}`)
     },
   }
-  const invoke = step as unknown as (
+  const invoke = listCmsMediaStep as unknown as (
     input: MediaListQuery,
     context: { container: typeof container }
   ) => Promise<{ output: MediaList }>

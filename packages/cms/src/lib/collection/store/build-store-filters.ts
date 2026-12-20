@@ -1,6 +1,5 @@
-import type { RegistryField } from "../../field/types/field"
-import { isArrayColumnField } from "../../field/utils/is-array-column-field"
-import type { RegistryCollection } from "../types/collection"
+import { type RegistryField, isArrayColumnField } from "../../field"
+import type { RegistryCollection } from "../admin-shared/types/collection"
 
 /**
  * Tells whether a filter's value is an operator of the caller's own, an object such as

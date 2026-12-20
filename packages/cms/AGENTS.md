@@ -20,7 +20,8 @@ and the Admin **Content** screens. It owns no content table.
 - **MUST put a helper that code outside the plugin also uses in `src/shared/`,** the shared role of
   `codee-medusa-backend-conventions`, `references/file-layout.md`: sanitising, slugs, media types and rich
   text, which the server, the Admin, the form toolkit and a storefront (through the `./shared` and `./shared/rich-text` entries) all
-  import. `eslint.config.ts` holds its boundary. Everything else stays in `src/lib/` (main spec D36).
+  import. `eslint.config.ts` holds its boundary. Everything else goes to `src/lib/`, at the level of
+  [Architecture](#architecture) where its code runs (main spec D36).
 - **MUST give a check a `validate-` step of its own,** as `validate-cms-publish` is. Two steps check their own
   input instead: `list-cms-documents` its `order` and page size, and `create-cms-media` the file. So no workflow
   can read or store past these checks (user, 2026-12-17).
@@ -36,8 +37,9 @@ and the Admin **Content** screens. It owns no content table.
 
 ## Plugin Contract
 
-- **The public contract** is the config types (`src/lib/config/types/`, a file per subject, all exported
-  from the package root but `config-value.ts`), what the package root, `./workflows`,
+- **The public contract** is the config types (`src/lib/config/types/` and
+  `src/lib/config/admin-shared/types/`, a file per subject, all exported from the package root but
+  `config-value.ts`, `config-context.ts` and `field-defaults.ts`), what the package root, `./workflows`,
   `./admin-extensions`, `./shared`, `./shared/rich-text` and `./shared/rich-text/renderers/react` export,
   the rich text format the store routes serve (its node types and their keys), the shapes of the Admin and store routes, the inputs and outputs of the exported
   workflows, and the events. From 1.0 an additive change is a minor version and anything else is
@@ -59,25 +61,80 @@ and the Admin **Content** screens. It owns no content table.
 src/
 ├── admin/         - the Admin Content screens
 ├── api/           - Admin and store routes
-├── lib/           - config types, registry and pure helpers, a folder per topic; its index.ts is the package root
-│   ├── config/      - defineConfig, the config types and the checks of its texts
-│   ├── registry/    - the config as the plugin reads it, with its routes and slugs
-│   ├── collection/, block/, area/, field/ - the definition of each: its checks, columns and types
-│   ├── layout/      - the sections of a form, with their texts and validation scopes
-│   ├── document/    - a document's content: its schema, rows, areas, blocks, versions, media and relations
-│   ├── media/, media-provider/ - the media config, and the provider that stores the files
-│   ├── service/     - MostraService, the base class of a host's module service, and the Query context it reads
-│   └── model/, cache/ - the checks of a host's data model, and the cache tag of a collection
-├── modules/cms/   - the module mostra_cms: holds the project's config and the versions' table
+├── lib/           - the domains, each with an entry (see "Architecture"); its index.ts is the package root
+├── modules/cms/   - the module mostra_cms: holds the project's config, its registry and the versions' table
 ├── shared/        - pure helpers the plugin and a storefront both use; the ./shared entry
 │   ├── rich-text/   - the rich text format: its features, check and render tree; the ./shared/rich-text entry
 │   └── rich-text/renderers/react/ - the React adapter of the rich text renderer, on the rest of shared/; the ./shared/rich-text/renderers/react entry
 └── workflows/cms/ - workflows and steps
 ```
 
-A save goes through these parts, in this order:
+---
+
+## Architecture
+
+### From the config to a step, the Admin and the store
+
+```
+options.config         the plugin's option in medusa-config.ts
+  CmsModuleService     getRegistry() builds the registry on the first call, and keeps it or its error
+    prepareRegistry    prepareConfigContext, prepareBlock and prepareCollection per content type, prepareRoutes
+step                   const { registry, collection } = await cms.getCollection(slug)
+middleware             await req.scope.resolve<CmsModuleService>(CMS_MODULE).getCollection(slug)
+Admin                  listCmsCollectionsStep projects the registry for GET /admin/cms/collections, and
+                       the form checks a document with buildDocumentSchema of lib/document/admin-shared
+store                  verify-store-query checks the query against collection.storeQuery, then
+                       listPublishedCmsDocumentsWorkflow or getPublishedCmsDocumentWorkflow reads the
+                       documents, and buildStoreDocument shapes each
+```
+
+When an editor saves a document, these parts run in this order:
 
 1. The middleware `src/api/middlewares/verify-document-body.ts` checks the shape of the body.
 2. The route in `src/api/admin/cms/collections/[collection]/documents/` runs a workflow.
 3. The workflow in `src/workflows/cms/workflows/` runs its steps. Its JSDoc lists them in order.
 4. The steps read, check and write the document with the functions of `src/lib/document/`.
+
+The plugin has two services. `CmsModuleService`, in `src/modules/cms/`, is its own module: it keeps the
+config and the registry, which steps and middlewares read through it. `MostraService`, in
+`src/lib/service/`, is the base class of a host's module service: it reads the Query context the
+plugin's store reads pass.
+
+### The domains of `src/lib/`
+
+Each domain has an entry, its `index.ts`, with one line per file that code outside the domain imports.
+Code outside a domain imports only the entry. Inside a domain, files import each other by their paths,
+never their own entry, and a test may import any file. A domain imports only the domains above it in the
+table, not even through a third. A new domain takes its place in the table and joins `LIB_DOMAINS` in
+`eslint.config.ts`, which refuses any other path.
+
+| Domain | Its entry gives | Reads |
+|---|---|---|
+| `media-provider/` | `AbstractMediaProvider`, `FileMediaProvider` and the media types | - |
+| `config/` | `defineConfig`, the config types and the checks of their texts | `media-provider` |
+| `model/` | `describeModel` and the checks of a host's data model | `config` |
+| `field/` | the fields, their schemas, defaults and rich text features | `config`, `media-provider`, `model` |
+| `layout/` | the sections of a form, their texts and validation scopes | `config`, `field` |
+| `area/` | the area model, its columns and the areas of a content type | `config`, `model` |
+| `block/` | `prepareBlock`, `blockColumns` and the blocks an area reaches | `area`, `config`, `field`, `layout`, `model` |
+| `collection/` | `prepareCollection`, `collectionColumns`, the table, actions and store queries | `area`, `block`, `config`, `field`, `layout`, `model` |
+| `media/` | `prepareMedia`, the media config | `config`, `media-provider` |
+| `registry/` | `prepareRegistry`, `validateConfig` and the registry's types | every domain above but `media-provider` and `layout` |
+| `service/` | `MostraService` and its Query context | - |
+| `document/` | a document's schema, rows, areas, blocks, versions, media, relations and store shape | every domain above but `media` |
+| `cache/` | `buildCollectionCacheTag` and `listRelatedCacheTags` | `collection`, `registry` |
+
+### Where a file goes
+
+A file goes to the level where its code runs:
+
+| Level | Runs | Takes from Medusa | Imported by |
+|---|---|---|---|
+| `src/shared/` | everywhere, a storefront included | nothing | storefront, Admin, server |
+| `src/lib/<domain>/admin-shared/` | in the Admin and on the server | types only | Admin, server |
+| the rest of `src/lib/<domain>/` | on the server | anything | server |
+
+A domain's `admin-shared/` has an entry of its own, which its `index.ts` exports. A file there imports its
+own folder, another domain's `admin-shared` entry, `src/shared/` and types of Medusa, nothing else. The
+Admin imports `src/lib/` only through `lib/<domain>/admin-shared`, so no server code loads in the
+browser.

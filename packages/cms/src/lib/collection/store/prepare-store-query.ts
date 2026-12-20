@@ -4,9 +4,12 @@ import {
   createSelectParams,
 } from "@medusajs/medusa/api/utils/validators"
 import { z } from "@medusajs/framework/zod"
-import type { CollectionStoreConfig } from "../../config/types/collection"
+import type { CollectionStoreConfig } from "../../config"
 import { STORE_PAGE_SIZE, STORE_PAGE_SIZE_MAX } from "../constants/store-query"
-import type { StoreQuery, StoreQueryInput } from "../types/store-query"
+import type {
+  StoreQuery,
+  StoreQueryInput,
+} from "../admin-shared/types/store-query"
 import { buildFieldFilters } from "./utils/build-field-filters"
 import { buildRelationFilter } from "./utils/build-relation-filter"
 import { listAreaPaths } from "./utils/list-area-paths"

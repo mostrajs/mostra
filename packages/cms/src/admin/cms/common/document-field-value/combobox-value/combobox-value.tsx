@@ -1,5 +1,5 @@
 import { getOptionsHook } from "../../../../../admin-extensions/registry"
-import { isOptionsHookSource } from "../../../../../lib/field/utils/is-options-hook-source"
+import { isOptionsHookSource } from "../../../../../lib/field/admin-shared"
 import { ExtensionErrorBoundary } from "../../../../components/manager-form-fields/extension-error-boundary"
 import { labelOptionValues } from "../utils/label-option-values"
 import { HookOptionLabels } from "./hook-option-labels"

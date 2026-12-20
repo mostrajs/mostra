@@ -1,5 +1,5 @@
-import type { RegistryCollection } from "../collection/types/collection"
-import type { Registry } from "../registry/types/registry"
+import type { RegistryCollection } from "../collection"
+import type { Registry } from "../registry"
 import { buildCollectionCacheTag } from "./build-collection-cache-tag"
 
 /**

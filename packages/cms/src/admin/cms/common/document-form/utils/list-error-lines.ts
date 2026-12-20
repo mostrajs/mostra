@@ -1,5 +1,5 @@
-import type { ClientCollection } from "../../../../../lib/collection/types/collection"
-import type { DocumentError } from "../../../../../lib/document/types/document-errors"
+import type { ClientCollection } from "../../../../../lib/collection/admin-shared"
+import type { DocumentError } from "../../../../../lib/document/admin-shared"
 import { describeErrorPlace } from "./describe-error-place"
 import { isErrorInForm } from "./is-error-in-form"
 

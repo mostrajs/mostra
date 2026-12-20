@@ -1,11 +1,10 @@
-import type { DmlModel } from "../../../config/types/content-type"
-import type {
-  RelationType,
-  ModelRelation,
-} from "../../../model/types/model-description"
-import { validateDmlModel } from "../../../model/validate-dml-model"
-import { describeModel } from "../../../model/describe-model"
-import { buildConfigError } from "../../../config/build-config-error"
+import { type DmlModel, buildConfigError } from "../../../config"
+import {
+  type RelationType,
+  type ModelRelation,
+  validateDmlModel,
+  describeModel,
+} from "../../../model"
 
 /**
  * Finds the relation a model reaches the area model by.

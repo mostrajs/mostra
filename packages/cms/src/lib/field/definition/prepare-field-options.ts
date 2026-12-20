@@ -1,7 +1,10 @@
-import type { FieldOption, OptionsHookSource } from "../../config/types/field"
-import type { ClientText } from "../../config/types/text"
-import { isOptionsHookSource } from "../utils/is-options-hook-source"
-import { prepareConfigText } from "../../config/prepare-config-text"
+import {
+  type FieldOption,
+  type OptionsHookSource,
+  type ClientText,
+  prepareConfigText,
+} from "../../config"
+import { isOptionsHookSource } from "../admin-shared/utils/is-options-hook-source"
 
 /**
  * Prepares the labels of a select's or a combobox's listed options; a hook's options are the host's to

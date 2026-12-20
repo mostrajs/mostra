@@ -1,6 +1,6 @@
-import { buildConfigError } from "../../config/build-config-error"
-import type { PreparedCollection } from "../../collection/types/collection"
-import type { PlacedRoute } from "../types/route"
+import { buildConfigError } from "../../config"
+import type { PreparedCollection } from "../../collection"
+import type { PlacedRoute } from "../admin-shared/types/route"
 
 /**
  * Checks that every collection stands on a route, as the Admin reaches a collection on its route's page

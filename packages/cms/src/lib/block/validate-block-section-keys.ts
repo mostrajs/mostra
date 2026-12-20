@@ -1,7 +1,9 @@
-import type { LayoutBlockSectionConfig } from "../config/types/layout"
-import type { ClientText } from "../config/types/text"
-import { buildConfigError } from "../config/build-config-error"
-import { describeText } from "../config/describe-text"
+import {
+  type LayoutBlockSectionConfig,
+  type ClientText,
+  buildConfigError,
+  describeText,
+} from "../config"
 
 /**
  * Checks that no section of a block card takes a `position` or `areas`, which a JS config can give: a

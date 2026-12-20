@@ -1,5 +1,5 @@
 import { memo } from "react"
-import type { Field } from "../../../../../lib/field/types/field"
+import type { Field } from "../../../../../lib/field/admin-shared"
 import { ManagerFormField } from "../../../../components/manager-form-fields"
 import { useScopedFields } from "../../hooks/use-scoped-fields"
 import { buildFieldConfig } from "../../field/utils/build-field-config"

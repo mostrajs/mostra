@@ -1,5 +1,4 @@
-import type { CollectionConfig } from "../../config/types/collection"
-import type { EditMode } from "../../config/types/edit-mode"
+import type { CollectionConfig, EditMode } from "../../config"
 import { validateEditMode } from "./validate-edit-mode"
 
 /**

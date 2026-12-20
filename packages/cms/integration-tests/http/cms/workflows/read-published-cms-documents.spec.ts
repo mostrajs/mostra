@@ -3,7 +3,8 @@ import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import type { Knex } from "knex"
 import { buildCollectionCacheTag } from "../../../../src/lib/cache/build-collection-cache-tag"
-import { getCollection } from "../../../../src/lib/registry/container/get-collection"
+import { CMS_MODULE } from "../../../../src/modules/cms"
+import type CmsModuleService from "../../../../src/modules/cms/service"
 import { getPublishedCmsDocumentWorkflow } from "../../../../src/workflows/cms/workflows/get-published-cms-document"
 import { listPublishedCmsDocumentsWorkflow } from "../../../../src/workflows/cms/workflows/list-published-cms-documents"
 import { TEST_CONTENT_MODULE } from "../../../modules/test-content"
@@ -246,7 +247,8 @@ medusaIntegrationTestRunner({
     describe("the collection's cache tag", () => {
       it("is the list tag Medusa computes for the collection's documents", async () => {
         const recipe = await publishRecipe("Bean stew")
-        const { collection } = getCollection(getContainer(), "recipe")
+        const cms = getContainer().resolve<CmsModuleService>(CMS_MODULE)
+        const { collection } = await cms.getCollection("recipe")
 
         const tags = await caching.computeTags(
           { id: recipe.id },

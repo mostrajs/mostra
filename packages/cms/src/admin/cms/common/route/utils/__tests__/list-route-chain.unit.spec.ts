@@ -1,4 +1,4 @@
-import type { RegistryRoute } from "../../../../../../lib/registry/types/route"
+import type { RegistryRoute } from "../../../../../../lib/registry/admin-shared/types/route"
 import { listRouteChain } from "../list-route-chain"
 
 /**

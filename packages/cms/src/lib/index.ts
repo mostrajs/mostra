@@ -1,39 +1,76 @@
-export { DocumentEvents } from "./document/constants/document-events"
+export { DocumentEvents } from "./document"
 export type {
   DocumentCreatedEventData,
   DocumentDeletedEventData,
   DocumentUpdateAction,
   DocumentUpdatedEventData,
-} from "./document/types/document-events"
-export { areaColumns } from "./area/model/area-columns"
-export { blockColumns } from "./block/block-columns"
-export { collectionColumns } from "./collection/columns/collection-columns"
-export { MostraService } from "./service/mostra-service"
-export * from "./config/define-config"
-export { translationKey } from "./config/translation-key"
+} from "./document"
+export { areaColumns } from "./area"
+export { blockColumns } from "./block"
+export type { ClientBlock } from "./block"
+export { collectionColumns } from "./collection"
+export type { ClientCollection } from "./collection"
+export { MostraService } from "./service"
+export { defineConfig, translationKey } from "./config"
+export type {
+  AreaConfig,
+  BlockConfig,
+  ClientText,
+  CollectionAction,
+  CollectionConfig,
+  CollectionStoreConfig,
+  Config,
+  ConfigText,
+  ContentTypeConfig,
+  DmlModel,
+  EditMode,
+  FieldAdminConfig,
+  FieldConfig,
+  FieldOption,
+  FieldStoreConfig,
+  FieldTransform,
+  FieldValidation,
+  Labels,
+  LayoutBlockSectionConfig,
+  LayoutCollapsibleConfig,
+  LayoutComponentConfig,
+  LayoutGroupConfig,
+  LayoutItemConfig,
+  LayoutRowConfig,
+  LayoutSectionConfig,
+  LayoutTabConfig,
+  LayoutTabsConfig,
+  MediaConfig,
+  MediaFieldAdminConfig,
+  MediaProviderClass,
+  ModelValidation,
+  OptionsFieldAdminConfig,
+  OptionsHookSource,
+  RichTextConfig,
+  Route,
+  RouteEntry,
+  RouteEntryConfig,
+  SlugFieldAdminConfig,
+  TableColumn,
+  TableConfig,
+  TextFieldAdminConfig,
+  TranslatedText,
+  Translate,
+  TranslationOptions,
+  ValidationScopeMode,
+} from "./config"
 export { normalizeSlug } from "../shared/slug/normalize-slug"
-export { AbstractMediaProvider } from "./media-provider/abstract-media-provider"
-export { FileMediaProvider } from "./media-provider/file-media-provider"
-export type { FileMediaProviderOptions } from "./media-provider/file-media-provider"
-export type * from "./media-provider/types/media"
-export type * from "./media-provider/types/media-list"
-export { validateConfig } from "./registry/definition/validate-config"
-export type { Field, FieldKind } from "./field/types/field"
-export type { ClientBlock } from "./block/types/block"
-export type { ClientCollection } from "./collection/types/collection"
-export type * from "./config/types/area"
-export type * from "./config/types/block"
-export type * from "./config/types/collection"
-export type * from "./config/types/config"
-export type * from "./config/types/content-type"
-export type * from "./config/types/edit-mode"
-export type * from "./config/types/field"
-export type * from "./config/types/layout"
-export type * from "./config/types/media"
-export type * from "./config/types/rich-text"
-export type * from "./config/types/route"
-export type * from "./config/types/table"
-export type * from "./config/types/text"
+export { AbstractMediaProvider, FileMediaProvider } from "./media-provider"
+export type {
+  FileMediaProviderOptions,
+  Media,
+  MediaList,
+  MediaListQuery,
+  MediaStore,
+  MediaUpload,
+} from "./media-provider"
+export { validateConfig } from "./registry"
+export type { Field, FieldKind } from "./field"
 export { BlockquoteFeature } from "../shared/rich-text/features/blockquote-feature"
 export { BoldFeature } from "../shared/rich-text/features/bold-feature"
 export { DragHandleFeature } from "../shared/rich-text/features/drag-handle-feature"

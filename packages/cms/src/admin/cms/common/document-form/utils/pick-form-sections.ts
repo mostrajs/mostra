@@ -1,4 +1,4 @@
-import type { ClientCollection } from "../../../../../lib/collection/types/collection"
+import type { ClientCollection } from "../../../../../lib/collection/admin-shared"
 import { listNamesInSection } from "./list-names-in-section"
 
 /**

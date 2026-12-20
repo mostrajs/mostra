@@ -1,4 +1,4 @@
-import type { Field } from "../../../../../../lib/field/types/field"
+import type { Field } from "../../../../../../lib/field/admin-shared/types/field"
 import { pickFilledSlugs } from "../pick-filled-slugs"
 
 const fields = [

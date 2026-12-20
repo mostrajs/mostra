@@ -1,4 +1,4 @@
-import { mapDocumentBlocks } from "../blocks/map-document-blocks"
+import { mapDocumentBlocks } from "../admin-shared/blocks/map-document-blocks"
 import { parseRichTextFields } from "./parse-rich-text-fields"
 import type { ReadPlacement } from "../types/read-placement"
 

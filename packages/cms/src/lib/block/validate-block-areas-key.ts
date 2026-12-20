@@ -1,5 +1,4 @@
-import type { BlockConfig } from "../config/types/block"
-import { buildConfigError } from "../config/build-config-error"
+import { type BlockConfig, buildConfigError } from "../config"
 
 /**
  * Checks that a block does not declare its areas under `repeaters`, their earlier key, which a JS

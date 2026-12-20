@@ -1,9 +1,9 @@
-import type { RegistryBlock } from "../../block/types/block"
-import type { RegistryCollection } from "../../collection/types/collection"
-import type { Registry } from "../../registry/types/registry"
-import type { PlacedBlock } from "../types/document-shape"
+import type { RegistryBlock } from "../../block"
+import type { RegistryCollection } from "../../collection"
+import type { Registry } from "../../registry"
+import type { PlacedBlock } from "../admin-shared/types/document-shape"
 import { buildDocumentShape } from "./build-document-shape"
-import { listDocumentBlocks } from "./list-document-blocks"
+import { listDocumentBlocks } from "../admin-shared/blocks/list-document-blocks"
 
 /**
  * Lists every block of a stored document at any depth, with its place, as the registry describes the

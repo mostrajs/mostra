@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "../../../../src/lib/config/types/collection"
+import type { CollectionConfig } from "../../../../src/lib/config/admin-shared/types/collection"
 
 /**
  * Edits each field of the settings in a section of its own, each in its own way. The title is in a drawer,

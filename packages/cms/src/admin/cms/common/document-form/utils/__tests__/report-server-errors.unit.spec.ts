@@ -1,6 +1,6 @@
 import { toast } from "@medusajs/ui"
 import type { UseFormReturn } from "react-hook-form"
-import type { ClientCollection } from "../../../../../../lib/collection/types/collection"
+import type { ClientCollection } from "../../../../../../lib/collection/admin-shared/types/collection"
 import type { DocumentFormValues } from "../../../types/document-form"
 import { reportServerErrors } from "../report-server-errors"
 

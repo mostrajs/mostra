@@ -1,4 +1,4 @@
-import type { ModelColumn } from "../../../../model/types/model-description"
+import type { ModelColumn } from "../../../../model/admin-shared/types/model-description"
 import { isRequiredByModel } from "../is-required-by-model"
 
 /**

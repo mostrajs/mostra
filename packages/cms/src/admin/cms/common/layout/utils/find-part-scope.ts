@@ -1,7 +1,9 @@
 import type { LayoutPart } from "../../../../components/manager-form-fields/layout/types/layout-part"
-import { findOptionalScope } from "../../../../../lib/document/validation-scope/find-optional-scope"
-import { listValidationScopes } from "../../../../../lib/layout/validation-scope/list-validation-scopes"
-import type { ValidationScope } from "../../../../../lib/layout/types/validation-scope"
+import { findOptionalScope } from "../../../../../lib/document/admin-shared"
+import {
+  listValidationScopes,
+  type ValidationScope,
+} from "../../../../../lib/layout/admin-shared"
 
 /**
  * Finds the optional validation scope of a tab, a collapsible or a group with `validationScope`: the one

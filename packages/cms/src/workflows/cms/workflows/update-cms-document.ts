@@ -27,9 +27,11 @@ import {
 } from "../utils/build-admin-document"
 import { buildPreparedContent } from "../utils/build-prepared-content"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
-import { DocumentEvents } from "../../../lib/document/constants/document-events"
-import { buildEditedDocument } from "../../../lib/document/version/build-edited-document"
-import type { DocumentUpdatedEventData } from "../../../lib/document/types/document-events"
+import {
+  DocumentEvents,
+  buildEditedDocument,
+  type DocumentUpdatedEventData,
+} from "../../../lib/document"
 
 export type UpdateCmsDocumentInput = {
   /** The collection's slug. */

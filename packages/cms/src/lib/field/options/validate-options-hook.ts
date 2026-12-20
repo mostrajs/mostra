@@ -1,7 +1,6 @@
-import { buildConfigError } from "../../config/build-config-error"
-import type { OptionsHookSource } from "../../config/types/field"
-import type { ModelColumn } from "../../model/types/model-description"
-import { PLUGIN_NAME_PREFIX } from "../constants/built-in-options-hooks"
+import { buildConfigError, type OptionsHookSource } from "../../config"
+import type { ModelColumn } from "../../model"
+import { PLUGIN_NAME_PREFIX } from "../admin-shared/constants/built-in-options-hooks"
 import { validateBuiltInHook } from "./validate-built-in-hook"
 
 /**

@@ -4,10 +4,9 @@ import type {
   MedusaResponse,
 } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
-import { formatDocumentErrors } from "../../lib/document/schema/document-errors"
-import { findDocumentErrors } from "../../lib/document/schema/find-document-errors"
-import { getCollection } from "../../lib/registry/container/get-collection"
-import { getRegistry } from "../../lib/registry/container/get-registry"
+import { formatDocumentErrors, findDocumentErrors } from "../../lib/document"
+import { CMS_MODULE } from "../../modules/cms"
+import type CmsModuleService from "../../modules/cms/service"
 
 /**
  * Lets a document body through only when it fits its collection's shape, its areas included.
@@ -28,13 +27,16 @@ import { getRegistry } from "../../lib/registry/container/get-registry"
  * @param _res - The response; the error handler writes it.
  * @param next - Continues the chain, or hands it a 400 with one `<path>: <message>` line per problem.
  */
-export const verifyDocumentBody = (
+export const verifyDocumentBody = async (
   req: MedusaRequest,
   _res: MedusaResponse,
   next: MedusaNextFunction
 ) => {
   try {
-    const { collection } = getCollection(req.scope, req.params.collection)
+    const cms = req.scope.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cms.getCollection(
+      req.params.collection
+    )
     const { mostra_base_version: baseVersion, ...document } = (req.body ??
       {}) as Record<string, unknown>
 
@@ -52,7 +54,7 @@ export const verifyDocumentBody = (
 
     const partial = Boolean(req.params.id) || collection.singleton
     const errors = findDocumentErrors(
-      getRegistry(req.scope),
+      registry,
       collection,
       req.params.id ? document : req.body,
       {

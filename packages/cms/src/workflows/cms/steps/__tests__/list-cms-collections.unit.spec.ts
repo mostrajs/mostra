@@ -1,8 +1,9 @@
 import { TEST_CONTENT_MODULE } from "../../../../../integration-tests/modules/test-content"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { CMS_MODULE } from "../../../../modules/cms"
+import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import { listCmsCollectionsStep } from "../list-cms-collections"
-import type { LayoutSectionConfig } from "../../../../lib/config/types/layout"
+import type { LayoutSectionConfig } from "../../../../lib/config/admin-shared/types/layout"
 import type { Config } from "../../../../lib/config/types/config"
 import type { CollectionWithCount } from "../../types/collection"
 
@@ -32,9 +33,6 @@ const createTestModuleService = (count: number) => ({
 /**
  * Runs the step with a container holding the CMS module and the test module.
  *
- * The registry is built once per process, so a config other than the test config needs the step
- * loaded afresh, with a registry of its own.
- *
  * @param service - The test module's service.
  * @param config - The config the CMS module holds; the test config when left out.
  * @returns The step's output.
@@ -43,16 +41,8 @@ const runStep = async (
   service: ReturnType<typeof createTestModuleService>,
   config?: Config
 ): Promise<CollectionWithCount[]> => {
-  let step = listCmsCollectionsStep
-
-  if (config) {
-    jest.isolateModules(() => {
-      step = require("../list-cms-collections").listCmsCollectionsStep
-    })
-  }
-
   const dependencies: Record<string, unknown> = {
-    [CMS_MODULE]: { getConfig: () => config ?? buildTestConfig() },
+    [CMS_MODULE]: buildTestCmsModule(config ?? buildTestConfig()),
     [TEST_CONTENT_MODULE]: service,
   }
   const container = {
@@ -63,7 +53,7 @@ const runStep = async (
       throw new Error(`Unexpected dependency: ${registrationName}`)
     }),
   }
-  const invoke = step as unknown as (
+  const invoke = listCmsCollectionsStep as unknown as (
     input: void,
     context: { container: typeof container }
   ) => Promise<{ output: CollectionWithCount[] }>

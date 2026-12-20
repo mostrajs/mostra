@@ -1,4 +1,4 @@
-import type { RegistryField } from "../../field/types/field"
+import type { RegistryField } from "../../field"
 
 /** A media field of a document or of one of its blocks, with the values it has. */
 export type MediaSlot = {

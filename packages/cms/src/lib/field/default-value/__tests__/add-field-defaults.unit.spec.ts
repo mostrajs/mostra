@@ -1,5 +1,5 @@
 import { addFieldDefaults } from "../add-field-defaults"
-import type { AnyField } from "../../types/field"
+import type { AnyField } from "../../admin-shared/types/field"
 
 /**
  * Builds a field on a nullable column.

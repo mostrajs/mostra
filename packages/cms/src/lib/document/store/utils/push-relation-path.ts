@@ -1,6 +1,8 @@
-import { DOCUMENT_STORE_COLUMNS } from "../../../collection/constants/document-columns"
-import type { RegistryCollection } from "../../../collection/types/collection"
-import type { Registry } from "../../../registry/types/registry"
+import {
+  DOCUMENT_STORE_COLUMNS,
+  type RegistryCollection,
+} from "../../../collection"
+import type { Registry } from "../../../registry"
 
 /**
  * Leaves a target's keys of ids out of its columns, as their ids sit one more relation down.

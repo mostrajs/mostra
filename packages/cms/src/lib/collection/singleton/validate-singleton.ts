@@ -1,5 +1,4 @@
-import { buildConfigError } from "../../config/build-config-error"
-import type { CollectionConfig } from "../../config/types/collection"
+import { buildConfigError, type CollectionConfig } from "../../config"
 
 /**
  * Checks that a singleton has no drafts, whose status, publish and history its page does not have. It also

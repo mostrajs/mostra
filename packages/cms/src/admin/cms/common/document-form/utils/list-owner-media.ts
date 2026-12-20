@@ -1,6 +1,5 @@
-import type { Field } from "../../../../../lib/field/types/field"
-import { isMediaField } from "../../../../../lib/field/utils/is-media-field"
-import type { Media } from "../../../../../lib/media-provider/types/media"
+import { type Field, isMediaField } from "../../../../../lib/field/admin-shared"
+import type { Media } from "../../../../../lib/media-provider/admin-shared"
 import { isMediaRecord } from "./is-media-record"
 
 /**

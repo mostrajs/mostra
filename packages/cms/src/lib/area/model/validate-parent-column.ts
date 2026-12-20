@@ -1,5 +1,5 @@
-import type { ModelDescription } from "../../model/types/model-description"
-import { buildConfigError } from "../../config/build-config-error"
+import type { ModelDescription } from "../../model"
+import { buildConfigError } from "../../config"
 import { AREA_PATH } from "../constants/config-path"
 
 /**

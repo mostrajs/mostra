@@ -1,9 +1,11 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { prepareDocumentWrite } from "../../../lib/document/rows/prepare-document-write"
-import { splitDocumentAreas } from "../../../lib/document/areas/split-document-areas"
-import { getCollection } from "../../../lib/registry/container/get-collection"
-import { getRegistry } from "../../../lib/registry/container/get-registry"
-import type { DocumentWrite } from "../../../lib/document/types/document-write"
+import {
+  prepareDocumentWrite,
+  splitDocumentAreas,
+  type DocumentWrite,
+} from "../../../lib/document"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 import type { DocumentRow } from "../types/document"
 
 export type PrepareCmsPublishInput = {
@@ -31,7 +33,8 @@ export type PrepareCmsPublishInput = {
 export const prepareCmsPublishStep = createStep(
   "prepare-cms-publish",
   async (input: PrepareCmsPublishInput, { container }) => {
-    const { collection } = getCollection(container, input.collection)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cms.getCollection(input.collection)
     const { values, areas } = splitDocumentAreas(collection, input.content)
     const publishedValues = {
       ...values,
@@ -41,7 +44,7 @@ export const prepareCmsPublishStep = createStep(
 
     return new StepResponse<DocumentWrite>(
       prepareDocumentWrite(
-        getRegistry(container),
+        registry,
         collection,
         input.stored.id,
         input.stored,

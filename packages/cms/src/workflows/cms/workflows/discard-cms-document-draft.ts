@@ -16,8 +16,10 @@ import {
   listAdminReadDocuments,
   completeAdminDocumentRead,
 } from "../utils/build-admin-document"
-import { DocumentEvents } from "../../../lib/document/constants/document-events"
-import type { DocumentUpdatedEventData } from "../../../lib/document/types/document-events"
+import {
+  DocumentEvents,
+  type DocumentUpdatedEventData,
+} from "../../../lib/document"
 
 export type DiscardCmsDocumentDraftInput = {
   /** The collection's slug. */

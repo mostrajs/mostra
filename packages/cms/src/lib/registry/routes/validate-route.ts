@@ -1,6 +1,9 @@
-import type { Route, RouteEntryConfig } from "../../config/types/route"
+import {
+  type Route,
+  type RouteEntryConfig,
+  buildConfigError,
+} from "../../config"
 import type { RouteWalk } from "../types/route-walk"
-import { buildConfigError } from "../../config/build-config-error"
 import { validateContentTypeSlug } from "../slug/validate-content-type-slug"
 import { listRouteEntries } from "./utils/list-route-entries"
 

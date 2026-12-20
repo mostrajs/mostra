@@ -1,8 +1,8 @@
 import { z } from "@medusajs/framework/zod"
-import { buildConfigError } from "../../config/build-config-error"
+import { buildConfigError } from "../../config"
 import { isZodSchema } from "./utils/is-zod-schema"
-import type { RegistryField } from "../types/field"
-import type { ValidationKey } from "../types/field-schemas"
+import type { RegistryField } from "../admin-shared/types/field"
+import type { ValidationKey } from "../admin-shared/types/field-schemas"
 
 /**
  * Checks one of a model's rules: a `z.object()` whose keys are fields of the model. So a typo in a key is an

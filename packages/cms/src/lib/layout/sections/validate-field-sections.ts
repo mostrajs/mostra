@@ -1,9 +1,11 @@
-import { buildConfigError } from "../../config/build-config-error"
-import { describeText } from "../../config/describe-text"
-import type { RegistryField } from "../../field/types/field"
+import {
+  buildConfigError,
+  describeText,
+  type ClientText,
+  type LayoutSectionConfig,
+} from "../../config"
+import type { RegistryField } from "../../field"
 import { validateComponentField } from "../component-node/validate-component-field"
-import type { ClientText } from "../../config/types/text"
-import type { LayoutSectionConfig } from "../../config/types/layout"
 import { validateLayoutItems } from "./validate-layout-items"
 
 /** The names of the fields and the areas that must each sit in a section. */

@@ -1,4 +1,4 @@
-import { buildConfigError } from "../../config/build-config-error"
+import { buildConfigError } from "../../config"
 
 /**
  * Checks that the features are a list.

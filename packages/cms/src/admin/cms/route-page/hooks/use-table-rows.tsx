@@ -1,7 +1,7 @@
 import { PencilSquare, Trash } from "@medusajs/icons"
 import { useCallback } from "react"
 import { useNavigate } from "react-router-dom"
-import type { ClientCollection } from "../../../../lib/collection/types/collection"
+import type { ClientCollection } from "../../../../lib/collection/admin-shared"
 import { useAdminTranslation } from "../../../hooks/use-admin-translation"
 import { buildPath } from "../../common/route/utils/build-path"
 import type { DocumentRowAction } from "../../document-list-table/types/document-row-action"

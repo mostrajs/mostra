@@ -1,4 +1,4 @@
-import { buildConfigError } from "../../config/build-config-error"
+import { buildConfigError } from "../../config"
 
 /**
  * Checks that a singleton edited in more than one place has no field its column requires. The first save

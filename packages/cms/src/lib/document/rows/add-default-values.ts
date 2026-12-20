@@ -1,9 +1,9 @@
-import type { RegistryCollection } from "../../collection/types/collection"
-import { addFieldDefaults } from "../../field/default-value/add-field-defaults"
-import type { Registry } from "../../registry/types/registry"
+import type { RegistryCollection } from "../../collection"
+import { addFieldDefaults } from "../../field"
+import type { Registry } from "../../registry"
 import { buildDocumentShape } from "../blocks/build-document-shape"
-import { listDocumentBlocks } from "../blocks/list-document-blocks"
-import { mapDocumentBlocks } from "../blocks/map-document-blocks"
+import { listDocumentBlocks } from "../admin-shared/blocks/list-document-blocks"
+import { mapDocumentBlocks } from "../admin-shared/blocks/map-document-blocks"
 import { isStoredBlock } from "./utils/is-stored-block"
 
 /**

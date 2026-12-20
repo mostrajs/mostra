@@ -1,6 +1,6 @@
 import type { ActionTargets } from "../types/action-targets"
 import { ACTION_TYPES } from "../constants/table"
-import { buildConfigError } from "../../config/build-config-error"
+import { buildConfigError } from "../../config"
 
 /**
  * Checks one action: a known type, a `collection` naming a collection on a route and a `route` naming a

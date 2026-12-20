@@ -1,4 +1,4 @@
-import type { AnyField } from "../types/field"
+import type { AnyField } from "../admin-shared/types/field"
 
 /**
  * Readies the fields of a document without drafts, its blocks' included. Every save of it is live, so a field

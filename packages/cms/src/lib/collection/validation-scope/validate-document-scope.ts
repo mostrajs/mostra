@@ -1,6 +1,6 @@
-import type { RegistryArea } from "../../area/types/area"
-import { buildConfigError } from "../../config/build-config-error"
-import type { RegistryField } from "../../field/types/field"
+import type { RegistryArea } from "../../area"
+import { buildConfigError } from "../../config"
+import type { RegistryField } from "../../field"
 
 /**
  * Checks that a singleton checked whole at every save has what a save needs in one place. With a required

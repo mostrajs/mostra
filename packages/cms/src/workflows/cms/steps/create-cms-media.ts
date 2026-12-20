@@ -1,8 +1,9 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import type { Media } from "../../../lib/media-provider/types/media"
+import type { Media } from "../../../lib/media-provider"
 import { matchesMimeType } from "../../../shared/media/matches-mime-type"
-import { getMediaProvider } from "../../../lib/registry/container/get-media-provider"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 
 export type CreateCmsMediaInput = {
   filename: string
@@ -24,7 +25,8 @@ export type CreateCmsMediaInput = {
 export const createCmsMediaStep = createStep(
   "create-cms-media",
   async (input: CreateCmsMediaInput, { container }) => {
-    const provider = getMediaProvider(container)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const provider = await cms.buildMediaProvider(container)
     const content = Buffer.from(input.content, "base64")
     const { mimeTypes } = provider
 
@@ -55,6 +57,9 @@ export const createCmsMediaStep = createStep(
       return
     }
 
-    await getMediaProvider(container).delete(media)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const provider = await cms.buildMediaProvider(container)
+
+    await provider.delete(media)
   }
 )

@@ -1,5 +1,5 @@
 import { RouteDrawer, useRouteModal } from "@medusajs/dashboard/components"
-import type { ClientCollection } from "../../../lib/collection/types/collection"
+import type { ClientCollection } from "../../../lib/collection/admin-shared"
 import { DocumentDrawerForm } from "./document-drawer-form"
 import type { AdminDocument } from "../../../workflows/cms/types/admin-document"
 

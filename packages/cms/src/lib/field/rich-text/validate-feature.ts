@@ -1,7 +1,7 @@
 import { FEATURE_DEFINITIONS } from "../../../shared/rich-text/features/feature-definitions"
 import type { RichTextFeatureKey } from "../../../shared/rich-text/types/feature"
 import { isRecord } from "../../../shared/object/is-record"
-import { buildConfigError } from "../../config/build-config-error"
+import { buildConfigError } from "../../config"
 
 /** Every built-in feature's key. */
 const FEATURE_KEYS = Object.keys(FEATURE_DEFINITIONS) as RichTextFeatureKey[]

@@ -1,7 +1,9 @@
-import { formatContentTypePath } from "../../config/utils/format-content-type-path"
-import type { CollectionConfig } from "../../config/types/collection"
-import type { PreparedCollection } from "../types/collection"
-import type { StoreQuery, StoreQueryInput } from "../types/store-query"
+import { formatContentTypePath, type CollectionConfig } from "../../config"
+import type { PreparedCollection } from "../admin-shared/types/collection"
+import type {
+  StoreQuery,
+  StoreQueryInput,
+} from "../admin-shared/types/store-query"
 import { listRelationFilters } from "./list-relation-filters"
 import { prepareStoreQuery } from "./prepare-store-query"
 

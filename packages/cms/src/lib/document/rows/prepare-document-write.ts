@@ -1,6 +1,9 @@
-import type { RegistryCollection } from "../../collection/types/collection"
-import type { DocumentWrite, DocumentSubmission } from "../types/document-write"
-import type { Registry } from "../../registry/types/registry"
+import type { RegistryCollection } from "../../collection"
+import type {
+  DocumentWrite,
+  DocumentSubmission,
+} from "../admin-shared/types/document-write"
+import type { Registry } from "../../registry"
 import { pushRow } from "./utils/push-row"
 import { prepareDocumentRow } from "./prepare-document-row"
 import { pushDocumentAreasWrite } from "./push-document-areas-write"

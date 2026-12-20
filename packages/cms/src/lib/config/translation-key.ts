@@ -1,4 +1,4 @@
-import type { ConfigText, Translate } from "./types/text"
+import type { ConfigText, Translate } from "./admin-shared/types/text"
 /**
  * Names a translation as a text of the config, so a label reads as the value it stands for:
  * `label: translationKey("page.singular")`. It is `({ t }) => t(key, options)`, which the plugin runs

@@ -1,6 +1,6 @@
-import type { Registry } from "../../../registry/types/registry"
-import type { RegistryArea } from "../../../area/types/area"
-import type { RegistryBlock } from "../../../block/types/block"
+import type { Registry } from "../../../registry"
+import type { RegistryArea } from "../../../area"
+import type { RegistryBlock } from "../../../block"
 
 /**
  * Finds a block type an area allows.

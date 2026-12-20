@@ -1,4 +1,4 @@
-import type { RowCalls } from "../../types/document-write"
+import type { RowCalls } from "../../admin-shared/types/document-write"
 import { addCall } from "./add-call"
 
 /**

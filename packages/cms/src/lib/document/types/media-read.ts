@@ -1,4 +1,4 @@
-import type { Media, MediaStore } from "../../media-provider/types/media"
+import type { Media, MediaStore } from "../../media-provider"
 import type { ReadPlacement } from "./read-placement"
 
 /** The records a read found, by what the fields store. */

@@ -1,5 +1,5 @@
 import type { ComponentType } from "react"
-import type { FieldKind } from "../../../../lib/field/types/field"
+import type { FieldKind } from "../../../../lib/field/admin-shared"
 import { ComboboxValue } from "./combobox-value"
 import { MediaValue } from "./media-value"
 import { RelationshipValue } from "./relationship-value"

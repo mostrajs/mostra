@@ -26,8 +26,7 @@ import {
   completeAdminDocumentRead,
 } from "../utils/build-admin-document"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
-import { DocumentEvents } from "../../../lib/document/constants/document-events"
-import { buildEditedDocument } from "../../../lib/document/version/build-edited-document"
+import { DocumentEvents, buildEditedDocument } from "../../../lib/document"
 
 export type PublishCmsDocumentInput = {
   /** The collection's slug. */

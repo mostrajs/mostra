@@ -1,15 +1,17 @@
-import { formatContentTypePath } from "../../config/utils/format-content-type-path"
-import { prepareCollectionActions } from "../../collection/actions/prepare-collection-actions"
-import type {
-  PreparedCollection,
-  RegistryCollection,
-} from "../../collection/types/collection"
-import { prepareConfigValue } from "../../config/prepare-config-value"
-import type { RegistryRoute } from "../types/route"
+import {
+  formatContentTypePath,
+  prepareConfigValue,
+  type Route,
+  type Config,
+} from "../../config"
+import {
+  prepareCollectionActions,
+  type PreparedCollection,
+  type RegistryCollection,
+} from "../../collection"
+import type { RegistryRoute } from "../admin-shared/types/route"
 import { prepareRouteNodes } from "./prepare-route-nodes"
 import { validateRouteReach } from "./validate-route-reach"
-import type { Route } from "../../config/types/route"
-import type { Config } from "../../config/types/config"
 import { listRegistryRoutes } from "./list-registry-routes"
 
 /**

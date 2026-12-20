@@ -5,8 +5,8 @@ import { prepareDocumentWrite } from "../prepare-document-write"
 import type {
   DocumentSubmission,
   SubmittedBlock,
-} from "../../types/document-write"
-import type { LayoutSectionConfig } from "../../../config/types/layout"
+} from "../../admin-shared/types/document-write"
+import type { LayoutSectionConfig } from "../../../config/admin-shared/types/layout"
 import type { Registry } from "../../../registry/types/registry"
 
 const registry = prepareRegistry(buildTestConfig())

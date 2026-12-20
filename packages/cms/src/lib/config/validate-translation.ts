@@ -1,4 +1,4 @@
-import type { TranslatedText } from "./types/text"
+import type { TranslatedText } from "./admin-shared/types/text"
 import { buildConfigError } from "./build-config-error"
 import { hasPlainOptions } from "./utils/has-plain-options"
 

@@ -1,4 +1,4 @@
-import type { TableColumn } from "../../../config/types/table"
+import type { TableColumn } from "../../../config"
 
 /**
  * Names a column by what it shows: its field, or its system column.

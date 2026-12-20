@@ -1,6 +1,4 @@
-import type { CollectionConfig } from "../../config/types/collection"
-import type { TableConfig } from "../../config/types/table"
-import type { ClientText } from "../../config/types/text"
+import type { CollectionConfig, TableConfig, ClientText } from "../../config"
 
 /**
  * Builds the table of a collection that names none: its `useAsTitle` field, or the `id` without one,

@@ -2,7 +2,7 @@ import type {
   ResolvedRichTextFeature,
   RichTextFeature,
 } from "../../../shared/rich-text/types/feature"
-import type { ConfigValue } from "./config-value"
+import type { ConfigValue } from "../admin-shared/types/config-value"
 
 /** What every `richtext` field allows unless it sets its own. */
 export type RichTextConfig = {

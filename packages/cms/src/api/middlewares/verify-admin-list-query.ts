@@ -6,7 +6,8 @@ import {
 } from "@medusajs/framework/http"
 import { listCmsDocumentsQueryConfig } from "../admin/cms/collections/[collection]/documents/query-config"
 import { AdminGetCmsDocumentsParams } from "../admin/cms/collections/[collection]/documents/validators"
-import { getCollection } from "../../lib/registry/container/get-collection"
+import { CMS_MODULE } from "../../modules/cms"
+import type CmsModuleService from "../../modules/cms/service"
 
 /**
  * Checks an Admin list request's query with Medusa's `validateAndTransformQuery`: the list's own
@@ -17,16 +18,15 @@ import { getCollection } from "../../lib/registry/container/get-collection"
  * @param res - The response.
  * @param next - The next middleware, which gets a query its schema refuses as a 400.
  */
-export const verifyAdminListQuery = (
+export const verifyAdminListQuery = async (
   req: MedusaRequest,
   res: MedusaResponse,
   next: MedusaNextFunction
 ) => {
   try {
-    const { adminListFilters } = getCollection(
-      req.scope,
-      req.params.collection
-    ).collection
+    const cms = req.scope.resolve<CmsModuleService>(CMS_MODULE)
+    const { collection } = await cms.getCollection(req.params.collection)
+    const { adminListFilters } = collection
 
     return validateAndTransformQuery(
       AdminGetCmsDocumentsParams.extend({ filters: adminListFilters }),

@@ -1,8 +1,8 @@
-import type { RegistryCollection } from "../../collection/types/collection"
-import type { RegistryMedia } from "../../media/types/media"
-import type { RegistryBlock } from "../../block/types/block"
-import type { RegistryAreaModel } from "../../area/types/area-model"
-import type { RegistryRoute } from "./route"
+import type { RegistryCollection } from "../../collection"
+import type { RegistryMedia } from "../../media"
+import type { RegistryBlock } from "../../block"
+import type { RegistryAreaModel } from "../../area"
+import type { RegistryRoute } from "../admin-shared/types/route"
 export type Registry = {
   /** The module whose service holds every registered model. */
   module: string

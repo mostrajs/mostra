@@ -1,9 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useCallback, useMemo, useRef } from "react"
 import type { Resolver, UseFormReturn } from "react-hook-form"
-import type { ClientCollection } from "../../../../../lib/collection/types/collection"
-import { mapDocumentBlocks } from "../../../../../lib/document/blocks/map-document-blocks"
-import { buildEditedDocument } from "../../../../../lib/document/version/build-edited-document"
+import type { ClientCollection } from "../../../../../lib/collection/admin-shared"
+import {
+  mapDocumentBlocks,
+  buildEditedDocument,
+} from "../../../../../lib/document/admin-shared"
 import type { AdminDocumentResponse } from "../../../../hooks/api/documents/documents"
 import type { DocumentFormValues } from "../../types/document-form"
 import { listChangedNames } from "../utils/list-changed-names"

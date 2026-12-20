@@ -1,5 +1,5 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
-import type { EditMode } from "../../../config/types/edit-mode"
+import type { EditMode } from "../../../config/admin-shared/types/edit-mode"
 import { prepareEditMode } from "../prepare-edit-mode"
 
 const PATH = 'collection "page"'

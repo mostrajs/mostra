@@ -4,14 +4,14 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
-import type { Media } from "../../../../lib/media-provider/types/media"
+import type {
+  Media,
+  MediaList,
+  MediaListQuery,
+} from "../../../../lib/media-provider/admin-shared"
 import { sdk } from "../../../lib/client"
 import { queryKeysFactory } from "../../../lib/query-key-factory"
 import { DOCUMENT_ACTION_KEY } from "../documents/constants/document-action"
-import type {
-  MediaList,
-  MediaListQuery,
-} from "../../../../lib/media-provider/types/media-list"
 
 export type AdminMediaListResponse = MediaList & {
   limit: number

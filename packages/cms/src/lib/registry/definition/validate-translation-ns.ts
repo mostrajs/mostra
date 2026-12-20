@@ -1,5 +1,5 @@
 import { RESERVED_TRANSLATION_NS } from "../constants/translation-namespaces"
-import { buildConfigError } from "../../config/build-config-error"
+import { buildConfigError } from "../../config"
 
 /**
  * Checks the namespace of the config's Admin texts.

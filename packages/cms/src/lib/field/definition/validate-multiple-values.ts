@@ -1,6 +1,5 @@
-import { buildConfigError } from "../../config/build-config-error"
-import { isPositiveWholeNumber } from "../../config/utils/is-positive-whole-number"
-import type { ModelColumn } from "../../model/types/model-description"
+import { buildConfigError, isPositiveWholeNumber } from "../../config"
+import type { ModelColumn } from "../../model"
 import type { MultipleValuesFieldConfig } from "../types/field-config"
 
 /** What a field holding one value or several holds, as its messages name it. */

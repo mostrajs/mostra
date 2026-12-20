@@ -1,11 +1,14 @@
-import type { ClientBlock } from "../../../lib/block/types/block"
-import type { Field } from "../../../lib/field/types/field"
+import type { ClientBlock } from "../../../lib/block/admin-shared/types/block"
+import type { Field } from "../../../lib/field/admin-shared/types/field"
 import {
   translateCollectionList,
   type TranslateText,
 } from "../translate-collection-list"
-import type { ClientText, TranslatedText } from "../../../lib/config/types/text"
-import type { RegistryLayoutSection } from "../../../lib/layout/types/layout-section"
+import type {
+  ClientText,
+  TranslatedText,
+} from "../../../lib/config/admin-shared/types/text"
+import type { RegistryLayoutSection } from "../../../lib/layout/admin-shared/types/layout-section"
 import type { CollectionWithCount } from "../../../workflows/cms/types/collection"
 
 /**

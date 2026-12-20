@@ -1,7 +1,6 @@
-import type { RouteEntryConfig } from "../../config/types/route"
-import type { RegistryRouteEntry } from "../types/route"
+import { type RouteEntryConfig, buildConfigError } from "../../config"
+import type { RegistryRouteEntry } from "../admin-shared/types/route"
 import { LIST_KEYS } from "../constants/route-entry-keys"
-import { buildConfigError } from "../../config/build-config-error"
 
 /**
  * Resolves a singleton's entry: its key alone, as its sections keep their own columns and headings and

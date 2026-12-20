@@ -1,6 +1,5 @@
 import { QueryContext } from "@medusajs/framework/utils"
-import { MOSTRA_QUERY_CONTEXT_KEY } from "../../service/constants/query-context"
-import type { PopulateWhere } from "../../service/types/query-context"
+import { MOSTRA_QUERY_CONTEXT_KEY, type PopulateWhere } from "../../service"
 import type { StoreSelection } from "../types/store-selection"
 
 /**

@@ -1,5 +1,5 @@
 import { ADMIN_EXTENSIONS_STORE_KEY } from "../../../admin-extensions/registry"
-import { BUILT_IN_OPTIONS_HOOKS } from "../../../lib/field/constants/built-in-options-hooks"
+import { BUILT_IN_OPTIONS_HOOKS } from "../../../lib/field/admin-shared/constants/built-in-options-hooks"
 
 // The hooks call the dashboard and the Admin's SDK, which a unit test does not load.
 jest.mock("../options-hooks/use-product-options", () => ({

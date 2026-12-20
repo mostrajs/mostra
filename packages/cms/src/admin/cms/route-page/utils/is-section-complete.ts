@@ -1,6 +1,6 @@
-import { isFilled } from "../../../../lib/field/utils/is-filled"
-import { isInEmptyScope } from "../../../../lib/document/validation-scope/is-in-empty-scope"
-import type { ValidationScope } from "../../../../lib/layout/types/validation-scope"
+import { isFilled } from "../../../../lib/field/admin-shared"
+import { isInEmptyScope } from "../../../../lib/document/admin-shared"
+import type { ValidationScope } from "../../../../lib/layout/admin-shared"
 import type { SectionCard } from "../types/section-card"
 
 /**

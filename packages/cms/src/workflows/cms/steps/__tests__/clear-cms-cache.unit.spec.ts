@@ -1,8 +1,9 @@
 import { Modules } from "@medusajs/framework/utils"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { CMS_MODULE } from "../../../../modules/cms"
+import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import { type ClearCmsCacheInput, clearCmsCacheStep } from "../clear-cms-cache"
-import type { DocumentWrite } from "../../../../lib/document/types/document-write"
+import type { DocumentWrite } from "../../../../lib/document/admin-shared/types/document-write"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -46,7 +47,7 @@ const runStep = async (
     resolve: jest.fn(
       (registrationName: string, options?: { allowUnregistered?: boolean }) => {
         if (registrationName === CMS_MODULE) {
-          return { getConfig: () => buildTestConfig() }
+          return buildTestCmsModule(buildTestConfig())
         }
         if (registrationName === Modules.CACHING) {
           if (!caching && !options?.allowUnregistered) {

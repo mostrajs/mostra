@@ -1,25 +1,19 @@
-import { formatContentTypePath } from "../../config/utils/format-content-type-path"
-import { findAreaModel } from "../../area/model/find-area-model"
-import { prepareAreaModel } from "../../area/model/prepare-area-model"
-import { prepareBlock } from "../../block/prepare-block"
-import { prepareCollection } from "../../collection/definition/prepare-collection"
-import { prepareStoreQueries } from "../../collection/store/prepare-store-queries"
-import type { RegistryBlock } from "../../block/types/block"
-import type { PreparedCollection } from "../../collection/types/collection"
-import { prepareMedia } from "../../media/prepare-media"
-import { prepareLinkPolicy } from "../../field/link-policy/prepare-link-policy"
-import { prepareRichTextFeatures } from "../../field/rich-text/prepare-rich-text-features"
-import { DEFAULT_FEATURES } from "../../../shared/rich-text/features/constants/default-features"
-import { validateMediaProviderFields } from "./validate-media-provider-fields"
+import { formatContentTypePath, type Config } from "../../config"
+import { findAreaModel, prepareAreaModel } from "../../area"
+import { prepareBlock, type RegistryBlock } from "../../block"
+import {
+  prepareCollection,
+  prepareStoreQueries,
+  type PreparedCollection,
+} from "../../collection"
+import { prepareMedia } from "../../media"
 import { prepareRoutes } from "../routes/prepare-routes"
 import { validateContentTypeSlug } from "../slug/validate-content-type-slug"
-import { validateIdPrefixes } from "./validate-id-prefixes"
+import { prepareConfigContext } from "./prepare-config-context"
 import { validateTableNames } from "./validate-table-names"
-import { DEFAULT_LINK_POLICY } from "../../../shared/sanitize/constants/link-policy"
-import type { Config } from "../../config/types/config"
 import type { Registry } from "../types/registry"
-import { prepareMaxDepth } from "./prepare-max-depth"
-import { validateTranslationNs } from "./validate-translation-ns"
+import { validateIdPrefixes } from "./validate-id-prefixes"
+import { validateMediaProviderFields } from "./validate-media-provider-fields"
 
 /**
  * Checks a config against its models and resolves it into the registry.
@@ -32,42 +26,20 @@ import { validateTranslationNs } from "./validate-translation-ns"
 export const prepareRegistry = (config: Config): Registry => {
   const areaEntity = findAreaModel(config)
   const areaModel = areaEntity ? prepareAreaModel(areaEntity) : undefined
-  const blockConfigs = config.blocks ?? []
+  const context = prepareConfigContext(config)
   const described: Record<string, Omit<PreparedCollection, "storeQuery">> = {}
   const blocks: Record<string, RegistryBlock> = {}
-  const fieldDefaults = {
-    linkPolicy: prepareLinkPolicy(
-      config.linkPolicy,
-      DEFAULT_LINK_POLICY,
-      "config"
-    ),
-    richTextFeatures: prepareRichTextFeatures(
-      config.richText?.features,
-      { defaultFeatures: DEFAULT_FEATURES },
-      DEFAULT_FEATURES,
-      "config: richText"
-    ),
-  }
-
-  const maxDepth = prepareMaxDepth(config.maxDepth)
-  const translationNs = validateTranslationNs(config.admin?.translationNs)
 
   // Without an area model the config has no blocks: a block would have pointed at one.
   if (areaModel) {
-    for (const entry of blockConfigs) {
+    for (const entry of context.blocks) {
       validateContentTypeSlug(
         entry.slug,
         blocks,
         formatContentTypePath("block", entry.slug)
       )
 
-      blocks[entry.slug] = prepareBlock(
-        entry,
-        areaModel.description,
-        blockConfigs,
-        fieldDefaults,
-        translationNs
-      )
+      blocks[entry.slug] = prepareBlock(entry, areaModel.description, context)
     }
   }
 
@@ -81,19 +53,20 @@ export const prepareRegistry = (config: Config): Registry => {
     described[entry.slug] = prepareCollection(
       entry,
       areaModel?.description,
-      blockConfigs,
-      fieldDefaults,
-      config.collections,
-      translationNs
+      context
     )
   }
 
   const prepared = prepareStoreQueries(described, config.collections, {
     blocks,
-    maxDepth,
+    maxDepth: context.maxDepth,
   })
 
-  const { collections, routes } = prepareRoutes(config, prepared, translationNs)
+  const { collections, routes } = prepareRoutes(
+    config,
+    prepared,
+    context.translationNs
+  )
 
   validateIdPrefixes(areaModel?.area, collections, blocks)
   validateTableNames(config)
@@ -120,8 +93,8 @@ export const prepareRegistry = (config: Config): Registry => {
     collections,
     routes,
     blocks,
-    maxDepth,
+    maxDepth: context.maxDepth,
     media,
-    translationNs,
+    translationNs: context.translationNs,
   })
 }

@@ -2,11 +2,12 @@ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { TEST_CONTENT_MODULE } from "../../../../../integration-tests/modules/test-content"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { CMS_MODULE } from "../../../../modules/cms"
+import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import {
   type DeleteCmsDocumentContentInput,
   deleteCmsDocumentContentStep,
 } from "../delete-cms-document-content"
-import type { RowIds } from "../../../../lib/document/types/document-write"
+import type { RowIds } from "../../../../lib/document/admin-shared/types/document-write"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -81,7 +82,7 @@ const buildContainer = (
   query = createQuery()
 ) => {
   const dependencies: Record<string, unknown> = {
-    [CMS_MODULE]: { getConfig: () => buildTestConfig() },
+    [CMS_MODULE]: buildTestCmsModule(buildTestConfig()),
     [TEST_CONTENT_MODULE]: service,
     [ContainerRegistrationKeys.QUERY]: query,
   }

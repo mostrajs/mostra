@@ -1,13 +1,15 @@
-import { prepareConfigText } from "../../config/prepare-config-text"
-import type { FieldConfig } from "../../config/types/field"
-import type { ModelColumn } from "../../model/types/model-description"
+import {
+  prepareConfigText,
+  type FieldConfig,
+  type FieldDefaults,
+} from "../../config"
+import type { ModelColumn } from "../../model"
 import { FIELD_TYPES } from "../constants/field-types"
 import { prepareLinkPolicy } from "../link-policy/prepare-link-policy"
 import { prepareRichTextFeatures } from "../rich-text/prepare-rich-text-features"
 import { DEFAULT_FEATURES } from "../../../shared/rich-text/features/constants/default-features"
-import type { RegistryField } from "../types/field"
+import type { RegistryField } from "../admin-shared/types/field"
 import { DEFAULT_MEDIA_MIME_TYPES } from "../constants/media-field"
-import type { FieldDefaults } from "../types/field-defaults"
 import { prepareFieldOptions } from "./prepare-field-options"
 
 /**

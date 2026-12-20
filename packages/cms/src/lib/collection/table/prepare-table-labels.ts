@@ -1,5 +1,4 @@
-import type { ClientText } from "../../config/types/text"
-import type { TableConfig } from "../../config/types/table"
+import type { ClientText, TableConfig } from "../../config"
 import { prepareColumnLabel } from "./prepare-column-label"
 
 /**

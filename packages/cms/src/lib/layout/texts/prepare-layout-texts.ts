@@ -1,5 +1,4 @@
-import type { ClientText } from "../../config/types/text"
-import type { LayoutSectionConfig } from "../../config/types/layout"
+import type { ClientText, LayoutSectionConfig } from "../../config"
 import type { LayoutBox } from "../types/layout-box"
 import { prepareBoxTexts } from "./prepare-box-texts"
 

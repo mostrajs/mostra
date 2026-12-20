@@ -1,6 +1,7 @@
 import { Modules } from "@medusajs/framework/utils"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { CMS_MODULE } from "../../../../modules/cms"
+import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import {
   type ListCmsDocumentMediaInput,
   listCmsDocumentMediaStep,
@@ -28,7 +29,7 @@ const runStep = async (documents: ListCmsDocumentMediaInput["documents"]) => {
     url: `http://localhost/static/${id}`,
   }))
   const dependencies: Record<string, unknown> = {
-    [CMS_MODULE]: { getConfig: () => buildTestConfig() },
+    [CMS_MODULE]: buildTestCmsModule(buildTestConfig()),
     [Modules.FILE]: { retrieveFile },
   }
   const container = {

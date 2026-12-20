@@ -1,6 +1,5 @@
-import { buildConfigError } from "../../config/build-config-error"
-import type { FieldConfig } from "../../config/types/field"
-import type { ModelDescription } from "../../model/types/model-description"
+import { buildConfigError, type FieldConfig } from "../../config"
+import type { ModelDescription } from "../../model"
 
 /**
  * Checks that a field sits on a relation's key, a `belongsTo`'s foreign key or a `manyToMany`'s key of

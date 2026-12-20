@@ -1,5 +1,5 @@
-import type { AnyField } from "../../field/types/field"
-import type { DocumentError } from "../types/document-errors"
+import type { AnyField } from "../../field"
+import type { DocumentError } from "../admin-shared/types/document-errors"
 import { listHeldIds } from "./list-held-ids"
 
 /**

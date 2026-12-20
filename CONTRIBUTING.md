@@ -8,7 +8,9 @@ folder.
   validation gate and the release steps.
 - [CODE_REVIEW.md](CODE_REVIEW.md) - what a review checks and how severe a finding is.
 - [AGENTS.md](AGENTS.md) - the rules AI agents follow here, and each package's own in its `AGENTS.md`,
-  such as [packages/cms/AGENTS.md](packages/cms/AGENTS.md) with the CMS's public contract.
+  such as [packages/cms/AGENTS.md](packages/cms/AGENTS.md) with the CMS's public contract and its
+  [architecture](packages/cms/AGENTS.md#architecture): how the config reaches a step, the Admin and the
+  store, and the domains of `src/lib/`.
 
 ## Running the CMS in a Medusa project
 

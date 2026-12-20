@@ -1,7 +1,9 @@
-import { buildConfigError } from "../../config/build-config-error"
-import { formatContentTypePath } from "../../config/utils/format-content-type-path"
-import type { DmlModel } from "../../config/types/content-type"
-import type { Config } from "../../config/types/config"
+import {
+  buildConfigError,
+  formatContentTypePath,
+  type DmlModel,
+  type Config,
+} from "../../config"
 import { AREA_RELATION, AREAS_RELATION } from "../constants/area-relations"
 import { AREA_PATH } from "../constants/config-path"
 import { findAreaRelation } from "./utils/find-area-relation"

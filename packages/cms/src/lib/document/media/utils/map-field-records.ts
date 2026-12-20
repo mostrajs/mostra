@@ -1,4 +1,4 @@
-import type { RegistryField } from "../../../field/types/field"
+import type { RegistryField } from "../../../field"
 import type { MediaRecords } from "../../types/media-read"
 import { listHeldValues } from "./list-held-values"
 import { findMediaRecord } from "./find-media-record"

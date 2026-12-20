@@ -1,5 +1,5 @@
-import type { RegistryBlock } from "../../block/types/block"
-import type { SubmittedBlock } from "../types/document-write"
+import type { RegistryBlock } from "../../block"
+import type { SubmittedBlock } from "../admin-shared/types/document-write"
 import { omitKeys } from "../utils/omit-keys"
 import { prepareStoredValues } from "./prepare-stored-values"
 

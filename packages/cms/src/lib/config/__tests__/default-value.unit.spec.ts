@@ -1,4 +1,4 @@
-import type { FieldConfig } from "../types/field"
+import type { FieldConfig } from "../admin-shared/types/field"
 
 const options = [{ value: "easy", label: "Easy" }]
 

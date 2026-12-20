@@ -14,7 +14,7 @@ import { listCmsRelatedDocumentsStep } from "../steps/list-cms-related-documents
 import { validateCmsDocumentStep } from "../steps/validate-cms-document"
 import { buildPreparedContent } from "../utils/build-prepared-content"
 import type { TakenValues } from "../types/taken-values"
-import { buildEditedDocument } from "../../../lib/document/version/build-edited-document"
+import { buildEditedDocument } from "../../../lib/document"
 
 export type ValidateCmsDocumentWorkflowInput = {
   /** The collection's slug. */

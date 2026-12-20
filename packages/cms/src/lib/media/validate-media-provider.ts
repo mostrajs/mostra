@@ -1,8 +1,7 @@
-import type { MediaProviderClass } from "../config/types/media"
+import { type MediaProviderClass, buildConfigError } from "../config"
 import { PROVIDER_METHODS } from "./constants/provider-methods"
-import { buildConfigError } from "../config/build-config-error"
 import { MEDIA_PROVIDER_PATH } from "./constants/config-path"
-import { MEDIA_STORES } from "../media-provider/constants/media-stores"
+import { MEDIA_STORES } from "../media-provider"
 
 /**
  * Checks the config's media provider: a media provider class - one with `retrieve`, `upload`, `delete`

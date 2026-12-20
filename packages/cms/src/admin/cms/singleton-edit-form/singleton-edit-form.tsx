@@ -1,5 +1,5 @@
 import { useState } from "react"
-import type { ClientCollection } from "../../../lib/collection/types/collection"
+import type { ClientCollection } from "../../../lib/collection/admin-shared"
 import { useSingletonDocument } from "../common/hooks/use-singleton-document"
 import { DocumentDetailsSection } from "../document-details-section"
 import { DocumentEditForm } from "../document-edit-form"

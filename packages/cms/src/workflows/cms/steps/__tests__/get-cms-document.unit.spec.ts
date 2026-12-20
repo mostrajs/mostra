@@ -1,11 +1,12 @@
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { CMS_MODULE } from "../../../../modules/cms"
+import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import {
   type GetCmsDocumentInput,
   getCmsDocumentStep,
 } from "../get-cms-document"
-import type { LayoutSectionConfig } from "../../../../lib/config/types/layout"
+import type { LayoutSectionConfig } from "../../../../lib/config/admin-shared/types/layout"
 import type { Config } from "../../../../lib/config/types/config"
 import type { DocumentRow } from "../../types/document"
 
@@ -43,8 +44,7 @@ const createQuery = (rows: Record<string, unknown>[] = []) => ({
  *
  * @param input - The collection and the document's id.
  * @param query - Query.
- * @param config - The CMS config; the step is loaded on its own when one is given, because the
- * registry is built once per module load.
+ * @param config - The CMS config, or the test config when left out.
  * @param logger - The logger.
  * @returns The step's output.
  */
@@ -55,7 +55,7 @@ const runStep = async (
   logger = { warn: jest.fn() }
 ): Promise<DocumentRow> => {
   const dependencies: Record<string, unknown> = {
-    [CMS_MODULE]: { getConfig: () => config ?? buildTestConfig() },
+    [CMS_MODULE]: buildTestCmsModule(config ?? buildTestConfig()),
     [ContainerRegistrationKeys.QUERY]: query,
     [ContainerRegistrationKeys.LOGGER]: logger,
   }
@@ -67,15 +67,7 @@ const runStep = async (
       throw new Error(`Unexpected dependency: ${registrationName}`)
     }),
   }
-  let step = getCmsDocumentStep
-
-  if (config) {
-    jest.isolateModules(() => {
-      step = require("../get-cms-document").getCmsDocumentStep
-    })
-  }
-
-  const invoke = step as unknown as (
+  const invoke = getCmsDocumentStep as unknown as (
     stepInput: GetCmsDocumentInput,
     context: { container: typeof container }
   ) => Promise<{ output: DocumentRow }>

@@ -1,4 +1,4 @@
-import type { FieldKind } from "../../../../../lib/field/types/field"
+import type { FieldKind } from "../../../../../lib/field/admin-shared"
 import { formatPlainText } from "../../../../../shared/rich-text/utils/format-plain-text"
 import type { RichTextDocument } from "../../../../../shared/rich-text/types/document"
 import { isEmptyValue } from "./is-empty-value"

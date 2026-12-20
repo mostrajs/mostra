@@ -1,5 +1,5 @@
-import type { RegistryCollection } from "../../collection/types/collection"
-import type { DocumentSubmission } from "../types/document-write"
+import type { RegistryCollection } from "../../collection"
+import type { DocumentSubmission } from "../admin-shared/types/document-write"
 import { prepareStoredValues } from "./prepare-stored-values"
 import { prepareManyToManyWrite } from "../relations/prepare-many-to-many-write"
 

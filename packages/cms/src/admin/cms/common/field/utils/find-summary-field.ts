@@ -1,5 +1,5 @@
-import type { ClientBlock } from "../../../../../lib/block/types/block"
-import type { Field } from "../../../../../lib/field/types/field"
+import type { ClientBlock } from "../../../../../lib/block/admin-shared"
+import type { Field } from "../../../../../lib/field/admin-shared"
 
 /**
  * Finds the field whose value names a block where its fields are not shown: its first editable text

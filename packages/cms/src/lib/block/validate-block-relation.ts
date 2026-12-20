@@ -1,6 +1,6 @@
-import { AREA_PATH } from "../area/constants/config-path"
-import { buildConfigError } from "../config/build-config-error"
-import type { ModelDescription } from "../model/types/model-description"
+import { AREA_PATH } from "../area"
+import { buildConfigError } from "../config"
+import type { ModelDescription } from "../model"
 
 /**
  * Checks the area model's `hasMany` to a block type and its cascade; the block's `mostra_area` back is checked

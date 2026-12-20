@@ -1,40 +1,41 @@
-import { formatContentTypePath } from "../config/utils/format-content-type-path"
-import { AREA_RELATION } from "../area/constants/area-relations"
-import { prepareAreas } from "../area/definition/prepare-areas"
-import { prepareLabels } from "../config/prepare-labels"
-import { prepareFields } from "../field/definition/prepare-fields"
-import { validateColumnNames } from "../model/validate-column-names"
-import { validateColumnTypes } from "../model/validate-column-types"
-import { validateDmlModel } from "../model/validate-dml-model"
-import { describeModel } from "../model/describe-model"
-import type { ModelDescription } from "../model/types/model-description"
-import type { RegistryBlock } from "./types/block"
+import {
+  formatContentTypePath,
+  prepareLabels,
+  type BlockConfig,
+  type ConfigContext,
+} from "../config"
+import { AREA_RELATION, prepareAreas } from "../area"
+import { prepareFields } from "../field"
+import {
+  validateColumnNames,
+  validateColumnTypes,
+  validateDmlModel,
+  describeModel,
+  type ModelDescription,
+} from "../model"
+import type { RegistryBlock } from "./admin-shared/types/block"
+import { BLOCK_COLUMNS, BLOCK_COLUMN_TYPES } from "./constants/block-columns"
 import { prepareBlockSections } from "./prepare-block-sections"
+import { validateBlockAreasKey } from "./validate-block-areas-key"
 import { validateBlockFields } from "./validate-block-fields"
 import { validateBlockRelation } from "./validate-block-relation"
-import { BLOCK_COLUMNS, BLOCK_COLUMN_TYPES } from "./constants/block-columns"
-import type { BlockConfig } from "../config/types/block"
-import type { FieldDefaults } from "../field/types/field-defaults"
-import { validateBlockAreasKey } from "./validate-block-areas-key"
 
 /**
  * Describes a block type from its model and checks the config against it, its texts prepared.
  *
  * @param config - The block's config.
  * @param areaModel - The area model.
- * @param blocks - The config's block types, which its areas may allow.
- * @param fieldDefaults - What the config gives every field.
- * @param translationNs - The config's `admin.translationNs`, which its texts' `t` takes.
+ * @param context - The values every content type of the config reads: the block types its areas may
+ * allow, what it gives every field, and its `admin.translationNs`, which a text's `t` takes.
  * @returns The block type.
  * @throws At the first problem of the model or the config.
  */
 export const prepareBlock = (
   config: BlockConfig,
   areaModel: ModelDescription,
-  blocks: BlockConfig[],
-  fieldDefaults: FieldDefaults,
-  translationNs: string | undefined
+  context: ConfigContext
 ): RegistryBlock => {
+  const { blocks, fieldDefaults, translationNs } = context
   const path = formatContentTypePath("block", config.slug)
 
   validateDmlModel(config.model, path)

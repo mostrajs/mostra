@@ -1,6 +1,5 @@
 import type { RouteWalk } from "../types/route-walk"
-import { buildConfigError } from "../../config/build-config-error"
-import type { Route } from "../../config/types/route"
+import { buildConfigError, type Route } from "../../config"
 import { validateRoute } from "./validate-route"
 
 /**

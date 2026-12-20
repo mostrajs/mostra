@@ -1,7 +1,9 @@
-import type { CollectionStoreConfig } from "../../config/types/collection"
-import type { RegistryArea } from "../../area/types/area"
-import { buildConfigError } from "../../config/build-config-error"
-import { isPositiveWholeNumber } from "../../config/utils/is-positive-whole-number"
+import {
+  type CollectionStoreConfig,
+  buildConfigError,
+  isPositiveWholeNumber,
+} from "../../config"
+import type { RegistryArea } from "../../area"
 import { STORE_PAGE_SIZE_MAX } from "../constants/store-query"
 
 /**

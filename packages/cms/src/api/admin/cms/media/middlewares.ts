@@ -8,7 +8,8 @@ import {
 import { MedusaError } from "@medusajs/framework/utils"
 // The multipart parser Medusa uses for its own `/admin/uploads`; it ships with `@medusajs/medusa`.
 import multer from "multer"
-import { getMediaProvider } from "../../../../lib/registry/container/get-media-provider"
+import { CMS_MODULE } from "../../../../modules/cms"
+import type CmsModuleService from "../../../../modules/cms/service"
 import { listCmsMediaQueryConfig } from "./query-config"
 import { AdminGetCmsMediaParams } from "./validators"
 
@@ -22,7 +23,7 @@ import { AdminGetCmsMediaParams } from "./validators"
  * @param next - Continues the chain, or hands it the error: `NOT_ALLOWED` without a media provider,
  * `INVALID_DATA` for a file over the limit or a body the parser refuses.
  */
-const receiveMediaFile = (
+const receiveMediaFile = async (
   req: MedusaRequest,
   res: MedusaResponse,
   next: MedusaNextFunction
@@ -30,7 +31,10 @@ const receiveMediaFile = (
   let maxFileSize: number
 
   try {
-    maxFileSize = getMediaProvider(req.scope).maxFileSize
+    const cms = req.scope.resolve<CmsModuleService>(CMS_MODULE)
+    const provider = await cms.buildMediaProvider(req.scope)
+
+    maxFileSize = provider.maxFileSize
   } catch (error) {
     return next(error)
   }

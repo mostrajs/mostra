@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "../../config/types/collection"
+import type { CollectionConfig } from "../../config"
 import { validateTableField } from "./validate-table-field"
 import { validateTable } from "./validate-table"
 

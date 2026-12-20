@@ -1,4 +1,4 @@
-import type { RegistryField } from "../../types/field"
+import type { RegistryField } from "../../admin-shared/types/field"
 
 /**
  * Lists the JSON Schema types a schema of a field may describe: the type of the value the plugin hands

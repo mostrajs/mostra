@@ -1,4 +1,4 @@
-import type { Field } from "../../../field/types/field"
+import type { Field } from "../../../field/admin-shared/types/field"
 import { listStoreColumns } from "../list-store-columns"
 
 /**

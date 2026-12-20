@@ -1,5 +1,4 @@
-import { buildConfigError } from "../../config/build-config-error"
-import { isPositiveWholeNumber } from "../../config/utils/is-positive-whole-number"
+import { buildConfigError, isPositiveWholeNumber } from "../../config"
 
 /**
  * Checks how deep a document's areas can nest: a positive whole number.

@@ -1,9 +1,6 @@
-import type {
-  CollectionRelation,
-  RegistryCollection,
-} from "../../collection/types/collection"
+import type { CollectionRelation, RegistryCollection } from "../../collection"
 import type { StoreSelection } from "../types/store-selection"
-import type { Registry } from "../../registry/types/registry"
+import type { Registry } from "../../registry"
 import { pushAreaPath } from "./utils/push-area-path"
 import { pushRelationPath } from "./utils/push-relation-path"
 

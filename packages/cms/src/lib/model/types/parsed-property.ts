@@ -1,6 +1,6 @@
 import type { RelationshipMetadata } from "@medusajs/framework/types"
-import type { RelationType } from "./model-description"
-import type { DmlModel } from "../../config/types/content-type"
+import type { RelationType } from "../admin-shared/types/model-description"
+import type { DmlModel } from "../../config"
 
 export type ParsedProperty = {
   fieldName: string

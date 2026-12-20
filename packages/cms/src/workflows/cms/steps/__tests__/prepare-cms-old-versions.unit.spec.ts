@@ -1,5 +1,6 @@
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { CMS_MODULE } from "../../../../modules/cms"
+import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import {
   type PrepareCmsOldVersionsInput,
   prepareCmsOldVersionsStep,
@@ -49,7 +50,7 @@ const runStep = async (versions: CmsVersionRecord[], max?: number) => {
   const container = {
     resolve: jest.fn((registrationName: string) => {
       if (registrationName === CMS_MODULE) {
-        return { getConfig: () => config }
+        return buildTestCmsModule(config)
       }
       throw new Error(`Unexpected dependency: ${registrationName}`)
     }),

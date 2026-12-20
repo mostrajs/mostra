@@ -1,5 +1,5 @@
-import type { RegistryMedia } from "./types/media"
-import type { MediaConfig } from "../config/types/media"
+import type { RegistryMedia } from "./admin-shared/types/media"
+import type { MediaConfig } from "../config"
 import { validateMediaProvider } from "./validate-media-provider"
 
 /**

@@ -1,5 +1,5 @@
-import type { ClientCollection } from "../../../../../lib/collection/types/collection"
-import type { RegistryRoute } from "../../../../../lib/registry/types/route"
+import type { ClientCollection } from "../../../../../lib/collection/admin-shared"
+import type { RegistryRoute } from "../../../../../lib/registry/admin-shared"
 import { buildPath } from "./build-path"
 import { formatCollectionPageLabel } from "./format-collection-page-label"
 

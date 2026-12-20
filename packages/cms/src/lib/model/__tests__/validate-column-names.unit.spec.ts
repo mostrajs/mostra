@@ -1,6 +1,6 @@
 import { model } from "@medusajs/framework/utils"
 import { TestRecipe, TestSection, TestStep } from "../../__tests__/fixtures"
-import type { DmlModel } from "../../config/types/content-type"
+import type { DmlModel } from "../../config/admin-shared/types/content-type"
 import { describeModel } from "../describe-model"
 import { validateColumnNames } from "../validate-column-names"
 

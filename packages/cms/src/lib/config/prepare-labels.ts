@@ -1,6 +1,6 @@
 import { prepareConfigText } from "./prepare-config-text"
-import type { ClientText } from "./types/text"
-import type { Labels } from "./types/content-type"
+import type { ClientText } from "./admin-shared/types/text"
+import type { Labels } from "./admin-shared/types/content-type"
 import { validateLabels } from "./validate-labels"
 
 /**

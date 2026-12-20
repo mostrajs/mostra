@@ -3,7 +3,7 @@ import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { findDocumentErrors } from "../find-document-errors"
 import type { Config } from "../../../config/types/config"
-import type { DocumentSchemaOptions } from "../build-document-schema"
+import type { DocumentSchemaOptions } from "../../admin-shared/schema/build-document-schema"
 
 /** A callout's body: a rich text document of one paragraph. */
 const STIR = {

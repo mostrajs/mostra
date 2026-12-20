@@ -1,4 +1,4 @@
-import type { Media, MediaStore } from "../../../media-provider/types/media"
+import type { Media, MediaStore } from "../../../media-provider"
 import type { MediaRecords } from "../../types/media-read"
 import { findMediaRecord } from "./find-media-record"
 

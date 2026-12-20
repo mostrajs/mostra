@@ -1,7 +1,7 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
-import type { LayoutSectionConfig } from "../../../config/types/layout"
-import type { CollectionConfig } from "../../../config/types/collection"
+import type { LayoutSectionConfig } from "../../../config/admin-shared/types/layout"
+import type { CollectionConfig } from "../../../config/admin-shared/types/collection"
 import { buildChangedConfig } from "../../../__tests__/utils/build-changed-config"
 import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
 

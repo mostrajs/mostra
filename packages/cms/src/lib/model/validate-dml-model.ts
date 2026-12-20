@@ -1,6 +1,5 @@
 import { DmlEntity } from "@medusajs/framework/utils"
-import { buildConfigError } from "../config/build-config-error"
-import type { DmlModel } from "../config/types/content-type"
+import { buildConfigError, type DmlModel } from "../config"
 
 /**
  * Checks that a config's `model` is a DML model, as `model.define()` returns it.

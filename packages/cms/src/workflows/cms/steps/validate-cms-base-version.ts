@@ -1,6 +1,6 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { formatStaleVersionMessage } from "../../../lib/document/version/stale-version"
+import { formatStaleVersionMessage } from "../../../lib/document"
 import type { CmsVersionRecord } from "../types/version-record"
 
 export type ValidateCmsBaseVersionInput = {

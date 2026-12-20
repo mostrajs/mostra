@@ -1,9 +1,11 @@
-import type { AreaConfig } from "../../config/types/area"
-import type { ModelDescription } from "../../model/types/model-description"
-import type { BlockConfig } from "../../config/types/block"
-import { buildConfigError } from "../../config/build-config-error"
-import { RESERVED_PREFIX } from "../../config/constants/reserved-prefix"
-import { isPositiveWholeNumber } from "../../config/utils/is-positive-whole-number"
+import {
+  type AreaConfig,
+  type BlockConfig,
+  buildConfigError,
+  RESERVED_PREFIX,
+  isPositiveWholeNumber,
+} from "../../config"
+import type { ModelDescription } from "../../model"
 
 /**
  * Checks how many blocks an area takes: `minRows` and `maxRows`, each a whole number from 1 when given, and

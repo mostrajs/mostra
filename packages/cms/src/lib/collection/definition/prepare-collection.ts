@@ -1,44 +1,46 @@
-import { formatContentTypePath } from "../../config/utils/format-content-type-path"
-import { AREAS_RELATION } from "../../area/constants/area-relations"
-import { prepareAreas } from "../../area/definition/prepare-areas"
-import { prepareConfigText } from "../../config/prepare-config-text"
-import { prepareLabels } from "../../config/prepare-labels"
-import { validateAreaLink } from "../../area/model/validate-area-link"
-import { listValidationScopes } from "../../layout/validation-scope/list-validation-scopes"
-import { prepareFieldSections } from "../../layout/sections/prepare-field-sections"
-import { isRequiredByModel } from "../../field/required/utils/is-required-by-model"
-import { prepareFields } from "../../field/definition/prepare-fields"
-import { prepareLiveFields } from "../../field/definition/prepare-live-fields"
+import {
+  formatContentTypePath,
+  prepareConfigText,
+  prepareLabels,
+  type CollectionConfig,
+  type ConfigContext,
+} from "../../config"
+import { AREAS_RELATION, prepareAreas, validateAreaLink } from "../../area"
+import { listValidationScopes, prepareFieldSections } from "../../layout"
+import {
+  isRequiredByModel,
+  prepareFields,
+  prepareLiveFields,
+} from "../../field"
 import { validateStatusColumn } from "../columns/validate-status-column"
-import { listStoreColumns } from "../store/list-store-columns"
 import { prepareCollectionTable } from "../table/prepare-collection-table"
 import { buildAdminListFilters } from "../table/build-admin-list-filters"
 import { validateRelationshipTargets } from "./validate-relationship-targets"
-import { buildIdsKeyRelations } from "./build-ids-key-relations"
 import { buildCollectionRelations } from "./build-collection-relations"
 import { validateSingleton } from "../singleton/validate-singleton"
 import { prepareEditMode } from "../edit-mode/prepare-edit-mode"
 import { listEditPlaces } from "../edit-mode/list-edit-places"
 import { validateDocumentScope } from "../validation-scope/validate-document-scope"
-import { validateFirstSaveColumns } from "../singleton/validate-first-save-columns"
 import { validateSectionEdits } from "../edit-mode/validate-section-edits"
 import { prepareScopeMode } from "../validation-scope/prepare-scope-mode"
 import { validateScopeRules } from "../validation-scope/validate-scope-rules"
 import { validateTableColumns } from "../table/validate-table-columns"
-import { validateColumnNames } from "../../model/validate-column-names"
-import { validateColumnTypes } from "../../model/validate-column-types"
-import { validateDmlModel } from "../../model/validate-dml-model"
-import { describeModel } from "../../model/describe-model"
-import type { ModelDescription } from "../../model/types/model-description"
-import type { PreparedCollection } from "../types/collection"
+import {
+  validateColumnNames,
+  validateColumnTypes,
+  validateDmlModel,
+  describeModel,
+  type ModelDescription,
+} from "../../model"
+import type { PreparedCollection } from "../admin-shared/types/collection"
 import {
   DOCUMENT_COLUMNS,
   DOCUMENT_COLUMN_TYPES,
 } from "../constants/document-columns"
-import type { CollectionConfig } from "../../config/types/collection"
-import type { BlockConfig } from "../../config/types/block"
 import { NON_SCALAR_TYPES } from "../constants/table"
-import type { FieldDefaults } from "../../field/types/field-defaults"
+import { listStoreColumns } from "../store/list-store-columns"
+import { validateFirstSaveColumns } from "../singleton/validate-first-save-columns"
+import { buildIdsKeyRelations } from "./build-ids-key-relations"
 
 /**
  * Describes a collection from its model and checks the config against it, its texts prepared. Its store
@@ -47,21 +49,18 @@ import type { FieldDefaults } from "../../field/types/field-defaults"
  *
  * @param config - The collection's config.
  * @param areaModel - The area model, `undefined` for a config with no areas.
- * @param blocks - The config's block types, which its areas may allow.
- * @param fieldDefaults - What the config gives every field.
- * @param collections - Every collection's config, in config order, which its relationships name.
- * @param translationNs - The config's `admin.translationNs`, which its texts' `t` takes.
+ * @param context - The values every content type of the config reads: the block types its areas may
+ * allow, every collection's config, which its relationships name, what it gives every field, and its
+ * `admin.translationNs`, which a text's `t` takes.
  * @returns The collection.
  * @throws At the first problem of the model or the config.
  */
 export const prepareCollection = (
   config: CollectionConfig,
   areaModel: ModelDescription | undefined,
-  blocks: BlockConfig[],
-  fieldDefaults: FieldDefaults,
-  collections: CollectionConfig[],
-  translationNs: string | undefined
+  context: ConfigContext
 ): Omit<PreparedCollection, "storeQuery"> => {
+  const { blocks, collections, fieldDefaults, translationNs } = context
   const path = formatContentTypePath("collection", config.slug)
 
   validateDmlModel(config.model, path)

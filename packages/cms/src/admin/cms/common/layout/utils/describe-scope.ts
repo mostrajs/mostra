@@ -1,8 +1,7 @@
-import type { ClientCollection } from "../../../../../lib/collection/types/collection"
-import { isFilled } from "../../../../../lib/field/utils/is-filled"
-import { isEmptyScope } from "../../../../../lib/document/validation-scope/is-empty-scope"
-import type { Field } from "../../../../../lib/field/types/field"
-import type { ValidationScope } from "../../../../../lib/layout/types/validation-scope"
+import type { ClientCollection } from "../../../../../lib/collection/admin-shared"
+import { isFilled, type Field } from "../../../../../lib/field/admin-shared"
+import { isEmptyScope } from "../../../../../lib/document/admin-shared"
+import type { ValidationScope } from "../../../../../lib/layout/admin-shared"
 import type { LayoutPartState } from "../../../../components/manager-form-fields/layout/types/layout-part"
 
 /**

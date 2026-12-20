@@ -1,10 +1,9 @@
-import { listPublicFields } from "../../field/definition/list-public-fields"
+import { listPublicFields, type RegistryField } from "../../field"
 import {
   DOCUMENT_AUTHORSHIP_COLUMNS,
   DOCUMENT_STORE_COLUMNS,
 } from "../constants/document-columns"
-import type { RegistryField } from "../../field/types/field"
-import type { StoreColumns } from "../types/store-query"
+import type { StoreColumns } from "../admin-shared/types/store-query"
 
 /**
  * Lists a collection's columns the store answers. By default: the document's own, with its status and

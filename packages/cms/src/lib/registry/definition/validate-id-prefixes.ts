@@ -1,9 +1,7 @@
-import { AREA_PATH } from "../../area/constants/config-path"
-import { buildConfigError } from "../../config/build-config-error"
-import { formatContentTypePath } from "../../config/utils/format-content-type-path"
-import type { RegistryBlock } from "../../block/types/block"
-import type { RegistryCollection } from "../../collection/types/collection"
-import type { RegistryAreaModel } from "../../area/types/area-model"
+import { AREA_PATH, type RegistryAreaModel } from "../../area"
+import { buildConfigError, formatContentTypePath } from "../../config"
+import type { RegistryBlock } from "../../block"
+import type { RegistryCollection } from "../../collection"
 
 /**
  * Checks that every registered model has an id prefix, and that no two share one, since the write

@@ -1,4 +1,4 @@
-import type { SubmittedBlock } from "../../../lib/document/types/document-write"
+import type { SubmittedBlock } from "../../../lib/document"
 /**
  * A document ready for validation: the editor's values and areas, with the values the plugin added, and
  * the authorship the plugin stamps.

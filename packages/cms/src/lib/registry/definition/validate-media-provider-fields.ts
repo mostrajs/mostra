@@ -1,8 +1,7 @@
 import { formatWordList } from "../../../shared/message/format-word-list"
-import { buildConfigError } from "../../config/build-config-error"
-import type { RegistryField } from "../../field/types/field"
-import { isMediaField } from "../../field/utils/is-media-field"
-import type { RegistryMedia } from "../../media/types/media"
+import { buildConfigError } from "../../config"
+import { type RegistryField, isMediaField } from "../../field"
+import type { RegistryMedia } from "../../media"
 
 /**
  * Checks every media field against the config's provider: there must be one, and it must read back

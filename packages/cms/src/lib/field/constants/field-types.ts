@@ -1,5 +1,5 @@
-import type { FieldKind } from "../types/field"
-import type { FieldConfig } from "../../config/types/field"
+import type { FieldKind } from "../admin-shared/types/field"
+import type { FieldConfig } from "../../config"
 
 /** Per field type, the kind of field it makes and the column data types it may sit on. */
 export const FIELD_TYPES: Record<

@@ -1,11 +1,10 @@
 import { z } from "@medusajs/framework/zod"
-import { buildConfigError } from "../../config/build-config-error"
-import type { FieldConfig } from "../../config/types/field"
-import type { ModelColumn } from "../../model/types/model-description"
-import { buildValueSchema } from "../schema/build-value-schema"
+import { buildConfigError, type FieldConfig } from "../../config"
+import type { ModelColumn } from "../../model"
+import { buildValueSchema } from "../admin-shared/schema/build-value-schema"
 import { DEFAULT_VALUE_TYPES } from "../constants/field-types"
-import { isFilled } from "../utils/is-filled"
-import type { RegistryField } from "../types/field"
+import { isFilled } from "../admin-shared/utils/is-filled"
+import type { RegistryField } from "../admin-shared/types/field"
 
 /**
  * Checks a field's `defaultValue` as a save would check it. The field's type takes one, and its column is not

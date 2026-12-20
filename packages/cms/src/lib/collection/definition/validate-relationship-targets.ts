@@ -1,8 +1,10 @@
-import { buildConfigError } from "../../config/build-config-error"
-import type { RegistryField } from "../../field/types/field"
-import type { ModelDescription } from "../../model/types/model-description"
-import type { CollectionConfig } from "../../config/types/collection"
-import type { BlockConfig } from "../../config/types/block"
+import {
+  buildConfigError,
+  type CollectionConfig,
+  type BlockConfig,
+} from "../../config"
+import type { RegistryField } from "../../field"
+import type { ModelDescription } from "../../model"
 
 /**
  * Checks a collection's relations against the other collections: each relationship field's

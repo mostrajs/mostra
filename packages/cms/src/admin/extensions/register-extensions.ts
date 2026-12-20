@@ -1,6 +1,6 @@
 import { defineBuiltInOptionsHook } from "../../admin-extensions/registry"
 import type { OptionsHook } from "../../admin-extensions/types/options-hook"
-import { BUILT_IN_OPTIONS_HOOKS } from "../../lib/field/constants/built-in-options-hooks"
+import { BUILT_IN_OPTIONS_HOOKS } from "../../lib/field/admin-shared"
 import { useProductCategoryOptions } from "./options-hooks/use-product-category-options"
 import { useProductOptions } from "./options-hooks/use-product-options"
 

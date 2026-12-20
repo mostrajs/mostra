@@ -1,5 +1,5 @@
-import type { FieldConfig } from "../../../config/types/field"
-import type { ModelColumn } from "../../../model/types/model-description"
+import type { FieldConfig } from "../../../config"
+import type { ModelColumn } from "../../../model"
 
 /**
  * Tells whether a column needs a value that nothing but the document gives: it is not nullable and has

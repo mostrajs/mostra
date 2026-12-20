@@ -1,5 +1,5 @@
-import type { LayoutSectionConfig } from "../../../config/types/layout"
-import type { ClientText } from "../../../config/types/text"
+import type { LayoutSectionConfig } from "../../../config/admin-shared/types/layout"
+import type { ClientText } from "../../../config/admin-shared/types/text"
 import { listEditPlaces } from "../list-edit-places"
 
 const sections: Pick<LayoutSectionConfig<ClientText>, "fields" | "areas">[] = [

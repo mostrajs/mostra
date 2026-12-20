@@ -1,5 +1,5 @@
 import { buildHeaderActions } from "../build-header-actions"
-import type { CollectionAction } from "../../../../../../lib/config/types/collection"
+import type { CollectionAction } from "../../../../../../lib/config/admin-shared/types/collection"
 
 /**
  * Builds a collection as far as the util reads it, on a route of its own.

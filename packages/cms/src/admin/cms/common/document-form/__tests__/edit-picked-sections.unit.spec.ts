@@ -1,5 +1,5 @@
 import { buildTestConfig } from "../../../../../lib/__tests__/fixtures"
-import type { ClientCollection } from "../../../../../lib/collection/types/collection"
+import type { ClientCollection } from "../../../../../lib/collection/admin-shared/types/collection"
 import { pickChangedScopes } from "../utils/pick-changed-scopes"
 import { pickFormSections } from "../utils/pick-form-sections"
 import { buildEditDefaults } from "../utils/build-edit-defaults"

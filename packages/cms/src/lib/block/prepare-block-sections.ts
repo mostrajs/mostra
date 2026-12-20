@@ -1,9 +1,10 @@
-import { validateFieldSections } from "../layout/sections/validate-field-sections"
-import { validateSectionScopes } from "../layout/validation-scope/validate-section-scopes"
-import { prepareLayoutTexts } from "../layout/texts/prepare-layout-texts"
-import type { RegistryField } from "../field/types/field"
-import type { ClientText } from "../config/types/text"
-import type { LayoutBlockSectionConfig } from "../config/types/layout"
+import {
+  validateFieldSections,
+  validateSectionScopes,
+  prepareLayoutTexts,
+} from "../layout"
+import type { RegistryField } from "../field"
+import type { ClientText, LayoutBlockSectionConfig } from "../config"
 import { validateBlockSectionKeys } from "./validate-block-section-keys"
 
 /**

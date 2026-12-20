@@ -1,5 +1,4 @@
-import type { TableConfig } from "../../config/types/table"
-import type { CollectionConfig } from "../../config/types/collection"
+import type { TableConfig, CollectionConfig } from "../../config"
 import { validateColumnList } from "./validate-column-list"
 import { validateSortAndPageSize } from "./validate-sort-and-page-size"
 import { validateTableFilters } from "./validate-table-filters"

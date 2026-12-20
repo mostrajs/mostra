@@ -1,4 +1,4 @@
-import type { TableColumn } from "../../../config/types/table"
+import type { TableColumn } from "../../../config"
 import { SORTABLE_SYSTEM_COLUMNS } from "../../constants/document-columns"
 
 /**

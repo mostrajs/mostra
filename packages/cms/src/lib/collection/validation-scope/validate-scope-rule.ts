@@ -1,9 +1,7 @@
-import type { ValidationKey } from "../../field/types/field-schemas"
-import type { ModelValidation } from "../../config/types/content-type"
-import type { ValidationScope } from "../../layout/types/validation-scope"
-import { isReadableByRule } from "../../field/server-validation/utils/is-readable-by-rule"
+import { type ValidationKey, isReadableByRule } from "../../field"
+import { type ModelValidation, buildConfigError } from "../../config"
+import type { ValidationScope } from "../../layout"
 import { z } from "@medusajs/framework/zod"
-import { buildConfigError } from "../../config/build-config-error"
 
 /**
  * Checks one of a singleton's rules: when it reads fields of several validation scopes, it runs with `null`

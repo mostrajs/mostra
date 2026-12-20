@@ -1,8 +1,8 @@
-import { buildConfigError } from "../../config/build-config-error"
+import { buildConfigError } from "../../config"
 import { describeInputJsonSchema } from "./utils/describe-input-json-schema"
 import { isZodSchema } from "./utils/is-zod-schema"
-import type { RegistryField } from "../types/field"
-import type { ValidationKey } from "../types/field-schemas"
+import type { RegistryField } from "../admin-shared/types/field"
+import type { ValidationKey } from "../admin-shared/types/field-schemas"
 import { listSchemaTypes } from "./utils/list-schema-types"
 import { findSchemaValueType } from "./utils/find-schema-value-type"
 

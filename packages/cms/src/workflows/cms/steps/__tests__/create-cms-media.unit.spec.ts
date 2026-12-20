@@ -1,7 +1,9 @@
 import { Modules } from "@medusajs/framework/utils"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
-import type { Media } from "../../../../lib/media-provider/types/media"
+import { FileMediaProvider } from "../../../../lib/media-provider/file-media-provider"
+import type { Media } from "../../../../lib/media-provider/admin-shared/types/media"
 import { CMS_MODULE } from "../../../../modules/cms"
+import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import {
   type CreateCmsMediaInput,
   createCmsMediaStep,
@@ -47,7 +49,7 @@ const buildContainer = () => {
     deleteFiles: jest.fn(async () => undefined),
   }
   const dependencies: Record<string, unknown> = {
-    [CMS_MODULE]: { getConfig: () => buildTestConfig() },
+    [CMS_MODULE]: buildTestCmsModule(buildTestConfig()),
     [Modules.FILE]: fileModule,
   }
   const container = {
@@ -128,35 +130,25 @@ describe("createCmsMediaStep", () => {
 
   describe("with the provider's mimeTypes", () => {
     /**
-     * Loads the step afresh over a config whose provider takes images only, as the registry is built
-     * once per module load.
+     * Builds the step's invoke over a config whose provider takes images only.
      *
      * @returns The step's invoke.
      */
-    const loadImagesOnlyInvoke = (): typeof invoke => {
-      let step: unknown
-      let FileMediaProvider: unknown
-
-      jest.isolateModules(() => {
-        ;({ FileMediaProvider } = require("../../../../lib"))
-        step = require("../create-cms-media").createCmsMediaStep
-      })
-
+    const buildImagesOnlyInvoke = (): typeof invoke => {
       const config = buildTestConfig()
       config.media = {
         provider: {
-          resolve: FileMediaProvider as never,
+          resolve: FileMediaProvider,
           options: { mimeTypes: ["image/*"] },
         },
       }
+      const cms = buildTestCmsModule(config)
 
       return (input, { container }) =>
-        (step as [typeof invoke])[0](input, {
+        invoke(input, {
           container: {
             resolve: (name: string) =>
-              name === CMS_MODULE
-                ? { getConfig: () => config }
-                : container.resolve(name),
+              name === CMS_MODULE ? cms : container.resolve(name),
           },
         })
     }
@@ -164,7 +156,7 @@ describe("createCmsMediaStep", () => {
     it("stores a file whose type a wildcard matches", async () => {
       const { container, fileModule } = buildContainer()
 
-      await loadImagesOnlyInvoke()(
+      await buildImagesOnlyInvoke()(
         {
           filename: "photo.png",
           mimeType: "image/png",
@@ -180,7 +172,7 @@ describe("createCmsMediaStep", () => {
       const { container, fileModule } = buildContainer()
 
       await expect(
-        loadImagesOnlyInvoke()(
+        buildImagesOnlyInvoke()(
           {
             filename: "terms.pdf",
             mimeType: "application/pdf",

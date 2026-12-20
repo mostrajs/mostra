@@ -1,5 +1,5 @@
-import type { RegistryField } from "../../field/types/field"
-import type { ModelDescription } from "../../model/types/model-description"
+import type { RegistryField } from "../../field"
+import type { ModelDescription } from "../../model"
 
 /**
  * Builds the map from each `manyToMany` field's key of ids to the relation it writes and reads, e.g.

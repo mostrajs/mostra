@@ -1,6 +1,7 @@
 import { z } from "@medusajs/framework/zod"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { CMS_MODULE } from "../../../../modules/cms"
+import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import {
   type PrepareCmsDocumentInputInput,
   type PrepareCmsDocumentInputOutput,
@@ -41,8 +42,7 @@ const LEFT_OUT = {
  *
  * @param document - The submitted values.
  * @param taken - The unique values live recipes hold.
- * @param config - The CMS config; the step is loaded on its own when one is given, because the
- * registry is built once per module load.
+ * @param config - The CMS config, or the test config when left out.
  * @param stored - The stored document, for an edit.
  * @returns The step's output.
  */
@@ -55,21 +55,12 @@ const runStep = async (
   const container = {
     resolve: jest.fn((registrationName: string) => {
       if (registrationName === CMS_MODULE) {
-        return { getConfig: () => config ?? buildTestConfig() }
+        return buildTestCmsModule(config ?? buildTestConfig())
       }
       throw new Error(`Unexpected dependency: ${registrationName}`)
     }),
   }
-  let step = prepareCmsDocumentInputStep
-
-  if (config) {
-    jest.isolateModules(() => {
-      step =
-        require("../prepare-cms-document-input").prepareCmsDocumentInputStep
-    })
-  }
-
-  const invoke = step as unknown as (
+  const invoke = prepareCmsDocumentInputStep as unknown as (
     stepInput: PrepareCmsDocumentInputInput,
     context: { container: typeof container }
   ) => Promise<{ output: PrepareCmsDocumentInputOutput }>

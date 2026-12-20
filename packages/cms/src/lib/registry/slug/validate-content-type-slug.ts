@@ -1,4 +1,4 @@
-import { buildConfigError } from "../../config/build-config-error"
+import { buildConfigError } from "../../config"
 import { SNAKE_CASE } from "../constants/content-type-slug"
 
 /**

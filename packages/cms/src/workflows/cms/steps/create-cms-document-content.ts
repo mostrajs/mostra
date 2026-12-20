@@ -1,11 +1,8 @@
 import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { getCollection } from "../../../lib/registry/container/get-collection"
-import { getRegistry } from "../../../lib/registry/container/get-registry"
-import type {
-  DocumentWrite,
-  RowIds,
-} from "../../../lib/document/types/document-write"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
+import type { DocumentWrite, RowIds } from "../../../lib/document"
 
 export type CreateCmsDocumentContentInput = {
   /** The collection's slug. */
@@ -43,8 +40,9 @@ const listCreatedIds = (calls: DocumentWrite["create"]): RowIds =>
 export const createCmsDocumentContentStep = createStep(
   "create-cms-document-content",
   async (input: CreateCmsDocumentContentInput, { container }) => {
-    const { module } = getCollection(container, input.collection)
-    const service = container.resolve<Record<string, Write>>(module)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry } = await cms.getCollection(input.collection)
+    const service = container.resolve<Record<string, Write>>(registry.module)
 
     for (const [index, { key, rows }] of input.create.entries()) {
       try {
@@ -71,9 +69,9 @@ export const createCmsDocumentContentStep = createStep(
       return
     }
 
-    const service = container.resolve<Record<string, Write>>(
-      getRegistry(container).module
-    )
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { module } = await cms.getRegistry()
+    const service = container.resolve<Record<string, Write>>(module)
 
     for (const { key, ids } of [...createdIds].reverse()) {
       await service[`delete${pluralize(key)}`](ids)

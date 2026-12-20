@@ -1,8 +1,7 @@
-import type { RegistryCollection } from "../../collection/types/collection"
+import type { RegistryCollection } from "../../collection"
 import type { ReadPlacement } from "../types/read-placement"
-import type { Registry } from "../../registry/types/registry"
-import { isMediaField } from "../../field/utils/is-media-field"
-import { isRichTextField } from "../../field/utils/is-rich-text-field"
+import type { Registry } from "../../registry"
+import { isMediaField, isRichTextField } from "../../field"
 
 /**
  * Builds the placement of a related document for each relation of a collection to a registered collection:

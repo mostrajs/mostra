@@ -1,6 +1,7 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { getCollection } from "../../../lib/registry/container/get-collection"
-import type { DocumentWrite } from "../../../lib/document/types/document-write"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
+import type { DocumentWrite } from "../../../lib/document"
 import type { DocumentRow } from "../types/document"
 
 export type PrepareCmsUnpublishInput = {
@@ -17,7 +18,8 @@ export type PrepareCmsUnpublishInput = {
 export const prepareCmsUnpublishStep = createStep(
   "prepare-cms-unpublish",
   async (input: PrepareCmsUnpublishInput, { container }) => {
-    const { collection } = getCollection(container, input.collection)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { collection } = await cms.getCollection(input.collection)
 
     return new StepResponse<DocumentWrite>({
       create: [],

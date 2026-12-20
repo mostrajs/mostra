@@ -3,7 +3,7 @@ import {
   getFieldComponent,
   getFieldComponentLoader,
 } from "../../../../admin-extensions/registry"
-import type { Field } from "../../../../lib/field/types/field"
+import type { Field } from "../../../../lib/field/admin-shared"
 import {
   type KeyedItem,
   type LayoutComponentConfig,
