@@ -1,5 +1,5 @@
 ---
-"@mostrajs/cms": minor
+"@mostrajs/cms": patch
 ---
 
 A `relationship` field holds several documents through a `manyToMany`, and the Store API answers related documents in `fields` and filters a list by dates, `$and`, `$or`, and relations.
