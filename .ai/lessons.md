@@ -33,8 +33,11 @@ durable rule.
 
 - [A cascading restore brings back rows deleted earlier](lessons/a-cascading-restore-brings-back-rows-deleted-earlier.md) - area:backend; topic:dml,orm,workflows
 - [A generated list method searches with q](lessons/a-generated-list-method-searches-with-q.md) - area:backend; topic:dml,orm
+- [A generated list method puts Query's context into the where](lessons/a-generated-list-method-puts-query-context-into-the-where.md) - area:backend; topic:orm,dml
 - [A unique index violation answers 400, not 422](lessons/a-unique-index-violation-answers-400-not-422.md) - area:backend; topic:orm,validation
 - [A cycle of cascades makes every soft delete throw](lessons/a-cycle-of-cascades-makes-every-soft-delete-throw.md) - area:backend; topic:dml,orm
+- [applyAndAndOrOperators drops strict from the schema it merges](lessons/applyandandoroperators-drops-strict-from-the-schema-it-merges.md) - area:backend; topic:validation,api-routes
+- [createOperatorMap takes text operators on a date](lessons/createoperatormap-takes-text-operators-on-a-date.md) - module:cms; area:backend; topic:validation,api-routes
 - [An empty cached query result carries no tags](lessons/an-empty-cached-query-result-carries-no-tags.md) - area:backend; topic:caching
 - [A Query filter on a relation narrows the parents, not the relation](lessons/a-query-filter-on-a-relation-narrows-the-parents-not-the-relation.md) - area:backend; topic:orm
 - [A module service in a step hides its class statics](lessons/a-module-service-in-a-step-hides-its-class-statics.md) - area:backend; topic:workflows
@@ -43,11 +46,14 @@ durable rule.
 - [A migration snapshot is named after the module key](lessons/a-migration-snapshot-is-named-after-the-module-key.md) - area:backend; topic:dml,migrations
 - [Clear a cache key before rewriting it](lessons/clear-a-cache-key-before-rewriting-it.md) - area:backend; topic:caching
 - [The File Module's listFiles fails whole on one missing key](lessons/file-module-listfiles-fails-whole-on-one-missing-key.md) - module:cms; area:backend; topic:files,media
+- [isMedusaService answers undefined for a service class](lessons/ismedusaservice-answers-undefined-for-a-service-class.md) - area:backend,testing; topic:testing
 - [jsonb does not keep the order of keys](lessons/jsonb-does-not-keep-the-order-of-keys.md) - module:cms; area:backend; topic:database,orm
+- [Medusa drops a field outside allowed without a 400](lessons/medusa-drops-a-field-outside-allowed-without-a-400.md) - area:backend; topic:api-routes,validation
 - [Medusa loads models only from the top of the models folder](lessons/medusa-loads-models-only-from-the-top-of-the-models-folder.md) - area:backend; topic:dml
 - [Medusa toHandle keeps letters outside ASCII](lessons/medusa-tohandle-keeps-letters-outside-ascii.md) - area:backend; topic:validation
 - [MikroORM writes inserts before updates in one flush](lessons/mikro-orm-writes-inserts-before-updates-in-one-flush.md) - area:backend; topic:orm,database
 - [Module events invalidate the cache only after the workflow](lessons/module-events-invalidate-the-cache-only-after-the-workflow.md) - area:backend; topic:caching,workflows
+- [Two conditions on one relation in $and match separate rows](lessons/two-conditions-on-one-relation-in-and-match-separate-rows.md) - module:cms; area:backend; topic:orm
 - [Zod 4 runs an array's max on a text too](lessons/zod-array-max-also-runs-on-a-text.md) - module:cms; area:backend,admin; topic:validation
 - [Zod runs no refine once a field has a wrong type](lessons/zod-runs-no-refine-once-a-field-has-a-wrong-type.md) - module:cms; area:backend; topic:validation
 

@@ -2,6 +2,7 @@ import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { buildReadDocument } from "../../read-document/build-read-document"
 import { buildReadPlacement } from "../../read-document/build-read-placement"
+import { buildRelationPlacements } from "../../read-document/build-relation-placements"
 import { buildStoreDocument } from "../build-store-document"
 import { buildStoreSelection } from "../build-store-selection"
 import type { MediaRead } from "../../types/media-read"
@@ -90,12 +91,13 @@ const recipe = {
 }
 
 describe("buildStoreDocument", () => {
-  it("answers the public columns and every block in order, at any depth, without the CMS's own", () => {
+  it("answers the public columns and status and every block in order, at any depth, without the authorship or a block's place", () => {
     expect(buildStoreDocument(buildReadDocument(recipe, media), WHOLE)).toEqual(
       {
         id: "trec_1",
         title: "Soup",
         slug: "soup",
+        mostra_status: "published",
         mostra_published_at: "2026-11-18T10:00:00.000Z",
         updated_at: "2026-11-18T10:00:00.000Z",
         cover: buildMediaFile("cover.jpg"),
@@ -179,6 +181,67 @@ describe("buildStoreDocument", () => {
         buildSelection(["campaign.title"])
       )
     ).toEqual({ id: "trec_1", campaign: { id: "camp_1", title: "Spring" } })
+  })
+
+  it("answers each relation selected with the columns selected of its documents, their media and rich text read", () => {
+    const withRelations: MediaRead = {
+      ...media,
+      relations: buildRelationPlacements(registry, collection),
+    }
+    const stock = {
+      id: "trec_2",
+      title: "Stock",
+      mostra_status: "published",
+      mostra_published_at: "2026-11-17T10:00:00.000Z",
+      notes: "Skim",
+      cover: "cover.jpg",
+      summary: JSON.stringify(buildRichText("Clear")),
+      metadata: {},
+      ...SYSTEM,
+    }
+    const soup = {
+      id: "ttag_1",
+      name: "Soup",
+      mostra_status: "published",
+      mostra_published_at: "2026-11-16T10:00:00.000Z",
+      ...SYSTEM,
+    }
+    const document = buildStoreDocument(
+      buildReadDocument(
+        { ...recipe, related_recipe: stock, tags: [soup] },
+        withRelations
+      ),
+      buildSelection(["related_recipe.*", "tags.name"])
+    )
+
+    expect(document.related_recipe).toEqual({
+      id: "trec_2",
+      title: "Stock",
+      mostra_status: "published",
+      mostra_published_at: "2026-11-17T10:00:00.000Z",
+      updated_at: "2026-11-18T10:00:00.000Z",
+      cover: buildMediaFile("cover.jpg"),
+      summary: buildRichText("Clear"),
+      metadata: null,
+    })
+    expect(document.tags).toEqual([
+      {
+        id: "ttag_1",
+        name: "Soup",
+        mostra_status: "published",
+        mostra_published_at: "2026-11-16T10:00:00.000Z",
+        updated_at: "2026-11-18T10:00:00.000Z",
+      },
+    ])
+  })
+
+  it("answers null for a belongsTo without its document", () => {
+    expect(
+      buildStoreDocument(
+        buildReadDocument({ ...recipe, related_recipe: null }, media),
+        buildSelection(["related_recipe.title"])
+      )
+    ).toEqual({ id: "trec_1", related_recipe: null })
   })
 
   it.each([

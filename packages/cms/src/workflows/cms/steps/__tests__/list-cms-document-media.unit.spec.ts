@@ -99,6 +99,24 @@ describe("listCmsDocumentMediaStep", () => {
     expect(output.records.id.map(({ id }) => id)).toEqual(["deep.jpg"])
   })
 
+  it("reads the records of the related documents' media fields, and hands on where they hold media", async () => {
+    const { output } = await runStep([
+      {
+        related_recipe: { id: "trec_2", cover: "related.jpg" },
+        related_by: [{ id: "trec_3", gallery: ["by.png"] }],
+      },
+      { related_recipe: null, related_by: [] },
+    ])
+
+    expect(output.records.id.map(({ id }) => id)).toEqual([
+      "related.jpg",
+      "by.png",
+    ])
+    expect(
+      output.relations?.related_recipe.mediaFields.map(({ name }) => name)
+    ).toEqual(["cover", "gallery"])
+  })
+
   it("makes no call for documents without media values", async () => {
     const { output, retrieveFile } = await runStep([
       { title: "Soup", cover: null, sections: [] },

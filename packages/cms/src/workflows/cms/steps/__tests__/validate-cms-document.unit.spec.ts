@@ -789,6 +789,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
             "labels",
             "summary",
             "related_recipe_id",
+            "tag_ids",
           ],
         },
       ],

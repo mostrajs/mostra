@@ -66,6 +66,7 @@ src/
 │   ├── layout/      - the sections of a form, with their texts and validation scopes
 │   ├── document/    - a document's content: its schema, rows, areas, blocks, versions, media and relations
 │   ├── media/, media-provider/ - the media config, and the provider that stores the files
+│   ├── service/     - MostraService, the base class of a host's module service, and the Query context it reads
 │   └── model/, cache/ - the checks of a host's data model, and the cache tag of a collection
 ├── modules/cms/   - the module mostra_cms: holds the project's config and the versions' table
 ├── shared/        - pure helpers the plugin and a storefront both use; the ./shared entry

@@ -23,10 +23,33 @@ const FIELD_TYPES: Record<FieldKind, ManagerFormFieldType> = {
 }
 
 /**
+ * Tells whether a field holds several values its input chooses: a `multiple` combobox, or a relationship
+ * on a `manyToMany`.
+ *
+ * @param field - The field.
+ * @returns Whether its input takes several values.
+ */
+const isMultipleChoice = (field: Field): boolean =>
+  (field.kind === "combobox" || field.kind === "relationship") &&
+  field.multiple === true
+
+/**
+ * Describes the input of a field that no hook draws: the type of its kind, and for a relationship of
+ * several ids the chip input of a `text_list`.
+ *
+ * @param field - The field.
+ * @returns The input's type.
+ */
+const describeInputType = (field: Field): ManagerFormFieldType =>
+  field.kind === "relationship" && field.multiple
+    ? "chip-input"
+    : FIELD_TYPES[field.kind]
+
+/**
  * Describes a field for `ManagerFormField`. A combobox whose options a hook gives carries the hook the
  * host registered under its name, or none when nothing is registered; a relationship with a hook is
- * such a combobox, and one without is a text input of the id. A component node describes each of its
- * fields with it.
+ * such a combobox, and one without is a text input of the id, or a chip input of the ids on a
+ * `manyToMany`. A component node describes each of its fields with it.
  *
  * @param field - The field, as the collection or block type lists it.
  * @returns The field's description.
@@ -42,8 +65,7 @@ export const buildFieldConfig = (field: Field): ManagerFormFieldConfig => {
     required: field.required,
     options: listedOptions?.map(({ value, label }) => ({ value, name: label })),
     clearable: field.clearable,
-    ...(field.kind === "combobox" &&
-      field.multiple && { multiple: true, maxItems: field.max }),
+    ...(isMultipleChoice(field) && { multiple: true, maxItems: field.max }),
   }
 
   return {
@@ -53,7 +75,7 @@ export const buildFieldConfig = (field: Field): ManagerFormFieldConfig => {
         ? "textarea"
         : hookSource
           ? "combobox"
-          : FIELD_TYPES[field.kind],
+          : describeInputType(field),
     placeholderFrom: field.placeholderFrom,
     recommendedLength: field.recommendedLength,
     ...(hookSource && {

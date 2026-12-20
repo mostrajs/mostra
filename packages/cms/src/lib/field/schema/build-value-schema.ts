@@ -6,6 +6,7 @@ import { DEFAULT_LINK_POLICY } from "../../../shared/sanitize/constants/link-pol
 import { validateUrl } from "../../../shared/sanitize/validate-url"
 import { SLUG_FORMAT } from "../../../shared/slug/constants/slug-format"
 import { buildListSchema } from "./build-list-schema"
+import { buildRelationshipSchema } from "./build-relationship-schema"
 import { buildOptionSchema } from "../options/build-option-schema"
 import type { AnyField } from "../types/field"
 
@@ -69,11 +70,7 @@ export const buildValueSchema = (
         }
       )
     case "relationship":
-      // The Admin sends an emptied field as `null`. An empty id would reach the foreign key.
-      return buildTextSchema(z, { multiline: false }).refine(
-        (id) => id !== "",
-        { message: "Send null for no document, not an empty id" }
-      )
+      return buildRelationshipSchema(z, field)
     case "richtext":
       return z.unknown().superRefine((document, context) => {
         const [error] = validateDocument(document, {

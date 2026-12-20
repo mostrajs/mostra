@@ -63,7 +63,7 @@
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\"",
     "test:unit": "TEST_TYPE=unit jest --silent --runInBand",
-    "test:integration:http": "TEST_TYPE=integration:http NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit",
+    "test:integration:http": "TEST_TYPE=integration:http LOG_LEVEL=error NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit",
     "test:integration:modules": "TEST_TYPE=integration:modules NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit",
     "test:admin": "playwright test --config integration-tests/admin/playwright.config.ts",
     "test:admin:report": "playwright show-report integration-tests/admin/.output/report",

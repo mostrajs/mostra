@@ -5,7 +5,8 @@ import type {
 } from "../../../model/types/model-description"
 
 /**
- * Finds the column a config field names: one of the model's, or a `belongsTo`'s foreign key.
+ * Finds the column a config field names: one of the model's, a `belongsTo`'s foreign key, or a
+ * `manyToMany`'s key of ids.
  *
  * @param model - The model.
  * @param name - The field's name.
@@ -18,9 +19,11 @@ export const findFieldColumn = (
   name: string,
   path: string
 ): ModelColumn => {
-  const column = [...model.columns, ...model.foreignKeyColumns].find(
-    (candidate) => candidate.name === name
-  )
+  const column = [
+    ...model.columns,
+    ...model.foreignKeyColumns,
+    ...model.idsKeyColumns,
+  ].find((candidate) => candidate.name === name)
 
   if (!column) {
     throw buildConfigError(

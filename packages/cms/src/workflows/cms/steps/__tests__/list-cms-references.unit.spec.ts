@@ -115,11 +115,26 @@ describe("listCmsReferencesStep", () => {
     ).resolves.toEqual([])
   })
 
+  it("reads the rows that hold a document through a manyToMany's pivot", async () => {
+    const query = createQuery({ test_recipe: ["trec_1"] })
+
+    await expect(
+      runStep({ collection: "tag", id: "ttag_1" }, query)
+    ).resolves.toEqual([
+      { collection: "recipe", field: "tag_ids", id: "trec_1" },
+    ])
+    expect(query.graph).toHaveBeenCalledWith({
+      entity: "test_recipe",
+      fields: ["id"],
+      filters: { tags: { id: "ttag_1" } },
+    })
+  })
+
   it("reads nothing for a collection no relationship points at", async () => {
     const query = createQuery()
 
     await expect(
-      runStep({ collection: "tag", id: "ttag_1" }, query)
+      runStep({ collection: "faq", id: "tfaq_1" }, query)
     ).resolves.toEqual([])
     expect(query.graph).not.toHaveBeenCalled()
   })

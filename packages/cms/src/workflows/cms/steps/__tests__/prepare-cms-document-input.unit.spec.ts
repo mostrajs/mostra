@@ -33,6 +33,7 @@ const LEFT_OUT = {
   notes: null,
   summary: null,
   related_recipe_id: null,
+  tag_ids: null,
 }
 
 /**

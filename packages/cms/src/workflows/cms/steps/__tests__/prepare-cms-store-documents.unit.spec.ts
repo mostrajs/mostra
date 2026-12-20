@@ -79,8 +79,8 @@ describe("prepareCmsStoreDocumentsStep", () => {
     ])
 
     expect(documents).toEqual([
-      { id: "trec_1", title: "Soup" },
-      { id: "trec_2", title: "Stew" },
+      { id: "trec_1", mostra_status: "published", title: "Soup" },
+      { id: "trec_2", mostra_status: "published", title: "Stew" },
     ])
   })
 

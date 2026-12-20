@@ -62,6 +62,8 @@ Thumbs.db
 .ai/pr-description.md
 
 .medusa
+# A test plugin's source: Medusa loads a plugin's code from .medusa/server/src.
+!packages/cms/integration-tests/plugins/test-host/.medusa
 
 # Working notes stay local (codee-spec-notes)
 .ai/notes/

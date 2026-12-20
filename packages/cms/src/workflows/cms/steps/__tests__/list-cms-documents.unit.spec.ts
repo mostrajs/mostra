@@ -132,6 +132,64 @@ describe("listCmsDocumentsStep", () => {
     })
   })
 
+  it("turns each value of a filterable field into its field's operator", async () => {
+    const query = createQuery()
+
+    await runStep(
+      {
+        filters: {
+          status: "tested",
+          related_recipe_id: ["trec_1", "trec_2"],
+          labels: ["quick", "cheap"],
+          tag_ids: "ttag_1",
+        },
+      },
+      query
+    )
+
+    expect(query.graph.mock.calls[0][0].filters).toEqual({
+      status: { $in: ["tested"] },
+      related_recipe_id: { $in: ["trec_1", "trec_2"] },
+      labels: { $overlap: ["quick", "cheap"] },
+      tags: { id: { $in: ["ttag_1"] } },
+    })
+  })
+
+  it("turns a relation's object into its target's filters, its documents published and not deleted", async () => {
+    const query = createQuery()
+
+    await runStep(
+      {
+        filters: {
+          $or: [
+            { related_recipe: { vegan: true, mostra_status: "draft" } },
+            { tags: { id: { $exists: true } } },
+          ],
+        },
+      },
+      query
+    )
+
+    expect(query.graph.mock.calls[0][0].filters).toEqual({
+      $or: [
+        {
+          related_recipe: {
+            vegan: true,
+            mostra_status: "published",
+            deleted_at: null,
+          },
+        },
+        {
+          tags: {
+            id: { $exists: true },
+            mostra_status: "published",
+            deleted_at: null,
+          },
+        },
+      ],
+    })
+  })
+
   it("passes q and status as filters", async () => {
     const query = createQuery()
 
@@ -232,6 +290,38 @@ describe("listCmsDocumentsStep", () => {
     expect(result.documents[0].sections).toEqual([
       expect.objectContaining({ id: "tstep_1", mostra_block_type: "step" }),
     ])
+  })
+
+  it("asks for published related documents only when the fields go through a relation", async () => {
+    const throughRelation = createQuery()
+    const idsOnly = createQuery()
+
+    await runStep({ fields: ["title", "tags.name"] }, throughRelation)
+    await runStep({ fields: ["title", "tag_ids"] }, idsOnly)
+
+    expect(throughRelation.graph.mock.calls[0][0]).toMatchObject({
+      context: {
+        mostra: { populateWhere: { tags: { mostra_status: "published" } } },
+      },
+    })
+    expect(idsOnly.graph.mock.calls[0][0]).not.toHaveProperty("context")
+  })
+
+  it("keeps the rows of a relation the fields name, beside its key of ids", async () => {
+    const tags = [
+      { id: "ttag_2", name: "Stew" },
+      { id: "ttag_1", name: "Soup" },
+    ]
+
+    const result = await runStep(
+      { fields: ["tag_ids", "tags.name"] },
+      createQuery([buildDocument({ tags })])
+    )
+
+    expect(result.documents[0]).toMatchObject({
+      tag_ids: ["ttag_1", "ttag_2"],
+      tags,
+    })
   })
 
   it("refuses a page of more than 50 that reads areas, reading nothing", async () => {

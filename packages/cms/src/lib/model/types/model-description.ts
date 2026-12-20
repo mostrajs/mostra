@@ -25,6 +25,11 @@ export type ModelRelation = {
   nullable: boolean
   /** A `belongsTo`'s column holding the target's id, e.g. `recipe_id`; no other relation has one. */
   foreignKey?: string
+  /**
+   * A `manyToMany`'s key, e.g. `tag_ids` of `tags`, under which the CMS holds the ids of its documents. It
+   * is no column: the pivot table holds the ids. No other relation has one.
+   */
+  idsKey?: string
 }
 
 export type ModelDescription = {
@@ -39,6 +44,11 @@ export type ModelDescription = {
    * table and the DML schema does not list.
    */
   foreignKeyColumns: ModelColumn[]
+  /**
+   * Each `manyToMany`'s key as a nullable array column, which a field may name. The table has no such
+   * column, so it is not among the row's columns.
+   */
+  idsKeyColumns: ModelColumn[]
   relations: ModelRelation[]
   /** The relations a soft delete of the model cascades to. */
   cascades: string[]

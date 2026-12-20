@@ -1,13 +1,15 @@
 import type { AnyField } from "../../field/types/field"
 import type { DocumentError } from "../types/document-errors"
+import { listHeldIds } from "./list-held-ids"
 
 /**
- * Finds each relationship field whose id names no live document of its target, at the field's path.
+ * Finds each id of a relationship field that names no live document of its target, at the field's path:
+ * the one id of a `belongsTo`, or each id of a `manyToMany`'s list.
  *
  * @param fields - The collection's fields.
  * @param document - The values checked, a body's or a version's.
  * @param related - Per relationship field, the ids of its values that name a live document.
- * @returns One error per such field.
+ * @returns One error per missing id.
  */
 export const findMissingRelations = (
   fields: AnyField[],
@@ -16,13 +18,11 @@ export const findMissingRelations = (
 ): DocumentError[] =>
   fields
     .filter(({ kind }) => kind === "relationship")
-    .flatMap(({ name }) => {
-      const id = document[name]
-      const hasId = typeof id === "string" && id !== ""
-
-      if (!hasId || related[name]?.includes(id)) {
-        return []
-      }
-
-      return [{ path: name, message: `The document "${id}" was not found` }]
-    })
+    .flatMap(({ name }) =>
+      listHeldIds(document[name])
+        .filter((id) => !related[name]?.includes(id))
+        .map((id) => ({
+          path: name,
+          message: `The document "${id}" was not found`,
+        }))
+    )

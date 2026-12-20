@@ -1878,6 +1878,87 @@
     },
     {
       "columns": {
+        "test_recipe_id": {
+          "name": "test_recipe_id",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "test_tag_id": {
+          "name": "test_tag_id",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        }
+      },
+      "name": "test_recipe_test_tags",
+      "schema": "public",
+      "indexes": [
+        {
+          "keyName": "test_recipe_test_tags_pkey",
+          "columnNames": [
+            "test_recipe_id",
+            "test_tag_id"
+          ],
+          "composite": true,
+          "constraint": true,
+          "primary": true,
+          "unique": true
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {
+        "test_recipe_test_tags_test_recipe_id_foreign": {
+          "constraintName": "test_recipe_test_tags_test_recipe_id_foreign",
+          "columnNames": [
+            "test_recipe_id"
+          ],
+          "localTableName": "public.test_recipe_test_tags",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "public.test_recipe",
+          "deleteRule": "cascade",
+          "updateRule": "cascade"
+        },
+        "test_recipe_test_tags_test_tag_id_foreign": {
+          "constraintName": "test_recipe_test_tags_test_tag_id_foreign",
+          "columnNames": [
+            "test_tag_id"
+          ],
+          "localTableName": "public.test_recipe_test_tags",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "public.test_tag",
+          "deleteRule": "cascade",
+          "updateRule": "cascade"
+        }
+      },
+      "nativeEnums": {}
+    },
+    {
+      "columns": {
         "id": {
           "name": "id",
           "type": "text",

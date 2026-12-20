@@ -17,13 +17,13 @@ export const listSchemaTypes = (field: RegistryField): string[] => {
       return ["array"]
     case "combobox":
     case "media":
+    case "relationship":
       return field.multiple ? ["array"] : ["string"]
     case "text":
     case "url":
     case "slug":
     case "date":
     case "select":
-    case "relationship":
       return ["string"]
     case "richtext":
       return ["object"]

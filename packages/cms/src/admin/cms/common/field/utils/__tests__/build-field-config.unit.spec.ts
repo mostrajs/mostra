@@ -171,6 +171,47 @@ describe("buildFieldConfig", () => {
     expect(config.maxItems).toBeUndefined()
   })
 
+  it("draws a manyToMany relationship with a hook as a combobox of several values", () => {
+    expect(
+      buildFieldConfig(
+        buildField({
+          name: "tag_ids",
+          kind: "relationship",
+          relationTo: "tag",
+          options: { hook: "tags" },
+          multiple: true,
+        })
+      )
+    ).toMatchObject({ type: "combobox", optionsSource: "tags", multiple: true })
+  })
+
+  it("draws a manyToMany relationship without a hook as a chip input of the ids", () => {
+    expect(
+      buildFieldConfig(
+        buildField({
+          name: "tag_ids",
+          kind: "relationship",
+          relationTo: "tag",
+          multiple: true,
+        })
+      )
+    ).toMatchObject({ type: "chip-input", multiple: true })
+  })
+
+  it("draws a belongsTo relationship without a hook as a text input of the id", () => {
+    const config = buildFieldConfig(
+      buildField({
+        name: "recipe_id",
+        kind: "relationship",
+        relationTo: "recipe",
+        multiple: false,
+      })
+    )
+
+    expect(config.type).toBe("text")
+    expect(config.multiple).toBeUndefined()
+  })
+
   it("describes a date field as a date", () => {
     expect(buildFieldConfig(buildField({ kind: "date" })).type).toBe("date")
   })

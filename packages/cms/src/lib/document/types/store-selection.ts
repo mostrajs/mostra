@@ -13,6 +13,11 @@ export type StoreSelection = {
   columns: string[]
   /** Each area named, by name. */
   areas: Record<string, StoreAreaSelection>
+  /**
+   * Each relation to a registered collection named, by name: the columns of its target answered, `id`,
+   * `mostra_status`, `mostra_published_at` and `updated_at` always among them.
+   */
+  relations: Record<string, string[]>
   /** Every other path, read as it is: one a project opened with `allowFields`, such as its own link. */
   paths: string[]
 }

@@ -97,6 +97,36 @@ describe("buildDocumentSchema", () => {
     expect(schema.safeParse({ target_id: "" }).success).toBe(false)
   })
 
+  it("takes a manyToMany's list of ids, never an empty or a repeated id", () => {
+    const schema = buildDocumentSchema(
+      z,
+      {
+        fields: [
+          {
+            name: "tag_ids",
+            kind: "relationship",
+            label: "Tags",
+            searchable: false,
+            nullable: true,
+            relationTo: "tag",
+            multiple: true,
+          },
+        ],
+      },
+      { mode: "shape" }
+    )
+
+    expect(schema.safeParse({ tag_ids: ["ttag_1", "ttag_2"] }).success).toBe(
+      true
+    )
+    expect(schema.safeParse({ tag_ids: [] }).success).toBe(true)
+    expect(schema.safeParse({ tag_ids: "ttag_1" }).success).toBe(false)
+    expect(schema.safeParse({ tag_ids: ["ttag_1", ""] }).success).toBe(false)
+    expect(schema.safeParse({ tag_ids: ["ttag_1", "ttag_1"] }).success).toBe(
+      false
+    )
+  })
+
   it("accepts a document with every field kind of the collection", () => {
     expect(
       findRecipeErrors({

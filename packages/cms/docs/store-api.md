@@ -92,7 +92,7 @@ Lists one page of the collection's published documents, newest published first. 
 | `offset` | number | `0` | Documents to skip. |
 | `order` | string | `-mostra_published_at` | A public column to sort by, with `-` in front for descending order, such as `order=title`. |
 | `fields` | string | the route's defaults | The fields to answer, as [Select fields](#select-fields) explains. |
-| a filterable field | `true` or `false` | - | Lists only the documents whose field matches, such as `featured=true`. Only a field with [`store: { filterable: true }`](./fields.md#store-config) is a parameter. |
+| a filterable field | `true` or `false` for a `boolean`, otherwise one value or a list | - | Lists only the documents whose field matches, such as `featured=true`. A list, such as `tag_ids[]=tag_1&tag_ids[]=tag_2`, matches a document that holds any of its values. Only a field with [`store: { filterable: true }`](./fields.md#store-config) is a parameter, and [Store filters](./fields.md#store-filters) shows what each kind matches. |
 
 **Responses**
 
@@ -101,7 +101,7 @@ Lists one page of the collection's published documents, newest published first. 
 - **`400`** for a `limit` over 100, with `Use a limit of at most 100`.
 - **`400`** for a `limit` over 50 while `fields` selects an area.
 - **`400`** for an `order` that names a `richtext` field, an area, a hidden field, or anything that is not a column.
-- **`400`** for a filter value other than `true` or `false`, and for any other key, a filter on a field that is not filterable included.
+- **`400`** for a `boolean` filter value other than `true` or `false`, for an empty filter value, and for any other key, a filter on a field that is not filterable included.
 - **`400`** without a valid publishable API key, or for a `fields` path deeper than the relations limit.
 - **`404`** for an unknown collection, or one with `store: false`, with `Collection "<slug>" was not found`.
 - **`500`** for a config that breaks a rule, as [Config errors](./getting-started.md#config-errors) explains.

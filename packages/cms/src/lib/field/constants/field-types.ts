@@ -18,8 +18,9 @@ export const FIELD_TYPES: Record<
   text_list: { kind: "text_list", dataTypes: ["array"] },
   url: { kind: "url", dataTypes: ["text"] },
   richtext: { kind: "richtext", dataTypes: ["text"] },
-  // A `belongsTo`'s foreign key, which the model's description gives as a text column.
-  relationship: { kind: "relationship", dataTypes: ["text"] },
+  // A `belongsTo`'s foreign key, which the model's description gives as a text column, or a
+  // `manyToMany`'s key of ids, which it gives as an array column.
+  relationship: { kind: "relationship", dataTypes: ["text", "array"] },
 }
 
 /** The field types that take a `defaultValue`. */

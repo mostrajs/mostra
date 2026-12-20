@@ -3,6 +3,7 @@ import { findAreaModel } from "../../area/model/find-area-model"
 import { prepareAreaModel } from "../../area/model/prepare-area-model"
 import { prepareBlock } from "../../block/prepare-block"
 import { prepareCollection } from "../../collection/definition/prepare-collection"
+import { prepareStoreQueries } from "../../collection/store/prepare-store-queries"
 import type { RegistryBlock } from "../../block/types/block"
 import type { PreparedCollection } from "../../collection/types/collection"
 import { prepareMedia } from "../../media/prepare-media"
@@ -32,7 +33,7 @@ export const prepareRegistry = (config: Config): Registry => {
   const areaEntity = findAreaModel(config)
   const areaModel = areaEntity ? prepareAreaModel(areaEntity) : undefined
   const blockConfigs = config.blocks ?? []
-  const prepared: Record<string, PreparedCollection> = {}
+  const described: Record<string, Omit<PreparedCollection, "storeQuery">> = {}
   const blocks: Record<string, RegistryBlock> = {}
   const fieldDefaults = {
     linkPolicy: prepareLinkPolicy(
@@ -73,20 +74,24 @@ export const prepareRegistry = (config: Config): Registry => {
   for (const entry of config.collections) {
     validateContentTypeSlug(
       entry.slug,
-      prepared,
+      described,
       formatContentTypePath("collection", entry.slug)
     )
 
-    prepared[entry.slug] = prepareCollection(
+    described[entry.slug] = prepareCollection(
       entry,
       areaModel?.description,
       blockConfigs,
       fieldDefaults,
-      { blocks, maxDepth },
       config.collections,
       translationNs
     )
   }
+
+  const prepared = prepareStoreQueries(described, config.collections, {
+    blocks,
+    maxDepth,
+  })
 
   const { collections, routes } = prepareRoutes(config, prepared, translationNs)
 

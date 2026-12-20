@@ -1,4 +1,5 @@
 import { model } from "@medusajs/framework/utils"
+import { TestRecipe } from "./test-recipe"
 
 export const TestTag = model
   .define("test_tag", {
@@ -10,6 +11,7 @@ export const TestTag = model
     mostra_published_at: model.dateTime().nullable(),
     mostra_created_by: model.text().nullable(),
     mostra_updated_by: model.text().nullable(),
+    recipes: model.manyToMany(() => TestRecipe, { mappedBy: "tags" }),
   })
   .indexes([
     {

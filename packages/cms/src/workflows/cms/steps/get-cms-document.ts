@@ -5,6 +5,8 @@ import {
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import { buildDocumentAreas } from "../../../lib/document/areas/build-document-areas"
+import { prepareManyToManyRead } from "../../../lib/document/relations/prepare-many-to-many-read"
+import { buildStoreReadContext } from "../../../lib/document/store/build-store-read-context"
 import { buildStoreReadFields } from "../../../lib/document/store/build-store-read-fields"
 import { buildStoreSelection } from "../../../lib/document/store/build-store-selection"
 import { hasSelectedAreas } from "../../../lib/document/store/utils/has-selected-areas"
@@ -51,6 +53,14 @@ export type GetCmsDocumentInput = {
       id?: never
     }
 )
+
+/** What the step hands `query.graph`. */
+type GraphConfig = {
+  entity: string
+  fields: string[]
+  filters: Record<string, unknown>
+  context?: Record<string, unknown>
+}
 
 /**
  * Takes the column of a collection's slug field.
@@ -102,20 +112,30 @@ const buildDocumentFilters = (
 }
 
 /**
- * Lists the fields that read a whole document: its own columns and, with its areas, the area rows with the
- * blocks of every configured type.
+ * Lists the fields that read a whole document: its own columns, the ids of each `manyToMany` it has a
+ * field for and, with its areas, the area rows with the blocks of every configured type.
  *
  * @param registry - The resolved registry.
+ * @param collection - The document's collection.
  * @param withAreas - Whether the areas are read.
  * @returns The fields.
  */
-const listAllFields = (registry: Registry, withAreas: boolean): string[] => {
+const listAllFields = (
+  registry: Registry,
+  collection: RegistryCollection,
+  withAreas: boolean
+): string[] => {
+  const relationFields = Object.values(collection.idsKeyRelations).map(
+    (relation) => `${relation}.id`
+  )
+
   if (!withAreas) {
-    return ["*"]
+    return ["*", ...relationFields]
   }
 
   return [
     "*",
+    ...relationFields,
     "mostra_areas.*",
     ...Object.values(registry.blocks).map(
       ({ relation }) => `mostra_areas.${relation}.*`
@@ -180,7 +200,8 @@ const listStrayAreaRows = (
 }
 
 /**
- * Reads one document of a collection by its id or its slug, with its own columns, its area rows under
+ * Reads one document of a collection by its id or its slug, with its own columns, the ids of each
+ * `manyToMany` under its key of ids, sorted, its area rows under
  * `mostra_areas` with their `id`, `mostra_name` and `mostra_parent_id` only, which a save needs, and its
  * areas under their names, as `buildDocumentAreas` builds them, so each block is held once.
  *
@@ -191,7 +212,11 @@ const listStrayAreaRows = (
  * either; the area rows, a block's areas included, as every area points at its document, are
  * followed through every configured block type's relation. With `with_areas` set to `false`, only the
  * document's own columns are read. With `fields`, only what they select is read, through
- * `buildStoreSelection` and `buildStoreReadFields`, and `with_areas` is theirs to say.
+ * `buildStoreSelection` and `buildStoreReadFields`, and `with_areas` is theirs to say. A path through a
+ * relation to a registered collection reads its published documents only, through the Query context of
+ * `buildStoreReadContext`, which the host's module service reads as it extends `MostraService`, and keeps
+ * them under the relation's name. A key of ids read with its relation's path so holds the ids of the
+ * published documents only.
  *
  * An area row whose `mostra_parent_id` names no block the read holds - one left behind by a row deleted
  * outside the plugin, of a block type no longer configured, or past `maxDepth` - is left out, and logged
@@ -213,19 +238,31 @@ export const getCmsDocumentStep = createStep(
       : input.with_areas !== false && collection.areas.length > 0
     const entity = formatEntityName(collection.key)
     const fields = selection
-      ? buildStoreReadFields(registry, selection)
-      : listAllFields(registry, withAreas)
+      ? buildStoreReadFields(registry, collection, selection)
+      : listAllFields(registry, collection, withAreas)
     const filters = buildDocumentFilters(collection, input)
     const cacheOptions = buildCacheOptions(collection, input.cache)
+    const context = selection && buildStoreReadContext(selection)
+    const graphConfig: GraphConfig = { entity, fields, filters }
+
+    if (context) {
+      graphConfig.context = context
+    }
 
     const { data } = await container
       .resolve(ContainerRegistrationKeys.QUERY)
-      .graph({ entity, fields, filters }, cacheOptions)
-    const [row] = data
+      .graph(graphConfig, cacheOptions)
+    const [found] = data
 
-    if (!row) {
+    if (!found) {
       throw buildNotFoundError(input)
     }
+
+    const row = prepareManyToManyRead(
+      collection.idsKeyRelations,
+      found,
+      selection
+    )
 
     if (!withAreas) {
       return new StepResponse<DocumentRow>(row)

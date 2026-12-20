@@ -8,6 +8,7 @@ export type {
 export { areaColumns } from "./area/model/area-columns"
 export { blockColumns } from "./block/block-columns"
 export { collectionColumns } from "./collection/columns/collection-columns"
+export { MostraService } from "./service/mostra-service"
 export * from "./config/define-config"
 export { translationKey } from "./config/translation-key"
 export { normalizeSlug } from "../shared/slug/normalize-slug"

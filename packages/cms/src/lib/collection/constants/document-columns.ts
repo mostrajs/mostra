@@ -12,11 +12,18 @@ export const DOCUMENT_COLUMN_TYPES: Record<string, string> = {
 /** The columns the plugin writes on every document, kept out of the fields. */
 export const DOCUMENT_COLUMNS = Object.keys(DOCUMENT_COLUMN_TYPES)
 
-/** The columns every document has and the store answers, beside its fields. */
+/** The columns every document has and the store answers by default, beside its fields. */
 export const DOCUMENT_STORE_COLUMNS = [
   "id",
+  "mostra_status",
   "mostra_published_at",
   "updated_at",
+]
+
+/** The columns every document has that the store answers only when `fields` names them: its authorship. */
+export const DOCUMENT_AUTHORSHIP_COLUMNS = [
+  "mostra_created_by",
+  "mostra_updated_by",
 ]
 
 /** The columns of the plugin's own a table may list. */

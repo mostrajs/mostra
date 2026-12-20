@@ -72,6 +72,7 @@ export const buildTestConfig = (): Config => ({
               "notes",
               "summary",
               "related_recipe_id",
+              "tag_ids",
             ],
           },
           {
@@ -109,6 +110,7 @@ export const buildTestConfig = (): Config => ({
           type: "date",
           label: ({ t }) =>
             t("fields.cookedAt", { ns: "translation", context: "short" }),
+          store: { filterable: true },
         },
         difficulty: {
           type: "select",
@@ -127,8 +129,13 @@ export const buildTestConfig = (): Config => ({
             { value: "tested", label: "Tested" },
             { value: "draft", label: "First try" },
           ],
+          store: { filterable: true },
         },
-        labels: { type: "text_list", label: "Labels" },
+        labels: {
+          type: "text_list",
+          label: "Labels",
+          store: { filterable: true },
+        },
         cover: { type: "media", label: "Cover", stores: "id" },
         gallery: {
           type: "media",
@@ -149,6 +156,14 @@ export const buildTestConfig = (): Config => ({
           type: "relationship",
           relationTo: "recipe",
           label: "Related recipe",
+          store: { filterable: true },
+        },
+        // The ids of the recipe's tags, through the `tags` manyToMany.
+        tag_ids: {
+          type: "relationship",
+          relationTo: "tag",
+          label: "Tags",
+          store: { filterable: true },
         },
       },
       areas: {

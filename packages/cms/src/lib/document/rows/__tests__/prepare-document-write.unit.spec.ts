@@ -172,6 +172,22 @@ describe("prepareDocumentWrite", () => {
     })
   })
 
+  it("writes a manyToMany's ids under its relation, which the generated method takes", () => {
+    const write = prepareSave(undefined, {
+      values: { title: "Soup", tag_ids: ["ttag_1", "ttag_2"] },
+      mostra_created_by: "user_1",
+      mostra_updated_by: "user_1",
+    })
+
+    expect(write.create[0].rows[0]).toEqual({
+      id: "trec_1",
+      title: "Soup",
+      tags: ["ttag_1", "ttag_2"],
+      mostra_created_by: "user_1",
+      mostra_updated_by: "user_1",
+    })
+  })
+
   it("updates an edited document's values and editor, and leaves an absent area as stored", () => {
     const write = prepareSave(buildStored(), buildEdit())
 

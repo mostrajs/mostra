@@ -3,6 +3,7 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import { listStoredBlocks } from "../../../lib/document/blocks/list-stored-blocks"
 import { listAreaRows } from "../../../lib/document/utils/list-area-rows"
+import { prepareManyToManyWrite } from "../../../lib/document/relations/prepare-many-to-many-write"
 import { getCollection } from "../../../lib/registry/container/get-collection"
 import { getRegistry } from "../../../lib/registry/container/get-registry"
 import type { DocumentWrite } from "../../../lib/document/types/document-write"
@@ -27,7 +28,7 @@ type Write = (data: unknown) => Promise<unknown>
 
 /**
  * Builds a map of the rows of a stored document by id: the document itself, its area rows, and its blocks at
- * any depth.
+ * any depth. The document's ids of each `manyToMany` go under its relation, as a write names them.
  *
  * @param registry - The resolved registry.
  * @param collection - The document's collection.
@@ -41,7 +42,8 @@ const buildStoredRowMap = (
 ): Map<unknown, Record<string, unknown>> => {
   const placedBlocks = listStoredBlocks(registry, collection, stored)
   const blocks = placedBlocks.map(({ block }) => block)
-  const rows = [stored, ...listAreaRows(stored), ...blocks]
+  const document = prepareManyToManyWrite(collection.idsKeyRelations, stored)
+  const rows = [document, ...listAreaRows(stored), ...blocks]
 
   return new Map(rows.map((row) => [row.id, row]))
 }
@@ -99,7 +101,7 @@ const listStoredRows = (
  * that fails is thrown as it is.
  *
  * The compensation updates each row back to its stored values, for the columns this run wrote, found in
- * the stored document.
+ * the stored document. A `manyToMany` the run wrote gets its stored ids back, so its pivot rows are restored.
  */
 export const updateCmsDocumentContentStep = createStep(
   "update-cms-document-content",

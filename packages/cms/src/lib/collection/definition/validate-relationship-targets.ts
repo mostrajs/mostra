@@ -6,8 +6,9 @@ import type { BlockConfig } from "../../config/types/block"
 
 /**
  * Checks a collection's relations against the other collections: each relationship field's
- * `relationTo` a registered collection, not a block, whose model the `belongsTo` points at, and every
- * `belongsTo` the model requires listed as a relationship field, as no write could fill it otherwise.
+ * `relationTo` a registered collection, not a block, whose model the `belongsTo` or the `manyToMany`
+ * points at, and every `belongsTo` the model requires listed as a relationship field, as no write could
+ * fill it otherwise. A `manyToMany` is never required, as an empty list clears it.
  *
  * @param model - The collection's model.
  * @param fields - Its fields.
@@ -24,16 +25,18 @@ export const validateRelationshipTargets = (
   path: string
 ): void => {
   for (const relation of model.relations) {
-    if (!relation.foreignKey) {
+    const key = relation.foreignKey ?? relation.idsKey
+
+    if (!key) {
       continue
     }
 
-    const field = fields.find(({ name }) => name === relation.foreignKey)
+    const field = fields.find(({ name }) => name === key)
 
     if (!field) {
-      if (!relation.nullable) {
+      if (relation.foreignKey && !relation.nullable) {
         throw buildConfigError(
-          `${path}: "${relation.foreignKey}" is required by the relation "${relation.name}", so the config must list it as a relationship field`
+          `${path}: "${key}" is required by the relation "${relation.name}", so the config must list it as a relationship field`
         )
       }
 

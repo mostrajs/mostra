@@ -69,7 +69,7 @@ The create, update, publish, unpublish, discard, and restore workflows return:
 The two published reads return exactly what the Store API routes answer. So your own route can serve a document in the same shape.
 
 - **`fields`** takes the fields as Medusa resolves them into `req.queryConfig.fields`. Leave it out to get the collection's default fields.
-- **`filters`** filters by the collection's fields, for example `{ featured: true }`.
+- **`filters`** filters by the collection's filterable fields and takes the values the list route takes, for example `{ featured: true, tag_ids: ["tag_1", "tag_2"] }`. A list matches a document that holds any of its values, as [Store filters](./fields.md#store-filters) shows. An object, such as `{ status: { $ne: "draft" } }`, goes to Query as it is.
 - **`cache`** decides whether the read goes through the cache. See [Cache](#cache).
 
 > [!WARNING]

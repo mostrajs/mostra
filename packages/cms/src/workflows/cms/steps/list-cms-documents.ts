@@ -3,8 +3,11 @@ import {
   MedusaError,
 } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
+import { buildStoreFilters } from "../../../lib/collection/store/build-store-filters"
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import { buildDocumentAreas } from "../../../lib/document/areas/build-document-areas"
+import { prepareManyToManyRead } from "../../../lib/document/relations/prepare-many-to-many-read"
+import { buildStoreReadContext } from "../../../lib/document/store/build-store-read-context"
 import { buildStoreReadFields } from "../../../lib/document/store/build-store-read-fields"
 import { buildStoreSelection } from "../../../lib/document/store/build-store-selection"
 import { hasSelectedAreas } from "../../../lib/document/store/utils/has-selected-areas"
@@ -12,6 +15,7 @@ import { formatEntityName } from "../../../lib/model/format-entity-name"
 import { isRichTextField } from "../../../lib/field/utils/is-rich-text-field"
 import { getCollection } from "../../../lib/registry/container/get-collection"
 import { getRegistry } from "../../../lib/registry/container/get-registry"
+import type { Registry } from "../../../lib/registry/types/registry"
 import type { DocumentStatus, DocumentRow } from "../types/document"
 import { buildCacheOptions } from "../utils/build-cache-options"
 
@@ -35,13 +39,27 @@ export type ListCmsDocumentsInput = {
    * types and block fields they name are read. The Admin leaves it out and reads the columns.
    */
   fields?: string[]
-  /** The store's filters on its filterable fields, as Medusa validated them: `{ vegan: true }`. */
+  /**
+   * Values of the collection's filterable fields, as the store's list route validated them: a boolean,
+   * or one value or a list, of which a document must hold any, `{ vegan: true, tag_ids: ["tag_1"] }`. An
+   * object passes to Query as it is, and so does the value of a key that is no filterable field. `$and`
+   * and `$or` take a list of such filters.
+   */
   filters?: Record<string, unknown>
 }
 
 export type ListCmsDocumentsOutput = {
   documents: DocumentRow[]
   count: number
+}
+
+/** What the step hands `query.graph`. */
+type GraphConfig = {
+  entity: string
+  fields: string[]
+  filters: Record<string, unknown>
+  pagination: { skip: number; take: number; order: Record<string, string> }
+  context?: Record<string, unknown>
 }
 
 /** Newest edits first, when the caller sends no `order`. */
@@ -80,18 +98,19 @@ const validateOrderColumn = (
 }
 
 /**
- * Builds the filters of the page: the store's own, then the search and the status, which keep their value
- * over a filter of the same name.
+ * Builds the filters of the page: the store's own, each in its field's operator through
+ * `buildStoreFilters`, a relation's object with its target's, then the search and the status, which keep
+ * their value over a filter of the same name.
  *
+ * @param collections - Every collection, by slug, which a relation's object reaches.
  * @param input - The step's input.
  * @returns The filters.
  */
-const buildListFilters = ({
-  filters,
-  q,
-  status,
-}: ListCmsDocumentsInput): Record<string, unknown> => {
-  const listFilters = { ...filters }
+const buildListFilters = (
+  collections: Registry["collections"],
+  { collection, filters, q, status }: ListCmsDocumentsInput
+): Record<string, unknown> => {
+  const listFilters = buildStoreFilters(collections, collection, filters)
 
   if (q) {
     listFilters.q = q
@@ -107,13 +126,21 @@ const buildListFilters = ({
 /**
  * Lists one page of a collection's documents, with the total count.
  *
- * Reads through Query, which leaves out soft-deleted documents; it loads no relations. `q` reaches the
- * model's generated list method, Medusa's free-text search over the columns marked `.searchable()`; on a
+ * Reads through Query, which leaves out soft-deleted documents. A filterable field's values match a
+ * document that holds any of them: `$in` on a column of one value, `$overlap` on an array column, and
+ * the ids of a `manyToMany` through its pivot. A relation's object matches a document with a related
+ * document that meets it, published and not deleted whatever the caller sends. It loads no relations but those the store's selection
+ * names: the ids of a `manyToMany` whose key of ids it names, which it answers under the key, sorted, and
+ * each relation to a registered collection it names, which it answers under the relation's name. `q` reaches the model's
+ * generated list method, Medusa's free-text search over the columns marked `.searchable()`; on a
  * model without any it filters nothing. Reads the database unless `cache` is set; a cached read is
  * tagged with the collection's list tag too, as an empty page gets no tag of its own.
  *
  * With `fields`, reads only what they select, through `buildStoreSelection` and `buildStoreReadFields`,
- * and builds each document's areas when they name one, as `get-cms-document` does.
+ * and builds each document's areas when they name one, as `get-cms-document` does. A path through a
+ * relation to a registered collection reads its published documents only, through the Query context of
+ * `buildStoreReadContext`, which the host's module service reads as it extends `MostraService`. A key of
+ * ids read with its relation's path so holds the ids of the published documents only.
  *
  * @throws `NOT_FOUND` for an unknown collection, and `INVALID_DATA` for an `order` that is not a
  * scalar column of its model, or that holds rich text, and for `fields` naming an area on a page of more
@@ -140,8 +167,10 @@ export const listCmsDocumentsStep = createStep(
     }
 
     const entity = formatEntityName(collection.key)
-    const fields = selection ? buildStoreReadFields(registry, selection) : ["*"]
-    const filters = buildListFilters(input)
+    const fields = selection
+      ? buildStoreReadFields(registry, collection, selection)
+      : ["*"]
+    const filters = buildListFilters(registry.collections, input)
     const direction = order.startsWith("-") ? "DESC" : "ASC"
     const pagination = {
       skip: input.offset,
@@ -149,20 +178,29 @@ export const listCmsDocumentsStep = createStep(
       order: { [column]: direction },
     }
     const cacheOptions = buildCacheOptions(collection, input.cache)
+    const context = selection && buildStoreReadContext(selection)
+    const graphConfig: GraphConfig = { entity, fields, filters, pagination }
+
+    if (context) {
+      graphConfig.context = context
+    }
 
     const { data, metadata } = await container
       .resolve(ContainerRegistrationKeys.QUERY)
-      .graph({ entity, fields, filters, pagination }, cacheOptions)
+      .graph(graphConfig, cacheOptions)
     const count = metadata?.count ?? data.length
+    const rows = data.map((row) =>
+      prepareManyToManyRead(collection.idsKeyRelations, row, selection)
+    )
 
     if (!withAreas) {
       return new StepResponse<ListCmsDocumentsOutput>({
-        documents: data,
+        documents: rows,
         count,
       })
     }
 
-    const documents = data.map((row) => {
+    const documents = rows.map((row) => {
       const areas = buildDocumentAreas(registry, collection, row)
 
       return { ...row, ...areas }

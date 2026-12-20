@@ -70,6 +70,7 @@ describe("prepareRegistry, on validation scopes", () => {
         "notes",
         "summary",
         "related_recipe_id",
+        "tag_ids",
       ],
       ["cover", "gallery"],
       ["sections"],

@@ -2,6 +2,7 @@ import { model } from "@medusajs/framework/utils"
 import { collectionColumns } from "../../../../src/lib/collection/columns/collection-columns"
 import { TestSection } from "./test-section"
 import { TestSettings } from "./test-settings"
+import { TestTag } from "./test-tag"
 
 export const TestRecipe = model
   .define("test_recipe", {
@@ -32,6 +33,8 @@ export const TestRecipe = model
     featured_in: model.hasMany(() => TestSettings, {
       mappedBy: "featured_recipe",
     }),
+    // A recipe's tags, through a pivot table; its field is `tag_ids`.
+    tags: model.manyToMany(() => TestTag, { mappedBy: "recipes" }),
     ...collectionColumns(),
   })
   .cascades({ delete: ["mostra_areas"] })
