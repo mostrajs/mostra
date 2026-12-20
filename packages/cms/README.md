@@ -23,7 +23,7 @@ You don't host a separate CMS, and you don't copy product data between two syste
 - Server-side validation with Zod schemas, mirrored in the Admin, and your own rules at every write
 - Admin extensions: your own field components, options loaded by a hook, and widgets in the plugin's pages
 - The Admin in English and Polish, with the texts of your config translatable
-- Store API for published documents, with field selection, filters, and lookup by slug
+- Store API for published documents, with field selection, related documents, filters by fields, dates and relations, and lookup by slug
 - Workflows exported for your own routes and subscribers
 
 ## Compatibility
@@ -100,7 +100,7 @@ For the people who edit content in the Admin, the [User guide](./docs/user-guide
 
 ## Exports
 
-- **`@mostrajs/cms`** - `defineConfig`, `translationKey`, `validateConfig`, the config types, the media providers (`FileMediaProvider`, `AbstractMediaProvider`), the rich text features, and the document events
+- **`@mostrajs/cms`** - `defineConfig`, `translationKey`, `validateConfig`, `MostraService` for your module's service, the config types, the media providers (`FileMediaProvider`, `AbstractMediaProvider`), the rich text features, and the document events
 - **`@mostrajs/cms/workflows`** - the plugin's workflows and steps, for your own routes and subscribers
 - **`@mostrajs/cms/admin-extensions`** - `defineFieldComponent`, `defineOptionsHook`, `useDocumentValue`, and `useBlockPlace`, with their types, for your Admin
 - **`@mostrajs/cms/shared`** - code that runs on the server and in a browser, such as `sanitizeUrl`, `escapeHtml`, and `normalizeSlug`

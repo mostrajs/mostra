@@ -14,10 +14,17 @@ By default, each section in `admin.sections` is a scope. `validationScope` chang
   slug: "product_settings",
   model: ProductSettings,
   singleton: true,
-  labels: { singular: "Product settings", plural: "Product settings" },
+  labels: {
+    singular: "Product settings",
+    plural: "Product settings",
+  },
   admin: {
     sections: [
-      { key: "contact", label: "Contact", fields: ["email", "phone"] },
+      {
+        key: "contact",
+        label: "Contact",
+        fields: ["email", "phone"],
+      },
       {
         key: "product",
         label: "Product",
@@ -26,7 +33,11 @@ By default, each section in `admin.sections` is a scope. `validationScope` chang
             type: "tabs",
             tabs: [
               { label: "Basics", fields: ["title"] },
-              { label: "Delivery", validationScope: true, fields: ["note", "days"] },
+              {
+                label: "Delivery",
+                validationScope: true,
+                fields: ["note", "days"],
+              },
             ],
           },
         ],
@@ -34,11 +45,23 @@ By default, each section in `admin.sections` is a scope. `validationScope` chang
     ],
   },
   fields: {
-    email: { type: "text", label: "Email", serverValidation: z.string() },
+    email: {
+      type: "text",
+      label: "Email",
+      serverValidation: z.string(),
+    },
     phone: { type: "text", label: "Phone" },
-    title: { type: "text", label: "Title", serverValidation: z.string() },
+    title: {
+      type: "text",
+      label: "Title",
+      serverValidation: z.string(),
+    },
     note: { type: "text", label: "Note" },
-    days: { type: "number", label: "Days", serverValidation: z.number() },
+    days: {
+      type: "number",
+      label: "Days",
+      serverValidation: z.number(),
+    },
   },
 }
 ```
@@ -84,7 +107,7 @@ The fields and areas in the body decide which scopes the server checks, whether 
 
 A tab, a collapsible, or a group with `validationScope: true` can be saved empty or complete. A save is refused only while something in the part is filled and a required field of it is not. A publish and the create of a list's document still need every required field.
 
-- **A field that holds its [`defaultValue`](./fields.md#default-values)** counts as empty, and so does a switch that is off.
+- **A field that holds its [default value](./fields.md#default-values)** counts as empty, and so does a switch that is off.
 - **A part with a column that cannot be empty** is never optional. This is a column that is not nullable, unless its field has a `defaultValue` or is a `boolean`.
 
 In the form, such a part says what it needs:
@@ -110,11 +133,16 @@ A field's schemas check only that field. When a check needs several fields, such
 
 ```ts
 // src/cms/config.ts
-const isButtonWithoutLink = (button: { cta_label: string | null; cta_href: string | null }): boolean =>
-  Boolean(button.cta_label) && !button.cta_href
+const isButtonWithoutLink = (button: {
+  cta_label: string | null
+  cta_href: string | null
+}): boolean => Boolean(button.cta_label) && !button.cta_href
 
 const BUTTON_LINK_RULE = z
-  .object({ cta_label: z.string().nullable(), cta_href: z.string().nullable() })
+  .object({
+    cta_label: z.string().nullable(),
+    cta_href: z.string().nullable(),
+  })
   .refine((button) => !isButtonWithoutLink(button), {
     path: ["cta_href"],
     message: "Add a link for the button",
@@ -144,7 +172,7 @@ A rule runs only after every field that the save checks has passed its own check
   - a date as ISO text
 - **A block's rule** sees only that block's fields, never the document's fields or another block's.
 - **The whole document.** The rule of a collection gets the values the save sends over the stored ones, whichever scopes they are in.
-- **No data.** A rule runs synchronously and sees only the values. A check against other records belongs in a [`validate` hook](./events-and-hooks.md#validate-hook).
+- **No data.** A rule runs synchronously and sees only the values. A check against other records belongs in a `validate` hook, described in [Events and hooks](./events-and-hooks.md#validate-hook).
 
 ### Empty fields in a rule
 
@@ -158,11 +186,18 @@ This rule takes `null` for both fields, and passes while either one is empty:
 ```ts
 // src/cms/config.ts, in a collection
 serverValidation: z
-  .object({ seo_title: z.string().nullable(), seo_description: z.string().nullable() })
-  .refine(({ seo_title, seo_description }) => !seo_title || seo_title !== seo_description, {
-    path: ["seo_description"],
-    message: "Use a text other than the title",
-  }),
+  .object({
+    seo_title: z.string().nullable(),
+    seo_description: z.string().nullable(),
+  })
+  .refine(
+    ({ seo_title, seo_description }) =>
+      !seo_title || seo_title !== seo_description,
+    {
+      path: ["seo_description"],
+      message: "Use a text other than the title",
+    }
+  ),
 ```
 
 With `z.string()` in place of `z.string().nullable()`, Zod refuses the empty field before the rule runs. The save fails with Zod's own message, such as `Invalid input: expected string, received null`. In a list, a save of any other scope fails too while the field is empty.

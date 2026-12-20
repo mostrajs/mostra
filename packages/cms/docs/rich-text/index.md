@@ -54,10 +54,8 @@ A field takes the first of these that is set:
 2. the config's `richText.features`
 3. the built-in features, `DEFAULT_FEATURES` from `@mostrajs/cms/shared/rich-text` (every feature the table marks on, headings `h2` to `h4`, and links by the default link policy)
 
-| Option                            | Type                                                                      | Default                          | Description                                          |
-| --------------------------------- | ------------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------- |
-| `richText.features` in the config | `RichTextFeature[]`, or a function of `{ defaultFeatures }`               | the built-in features            | The features of every rich text field in the config. |
-| `features` in a field             | `RichTextFeature[]`, or a function of `{ defaultFeatures, rootFeatures }` | the config's `richText.features` | The field's own features.                            |
+- **`richText.features` in the config** (RichTextFeature[], or a function of { defaultFeatures }, optional) - The features of every rich text field in the config. Default: the built-in features.
+- **`features` in a field** (RichTextFeature[], or a function of { defaultFeatures, rootFeatures }, optional) - The field's own features. Default: the config's `richText.features`.
 
 - **A list** replaces the features it would otherwise fall back to, the editor's tools included. A field with `[BoldFeature(), ItalicFeature(), LinkFeature()]` has no Markdown shortcuts, full-screen button or drag handle.
 - **A function** runs once, when the plugin reads the config. `defaultFeatures` holds the built-in features, and `rootFeatures` holds the features of the config.
@@ -150,7 +148,10 @@ body: {
   type: "richtext",
   label: "Body",
   // the config's features, with the Markdown view
-  features: ({ rootFeatures }) => [...rootFeatures, MarkdownViewFeature()],
+  features: ({ rootFeatures }) => [
+    ...rootFeatures,
+    MarkdownViewFeature(),
+  ],
 },
 ```
 

@@ -22,13 +22,22 @@ export const cmsConfig = defineConfig({
   collections: [
     {
       slug: "page",
-      labels: { singular: translationKey("page.singular"), plural: "Pages" },
+      labels: {
+        singular: translationKey("page.singular"),
+        plural: "Pages",
+      },
       fields: {
-        title: { type: "text", label: translationKey("page.fields.title") },
+        title: {
+          type: "text",
+          label: translationKey("page.fields.title"),
+        },
         // Medusa's own text, in its short form.
         created: {
           type: "date",
-          label: translationKey("fields.createdAt", { ns: "translation", context: "short" }),
+          label: translationKey("fields.createdAt", {
+            ns: "translation",
+            context: "short",
+          }),
         },
       },
       // ...
@@ -55,7 +64,8 @@ Each of these texts takes either form:
 
 ```ts
 // exported from @mostrajs/cms
-type ConfigText = string | ((params: { t: Translate }) => string | TranslatedText)
+type ConfigText =
+  string | ((params: { t: Translate }) => string | TranslatedText)
 
 type Translate = (
   key: string,
@@ -67,10 +77,8 @@ type TranslationOptions = Record<string, string | number | boolean>
 
 `t` and `translationKey` take the options of [i18next](https://www.i18next.com/translation-function/essentials):
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `ns` | `string` | `admin.translationNs` | The namespace to read the text from. Any namespace works, Medusa's `translation` included, because a text only reads it. |
-| `context`, `count`, a value the text interpolates | `string`, `number`, or `boolean` | - | i18next's own options. |
+- **`ns`** (string, optional) - The namespace to read the text from. Any namespace works, Medusa's `translation` included, because a text only reads it. Default: `admin.translationNs`.
+- **`context`**, **`count`**, **a value the text interpolates** (string, number, or boolean, optional) - i18next's own options.
 
 Without `options.ns`, `t` takes `admin.translationNs`. When neither is set, the plugin refuses the config, and the error names the text.
 
@@ -122,8 +130,16 @@ To add a language or replace a text, write the same namespace in your project's 
 ```ts
 // src/admin/i18n/index.ts
 export default {
-  en: { "medusa-plugin-cms": { documents: { status: { published: "Live" } } } },
-  de: { "medusa-plugin-cms": { documents: { status: { draft: "Entwurf" } } } },
+  en: {
+    "medusa-plugin-cms": {
+      documents: { status: { published: "Live" } },
+    },
+  },
+  de: {
+    "medusa-plugin-cms": {
+      documents: { status: { draft: "Entwurf" } },
+    },
+  },
 }
 ```
 

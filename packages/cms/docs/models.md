@@ -30,7 +30,8 @@ import { collectionColumns } from "@mostrajs/cms"
 export const ContentTag = model.define("content_tag", {
   id: model.id({ prefix: "cnttag" }).primaryKey(),
   name: model.text().searchable().nullable(),
-  // mostra_status, mostra_published_at, mostra_created_by, mostra_updated_by
+  // mostra_status, mostra_published_at,
+  // mostra_created_by, mostra_updated_by
   ...collectionColumns(),
 })
 ```
@@ -45,7 +46,7 @@ You choose all other columns. `title`, `slug`, and `metadata` in the examples ar
 
 ## Module and service
 
-Your content lives in a Medusa module of your own. The plugin adds no tables for your content. You define every data model with Medusa's DML, and the plugin reads and writes the models through your module's service.
+Your content lives in a Medusa module of your own. The plugin adds no tables for your content. You define every data model with Medusa's DML, and the plugin reads and writes the models through your module's service. The service extends the plugin's `MostraService`, in place of Medusa's `MedusaService`.
 
 > [!NOTE]
 > [Data Model Properties](https://docs.medusajs.com/learn/fundamentals/data-models/properties) and [Service Factory](https://docs.medusajs.com/learn/fundamentals/modules/service-factory) in Medusa's docs explain the DML and the service. This page covers only what the plugin asks of them.
@@ -58,18 +59,21 @@ The `module` option of the config names that module. Your module's service must 
 
 ```ts
 // src/modules/content/index.ts
-import { MedusaService, Module } from "@medusajs/framework/utils"
+import { Module } from "@medusajs/framework/utils"
+import { MostraService } from "@mostrajs/cms"
 import { ContentCategory } from "./models/content-category"
 import { ContentPage } from "./models/content-page"
 
-class ContentModuleService extends MedusaService({
+class ContentModuleService extends MostraService({
   ContentPage,
   ContentCategory,
 }) {}
 
 export const CONTENT_MODULE = "content"
 
-export default Module(CONTENT_MODULE, { service: ContentModuleService })
+export default Module(CONTENT_MODULE, {
+  service: ContentModuleService,
+})
 ```
 
 ```ts
@@ -86,9 +90,18 @@ export const cmsConfig = defineConfig({
 > [!NOTE]
 > Keep each model file directly in your module's `models/` folder, as [Data Models](https://docs.medusajs.com/learn/fundamentals/data-models) in Medusa's docs shows. A model in a subfolder stops Medusa with `Entity '...' was not discovered`.
 
+### `MostraService`
+
+`MostraService(models)` takes the same models as `MedusaService` and returns a class with the same generated methods and types. Your own methods and any code that calls the service work as before.
+
+The class changes one thing. When the Store API reads [related documents](./store-api.md#related-documents), it passes the plugin's part of a Query context. Each generated `list` and `listAndCount` method turns it into conditions of the same read. So a draft related document is left out in that read. Every other read reaches Medusa's generated method unchanged: the Admin's, a write's, and your own.
+
+> [!WARNING]
+> If your service extends `MedusaService`, every Store API read that names a relation in `fields`, such as `fields=+tags.name`, answers `500` with `unknown_error`. The server log shows `Trying to query by not existing property <Model>.context`. A read without a relation in `fields` still works, so the error shows only on those requests.
+
 ### Service keys
 
-Each key of `MedusaService({ ... })` must be the DML name of the model in PascalCase. For example, `model.define("content_page", ...)` takes the key `ContentPage`. The plugin calls the methods that Medusa [generates](https://docs.medusajs.com/learn/fundamentals/modules/service-factory) from that name, such as `createContentPages`.
+Each key of `MostraService({ ... })` must be the DML name of the model in PascalCase. For example, `model.define("content_page", ...)` takes the key `ContentPage`. The plugin calls the methods that Medusa [generates](https://docs.medusajs.com/learn/fundamentals/modules/service-factory) from that name, such as `createContentPages`.
 
 > [!WARNING]
 > If the service holds a model under another key, the service still starts. The first read or write of that model then fails.
@@ -143,7 +156,8 @@ export const ContentPage = model
     category: model
       .belongsTo(() => ContentCategory, { mappedBy: "pages" })
       .nullable(),
-    // mostra_status, mostra_published_at, mostra_created_by, mostra_updated_by
+    // mostra_status, mostra_published_at,
+    // mostra_created_by, mostra_updated_by
     ...collectionColumns(),
   })
   .indexes([
@@ -168,7 +182,7 @@ The rule covers:
 - **Columns and relations** of your content models
 - **Areas** in the config
 
-A name without the prefix is yours, apart from Medusa's own columns and [`metadata`](#metadata). A collection can have a field named `status`, and a block type can have one named `rank` or `block_type`.
+A name without the prefix is yours, apart from Medusa's own columns and the [metadata](#metadata) column. A collection can have a field named `status`, and a block type can have one named `rank` or `block_type`.
 
 > [!WARNING]
 > Do not write the `mostra_` columns from your own code. The plugin cannot stop a write through your module's service. Such a write can publish a document without a version, or put a block in the wrong place. Use the [workflows](./workflows.md) instead.
@@ -229,7 +243,7 @@ A column that is not nullable needs a value in every document. Where the value c
 
 **A column the config lists** gets its value from the config. A `.default()` in the model does not count, because the plugin never uses it for a field. The field needs one of these:
 
-- a [`defaultValue`](./fields.md#default-values), which a new document starts with
+- a [default value](./fields.md#default-values) in `defaultValue`, which a new document starts with
 - a `serverValidation` that refuses `null`, such as `z.string()`, so the editor has to fill the field in
 
 A `boolean` field needs neither, because its empty value is `false`.
@@ -285,7 +299,7 @@ Use `metadata` for values that say how a document is shown, not what it says. Ke
 The plugin treats a column as unique when a unique index covers that column alone. Either of these declares such an index:
 
 - `.unique()` on the property
-- an entry of [`.indexes()`](https://docs.medusajs.com/learn/fundamentals/data-models/indexes) with `unique: true` over that one column
+- an [index](https://docs.medusajs.com/learn/fundamentals/data-models/indexes) in `.indexes()` with `unique: true` over that one column
 
 Before the plugin saves a document, it reads the values that the other live documents already hold.
 

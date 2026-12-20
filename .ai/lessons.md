@@ -1,6 +1,6 @@
 # Lessons
 
-This catalog indexes 46 focused lessons. Route the task first, then read only
+This catalog indexes 47 focused lessons. Route the task first, then read only
 records whose modules, areas, or topics match the work.
 
 ## How to use this catalog
@@ -63,6 +63,7 @@ durable rule.
 - [A host's Vite serves its own stale copy of admin-extensions](lessons/a-host-vite-serves-its-own-stale-copy-of-admin-extensions.md) - module:cms; area:tooling,admin; topic:tooling
 - [git loses the rename of a one-line file whose line changes](lessons/git-loses-the-rename-of-a-one-line-file-whose-line-changes.md) - area:tooling,admin; topic:tooling
 - [prettier --write during yarn dev can compile an empty file](lessons/prettier-write-during-yarn-dev-can-compile-an-empty-file.md) - area:tooling; topic:tooling
+- [Prettier reads a docs snippet that starts with a brace as a block](lessons/prettier-reads-a-docs-snippet-that-starts-with-a-brace-as-a-block.md) - module:cms; area:tooling; topic:tooling
 - [prettier on integration-tests rewrites the test module's migrations](lessons/prettier-on-integration-tests-rewrites-the-test-migrations.md) - area:tooling,testing; topic:tooling,migrations
 - [A test database container of another Compose project blocks test:db:up](lessons/a-test-db-container-of-another-compose-project-blocks-test-db-up.md) - area:tooling,testing; topic:tooling,testing,database
 - [yalc publish pushes the build yarn dev last compiled](lessons/yalc-publish-pushes-the-build-yarn-dev-last-compiled.md) - area:tooling; topic:tooling

@@ -16,12 +16,18 @@ admin: {
       label: "Site",
       collections: [
         "page_settings",
-        { collection: "page_settings_segment", key: "homepages", pageSize: 20 },
+        {
+          collection: "page_settings_segment",
+          key: "homepages",
+          pageSize: 20,
+        },
       ],
-      children: [{ slug: "footer", collections: ["footer_settings"] }],
+      children: [
+        { slug: "footer", collections: ["footer_settings"] },
+      ],
     },
   ],
-}
+},
 ```
 
 Without `admin.routes`, every collection becomes a top-level route under its own slug, in config order. To rearrange that default, set `admin.routes` to a function that takes `defaultRoutes`. The plugin runs the function once, when it reads the config.
@@ -30,13 +36,11 @@ Without `admin.routes`, every collection becomes a top-level route under its own
 
 Each route is a `Route`:
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `slug` | `string` | Required | The route's address, in snake_case. |
-| `collections` | `RouteEntry[]` | Required | The collections the route's page shows, one or several. |
-| `label` | `ConfigText` | On a route of one collection, that collection's page label | The route's name in **Mostra**, required on a route of several collections. |
-| `description` | `ConfigText` | On a route of one collection, that collection's description in **Mostra** | The text under the route's name in **Mostra**, and under the page heading on a route of one list. |
-| `children` | `Route[]` | - | The routes under this route's page. |
+- **`slug`** (string) - The route's address, in snake_case.
+- **`collections`** (RouteEntry[]) - The collections the route's page shows, one or several.
+- **`label`** (ConfigText, optional) - The route's name in **Mostra**, required on a route of several collections. Default: on a route of one collection, that collection's page label.
+- **`description`** (ConfigText, optional) - The text under the route's name in **Mostra**, and under the page heading on a route of one list. Default: on a route of one collection, that collection's description in **Mostra**.
+- **`children`** (Route[], optional) - The routes under this route's page.
 
 **Mostra** lists the top-level routes in config order, each by its `label`. A route's page draws each collection by its kind: a list as a table, a singleton as its sections. Every collection stands on exactly one route.
 
@@ -50,18 +54,20 @@ Each entry of `collections` is either the slug of a collection or an object that
 // src/cms/config.ts, in a route
 collections: [
   "page_settings",
-  { collection: "page_settings_segment", key: "homepages", pageSize: 20 },
+  {
+    collection: "page_settings_segment",
+    key: "homepages",
+    pageSize: 20,
+  },
 ]
 ```
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `collection` | `string` | Required | The collection's slug. |
-| `key` | `string` | The collection's slug | The entry's name on the page and in the table's address. |
-| `position` | `"main" \| "side"` | - | The page column a list stands in. |
-| `label` | `ConfigText` | The collection's plural label | The heading of a list's table on that page. |
-| `description` | `ConfigText` | The collection's `admin.description` | The description of a list's table on that page. |
-| `columns`, `defaultSort`, `pageSize`, `filters` | As in [`admin.table`](#table-options) | The collection's `admin.table` keys | The settings of a list's table, for that page alone. |
+- **`collection`** (string) - The collection's slug.
+- **`key`** (string, optional) - The entry's name on the page and in the table's address. Default: the collection's slug.
+- **`position`** ("main" | "side", optional) - The page column a list stands in.
+- **`label`** (ConfigText, optional) - The heading of a list's table on that page. Default: the collection's plural label.
+- **`description`** (ConfigText, optional) - The description of a list's table on that page. Default: the collection's `admin.description`.
+- **`columns`**, **`defaultSort`**, **`pageSize`**, **`filters`** (as in the table options, optional) - The settings of a list's table, for that page alone, as [Table options](#table-options) describes them. Default: the collection's `admin.table` keys.
 
 A singleton keeps the columns, order, and headings of its sections on every route, so a singleton's entry takes none of these options.
 
@@ -87,8 +93,11 @@ Each section of a singleton has one of the last three addresses, as [Section edi
 import { Link } from "react-router-dom"
 import { SINGLETON_ID } from "@mostrajs/cms/admin-extensions"
 
-// the FAQ section of the product_page singleton, on the route "settings"
-<Link to={`/cms/settings/product_page/${SINGLETON_ID}/faq`}>Edit the FAQ</Link>
+// the FAQ section of the product_page singleton,
+// on the route "settings"
+<Link to={`/cms/settings/product_page/${SINGLETON_ID}/faq`}>
+  Edit the FAQ
+</Link>
 ```
 
 An address works only for the way its section is edited. The drawer address of a section edited on a page shows the Admin's error page.
@@ -174,12 +183,10 @@ A singleton takes no `admin.table`, because it has no table. Its `admin.edit` se
 
 `admin.table` is a `TableConfig`:
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `columns` | `TableColumn[]` | Required | The table's exact columns, in order. |
-| `defaultSort` | `{ column: string; direction: "asc" \| "desc" }` | - | Orders the table until an editor sorts it. |
-| `pageSize` | `number` | - | The number of rows on a page of the table, from 1 to 100. |
-| `filters` | `string[]` | - | The fields an editor can filter the table by, besides the status. |
+- **`columns`** (TableColumn[]) - The table's exact columns, in order.
+- **`defaultSort`** ({ column: string; direction: "asc" | "desc" }, optional) - Orders the table until an editor sorts it.
+- **`pageSize`** (number, optional) - The number of rows on a page of the table, from 1 to 100.
+- **`filters`** (string[], optional) - The fields an editor can filter the table by, besides the status.
 
 A column is one of:
 
@@ -203,7 +210,7 @@ Without `admin.table`, the table shows:
 
 In a list, `admin.edit` takes one of:
 
-- **`"page"`** (the default) - a row opens the document's page with the form and the areas. If the collection has drafts, the page also shows the status and history. The collection needs a route in `admin.routes`, which each collection has by default.
+- **`"page"`** - a row opens the document's page with the form and the areas. If the collection has drafts, the page also shows the status and history. The collection needs a route in `admin.routes`, which each collection has by default. This is the default.
 - **`"drawer"`** - a row opens a drawer over the table. The drawer saves the document's fields live and has no status, publish actions, history, or blocks, so the collection cannot have drafts or areas. You delete a row from the table, after a confirmation.
 
 ### Table errors
@@ -259,7 +266,10 @@ type RouteWidgetData = {
 
 ```ts
 type DocumentWidgetData = {
-  collection: { slug: string; labels: { singular: string; plural: string } }
+  collection: {
+    slug: string
+    labels: { singular: string; plural: string }
+  }
   document: { id: string; [column: string]: unknown }
 }
 ```
@@ -303,8 +313,12 @@ import type { DetailWidgetProps } from "@medusajs/framework/types"
 import { Container } from "@medusajs/ui"
 import type { RouteWidgetData } from "@mostrajs/cms/admin-extensions"
 
-const PageSettingsPreview = ({ data }: DetailWidgetProps<RouteWidgetData>) => {
-  const settings = data.collections.find(({ slug }) => slug === "page_settings")
+const PageSettingsPreview = ({
+  data,
+}: DetailWidgetProps<RouteWidgetData>) => {
+  const settings = data.collections.find(
+    ({ slug }) => slug === "page_settings"
+  )
 
   if (!settings) {
     return null
@@ -313,7 +327,9 @@ const PageSettingsPreview = ({ data }: DetailWidgetProps<RouteWidgetData>) => {
   return <Container>...</Container>
 }
 
-export const config = defineWidgetConfig({ zone: "cms.route.details" })
+export const config = defineWidgetConfig({
+  zone: "cms.route.details",
+})
 
 export default PageSettingsPreview
 ```
@@ -334,7 +350,8 @@ const PageAddressWidget = ({
     return null
   }
 
-  const slug = typeof data.document.slug === "string" ? data.document.slug : null
+  const slug =
+    typeof data.document.slug === "string" ? data.document.slug : null
 
   return (
     <Container className="px-6 py-4">

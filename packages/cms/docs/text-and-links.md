@@ -8,14 +8,17 @@ A `slug` field builds a URL's last part from another text field of the same mode
 
 ```ts
 // src/cms/config.ts, in a collection's or a block's fields
-slug: { type: "slug", label: "Slug", from: "title", serverPublishValidation: z.string() },
+slug: {
+  type: "slug",
+  label: "Slug",
+  from: "title",
+  serverPublishValidation: z.string(),
+},
 ```
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `from` | `string` | Required | The `text` or `textarea` field the slug is built from. |
-| `serverTransform` | `(text: string) => string` | `normalizeSlug` | Builds the slug from the text of `from`, on the server. |
-| `admin.lockOnEdit` | `boolean` | `true` | Locks the slug on an existing document until the editor unlocks it, so a document's address does not change by mistake. The server takes a changed slug either way. |
+- **`from`** (string) - The `text` or `textarea` field the slug is built from.
+- **`serverTransform`** (function, optional) - Builds the slug from the text of `from`, on the server, as `(text: string) => string`. Default: `normalizeSlug`.
+- **`admin.lockOnEdit`** (boolean, optional) - Locks the slug on an existing document until the editor unlocks it, so a document's address does not change by mistake. The server takes a changed slug either way. Default: `true`.
 
 How a slug fills:
 
@@ -60,7 +63,10 @@ import { defineConfig } from "@mostrajs/cms"
 export const cmsConfig = defineConfig({
   // ...module, collections
   // every url field, unless it sets its own; this is the default
-  linkPolicy: { protocols: ["http", "https", "mailto", "tel"], relative: true },
+  linkPolicy: {
+    protocols: ["http", "https", "mailto", "tel"],
+    relative: true,
+  },
   blocks: [
     {
       slug: "hero",
@@ -88,10 +94,8 @@ type LinkPolicy = {
 }
 ```
 
-| Option                        | Type                  | Default                                              | Description                                                                 |
-| ----------------------------- | --------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------- |
-| `linkPolicy` in the config    | `Partial<LinkPolicy>` | `http`, `https`, `mailto`, `tel`, and relative links | The links every `url` field takes, unless the field sets its own.           |
-| `linkPolicy` in a `url` field | `Partial<LinkPolicy>` | the config's                                         | The links this field takes, each key overriding the same key of the config. |
+- **`linkPolicy` in the config** (`Partial<LinkPolicy>`, optional) - The links every `url` field takes, unless the field sets its own. Default: `http`, `https`, `mailto`, `tel`, and relative links.
+- **`linkPolicy` in a `url` field** (`Partial<LinkPolicy>`, optional) - The links this field takes, each key overriding the same key of the config. Default: the config's `linkPolicy`.
 
 A relative link starts with `/`, `#`, or `?`. The `linkPolicy` of the config applies to `url` fields only. Links in rich text follow their own policy, set on [the link feature](./rich-text/index.md#links).
 
@@ -115,7 +119,9 @@ import { sanitizeUrl } from "@mostrajs/cms/shared"
 
 // a url field holds null when it is empty
 {
-  block.cta_href && <a href={sanitizeUrl(block.cta_href)}>{block.cta_label}</a>
+  block.cta_href && (
+    <a href={sanitizeUrl(block.cta_href)}>{block.cta_label}</a>
+  )
 }
 ```
 

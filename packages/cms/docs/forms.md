@@ -11,23 +11,31 @@ This page explains how a collection's form and a block's card lay out their fiel
 admin: {
   sections: [
     { key: "page", label: "Page", fields: ["title", "slug"] },
-    { key: "content", label: "Content", fields: [], areas: ["sections"] },
-    { key: "seo", label: "SEO", fields: ["seo_title", "og_image"], position: "side" },
+    {
+      key: "content",
+      label: "Content",
+      fields: [],
+      areas: ["sections"],
+    },
+    {
+      key: "seo",
+      label: "SEO",
+      fields: ["seo_title", "og_image"],
+      position: "side",
+    },
   ],
-}
+},
 ```
 
 A section is a `LayoutSectionConfig`:
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `key` | `string` | Required | The section's name, unique in the collection. In a singleton, it takes lowercase letters, digits, `_`, and `-` only. |
-| `label` | `ConfigText` | - | The section's heading. |
-| `description` | `ConfigText` | - | A text under the section's heading. |
-| `fields` | `LayoutItemConfig[]` | Required | The section's fields and [nodes](#nodes), in the order shown. |
-| `areas` | `string[]` | - | The areas drawn after the section's fields. |
-| `position` | `"main" \| "side"` | `"main"` | The column the section stands in: `main`, or `side` beside it. |
-| `edit` | `"page" \| "drawer"` | The singleton's `admin.edit` | Where a section of a singleton is edited, as [Section editing](./collections.md#section-editing) explains. A list's section takes none. |
+- **`key`** (string) - The section's name, unique in the collection. In a singleton, it takes lowercase letters, digits, `_`, and `-` only.
+- **`label`** (ConfigText, optional) - The section's heading.
+- **`description`** (ConfigText, optional) - A text under the section's heading.
+- **`fields`** (LayoutItemConfig[]) - The section's fields and [nodes](#nodes), in the order shown.
+- **`areas`** (string[], optional) - The areas drawn after the section's fields.
+- **`position`** ("main" | "side", optional) - The column the section stands in: `main`, or `side` beside it. Default: `"main"`.
+- **`edit`** ("page" | "drawer", optional) - Where a section of a singleton is edited, as [Section editing](./collections.md#section-editing) explains. A list's section takes none. Default: the singleton's `admin.edit`.
 
 A section without a `label` draws its fields with no heading, which suits the one section of a small form. Each section of a singleton needs a `label`, because the label titles the section's card and form.
 
@@ -79,8 +87,17 @@ admin: {
             {
               label: "SEO",
               fields: [
-                { type: "group", label: "Search results", fields: ["seo_title", "seo_description"] },
-                { type: "collapsible", label: "Social", initCollapsed: true, fields: ["og_image"] },
+                {
+                  type: "group",
+                  label: "Search results",
+                  fields: ["seo_title", "seo_description"],
+                },
+                {
+                  type: "collapsible",
+                  label: "Social",
+                  initCollapsed: true,
+                  fields: ["og_image"],
+                },
               ],
             },
           ],
@@ -88,7 +105,7 @@ admin: {
       ],
     },
   ],
-}
+},
 ```
 
 | Node | Keys | What the Admin shows |

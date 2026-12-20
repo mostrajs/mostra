@@ -57,15 +57,22 @@ export const ContentArea = model
     page: model
       .belongsTo(() => ContentPage, { mappedBy: "mostra_areas" })
       .nullable(),
-    heroes: model.hasMany(() => ContentHero, { mappedBy: "mostra_area" }),
-    grids: model.hasMany(() => ContentGrid, { mappedBy: "mostra_area" }),
+    heroes: model.hasMany(() => ContentHero, {
+      mappedBy: "mostra_area",
+    }),
+    grids: model.hasMany(() => ContentGrid, {
+      mappedBy: "mostra_area",
+    }),
     grid_items: model.hasMany(() => ContentGridItem, {
       mappedBy: "mostra_area",
     }),
   })
   .cascades({ delete: ["heroes", "grids", "grid_items"] })
   .checks([
-    { name: "CHK_content_area_owner", expression: "num_nonnulls(page_id) = 1" },
+    {
+      name: "CHK_content_area_owner",
+      expression: "num_nonnulls(page_id) = 1",
+    },
   ])
   .indexes([
     {
@@ -128,8 +135,11 @@ export const ContentPage = model
     id: model.id({ prefix: "cntpage" }).primaryKey(),
     title: model.text().searchable().nullable(),
     slug: model.text().nullable(),
-    mostra_areas: model.hasMany(() => ContentArea, { mappedBy: "page" }),
-    // mostra_status, mostra_published_at, mostra_created_by, mostra_updated_by
+    mostra_areas: model.hasMany(() => ContentArea, {
+      mappedBy: "page",
+    }),
+    // mostra_status, mostra_published_at,
+    // mostra_created_by, mostra_updated_by
     ...collectionColumns(),
   })
   .cascades({ delete: ["mostra_areas"] })
@@ -152,11 +162,20 @@ The collection's config lists its areas under `areas`, each with a `label` and t
     useAsTitle: "title",
     sections: [
       { key: "page", label: "Page", fields: ["title", "slug"] },
-      { key: "content", label: "Content", fields: [], areas: ["sections"] },
+      {
+        key: "content",
+        label: "Content",
+        fields: [],
+        areas: ["sections"],
+      },
     ],
   },
   fields: {
-    title: { type: "text", label: "Title", serverValidation: z.string() },
+    title: {
+      type: "text",
+      label: "Title",
+      serverValidation: z.string(),
+    },
     slug: { type: "slug", label: "Slug", from: "title" },
   },
   areas: {
@@ -171,12 +190,10 @@ The layout of the sections is explained in [Forms](./forms.md#sections).
 
 An area, typed as `AreaConfig`, takes these keys:
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `label` | `ConfigText` | required | The heading of the area in the Admin, as a text or a translation. |
-| `blocks` | `string[]` | required | The slugs of the block types the area takes, each one from the config's `blocks`. |
-| `minRows` | `number` | - | The fewest blocks the area must hold when the document is published, or publishing fails with `Add at least <n> blocks` (`block` when `<n>` is 1). A whole number from 1, no larger than `maxRows`. |
-| `maxRows` | `number` | - | The most blocks the area may hold when the document is published, or publishing fails with `Keep at most <n> blocks` (`block` when `<n>` is 1). A whole number from 1. |
+- **`label`** (ConfigText) - The heading of the area in the Admin, as a text or a translation.
+- **`blocks`** (string[]) - The slugs of the block types the area takes, each one from the config's `blocks`.
+- **`minRows`** (number, optional) - The fewest blocks the area must hold when the document is published, or publishing fails with `Add at least <n> blocks` (`block` when `<n>` is 1). A whole number from 1, no larger than `maxRows`.
+- **`maxRows`** (number, optional) - The most blocks the area may hold when the document is published, or publishing fails with `Keep at most <n> blocks` (`block` when `<n>` is 1). A whole number from 1.
 
 The plugin checks `minRows` and `maxRows` when a document is published, so a draft may hold fewer or more blocks. In a collection without drafts, every save publishes the document, so it checks the areas it changes.
 
@@ -195,7 +212,10 @@ post: model
   .nullable(),
 // ...
 .checks([
-  { name: "CHK_content_area_owner", expression: "num_nonnulls(page_id, post_id) = 1" },
+  {
+    name: "CHK_content_area_owner",
+    expression: "num_nonnulls(page_id, post_id) = 1",
+  },
 ])
 // and in .indexes([...]):
 {
@@ -228,7 +248,9 @@ export const ContentHero = model
     id: model.id({ prefix: "cnthero" }).primaryKey(),
     title: model.text().nullable(),
     image: model.text().nullable(),
-    mostra_area: model.belongsTo(() => ContentArea, { mappedBy: "heroes" }),
+    mostra_area: model.belongsTo(() => ContentArea, {
+      mappedBy: "heroes",
+    }),
     // mostra_rank
     ...blockColumns(),
   })
@@ -261,7 +283,11 @@ blocks: [
     model: ContentHero,
     labels: { singular: "Hero", plural: "Heroes" },
     fields: {
-      title: { type: "text", label: "Title", serverPublishValidation: z.string() },
+      title: {
+        type: "text",
+        label: "Title",
+        serverPublishValidation: z.string(),
+      },
       image: { type: "text", label: "Image URL" },
     },
   },
@@ -270,12 +296,10 @@ blocks: [
 
 A block type, typed as `BlockConfig`, takes these keys of its own:
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `slug` | `string` | required | The block's `mostra_block_type`, the name the Admin and the Store API use for it. |
-| `fields` | `Record<string, FieldConfig>` | - | The block's fields, configured like the fields of a collection. |
-| `admin.sections` | `LayoutBlockSectionConfig[]` | - | The sections of the block's card in the Admin, described below the table and in [Sections](./forms.md#sections). |
-| `areas` | `Record<string, AreaConfig>` | - | The block's own areas, described in [Nested areas](#nested-areas). |
+- **`slug`** (string) - The block's `mostra_block_type`, the name the Admin and the Store API use for it.
+- **`fields`** (`Record<string, FieldConfig>`, optional) - The block's fields, configured like the fields of a collection.
+- **`admin.sections`** (LayoutBlockSectionConfig[], optional) - The sections of the block's card in the Admin, described below the list and in [Sections](./forms.md#sections).
+- **`areas`** (`Record<string, AreaConfig>`, optional) - The block's own areas, described in [Nested areas](#nested-areas).
 
 A block's content columns are nullable, as a collection's are, because an editor adds a block before filling in its fields. A block holds no `relationship` field, because a relation points from a document.
 
@@ -293,7 +317,12 @@ A block type holds its own areas through `areas` in its config. Each area takes 
   labels: { singular: "Grid", plural: "Grids" },
   fields: { title: { type: "text", label: "Title" } },
   areas: {
-    items: { label: "Items", blocks: ["grid_item", "hero"], minRows: 1, maxRows: 6 },
+    items: {
+      label: "Items",
+      blocks: ["grid_item", "hero"],
+      minRows: 1,
+      maxRows: 6,
+    },
   },
 },
 {
@@ -319,9 +348,7 @@ The block's model gets no relation for these areas. Each one is an area row whos
 
 A block type can take itself, directly or through another type, such as a grid inside a grid item. `maxDepth`, at the root of the config, limits how deep areas nest:
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `maxDepth` | `number` | `4` | How many levels of areas a document can nest. |
+- **`maxDepth`** (number, optional) - How many levels of areas a document can nest. Default: `4`.
 
 A document's own areas are the first level. The areas of a block in them are the second level, and so on.
 
@@ -368,11 +395,21 @@ For the page above, the document you save may hold:
 {
   "title": "About us",
   "sections": [
-    { "id": "cnthero_01JD8Q5B", "mostra_block_type": "hero", "title": "Who we are" },
+    {
+      "id": "cnthero_01JD8Q5B",
+      "mostra_block_type": "hero",
+      "title": "Who we are"
+    },
     {
       "mostra_block_type": "grid",
       "title": "Numbers",
-      "items": [{ "mostra_block_type": "grid_item", "label": "Founded", "value": "1998" }]
+      "items": [
+        {
+          "mostra_block_type": "grid_item",
+          "label": "Founded",
+          "value": "1998"
+        }
+      ]
     }
   ]
 }

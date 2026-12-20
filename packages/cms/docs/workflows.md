@@ -35,7 +35,10 @@ What `updateCmsDocumentWorkflow` writes depends on the document:
 The create, update, publish, unpublish, discard, and restore workflows return:
 
 ```ts
-{ document, latest_version }
+{
+  document,
+  latest_version,
+}
 ```
 
 - **`document`** - the document's row as stored, with `mostra_has_unpublished_changes`.
@@ -69,7 +72,7 @@ The create, update, publish, unpublish, discard, and restore workflows return:
 The two published reads return exactly what the Store API routes answer. So your own route can serve a document in the same shape.
 
 - **`fields`** takes the fields as Medusa resolves them into `req.queryConfig.fields`. Leave it out to get the collection's default fields.
-- **`filters`** filters by the collection's filterable fields and takes the values the list route takes, for example `{ featured: true, tag_ids: ["tag_1", "tag_2"] }`. A list matches a document that holds any of its values, as [Store filters](./fields.md#store-filters) shows. An object, such as `{ status: { $ne: "draft" } }`, goes to Query as it is.
+- **`filters`** takes what the list route takes, in the same shape, for example `{ featured: true, tag_ids: ["tag_1", "tag_2"] }`. A list matches a document that holds any of its values, as [Store filters](./fields.md#store-filters) shows. An object of operators, such as `{ published_on: { $gte: "2026-10-01" } }`, goes to Query as it is. `$and`, `$or`, and a relation's object work as [Filters](./store-api.md#filters) explains, and a relation's object counts only published related documents, whatever it asks for.
 - **`cache`** decides whether the read goes through the cache. See [Cache](#cache).
 
 > [!WARNING]
@@ -126,7 +129,10 @@ export const getPageUsageWorkflow = createWorkflow(
       id: input.id,
       with_areas: false,
     })
-    const references = listCmsReferencesStep({ collection: "page", id: input.id })
+    const references = listCmsReferencesStep({
+      collection: "page",
+      id: input.id,
+    })
 
     return new WorkflowResponse({ page, references })
   }
@@ -143,11 +149,19 @@ This store route returns the three newest published posts in the Store API's sha
 
 ```ts
 // src/api/store/blog/latest/route.ts
-import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import type {
+  MedusaRequest,
+  MedusaResponse,
+} from "@medusajs/framework/http"
 import { listPublishedCmsDocumentsWorkflow } from "@mostrajs/cms/workflows"
 
-export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
-  const { result } = await listPublishedCmsDocumentsWorkflow(req.scope).run({
+export const GET = async (
+  req: MedusaRequest,
+  res: MedusaResponse
+) => {
+  const { result } = await listPublishedCmsDocumentsWorkflow(
+    req.scope
+  ).run({
     input: {
       collection: "post",
       limit: 3,
@@ -181,7 +195,9 @@ export const POST = async (
   res: MedusaResponse
 ) => {
   const actor_id = req.auth_context.actor_id
-  const { result: created } = await createCmsDocumentWorkflow(req.scope).run({
+  const { result: created } = await createCmsDocumentWorkflow(
+    req.scope
+  ).run({
     input: {
       collection: "post",
       actor_id,
@@ -205,11 +221,9 @@ export const POST = async (
 
 ### Write input
 
-| Input | Type | Description |
-|---|---|---|
-| `document` | `Record<string, unknown>` | The document's fields by name, as the Admin sends them. The workflow checks them. |
-| `actor_id` | `string` | Who made the change. |
-| `base_version` | `number \| null` | The number of the version you edited. |
+- **`document`** (`Record<string, unknown>`) - The document's fields by name, as the Admin sends them. The workflow checks them.
+- **`actor_id`** (string) - Who made the change.
+- **`base_version`** (number | null) - The number of the version you edited.
 
 **The workflow checks `document`** against the collection's config, whatever route the document comes through:
 
@@ -245,7 +259,7 @@ When a workflow fails, it undoes the writes it made.
 
 When your project runs Medusa's [Caching Module](https://docs.medusajs.com/resources/infrastructure-modules/caching), the two published reads use it by default: `getPublishedCmsDocumentWorkflow` and `listPublishedCmsDocumentsWorkflow`. Without the Caching Module, there is nothing to clear and every read goes to the database.
 
-Before a write workflow returns, it clears the cached reads that its write changed, including the collection's lists. So a read right after the write returns the new content.
+Before a write workflow returns, it clears the cached reads that its write changed, including the collection's lists. It also clears the reads of every collection with a relation to the collection written. So a read right after the write returns the new content, and publishing a post changes a cached list of tags filtered by `posts` too.
 
 - **Pass `cache: false`** to a published read that must come from the database.
 - **Write through the workflows.** If you write to the plugin's models straight through their module service, Medusa's own events clear the cache only after your workflow ends. Until then, a cached read may return the old content.
