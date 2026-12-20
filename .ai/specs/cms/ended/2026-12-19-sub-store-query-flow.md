@@ -1,13 +1,13 @@
 # The store list's query on Medusa's flow
 
 **Date:** 2026-12-19
-**Status:** active
+**Status:** done
 **Task:** MOS-73
 **Area:** backend
-**Related:** [main-spec](./2026-11-04-main-spec.md), D9, D10, D20,
-[sub-relations](./ended/2026-11-22-sub-relations.md)
+**Related:** [main-spec](../2026-11-04-main-spec.md), D9, D10, D20,
+[sub-relations](./2026-11-22-sub-relations.md)
 
-> Folder: `.ai/specs/cms/`
+> Folder: `.ai/specs/cms/ended/`
 > Filename: `2026-12-19-sub-store-query-flow.md`
 
 ## TLDR
@@ -39,22 +39,22 @@ name `tags.name`, but the step drops what it reads, and a tag's `recipes.title` 
 
 1. **Middleware.** `ensureStoreCollection`, then `verifyStoreQuery("list")`, which runs Medusa's
    `validateAndTransformQuery` on the collection's `storeQuery.list`
-   ([middlewares.ts](../../../packages/cms/src/api/store/cms/[collection]/middlewares.ts),
-   [verify-store-query.ts](../../../packages/cms/src/api/middlewares/verify-store-query.ts)).
+   ([middlewares.ts](../../../../packages/cms/src/api/store/cms/[collection]/middlewares.ts),
+   [verify-store-query.ts](../../../../packages/cms/src/api/middlewares/verify-store-query.ts)).
 2. **The schema.** `z.strictObject` of `createFindParams` without `with_deleted`, and one key per
    filterable field, through `buildFieldFilter`: one value or a list, or a boolean
-   ([prepare-store-query.ts:63](../../../packages/cms/src/lib/collection/store/prepare-store-query.ts#L63)).
+   ([prepare-store-query.ts:63](../../../../packages/cms/src/lib/collection/store/prepare-store-query.ts#L63)).
    It has no `$and`, `$or`, operator, date or relation.
 3. **The route.** It passes `req.queryConfig.fields` and `req.filterableFields` to
    `listPublishedCmsDocumentsWorkflow` as they are. It passes `skip` and `take` of
    `req.queryConfig.pagination` as `offset` and `limit`, and `order` as the string of
-   `req.validatedQuery` ([route.ts:15-27](../../../packages/cms/src/api/store/cms/[collection]/route.ts#L15-L27)).
+   `req.validatedQuery` ([route.ts:15-27](../../../../packages/cms/src/api/store/cms/[collection]/route.ts#L15-L27)).
 4. **The workflow.** It adds `status: "published"`, and `-mostra_published_at` as the default order
-   ([list-published-cms-documents.ts:37,60](../../../packages/cms/src/workflows/cms/workflows/list-published-cms-documents.ts#L37)).
+   ([list-published-cms-documents.ts:37,60](../../../../packages/cms/src/workflows/cms/workflows/list-published-cms-documents.ts#L37)).
 5. **The step.** `listCmsDocumentsStep` builds the selection with `buildStoreSelection` and
    `buildStoreReadFields`, the filters with `buildStoreFilters`, and the pagination from `offset`, `limit`
    and `order`. It calls `query.graph`, then `prepareManyToManyRead` on each row
-   ([list-cms-documents.ts:143-170](../../../packages/cms/src/workflows/cms/steps/list-cms-documents.ts#L143-L170)).
+   ([list-cms-documents.ts:143-170](../../../../packages/cms/src/workflows/cms/steps/list-cms-documents.ts#L143-L170)).
 
 What reaches `query.graph` today equals what Medusa's flow would give. The gaps are in step 2 and step 5.
 
@@ -82,7 +82,7 @@ What reaches `query.graph` today equals what Medusa's flow would give. The gaps 
    runs again. Medusa's product list is strict at the top only: an unknown key inside `$and` or `variants`
    is dropped, as its schema is a plain object made strict after the merge. A strict schema passed in
    keeps `$and` and `$or` strict, as their items are that schema. Checked with a script on the installed
-   packages ([lesson](../../lessons/applyandandoroperators-drops-strict-from-the-schema-it-merges.md)).
+   packages ([lesson](../../../lessons/applyandandoroperators-drops-strict-from-the-schema-it-merges.md)).
 2. **`allowed` names columns, not rows.** `AllowedFieldFilter` matches each path exactly, and `*tags`
    needs `tags`. It then reads `tags.*`: every column of the target, `mostra_status` and a hidden field
    included (`http/utils/field-filtering/field-validator.js`). A path outside `allowed` is dropped
@@ -93,14 +93,14 @@ What reaches `query.graph` today equals what Medusa's flow would give. The gaps 
    not the relations (`http/utils/relations-limit.js`).
 4. **A relation's path passes unchecked.** `buildStoreSelection` drops a path whose first segment is a
    field, and passes any other path on
-   ([build-store-selection.ts:47-49](../../../packages/cms/src/lib/document/store/build-store-selection.ts#L47-L49)).
+   ([build-store-selection.ts:47-49](../../../../packages/cms/src/lib/document/store/build-store-selection.ts#L47-L49)).
    `tags` is the relation, not the field `tag_ids`, so `tags.name` reaches `query.graph`.
    `prepareManyToManyRead` then turns the rows into `tag_ids` and deletes `tags`
-   ([prepare-many-to-many-read.ts:26](../../../packages/cms/src/lib/document/relations/prepare-many-to-many-read.ts#L26)),
+   ([prepare-many-to-many-read.ts:26](../../../../packages/cms/src/lib/document/relations/prepare-many-to-many-read.ts#L26)),
    so the answer has no names. A tag's `recipes.title` answers draft recipes.
 5. **The schema cannot see a target's fields.** `prepareCollection` builds `storeQuery` and gets the
    other collections as configs only
-   ([prepare-collection.ts:63,202](../../../packages/cms/src/lib/collection/definition/prepare-collection.ts#L63)).
+   ([prepare-collection.ts:63,202](../../../../packages/cms/src/lib/collection/definition/prepare-collection.ts#L63)).
 6. **A module sets `populateWhere` in its own service, from Query's context.**
    - A module service's typed `FindConfig` has `options`, "ORM specific defined options"
      (`@medusajs/types`, `common/common.d.ts:93-95`). `buildQuery` assigns them to MikroORM's find options
@@ -121,7 +121,7 @@ What reaches `query.graph` today equals what Medusa's flow would give. The gaps 
      into the `where`. Checked in P1a.2 with the test module's service on `MedusaService`: a store read
      with a relation's path answers 500 `unknown_error`, and the log says
      `Trying to query by not existing property TestRecipe.context`
-     ([lesson](../../lessons/a-generated-list-method-puts-query-context-into-the-where.md)).
+     ([lesson](../../../lessons/a-generated-list-method-puts-query-context-into-the-where.md)).
    - `MedusaService(models)` is a function that builds a class with the generated methods
      (`modules-sdk/medusa-service.js:187-345`). The rule that names them is not exported (`:27`).
    - `query.graph` also spreads `pagination` into the root's arguments, and an `options` key there reaches
@@ -142,12 +142,12 @@ What reaches `query.graph` today equals what Medusa's flow would give. The gaps 
    found in a list also gets `<Type>:list:*` (`@medusajs/caching`, `utils/parser.js`,
    `buildAffectedCacheKeys`). `clear-cms-cache` clears the tags of the rows a write touches, with the
    operation `updated` for a publish, which clears `<Type>:list:*` too, and the collection's own tag
-   ([clear-cms-cache.ts:70](../../../packages/cms/src/workflows/cms/steps/clear-cms-cache.ts#L70)). So a
+   ([clear-cms-cache.ts:70](../../../../packages/cms/src/workflows/cms/steps/clear-cms-cache.ts#L70)). So a
    cached read whose relation found no row of the target, such as a tag whose only recipe is a draft
    that `populateWhere` keeps out, has no tag of the target, and the draft's publish does not clear it. A
    row dropped after the read keeps its tags. A list filtered by a relation alone carries no tag of the
    target either. Every cached store read carries its own collection's tag
-   ([build-cache-options.ts](../../../packages/cms/src/workflows/cms/utils/build-cache-options.ts)), so
+   ([build-cache-options.ts](../../../../packages/cms/src/workflows/cms/utils/build-cache-options.ts)), so
    clearing that tag on a write of the target clears both.
 8. **Medusa reads a plugin from its build.** `getResolvedPlugins` finds the plugin's `package.json` from
    `resolve`, an absolute path included, and loads its code from `.medusa/server/src`
@@ -203,7 +203,7 @@ Decided (user, 2026-12-19):
   calls the generated method as it is, so the Admin's reads, the writes and a host's own reads do not
   change. One `query.graph` per read, and no second read of the target.
 - **A related document is published in every store read,** the draft preview of
-  [sub-draft-read](./2026-11-06-sub-draft-read.md) included, as its Target Behavior says. The root's status
+  [sub-draft-read](../2026-11-06-sub-draft-read.md) included, as its Target Behavior says. The root's status
   stays each read's own: the store's routes read published documents, the preview a draft, the Admin any.
   The step builds the condition, and `MostraService` passes on what it gets without knowing a status, so
   another rule later changes the step only.
@@ -378,9 +378,9 @@ then switches its module service and adds its relation paths to `req.allowed`.
 
 ## Dependencies
 
-- [sub-relations](./ended/2026-11-22-sub-relations.md), closed: `manyToMany`, the ids of a populated
+- [sub-relations](./2026-11-22-sub-relations.md), closed: `manyToMany`, the ids of a populated
   relation, and the filters through a pivot, on this branch.
-- [sub-draft-read](./2026-11-06-sub-draft-read.md) will read related documents by the same rule.
+- [sub-draft-read](../2026-11-06-sub-draft-read.md) will read related documents by the same rule.
 - `sub-registry-flow` waits for this sub-spec (main spec, Implementation Order).
 
 ## Acceptance Criteria
@@ -579,3 +579,4 @@ tags' names and a tag with its published recipes in the test app.
   extend `MostraService`.
 - 2026-12-20 - A date filter takes the comparisons only, as the text operators of Medusa's
   `createOperatorMap` answered 500 on a date column and an unknown operator was dropped.
+- 2026-12-20 - Closed. Released in `@mostrajs/cms` 0.4.2.
