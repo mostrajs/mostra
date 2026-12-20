@@ -556,8 +556,8 @@ tags' names and a tag with its published recipes in the test app.
 - `done` - Sub-phase 1a / P1a.4: the cache of related collections
 - `done` - Sub-phase 1b / P1b.1: a date's operators, and `$and` and `$or`
 - `done` - Sub-phase 1b / P1b.2: a relation's object
-- `pending` - P1b.3: the docs of the filters, with P1a.5
-- `pending` - P1a.5: the docs, with the docs of 1b
+- `done` - P1b.3: the docs of the filters, with P1a.5
+- `done` - P1a.5: the docs, with the docs of 1b
 
 ## Short Changelog
 
@@ -574,5 +574,8 @@ tags' names and a tag with its published recipes in the test app.
 - 2026-12-19 - Sub-phase 1b written in detail: `storeQuery` moves to `prepareRegistry`, and a relation's
   rule adds `deleted_at: null`.
 - 2026-12-20 - P1a.3, P1a.4, P1b.1 and P1b.2 done: their unit, HTTP and workflow tests pass.
+- 2026-12-20 - P1a.5 and P1b.3 done: the Store API page explains related documents, the JS SDK client,
+  and the filters, after the shape of Medusa's Store API reference, and a changeset asks a host to
+  extend `MostraService`.
 - 2026-12-20 - A date filter takes the comparisons only, as the text operators of Medusa's
   `createOperatorMap` answered 500 on a date column and an unknown operator was dropped.
