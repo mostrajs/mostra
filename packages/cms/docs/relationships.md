@@ -20,7 +20,9 @@ export const PageSettings = model.define("page_settings", {
 })
 
 // on ContentPage, the other side, which a belongsTo needs:
-// homepage_of: model.hasMany(() => PageSettings, { mappedBy: "homepage" }),
+// homepage_of: model.hasMany(() => PageSettings, {
+//   mappedBy: "homepage",
+// }),
 ```
 
 ```ts
@@ -51,7 +53,8 @@ export const ContentCategory = model.define("content_category", {
   id: model.id({ prefix: "cntcat" }).primaryKey(),
   name: model.text().searchable().nullable(),
   pages: model.hasMany(() => ContentPage, { mappedBy: "category" }),
-  // mostra_status, mostra_published_at, mostra_created_by, mostra_updated_by
+  // mostra_status, mostra_published_at,
+  // mostra_created_by, mostra_updated_by
   ...collectionColumns(),
 })
 ```
@@ -84,7 +87,11 @@ The field key is the singular of the relation's name with `_ids`. The relation `
 ```ts
 // src/cms/config.ts, in the post collection
 fields: {
-  tag_ids: { type: "relationship", relationTo: "tag", label: "Tags" },
+  tag_ids: {
+    type: "relationship",
+    relationTo: "tag",
+    label: "Tags",
+  },
 },
 ```
 
@@ -120,7 +127,7 @@ Each of these refuses an id that names no live document of the `relationTo` coll
 - restoring a version
 - the live validation in the Admin
 
-A draft of the target counts as a live document, so an editor can pick it. To allow only published targets, list only those in your hook, and refuse a draft in a [`validate` hook](./events-and-hooks.md#validate-hook).
+A draft of the target counts as a live document, so an editor can pick it. To allow only published targets, list only those in your hook, and refuse a draft in a `validate` hook, described in [Events and hooks](./events-and-hooks.md#validate-hook).
 
 ## Relationships in the Admin
 
@@ -143,6 +150,12 @@ Both return the live rows of any collection that point at the document, leaving 
 
 ## Relationships in the Store API
 
-The Store API returns the id as stored, under the field key. A `manyToMany` field returns its list of ids, sorted. Your storefront reads the target from the store route of the target collection. That route serves only published documents, so treat a target that the storefront cannot read as missing.
+The Store API returns the id as stored, under the field key. A `manyToMany` field returns its list of ids, sorted. The id of a related document that is not published stays in the answer, so treat an id that the storefront cannot read as missing.
 
-With `store: { filterable: true }`, the field filters the list route by the related documents. `?tag_ids=tag_1` lists the documents related to that tag, and `?tag_ids[]=tag_1&tag_ids[]=tag_2` those related to either. A filter keeps its parameter when the field moves from an array column to a `manyToMany`. [Store filters](./fields.md#store-filters) shows the other kinds.
+A storefront reads a relation in three ways:
+
+- **The related documents in the same answer.** `fields=+tags.name` answers each post with its published tags, and `fields=+posts.title` each tag with its published posts. Your service extends `MostraService`, and your middleware allows each path, as [Related documents](./store-api.md#related-documents) explains.
+- **A filter on the field's ids.** With `store: { filterable: true }`, `?tag_ids=tag_1` lists the documents related to that tag, and `?tag_ids[]=tag_1&tag_ids[]=tag_2` those related to either. `$and[0][tag_ids]=tag_1&$and[1][tag_ids]=tag_2` lists those related to both. A filter keeps its parameter when the field moves from an array column to a `manyToMany`.
+- **A filter on the related documents.** Each relation to a collection of the Store API takes an object, with no config. `?posts[id][$exists]=true` lists the tags that have a published post, and `?author[featured]=true` the posts of a featured author. [Relation filters](./store-api.md#relation-filters) lists the keys the object takes.
+
+Each of them counts only published related documents. A relation without a `relationship` field works too, such as `posts` on a tag, the other side of the posts' `tags`.

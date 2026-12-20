@@ -15,7 +15,10 @@ Inside the component, everything is yours: as many inputs as you like, and data 
    import { defineFieldComponent } from "@mostrajs/cms/admin-extensions"
 
    defineFieldComponent("cta-link", {
-     load: () => import("./cta-link.js").then((module) => ({ default: module.CtaLink })),
+     load: () =>
+       import("./cta-link.js").then((module) => ({
+         default: module.CtaLink,
+       })),
    })
    ```
 
@@ -25,7 +28,13 @@ Inside the component, everything is yours: as many inputs as you like, and data 
    {
      type: "collapsible",
      label: "Link",
-     fields: [{ type: "component", component: "cta-link", fields: ["cta_href", "cta_external"] }],
+     fields: [
+       {
+         type: "component",
+         component: "cta-link",
+         fields: ["cta_href", "cta_external"],
+       },
+     ],
    }
    ```
 
@@ -33,13 +42,21 @@ Inside the component, everything is yours: as many inputs as you like, and data 
 
    ```tsx
    // src/admin/cms/cta-link.tsx
-   import { type FieldComponentProps, useDocumentValue } from "@mostrajs/cms/admin-extensions"
+   import {
+     type FieldComponentProps,
+     useDocumentValue,
+   } from "@mostrajs/cms/admin-extensions"
    import { Form } from "@medusajs/dashboard/components"
    import { Input, Switch } from "@medusajs/ui"
 
-   export const CtaLink = ({ fields, inputProps, disabled }: FieldComponentProps<"cta_href" | "cta_external">) => {
+   export const CtaLink = ({
+     fields,
+     inputProps,
+     disabled,
+   }: FieldComponentProps<"cta_href" | "cta_external">) => {
      const title = useDocumentValue((document) => document.fields.title)
-     const isOffer = typeof title === "string" && title.toLowerCase().includes("offer")
+     const isOffer =
+       typeof title === "string" && title.toLowerCase().includes("offer")
 
      return (
        <div className="flex flex-col gap-y-4">
@@ -47,9 +64,15 @@ Inside the component, everything is yours: as many inputs as you like, and data 
            name={inputProps.cta_href.name}
            render={({ field }) => (
              <Form.Item>
-               <Form.Label optional={!fields.cta_href.required}>{fields.cta_href.label}</Form.Label>
+               <Form.Label optional={!fields.cta_href.required}>
+                 {fields.cta_href.label}
+               </Form.Label>
                <Form.Control>
-                 <Input {...field} value={field.value ?? ""} disabled={disabled} />
+                 <Input
+                   {...field}
+                   value={field.value ?? ""}
+                   disabled={disabled}
+                 />
                </Form.Control>
                <Form.ErrorMessage />
              </Form.Item>
@@ -62,7 +85,12 @@ Inside the component, everything is yours: as many inputs as you like, and data 
                <Form.Item>
                  <div className="flex items-center gap-x-3">
                    <Form.Control>
-                     <Switch {...field} checked={value === true} onCheckedChange={onChange} disabled={disabled} />
+                     <Switch
+                       {...field}
+                       checked={value === true}
+                       onCheckedChange={onChange}
+                       disabled={disabled}
+                     />
                    </Form.Control>
                    <Form.Label>{fields.cta_external.label}</Form.Label>
                  </div>
@@ -90,13 +118,11 @@ Names that start with `mostra:` belong to the plugin. `defineFieldComponent` doe
 
 ### Layout node
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `type` | `"component"` | - | Marks the node as a field component. |
-| `component` | `string` | - | The name that the component is registered under. |
-| `fields` | `string[]` or `Record<string, string>` | - | The fields that the component edits. |
-| `label` | `ConfigText` | - | A header over a node of several fields. |
-| `description` | `ConfigText` | - | A text under the header, shown only when the node has a `label`. |
+- **`type`** ("component") - Marks the node as a field component.
+- **`component`** (string) - The name that the component is registered under.
+- **`fields`** (`string[] or Record<string, string>`) - The fields that the component edits.
+- **`label`** (ConfigText, optional) - A header over a node of several fields.
+- **`description`** (ConfigText, optional) - A text under the header, shown only when the node has a `label`.
 
 `fields` takes one of two forms:
 
@@ -112,14 +138,12 @@ What the plugin draws around the component depends on how many fields the node h
 
 `values`, `fields`, `errors`, and `inputProps` are records with one entry per key, and `onChange` and `onBlur` take a key. `FieldComponentProps<"cta_href" | "cta_external">` types the keys, so a typo fails the typecheck:
 
-| Prop | What it holds |
-|---|---|
-| `values` | The stored value of each field, as the type of the field holds it |
-| `onChange(key, value)`, `onBlur(key)` | `onChange` writes a field and `onBlur` marks it as touched, for a component that does not use `Form.Field` |
-| `fields` | The config of each field, shaped as below |
-| `errors` | The error message of each field |
-| `inputProps` | The `name` of each field in the form, and the `id`, `aria-*`, and `ref` to spread on the main input of the field. The label and the error then point at that input, and the form focuses it when saving fails |
-| `disabled` | Whether to draw the inputs disabled. It is `true` when the plugin disabled one of the fields, and while a save, a publish, or another action on a document runs |
+- **`values`** (`Record<key, unknown>`) - The stored value of each field, as the type of the field holds it.
+- **`onChange`**, **`onBlur`** (function) - `onChange(key, value)` writes a field and `onBlur(key)` marks it as touched, for a component that does not use `Form.Field`.
+- **`fields`** (`Record<key, object>`) - The config of each field, shaped as below.
+- **`errors`** (`Record<key, string | undefined>`) - The error message of each field.
+- **`inputProps`** (`Record<key, object>`) - The `name` of each field in the form, and the `id`, `aria-*`, and `ref` to spread on the main input of the field. The label and the error then point at that input, and the form focuses it when saving fails.
+- **`disabled`** (boolean) - Whether to draw the inputs disabled. It is `true` when the plugin disabled one of the fields, and while a save, a publish, or another action on a document runs.
 
 > [!WARNING]
 > Always pass `disabled` to your inputs. The plugin locks the form while an action runs, so an editor cannot change a value that is being saved. It cannot lock an input that your component draws.
@@ -200,7 +224,12 @@ Edge cases:
 Returns the place of the block that holds the component, as a path from the document down. A component in a block uses it to find its own block:
 
 ```json
-[{ "area": "sections", "index": 2 }]
+[
+  {
+    "area": "sections",
+    "index": 2
+  }
+]
 ```
 
 For a component on the document's own fields, `useBlockPlace` returns `undefined`.

@@ -6,24 +6,22 @@ This page explains a collection's config and singletons, which hold one-of-a-kin
 
 A collection is one entry of the config's `collections`. These are its keys, with the page that explains each:
 
-| Key | What it does | More |
-|---|---|---|
-| `slug` | The collection's name in the API and the Admin, in snake_case: `/store/cms/<slug>` | [Store API](./store-api.md) |
-| `model` | The DML model in your module that holds the collection's documents | [Models](./models.md) |
-| `labels` | `{ singular, plural }`, the names the Admin shows, each a text or a translation | [Translations](./translations.md) |
-| `fields` | The model's columns that the form edits, each with its type and rules | [Fields](./fields.md) |
-| `serverValidation`, `serverPublishValidation` | Rules that check several fields together, at every save or when a document is published | [Validation](./validation.md) |
-| `validationScope` | What a save checks together: each section (`"section"`, the default) or the whole document (`"document"`) | [Validation](./validation.md#validation-scopes) |
-| `drafts` | `true` turns drafts and versions on, and without it the collection is live | [Drafts and versions](./drafts.md) |
-| `singleton` | `true` keeps the collection to one document | [Singletons](#singletons) |
-| `store` | `false` keeps the collection out of the Store API, and an object sets the collection's list and retrieve routes | [Store config](#store-config) |
-| `areas` | The areas of blocks that a document holds | [Blocks](./blocks.md) |
-| `admin.sections` | The form's sections, each field and area in one of them | [Forms](./forms.md#sections) |
-| `admin.useAsTitle` | The field that titles a document | [Pages and tables](./admin.md#tables) |
-| `admin.table` | The columns, order, page size, and filters of the collection's table | [Pages and tables](./admin.md#tables) |
-| `admin.edit` | Where a document is edited: `"page"` or `"drawer"`. The default is `"page"` for a list and `"drawer"` for a singleton | [Pages and tables](./admin.md#editing-a-row), [Section editing](#section-editing) |
-| `admin.actions` | The buttons in the header of the collection's table | [Pages and tables](./admin.md#routes) |
-| `admin.description` | The description the table shows under its heading | [Pages and tables](./admin.md#routes) |
+- **`slug`** (string) - The collection's name in the API and the Admin, in snake_case: `/store/cms/<slug>`. See [Store API](./store-api.md).
+- **`model`** (DML model) - The DML model in your module that holds the collection's documents. See [Models](./models.md).
+- **`labels`** (object) - `{ singular, plural }`, the names the Admin shows, each a text or a translation. See [Translations](./translations.md).
+- **`fields`** (`Record<string, FieldConfig>`, optional) - The model's columns that the form edits, each with its type and rules. See [Fields](./fields.md).
+- **`serverValidation`**, **`serverPublishValidation`** (Zod object, optional) - Rules that check several fields together, at every save or when a document is published. See [Validation](./validation.md).
+- **`validationScope`** ("section" | "document", optional) - What a save checks together: each section, or the whole document. See [Validation scopes](./validation.md#validation-scopes). Default: `"section"`.
+- **`drafts`** (boolean, optional) - `true` turns drafts and versions on, and without it the collection is live. See [Drafts and versions](./drafts.md).
+- **`singleton`** (true, optional) - `true` keeps the collection to one document. See [Singletons](#singletons).
+- **`store`** (false or CollectionStoreConfig, optional) - `false` keeps the collection out of the Store API, and an object sets the collection's list and retrieve routes. See [Store config](#store-config).
+- **`areas`** (`Record<string, AreaConfig>`, optional) - The areas of blocks that a document holds. See [Blocks](./blocks.md).
+- **`admin.sections`** (LayoutSectionConfig[]) - The form's sections, each field and area in one of them. See [Sections](./forms.md#sections).
+- **`admin.useAsTitle`** (string, optional) - The field that titles a document. See [Tables](./admin.md#tables).
+- **`admin.table`** (TableConfig, optional) - The columns, order, page size, and filters of the collection's table. See [Tables](./admin.md#tables).
+- **`admin.edit`** ("page" | "drawer", optional) - Where a document is edited. See [Editing a row](./admin.md#editing-a-row) and [Section editing](#section-editing). Default: `"page"` for a list and `"drawer"` for a singleton.
+- **`admin.actions`** (CollectionAction[], optional) - The buttons in the header of the collection's table. See [Routes](./admin.md#routes).
+- **`admin.description`** (ConfigText, optional) - The description the table shows under its heading. See [Routes](./admin.md#routes).
 
 Two keys at the config's root act on collections too:
 
@@ -46,22 +44,26 @@ import type { QueryConfig } from "@medusajs/framework/types"
 
 // exported from @mostrajs/cms
 type CollectionStoreConfig = {
-  list?: Pick<QueryConfig<unknown>, "defaults" | "defaultLimit" | "storeRelationsLimit">
-  retrieve?: Pick<QueryConfig<unknown>, "defaults" | "storeRelationsLimit">
+  list?: Pick<
+    QueryConfig<unknown>,
+    "defaults" | "defaultLimit" | "storeRelationsLimit"
+  >
+  retrieve?: Pick<
+    QueryConfig<unknown>,
+    "defaults" | "storeRelationsLimit"
+  >
 }
 ```
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `store` | `false` or `CollectionStoreConfig` | in the Store API | `false` keeps the collection out, and its routes answer `404` as for a collection that does not exist. |
-| `list.defaults` | `string[]` | every public column | The fields a list answers when the request has no `fields`, from public fields and columns only, never an area. |
-| `list.defaultLimit` | `number` | `20` | The page size of the list when the request has no `limit`, from 1 to 100. |
-| `list.storeRelationsLimit` | `number` | your project's `http.storeRelationsLimit` | The relations limit of the list route. |
-| `retrieve.defaults` | `string[]` | every public column and area | The fields the id and slug routes answer when the request has no `fields`. |
-| `retrieve.storeRelationsLimit` | `number` | your project's `http.storeRelationsLimit` | The relations limit of the id and slug routes. |
+- **`store`** (false or CollectionStoreConfig, optional) - `false` keeps the collection out, and its routes answer `404` as for a collection that does not exist. Without it, the collection is in the Store API.
+- **`list.defaults`** (string[], optional) - The fields a list answers when the request has no `fields`, from public fields and columns only, never an area. Default: every public column.
+- **`list.defaultLimit`** (number, optional) - The page size of the list when the request has no `limit`, from 1 to 100. Default: `20`.
+- **`list.storeRelationsLimit`** (number, optional) - The relations limit of the list route. Default: your project's `http.storeRelationsLimit`.
+- **`retrieve.defaults`** (string[], optional) - The fields the id and slug routes answer when the request has no `fields`. Default: every public column and area.
+- **`retrieve.storeRelationsLimit`** (number, optional) - The relations limit of the id and slug routes. Default: your project's `http.storeRelationsLimit`.
 
 > [!NOTE]
-> There is no `allowed` key. The plugin derives what a client may select from the config: every public field, the columns of the document, and the paths into its areas.
+> There is no `allowed` key. The plugin derives what a client may select from the config: every public field, the columns of the document, and the paths into its areas. The paths of [related documents](./store-api.md#related-documents) come from your middleware.
 
 ```ts
 {
@@ -71,19 +73,50 @@ type CollectionStoreConfig = {
   labels: { singular: "Page", plural: "Pages" },
   admin: {
     useAsTitle: "title",
-    sections: [{ key: "page", fields: ["title", "slug", "featured", "internal_note", "cover"] }],
+    sections: [
+      {
+        key: "page",
+        fields: [
+          "title",
+          "slug",
+          "featured",
+          "internal_note",
+          "cover",
+        ],
+      },
+    ],
   },
   store: {
     // a list answers cards: no metadata, no dates
-    list: { defaults: ["id", "title", "slug", "cover"], defaultLimit: 12 },
+    list: {
+      defaults: ["id", "title", "slug", "cover"],
+      defaultLimit: 12,
+    },
     // one page may select block paths five levels deep
     retrieve: { storeRelationsLimit: 5 },
   },
   fields: {
-    title: { type: "text", label: "Title", serverPublishValidation: z.string() },
-    slug: { type: "slug", label: "Slug", from: "title", serverPublishValidation: z.string() },
-    featured: { type: "boolean", label: "Featured", store: { filterable: true } },
-    internal_note: { type: "textarea", label: "Internal note", store: { hidden: true } },
+    title: {
+      type: "text",
+      label: "Title",
+      serverPublishValidation: z.string(),
+    },
+    slug: {
+      type: "slug",
+      label: "Slug",
+      from: "title",
+      serverPublishValidation: z.string(),
+    },
+    featured: {
+      type: "boolean",
+      label: "Featured",
+      store: { filterable: true },
+    },
+    internal_note: {
+      type: "textarea",
+      label: "Internal note",
+      store: { hidden: true },
+    },
     cover: { type: "media", label: "Cover", stores: "id" },
   },
 }
@@ -118,7 +151,13 @@ A collection with `singleton: true` holds one document, such as settings or a fo
   singleton: true,
   labels: { singular: "Page settings", plural: "Page settings" },
   admin: {
-    sections: [{ key: "homepage", label: "Homepage", fields: ["homepage_default_id"] }],
+    sections: [
+      {
+        key: "homepage",
+        label: "Homepage",
+        fields: ["homepage_default_id"],
+      },
+    ],
   },
 }
 ```
@@ -150,9 +189,18 @@ Your storefront reads a singleton through the list route, as [Store API](./store
   admin: {
     sections: [
       // opens in a drawer
-      { key: "shipping", label: "Shipping and returns", fields: ["shipping_returns"] },
+      {
+        key: "shipping",
+        label: "Shipping and returns",
+        fields: ["shipping_returns"],
+      },
       // opens on a page of its own
-      { key: "care", label: "Care guide", fields: ["care_guide"], edit: "page" },
+      {
+        key: "care",
+        label: "Care guide",
+        fields: ["care_guide"],
+        edit: "page",
+      },
       // has areas, so it opens on a page of its own with nothing set
       { key: "faq", label: "FAQ", fields: [], areas: ["questions"] },
     ],
@@ -195,6 +243,6 @@ The plugin refuses a singleton in these cases:
 - **A singleton's section without a `label`**: `a singleton's admin section [<index>] needs a "label", which titles the section`.
 - **A section with areas and `edit: "drawer"`**: `admin section [<index>] has areas, so it takes no "edit" "drawer", as a drawer has no blocks`.
 - **A section `key` that does not fit an address**: `admin section key "<key>" takes lowercase letters, digits, "_" and "-" only, as it is part of an address`.
-- **A column that cannot be empty, in a singleton edited in more than one place**: `"<field>" is required by its column, which blocks the first save of every other section. Make the column nullable and keep the field's "serverValidation"`. A field with a [`defaultValue`](./fields.md#default-values) does not cause it.
+- **A column that cannot be empty, in a singleton edited in more than one place**: `"<field>" is required by its column, which blocks the first save of every other section. Make the column nullable and keep the field's "serverValidation"`. A field with a [default value](./fields.md#default-values) does not cause it.
 
 [Validation scope errors](./validation.md#validation-scope-errors) and [Model rule errors](./validation.md#model-rule-errors) list the errors of `validationScope` and of rules, which a singleton can cause too.

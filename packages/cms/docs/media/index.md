@@ -11,19 +11,17 @@ When the Admin or the Store API reads a document, the plugin asks the provider f
 Media has two layers, and you set up each one in its own place:
 
 - **The provider**, set by `media.provider` in your config, decides what a field can store. It uploads a file, reads records back, and searches them when it can. The plugin ships `FileMediaProvider`, and you can write your own.
-- **The storage** is up to the provider. `FileMediaProvider` hands files to Medusa's File Module. The file provider that your `medusa-config.ts` sets up for the File Module decides where the files end up, such as a local folder or S3. With S3, a file's URL is signed and expires. If your files are public, give `FileMediaProvider` a `publicUrl`, an address or a function, and the URL never changes. [`FileMediaProvider` public URLs](./providers.md#filemediaprovider-public-urls) explains it.
+- **The storage** is up to the provider. `FileMediaProvider` hands files to Medusa's File Module. The file provider that your `medusa-config.ts` sets up for the File Module decides where the files end up, such as a local folder or S3. With S3, a file's URL is signed and expires. If your files are public, give `FileMediaProvider` a `publicUrl`, an address or a function, and the URL never changes. The section on [public URLs](./providers.md#filemediaprovider-public-urls) explains it.
 
 ## Adding a media field
 
 A media field has `type: "media"` and a `stores` option. A field for one file sits on a text column. A field for several files has `multiple: true` and sits on an array column. The column keeps the files in the order the editor puts them.
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `type` | `"media"` | - | Makes the field a media field. |
-| `stores` | `"id"` or `"url"` | - | What the column holds for a file, one that the provider can read. |
-| `multiple` | boolean | - | Holds several files, on an array column, in the order the editor puts them. |
-| `max` | number | no limit | The most files a `multiple` field holds. |
-| `admin.mimeTypes` | `string[]` | see [below](#file-types) | The MIME types the picker of the field offers. |
+- **`type`** ("media") - Makes the field a media field.
+- **`stores`** ("id" or "url") - What the column holds for a file, one that the provider can read.
+- **`multiple`** (boolean, optional) - Holds several files, on an array column, in the order the editor puts them.
+- **`max`** (number, optional) - The most files a `multiple` field holds. Default: no limit.
+- **`admin.mimeTypes`** (string[], optional) - The MIME types the picker of the field offers. Default: the types in [File types](#file-types).
 
 ```ts
 // src/modules/content/models/content-page.ts
@@ -41,7 +39,13 @@ fields: {
   // one file, on a text column
   cover: { type: "media", label: "Cover", stores: "id" },
   // several files, on an array column, at most 6
-  gallery: { type: "media", label: "Gallery", stores: "id", multiple: true, max: 6 },
+  gallery: {
+    type: "media",
+    label: "Gallery",
+    stores: "id",
+    multiple: true,
+    max: 6,
+  },
   // the picker offers PDF files only
   brochure: {
     type: "media",
@@ -101,9 +105,15 @@ A record always has `id` and `url`, and it has the other keys when the provider 
 {
   "id": "cntpage_01JD8...",
   "title": "About us",
-  "cover": { "id": "team-01JD8Q2W.png", "url": "https://cdn.example.com/team-01JD8Q2W.png" },
+  "cover": {
+    "id": "team-01JD8Q2W.png",
+    "url": "https://cdn.example.com/team-01JD8Q2W.png"
+  },
   "gallery": [
-    { "id": "office-01JD8Q3A.jpg", "url": "https://cdn.example.com/office-01JD8Q3A.jpg" }
+    {
+      "id": "office-01JD8Q3A.jpg",
+      "url": "https://cdn.example.com/office-01JD8Q3A.jpg"
+    }
   ],
   "brochure": null
 }

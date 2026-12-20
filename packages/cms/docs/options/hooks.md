@@ -84,7 +84,8 @@ If your hook does not use `useComboboxData`, it returns this shape. `@mostrajs/c
 
 ```ts
 type OptionsHook = (input: {
-  // a text for a field of one value, a list with `multiple`, `null` when empty
+  // a text for a field of one value, a list with `multiple`,
+  // `null` when empty
   value: string | string[] | null
 }) => {
   options: { value: string; label: string }[]
@@ -112,14 +113,19 @@ import type { OptionsHookInput } from "@mostrajs/cms/admin-extensions"
 import { useComboboxData } from "@medusajs/dashboard/hooks"
 import { sdk } from "../lib/client"
 
-export const useProductHandleOptions = ({ value }: OptionsHookInput) =>
+export const useProductHandleOptions = ({
+  value,
+}: OptionsHookInput) =>
   useComboboxData<
     HttpTypes.AdminProductListResponse,
     { handle?: string; q?: string; offset?: number; limit?: number }
   >({
     queryKey: ["cms-options", "product-handles"],
     queryFn: (params) =>
-      sdk.admin.product.list({ ...params, fields: "id,title,handle" }),
+      sdk.admin.product.list({
+        ...params,
+        fields: "id,title,handle",
+      }),
     getOptions: (data) =>
       data.products.map((product) => ({
         value: product.handle,

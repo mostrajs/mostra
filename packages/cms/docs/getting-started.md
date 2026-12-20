@@ -29,23 +29,27 @@ export const ContentPage = model.define("content_page", {
   id: model.id({ prefix: "cntpage" }).primaryKey(),
   title: model.text().nullable(),
   slug: model.text().nullable(),
-  // mostra_status, mostra_published_at, mostra_created_by, mostra_updated_by
+  // mostra_status, mostra_published_at,
+  // mostra_created_by, mostra_updated_by
   ...collectionColumns(),
 })
 ```
 
-Keep each model in a file of its own in the module's `models` folder. Medusa creates tables only for the models it finds there. The module's `index.ts` adds the model to the service:
+Keep each model in a file of its own in the module's `models` folder. Medusa creates tables only for the models it finds there. The module's `index.ts` adds the model to the service, which extends the plugin's `MostraService`, described in [Models](./models.md#mostraservice):
 
 ```typescript
 // src/modules/content/index.ts
-import { MedusaService, Module } from "@medusajs/framework/utils"
+import { Module } from "@medusajs/framework/utils"
+import { MostraService } from "@mostrajs/cms"
 import { ContentPage } from "./models/content-page"
 
-class ContentModuleService extends MedusaService({ ContentPage }) {}
+class ContentModuleService extends MostraService({ ContentPage }) {}
 
 export const CONTENT_MODULE = "content"
 
-export default Module(CONTENT_MODULE, { service: ContentModuleService })
+export default Module(CONTENT_MODULE, {
+  service: ContentModuleService,
+})
 ```
 
 **2. The CMS config.** It tells the plugin how editors edit each model and how the Store API serves it:
@@ -70,8 +74,17 @@ export const cmsConfig = defineConfig({
         sections: [{ key: "page", fields: ["title", "slug"] }],
       },
       fields: {
-        title: { type: "text", label: "Title", serverValidation: z.string() },
-        slug: { type: "slug", label: "Slug", from: "title", serverPublishValidation: z.string() },
+        title: {
+          type: "text",
+          label: "Title",
+          serverValidation: z.string(),
+        },
+        slug: {
+          type: "slug",
+          label: "Slug",
+          from: "title",
+          serverPublishValidation: z.string(),
+        },
       },
     },
   ],

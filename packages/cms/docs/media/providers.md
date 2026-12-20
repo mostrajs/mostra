@@ -36,10 +36,8 @@ type MediaConfig = {
 }
 ```
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `provider.resolve` | the provider's class | none | The class of the provider, not an instance. |
-| `provider.options` | object | - | Passed to the `validateOptions` method of the class when the plugin reads the config, and to the constructor. |
+- **`provider.resolve`** (the provider's class) - The class of the provider, not an instance.
+- **`provider.options`** (object, optional) - Passed to the `validateOptions` method of the class when the plugin reads the config, and to the constructor.
 
 The plugin creates the provider in each workflow step that needs it, and passes it that step's container.
 
@@ -53,11 +51,9 @@ The plugin creates the provider in each workflow step that needs it, and passes 
 
 Before it stores a file, the plugin cleans the file's name, so the key holds no space, `#` or `?`. `Café photo #1.JPG` is stored as `cafe-photo-1.jpg`, with the suffix the file provider adds. [Provider members](#provider-members) explains `normalizeFilename`, which does it.
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `maxFileSize` | number, in bytes | 10 MB (`10485760`) | The largest file an upload may have. The upload route refuses a larger file, and the Admin's drop zone shows the limit and refuses a larger file before uploading it. |
-| `mimeTypes` | `string[]`, exact types or `type/*` | any type | The types a file may have. The server refuses a file of any other type with `The file type "<type>" is not allowed`. |
-| `publicUrl` | string, or `(encodedKey: string) => string` | none | Where your files are public. The provider builds each URL from the file key, and the URL never changes. Without it, URLs come from the file provider. See [`FileMediaProvider` public URLs](#filemediaprovider-public-urls). |
+- **`maxFileSize`** (number, in bytes, optional) - The largest file an upload may have. The upload route refuses a larger file, and the Admin's drop zone shows the limit and refuses a larger file before uploading it. Default: 10 MB (`10485760`).
+- **`mimeTypes`** (string[], exact types or type/*, optional) - The types a file may have. The server refuses a file of any other type with `The file type "<type>" is not allowed`. Default: any type.
+- **`publicUrl`** (string or function, optional) - Where your files are public, as an address or as `(encodedKey: string) => string`. The provider builds each URL from the file key, and the URL never changes. Without it, URLs come from the file provider. See [public URLs](#filemediaprovider-public-urls).
 
 [File types](./index.md#file-types) explains how this `mimeTypes` relates to the `admin.mimeTypes` of a field. The server enforces the provider's list. A field's list narrows what the field's picker offers.
 
@@ -72,16 +68,18 @@ Give the address that your files sit under, usually the `file_url` of the S3 fil
 ```ts
 options: {
   publicUrl: "https://cdn.example.com",
-}
-// "team/photo-01JD8Q2W.png" gives "https://cdn.example.com/team/photo-01JD8Q2W.png"
+},
+// "team/photo-01JD8Q2W.png" gives
+// "https://cdn.example.com/team/photo-01JD8Q2W.png"
 ```
 
 When your URLs take another shape, such as a CDN path with image options, give a function. It receives the key already encoded, so you can put it in the URL as it is:
 
 ```ts
 options: {
-  publicUrl: (encodedKey) => `https://example.com/cdn-cgi/image/format=auto/${encodedKey}`,
-}
+  publicUrl: (encodedKey) =>
+    `https://example.com/cdn-cgi/image/format=auto/${encodedKey}`,
+},
 ```
 
 A media field still holds the file key, so you can change `publicUrl` later without touching your documents.
@@ -107,13 +105,16 @@ When it reads the config, the plugin checks both options and every field that us
 A record from `FileMediaProvider` holds the file key from the File Module and the file's URL, built from `publicUrl` or returned by the file provider:
 
 ```json
-{ "id": "team-01JD8Q2W.png", "url": "https://cdn.example.com/team-01JD8Q2W.png" }
+{
+  "id": "team-01JD8Q2W.png",
+  "url": "https://cdn.example.com/team-01JD8Q2W.png"
+}
 ```
 
 The record returned for an upload also holds `filename`, `mime_type`, and `size`. When you read the document later, these keys are missing, as the File Module does not keep them.
 
 > [!WARNING]
-> Without `publicUrl`, the URL comes from the file provider. With S3, it is a signed URL that expires, so a storefront must not keep a copy of it. Set [`publicUrl`](#filemediaprovider-public-urls) when your files are public.
+> Without `publicUrl`, the URL comes from the file provider. With S3, it is a signed URL that expires, so a storefront must not keep a copy of it. Set `publicUrl` when your files are public. [Public URLs](#filemediaprovider-public-urls) explains how.
 
 You cannot search `FileMediaProvider`, as the File Module finds a file by its key only. With this provider, the Admin offers upload only, with no library to choose from.
 
@@ -197,7 +198,12 @@ export const cmsConfig = defineConfig({
       },
     },
   ],
-  media: { provider: { resolve: MyMediaProvider, options: { maxFileSize: 20 * 1024 * 1024 } } },
+  media: {
+    provider: {
+      resolve: MyMediaProvider,
+      options: { maxFileSize: 20 * 1024 * 1024 },
+    },
+  },
 })
 ```
 

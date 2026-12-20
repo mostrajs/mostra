@@ -61,7 +61,10 @@ A subscriber is the place for a side effect after a write, such as telling your 
 
 ```ts
 // src/subscribers/cms-page-changed.ts
-import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
+import type {
+  SubscriberArgs,
+  SubscriberConfig,
+} from "@medusajs/framework"
 import {
   DocumentEvents,
   type DocumentUpdatedEventData,
@@ -118,22 +121,31 @@ const validatePageNotInUse = async (
     return
   }
 
-  const { result: references } = await listCmsReferencesWorkflow(container).run({
+  const { result: references } = await listCmsReferencesWorkflow(
+    container
+  ).run({
     input: { collection, id },
   })
 
   if (references.length > 0) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This page is linked from other content")
+    throw new MedusaError(
+      MedusaError.Types.NOT_ALLOWED,
+      "This page is linked from other content"
+    )
   }
 }
 
-deleteCmsDocumentWorkflow.hooks.validate(async ({ collection, document }, { container }) => {
-  await validatePageNotInUse(container, collection, document.id)
-})
+deleteCmsDocumentWorkflow.hooks.validate(
+  async ({ collection, document }, { container }) => {
+    await validatePageNotInUse(container, collection, document.id)
+  }
+)
 
-unpublishCmsDocumentWorkflow.hooks.validate(async ({ collection, document }, { container }) => {
-  await validatePageNotInUse(container, collection, document.id)
-})
+unpublishCmsDocumentWorkflow.hooks.validate(
+  async ({ collection, document }, { container }) => {
+    await validatePageNotInUse(container, collection, document.id)
+  }
+)
 ```
 
 ### Hooked workflows
@@ -177,17 +189,22 @@ Discarding changes and the Admin's live validation run no handler.
 import { MedusaError } from "@medusajs/framework/utils"
 import { updateCmsDocumentWorkflow } from "@mostrajs/cms/workflows"
 
-updateCmsDocumentWorkflow.hooks.validate(async ({ input, collection, document }) => {
-  if (collection !== "product_settings") {
-    return
-  }
+updateCmsDocumentWorkflow.hooks.validate(
+  async ({ input, collection, document }) => {
+    if (collection !== "product_settings") {
+      return
+    }
 
-  const values = { ...document, ...input.document }
+    const values = { ...document, ...input.document }
 
-  if (values.days === null && values.note) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Add the number of days")
+    if (values.days === null && values.note) {
+      throw new MedusaError(
+        MedusaError.Types.NOT_ALLOWED,
+        "Add the number of days"
+      )
+    }
   }
-})
+)
 ```
 
 The values are complete in a collection without drafts, and for a draft that was never published. A published document in a collection with drafts keeps its changes in a draft version, and `document` is the live content. Read the draft with `getCmsDocumentWorkflow`:
@@ -199,22 +216,24 @@ import {
   updateCmsDocumentWorkflow,
 } from "@mostrajs/cms/workflows"
 
-updateCmsDocumentWorkflow.hooks.validate(async ({ input, collection, document }, { container }) => {
-  if (collection !== "page") {
-    return
-  }
+updateCmsDocumentWorkflow.hooks.validate(
+  async ({ input, collection, document }, { container }) => {
+    if (collection !== "page") {
+      return
+    }
 
-  const { result } = await getCmsDocumentWorkflow(container).run({
-    input: { collection, id: document.id },
-  })
-  const values = {
-    ...document,
-    ...result.latest_version?.snapshot,
-    ...input.document,
-  }
+    const { result } = await getCmsDocumentWorkflow(container).run({
+      input: { collection, id: document.id },
+    })
+    const values = {
+      ...document,
+      ...result.latest_version?.snapshot,
+      ...input.document,
+    }
 
-  // ...check the values
-})
+    // ...check the values
+  }
+)
 ```
 
 In this snapshot, a media field comes as its record, not as the stored value.

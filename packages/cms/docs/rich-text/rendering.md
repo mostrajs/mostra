@@ -38,12 +38,10 @@ export default function Page({ page }) {
 
 It takes these props:
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `value` | `unknown` | required | The value as the Store API returns it, or the column's JSON text. |
-| `components` | `ReactRichTextComponents` | - | Your own components for the elements of a key. |
-| `linkPolicy` | `LinkPolicy` | - | Renders only the links this policy allows, besides the safety check every link passes. |
-| `onUnknownNode` | `(node) => void`, or `false` | a warning in the console | Called with each node type the renderer does not know, once each time you render a document. `false` turns the warning off. |
+- **`value`** (unknown) - The value as the Store API returns it, or the column's JSON text.
+- **`components`** (ReactRichTextComponents, optional) - Your own components for the elements of a key.
+- **`linkPolicy`** (LinkPolicy, optional) - Renders only the links this policy allows, besides the safety check every link passes.
+- **`onUnknownNode`** (function or false, optional) - Called as `(node) => void` with each node type the renderer does not know, once each time you render a document. `false` turns the warning off. Default: a warning in the console.
 
 ### React components
 
@@ -72,7 +70,11 @@ export default function Page({ page }) {
         ),
         heading: ({ tag, children }) => {
           const Heading = tag as "h2"
-          return <Heading className="text-2xl font-semibold">{children}</Heading>
+          return (
+            <Heading className="text-2xl font-semibold">
+              {children}
+            </Heading>
+          )
         },
       }}
     />
@@ -102,11 +104,9 @@ The HTML is safe to write as it is. Every text and every attribute is escaped, s
 
 `formatHtml(value, options)` takes these options:
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `components` | `HtmlComponents` | - | Your own HTML for the elements of a key. See [Custom HTML](#custom-html). |
-| `linkPolicy` | `LinkPolicy` | - | Renders only the links this policy allows, besides the safety check every link passes. |
-| `onUnknownNode` | `(node) => void`, or `false` | a warning in the console | Called with each node type the renderer does not know, once each time you render a document. `false` turns the warning off. |
+- **`components`** (HtmlComponents, optional) - Your own HTML for the elements of a key. See [Custom HTML](#custom-html).
+- **`linkPolicy`** (LinkPolicy, optional) - Renders only the links this policy allows, besides the safety check every link passes.
+- **`onUnknownNode`** (function or false, optional) - Called as `(node) => void` with each node type the renderer does not know, once each time you render a document. `false` turns the warning off. Default: a warning in the console.
 
 ### Custom HTML
 
@@ -183,19 +183,41 @@ The Store API returns the document as an object. Its shape is the plugin's rich 
       {
         "type": "heading",
         "tag": "h2",
-        "children": [{ "type": "text", "text": "Opening hours", "format": 0 }]
+        "children": [
+          {
+            "type": "text",
+            "text": "Opening hours",
+            "format": 0
+          }
+        ]
       },
       {
         "type": "paragraph",
         "children": [
-          { "type": "text", "text": "Open ", "format": 0 },
-          { "type": "text", "text": "every day", "format": 1 },
-          { "type": "linebreak" },
+          {
+            "type": "text",
+            "text": "Open ",
+            "format": 0
+          },
+          {
+            "type": "text",
+            "text": "every day",
+            "format": 1
+          },
+          {
+            "type": "linebreak"
+          },
           {
             "type": "link",
             "url": "/contact",
             "target": "_blank",
-            "children": [{ "type": "text", "text": "Contact us", "format": 0 }]
+            "children": [
+              {
+                "type": "text",
+                "text": "Contact us",
+                "format": 0
+              }
+            ]
           }
         ]
       },
@@ -205,7 +227,13 @@ The Store API returns the document as an object. Its shape is the plugin's rich 
         "children": [
           {
             "type": "listitem",
-            "children": [{ "type": "text", "text": "Monday to Friday", "format": 0 }]
+            "children": [
+              {
+                "type": "text",
+                "text": "Monday to Friday",
+                "format": 0
+              }
+            ]
           }
         ]
       }
@@ -277,7 +305,7 @@ type RenderNode =
 ```
 
 - **`kind: "text"`** - A text, raw. Escape it when you write it.
-- **`kind: "element"`** - An element. `key` is the key of [`components`](#react-components), `tag` the default element, and `attributes` the raw attributes to escape.
+- **`kind: "element"`** - An element. `key` is the key of `components`, described in [React components](#react-components), `tag` the default element, and `attributes` the raw attributes to escape.
 - **`kind: "unknown"`** - A node the renderer does not know. Write its children.
 
 ### `parseDocument(value)`

@@ -41,7 +41,10 @@ In the CMS config, the `fields` of a collection or a block make up its form:
 seo_title: {
   type: "text",
   label: "SEO title",
-  serverValidation: z.string().max(70, "Use at most 70 characters").nullish(),
+  serverValidation: z
+    .string()
+    .max(70, "Use at most 70 characters")
+    .nullish(),
   serverPublishValidation: z.string(),
   admin: { recommendedLength: 60, placeholderFrom: "title" },
 },
@@ -140,14 +143,12 @@ The plugin refuses the config in these cases:
 
 The keys under a field's `admin` help the editor and change nothing a save accepts:
 
-| Option | Field types | Type | Description |
-|---|---|---|---|
-| `admin.description` | every type | `ConfigText` | A text under the field's label. |
-| `admin.recommendedLength` | `text`, `textarea` | `number` | Shows a character counter under the input, which warns past this number. A save is never refused for it, so a hard limit belongs in `serverValidation`. |
-| `admin.placeholderFrom` | `text`, `textarea` | `string` | Another `text` or `textarea` field of the same model, whose value the field shows as its placeholder while it is empty. The empty value is what a save stores. |
-| `admin.lockOnEdit` | `slug` | `boolean` | See [Slugs](./text-and-links.md#slugs). |
-| `admin.mimeTypes` | `media` | `string[]` | See [Media](./media/index.md#file-types). |
-| `admin.clearable` | `select`, `combobox` | `boolean` | See [Clearing a value](./options/index.md#clearing-a-value). |
+- **`admin.description`** (ConfigText, optional) - On every field type. A text under the field's label.
+- **`admin.recommendedLength`** (number, optional) - On a `text` or `textarea` field. Shows a character counter under the input, which warns past this number. A save is never refused for it, so a hard limit belongs in `serverValidation`.
+- **`admin.placeholderFrom`** (string, optional) - On a `text` or `textarea` field. Another `text` or `textarea` field of the same model, whose value the field shows as its placeholder while it is empty. The empty value is what a save stores.
+- **`admin.lockOnEdit`** (boolean, optional) - On a `slug` field. See [Slugs](./text-and-links.md#slugs).
+- **`admin.mimeTypes`** (string[], optional) - On a `media` field. See [Media](./media/index.md#file-types).
+- **`admin.clearable`** (boolean, optional) - On a `select` or `combobox` field. See [Clearing a value](./options/index.md#clearing-a-value).
 
 A field drawn by your own [component](./field-components.md) shows neither the counter nor the placeholder.
 
@@ -163,10 +164,8 @@ type FieldStoreConfig = {
 }
 ```
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `hidden` | `true` | public | Keeps the field out of every Store API answer. |
-| `filterable` | `true` | not a parameter | Makes the field a parameter of the list route, such as `?featured=true`. A public field of a collection takes it, when it is a `boolean`, `relationship`, `select`, `combobox` or `text_list` field. |
+- **`hidden`** (true, optional) - Keeps the field out of every Store API answer. Without it, the field is public.
+- **`filterable`** (true, optional) - Makes the field a parameter of the list route, such as `?featured=true`. A public field of a collection takes it, when it is a `boolean`, `date`, `relationship`, `select`, `combobox` or `text_list` field. Without it, the field is not a parameter.
 
 When a field has `hidden: true`:
 
@@ -181,16 +180,19 @@ A filterable field filters the list route by its kind:
 | Field | Parameter | Lists the documents that |
 |---|---|---|
 | `boolean` | `true` or `false` | have that value |
+| `date` | one date or a list, or an object of operators | have that date, or one in the range the operators set |
 | `relationship`, `select`, `combobox` | one value or a list | have one of the values |
 | `text_list`, or a `combobox` with `multiple` | one value or a list | hold one of the values in their list |
 | `relationship` on a `manyToMany` | one id or a list | are related to one of the documents |
 
-For example, `?tag_ids=tag_1` lists the documents with that tag, and `?tag_ids[]=tag_1&tag_ids[]=tag_2` those with either tag. A comma does not split a value, so `?labels=salt,pepper` looks for the label `salt,pepper`. [List documents](./store-api.md#list-documents) shows the parameters.
+For example, `?tag_ids=tag_1` lists the documents with that tag, and `?tag_ids[]=tag_1&tag_ids[]=tag_2` those with either tag. A comma does not split a value, so `?labels=salt,pepper` looks for the label `salt,pepper`.
+
+[Filters](./store-api.md#filters) in the Store API shows how to send each kind, the operators of a date, and how to combine filters with `$and` and `$or`.
 
 ### Filterable field errors
 
 The plugin refuses the config when it has:
 
-- a filterable field of another type than `boolean`, `relationship`, `select`, `combobox` or `text_list`
+- a filterable field of another type than `boolean`, `date`, `relationship`, `select`, `combobox` or `text_list`
 - a filterable field that is hidden
 - any filterable field of a block

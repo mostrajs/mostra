@@ -9,10 +9,10 @@ These docs are for the developers who set it up and build on it. Start with [Get
 
 ## Parts
 
-- **Your models.** A module of your own holds your content as data models, in your store's database. The plugin adds no table for your content. [Models](./models.md) lists what a model needs.
+- **Your models.** A module of your own holds your content as data models, in your store's database. The plugin adds no table for your content, and your module's service extends the plugin's `MostraService`. [Models](./models.md) lists what a model needs.
 - **The CMS config.** One typed config tells the plugin how editors edit each model and what the Store API serves. It lists your [collections](./collections.md) of documents, the [blocks](./blocks.md) a page is built from, and the [fields](./fields.md) of each.
 - **The Admin.** Editors find your collections under **Mostra**, in tables and [forms](./forms.md). A collection with drafts adds publishing and a history of [versions](./drafts.md). [Pages and tables](./admin.md) covers the pages.
-- **The Store API.** Your storefront reads the published documents from the [Store API](./store-api.md) and renders their rich text with the plugin's [renderers](./rich-text/rendering.md).
+- **The Store API.** Your storefront reads the published documents from the [Store API](./store-api.md), with their related documents and filters. It renders their rich text with the plugin's [renderers](./rich-text/rendering.md).
 - **Your own code.** The plugin's [workflows](./workflows.md) let your routes and subscribers read and write documents with the checks the Admin runs. Its [events](./events-and-hooks.md) tell your code what changed, and its `validate` hook refuses a write you do not allow.
 
 ## Reading path
