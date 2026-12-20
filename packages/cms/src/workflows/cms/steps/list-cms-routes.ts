@@ -1,5 +1,6 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { getRegistry } from "../../../lib/registry/container/get-registry"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 import type { RegistryRoute } from "../../../lib/registry/types/route"
 
 /**
@@ -8,6 +9,10 @@ import type { RegistryRoute } from "../../../lib/registry/types/route"
  */
 export const listCmsRoutesStep = createStep(
   "list-cms-routes",
-  async (_input: void, { container }) =>
-    new StepResponse<RegistryRoute[]>(getRegistry(container).routes)
+  async (_input: void, { container }) => {
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { routes } = await cms.getRegistry()
+
+    return new StepResponse<RegistryRoute[]>(routes)
+  }
 )

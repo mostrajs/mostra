@@ -1,8 +1,8 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { addDefaultValues } from "../../../lib/document/rows/add-default-values"
 import { splitDocumentAreas } from "../../../lib/document/areas/split-document-areas"
-import { getCollection } from "../../../lib/registry/container/get-collection"
-import { getRegistry } from "../../../lib/registry/container/get-registry"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 import type { RegistryField } from "../../../lib/field/types/field"
 import { buildSlug } from "../utils/build-slug"
 import { findFreeValue } from "../utils/find-free-value"
@@ -72,9 +72,10 @@ const isSlugToFill = (
 export const prepareCmsDocumentInputStep = createStep(
   "prepare-cms-document-input",
   async (input: PrepareCmsDocumentInputInput, { container }) => {
-    const { collection } = getCollection(container, input.collection)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cms.getCollection(input.collection)
     const document = addDefaultValues(
-      getRegistry(container),
+      registry,
       collection,
       input.document,
       input.stored

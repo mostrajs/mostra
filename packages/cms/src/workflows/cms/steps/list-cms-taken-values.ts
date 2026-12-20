@@ -1,7 +1,8 @@
 import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { addFieldDefaults } from "../../../lib/field/default-value/add-field-defaults"
-import { getCollection } from "../../../lib/registry/container/get-collection"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import type { TakenValues } from "../types/taken-values"
 import { buildSlug } from "../utils/build-slug"
@@ -76,7 +77,8 @@ const listTextValues = (
 export const listCmsTakenValuesStep = createStep(
   "list-cms-taken-values",
   async (input: ListCmsTakenValuesInput, { container }) => {
-    const { module, collection } = getCollection(container, input.collection)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cms.getCollection(input.collection)
     // The slug of a new document is built once its defaults are added, a source with one included.
     const document = input.id
       ? input.document
@@ -93,7 +95,7 @@ export const listCmsTakenValuesStep = createStep(
       return new StepResponse<TakenValues>({})
     }
 
-    const service = container.resolve<Record<string, List>>(module)
+    const service = container.resolve<Record<string, List>>(registry.module)
     const filters: Record<string, unknown> = { $or: conditions }
 
     if (input.id) {

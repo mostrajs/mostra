@@ -4,7 +4,8 @@ import type {
   MedusaResponse,
 } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
-import { getCollection } from "../../lib/registry/container/get-collection"
+import { CMS_MODULE } from "../../modules/cms"
+import type CmsModuleService from "../../modules/cms/service"
 
 /**
  * Lets a store request through only when `:collection` names a registered collection the store may
@@ -17,13 +18,14 @@ import { getCollection } from "../../lib/registry/container/get-collection"
  * @param _res - The response; the error handler writes it.
  * @param next - Continues the chain, or hands it the error.
  */
-export const ensureStoreCollection = (
+export const ensureStoreCollection = async (
   req: MedusaRequest,
   _res: MedusaResponse,
   next: MedusaNextFunction
 ) => {
   try {
-    const { collection } = getCollection(req.scope, req.params.collection)
+    const cms = req.scope.resolve<CmsModuleService>(CMS_MODULE)
+    const { collection } = await cms.getCollection(req.params.collection)
 
     if (!collection.store) {
       throw new MedusaError(

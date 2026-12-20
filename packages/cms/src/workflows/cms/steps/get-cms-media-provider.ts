@@ -1,7 +1,7 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { ClientMediaProvider } from "../../../lib/media/types/media"
-import { getMediaProvider } from "../../../lib/registry/container/get-media-provider"
-import { getRegistry } from "../../../lib/registry/container/get-registry"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 
 /**
  * Reads what the Admin's picker needs of the media provider, from the provider itself: whether it can
@@ -10,11 +10,14 @@ import { getRegistry } from "../../../lib/registry/container/get-registry"
 export const getCmsMediaProviderStep = createStep(
   "get-cms-media-provider",
   async (_input: void, { container }) => {
-    if (!getRegistry(container).media) {
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { media } = await cms.getRegistry()
+
+    if (!media) {
       return new StepResponse<ClientMediaProvider>(null)
     }
 
-    const provider = getMediaProvider(container)
+    const provider = await cms.buildMediaProvider(container)
 
     return new StepResponse<ClientMediaProvider>({
       searchable: typeof provider.list === "function",

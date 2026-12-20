@@ -469,7 +469,7 @@ None. No model, table or migration changes.
 |---|---|---|---|---|
 | A step still imports a removed accessor | medium | workflows | `yarn typecheck` fails on the import | none |
 | A moved helper changes an error message | medium | registry | `prepare-registry*.unit.spec.ts` pass unchanged | none |
-| A test mocks `getConfig` and the step now calls `getCollection` | low | tests | one test helper builds the service's mock from a config | none |
+| A test mocks `getConfig` and the step now calls `getCollection` | low | tests | one test helper builds the real service from a config | none |
 | This sub-spec and sub-store-query-flow change the same files | medium | `collection/`, steps | Phase 1 starts once sub-store-query-flow is merged | a rebase of the steps' imports |
 | One pull request changes several hundred files | medium | review | each phase ends in its own commits, and the moves of P3.1 and the imports of P3.3 are commits of their own | a long review |
 | An entry brings backend code into the Admin's bundle | high | Admin | the Admin imports only `admin-shared/`, which the lint rules keep free of Medusa at runtime, and the grep of the built Admin | none |
@@ -561,17 +561,19 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
      and `get-media-provider.ts`.
    - **Verification:** a unit test of the service per `codee-medusa-testing`: the scenarios of "Edge
      Cases" for the service, and one log for two failed calls.
+   - **Verified:** `src/modules/cms/__tests__/service.unit.spec.ts`, 9 tests, on 2026-12-20.
 
-2. **P1.2 - A test helper for the service's mock**
+2. **P1.2 - A test helper for the service**
    - **Outcome:** a step test builds the container's `CMS_MODULE` from a config in one call.
-   - **Areas:** `src/lib/__tests__/fixtures` or the folder `codee-medusa-testing` names for shared test
-     helpers.
-   - **Changes:** a helper returns `{ getConfig, getRegistry, getCollection, buildMediaProvider }`
-     built on `prepareRegistry(config)`.
+   - **Areas:** `src/workflows/cms/steps/__tests__/utils/build-test-cms-module.ts`.
+   - **Changes:** `buildTestCmsModule(config)` returns a real `CmsModuleService` on the config, with a
+     logger stub. `MedusaService`'s constructor only keeps its container, so a test needs no mock of the
+     service, and each call starts from a registry not built yet.
    - **Verification:** used by the tests of P1.3.
+   - **Verified:** the 27 step tests of P1.3 use it, on 2026-12-20.
 
 3. **P1.3 - Steps read the registry through the service**
-   - **Outcome:** the 26 steps call the service, and their tests mock it with the helper of P1.2.
+   - **Outcome:** the 26 steps call the service, and their tests build it with the helper of P1.2.
    - **Areas:** `src/workflows/cms/steps/`, `src/workflows/cms/steps/__tests__/`.
    - **Changes:** `getRegistry(container)` and `getCollection(container, slug)` become one
      `await cms.getCollection(slug)` or `await cms.getRegistry()`. `getMediaProvider(container)` becomes
@@ -579,6 +581,8 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
      registry.
    - **Verification:** `yarn test:unit` passes, and no step test uses `jest.isolateModules` for the
      registry.
+   - **Verified:** `yarn test:unit`, 244 suites and 1991 tests, and `grep isolateModules` finds no step
+     test, on 2026-12-20.
 
 4. **P1.4 - Middlewares read the registry through the service**
    - **Outcome:** the 5 middlewares of `src/api/middlewares/` and the media routes' middleware resolve
@@ -589,12 +593,17 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
      before it hands the request to multer.
    - **Verification:** the HTTP tests of `admin-cms-collections.spec.ts`, `admin-cms-documents.spec.ts`,
      `admin-cms-media.spec.ts` and `store-cms-documents.spec.ts`, on the user's yes.
+   - **Verified:** every HTTP test of `integration-tests/http/cms/`, 15 suites and 323 tests, on
+     2026-12-20.
 
 5. **P1.5 - The accessors are removed**
    - **Outcome:** `src/lib/registry/container/` and its 3 tests are gone.
    - **Areas:** `src/lib/registry/container/`, the main spec's "Architecture".
    - **Changes:** delete the folder. The main spec says that the CMS module holds the registry.
+     `read-published-cms-documents.spec.ts` reads its collection through the service.
    - **Verification:** the grep of "Acceptance Criteria" finds nothing, and the gate passes.
+   - **Verified:** the grep finds nothing, and `yarn lint`, `yarn typecheck`, `yarn format:check` and
+     `yarn test:unit` pass, on 2026-12-20.
 
 ### Phase 2
 
@@ -697,8 +706,9 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
 
 ## Short Tracker
 
-- `pending` - Phase 1 / P1.1
-- `pending` - Phase 2
+- `done` - P1.1 to P1.5
+- `in_progress` - Phase 2 / P2.1
+- `pending` - Phase 1 / exit gate: the user's check in a linked host
 - `pending` - Phases 3 and 4, in the same pull request
 
 ## Short Changelog

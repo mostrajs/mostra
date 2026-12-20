@@ -4,8 +4,8 @@ import type { RegistryCollection } from "../../../lib/collection/types/collectio
 import { listStoredBlocks } from "../../../lib/document/blocks/list-stored-blocks"
 import { listAreaRows } from "../../../lib/document/utils/list-area-rows"
 import { prepareManyToManyWrite } from "../../../lib/document/relations/prepare-many-to-many-write"
-import { getCollection } from "../../../lib/registry/container/get-collection"
-import { getRegistry } from "../../../lib/registry/container/get-registry"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 import type { DocumentWrite } from "../../../lib/document/types/document-write"
 import type { Registry } from "../../../lib/registry/types/registry"
 
@@ -106,9 +106,9 @@ const listStoredRows = (
 export const updateCmsDocumentContentStep = createStep(
   "update-cms-document-content",
   async (input: UpdateCmsDocumentContentInput, { container }) => {
-    const registry = getRegistry(container)
-    const { module, collection } = getCollection(container, input.collection)
-    const service = container.resolve<Record<string, Write>>(module)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cms.getCollection(input.collection)
+    const service = container.resolve<Record<string, Write>>(registry.module)
 
     for (const [index, { key, rows }] of input.update.entries()) {
       try {
@@ -140,9 +140,9 @@ export const updateCmsDocumentContentStep = createStep(
       return
     }
 
-    const service = container.resolve<Record<string, Write>>(
-      getRegistry(container).module
-    )
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { module } = await cms.getRegistry()
+    const service = container.resolve<Record<string, Write>>(module)
 
     for (const { key, rows } of storedRows) {
       await service[`update${pluralize(key)}`](rows)

@@ -9,8 +9,8 @@ import { findMissingMedia } from "../../../lib/document/media/find-missing-media
 import { findMissingRelations } from "../../../lib/document/relations/find-missing-relations"
 import { parseRichTextFields } from "../../../lib/document/rich-text/parse-rich-text-fields"
 import { isRichTextField } from "../../../lib/field/utils/is-rich-text-field"
-import { getCollection } from "../../../lib/registry/container/get-collection"
-import { getRegistry } from "../../../lib/registry/container/get-registry"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 import { buildDocumentShape } from "../../../lib/document/blocks/build-document-shape"
 import { listDocumentBlocks } from "../../../lib/document/blocks/list-document-blocks"
 import { pickKeys } from "../../../lib/document/utils/pick-keys"
@@ -380,8 +380,8 @@ const findUnsentAreaErrors = (
 export const validateCmsDocumentStep = createStep(
   "validate-cms-document",
   async (input: ValidateCmsDocumentInput, { container }) => {
-    const registry = getRegistry(container)
-    const { collection } = getCollection(container, input.collection)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cms.getCollection(input.collection)
     const { stored } = input
     const body = { ...input.document, ...input.areas }
     const document = buildCheckedDocument(collection, body, stored)

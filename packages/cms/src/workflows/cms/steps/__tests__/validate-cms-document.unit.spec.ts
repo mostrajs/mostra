@@ -3,6 +3,7 @@ import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { buildReadPlacement } from "../../../../lib/document/read-document/build-read-placement"
 import { prepareRegistry } from "../../../../lib/registry/definition/prepare-registry"
 import { CMS_MODULE } from "../../../../modules/cms"
+import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import {
   type ValidateCmsDocumentInput,
   validateCmsDocumentStep,
@@ -36,34 +37,25 @@ const buildRichText = (text: string) => ({
 })
 
 /**
- * Loads the step and runs it.
+ * Runs the step with a container holding the CMS module.
  *
  * @param input - The step's input.
- * @param config - The CMS config, or the test config when left out. The step is loaded on its own when one
- * is given, because the registry is built once per module load.
+ * @param config - The CMS config, or the test config when left out.
  * @returns What the step resolves to.
  */
-const runLoadedStep = async (
+const invokeStep = async (
   input: ValidateCmsDocumentInput,
   config?: Config
 ): Promise<{ output: { errors: DocumentError[] } }> => {
   const container = {
     resolve: jest.fn((registrationName: string) => {
       if (registrationName === CMS_MODULE) {
-        return { getConfig: () => config ?? buildTestConfig() }
+        return buildTestCmsModule(config ?? buildTestConfig())
       }
       throw new Error(`Unexpected dependency: ${registrationName}`)
     }),
   }
-  let step = validateCmsDocumentStep
-
-  if (config) {
-    jest.isolateModules(() => {
-      step = require("../validate-cms-document").validateCmsDocumentStep
-    })
-  }
-
-  const invoke = step as unknown as (
+  const invoke = validateCmsDocumentStep as unknown as (
     stepInput: ValidateCmsDocumentInput,
     context: { container: typeof container }
   ) => Promise<{ output: { errors: DocumentError[] } }>
@@ -94,7 +86,7 @@ const runStep = async (
   areas?: ValidateCmsDocumentInput["areas"],
   collection = "recipe"
 ) =>
-  runLoadedStep(
+  invokeStep(
     { collection, document, taken, report, stored, mode, areas },
     config
   )
@@ -570,7 +562,7 @@ describe("validateCmsDocumentStep, on media", () => {
     const container = {
       resolve: jest.fn((registrationName: string) => {
         if (registrationName === CMS_MODULE) {
-          return { getConfig: () => buildTestConfig() }
+          return buildTestCmsModule(buildTestConfig())
         }
         throw new Error(`Unexpected dependency: ${registrationName}`)
       }),
@@ -643,7 +635,7 @@ describe("validateCmsDocumentStep, on relationships", () => {
     const container = {
       resolve: jest.fn((registrationName: string) => {
         if (registrationName === CMS_MODULE) {
-          return { getConfig: () => buildTestConfig() }
+          return buildTestCmsModule(buildTestConfig())
         }
         throw new Error(`Unexpected dependency: ${registrationName}`)
       }),
@@ -720,7 +712,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     config: Config,
     input: ScopeInput
   ): Promise<string[]> => {
-    const { output } = await runLoadedStep(
+    const { output } = await invokeStep(
       {
         collection,
         taken: {},

@@ -4,7 +4,8 @@ import {
   type MedusaResponse,
   validateAndTransformQuery,
 } from "@medusajs/framework/http"
-import { getCollection } from "../../lib/registry/container/get-collection"
+import { CMS_MODULE } from "../../modules/cms"
+import type CmsModuleService from "../../modules/cms/service"
 import type { StoreQuery } from "../../lib/collection/types/store-query"
 
 /**
@@ -20,10 +21,11 @@ import type { StoreQuery } from "../../lib/collection/types/store-query"
  */
 export const verifyStoreQuery =
   (route: keyof StoreQuery) =>
-  (req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) => {
+  async (req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) => {
     try {
-      const { schema, config } = getCollection(req.scope, req.params.collection)
-        .collection.storeQuery[route]
+      const cms = req.scope.resolve<CmsModuleService>(CMS_MODULE)
+      const { collection } = await cms.getCollection(req.params.collection)
+      const { schema, config } = collection.storeQuery[route]
 
       return validateAndTransformQuery(schema, config)(req, res, next)
     } catch (error) {

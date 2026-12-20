@@ -7,7 +7,8 @@ import type {
   RegistryCollection,
 } from "../../../lib/collection/types/collection"
 import { prepareLiveFields } from "../../../lib/field/definition/prepare-live-fields"
-import { getRegistry } from "../../../lib/registry/container/get-registry"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 import type { ClientText } from "../../../lib/config/types/text"
 import type { Registry } from "../../../lib/registry/types/registry"
 import type { CollectionWithCount } from "../types/collection"
@@ -107,7 +108,8 @@ const countDocuments = async (
 export const listCmsCollectionsStep = createStep(
   "list-cms-collections",
   async (_input: void, { container }) => {
-    const registry = getRegistry(container)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const registry = await cms.getRegistry()
     const service = container.resolve<Record<string, ListAndCount>>(
       registry.module
     )

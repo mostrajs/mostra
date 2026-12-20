@@ -1,6 +1,7 @@
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { CMS_MODULE } from "../../../../modules/cms"
+import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import {
   type ListCmsDocumentsInput,
   type ListCmsDocumentsOutput,
@@ -69,7 +70,7 @@ const runStep = async (
   query = createQuery()
 ): Promise<ListCmsDocumentsOutput> => {
   const dependencies: Record<string, unknown> = {
-    [CMS_MODULE]: { getConfig: () => buildTestConfig() },
+    [CMS_MODULE]: buildTestCmsModule(buildTestConfig()),
     [ContainerRegistrationKeys.QUERY]: query,
   }
   const container = {

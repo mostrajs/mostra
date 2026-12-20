@@ -5,8 +5,8 @@ import { buildStoreDocument } from "../../../lib/document/store/build-store-docu
 import { buildStoreSelection } from "../../../lib/document/store/build-store-selection"
 import { listDocumentBlocks } from "../../../lib/document/blocks/list-document-blocks"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
-import { getCollection } from "../../../lib/registry/container/get-collection"
-import { getRegistry } from "../../../lib/registry/container/get-registry"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 import type { StoreQuery } from "../../../lib/collection/types/store-query"
 import type { MediaRead } from "../../../lib/document/types/media-read"
 import type { StoreDocument } from "../types/store-document"
@@ -37,14 +37,11 @@ export const prepareCmsStoreDocumentsStep = createStep(
   "prepare-cms-store-documents",
   async (input: PrepareCmsStoreDocumentsInput, { container }) => {
     const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
-    const { collection } = getCollection(container, input.collection)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cms.getCollection(input.collection)
     const { defaults = [] } = collection.storeQuery[input.route].config
     const fields = input.fields ?? defaults.map(String)
-    const selection = buildStoreSelection(
-      getRegistry(container),
-      collection,
-      fields
-    )
+    const selection = buildStoreSelection(registry, collection, fields)
 
     for (const document of input.documents) {
       const disallowedBlocks = listDocumentBlocks(

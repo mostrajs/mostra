@@ -1,7 +1,8 @@
 import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryField } from "../../../lib/field/types/field"
-import { getCollection } from "../../../lib/registry/container/get-collection"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 import { listHeldIds } from "../../../lib/document/relations/list-held-ids"
 import type { RelatedDocuments } from "../types/related-documents"
 
@@ -60,17 +61,18 @@ const listTargetIds = (relations: HeldRelation[], target: string): string[] =>
 export const listCmsRelatedDocumentsStep = createStep(
   "list-cms-related-documents",
   async (input: ListCmsRelatedDocumentsInput, { container }) => {
-    const { module, collection } = getCollection(container, input.collection)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cms.getCollection(input.collection)
     const relations = listHeldRelations(collection.fields, input.document)
     const targets = [...new Set(relations.map(({ target }) => target))]
-    const service = container.resolve<Record<string, List>>(module)
+    const service = container.resolve<Record<string, List>>(registry.module)
     const liveIds = new Map<string, string[]>()
 
     await Promise.all(
       targets.map(async (target) => {
-        const { key } = getCollection(container, target).collection
+        const { collection: targetCollection } = await cms.getCollection(target)
         const ids = listTargetIds(relations, target)
-        const rows = await service[`list${pluralize(key)}`](
+        const rows = await service[`list${pluralize(targetCollection.key)}`](
           { id: ids },
           { select: ["id"] }
         )

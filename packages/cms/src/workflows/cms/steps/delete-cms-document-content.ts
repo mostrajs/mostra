@@ -4,8 +4,8 @@ import type { RegistryCollection } from "../../../lib/collection/types/collectio
 import { listLiveRows } from "../../../lib/document/rows/list-live-rows"
 import { listRevivedRows } from "../../../lib/document/rows/list-revived-rows"
 import { formatEntityName } from "../../../lib/model/format-entity-name"
-import { getCollection } from "../../../lib/registry/container/get-collection"
-import { getRegistry } from "../../../lib/registry/container/get-registry"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 import type {
   DocumentWrite,
   RowIds,
@@ -72,9 +72,9 @@ export const deleteCmsDocumentContentStep = createStep(
       return new StepResponse<void, DeletedRows>(undefined)
     }
 
-    const registry = getRegistry(container)
-    const { module, collection } = getCollection(container, input.collection)
-    const service = container.resolve<Record<string, Write>>(module)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cms.getCollection(input.collection)
+    const service = container.resolve<Record<string, Write>>(registry.module)
     const entity = formatEntityName(collection.key)
     const fields = listIdFields(registry, collection)
 
@@ -108,9 +108,9 @@ export const deleteCmsDocumentContentStep = createStep(
       return
     }
 
-    const service = container.resolve<Record<string, Write>>(
-      getRegistry(container).module
-    )
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { module } = await cms.getRegistry()
+    const service = container.resolve<Record<string, Write>>(module)
 
     for (const { key, ids } of deletedRows.deleted) {
       const restored = (await service[`restore${pluralize(key)}`](ids)) ?? {}

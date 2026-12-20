@@ -1,6 +1,7 @@
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { CMS_MODULE } from "../../../../modules/cms"
+import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import {
   type PrepareCmsVersionSnapshotInput,
   prepareCmsVersionSnapshotStep,
@@ -36,8 +37,7 @@ const HOT = buildRichText("Hot")
  * Runs the step on the recipe collection.
  *
  * @param input - The step's input, past the collection.
- * @param config - The CMS config; the step is loaded on its own when one is given, because the
- * registry is built once per module load.
+ * @param config - The CMS config, or the test config when left out.
  * @returns The step's output and the logger it warned through.
  */
 const runStep = async (
@@ -48,7 +48,7 @@ const runStep = async (
   const container = {
     resolve: jest.fn((registrationName: string) => {
       if (registrationName === CMS_MODULE) {
-        return { getConfig: () => config ?? buildTestConfig() }
+        return buildTestCmsModule(config ?? buildTestConfig())
       }
       if (registrationName === ContainerRegistrationKeys.LOGGER) {
         return logger
@@ -56,16 +56,7 @@ const runStep = async (
       throw new Error(`Unexpected dependency: ${registrationName}`)
     }),
   }
-  let step = prepareCmsVersionSnapshotStep
-
-  if (config) {
-    jest.isolateModules(() => {
-      step =
-        require("../prepare-cms-version-snapshot").prepareCmsVersionSnapshotStep
-    })
-  }
-
-  const invoke = step as unknown as (
+  const invoke = prepareCmsVersionSnapshotStep as unknown as (
     stepInput: PrepareCmsVersionSnapshotInput,
     context: { container: typeof container }
   ) => Promise<{ output: CmsVersionSnapshot }>

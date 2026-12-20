@@ -1,6 +1,7 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { getCollection } from "../../../lib/registry/container/get-collection"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 
 export type ValidateCmsDraftsInput = {
   /** The collection's slug. */
@@ -18,7 +19,8 @@ export type ValidateCmsDraftsInput = {
 export const validateCmsDraftsStep = createStep(
   "validate-cms-drafts",
   async (input: ValidateCmsDraftsInput, { container }) => {
-    const { collection } = getCollection(container, input.collection)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { collection } = await cms.getCollection(input.collection)
 
     if (!collection.drafts) {
       throw new MedusaError(

@@ -3,8 +3,8 @@ import { Modules } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { buildCollectionCacheTag } from "../../../lib/cache/build-collection-cache-tag"
 import { listRelatedCacheTags } from "../../../lib/cache/list-related-cache-tags"
-import { getCollection } from "../../../lib/registry/container/get-collection"
-import { getRegistry } from "../../../lib/registry/container/get-registry"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 import type {
   DocumentWrite,
   RowCalls,
@@ -53,7 +53,8 @@ export const clearCmsCacheStep = createStep(
       return new StepResponse(undefined)
     }
 
-    const { collection } = getCollection(container, input.collection)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cms.getCollection(input.collection)
     const createdIds = listRowIds(input.write.create)
     const updatedIds = listRowIds(input.write.update)
     const deletedIds = input.write.delete.flatMap(({ ids }) => ids)
@@ -73,7 +74,7 @@ export const clearCmsCacheStep = createStep(
     )
     const collectionTag = buildCollectionCacheTag(collection)
     const relatedTags = listRelatedCacheTags(
-      getRegistry(container).collections,
+      registry.collections,
       input.collection
     )
     const tags = new Set([...rowTags.flat(), collectionTag, ...relatedTags])

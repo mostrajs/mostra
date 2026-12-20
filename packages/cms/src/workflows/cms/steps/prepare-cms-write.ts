@@ -1,8 +1,8 @@
 import { generateEntityId } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { prepareDocumentWrite } from "../../../lib/document/rows/prepare-document-write"
-import { getCollection } from "../../../lib/registry/container/get-collection"
-import { getRegistry } from "../../../lib/registry/container/get-registry"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 import type { DocumentWrite } from "../../../lib/document/types/document-write"
 import type { PreparedDocument } from "../types/prepared-document"
 
@@ -33,7 +33,8 @@ export type PrepareCmsWriteInput = {
 export const prepareCmsWriteStep = createStep(
   "prepare-cms-write",
   async (input: PrepareCmsWriteInput, { container }) => {
-    const { collection } = getCollection(container, input.collection)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cms.getCollection(input.collection)
     const documentId = input.stored
       ? (input.stored.id as string)
       : generateEntityId(undefined, collection.idPrefix)
@@ -52,13 +53,10 @@ export const prepareCmsWriteStep = createStep(
     }
 
     return new StepResponse<DocumentWrite>(
-      prepareDocumentWrite(
-        getRegistry(container),
-        collection,
-        documentId,
-        input.stored,
-        { ...input.document, values }
-      )
+      prepareDocumentWrite(registry, collection, documentId, input.stored, {
+        ...input.document,
+        values,
+      })
     )
   }
 )

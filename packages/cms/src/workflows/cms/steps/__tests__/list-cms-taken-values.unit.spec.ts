@@ -1,6 +1,7 @@
 import { TEST_CONTENT_MODULE } from "../../../../../integration-tests/modules/test-content"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { CMS_MODULE } from "../../../../modules/cms"
+import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import {
   type ListCmsTakenValuesInput,
   listCmsTakenValuesStep,
@@ -35,8 +36,7 @@ const createTestModuleService = (rows: Record<string, unknown>[] = []) => ({
  *
  * @param document - The submitted values.
  * @param service - The test module's service.
- * @param config - The CMS config; the step is loaded on its own when one is given, because the
- * registry is built once per module load.
+ * @param config - The CMS config, or the test config when left out.
  * @param id - The edited document's id.
  * @returns The step's output.
  */
@@ -47,7 +47,7 @@ const runStep = async (
   id?: string
 ): Promise<TakenValues> => {
   const dependencies: Record<string, unknown> = {
-    [CMS_MODULE]: { getConfig: () => config ?? buildTestConfig() },
+    [CMS_MODULE]: buildTestCmsModule(config ?? buildTestConfig()),
     [TEST_CONTENT_MODULE]: service,
   }
   const container = {
@@ -58,15 +58,7 @@ const runStep = async (
       throw new Error(`Unexpected dependency: ${registrationName}`)
     }),
   }
-  let step = listCmsTakenValuesStep
-
-  if (config) {
-    jest.isolateModules(() => {
-      step = require("../list-cms-taken-values").listCmsTakenValuesStep
-    })
-  }
-
-  const invoke = step as unknown as (
+  const invoke = listCmsTakenValuesStep as unknown as (
     stepInput: ListCmsTakenValuesInput,
     context: { container: typeof container }
   ) => Promise<{ output: TakenValues }>

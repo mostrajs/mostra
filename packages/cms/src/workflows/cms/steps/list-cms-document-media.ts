@@ -4,9 +4,8 @@ import { buildRelationPlacements } from "../../../lib/document/read-document/bui
 import { listMediaSlots } from "../../../lib/document/media/list-media-slots"
 import { MEDIA_STORES } from "../../../lib/media-provider/constants/media-stores"
 import type { MediaStore } from "../../../lib/media-provider/types/media"
-import { getCollection } from "../../../lib/registry/container/get-collection"
-import { getMediaProvider } from "../../../lib/registry/container/get-media-provider"
-import { getRegistry } from "../../../lib/registry/container/get-registry"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 import type {
   MediaRead,
   MediaRecords,
@@ -70,8 +69,8 @@ const listReadSlots = (
 export const listCmsDocumentMediaStep = createStep(
   "list-cms-document-media",
   async (input: ListCmsDocumentMediaInput, { container }) => {
-    const registry = getRegistry(container)
-    const { collection } = getCollection(container, input.collection)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cms.getCollection(input.collection)
     const placement = buildReadPlacement(registry, collection)
     const relations = buildRelationPlacements(registry, collection)
     const values: Record<MediaStore, Set<string>> = {
@@ -89,7 +88,7 @@ export const listCmsDocumentMediaStep = createStep(
     const stores = MEDIA_STORES.filter((store) => values[store].size)
 
     if (stores.length) {
-      const provider = getMediaProvider(container)
+      const provider = await cms.buildMediaProvider(container)
 
       for (const store of stores) {
         records[store] = await provider.retrieve([...values[store]], store)

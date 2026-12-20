@@ -1,7 +1,8 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { SINGLETON_EXISTS_MESSAGE } from "../../../lib/collection/constants/singleton"
-import { getCollection } from "../../../lib/registry/container/get-collection"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 
 export type ValidateCmsSingletonInput = {
   /** The collection's slug. */
@@ -22,7 +23,8 @@ export type ValidateCmsSingletonInput = {
 export const validateCmsSingletonStep = createStep(
   "validate-cms-singleton",
   async (input: ValidateCmsSingletonInput, { container }) => {
-    const { collection } = getCollection(container, input.collection)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { collection } = await cms.getCollection(input.collection)
 
     if (!collection.singleton) {
       return new StepResponse<void>(undefined)

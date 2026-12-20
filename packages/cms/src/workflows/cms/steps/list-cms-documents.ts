@@ -13,8 +13,8 @@ import { buildStoreSelection } from "../../../lib/document/store/build-store-sel
 import { hasSelectedAreas } from "../../../lib/document/store/utils/has-selected-areas"
 import { formatEntityName } from "../../../lib/model/format-entity-name"
 import { isRichTextField } from "../../../lib/field/utils/is-rich-text-field"
-import { getCollection } from "../../../lib/registry/container/get-collection"
-import { getRegistry } from "../../../lib/registry/container/get-registry"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 import type { Registry } from "../../../lib/registry/types/registry"
 import type { DocumentStatus, DocumentRow } from "../types/document"
 import { buildCacheOptions } from "../utils/build-cache-options"
@@ -149,8 +149,8 @@ const buildListFilters = (
 export const listCmsDocumentsStep = createStep(
   "list-cms-documents",
   async (input: ListCmsDocumentsInput, { container }) => {
-    const registry = getRegistry(container)
-    const { collection } = getCollection(container, input.collection)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cms.getCollection(input.collection)
     const selection =
       input.fields && buildStoreSelection(registry, collection, input.fields)
     const withAreas = selection !== undefined && hasSelectedAreas(selection)

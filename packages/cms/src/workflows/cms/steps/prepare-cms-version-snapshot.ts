@@ -11,8 +11,8 @@ import { normalizeRichText } from "../../../lib/document/rich-text/normalize-ric
 import type { RegistryCollection } from "../../../lib/collection/types/collection"
 import type { RegistryField } from "../../../lib/field/types/field"
 import { isRichTextField } from "../../../lib/field/utils/is-rich-text-field"
-import { getCollection } from "../../../lib/registry/container/get-collection"
-import { getRegistry } from "../../../lib/registry/container/get-registry"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
 import type { SubmittedBlock } from "../../../lib/document/types/document-write"
 import type { Registry } from "../../../lib/registry/types/registry"
@@ -202,8 +202,8 @@ const reportLeftOut = (
 export const prepareCmsVersionSnapshotStep = createStep(
   "prepare-cms-version-snapshot",
   async (input: PrepareCmsVersionSnapshotInput, { container }) => {
-    const registry = getRegistry(container)
-    const { collection } = getCollection(container, input.collection)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cms.getCollection(input.collection)
     const leftOutBlocks: string[] = []
     const mapped = mapDocumentBlocks(
       buildDocumentShape(registry, collection),

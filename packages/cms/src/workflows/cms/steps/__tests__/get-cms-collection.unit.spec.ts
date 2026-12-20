@@ -1,5 +1,6 @@
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { CMS_MODULE } from "../../../../modules/cms"
+import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import {
   type GetCmsCollectionInput,
   getCmsCollectionStep,
@@ -25,7 +26,7 @@ const runStep = async (collection: string): Promise<CollectionOptions> => {
   const container = {
     resolve: jest.fn((registrationName: string) => {
       if (registrationName === CMS_MODULE) {
-        return { getConfig: () => buildTestConfig() }
+        return buildTestCmsModule(buildTestConfig())
       }
       throw new Error(`Unexpected dependency: ${registrationName}`)
     }),

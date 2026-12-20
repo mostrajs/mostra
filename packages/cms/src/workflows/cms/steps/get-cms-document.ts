@@ -14,8 +14,8 @@ import { formatEntityName } from "../../../lib/model/format-entity-name"
 import { listStoredBlocks } from "../../../lib/document/blocks/list-stored-blocks"
 import { listAreaRows } from "../../../lib/document/utils/list-area-rows"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
-import { getCollection } from "../../../lib/registry/container/get-collection"
-import { getRegistry } from "../../../lib/registry/container/get-registry"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
 import type { DocumentAreaRow } from "../../../lib/document/types/document-areas"
 import type { Registry } from "../../../lib/registry/types/registry"
 import type { DocumentRow, DocumentStatus } from "../types/document"
@@ -229,8 +229,8 @@ const listStrayAreaRows = (
 export const getCmsDocumentStep = createStep(
   "get-cms-document",
   async (input: GetCmsDocumentInput, { container }) => {
-    const registry = getRegistry(container)
-    const { collection } = getCollection(container, input.collection)
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cms.getCollection(input.collection)
     const selection =
       input.fields && buildStoreSelection(registry, collection, input.fields)
     const withAreas = selection
