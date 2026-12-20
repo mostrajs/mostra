@@ -39,7 +39,7 @@ User, 2026-11-21, in the review of `sub-lib-structure-review`:
 - **A sub-spec of its own**, after `sub-lib-structure-review`: that one changes no behavior, this one
   does.
 
-User, 2026-12-18, in [sub-registry-flow](./2026-12-18-sub-registry-flow.md), R1:
+User, 2026-12-18, in [sub-registry-flow](./ended/2026-12-18-sub-registry-flow.md), R1:
 
 - **The move of the registry into the CMS module belongs to `sub-registry-flow`,** still built on the
   first request. This sub-spec keeps the start check and depends on it. It may build the registry in

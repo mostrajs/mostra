@@ -1,16 +1,16 @@
 # Registry Flow and Domain Entries
 
 **Date:** 2026-12-18
-**Status:** active
+**Status:** done
 **Task:** MOS-72
 **Area:** backend
-**Related:** [main-spec](./2026-11-04-main-spec.md), D6,
-[sub-config-start-check](./2026-11-21-sub-config-start-check.md),
-[sub-store-query-flow](./ended/2026-12-19-sub-store-query-flow.md),
-[sub-table-prefix](./ended/2026-12-06-sub-table-prefix.md),
-[sub-lib-structure-review](./ended/2026-11-21-sub-lib-structure-review.md)
+**Related:** [main-spec](../2026-11-04-main-spec.md), D6,
+[sub-config-start-check](../2026-11-21-sub-config-start-check.md),
+[sub-store-query-flow](./2026-12-19-sub-store-query-flow.md),
+[sub-table-prefix](./2026-12-06-sub-table-prefix.md),
+[sub-lib-structure-review](./2026-11-21-sub-lib-structure-review.md)
 
-> Folder: `.ai/specs/cms/`
+> Folder: `.ai/specs/cms/ended/`
 > Filename: `2026-12-18-sub-registry-flow.md`
 
 ## TLDR
@@ -66,12 +66,12 @@ Six things make the path from the config to a step hard to follow:
   `getConfig()`, a synchronous method with the lint rule `@medusajs/service-methods-must-be-async` turned
   off.
 - `src/modules/cms/index.ts` - the module's loader `validateConfigTables` stops the start when a table
-  starts with `mostra_` ([sub-table-prefix](./ended/2026-12-06-sub-table-prefix.md)). It stays as it is.
+  starts with `mostra_` ([sub-table-prefix](./2026-12-06-sub-table-prefix.md)). It stays as it is.
 - `src/lib/registry/container/` - `getRegistry` (`get-registry.ts`) keeps the registry or its error and
   logs the error once under `LOG_PREFIX`. `buildRegistry` throws `UNEXPECTED_STATE` without a config.
   `getCollection` throws `NOT_FOUND` for an unknown slug. `getMediaProvider` throws `NOT_ALLOWED` without
   a media provider and creates the provider with the caller's container.
-  [sub-lib-structure-review](./ended/2026-11-21-sub-lib-structure-review.md), "Deviations kept", left them
+  [sub-lib-structure-review](./2026-11-21-sub-lib-structure-review.md), "Deviations kept", left them
   impure until the registry moves into the CMS module.
 - 26 steps read the registry: 20 call `getCollection`, 18 call `getRegistry`, and 4 call
   `getMediaProvider`. The 5 middlewares in `src/api/middlewares/` call `getCollection` or `getRegistry`,
@@ -85,7 +85,7 @@ Six things make the path from the config to a step hard to follow:
 - `main-spec.md`, "Architecture" - a folder of `lib/` imports only the folders before it: `config/`
   first, `registry/` after `block/` and `collection/`. A type that `block/` and `collection/` read
   therefore cannot live in `registry/`. The order does not name `lib/service/`, which
-  [sub-store-query-flow](./ended/2026-12-19-sub-store-query-flow.md) added for `MostraService`, the base class
+  [sub-store-query-flow](./2026-12-19-sub-store-query-flow.md) added for `MostraService`, the base class
   of a host's module service. It imports only `shared/`.
 - `@medusajs/modules-sdk`, `src/loaders/utils/load-internal.ts:300-319` in Medusa's repository - a
   module's container registers the app's `logger`, so the service can log as `getRegistry` does today.
@@ -133,7 +133,7 @@ Six things make the path from the config to a step hard to follow:
   `registry/` 1 each. `cache/` and `service/` have none.
 - Why an entry cannot simply re-export both kinds of file to the Admin:
   - `yarn dev` serves the plugin's Admin from its source
-    ([yarn-dev-serves-the-plugin-admin-from-its-source](../../lessons/yarn-dev-serves-the-plugin-admin-from-its-source.md)).
+    ([yarn-dev-serves-the-plugin-admin-from-its-source](../../../lessons/yarn-dev-serves-the-plugin-admin-from-its-source.md)).
     Vite's dev server drops no unused export: the browser loads every module an entry names.
   - `medusa plugin:build` builds the Admin with every dependency and peer of the package as external
     (`@medusajs/admin-bundler`, `dist/index.js`, `plugin`). Rollup takes an external import for one with
@@ -197,7 +197,7 @@ Six things make the path from the config to a step hard to follow:
 User, 2026-12-18, on the recommendations of the review of the draft:
 
 - **R1. This sub-spec moves the registry into the CMS module, built on the first request.**
-  [sub-config-start-check](./2026-11-21-sub-config-start-check.md) keeps the start check alone and
+  [sub-config-start-check](../2026-11-21-sub-config-start-check.md) keeps the start check alone and
   depends on this sub-spec: it builds the registry at start, through the service's
   `__hooks.onApplicationStart` or a loader. A change of behavior stays apart from a change without one.
   Rejected: MOS-14 takes the move as well, which would ship the move and the new start behavior as one
@@ -457,7 +457,7 @@ None. No model, table or migration changes.
 | A file in `admin-shared/` imports the rest of its domain or another domain's `index.ts` | `yarn lint` refuses it | P3.4, once by hand |
 | A file in `admin-shared/` imports a type of `@medusajs/framework` | allowed: the build erases it | `yarn lint` passes |
 | The Admin in `yarn dev` | loads no code of `@medusajs/framework` | the user's linked host, after Phase 3 |
-| The Admin built by `medusa plugin:build` | holds no import of `@medusajs/framework` | `grep -c "@medusajs/framework" .medusa/server/src/admin/index.mjs` prints 0 after `yarn build` |
+| The Admin built by `medusa plugin:build` | holds no import of `@medusajs/framework` | `grep -rl "@medusajs/framework" .medusa/server/src/admin` in `packages/cms/` lists no file after `yarn build`, as `index.mjs` only loads its chunks |
 
 ## Risks, Rollout, and Rollback
 
@@ -472,14 +472,14 @@ None. No model, table or migration changes.
 | Git records a moved file as deleted and added | medium | history | P3.1 moves the 81 files in a commit of its own, before any edit, and `git status --short` shows each as `R` | none |
 | A unit test loads a whole domain for one import | low | tests | `yarn test:unit`'s time before and after, in the pull request | slower unit tests |
 
-**Rollout:** a patch release of the plugin, as no route, answer or option changes. A host needs no step.
+**Rollout:** no changeset, as no route, answer or option changes: the change reaches npm with the next release. A host needs no step.
 One pull request (R8).
 
 **Rollback:** revert the pull request. No data, table or option depends on it.
 
 ## Dependencies
 
-- [sub-store-query-flow](./ended/2026-12-19-sub-store-query-flow.md) merged, as it changes
+- [sub-store-query-flow](./2026-12-19-sub-store-query-flow.md) merged, as it changes
   `lib/collection/store/` and `list-cms-documents.ts`.
 - The helper rule of `codee-ts-code-conventions` as R6 states it, which the copy installed here gets once
   the change in codee-skills is pushed and installed.
@@ -495,7 +495,7 @@ One pull request (R8).
 - [ ] Code outside a domain imports it only through its entry, and `yarn lint` refuses any other path.
 - [ ] The 81 files the Admin reaches sit in the `admin-shared/` folders of 11 domains, each with an entry, and `src/admin/` and `src/admin-extensions/` import `lib/` only through these entries.
 - [ ] `yarn lint` refuses a runtime import of `@medusajs/` in `admin-shared/`, and a path out of it other than another `admin-shared` entry or `src/shared/`.
-- [ ] After `yarn build`, `.medusa/server/src/admin/index.mjs` holds no `@medusajs/framework`.
+- [ ] After `yarn build`, no file of `.medusa/server/src/admin/`, its chunks included, holds `@medusajs/framework`.
 - [ ] `lib/index.ts` exports the same names, and `yarn build` and `yarn pack:check` pass.
 - [ ] `packages/cms/AGENTS.md` has an "Architecture" section that names each domain's entry, and the main spec and `CONTRIBUTING.md` link to it.
 - [ ] `yarn lint`, `yarn typecheck`, `yarn format:check` and `yarn test:unit` pass at the root.
@@ -706,7 +706,10 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
    - **Verified:** `yarn lint` passes. ESLint's `lintText`, on 42 paths at the paths of real files,
      refuses each path of the edge cases and allows each permitted one, tests included, on 2026-12-20.
      The Admin's boundary names the domains in `LIB_DOMAINS`, as `src/admin/lib/` is a folder of the
-     Admin's own.
+     Admin's own. After the commit, the HTTP tests (15 suites, 323 tests), the module tests (5 tests),
+     `yarn test:unit` (244 suites, 1991 tests) and `yarn test:admin` (54 tests) pass. The user's
+     `yarn build` and `yarn pack:check` pass, and no file of the built Admin holds `@medusajs/framework`:
+     of Medusa it imports `admin-sdk`, `dashboard`, `icons`, `js-sdk` and `ui`. On 2026-12-20.
 
 ### Phase 4
 
@@ -718,14 +721,15 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
      links to the section. The file's rule on `src/shared/`, its "Project Structure" and its "Plugin
      Contract", which names `src/lib/config/types/`, follow the levels of R9 and the moved paths.
    - **Verification:** `yarn format:check` passes, and each path and function the section names exists.
+   - **Verified:** `packages/cms/AGENTS.md` has 140 lines. Each of the 26 functions and constants and each
+     path the section names exists, by a grep over `src/`. The table of domains follows the imports
+     between them. `yarn format:check` passes, on 2026-12-20.
 
 ## Short Tracker
 
-- `done` - P1.1 to P1.5, P2.1 to P2.3, P3.1 to P3.4
-- `pending` - Phase 1 / exit gate: the user's check in a linked host
-- `pending` - Phase 3 / exit gate: `yarn build`, `yarn pack:check` and the grep of the built Admin with
-  `yarn dev` stopped, the HTTP tests and `yarn test:admin` on the user's yes, and the linked host
-- `pending` - Phase 4 / P4.1: the architecture section
+- `done` - Phases 1 to 4
+- `deferred` - Phases 1 and 3 / exit gate: the user's check in a linked host, in the main spec's
+  Implementation Order
 
 ## Short Changelog
 
@@ -741,3 +745,5 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
   `utils/` (R11), and Phase 3 goes in one commit (R12) (user).
 - 2026-12-20 - R6 changed for good: each named helper keeps a file of its own, and P2.3 gives the 13
   helpers their files back (user).
+- 2026-12-20 - Done. The check in a linked host moves to the main spec's Implementation Order, and the
+  change ships without a changeset, as no route, answer or option changes (user).
