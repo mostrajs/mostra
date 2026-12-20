@@ -5,7 +5,6 @@ import {
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import type { Field } from "../../../field/types/field"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
-import { listStoreColumns } from "../list-store-columns"
 import { prepareStoreQuery } from "../prepare-store-query"
 import type { StoreQueryInput, StoreRouteQuery } from "../../types/store-query"
 import type { Config } from "../../../config/types/config"
@@ -33,13 +32,27 @@ const FIELDS = [
   buildField("notes", true),
 ]
 
+/** The columns the store answers by default for those fields, on a model with `metadata`. */
+const STORE_DEFAULTS = [
+  "id",
+  "mostra_status",
+  "mostra_published_at",
+  "updated_at",
+  "metadata",
+  "title",
+  "slug",
+]
+
 /**
  * A collection of a title, a slug, a hidden note, `metadata` and an area of steps and callouts; a step
  * has a heading, a hidden note, and tips that hold tips and steps; documents nest two levels.
  */
 const INPUT: StoreQueryInput = {
   fields: FIELDS,
-  columns: listStoreColumns(FIELDS, true),
+  columns: {
+    defaults: STORE_DEFAULTS,
+    allowed: [...STORE_DEFAULTS, "mostra_created_by", "mostra_updated_by"],
+  },
   areas: [{ name: "sections", label: "Sections", blocks: ["step", "callout"] }],
   blocks: {
     step: {

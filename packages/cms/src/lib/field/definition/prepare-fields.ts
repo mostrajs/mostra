@@ -16,7 +16,7 @@ import { validateTextFields } from "./validate-text-fields"
 import type { ModelDescription } from "../../model/types/model-description"
 import type { ContentTypeConfig } from "../../config/types/content-type"
 import { TIMESTAMP_COLUMNS } from "../constants/timestamp-columns"
-import type { FieldDefaults } from "../types/field-defaults"
+import type { FieldDefaults } from "../../config/types/field-defaults"
 import type { PreparedFields } from "../types/prepared-fields"
 
 type FieldsConfig = Pick<

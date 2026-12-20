@@ -7,7 +7,7 @@ import { prepareRichTextFeatures } from "../rich-text/prepare-rich-text-features
 import { DEFAULT_FEATURES } from "../../../shared/rich-text/features/constants/default-features"
 import type { RegistryField } from "../types/field"
 import { DEFAULT_MEDIA_MIME_TYPES } from "../constants/media-field"
-import type { FieldDefaults } from "../types/field-defaults"
+import type { FieldDefaults } from "../../config/types/field-defaults"
 import { prepareFieldOptions } from "./prepare-field-options"
 
 /**

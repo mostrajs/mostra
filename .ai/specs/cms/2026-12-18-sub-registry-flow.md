@@ -313,8 +313,8 @@ options.config
   └─ CmsModuleService.getRegistry(): on the first call, prepareRegistry(config), kept on the instance
        └─ prepareRegistry(config)
             context = prepareConfigContext(config)
-            blocks[slug] = prepareBlock(entry, context.areaModel, context) for each block
-            collections[slug] = prepareCollection(entry, context, blocks) for each collection
+            blocks[slug] = prepareBlock(entry, areaModel.description, context) for each block
+            collections[slug] = prepareCollection(entry, areaModel?.description, context) for each collection
             prepareRoutes, then the checks of the registry as a whole
 step:        const { registry, collection } = await cms.getCollection(input.collection)
 middleware:  await req.scope.resolve<CmsModuleService>(CMS_MODULE).getCollection(slug)
@@ -328,12 +328,13 @@ Admin:       import { buildDocumentSchema } from "../../../lib/document/admin-sh
 ```
 modules/cms/service.ts                       getRegistry, getCollection, buildMediaProvider
 lib/config/types/config-context.ts           new: the ConfigContext type, readable by block/ and collection/
+lib/config/types/field-defaults.ts           moved from field/types/, so the context imports only config/
 lib/registry/
   container/                                 removed, with its 3 tests
   definition/prepare-config-context.ts       new: builds the context, keeps 3 helpers private
   definition/prepare-registry.ts             keeps validate-id-prefixes and validate-media-provider-fields private
   definition/validate-table-names.ts         stays: the module's loader calls it too
-lib/collection/definition/prepare-collection.ts   (config, context, blocks), keeps 3 helpers private
+lib/collection/definition/prepare-collection.ts   (config, areaModel, context), keeps 3 helpers private
 lib/collection/definition/build-collection-relations.ts   stays: the 300-line limit keeps it out
 lib/block/prepare-block.ts                   (config, areaModel, context), keeps 5 helpers private
 lib/<domain>/index.ts                        new, for each of the 13 domains: the domain's entry
@@ -401,7 +402,6 @@ logged once under `LOG_PREFIX`, `NOT_FOUND` and `NOT_ALLOWED`.
 
 ```ts
 type ConfigContext = {
-  areaModel?: ModelDescription       // the area model's description, none without areas
   blocks: BlockConfig[]              // every block's config, which areas and relationships name
   collections: CollectionConfig[]    // every collection's config, which relationships name
   fieldDefaults: FieldDefaults
@@ -413,13 +413,15 @@ prepareConfigContext(config: Config): ConfigContext
 prepareBlock(config: BlockConfig, areaModel: ModelDescription, context: ConfigContext): RegistryBlock
 prepareCollection(
   config: CollectionConfig,
-  context: ConfigContext,
-  blocks: Record<string, RegistryBlock>
-): PreparedCollection
+  areaModel: ModelDescription | undefined,
+  context: ConfigContext
+): Omit<PreparedCollection, "storeQuery">
 ```
 
-`prepareRegistry(config: Config): Registry` keeps its signature. `prepareRegistry` also keeps the area
-model's `RegistryAreaModel`, which the registry returns, beside the context.
+`prepareRegistry(config: Config): Registry` keeps its signature. It prepares the area model before the
+context, as today, keeps its `RegistryAreaModel` for the registry, and passes its description to
+`prepareBlock` and `prepareCollection` beside the context. The context holds only types of `config/`, so
+it sits in `config/types/` without breaking the order of the layers: `model/` comes after `config/`.
 
 A domain's entry, internal to the plugin. A host reaches the plugin only through the package root,
 `lib/index.ts`, whose names do not change:
@@ -613,10 +615,12 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
    - **Areas:** `src/lib/config/types/config-context.ts`,
      `src/lib/registry/definition/prepare-config-context.ts`,
      `src/lib/registry/definition/prepare-registry.ts`.
-   - **Changes:** the type goes to `config/types/`. The function takes the code that builds the shared
+   - **Changes:** the type goes to `config/types/`. `FieldDefaults` moves there from `field/types/`, and the area
+     model stays outside the context, so the type imports only `config/`. The function takes the code that builds the shared
      values out of `prepareRegistry`, with `prepareMaxDepth`, `validateMaxDepth` and
      `validateTranslationNs` as its private helpers. Their files are deleted.
    - **Verification:** `prepare-registry*.unit.spec.ts` pass unchanged.
+   - **Verified:** `prepare-registry*.unit.spec.ts` pass unchanged, on 2026-12-20.
 
 2. **P2.2 - `prepareBlock` and `prepareCollection` take the context**
    - **Outcome:** the signatures of "Contracts".
@@ -624,6 +628,7 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
      `src/lib/registry/definition/prepare-registry.ts`.
    - **Changes:** each reads the shared values from the context. `prepareRegistry` passes the context.
    - **Verification:** `yarn typecheck` and `prepare-registry*.unit.spec.ts` pass unchanged.
+   - **Verified:** `yarn typecheck`, and `prepare-registry*.unit.spec.ts` unchanged, on 2026-12-20.
 
 3. **P2.3 - The changed files keep their private helpers**
    - **Outcome:** the helpers of the table in "Current State and Evidence" move into their callers, not
@@ -631,10 +636,13 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
    - **Areas:** `src/lib/block/`, `src/lib/collection/definition/`, `src/lib/collection/store/`,
      `src/lib/collection/singleton/`, `src/lib/registry/definition/`.
    - **Changes:** each helper keeps its name and its JSDoc, above its caller.
-     `list-store-columns.unit.spec.ts` becomes cases of a test of `prepareCollection`.
+     `list-store-columns.unit.spec.ts` becomes cases of a test of `prepareCollection`. `prepare-store-query.unit.spec.ts`
+     builds its columns directly.
      `build-collection-relations.ts` keeps its file.
    - **Verification:** each changed file has under 300 lines, `grep -rn "export const" <file>` finds one,
      and the gate passes.
+   - **Verified:** the four files have 105 to 271 lines and one export each, `yarn lint`, `yarn typecheck`
+     and `yarn test:unit` (244 suites, 1991 tests) pass, on 2026-12-20.
 
 ### Phase 3
 
@@ -706,8 +714,7 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
 
 ## Short Tracker
 
-- `done` - P1.1 to P1.5
-- `in_progress` - Phase 2 / P2.1
+- `done` - P1.1 to P1.5, P2.1 to P2.3
 - `pending` - Phase 1 / exit gate: the user's check in a linked host
 - `pending` - Phases 3 and 4, in the same pull request
 
