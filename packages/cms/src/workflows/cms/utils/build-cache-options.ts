@@ -1,5 +1,5 @@
-import { buildCollectionCacheTag } from "../../../lib/cache/build-collection-cache-tag"
-import type { RegistryCollection } from "../../../lib/collection/types/collection"
+import { buildCollectionCacheTag } from "../../../lib/cache"
+import type { RegistryCollection } from "../../../lib/collection"
 
 type CacheOptions = {
   cache?: { enable: true; tags: string[]; computeAutomaticTags: true }

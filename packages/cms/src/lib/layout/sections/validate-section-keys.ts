@@ -1,5 +1,4 @@
-import { buildConfigError } from "../../config/build-config-error"
-import type { LayoutSectionConfig } from "../../config/types/layout"
+import { buildConfigError, type LayoutSectionConfig } from "../../config"
 
 /**
  * Checks the keys a collection's sections go by: each section has one, a text, once in the collection.

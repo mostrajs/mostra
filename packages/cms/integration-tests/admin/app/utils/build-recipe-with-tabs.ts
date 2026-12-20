@@ -1,5 +1,5 @@
 import { z } from "@medusajs/framework/zod"
-import type { CollectionConfig } from "../../../../src/lib/config/types/collection"
+import type { CollectionConfig } from "../../../../src/lib/config/admin-shared/types/collection"
 
 /** The recipe's fields outside its first tab. */
 const OTHER_TABS_FIELDS = ["notes", "servings", "difficulty", "status"]

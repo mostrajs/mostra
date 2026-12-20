@@ -1,6 +1,8 @@
-import { buildConfigError } from "../../config/build-config-error"
-import type { ClientText } from "../../config/types/text"
-import type { LayoutComponentConfig } from "../../config/types/layout"
+import {
+  buildConfigError,
+  type ClientText,
+  type LayoutComponentConfig,
+} from "../../config"
 import { formatNodeName } from "../utils/format-node-name"
 
 /**

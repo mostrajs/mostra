@@ -5,7 +5,7 @@ import {
   type PrepareCmsDeleteInput,
   prepareCmsDeleteStep,
 } from "../prepare-cms-delete"
-import type { DocumentWrite } from "../../../../lib/document/types/document-write"
+import type { DocumentWrite } from "../../../../lib/document/admin-shared/types/document-write"
 import type { DocumentRow } from "../../types/document"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {

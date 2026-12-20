@@ -1,7 +1,7 @@
-import type { PlacedRoute, RegistryRoute } from "../types/route"
+import type { PlacedRoute, RegistryRoute } from "../admin-shared/types/route"
 import type { EntryTableContext } from "./prepare-entry-table"
 import { prepareRouteLabel } from "./prepare-route-label"
-import { prepareConfigText } from "../../config/prepare-config-text"
+import { prepareConfigText } from "../../config"
 import { prepareRouteEntries } from "./prepare-route-entries"
 
 /**

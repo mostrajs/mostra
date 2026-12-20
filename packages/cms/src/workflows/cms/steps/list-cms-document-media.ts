@@ -1,17 +1,16 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { buildReadPlacement } from "../../../lib/document/read-document/build-read-placement"
-import { buildRelationPlacements } from "../../../lib/document/read-document/build-relation-placements"
-import { listMediaSlots } from "../../../lib/document/media/list-media-slots"
-import { MEDIA_STORES } from "../../../lib/media-provider/constants/media-stores"
-import type { MediaStore } from "../../../lib/media-provider/types/media"
+import {
+  buildReadPlacement,
+  buildRelationPlacements,
+  listMediaSlots,
+  type MediaRead,
+  type MediaRecords,
+  type MediaSlot,
+  type ReadPlacement,
+} from "../../../lib/document"
+import { MEDIA_STORES, type MediaStore } from "../../../lib/media-provider"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import type {
-  MediaRead,
-  MediaRecords,
-} from "../../../lib/document/types/media-read"
-import type { MediaSlot } from "../../../lib/document/types/media-slot"
-import type { ReadPlacement } from "../../../lib/document/types/read-placement"
 
 export type ListCmsDocumentMediaInput = {
   /** The collection's slug. */

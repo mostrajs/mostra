@@ -1,6 +1,6 @@
-import type { RegistryArea } from "../../area/types/area"
+import type { RegistryArea } from "../../area"
 import type { AreasWrite } from "../types/areas-write"
-import type { SubmittedBlock } from "../types/document-write"
+import type { SubmittedBlock } from "../admin-shared/types/document-write"
 import { prepareBlockRow } from "./prepare-block-row"
 import { pushRow } from "./utils/push-row"
 

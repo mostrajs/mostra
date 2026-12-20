@@ -1,4 +1,4 @@
-import type { Field, FieldKind } from "../../../field/types/field"
+import type { Field, FieldKind } from "../../../field/admin-shared/types/field"
 import { buildStoreFilters } from "../build-store-filters"
 
 /**

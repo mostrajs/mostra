@@ -1,7 +1,7 @@
 import type { UseFormReturn } from "react-hook-form"
-import type { ClientCollection } from "../../../../../../lib/collection/types/collection"
+import type { ClientCollection } from "../../../../../../lib/collection/admin-shared/types/collection"
 import type { DocumentFormValues } from "../../../types/document-form"
-import { parseDocumentErrors } from "../../../../../../lib/document/schema/document-errors"
+import { parseDocumentErrors } from "../../../../../../lib/document/admin-shared/schema/document-errors"
 import { applyServerErrors } from "../apply-server-errors"
 import { listErrorLines } from "../list-error-lines"
 

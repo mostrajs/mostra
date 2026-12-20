@@ -1,4 +1,4 @@
-import type { RegistryArea } from "../../area/types/area"
+import type { RegistryArea } from "../../area/admin-shared/types/area"
 import { listReachableBlocks } from "../list-reachable-blocks"
 
 type TestBlock = { slug: string; areas: RegistryArea[] }

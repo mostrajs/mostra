@@ -1,10 +1,10 @@
-import type { Registry } from "../../registry/types/registry"
+import type { Registry } from "../../registry"
 import type {
   DocumentAreaRow,
   DocumentAreas,
   DocumentBlock,
 } from "../types/document-areas"
-import type { RegistryArea } from "../../area/types/area"
+import type { RegistryArea } from "../../area"
 import { listAreaRowBlocks } from "./utils/list-area-row-blocks"
 import { findAreaRow } from "../utils/find-area-row"
 

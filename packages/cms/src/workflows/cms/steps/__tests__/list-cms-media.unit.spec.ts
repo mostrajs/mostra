@@ -7,7 +7,7 @@ import type { Config } from "../../../../lib/config/types/config"
 import type {
   MediaList,
   MediaListQuery,
-} from "../../../../lib/media-provider/types/media-list"
+} from "../../../../lib/media-provider/admin-shared/types/media-list"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")

@@ -1,5 +1,5 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import type { ClientMediaProvider } from "../../../lib/media/types/media"
+import type { ClientMediaProvider } from "../../../lib/media"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 

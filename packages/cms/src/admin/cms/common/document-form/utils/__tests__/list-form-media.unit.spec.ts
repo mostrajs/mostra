@@ -1,5 +1,5 @@
 import { buildTestConfig } from "../../../../../../lib/__tests__/fixtures"
-import type { ClientCollection } from "../../../../../../lib/collection/types/collection"
+import type { ClientCollection } from "../../../../../../lib/collection/admin-shared/types/collection"
 import { prepareRegistry } from "../../../../../../lib/registry/definition/prepare-registry"
 import { listFormMedia } from "../list-form-media"
 import { buildMediaFile } from "../../../../../../lib/__tests__/utils/build-media-file"

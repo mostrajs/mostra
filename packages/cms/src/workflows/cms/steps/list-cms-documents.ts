@@ -3,19 +3,23 @@ import {
   MedusaError,
 } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { buildStoreFilters } from "../../../lib/collection/store/build-store-filters"
-import type { RegistryCollection } from "../../../lib/collection/types/collection"
-import { buildDocumentAreas } from "../../../lib/document/areas/build-document-areas"
-import { prepareManyToManyRead } from "../../../lib/document/relations/prepare-many-to-many-read"
-import { buildStoreReadContext } from "../../../lib/document/store/build-store-read-context"
-import { buildStoreReadFields } from "../../../lib/document/store/build-store-read-fields"
-import { buildStoreSelection } from "../../../lib/document/store/build-store-selection"
-import { hasSelectedAreas } from "../../../lib/document/store/utils/has-selected-areas"
-import { formatEntityName } from "../../../lib/model/format-entity-name"
-import { isRichTextField } from "../../../lib/field/utils/is-rich-text-field"
+import {
+  buildStoreFilters,
+  type RegistryCollection,
+} from "../../../lib/collection"
+import {
+  buildDocumentAreas,
+  prepareManyToManyRead,
+  buildStoreReadContext,
+  buildStoreReadFields,
+  buildStoreSelection,
+  hasSelectedAreas,
+} from "../../../lib/document"
+import { formatEntityName } from "../../../lib/model"
+import { isRichTextField } from "../../../lib/field"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import type { Registry } from "../../../lib/registry/types/registry"
+import type { Registry } from "../../../lib/registry"
 import type { DocumentStatus, DocumentRow } from "../types/document"
 import { buildCacheOptions } from "../utils/build-cache-options"
 

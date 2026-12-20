@@ -1,5 +1,8 @@
-import type { ConfigText, ClientText } from "../../config/types/text"
-import { prepareConfigText } from "../../config/prepare-config-text"
+import {
+  type ConfigText,
+  type ClientText,
+  prepareConfigText,
+} from "../../config"
 
 /**
  * Prepares a text the config may leave out.

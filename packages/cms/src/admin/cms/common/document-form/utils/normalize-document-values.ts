@@ -1,5 +1,5 @@
-import type { ClientCollection } from "../../../../../lib/collection/types/collection"
-import { mapDocumentBlocks } from "../../../../../lib/document/blocks/map-document-blocks"
+import type { ClientCollection } from "../../../../../lib/collection/admin-shared"
+import { mapDocumentBlocks } from "../../../../../lib/document/admin-shared"
 import { normalizeOwnValues } from "./normalize-own-values"
 
 /**

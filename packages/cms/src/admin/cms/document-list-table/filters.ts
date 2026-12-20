@@ -1,6 +1,6 @@
 import { createDataTableFilterHelper, type DataTableFilter } from "@medusajs/ui"
 import { useMemo } from "react"
-import type { Field } from "../../../lib/field/types/field"
+import type { Field } from "../../../lib/field/admin-shared"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import { buildFieldFilters } from "./utils/build-field-filters"
 import type { DocumentRow } from "../../../workflows/cms/types/document"

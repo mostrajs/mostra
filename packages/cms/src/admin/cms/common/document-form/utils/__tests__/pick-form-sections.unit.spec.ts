@@ -1,6 +1,6 @@
 import { buildTestConfig } from "../../../../../../lib/__tests__/fixtures"
-import type { ClientCollection } from "../../../../../../lib/collection/types/collection"
-import type { LayoutSectionConfig } from "../../../../../../lib/config/types/layout"
+import type { ClientCollection } from "../../../../../../lib/collection/admin-shared/types/collection"
+import type { LayoutSectionConfig } from "../../../../../../lib/config/admin-shared/types/layout"
 import { prepareRegistry } from "../../../../../../lib/registry/definition/prepare-registry"
 import { pickFormSections } from "../pick-form-sections"
 

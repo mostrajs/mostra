@@ -1,5 +1,9 @@
 import { prepareConfigValue } from "./prepare-config-value"
-import type { ClientText, ConfigText, Translate } from "./types/text"
+import type {
+  ClientText,
+  ConfigText,
+  Translate,
+} from "./admin-shared/types/text"
 import { validatePreparedText } from "./validate-prepared-text"
 
 /**

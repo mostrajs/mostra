@@ -1,4 +1,8 @@
-import type { ConfigText, ClientText, TranslatedText } from "./types/text"
+import type {
+  ConfigText,
+  ClientText,
+  TranslatedText,
+} from "./admin-shared/types/text"
 import { validateTranslation } from "./validate-translation"
 import { buildConfigError } from "./build-config-error"
 

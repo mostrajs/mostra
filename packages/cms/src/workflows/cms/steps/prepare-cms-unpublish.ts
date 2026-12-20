@@ -1,7 +1,7 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import type { DocumentWrite } from "../../../lib/document/types/document-write"
+import type { DocumentWrite } from "../../../lib/document"
 import type { DocumentRow } from "../types/document"
 
 export type PrepareCmsUnpublishInput = {

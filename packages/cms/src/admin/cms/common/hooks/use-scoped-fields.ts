@@ -1,6 +1,6 @@
 import { useWatch } from "react-hook-form"
-import { findOptionalScope } from "../../../../lib/document/validation-scope/find-optional-scope"
-import type { Field } from "../../../../lib/field/types/field"
+import { findOptionalScope } from "../../../../lib/document/admin-shared"
+import type { Field } from "../../../../lib/field/admin-shared"
 import { useDocumentForm } from "../document-form-provider"
 import { describeScope } from "../layout/utils/describe-scope"
 

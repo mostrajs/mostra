@@ -10,15 +10,17 @@ import {
 } from "@medusajs/ui"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import { useIsDocumentBusy } from "../../hooks/use-is-document-busy"
-import type { ClientCollection } from "../../../lib/collection/types/collection"
-import { isStaleVersionMessage } from "../../../lib/document/version/stale-version"
+import type { ClientCollection } from "../../../lib/collection/admin-shared"
+import {
+  isStaleVersionMessage,
+  type SubmittedBlock,
+} from "../../../lib/document/admin-shared"
 import {
   useDocumentVersion,
   useDocumentVersionAction,
 } from "../../hooks/api/documents/documents"
-import type { Field } from "../../../lib/field/types/field"
+import type { Field } from "../../../lib/field/admin-shared"
 import { findSummaryField } from "../common/field/utils/find-summary-field"
-import type { SubmittedBlock } from "../../../lib/document/types/document-write"
 
 type DocumentVersionViewProps = {
   collection: ClientCollection

@@ -1,5 +1,5 @@
-import { buildConfigError } from "../../config/build-config-error"
-import type { ModelDescription } from "../../model/types/model-description"
+import { buildConfigError } from "../../config"
+import type { ModelDescription } from "../../model"
 
 /**
  * Checks `metadata`, which is never a field: Medusa merges it as an object, so it must be json.

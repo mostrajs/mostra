@@ -1,0 +1,50 @@
+import { AREA_PATH, type RegistryAreaModel } from "../../area"
+import { buildConfigError, formatContentTypePath } from "../../config"
+import type { RegistryBlock } from "../../block"
+import type { RegistryCollection } from "../../collection"
+
+/**
+ * Checks that every registered model has an id prefix, and that no two share one, since the write
+ * generates ids by prefix.
+ *
+ * @param area - The area model, `undefined` for a config without one.
+ * @param collections - The collections built so far.
+ * @param blocks - The block types built so far.
+ * @throws At the first model without a prefix, or with one another model uses.
+ */
+export const validateIdPrefixes = (
+  area: RegistryAreaModel | undefined,
+  collections: Record<string, RegistryCollection>,
+  blocks: Record<string, RegistryBlock>
+): void => {
+  const models = [
+    ...(area ? [{ path: AREA_PATH, ...area }] : []),
+    ...Object.values(collections).map(({ slug, key, idPrefix }) => ({
+      path: formatContentTypePath("collection", slug),
+      key,
+      idPrefix,
+    })),
+    ...Object.values(blocks).map(({ slug, key, idPrefix }) => ({
+      path: formatContentTypePath("block", slug),
+      key,
+      idPrefix,
+    })),
+  ]
+  const pathByPrefix = new Map<string, string>()
+
+  for (const { path, key, idPrefix } of models) {
+    const existing = pathByPrefix.get(idPrefix)
+
+    if (!idPrefix) {
+      throw buildConfigError(`${path}: the id of ${key} needs a prefix`)
+    }
+
+    if (existing) {
+      throw buildConfigError(
+        `${path}: id prefix "${idPrefix}" is already used by ${existing}`
+      )
+    }
+
+    pathByPrefix.set(idPrefix, path)
+  }
+}

@@ -1,5 +1,5 @@
-import { findDefaultValue } from "./utils/find-default-value"
-import type { AnyField } from "../types/field"
+import { findDefaultValue } from "../admin-shared/default-value/utils/find-default-value"
+import type { AnyField } from "../admin-shared/types/field"
 
 /**
  * Adds to the values of a new document or a new block every field they leave out. The field gets its default,

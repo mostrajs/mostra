@@ -1,5 +1,5 @@
 import { parseDocument } from "../../../shared/rich-text/utils/parse-document"
-import type { RegistryField } from "../../field/types/field"
+import type { RegistryField } from "../../field"
 
 /**
  * Parses the `richtext` values of a document or a block. A field it does not have is left out.

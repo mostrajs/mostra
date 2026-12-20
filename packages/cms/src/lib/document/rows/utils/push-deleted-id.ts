@@ -1,4 +1,4 @@
-import type { DocumentWrite } from "../../types/document-write"
+import type { DocumentWrite } from "../../admin-shared/types/document-write"
 import { addCall } from "./add-call"
 
 /**

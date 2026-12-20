@@ -1,4 +1,4 @@
-import type { Field } from "../../../../../lib/field/types/field"
+import type { Field } from "../../../../../lib/field/admin-shared/types/field"
 import { buildFieldDefaults } from "../../../common/field/utils/build-field-defaults"
 import { isSectionComplete } from "../is-section-complete"
 

@@ -1,6 +1,6 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { SINGLETON_EXISTS_MESSAGE } from "../../../lib/collection/constants/singleton"
+import { SINGLETON_EXISTS_MESSAGE } from "../../../lib/collection"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 

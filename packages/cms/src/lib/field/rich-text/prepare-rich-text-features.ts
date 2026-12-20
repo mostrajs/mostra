@@ -2,8 +2,7 @@ import type {
   ResolvedRichTextFeature,
   RichTextFeature,
 } from "../../../shared/rich-text/types/feature"
-import { prepareConfigValue } from "../../config/prepare-config-value"
-import type { ConfigValue } from "../../config/types/config-value"
+import { prepareConfigValue, type ConfigValue } from "../../config"
 import { prepareRichTextFeatureList } from "./prepare-rich-text-feature-list"
 
 /**

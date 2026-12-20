@@ -1,5 +1,5 @@
 import { buildTestConfig } from "../../../../../../lib/__tests__/fixtures"
-import type { Field } from "../../../../../../lib/field/types/field"
+import type { Field } from "../../../../../../lib/field/admin-shared/types/field"
 import { prepareRegistry } from "../../../../../../lib/registry/definition/prepare-registry"
 import { buildFieldDefaults } from "../build-field-defaults"
 import { buildMediaFile } from "../../../../../../lib/__tests__/utils/build-media-file"

@@ -1,4 +1,4 @@
-import type { RegistryArea } from "../../../area/types/area"
+import type { RegistryArea } from "../../../area"
 import type { AreasWrite } from "../../types/areas-write"
 import { generateEntityId } from "@medusajs/framework/utils"
 import { findAreaRow } from "../../utils/find-area-row"

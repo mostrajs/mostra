@@ -1,6 +1,6 @@
 import { productValidators } from "@medusajs/framework/utils"
 import { z } from "@medusajs/framework/zod"
-import type { RegistryField } from "../../field/types/field"
+import type { RegistryField } from "../../field"
 
 /**
  * A filter's text value: one non-empty value, or a list of them, which matches any. A comma splits

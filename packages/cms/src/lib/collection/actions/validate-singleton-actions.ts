@@ -1,4 +1,4 @@
-import { buildConfigError } from "../../config/build-config-error"
+import { buildConfigError } from "../../config"
 
 /**
  * Checks that a singleton names no actions, as it has no table whose header holds them.

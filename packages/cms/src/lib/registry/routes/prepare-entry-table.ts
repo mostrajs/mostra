@@ -1,10 +1,14 @@
-import { buildConfigError } from "../../config/build-config-error"
-import type { PreparedCollection } from "../../collection/types/collection"
-import { prepareTableLabels } from "../../collection/table/prepare-table-labels"
-import { validateTable } from "../../collection/table/validate-table"
-import type { ClientText } from "../../config/types/text"
-import type { TableConfig } from "../../config/types/table"
-import type { CollectionConfig } from "../../config/types/collection"
+import {
+  buildConfigError,
+  type ClientText,
+  type TableConfig,
+  type CollectionConfig,
+} from "../../config"
+import {
+  type PreparedCollection,
+  prepareTableLabels,
+  validateTable,
+} from "../../collection"
 import { buildEntryTable } from "./build-entry-table"
 
 /** What resolving a list entry's table reads beside the entry's settings. */

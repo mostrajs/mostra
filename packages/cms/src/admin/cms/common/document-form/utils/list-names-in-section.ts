@@ -1,4 +1,4 @@
-import type { ClientCollection } from "../../../../../lib/collection/types/collection"
+import type { ClientCollection } from "../../../../../lib/collection/admin-shared"
 // The layout helper's own file, not the toolkit's index, which pulls its components in.
 import { collectLayoutNames } from "../../../../components/manager-form-fields/layout/utils/collect-layout-names"
 

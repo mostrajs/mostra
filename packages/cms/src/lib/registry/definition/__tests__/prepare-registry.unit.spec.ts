@@ -21,16 +21,16 @@ import { MarkdownViewFeature } from "../../../../shared/rich-text/features/markd
 import { normalizeSlug } from "../../../../shared/slug/normalize-slug"
 import { FileMediaProvider } from "../../../media-provider/file-media-provider"
 import { buildTestConfig, TestSection } from "../../../__tests__/fixtures"
-import type { ConfigText } from "../../../config/types/text"
+import type { ConfigText } from "../../../config/admin-shared/types/text"
 import type {
   LayoutBlockSectionConfig,
   LayoutItemConfig,
   LayoutSectionConfig,
-} from "../../../config/types/layout"
+} from "../../../config/admin-shared/types/layout"
 import type {
   CollectionAction,
   CollectionConfig,
-} from "../../../config/types/collection"
+} from "../../../config/admin-shared/types/collection"
 import type { Config } from "../../../config/types/config"
 import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
 

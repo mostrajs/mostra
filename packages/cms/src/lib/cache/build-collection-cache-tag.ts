@@ -1,4 +1,4 @@
-import type { RegistryCollection } from "../collection/types/collection"
+import type { RegistryCollection } from "../collection"
 
 /**
  * Builds the Caching Module's tag of every cached read of a collection's documents, which Medusa clears

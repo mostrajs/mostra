@@ -1,16 +1,16 @@
 import { ContainerRegistrationKeys, pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import type { RegistryCollection } from "../../../lib/collection/types/collection"
-import { listLiveRows } from "../../../lib/document/rows/list-live-rows"
-import { listRevivedRows } from "../../../lib/document/rows/list-revived-rows"
-import { formatEntityName } from "../../../lib/model/format-entity-name"
+import type { RegistryCollection } from "../../../lib/collection"
+import {
+  listLiveRows,
+  listRevivedRows,
+  type DocumentWrite,
+  type RowIds,
+} from "../../../lib/document"
+import { formatEntityName } from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import type {
-  DocumentWrite,
-  RowIds,
-} from "../../../lib/document/types/document-write"
-import type { Registry } from "../../../lib/registry/types/registry"
+import type { Registry } from "../../../lib/registry"
 
 export type DeleteCmsDocumentContentInput = {
   /** The collection's slug. */

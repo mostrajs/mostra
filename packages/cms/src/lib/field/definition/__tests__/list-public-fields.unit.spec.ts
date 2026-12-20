@@ -1,4 +1,4 @@
-import type { Field } from "../../types/field"
+import type { Field } from "../../admin-shared/types/field"
 import { listPublicFields } from "../list-public-fields"
 
 /**

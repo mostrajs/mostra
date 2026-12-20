@@ -1,5 +1,5 @@
 import type { AdminDocumentsQuery } from "../../../hooks/api/documents/documents"
-import type { TableConfig } from "../../../../lib/config/types/table"
+import type { TableConfig } from "../../../../lib/config/admin-shared"
 
 /** A documents table's state as the dashboard's `DataTable` keeps it in the URL. */
 export type DocumentTableParams = {

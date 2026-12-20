@@ -1,5 +1,5 @@
 import { prepareConfigText } from "../prepare-config-text"
-import type { ConfigText } from "../types/text"
+import type { ConfigText } from "../admin-shared/types/text"
 
 const WHERE = 'collection "page": field "title" label'
 

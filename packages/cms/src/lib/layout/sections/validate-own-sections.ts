@@ -1,5 +1,4 @@
-import type { LayoutSectionConfig } from "../../config/types/layout"
-import { buildConfigError } from "../../config/build-config-error"
+import { type LayoutSectionConfig, buildConfigError } from "../../config"
 
 /**
  * Refuses a section that names a `type` or a `collection`, as a section lays out its own collection's

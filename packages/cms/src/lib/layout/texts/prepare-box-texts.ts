@@ -1,8 +1,11 @@
-import type { LayoutItemConfig } from "../../config/types/layout"
-import type { ClientText, ConfigText } from "../../config/types/text"
+import {
+  type LayoutItemConfig,
+  type ClientText,
+  type ConfigText,
+  prepareConfigText,
+} from "../../config"
 import { prepareOptionalText } from "./prepare-optional-text"
 import type { LayoutBox } from "../types/layout-box"
-import { prepareConfigText } from "../../config/prepare-config-text"
 
 /**
  * Prepares a layout node's texts and those of the nodes it holds; a field's name and a row stay as they

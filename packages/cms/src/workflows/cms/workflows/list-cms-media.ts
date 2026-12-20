@@ -3,7 +3,7 @@ import {
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import { listCmsMediaStep } from "../steps/list-cms-media"
-import type { MediaListQuery } from "../../../lib/media-provider/types/media-list"
+import type { MediaListQuery } from "../../../lib/media-provider"
 
 /**
  * Searches the media provider's records for the Admin's library.

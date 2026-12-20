@@ -1,5 +1,5 @@
-import type { StoreQueryInput } from "../types/store-query"
-import type { RegistryField } from "../../field/types/field"
+import type { StoreQueryInput } from "../admin-shared/types/store-query"
+import type { RegistryField } from "../../field"
 import { validateFilterableFields } from "./validate-filterable-fields"
 
 /**

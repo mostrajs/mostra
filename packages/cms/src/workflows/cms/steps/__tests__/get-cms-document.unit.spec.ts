@@ -6,7 +6,7 @@ import {
   type GetCmsDocumentInput,
   getCmsDocumentStep,
 } from "../get-cms-document"
-import type { LayoutSectionConfig } from "../../../../lib/config/types/layout"
+import type { LayoutSectionConfig } from "../../../../lib/config/admin-shared/types/layout"
 import type { Config } from "../../../../lib/config/types/config"
 import type { DocumentRow } from "../../types/document"
 

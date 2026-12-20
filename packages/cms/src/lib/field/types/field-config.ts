@@ -1,4 +1,4 @@
-import type { FieldConfig } from "../../config/types/field"
+import type { FieldConfig } from "../../config"
 /** A field's config that takes one of its options: a select or a combobox. */
 export type OptionsFieldConfig = Extract<
   FieldConfig,

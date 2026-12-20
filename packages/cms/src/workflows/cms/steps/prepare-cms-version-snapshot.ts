@@ -4,18 +4,19 @@ import {
 } from "@medusajs/framework/utils"
 import type { Logger } from "@medusajs/framework/types"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import type { RegistryArea } from "../../../lib/area/types/area"
-import { buildDocumentShape } from "../../../lib/document/blocks/build-document-shape"
-import { mapDocumentBlocks } from "../../../lib/document/blocks/map-document-blocks"
-import { normalizeRichText } from "../../../lib/document/rich-text/normalize-rich-text"
-import type { RegistryCollection } from "../../../lib/collection/types/collection"
-import type { RegistryField } from "../../../lib/field/types/field"
-import { isRichTextField } from "../../../lib/field/utils/is-rich-text-field"
+import type { RegistryArea } from "../../../lib/area"
+import {
+  buildDocumentShape,
+  mapDocumentBlocks,
+  normalizeRichText,
+  type SubmittedBlock,
+} from "../../../lib/document"
+import type { RegistryCollection } from "../../../lib/collection"
+import { type RegistryField, isRichTextField } from "../../../lib/field"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
-import type { SubmittedBlock } from "../../../lib/document/types/document-write"
-import type { Registry } from "../../../lib/registry/types/registry"
+import type { Registry } from "../../../lib/registry"
 import type { CmsVersionSnapshot } from "../types/version-snapshot"
 
 export type PrepareCmsVersionSnapshotInput = {

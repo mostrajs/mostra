@@ -1,5 +1,5 @@
-import { buildConfigError } from "../../config/build-config-error"
-import { BUILT_IN_OPTIONS_HOOKS } from "../constants/built-in-options-hooks"
+import { buildConfigError } from "../../config"
+import { BUILT_IN_OPTIONS_HOOKS } from "../admin-shared/constants/built-in-options-hooks"
 
 /**
  * Checks a hook name that starts with the plugin's prefix: the plugin ships it, and it sits on a

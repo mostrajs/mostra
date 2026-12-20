@@ -1,8 +1,8 @@
-import type {
-  CollectionConfig,
-  ValidationScopeMode,
-} from "../../config/types/collection"
-import { validateAllowedValue } from "../../config/validate-allowed-value"
+import {
+  type CollectionConfig,
+  type ValidationScopeMode,
+  validateAllowedValue,
+} from "../../config"
 import { VALIDATION_SCOPE_MODES } from "../constants/validation-scope"
 
 /**

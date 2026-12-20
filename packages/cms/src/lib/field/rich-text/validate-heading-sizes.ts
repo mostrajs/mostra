@@ -1,6 +1,6 @@
 import type { RichTextHeading } from "../../../shared/rich-text/types/feature"
 import { HEADINGS } from "../../../shared/rich-text/features/heading-feature"
-import { buildConfigError } from "../../config/build-config-error"
+import { buildConfigError } from "../../config"
 
 /**
  * Checks the heading feature's `enabledHeadingSizes`: a list of `h1` to `h6`.

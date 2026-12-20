@@ -1,4 +1,4 @@
-import { isSameValue } from "../../../../../lib/field/utils/is-same-value"
+import { isSameValue } from "../../../../../lib/field/admin-shared"
 import { normalizeEmptyValue } from "../../field/utils/normalize-empty-value"
 
 /**

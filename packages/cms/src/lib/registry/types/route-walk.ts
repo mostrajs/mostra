@@ -1,5 +1,5 @@
-import type { PreparedCollection } from "../../collection/types/collection"
-import type { PlacedRoute } from "./route"
+import type { PreparedCollection } from "../../collection"
+import type { PlacedRoute } from "../admin-shared/types/route"
 
 /** What walking the tree reads and adds to. */
 export type RouteWalk = {

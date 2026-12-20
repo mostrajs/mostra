@@ -1,4 +1,4 @@
-import type { CollectionAction } from "../../config/types/collection"
+import type { CollectionAction } from "../../config"
 
 /**
  * Builds a list collection's default actions: a `route` button per child of its route, in order, then

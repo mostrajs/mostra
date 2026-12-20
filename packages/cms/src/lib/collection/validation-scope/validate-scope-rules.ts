@@ -1,6 +1,6 @@
-import type { ModelValidation } from "../../config/types/content-type"
-import type { FieldSchemas } from "../../field/types/field-schemas"
-import type { ValidationScope } from "../../layout/types/validation-scope"
+import type { ModelValidation } from "../../config"
+import type { FieldSchemas } from "../../field"
+import type { ValidationScope } from "../../layout"
 import { validateScopeRule } from "./validate-scope-rule"
 
 /**

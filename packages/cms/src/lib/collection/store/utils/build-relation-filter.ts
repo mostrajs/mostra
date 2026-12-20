@@ -1,6 +1,6 @@
 import { applyAndAndOrOperators } from "@medusajs/medusa/api/utils/common-validators/common"
 import { z } from "@medusajs/framework/zod"
-import type { RegistryField } from "../../../field/types/field"
+import type { RegistryField } from "../../../field"
 import { buildFieldFilters } from "./build-field-filters"
 
 /**

@@ -1,8 +1,10 @@
-import type { RouteEntryConfig } from "../../config/types/route"
+import {
+  type RouteEntryConfig,
+  buildConfigError,
+  prepareConfigText,
+} from "../../config"
 import type { EntryTableContext } from "./prepare-entry-table"
-import type { RegistryRouteEntry } from "../types/route"
-import { buildConfigError } from "../../config/build-config-error"
-import { prepareConfigText } from "../../config/prepare-config-text"
+import type { RegistryRouteEntry } from "../admin-shared/types/route"
 import { prepareEntryTable } from "./prepare-entry-table"
 
 /**

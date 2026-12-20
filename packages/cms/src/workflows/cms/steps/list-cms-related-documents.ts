@@ -1,9 +1,9 @@
 import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import type { RegistryField } from "../../../lib/field/types/field"
+import type { RegistryField } from "../../../lib/field"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import { listHeldIds } from "../../../lib/document/relations/list-held-ids"
+import { listHeldIds } from "../../../lib/document"
 import type { RelatedDocuments } from "../types/related-documents"
 
 export type ListCmsRelatedDocumentsInput = {

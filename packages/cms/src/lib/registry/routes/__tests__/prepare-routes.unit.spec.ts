@@ -1,8 +1,8 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../definition/prepare-registry"
-import type { RegistryRoute } from "../../types/route"
-import type { LayoutSectionConfig } from "../../../config/types/layout"
-import type { Route } from "../../../config/types/route"
+import type { RegistryRoute } from "../../admin-shared/types/route"
+import type { LayoutSectionConfig } from "../../../config/admin-shared/types/layout"
+import type { Route } from "../../../config/admin-shared/types/route"
 import type { Config } from "../../../config/types/config"
 import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
 

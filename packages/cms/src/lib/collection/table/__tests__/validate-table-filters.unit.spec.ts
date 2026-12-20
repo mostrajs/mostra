@@ -1,6 +1,6 @@
 import { validateTableFilters } from "../validate-table-filters"
-import type { TableConfig } from "../../../config/types/table"
-import type { CollectionConfig } from "../../../config/types/collection"
+import type { TableConfig } from "../../../config/admin-shared/types/table"
+import type { CollectionConfig } from "../../../config/admin-shared/types/collection"
 
 /** A collection with a field of each kind the check reads; only `fields` matters to it. */
 const collection = {

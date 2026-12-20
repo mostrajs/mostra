@@ -1,14 +1,17 @@
-import { formatContentTypePath } from "../../config/utils/format-content-type-path"
-import { AREAS_RELATION } from "../../area/constants/area-relations"
-import { prepareAreas } from "../../area/definition/prepare-areas"
-import { prepareConfigText } from "../../config/prepare-config-text"
-import { prepareLabels } from "../../config/prepare-labels"
-import { validateAreaLink } from "../../area/model/validate-area-link"
-import { listValidationScopes } from "../../layout/validation-scope/list-validation-scopes"
-import { prepareFieldSections } from "../../layout/sections/prepare-field-sections"
-import { isRequiredByModel } from "../../field/required/utils/is-required-by-model"
-import { prepareFields } from "../../field/definition/prepare-fields"
-import { prepareLiveFields } from "../../field/definition/prepare-live-fields"
+import {
+  formatContentTypePath,
+  prepareConfigText,
+  prepareLabels,
+  type CollectionConfig,
+  type ConfigContext,
+} from "../../config"
+import { AREAS_RELATION, prepareAreas, validateAreaLink } from "../../area"
+import { listValidationScopes, prepareFieldSections } from "../../layout"
+import {
+  isRequiredByModel,
+  prepareFields,
+  prepareLiveFields,
+} from "../../field"
 import { validateStatusColumn } from "../columns/validate-status-column"
 import { prepareCollectionTable } from "../table/prepare-collection-table"
 import { buildAdminListFilters } from "../table/build-admin-list-filters"
@@ -22,94 +25,22 @@ import { validateSectionEdits } from "../edit-mode/validate-section-edits"
 import { prepareScopeMode } from "../validation-scope/prepare-scope-mode"
 import { validateScopeRules } from "../validation-scope/validate-scope-rules"
 import { validateTableColumns } from "../table/validate-table-columns"
-import { validateColumnNames } from "../../model/validate-column-names"
-import { validateColumnTypes } from "../../model/validate-column-types"
-import { validateDmlModel } from "../../model/validate-dml-model"
-import { describeModel } from "../../model/describe-model"
-import type { ModelDescription } from "../../model/types/model-description"
-import type { PreparedCollection } from "../types/collection"
-import type { StoreColumns } from "../types/store-query"
 import {
-  DOCUMENT_AUTHORSHIP_COLUMNS,
+  validateColumnNames,
+  validateColumnTypes,
+  validateDmlModel,
+  describeModel,
+  type ModelDescription,
+} from "../../model"
+import type { PreparedCollection } from "../admin-shared/types/collection"
+import {
   DOCUMENT_COLUMNS,
   DOCUMENT_COLUMN_TYPES,
-  DOCUMENT_STORE_COLUMNS,
 } from "../constants/document-columns"
-import type { CollectionConfig } from "../../config/types/collection"
 import { NON_SCALAR_TYPES } from "../constants/table"
-import type { ConfigContext } from "../../config/types/config-context"
-import type { RegistryField } from "../../field/types/field"
-import { listPublicFields } from "../../field/definition/list-public-fields"
-import { buildConfigError } from "../../config/build-config-error"
-
-/**
- * Checks that a singleton edited in more than one place has no field its column requires. The first save
- * writes the document's row, so a save from any other place would fail without that field.
- *
- * @param requiredColumns - The singleton's fields whose column the model requires.
- * @param places - The places it is edited in, from `listEditPlaces`.
- * @param path - Where the config sits, for error messages.
- * @throws At the first such field, when there is more than one place.
- */
-const validateFirstSaveColumns = (
-  requiredColumns: string[],
-  places: string[][],
-  path: string
-): void => {
-  if (places.length > 1 && requiredColumns.length) {
-    throw buildConfigError(
-      `${path}: "${requiredColumns[0]}" is required by its column, which blocks the first save of every other section. Make the column nullable and keep the field's "serverValidation"`
-    )
-  }
-}
-
-/**
- * Lists a collection's columns the store answers. By default: the document's own, with its status and
- * publish date, `metadata` when the model has it, which the store answers whole, and the public fields.
- * When `fields` names them, the document's authorship too, the ids of the Admin users who created and last
- * updated it.
- *
- * @param fields - The collection's fields.
- * @param hasMetadata - Whether the model has a `metadata` column.
- * @returns The default and the allowed column names.
- */
-const listStoreColumns = (
-  fields: RegistryField[],
-  hasMetadata: boolean
-): StoreColumns => {
-  const metadata = hasMetadata ? ["metadata"] : []
-  const defaults = [
-    ...DOCUMENT_STORE_COLUMNS,
-    ...metadata,
-    ...listPublicFields(fields),
-  ]
-
-  return { defaults, allowed: [...defaults, ...DOCUMENT_AUTHORSHIP_COLUMNS] }
-}
-
-/**
- * Builds the map from each `manyToMany` field's key of ids to the relation it writes and reads, e.g.
- * `{ tag_ids: "tags" }`. A `manyToMany` the config lists no field for is left out, so no read loads it.
- *
- * @param model - The collection's model.
- * @param fields - The collection's fields.
- * @returns The relations by key.
- */
-const buildIdsKeyRelations = (
-  model: ModelDescription,
-  fields: RegistryField[]
-): Record<string, string> => {
-  const fieldNames = new Set(fields.map(({ name }) => name))
-  const relations: Record<string, string> = {}
-
-  for (const { name, idsKey } of model.relations) {
-    if (idsKey && fieldNames.has(idsKey)) {
-      relations[idsKey] = name
-    }
-  }
-
-  return relations
-}
+import { listStoreColumns } from "../store/list-store-columns"
+import { validateFirstSaveColumns } from "../singleton/validate-first-save-columns"
+import { buildIdsKeyRelations } from "./build-ids-key-relations"
 
 /**
  * Describes a collection from its model and checks the config against it, its texts prepared. Its store

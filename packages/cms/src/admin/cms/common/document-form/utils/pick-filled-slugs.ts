@@ -1,4 +1,4 @@
-import type { Field } from "../../../../../lib/field/types/field"
+import type { Field } from "../../../../../lib/field/admin-shared"
 
 /**
  * Picks the slugs the server filled in a save: those the form saved empty or left out, and the saved

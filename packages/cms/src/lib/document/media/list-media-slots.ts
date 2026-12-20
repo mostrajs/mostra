@@ -1,4 +1,4 @@
-import { listDocumentBlocks } from "../blocks/list-document-blocks"
+import { listDocumentBlocks } from "../admin-shared/blocks/list-document-blocks"
 import type { MediaSlot } from "../types/media-slot"
 import type { ReadPlacement } from "../types/read-placement"
 import { listOwnerSlots } from "./utils/list-owner-slots"

@@ -24,8 +24,8 @@ an editor sees:
   the service, which returns the registry and the collection together.
 - `prepareRegistry` builds one context of the values every content type shares. `prepareBlock` and
   `prepareCollection` take that context in place of five and seven arguments.
-- The files it changes follow the new helper rule of `codee-ts-code-conventions`: a helper that one file
-  calls stays in that file, not exported.
+- Each named helper keeps a file of its own beside its caller, as `codee-ts-code-conventions` asks. The
+  domain's entry, not `export`, says what the rest of the plugin may use (R6).
 - Each domain of `lib/` gets an entry, its `index.ts`, which lists what the domain gives the rest of the
   plugin. Code outside a domain imports it only through the entry, and `yarn lint` keeps it so. A domain
   then works as an internal package: an entry, and details behind it.
@@ -50,9 +50,9 @@ Six things make the path from the config to a step hard to follow:
    `translationNs`, `maxDepth`, the area model, and the configs of every block and collection. Then it
    passes them one by one: `prepareCollection` takes 7 arguments and `prepareBlock` 5. A new shared value
    changes every signature on its way down.
-4. **A reader opens many files to follow one function.** Every helper has a file of its own and is
-   exported, even when one file calls it. `lib/` has 355 files of 34 lines on average, and 256 of its
-   functions are exported against 15 private ones.
+4. **An export tells nothing.** Every helper has a file of its own and is exported, even when one file
+   calls it, so any file of the plugin may import it. `lib/` has 355 files of 34 lines on average, and
+   256 of its functions are exported against 15 private ones.
 5. **Nothing tells what a domain gives from its details.** A step imports the file it needs from deep
    inside a domain, and so does another domain. Of the 110 files of `document/`, code outside it imports
    50, and nothing shows which 50.
@@ -92,25 +92,11 @@ Six things make the path from the config to a step hard to follow:
 - `codee-medusa-backend-conventions`, `references/workflows-and-steps.md`, "Where data is read and
   written" - a middleware that reads no data, such as a token checked against its module's options, runs
   no workflow. A middleware that reads the registry from the service is that case.
-- `codee-ts-code-conventions`, `references/code-layout.md`, "When a helper leaves its unit", installed
-  on 2026-12-20 - a named helper that one file calls stays in that file, not exported, until a second
-  file calls it or the file would pass 300 lines. Before, it went to a file of its own beside its caller,
-  even with one consumer. "Code that predates these rules" brings a unit to the rules when a task
-  changes it, and leaves the rest.
-- Helpers that only the changed units call, by an import count over `src/` on 2026-12-20:
-
-  | File | Lines now | Takes in, as private helpers |
-  |---|---|---|
-  | `registry/definition/prepare-config-context.ts` (new) | - | `prepare-max-depth` (17), `validate-max-depth` (14), `validate-translation-ns` (25) |
-  | `registry/definition/prepare-registry.ts` | 127 | `validate-id-prefixes` (52), `validate-media-provider-fields` (43) |
-  | `collection/definition/prepare-collection.ts` | 203 | `store/list-store-columns` (31), `singleton/validate-first-save-columns` (22), `definition/build-ids-key-relations` (26) |
-  | `block/prepare-block.ts` | 77 | `validate-block-areas-key` (19), `validate-block-fields` (25), `validate-block-relation` (35), `prepare-block-sections` (47), `validate-block-section-keys` (25) |
-
-  `collection/definition/build-collection-relations.ts` (32), which only `prepareCollection` calls too,
-  keeps its file: with it, `prepare-collection.ts` would have about 314 lines, and the rule moves the
-  largest helper out of a file over 300.
-  `collection/store/__tests__/list-store-columns.unit.spec.ts` tests a helper that turns private.
-  `registry/definition/validate-table-names.ts` keeps its file, as the module's loader calls it too.
+- `codee-ts-code-conventions`, `references/code-layout.md`, "When a helper leaves its unit" - a named
+  helper goes to a file of its own beside its caller, or to the `utils/` of that folder, even with one
+  consumer. A Medusa step keeps its helpers in its own file (`codee-medusa-backend-conventions`,
+  `references/file-layout.md`). The rule that kept a helper of one caller in the caller's file, from
+  2026-12-20, was withdrawn the same day (R6).
 - Imports that cross the boundary of a domain of `lib/`, by a count of the files that are not tests on
   2026-12-19: 176 from `workflows/`, 10 from `api/`, 3 from `modules/`, 2 from `admin-extensions/`, 137
   from `admin/`, and 560 between the domains of `lib/`. The files of each domain that code outside it
@@ -229,8 +215,10 @@ User, 2026-12-18, on the recommendations of the review of the draft:
 - **R5. One context for the preparation.** `prepareRegistry` builds a `ConfigContext` once, as Payload
   sanitizes a config once and Medusa's Index Module passes its shared values as one object. Rejected:
   a class that holds the values, which would put state in `lib/`, whose functions are pure.
-- **R6. The units this sub-spec changes follow the new helper rule.** The rest of `lib/` follows it
-  when a task changes it.
+- **R6. Each named helper keeps a file of its own beside its caller (changed by the user on 2026-12-20,
+  final).** The domain's entry says what the rest of the plugin may use, so an exported helper is no API.
+  Rejected: a helper that one file calls stays in that file, not exported, which made `prepare-collection.ts`
+  grow to 271 lines.
 - **R7. An "Architecture" section in `packages/cms/AGENTS.md`,** in the shape of Medusa's package
   files. The main spec's "Architecture" and `CONTRIBUTING.md` link to it, so the topic has one source.
 
@@ -265,6 +253,14 @@ User, 2026-12-20:
   - `lib/shared/`, a second `shared` with other rules, and a domain of domains
   - the names `admin/` and `client/`, which say the server does not use it, `isomorphic/`, and `common/`,
     which Medusa's `core-flows` uses for shared steps
+- **R10. `service/` comes before `document/` in the order of the layers (agent, from the imports the code
+  holds).** `document/store/` reads
+  `MOSTRA_QUERY_CONTEXT_KEY` and `PopulateWhere` of `service/`, and `service/` imports no domain of
+  `lib/`. Through the entries, a domain after its reader would load half built.
+- **R11. The small helpers of `media-provider/` go to its `utils/`:** `isMimeTypeList`, `isPublicUrl` and
+  `formatPublicUrl`, with their tests. Rejected: private helpers in `file-media-provider.ts`.
+- **R12. Phase 3 and the return of P2.3 go in one commit,** made once the phase passes the gate, on the
+  user's request. Each moved file shows in it as a rename. Rejected: a commit per step.
 
 ### Domain entries
 
@@ -331,12 +327,10 @@ lib/config/types/config-context.ts           new: the ConfigContext type, readab
 lib/config/types/field-defaults.ts           moved from field/types/, so the context imports only config/
 lib/registry/
   container/                                 removed, with its 3 tests
-  definition/prepare-config-context.ts       new: builds the context, keeps 3 helpers private
-  definition/prepare-registry.ts             keeps validate-id-prefixes and validate-media-provider-fields private
-  definition/validate-table-names.ts         stays: the module's loader calls it too
-lib/collection/definition/prepare-collection.ts   (config, areaModel, context), keeps 3 helpers private
-lib/collection/definition/build-collection-relations.ts   stays: the 300-line limit keeps it out
-lib/block/prepare-block.ts                   (config, areaModel, context), keeps 5 helpers private
+  definition/prepare-config-context.ts       new: builds the context from 3 helpers, each in its own file
+  definition/prepare-registry.ts             passes the context
+lib/collection/definition/prepare-collection.ts   (config, areaModel, context)
+lib/block/prepare-block.ts                   (config, areaModel, context)
 lib/<domain>/index.ts                        new, for each of the 13 domains: the domain's entry
 lib/<domain>/admin-shared/                   new, in 11 domains: the 81 files the Admin reaches, moved
 lib/<domain>/admin-shared/index.ts           new: what the domain shares with the Admin
@@ -487,14 +481,15 @@ One pull request (R8).
 
 - [sub-store-query-flow](./ended/2026-12-19-sub-store-query-flow.md) merged, as it changes
   `lib/collection/store/` and `list-cms-documents.ts`.
-- The helper rule of `codee-ts-code-conventions`, installed here on 2026-12-20.
+- The helper rule of `codee-ts-code-conventions` as R6 states it, which the copy installed here gets once
+  the change in codee-skills is pushed and installed.
 
 ## Acceptance Criteria
 
 - [ ] `src/lib/registry/container/` does not exist, and `grep -rn "getRegistry(container\|getCollection(container\|getMediaProvider(" src` finds nothing.
 - [ ] No step test uses `jest.isolateModules` to reset the registry.
 - [ ] `prepareBlock` takes 3 arguments and `prepareCollection` 3, and the context type is in `lib/config/types/`.
-- [ ] Each file this sub-spec changes exports one function, keeps the helpers only it calls private, and has under 300 lines.
+- [ ] Each file this sub-spec changes holds one function, and each named helper it calls has a file of its own.
 - [ ] `prepare-registry*.unit.spec.ts` and the HTTP tests of `integration-tests/http/cms/` pass unchanged.
 - [ ] Each of the 13 domains of `src/lib/` has an `index.ts`, which lists only the files code outside the domain imports.
 - [ ] Code outside a domain imports it only through its entry, and `yarn lint` refuses any other path.
@@ -522,10 +517,10 @@ the user's yes. In a linked host, the Admin's collections, a document's page and
 
 ### Phase 2 - One context for the preparation
 
-**Goal:** `prepareBlock` and `prepareCollection` take the context, and the changed files keep their
-private helpers.
+**Goal:** `prepareBlock` and `prepareCollection` take the context, and each helper of the changed files
+keeps a file of its own.
 
-**Prerequisites:** Phase 1, and the helper rule installed from codee-skills.
+**Prerequisites:** Phase 1.
 
 **Exit gate:** the gate passes, and `prepare-registry*.unit.spec.ts` pass unchanged.
 
@@ -618,7 +613,7 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
    - **Changes:** the type goes to `config/types/`. `FieldDefaults` moves there from `field/types/`, and the area
      model stays outside the context, so the type imports only `config/`. The function takes the code that builds the shared
      values out of `prepareRegistry`, with `prepareMaxDepth`, `validateMaxDepth` and
-     `validateTranslationNs` as its private helpers. Their files are deleted.
+     `validateTranslationNs` as its helpers, each in its own file.
    - **Verification:** `prepare-registry*.unit.spec.ts` pass unchanged.
    - **Verified:** `prepare-registry*.unit.spec.ts` pass unchanged, on 2026-12-20.
 
@@ -630,19 +625,18 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
    - **Verification:** `yarn typecheck` and `prepare-registry*.unit.spec.ts` pass unchanged.
    - **Verified:** `yarn typecheck`, and `prepare-registry*.unit.spec.ts` unchanged, on 2026-12-20.
 
-3. **P2.3 - The changed files keep their private helpers**
-   - **Outcome:** the helpers of the table in "Current State and Evidence" move into their callers, not
-     exported, and their files are deleted.
+3. **P2.3 - Each helper keeps a file of its own**
+   - **Outcome:** the 13 helpers of `prepareBlock`, `prepareCollection`, `prepareRegistry` and
+     `prepareConfigContext` sit in files of their own, at the paths they had before this sub-spec.
    - **Areas:** `src/lib/block/`, `src/lib/collection/definition/`, `src/lib/collection/store/`,
      `src/lib/collection/singleton/`, `src/lib/registry/definition/`.
-   - **Changes:** each helper keeps its name and its JSDoc, above its caller.
-     `list-store-columns.unit.spec.ts` becomes cases of a test of `prepareCollection`. `prepare-store-query.unit.spec.ts`
-     builds its columns directly.
-     `build-collection-relations.ts` keeps its file.
-   - **Verification:** each changed file has under 300 lines, `grep -rn "export const" <file>` finds one,
-     and the gate passes.
-   - **Verified:** the four files have 105 to 271 lines and one export each, `yarn lint`, `yarn typecheck`
-     and `yarn test:unit` (244 suites, 1991 tests) pass, on 2026-12-20.
+   - **Changes:** each helper keeps its name, its body and its JSDoc, and its file imports other domains
+     through their entries. `list-store-columns.unit.spec.ts` tests `listStoreColumns`, and
+     `prepare-store-query.unit.spec.ts` builds its columns with it.
+   - **Verification:** each caller's file holds one function, and the gate passes.
+   - **Verified:** the 13 helpers have the bodies they had before this sub-spec, and the four callers have
+     50 to 189 lines. `yarn typecheck`, `yarn lint`, `yarn format:check`, and `yarn test:unit` with 244
+     suites and 1991 tests, pass, on 2026-12-20.
 
 ### Phase 3
 
@@ -656,6 +650,9 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
    - **Verification:** after the first commit, `git status --short` showed each file as `R`. After the
      second, `yarn typecheck` and `yarn test:unit` pass, and the walk finds no file outside
      `admin-shared/` that the Admin reaches.
+   - **Verified:** the 81 files and the 18 tests named after them moved with `git mv`, and the index
+     shows each as `R`, in the one commit of R12. `yarn typecheck`, and `yarn test:unit` with 244 suites and
+     1991 tests, pass, and the walk finds the 81 files in `admin-shared/` only, on 2026-12-20.
 
 2. **P3.2 - Each domain has an entry**
    - **Outcome:** `src/lib/<domain>/index.ts` for the 13 domains: `area`, `block`, `cache`,
@@ -667,6 +664,8 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
      opens with `export * from "./admin-shared"` when it has the folder. A file that only its folder or
      its tests import stays out.
    - **Verification:** `yarn typecheck` passes, and the count lists no file outside its entry.
+   - **Verified:** 13 entries and 11 `admin-shared` entries list 154 files, and `yarn typecheck`
+     passes, on 2026-12-20.
 
 3. **P3.3 - Imports go through the entries**
    - **Outcome:** `api/`, `workflows/`, `modules/`, `lib/index.ts` and each domain import another
@@ -678,6 +677,10 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
      entry in a file join into one line. A commit of its own, with no other change.
    - **Verification:** `yarn typecheck`, `yarn typecheck:admin`, `yarn test:unit` and `yarn lint` pass.
      The diff of `lib/index.ts` changes only its paths.
+   - **Verified:** 830 imports in 334 files. `yarn typecheck`, `yarn typecheck:admin`, `yarn lint`, and
+     `yarn test:unit` with 244 suites and 1991 tests, pass. `lib/index.ts` exports the same 93 names as
+     before, by the type checker on both versions. Its `export *` and `export type *` lines of single
+     files became named lists, as a domain's entry exports more than the file did. On 2026-12-20.
 
 4. **P3.4 - The lint rules keep the entries and `admin-shared/`**
    - **Outcome:** `yarn lint` refuses every path of the edge cases of "Domain entries" and of "The part a
@@ -700,6 +703,10 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
      `LEXICAL_BOUNDARY`.
    - **Verification:** `yarn lint` passes. Once, by hand, each refused path of the edge cases fails the
      rule, then is removed.
+   - **Verified:** `yarn lint` passes. ESLint's `lintText`, on 42 paths at the paths of real files,
+     refuses each path of the edge cases and allows each permitted one, tests included, on 2026-12-20.
+     The Admin's boundary names the domains in `LIB_DOMAINS`, as `src/admin/lib/` is a folder of the
+     Admin's own.
 
 ### Phase 4
 
@@ -714,9 +721,11 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
 
 ## Short Tracker
 
-- `done` - P1.1 to P1.5, P2.1 to P2.3
+- `done` - P1.1 to P1.5, P2.1 to P2.3, P3.1 to P3.4
 - `pending` - Phase 1 / exit gate: the user's check in a linked host
-- `pending` - Phases 3 and 4, in the same pull request
+- `pending` - Phase 3 / exit gate: `yarn build`, `yarn pack:check` and the grep of the built Admin with
+  `yarn dev` stopped, the HTTP tests and `yarn test:admin` on the user's yes, and the linked host
+- `pending` - Phase 4 / P4.1: the architecture section
 
 ## Short Changelog
 
@@ -728,3 +737,7 @@ user's `yarn dev`, the Admin's collections, a document's page and a store read w
 - 2026-12-20 - A file sits where its code can run, and the code the Admin shares with the server moves
   to `admin-shared/` (R9) (user).
 - 2026-12-20 - Approved for implementation, which starts once sub-store-query-flow is merged (user).
+- 2026-12-20 - `service/` comes before `document/` (R10). The small helpers of `media-provider/` go to its
+  `utils/` (R11), and Phase 3 goes in one commit (R12) (user).
+- 2026-12-20 - R6 changed for good: each named helper keeps a file of its own, and P2.3 gives the 13
+  helpers their files back (user).

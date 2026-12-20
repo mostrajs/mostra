@@ -1,6 +1,8 @@
-import type { TableColumn } from "../../config/types/table"
-import type { ClientText } from "../../config/types/text"
-import { prepareConfigText } from "../../config/prepare-config-text"
+import {
+  type TableColumn,
+  type ClientText,
+  prepareConfigText,
+} from "../../config"
 
 /**
  * Prepares a column's label, when it has one.

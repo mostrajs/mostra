@@ -5,7 +5,7 @@ import {
   type PrepareCmsWriteInput,
   prepareCmsWriteStep,
 } from "../prepare-cms-write"
-import type { DocumentWrite } from "../../../../lib/document/types/document-write"
+import type { DocumentWrite } from "../../../../lib/document/admin-shared/types/document-write"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")

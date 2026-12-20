@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import type { UseFormReturn } from "react-hook-form"
-import { findOptionalScope } from "../../../../lib/document/validation-scope/find-optional-scope"
-import type { ValidationScope } from "../../../../lib/layout/types/validation-scope"
+import { findOptionalScope } from "../../../../lib/document/admin-shared"
+import type { ValidationScope } from "../../../../lib/layout/admin-shared"
 import type { DocumentFormValues } from "../types/document-form"
 
 /** The errors the live checks and a refused save set by hand, which the form's own schema cannot check. */

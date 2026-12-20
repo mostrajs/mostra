@@ -1,6 +1,6 @@
-import type { CollectionConfig } from "../../config/types/collection"
-import type { ModelDescription } from "../../model/types/model-description"
-import type { CollectionRelation } from "../types/collection"
+import type { CollectionConfig } from "../../config"
+import type { ModelDescription } from "../../model"
+import type { CollectionRelation } from "../admin-shared/types/collection"
 
 /**
  * Builds the map of a collection's relations to the registered collections, by the relation's name, e.g.

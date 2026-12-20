@@ -1,16 +1,19 @@
 import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { listReachableBlocks } from "../../../lib/block/list-reachable-blocks"
-import type { ClientBlock, RegistryBlock } from "../../../lib/block/types/block"
+import {
+  listReachableBlocks,
+  type ClientBlock,
+  type RegistryBlock,
+} from "../../../lib/block"
 import type {
   ClientCollection,
   RegistryCollection,
-} from "../../../lib/collection/types/collection"
-import { prepareLiveFields } from "../../../lib/field/definition/prepare-live-fields"
+} from "../../../lib/collection"
+import { prepareLiveFields } from "../../../lib/field"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import type { ClientText } from "../../../lib/config/types/text"
-import type { Registry } from "../../../lib/registry/types/registry"
+import type { ClientText } from "../../../lib/config"
+import type { Registry } from "../../../lib/registry"
 import type { CollectionWithCount } from "../types/collection"
 
 type ListAndCount = (

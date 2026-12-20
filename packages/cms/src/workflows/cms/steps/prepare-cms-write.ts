@@ -1,9 +1,8 @@
 import { generateEntityId } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { prepareDocumentWrite } from "../../../lib/document/rows/prepare-document-write"
+import { prepareDocumentWrite, type DocumentWrite } from "../../../lib/document"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import type { DocumentWrite } from "../../../lib/document/types/document-write"
 import type { PreparedDocument } from "../types/prepared-document"
 
 export type PrepareCmsWriteInput = {

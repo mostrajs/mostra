@@ -1,5 +1,5 @@
 import type { DataTableFilter } from "@medusajs/ui"
-import type { Field } from "../../../../lib/field/types/field"
+import type { Field } from "../../../../lib/field/admin-shared"
 
 /** The labels of a boolean filter's two options. */
 export type BooleanFilterLabels = { yes: string; no: string }

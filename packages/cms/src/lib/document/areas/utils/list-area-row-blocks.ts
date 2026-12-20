@@ -1,4 +1,4 @@
-import type { Registry } from "../../../registry/types/registry"
+import type { Registry } from "../../../registry"
 import type {
   DocumentAreaRow,
   DocumentBlock,

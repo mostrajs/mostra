@@ -1,7 +1,7 @@
-import type { RegistryCollection } from "../../collection/types/collection"
-import type { Registry } from "../../registry/types/registry"
+import type { RegistryCollection } from "../../collection"
+import type { Registry } from "../../registry"
 import type { DocumentAreaRow, StoredBlockRow } from "../types/document-areas"
-import type { RowIds } from "../types/document-write"
+import type { RowIds } from "../admin-shared/types/document-write"
 import { listAreaRows } from "../utils/list-area-rows"
 
 /**

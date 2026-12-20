@@ -1,6 +1,6 @@
-import type { ClientCollection } from "../../../../../lib/collection/types/collection"
-import { listDocumentBlocks } from "../../../../../lib/document/blocks/list-document-blocks"
-import type { Media } from "../../../../../lib/media-provider/types/media"
+import type { ClientCollection } from "../../../../../lib/collection/admin-shared"
+import { listDocumentBlocks } from "../../../../../lib/document/admin-shared"
+import type { Media } from "../../../../../lib/media-provider/admin-shared"
 import { listOwnerMedia } from "./list-owner-media"
 
 /**

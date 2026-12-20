@@ -14,7 +14,9 @@ export const TestSection = model
       .belongsTo(() => TestRecipe, { mappedBy: "mostra_areas" })
       .nullable(),
     // The singleton's areas share the model with the recipe's, each row owned by one of them.
-    faq: model.belongsTo(() => TestFaq, { mappedBy: "mostra_areas" }).nullable(),
+    faq: model
+      .belongsTo(() => TestFaq, { mappedBy: "mostra_areas" })
+      .nullable(),
     steps: model.hasMany(() => TestStep, { mappedBy: "mostra_area" }),
     callouts: model.hasMany(() => TestCallout, { mappedBy: "mostra_area" }),
     tips: model.hasMany(() => TestTip, { mappedBy: "mostra_area" }),

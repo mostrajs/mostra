@@ -1,7 +1,5 @@
 import { prepareTableLabels } from "./prepare-table-labels"
-import type { ClientText } from "../../config/types/text"
-import type { TableConfig } from "../../config/types/table"
-import type { CollectionConfig } from "../../config/types/collection"
+import type { ClientText, TableConfig, CollectionConfig } from "../../config"
 import { buildDefaultTable } from "./build-default-table"
 
 /**

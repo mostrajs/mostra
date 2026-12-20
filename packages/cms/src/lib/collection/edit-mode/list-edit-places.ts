@@ -1,5 +1,4 @@
-import { listValidationScopes } from "../../layout/validation-scope/list-validation-scopes"
-import type { RegistryLayoutSection } from "../../layout/types/layout-section"
+import { listValidationScopes, type RegistryLayoutSection } from "../../layout"
 
 /**
  * Lists the places a singleton's sections are edited in, each by the fields and areas its form sends

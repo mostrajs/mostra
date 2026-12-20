@@ -1,7 +1,9 @@
-import { buildConfigError } from "../../config/build-config-error"
-import type { CollectionConfig } from "../../config/types/collection"
-import type { EditMode } from "../../config/types/edit-mode"
-import { validateAllowedValue } from "../../config/validate-allowed-value"
+import {
+  buildConfigError,
+  type CollectionConfig,
+  type EditMode,
+  validateAllowedValue,
+} from "../../config"
 import { EDIT_MODES } from "../constants/edit-mode"
 
 /**

@@ -1,7 +1,6 @@
-import type { StoreQueryInput } from "../types/store-query"
-import type { RegistryField } from "../../field/types/field"
-import { buildConfigError } from "../../config/build-config-error"
-import { formatContentTypePath } from "../../config/utils/format-content-type-path"
+import type { StoreQueryInput } from "../admin-shared/types/store-query"
+import type { RegistryField } from "../../field"
+import { buildConfigError, formatContentTypePath } from "../../config"
 import { STORE_FILTER_KINDS } from "../constants/store-query"
 
 /**

@@ -1,4 +1,4 @@
-import { isOptionsHookSource } from "../../../../../lib/field/utils/is-options-hook-source"
+import { isOptionsHookSource } from "../../../../../lib/field/admin-shared"
 import { EMPTY_FIELD_VALUE } from "../../field/utils/format-field-value"
 import { ComboboxValue } from "../combobox-value"
 import { RelationTitles } from "./relation-titles"

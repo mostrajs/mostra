@@ -1,6 +1,6 @@
 import { z } from "zod"
-import type { ClientCollection } from "../../../../../lib/collection/types/collection"
-import { buildDocumentSchema } from "../../../../../lib/document/schema/build-document-schema"
+import type { ClientCollection } from "../../../../../lib/collection/admin-shared"
+import { buildDocumentSchema } from "../../../../../lib/document/admin-shared"
 import type { DocumentFormValues } from "../../types/document-form"
 import { normalizeDocumentValues } from "./normalize-document-values"
 

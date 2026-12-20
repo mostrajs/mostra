@@ -1,5 +1,5 @@
-import type { RegistryArea } from "../../../../lib/area/types/area"
-import type { Field } from "../../../../lib/field/types/field"
+import type { RegistryArea } from "../../../../lib/area/admin-shared"
+import type { Field } from "../../../../lib/field/admin-shared"
 import type { DocumentFieldSection } from "../../common/layout/utils/build-document-field-sections"
 
 /**

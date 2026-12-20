@@ -1,8 +1,10 @@
-import type { TableConfig } from "../../config/types/table"
+import {
+  type TableConfig,
+  buildConfigError,
+  isPositiveWholeNumber,
+} from "../../config"
 import { describeColumn } from "./utils/describe-column"
 import { isSortableColumn } from "./utils/is-sortable-column"
-import { buildConfigError } from "../../config/build-config-error"
-import { isPositiveWholeNumber } from "../../config/utils/is-positive-whole-number"
 import { PAGE_SIZE_MAX } from "../constants/table"
 
 /**

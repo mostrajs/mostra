@@ -3,8 +3,8 @@ import type {
   ModelColumn,
   ModelDescription,
   ModelRelation,
-} from "./types/model-description"
-import type { DmlModel } from "../config/types/content-type"
+} from "./admin-shared/types/model-description"
+import type { DmlModel } from "../config"
 import type { ParsedProperty, ParsedRelation } from "./types/parsed-property"
 import { isParsedRelation } from "./utils/is-parsed-relation"
 import { formatIdsKey } from "./format-ids-key"

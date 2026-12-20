@@ -1,5 +1,5 @@
 import type { UseFormReturn } from "react-hook-form"
-import type { DocumentError } from "../../../../../lib/document/types/document-errors"
+import type { DocumentError } from "../../../../../lib/document/admin-shared"
 import type { DocumentFormValues } from "../../types/document-form"
 import { isErrorInForm } from "./is-error-in-form"
 

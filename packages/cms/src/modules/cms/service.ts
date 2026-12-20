@@ -13,11 +13,10 @@ import {
 import { MostraCmsVersion } from "./models"
 import type { CmsModuleOptions } from "./types/module-options"
 import type { CmsVersionChangeType } from "./types/version-change-type"
-import type { Config } from "../../lib/config/types/config"
-import type { RegistryCollection } from "../../lib/collection/types/collection"
-import type { AbstractMediaProvider } from "../../lib/media-provider/abstract-media-provider"
-import { prepareRegistry } from "../../lib/registry/definition/prepare-registry"
-import type { Registry } from "../../lib/registry/types/registry"
+import type { Config } from "../../lib/config"
+import type { RegistryCollection } from "../../lib/collection"
+import type { AbstractMediaProvider } from "../../lib/media-provider"
+import { prepareRegistry, type Registry } from "../../lib/registry"
 import { LOG_PREFIX } from "../../shared/message/constants/log-prefix"
 
 /** What the module's container gives the service. */

@@ -2,7 +2,7 @@ import {
   ADMIN_EXTENSIONS_STORE_KEY,
   defineOptionsHook,
 } from "../../../../../../admin-extensions/registry"
-import type { Field } from "../../../../../../lib/field/types/field"
+import type { Field } from "../../../../../../lib/field/admin-shared/types/field"
 import type { ResolvedRichTextFeature } from "../../../../../../shared/rich-text/types/feature"
 import { buildFieldConfig } from "../build-field-config"
 import type { OptionsHook } from "../../../../../../admin-extensions/types/options-hook"

@@ -1,6 +1,6 @@
-import type { RegistryBlock } from "../../../block/types/block"
+import type { RegistryBlock } from "../../../block"
 import type { AreasWrite } from "../../types/areas-write"
-import type { PlacedBlock } from "../../types/document-shape"
+import type { PlacedBlock } from "../../admin-shared/types/document-shape"
 import { formatAreaKey } from "./format-area-key"
 
 /** A stored block a save removes, with its model's service key. */

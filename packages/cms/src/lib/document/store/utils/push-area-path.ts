@@ -1,10 +1,10 @@
-import type { Registry } from "../../../registry/types/registry"
+import type { Registry } from "../../../registry"
 import type { StoreAreaSelection } from "../../types/store-selection"
-import type { RegistryArea } from "../../../area/types/area"
+import type { RegistryArea } from "../../../area"
 import { pushWholeArea, pushWholeBlock } from "./push-whole-area"
 import { findAllowedBlock } from "./find-allowed-block"
 import { addBlockSelection } from "./add-block-selection"
-import { listPublicFields } from "../../../field/definition/list-public-fields"
+import { listPublicFields } from "../../../field"
 
 /**
  * Adds the path below an area to its selection: nothing selects it whole, a block type selects that

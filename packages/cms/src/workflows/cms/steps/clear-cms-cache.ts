@@ -1,14 +1,13 @@
 import type { ICachingModuleService } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { buildCollectionCacheTag } from "../../../lib/cache/build-collection-cache-tag"
-import { listRelatedCacheTags } from "../../../lib/cache/list-related-cache-tags"
+import {
+  buildCollectionCacheTag,
+  listRelatedCacheTags,
+} from "../../../lib/cache"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import type {
-  DocumentWrite,
-  RowCalls,
-} from "../../../lib/document/types/document-write"
+import type { DocumentWrite, RowCalls } from "../../../lib/document"
 
 export type ClearCmsCacheInput = {
   /** The collection's slug. */

@@ -1,7 +1,7 @@
 import { Modules } from "@medusajs/framework/utils"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { FileMediaProvider } from "../../../../lib/media-provider/file-media-provider"
-import type { Media } from "../../../../lib/media-provider/types/media"
+import type { Media } from "../../../../lib/media-provider/admin-shared/types/media"
 import { CMS_MODULE } from "../../../../modules/cms"
 import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import {

@@ -1,9 +1,9 @@
 import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { addFieldDefaults } from "../../../lib/field/default-value/add-field-defaults"
+import { addFieldDefaults } from "../../../lib/field"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import type { RegistryCollection } from "../../../lib/collection/types/collection"
+import type { RegistryCollection } from "../../../lib/collection"
 import type { TakenValues } from "../types/taken-values"
 import { buildSlug } from "../utils/build-slug"
 

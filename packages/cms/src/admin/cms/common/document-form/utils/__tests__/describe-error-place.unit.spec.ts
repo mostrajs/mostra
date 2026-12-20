@@ -1,4 +1,4 @@
-import type { ClientCollection } from "../../../../../../lib/collection/types/collection"
+import type { ClientCollection } from "../../../../../../lib/collection/admin-shared/types/collection"
 import { describeErrorPlace } from "../describe-error-place"
 
 /** A collection with a plain section, one with tabs, one without a label, and one of an area. */

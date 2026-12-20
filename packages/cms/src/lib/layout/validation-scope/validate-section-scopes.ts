@@ -1,5 +1,5 @@
-import type { ValidationScopeMode } from "../../config/types/collection"
-import type { ScopeNode } from "../types/validation-scope"
+import type { ValidationScopeMode } from "../../config"
+import type { ScopeNode } from "../admin-shared/types/validation-scope"
 import { validateNodeScopes } from "./validate-node-scopes"
 
 /**

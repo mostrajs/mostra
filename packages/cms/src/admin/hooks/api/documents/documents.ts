@@ -10,7 +10,7 @@ import { sdk } from "../../../lib/client"
 import { queryKeysFactory } from "../../../lib/query-key-factory"
 import { collectionsQueryKeys } from "../collections/collections"
 import { DOCUMENT_ACTION_KEY } from "./constants/document-action"
-import type { DocumentError } from "../../../../lib/document/types/document-errors"
+import type { DocumentError } from "../../../../lib/document/admin-shared"
 import type { CmsVersionRecord } from "../../../../workflows/cms/types/version-record"
 import type {
   AdminDocumentRead,

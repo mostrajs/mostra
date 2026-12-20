@@ -1,5 +1,5 @@
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
-import type { ClientMediaProvider } from "../../../../lib/media/types/media"
+import type { ClientMediaProvider } from "../../../../lib/media/admin-shared/types/media"
 import { CMS_MODULE } from "../../../../modules/cms"
 import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import { getCmsMediaProviderStep } from "../get-cms-media-provider"

@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "../../config/types/collection"
+import type { CollectionConfig } from "../../config/admin-shared/types/collection"
 import type { Config } from "../../config/types/config"
 import { buildTestConfig } from "../fixtures"
 

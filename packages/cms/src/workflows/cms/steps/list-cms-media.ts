@@ -2,10 +2,7 @@ import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import type {
-  MediaList,
-  MediaListQuery,
-} from "../../../lib/media-provider/types/media-list"
+import type { MediaList, MediaListQuery } from "../../../lib/media-provider"
 
 /**
  * Searches the media provider's records.

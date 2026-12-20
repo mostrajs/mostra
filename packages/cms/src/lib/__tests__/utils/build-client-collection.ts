@@ -1,4 +1,4 @@
-import type { ClientCollection } from "../../collection/types/collection"
+import type { ClientCollection } from "../../collection/admin-shared/types/collection"
 import type { Config } from "../../config/types/config"
 import { prepareRegistry } from "../../registry/definition/prepare-registry"
 

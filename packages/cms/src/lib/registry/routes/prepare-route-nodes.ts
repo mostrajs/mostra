@@ -1,5 +1,5 @@
-import type { PreparedCollection } from "../../collection/types/collection"
-import { PlacedRoute } from "../types/route"
+import type { PreparedCollection } from "../../collection"
+import { PlacedRoute } from "../admin-shared/types/route"
 import type { RouteWalk } from "../types/route-walk"
 import { pushRouteLevel } from "./push-route-level"
 

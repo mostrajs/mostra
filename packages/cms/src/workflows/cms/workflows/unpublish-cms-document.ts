@@ -19,7 +19,7 @@ import {
   completeAdminDocumentRead,
 } from "../utils/build-admin-document"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
-import { DocumentEvents } from "../../../lib/document/constants/document-events"
+import { DocumentEvents } from "../../../lib/document"
 
 export type UnpublishCmsDocumentInput = {
   /** The collection's slug. */

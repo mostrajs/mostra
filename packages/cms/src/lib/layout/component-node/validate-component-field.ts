@@ -1,5 +1,5 @@
-import { buildConfigError } from "../../config/build-config-error"
-import type { RegistryField } from "../../field/types/field"
+import { buildConfigError } from "../../config"
+import type { RegistryField } from "../../field"
 import { OWN_INPUT_KINDS } from "../constants/own-input-kinds"
 
 /**

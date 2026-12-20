@@ -1,5 +1,5 @@
-import type { ClientBlock } from "../../../../../lib/block/types/block"
-import type { BlockPlace } from "../../../../../lib/document/types/document-shape"
+import type { ClientBlock } from "../../../../../lib/block/admin-shared"
+import type { BlockPlace } from "../../../../../lib/document/admin-shared"
 import { buildFieldDefaults } from "../../field/utils/build-field-defaults"
 
 /**

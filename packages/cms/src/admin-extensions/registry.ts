@@ -6,7 +6,7 @@ import type {
 import type { OptionsHook } from "./types/options-hook"
 import type { DocumentSource } from "./types/document-source"
 import type { BlockPlaceLevel } from "./types/block-place"
-import { PLUGIN_NAME_PREFIX } from "../lib/field/constants/built-in-options-hooks"
+import { PLUGIN_NAME_PREFIX } from "../lib/field/admin-shared"
 import { LOG_PREFIX } from "../shared/message/constants/log-prefix"
 
 /**

@@ -1,6 +1,6 @@
 import { findMediaRecord } from "./utils/find-media-record"
 import { listMediaSlots } from "./list-media-slots"
-import type { DocumentError } from "../types/document-errors"
+import type { DocumentError } from "../admin-shared/types/document-errors"
 import type { MediaRead } from "../types/media-read"
 
 /**

@@ -1,9 +1,9 @@
 import type { LinkPolicy } from "../../../shared/sanitize/types/link-policy"
-import type { DefaultsValue } from "./config-value"
-import type { Route } from "./route"
-import type { CollectionConfig } from "./collection"
+import type { DefaultsValue } from "../admin-shared/types/config-value"
+import type { Route } from "../admin-shared/types/route"
+import type { CollectionConfig } from "../admin-shared/types/collection"
 import type { BlockConfig } from "./block"
-import type { MediaConfig } from "./media"
+import type { MediaConfig } from "../admin-shared/types/media"
 import type { RichTextConfig } from "./rich-text"
 export type Config = {
   /** The module whose service holds every model of the config, so one service writes a document. */

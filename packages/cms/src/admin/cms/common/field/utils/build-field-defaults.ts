@@ -1,9 +1,11 @@
-import { findDefaultValue } from "../../../../../lib/field/default-value/utils/find-default-value"
-import type { AnyField } from "../../../../../lib/field/types/field"
+import {
+  findDefaultValue,
+  type AnyField,
+} from "../../../../../lib/field/admin-shared"
 import type {
   Media,
   MediaStore,
-} from "../../../../../lib/media-provider/types/media"
+} from "../../../../../lib/media-provider/admin-shared"
 
 /**
  * Turns what a read holds for one file - its record, or a stored value - into the value its field

@@ -1,6 +1,5 @@
 import type { ActionTargets } from "../types/action-targets"
-import type { CollectionAction } from "../../config/types/collection"
-import { buildConfigError } from "../../config/build-config-error"
+import { type CollectionAction, buildConfigError } from "../../config"
 import { validateAction } from "./validate-action"
 
 /**

@@ -1,6 +1,8 @@
-import { buildConfigError } from "../../config/build-config-error"
-import type { TableConfig } from "../../config/types/table"
-import type { CollectionConfig } from "../../config/types/collection"
+import {
+  buildConfigError,
+  type TableConfig,
+  type CollectionConfig,
+} from "../../config"
 import { FILTER_FIELD_TYPES, TABLE_PARAMS } from "../constants/table-filters"
 
 /**

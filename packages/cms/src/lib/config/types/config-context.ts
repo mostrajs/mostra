@@ -1,5 +1,5 @@
 import type { BlockConfig } from "./block"
-import type { CollectionConfig } from "./collection"
+import type { CollectionConfig } from "../admin-shared/types/collection"
 import type { FieldDefaults } from "./field-defaults"
 
 /**

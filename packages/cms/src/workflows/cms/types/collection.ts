@@ -1,5 +1,5 @@
-import type { ClientCollection } from "../../../lib/collection/types/collection"
-import type { ClientText } from "../../../lib/config/types/text"
+import type { ClientCollection } from "../../../lib/collection"
+import type { ClientText } from "../../../lib/config"
 /**
  * A collection as the list answers it, with its number of documents. Its texts are `ClientText` as the
  * server answers them, and strings once the Admin translated them.

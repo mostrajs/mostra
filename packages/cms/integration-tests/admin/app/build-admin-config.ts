@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "../../../src/lib/config/types/collection"
+import type { CollectionConfig } from "../../../src/lib/config/admin-shared/types/collection"
 import type { Config } from "../../../src/lib/config/types/config"
 import { buildTestConfig } from "../../modules/test-content/cms-config"
 import { buildRecipeWithTabs } from "./utils/build-recipe-with-tabs"

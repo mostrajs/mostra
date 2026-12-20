@@ -1,9 +1,11 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { prepareDocumentWrite } from "../../../lib/document/rows/prepare-document-write"
-import { splitDocumentAreas } from "../../../lib/document/areas/split-document-areas"
+import {
+  prepareDocumentWrite,
+  splitDocumentAreas,
+  type DocumentWrite,
+} from "../../../lib/document"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import type { DocumentWrite } from "../../../lib/document/types/document-write"
 import type { DocumentRow } from "../types/document"
 
 export type PrepareCmsPublishInput = {

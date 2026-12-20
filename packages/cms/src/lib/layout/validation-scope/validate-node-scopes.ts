@@ -1,8 +1,10 @@
-import type { ScopeNode } from "../types/validation-scope"
-import type { ValidationScopeMode } from "../../config/types/collection"
+import type { ScopeNode } from "../admin-shared/types/validation-scope"
+import type {
+  ValidationScopeMode,
+  LayoutItemConfig,
+  ClientText,
+} from "../../config"
 import { validateScopeKey } from "./validate-scope-key"
-import type { LayoutItemConfig } from "../../config/types/layout"
-import type { ClientText } from "../../config/types/text"
 
 /**
  * Checks the `validationScope` of a node and of every node inside it.

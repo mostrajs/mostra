@@ -1,6 +1,6 @@
 import { DataTable } from "@medusajs/dashboard/components"
 import { Container } from "@medusajs/ui"
-import type { ClientCollection } from "../../../lib/collection/types/collection"
+import type { ClientCollection } from "../../../lib/collection/admin-shared"
 import { useDocuments } from "../../hooks/api/documents/documents"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import type { HeaderAction } from "../common/route/utils/build-header-actions"
@@ -8,7 +8,7 @@ import { useDocumentColumns } from "./columns"
 import { useDocumentFilters } from "./filters"
 import type { DocumentRowAction } from "./types/document-row-action"
 import { useDocumentTableQuery } from "./use-document-table-query"
-import type { TableConfig } from "../../../lib/config/types/table"
+import type { TableConfig } from "../../../lib/config/admin-shared"
 import type { DocumentRow } from "../../../workflows/cms/types/document"
 
 /** The page before the first read, kept as one list so the columns are not rebuilt for it. */

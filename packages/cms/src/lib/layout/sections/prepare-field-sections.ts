@@ -1,14 +1,16 @@
-import { buildConfigError } from "../../config/build-config-error"
+import {
+  buildConfigError,
+  type ValidationScopeMode,
+  type LayoutSectionConfig,
+} from "../../config"
 import { validateFieldSections } from "./validate-field-sections"
 import { validateSectionScopes } from "../validation-scope/validate-section-scopes"
 import { validateSectionKeys } from "./validate-section-keys"
 import { prepareLayoutTexts } from "../texts/prepare-layout-texts"
 import { prepareSectionEdit } from "./prepare-section-edit"
-import type { RegistryField } from "../../field/types/field"
-import type { ValidationScopeMode } from "../../config/types/collection"
-import type { LayoutSectionConfig } from "../../config/types/layout"
+import type { RegistryField } from "../../field"
 import type { CollectionEditing } from "../types/collection-editing"
-import type { RegistryLayoutSection } from "../types/layout-section"
+import type { RegistryLayoutSection } from "../admin-shared/types/layout-section"
 import { validateOwnSections } from "./validate-own-sections"
 
 /**

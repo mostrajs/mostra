@@ -1,10 +1,10 @@
-import { prepareConfigText } from "../../config/prepare-config-text"
-import { prepareConfigValue } from "../../config/prepare-config-value"
-import type { ClientText } from "../../config/types/text"
-import type {
-  CollectionAction,
-  CollectionConfig,
-} from "../../config/types/collection"
+import {
+  prepareConfigText,
+  prepareConfigValue,
+  type ClientText,
+  type CollectionAction,
+  type CollectionConfig,
+} from "../../config"
 import type { ActionTargets } from "../types/action-targets"
 import { buildDefaultActions } from "./build-default-actions"
 import { validateSingletonActions } from "./validate-singleton-actions"

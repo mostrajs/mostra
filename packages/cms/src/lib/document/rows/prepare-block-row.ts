@@ -1,6 +1,6 @@
 import type { AreasWrite } from "../types/areas-write"
-import type { RegistryArea } from "../../area/types/area"
-import type { SubmittedBlock } from "../types/document-write"
+import type { RegistryArea } from "../../area"
+import type { SubmittedBlock } from "../admin-shared/types/document-write"
 import { prepareBlockValues } from "./prepare-block-values"
 import { isStoredBlock } from "./utils/is-stored-block"
 import { generateEntityId } from "@medusajs/framework/utils"

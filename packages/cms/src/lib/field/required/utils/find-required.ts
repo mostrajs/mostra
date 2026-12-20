@@ -1,5 +1,5 @@
-import type { RegistryField } from "../../types/field"
-import type { FieldSchemas } from "../../types/field-schemas"
+import type { RegistryField } from "../../admin-shared/types/field"
+import type { FieldSchemas } from "../../admin-shared/types/field-schemas"
 
 /**
  * Works out when a field must be filled from its schemas, by asking each whether an empty value, which

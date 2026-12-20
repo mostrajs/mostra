@@ -1,5 +1,5 @@
 import type { z } from "@medusajs/framework/zod"
-import type { RegistryField } from "../../../field/types/field"
+import type { RegistryField } from "../../../field"
 import { buildFieldFilter } from "../../utils/build-field-filter"
 
 /**

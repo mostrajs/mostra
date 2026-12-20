@@ -1,14 +1,16 @@
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { buildReadDocument } from "../../../lib/document/read-document/build-read-document"
-import { buildStoreDocument } from "../../../lib/document/store/build-store-document"
-import { buildStoreSelection } from "../../../lib/document/store/build-store-selection"
-import { listDocumentBlocks } from "../../../lib/document/blocks/list-document-blocks"
+import {
+  buildReadDocument,
+  buildStoreDocument,
+  buildStoreSelection,
+  listDocumentBlocks,
+  type MediaRead,
+} from "../../../lib/document"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import type { StoreQuery } from "../../../lib/collection/types/store-query"
-import type { MediaRead } from "../../../lib/document/types/media-read"
+import type { StoreQuery } from "../../../lib/collection"
 import type { StoreDocument } from "../types/store-document"
 
 export type PrepareCmsStoreDocumentsInput = {

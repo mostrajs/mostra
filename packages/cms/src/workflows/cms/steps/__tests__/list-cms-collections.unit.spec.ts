@@ -3,7 +3,7 @@ import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { CMS_MODULE } from "../../../../modules/cms"
 import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import { listCmsCollectionsStep } from "../list-cms-collections"
-import type { LayoutSectionConfig } from "../../../../lib/config/types/layout"
+import type { LayoutSectionConfig } from "../../../../lib/config/admin-shared/types/layout"
 import type { Config } from "../../../../lib/config/types/config"
 import type { CollectionWithCount } from "../../types/collection"
 

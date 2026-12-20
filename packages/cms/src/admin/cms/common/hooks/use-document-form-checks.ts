@@ -2,7 +2,7 @@ import { useCallback, useRef } from "react"
 import type { UseFormReturn } from "react-hook-form"
 import { useAdminTranslation } from "../../../hooks/use-admin-translation"
 import type { DocumentFormValues } from "../types/document-form"
-import type { DocumentError } from "../../../../lib/document/types/document-errors"
+import type { DocumentError } from "../../../../lib/document/admin-shared"
 
 /**
  * Keeps what a document form's live checks last reported: the server's errors on the fields and the

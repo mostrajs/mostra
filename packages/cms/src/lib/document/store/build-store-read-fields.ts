@@ -1,7 +1,7 @@
 import { AREA_ROW_FIELDS } from "../constants/tree-columns"
 import type { StoreSelection } from "../types/store-selection"
-import type { Registry } from "../../registry/types/registry"
-import type { RegistryCollection } from "../../collection/types/collection"
+import type { Registry } from "../../registry"
+import type { RegistryCollection } from "../../collection"
 import { hasSelectedAreas } from "./utils/has-selected-areas"
 import { pushBlockColumns } from "./utils/push-block-columns"
 

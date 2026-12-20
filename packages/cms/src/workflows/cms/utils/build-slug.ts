@@ -1,5 +1,5 @@
-import type { RegistryCollection } from "../../../lib/collection/types/collection"
-import type { RegistryField } from "../../../lib/field/types/field"
+import type { RegistryCollection } from "../../../lib/collection"
+import type { RegistryField } from "../../../lib/field"
 
 /**
  * Builds the slug of a document from the source column of its slug field, through the field's

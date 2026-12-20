@@ -1,6 +1,9 @@
-import { buildConfigError } from "../../config/build-config-error"
+import { buildConfigError } from "../../config"
 import type { EntryTableContext } from "./prepare-entry-table"
-import type { RegistryRouteEntry, PlacedRoute } from "../types/route"
+import type {
+  RegistryRouteEntry,
+  PlacedRoute,
+} from "../admin-shared/types/route"
 import { prepareSingletonEntry } from "./prepare-singleton-entry"
 import { prepareListEntry } from "./prepare-list-entry"
 

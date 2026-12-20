@@ -1,4 +1,4 @@
-import type { AnyField, FieldKind } from "../../types/field"
+import type { AnyField, FieldKind } from "../../admin-shared/types/field"
 import { isArrayColumnField } from "../is-array-column-field"
 
 /**

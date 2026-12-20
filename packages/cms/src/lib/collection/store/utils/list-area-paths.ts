@@ -1,6 +1,6 @@
-import type { RegistryArea } from "../../../area/types/area"
-import type { StoreQueryInput } from "../../types/store-query"
-import { listPublicFields } from "../../../field/definition/list-public-fields"
+import type { RegistryArea } from "../../../area"
+import type { StoreQueryInput } from "../../admin-shared/types/store-query"
+import { listPublicFields } from "../../../field"
 
 /**
  * Lists the paths a client may select under some areas, as Medusa's `AllowedFieldFilter` matches them:

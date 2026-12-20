@@ -1,6 +1,6 @@
 import type { AreasWrite } from "../types/areas-write"
-import type { RegistryArea } from "../../area/types/area"
-import type { SubmittedBlock } from "../types/document-write"
+import type { RegistryArea } from "../../area"
+import type { SubmittedBlock } from "../admin-shared/types/document-write"
 import { addBlockRow } from "./add-block-row"
 import { addAreaRow } from "./utils/add-area-row"
 import { formatAreaKey } from "./utils/format-area-key"

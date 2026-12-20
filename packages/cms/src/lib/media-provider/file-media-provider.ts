@@ -1,10 +1,10 @@
 import type { IFileModuleService } from "@medusajs/framework/types"
 import { MedusaError, Modules } from "@medusajs/framework/utils"
-import { isMimeTypeList } from "./is-mime-type-list"
-import { isPublicUrl } from "./is-public-url"
-import { formatPublicUrl, type PublicUrl } from "./format-public-url"
-import { AbstractMediaProvider } from "./abstract-media-provider"
-import type { Media, MediaUpload, MediaStore } from "./types/media"
+import { isMimeTypeList } from "./utils/is-mime-type-list"
+import { isPublicUrl } from "./utils/is-public-url"
+import { formatPublicUrl, type PublicUrl } from "./utils/format-public-url"
+import { AbstractMediaProvider } from "./admin-shared/abstract-media-provider"
+import type { Media, MediaUpload, MediaStore } from "./admin-shared/types/media"
 import { DEFAULT_MAX_FILE_SIZE } from "./constants/file-size"
 
 /** The options of `FileMediaProvider`. */

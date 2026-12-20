@@ -1,4 +1,4 @@
-import type { FieldOption } from "../../../../../lib/config/types/field"
+import type { FieldOption } from "../../../../../lib/config/admin-shared"
 import { EMPTY_FIELD_VALUE } from "../../field/utils/format-field-value"
 
 /**

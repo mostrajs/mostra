@@ -4,9 +4,9 @@ import {
   type FormFieldSection,
   sectionFormFields,
 } from "../../../../components/manager-form-fields/layout/utils/section-form-fields"
-import type { RegistryArea } from "../../../../../lib/area/types/area"
-import type { ClientCollection } from "../../../../../lib/collection/types/collection"
-import type { Field } from "../../../../../lib/field/types/field"
+import type { RegistryArea } from "../../../../../lib/area/admin-shared"
+import type { ClientCollection } from "../../../../../lib/collection/admin-shared"
+import type { Field } from "../../../../../lib/field/admin-shared"
 
 /** One section of the collection's form, with the fields and the areas the form shows in it. */
 export type DocumentFieldSection = Omit<

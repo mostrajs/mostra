@@ -1,5 +1,8 @@
-import type { Route, RouteEntryConfig } from "../../../config/types/route"
-import { buildConfigError } from "../../../config/build-config-error"
+import {
+  type Route,
+  type RouteEntryConfig,
+  buildConfigError,
+} from "../../../config"
 
 /**
  * Lists the collections a route's page shows, each entry as an object.

@@ -1,12 +1,12 @@
-import type {
-  LayoutItemConfig,
-  LayoutTabConfig,
-} from "../../config/types/layout"
-import type { ClientText } from "../../config/types/text"
+import {
+  type LayoutItemConfig,
+  type LayoutTabConfig,
+  type ClientText,
+  buildConfigError,
+  describeText,
+} from "../../config"
 import { LayoutContainer } from "../types/layout-container"
 import { CONTAINER_CHILDREN } from "../constants/container-children"
-import { buildConfigError } from "../../config/build-config-error"
-import { describeText } from "../../config/describe-text"
 import { validateComponentNode } from "../component-node/validate-component-node"
 import { formatNodeName } from "../utils/format-node-name"
 

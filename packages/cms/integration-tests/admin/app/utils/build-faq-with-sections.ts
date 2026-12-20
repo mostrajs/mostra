@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "../../../../src/lib/config/types/collection"
+import type { CollectionConfig } from "../../../../src/lib/config/admin-shared/types/collection"
 
 /**
  * Puts the questions of the FAQ in a section of their own, so a save of one sends no title. It also asks for

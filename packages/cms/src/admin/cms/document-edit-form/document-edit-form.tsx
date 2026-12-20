@@ -3,10 +3,14 @@ import { Container, toast } from "@medusajs/ui"
 import { type ReactNode, useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
-import type { ClientCollection } from "../../../lib/collection/types/collection"
-import { SINGLETON_EXISTS_MESSAGE } from "../../../lib/collection/constants/singleton"
-import { buildEditedDocument } from "../../../lib/document/version/build-edited-document"
-import { isStaleVersionMessage } from "../../../lib/document/version/stale-version"
+import {
+  type ClientCollection,
+  SINGLETON_EXISTS_MESSAGE,
+} from "../../../lib/collection/admin-shared"
+import {
+  buildEditedDocument,
+  isStaleVersionMessage,
+} from "../../../lib/document/admin-shared"
 import { MediaFieldsProvider } from "../../components/media"
 import {
   type AdminDocumentResponse,

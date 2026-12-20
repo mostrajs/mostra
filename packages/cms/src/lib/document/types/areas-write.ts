@@ -1,8 +1,11 @@
-import type { Registry } from "../../registry/types/registry"
+import type { Registry } from "../../registry"
 import type { DocumentAreaRow } from "./document-areas"
-import type { PlacedBlock } from "./document-shape"
-import type { RegistryBlock } from "../../block/types/block"
-import type { DocumentWrite, RowCalls } from "./document-write"
+import type { PlacedBlock } from "../admin-shared/types/document-shape"
+import type { RegistryBlock } from "../../block"
+import type {
+  DocumentWrite,
+  RowCalls,
+} from "../admin-shared/types/document-write"
 
 /** What writing a document's areas needs at every depth, and what it collects on the way. */
 export type AreasWrite = {

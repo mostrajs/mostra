@@ -1,5 +1,5 @@
 import { prepareLiveFields } from "../prepare-live-fields"
-import type { Field } from "../../types/field"
+import type { Field } from "../../admin-shared/types/field"
 
 /**
  * Builds a text field.

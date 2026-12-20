@@ -1,4 +1,4 @@
-import type { DocumentError } from "../../../../../lib/document/types/document-errors"
+import type { DocumentError } from "../../../../../lib/document/admin-shared"
 
 /**
  * Tells whether a form shows the field an error is at.

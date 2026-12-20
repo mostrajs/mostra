@@ -1,4 +1,4 @@
-import type { RegistryField } from "../../../field/types/field"
+import type { RegistryField } from "../../../field/admin-shared/types/field"
 import { parseDocumentRichText } from "../parse-document-rich-text"
 import type { ReadPlacement } from "../../types/read-placement"
 

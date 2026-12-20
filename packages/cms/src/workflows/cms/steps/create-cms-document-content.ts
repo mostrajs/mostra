@@ -2,10 +2,7 @@ import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import type {
-  DocumentWrite,
-  RowIds,
-} from "../../../lib/document/types/document-write"
+import type { DocumentWrite, RowIds } from "../../../lib/document"
 
 export type CreateCmsDocumentContentInput = {
   /** The collection's slug. */

@@ -1,13 +1,15 @@
 import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import type { RegistryCollection } from "../../../lib/collection/types/collection"
-import { listStoredBlocks } from "../../../lib/document/blocks/list-stored-blocks"
-import { listAreaRows } from "../../../lib/document/utils/list-area-rows"
-import { prepareManyToManyWrite } from "../../../lib/document/relations/prepare-many-to-many-write"
+import type { RegistryCollection } from "../../../lib/collection"
+import {
+  listStoredBlocks,
+  listAreaRows,
+  prepareManyToManyWrite,
+  type DocumentWrite,
+} from "../../../lib/document"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import type { DocumentWrite } from "../../../lib/document/types/document-write"
-import type { Registry } from "../../../lib/registry/types/registry"
+import type { Registry } from "../../../lib/registry"
 
 export type UpdateCmsDocumentContentInput = {
   /** The collection's slug. */

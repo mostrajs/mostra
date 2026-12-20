@@ -1,5 +1,5 @@
-import type { ClientCollection } from "../../../../../lib/collection/types/collection"
-import type { RegistryRoute } from "../../../../../lib/registry/types/route"
+import type { ClientCollection } from "../../../../../lib/collection/admin-shared"
+import type { RegistryRoute } from "../../../../../lib/registry/admin-shared"
 
 /**
  * Finds the list a table of a route's page shows by the table's key, its entry's key on the route.

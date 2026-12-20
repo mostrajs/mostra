@@ -1,4 +1,4 @@
-import type { ClientCollection } from "../../../../../../lib/collection/types/collection"
+import type { ClientCollection } from "../../../../../../lib/collection/admin-shared/types/collection"
 import { pickChangedScopes } from "../pick-changed-scopes"
 
 /** Three scopes: the basics with an area, the delivery, and the slug. */

@@ -1,7 +1,9 @@
-import { buildConfigError } from "../../config/build-config-error"
-import { isPositiveWholeNumber } from "../../config/utils/is-positive-whole-number"
+import {
+  buildConfigError,
+  isPositiveWholeNumber,
+  type ContentTypeConfig,
+} from "../../config"
 import { TEXT_TYPES } from "../constants/field-types"
-import type { ContentTypeConfig } from "../../config/types/content-type"
 
 /**
  * Checks the hints of every text field: `recommendedLength` a positive whole number, and

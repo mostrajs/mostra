@@ -12,7 +12,7 @@ import { getCmsDocumentStep } from "../steps/get-cms-document"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsDeleteStep } from "../steps/prepare-cms-delete"
 import { validateCmsSingletonStep } from "../steps/validate-cms-singleton"
-import { DocumentEvents } from "../../../lib/document/constants/document-events"
+import { DocumentEvents } from "../../../lib/document"
 
 export type DeleteCmsDocumentInput = {
   /** The collection's slug. */

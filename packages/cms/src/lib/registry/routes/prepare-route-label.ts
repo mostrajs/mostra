@@ -1,8 +1,10 @@
-import type { PlacedRoute } from "../types/route"
-import type { PreparedCollection } from "../../collection/types/collection"
-import type { ClientText } from "../../config/types/text"
-import { prepareConfigText } from "../../config/prepare-config-text"
-import { buildConfigError } from "../../config/build-config-error"
+import type { PlacedRoute } from "../admin-shared/types/route"
+import type { PreparedCollection } from "../../collection"
+import {
+  type ClientText,
+  prepareConfigText,
+  buildConfigError,
+} from "../../config"
 
 /**
  * Names a route's page: its `label`, or its one collection's page label, a singleton's singular and a

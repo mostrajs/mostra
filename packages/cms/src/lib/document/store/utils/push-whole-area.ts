@@ -1,12 +1,12 @@
-import type { Registry } from "../../../registry/types/registry"
+import type { Registry } from "../../../registry"
 import type {
   StoreAreaSelection,
   StoreBlockSelection,
 } from "../../types/store-selection"
-import type { RegistryArea } from "../../../area/types/area"
+import type { RegistryArea } from "../../../area"
 import { addBlockSelection } from "./add-block-selection"
-import type { RegistryBlock } from "../../../block/types/block"
-import { listPublicFields } from "../../../field/definition/list-public-fields"
+import type { RegistryBlock } from "../../../block"
+import { listPublicFields } from "../../../field"
 
 /**
  * Selects a whole area: every block type it allows, each whole.

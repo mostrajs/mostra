@@ -1,4 +1,4 @@
-import { mapDocumentBlocks } from "../blocks/map-document-blocks"
+import { mapDocumentBlocks } from "../admin-shared/blocks/map-document-blocks"
 import type { MediaRead } from "../types/media-read"
 import { mapFieldRecords } from "./utils/map-field-records"
 

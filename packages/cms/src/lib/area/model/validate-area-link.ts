@@ -1,8 +1,8 @@
-import { buildConfigError } from "../../config/build-config-error"
+import { buildConfigError } from "../../config"
 import { AREAS_RELATION } from "../constants/area-relations"
 import { AREA_PATH } from "../constants/config-path"
-import type { ModelDescription } from "../../model/types/model-description"
-import type { RegistryAreaLink } from "../types/area-model"
+import type { ModelDescription } from "../../model"
+import type { RegistryAreaLink } from "../admin-shared/types/area-model"
 import { matchesColumn } from "./utils/matches-column"
 
 /**

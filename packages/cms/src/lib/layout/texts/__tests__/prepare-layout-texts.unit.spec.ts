@@ -1,6 +1,6 @@
 import { prepareLayoutTexts } from "../prepare-layout-texts"
-import type { ConfigText } from "../../../config/types/text"
-import type { LayoutSectionConfig } from "../../../config/types/layout"
+import type { ConfigText } from "../../../config/admin-shared/types/text"
+import type { LayoutSectionConfig } from "../../../config/admin-shared/types/layout"
 
 /**
  * Builds a text of the config that names a key of the config's namespace.

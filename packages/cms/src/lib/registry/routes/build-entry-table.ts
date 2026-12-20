@@ -1,4 +1,4 @@
-import type { TableConfig } from "../../config/types/table"
+import type { TableConfig } from "../../config"
 
 /**
  * Builds the table of a list entry, its settings over the collection's table: each of `columns`,

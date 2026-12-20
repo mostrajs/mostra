@@ -1,6 +1,6 @@
-import type { ContentTypeConfig } from "./content-type"
-import type { LayoutBlockSectionConfig } from "./layout"
-import type { AreaConfig } from "./area"
+import type { ContentTypeConfig } from "../admin-shared/types/content-type"
+import type { LayoutBlockSectionConfig } from "../admin-shared/types/layout"
+import type { AreaConfig } from "../admin-shared/types/area"
 export type BlockConfig = ContentTypeConfig & {
   admin?: {
     /** Sections of the block's card; a field in none of them shows before them. */

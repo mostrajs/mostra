@@ -1,7 +1,5 @@
 import { parseEntityName } from "@medusajs/framework/utils"
-import { buildConfigError } from "../../config/build-config-error"
-import { RESERVED_PREFIX } from "../../config/constants/reserved-prefix"
-import type { Config } from "../../config/types/config"
+import { buildConfigError, RESERVED_PREFIX, type Config } from "../../config"
 import { listModels } from "./utils/list-models"
 
 /**

@@ -1,5 +1,5 @@
-import type { RegistryField } from "../../field/types/field"
-import type { PreparedCollection } from "../types/collection"
+import type { RegistryField } from "../../field"
+import type { PreparedCollection } from "../admin-shared/types/collection"
 
 /** What `listRelationFilters` reads of each collection. */
 type FilteredTarget = Pick<

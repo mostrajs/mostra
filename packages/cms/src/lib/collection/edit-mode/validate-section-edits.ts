@@ -1,8 +1,10 @@
-import { buildConfigError } from "../../config/build-config-error"
-import type { CollectionConfig } from "../../config/types/collection"
-import { validateAllowedValue } from "../../config/validate-allowed-value"
+import {
+  buildConfigError,
+  type CollectionConfig,
+  validateAllowedValue,
+} from "../../config"
 import { EDIT_MODES } from "../constants/edit-mode"
-import { SINGLETON_SECTION_KEY } from "../constants/singleton"
+import { SINGLETON_SECTION_KEY } from "../admin-shared/constants/singleton"
 
 /**
  * Checks how each section of a collection is edited. A list's section names no `edit`. A singleton's names a

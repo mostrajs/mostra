@@ -3,7 +3,7 @@ import type {
   ClientText,
   TranslatedText,
   TranslationOptions,
-} from "../../lib/config/types/text"
+} from "../../lib/config/admin-shared"
 import { isRecord } from "../../shared/object/is-record"
 
 /** i18next's `t`, as far as the walk calls it. */

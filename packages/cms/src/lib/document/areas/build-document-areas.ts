@@ -1,8 +1,8 @@
 import { findAreaRow } from "../utils/find-area-row"
 import { listAreaRows } from "../utils/list-area-rows"
-import type { RegistryCollection } from "../../collection/types/collection"
+import type { RegistryCollection } from "../../collection"
 import type { DocumentAreas } from "../types/document-areas"
-import type { Registry } from "../../registry/types/registry"
+import type { Registry } from "../../registry"
 import { buildAreaBlocks } from "./build-area-blocks"
 
 /**

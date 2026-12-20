@@ -1,4 +1,4 @@
-import type { ClientText } from "./types/text"
+import type { ClientText } from "./admin-shared/types/text"
 /**
  * Describes a prepared text as an error of the config quotes it: the text, or the translation's key.
  *

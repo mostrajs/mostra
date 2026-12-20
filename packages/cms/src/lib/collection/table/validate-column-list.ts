@@ -1,6 +1,8 @@
-import type { TableConfig } from "../../config/types/table"
-import type { CollectionConfig } from "../../config/types/collection"
-import { buildConfigError } from "../../config/build-config-error"
+import {
+  type TableConfig,
+  type CollectionConfig,
+  buildConfigError,
+} from "../../config"
 import { validateTableField } from "./validate-table-field"
 import { DOCUMENT_SYSTEM_COLUMNS } from "../constants/document-columns"
 import { describeColumn } from "./utils/describe-column"

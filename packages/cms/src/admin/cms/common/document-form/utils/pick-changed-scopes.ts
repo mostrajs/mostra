@@ -1,5 +1,5 @@
-import type { ClientCollection } from "../../../../../lib/collection/types/collection"
-import { listCheckedNames } from "../../../../../lib/document/validation-scope/list-checked-names"
+import type { ClientCollection } from "../../../../../lib/collection/admin-shared"
+import { listCheckedNames } from "../../../../../lib/document/admin-shared"
 import { listChangedNames } from "./list-changed-names"
 
 /**

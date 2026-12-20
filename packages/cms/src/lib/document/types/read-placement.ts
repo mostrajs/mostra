@@ -1,5 +1,8 @@
-import type { RegistryField } from "../../field/types/field"
-import type { ShapeBlock, DocumentShape } from "./document-shape"
+import type { RegistryField } from "../../field"
+import type {
+  ShapeBlock,
+  DocumentShape,
+} from "../admin-shared/types/document-shape"
 
 /**
  * A block type as a read sees it: where its areas are, its media fields and its `richtext` fields.

@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import type { EditMode } from "../../../../lib/config/types/edit-mode"
+import type { EditMode } from "../../../../lib/config/admin-shared"
 import { useRoute } from "../../../hooks/use-route"
 
 type SingletonSectionInput = {

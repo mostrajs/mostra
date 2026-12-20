@@ -4,8 +4,7 @@ import type {
   MedusaResponse,
 } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
-import { formatDocumentErrors } from "../../lib/document/schema/document-errors"
-import { findDocumentErrors } from "../../lib/document/schema/find-document-errors"
+import { formatDocumentErrors, findDocumentErrors } from "../../lib/document"
 import { CMS_MODULE } from "../../modules/cms"
 import type CmsModuleService from "../../modules/cms/service"
 

@@ -1,6 +1,5 @@
-import { buildConfigError } from "../../config/build-config-error"
-import type { FieldOption } from "../../config/types/field"
-import type { ModelColumn } from "../../model/types/model-description"
+import { buildConfigError, type FieldOption } from "../../config"
+import type { ModelColumn } from "../../model"
 import type { OptionsFieldConfig } from "../types/field-config"
 
 /**

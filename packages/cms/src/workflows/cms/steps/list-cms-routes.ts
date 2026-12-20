@@ -1,7 +1,7 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import type { RegistryRoute } from "../../../lib/registry/types/route"
+import type { RegistryRoute } from "../../../lib/registry"
 
 /**
  * Reads the Admin's pages from the registry: every route of `admin.routes`, in the tree's order, with

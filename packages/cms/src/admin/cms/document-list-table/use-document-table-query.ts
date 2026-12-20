@@ -1,7 +1,7 @@
 import { useQueryParams } from "@medusajs/dashboard/hooks"
 import type { AdminDocumentsQuery } from "../../hooks/api/documents/documents"
 import { buildDocumentTableQuery } from "./utils/build-document-table-query"
-import type { TableConfig } from "../../../lib/config/types/table"
+import type { TableConfig } from "../../../lib/config/admin-shared"
 
 /** The parameters a documents table keeps in the URL beside its field filters. */
 const TABLE_PARAMS = ["q", "order", "mostra_status", "offset"]

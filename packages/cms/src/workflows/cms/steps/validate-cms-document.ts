@@ -1,29 +1,29 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { findDocumentErrors } from "../../../lib/document/schema/find-document-errors"
-import { formatDocumentErrors } from "../../../lib/document/schema/document-errors"
-import { formatAreaCountMessage } from "../../../lib/document/schema/utils/format-area-count-message"
-import { isChecked } from "../../../lib/document/schema/utils/is-checked"
-import { listCheckedNames } from "../../../lib/document/validation-scope/list-checked-names"
-import { findMissingMedia } from "../../../lib/document/media/find-missing-media"
-import { findMissingRelations } from "../../../lib/document/relations/find-missing-relations"
-import { parseRichTextFields } from "../../../lib/document/rich-text/parse-rich-text-fields"
-import { isRichTextField } from "../../../lib/field/utils/is-rich-text-field"
+import {
+  findDocumentErrors,
+  formatDocumentErrors,
+  formatAreaCountMessage,
+  isChecked,
+  listCheckedNames,
+  findMissingMedia,
+  findMissingRelations,
+  parseRichTextFields,
+  buildDocumentShape,
+  listDocumentBlocks,
+  pickKeys,
+  isStoredBlock,
+  type DocumentShape,
+  type PlacedBlock,
+  type DocumentError,
+  type DocumentSchemaMode,
+  type SubmittedBlock,
+  type MediaRead,
+} from "../../../lib/document"
+import { isRichTextField } from "../../../lib/field"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import { buildDocumentShape } from "../../../lib/document/blocks/build-document-shape"
-import { listDocumentBlocks } from "../../../lib/document/blocks/list-document-blocks"
-import { pickKeys } from "../../../lib/document/utils/pick-keys"
-import { isStoredBlock } from "../../../lib/document/rows/utils/is-stored-block"
-import type { RegistryCollection } from "../../../lib/collection/types/collection"
-import type {
-  DocumentShape,
-  PlacedBlock,
-} from "../../../lib/document/types/document-shape"
-import type { DocumentError } from "../../../lib/document/types/document-errors"
-import type { DocumentSchemaMode } from "../../../lib/document/types/document-schema"
-import type { SubmittedBlock } from "../../../lib/document/types/document-write"
-import type { MediaRead } from "../../../lib/document/types/media-read"
+import type { RegistryCollection } from "../../../lib/collection"
 import type { RelatedDocuments } from "../types/related-documents"
 import type { TakenValues } from "../types/taken-values"
 

@@ -1,6 +1,5 @@
-import { buildConfigError } from "../config/build-config-error"
-import { RESERVED_PREFIX } from "../config/constants/reserved-prefix"
-import type { ModelDescription } from "./types/model-description"
+import { buildConfigError, RESERVED_PREFIX } from "../config"
+import type { ModelDescription } from "./admin-shared/types/model-description"
 
 /**
  * Checks that a model has no column or relation of the project's own whose name starts with the prefix of

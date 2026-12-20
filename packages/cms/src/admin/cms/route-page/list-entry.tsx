@@ -1,9 +1,9 @@
 import { DOCUMENTS_PAGE_SIZE } from "../../../api/admin/cms/collections/[collection]/documents/query-config"
-import type { ClientCollection } from "../../../lib/collection/types/collection"
+import type { ClientCollection } from "../../../lib/collection/admin-shared"
 import type {
   RegistryRoute,
   RegistryRouteEntry,
-} from "../../../lib/registry/types/route"
+} from "../../../lib/registry/admin-shared"
 import { useCollectionList } from "../../hooks/use-collection-list"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import { buildHeaderActions } from "../common/route/utils/build-header-actions"

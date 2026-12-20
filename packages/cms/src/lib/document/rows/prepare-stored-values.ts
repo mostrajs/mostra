@@ -1,5 +1,4 @@
-import type { RegistryField } from "../../field/types/field"
-import { isRichTextField } from "../../field/utils/is-rich-text-field"
+import { type RegistryField, isRichTextField } from "../../field"
 import { formatStoredRichText } from "./utils/format-stored-rich-text"
 
 /**

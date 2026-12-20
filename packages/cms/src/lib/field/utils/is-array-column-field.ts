@@ -1,4 +1,4 @@
-import type { AnyField } from "../types/field"
+import type { AnyField } from "../admin-shared/types/field"
 
 /**
  * Tells whether a field's column is an array: a `text_list`, or a `multiple` media field or combobox.

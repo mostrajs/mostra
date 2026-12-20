@@ -1,8 +1,10 @@
-import type { ScopeNode } from "../types/validation-scope"
-import type { ValidationScopeMode } from "../../config/types/collection"
-import { buildConfigError } from "../../config/build-config-error"
-import { describeText } from "../../config/describe-text"
-import type { ClientText } from "../../config/types/text"
+import type { ScopeNode } from "../admin-shared/types/validation-scope"
+import {
+  type ValidationScopeMode,
+  buildConfigError,
+  describeText,
+  type ClientText,
+} from "../../config"
 import { SCOPE_NODES } from "../constants/scope-nodes"
 import { formatNodeName } from "../utils/format-node-name"
 

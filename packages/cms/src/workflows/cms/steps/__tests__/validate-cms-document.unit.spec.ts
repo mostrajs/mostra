@@ -8,10 +8,10 @@ import {
   type ValidateCmsDocumentInput,
   validateCmsDocumentStep,
 } from "../validate-cms-document"
-import type { CollectionConfig } from "../../../../lib/config/types/collection"
+import type { CollectionConfig } from "../../../../lib/config/admin-shared/types/collection"
 import type { Config } from "../../../../lib/config/types/config"
-import type { LayoutTabConfig } from "../../../../lib/config/types/layout"
-import type { DocumentError } from "../../../../lib/document/types/document-errors"
+import type { LayoutTabConfig } from "../../../../lib/config/admin-shared/types/layout"
+import type { DocumentError } from "../../../../lib/document/admin-shared/types/document-errors"
 import type { TakenValues } from "../../types/taken-values"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {

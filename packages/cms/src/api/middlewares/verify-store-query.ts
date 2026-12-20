@@ -6,7 +6,7 @@ import {
 } from "@medusajs/framework/http"
 import { CMS_MODULE } from "../../modules/cms"
 import type CmsModuleService from "../../modules/cms/service"
-import type { StoreQuery } from "../../lib/collection/types/store-query"
+import type { StoreQuery } from "../../lib/collection"
 
 /**
  * Checks a store request's query with Medusa's `validateAndTransformQuery`, on the schema and query

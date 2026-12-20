@@ -1,5 +1,4 @@
-import type { CollectionConfig } from "../../config/types/collection"
-import { buildConfigError } from "../../config/build-config-error"
+import { type CollectionConfig, buildConfigError } from "../../config"
 
 /**
  * Checks a field a table shows: a field of the collection, a scalar column of the model, and no
