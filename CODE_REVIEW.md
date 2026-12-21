@@ -43,10 +43,11 @@ A review asks one or more of these questions about its scope. A full review asks
 
 | Group | Question | Asks | Checked by |
 |---|---|---|---|
-| Form | `readability` | Does each function's body read from top to bottom? | The Readability check of `codee-ts-code-conventions`, in its `SKILL.md` |
+| Form | `readability` | Does each function's body read from top to bottom? | The Check of `codee-ts-code-conventions`, in its `SKILL.md` |
 | Form | `names` | Does each name say what it is? | `codee-ts-code-conventions`, "Identifier names" and `references/function-and-file-names.md`, the skills that narrow them, and [Names that mislead](#names-that-mislead) |
-| Form | `layout` | Is each file where it belongs? | The Layout check of `codee-ts-code-conventions`, in `references/code-layout.md`, and the skills that narrow it |
+| Form | `layout` | Is each file where it belongs? | The Check of `codee-ts-code-conventions`, in `references/code-layout.md`, and the skills that narrow it |
 | Form | `reuse` | Is anything written twice, or without a use? | [Reuse and redundancy](#reuse-and-redundancy) |
+| Form | `workflows` | Is each workflow composed as Medusa intends? | The Check of `codee-medusa-backend-conventions`, in `references/workflows-and-steps.md` |
 | Behavior | `correctness` | Is the result right in every case? | [Correctness](#correctness) |
 | Behavior | `contract` | Does the change break anyone who uses the code? | The first of the [Review priorities](#review-priorities) |
 | Behavior | `tests` | Does the code have the tests it owes? | The testing skill and the [Review priorities](#review-priorities) |
@@ -134,8 +135,8 @@ short.
 
 ## Repo-specific checks
 
-- **File layout by role.** For the question `layout`, every file in scope passes the Layout check of
-  `codee-ts-code-conventions`, `references/code-layout.md`, one file at a time, with the questions
+- **File layout by role.** For the question `layout`, every file in scope passes the Check of
+  `codee-ts-code-conventions`, in `references/code-layout.md`, one file at a time, with the questions
   `codee-medusa-admin-dashboard` and `codee-medusa-backend-conventions` add for their folders. A domain
   review runs it on every file of the domain, and a reviewer it delegates to loads `code-layout.md`.
 - **Cache write without `clear({ key })` - blocker.** Also a blocker: a test cache mock that overwrites a
@@ -188,7 +189,7 @@ says they were run manually.
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | **Blocker** | Data loss, a silent-failure trap from the list above, a contract break, a security defect, or a contradiction of an active spec                                                    | Request changes.                                              |
 | **Major**   | A defect a user or a caller can reach, a copy whose difference from the other one is a bug, a missing test the altitude table requires, or a convention breach that will propagate | Request changes, unless the author states why it is deferred. |
-| **Minor**   | A copy that still behaves the same, a repeated sequence, code without a use, naming, a body that fails the Readability check, comment density                                      | Note it. It does not hold the commit.                         |
+| **Minor**   | A copy that still behaves the same, a repeated sequence, code without a use, naming, a body or a workflow that fails its Check, comment density                                      | Note it. It does not hold the commit.                         |
 
 When signals conflict, pick the higher severity and say why. A defect in code the change did not touch
 is reported apart, as pre-existing.
