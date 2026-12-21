@@ -1,15 +1,11 @@
-import {
-  buildConfigError,
-  type ClientText,
-  type TableConfig,
-  type CollectionConfig,
-} from "../../config"
+import type { ClientText, TableConfig, CollectionConfig } from "../../config"
 import {
   type PreparedCollection,
   prepareTableLabels,
   validateTable,
 } from "../../collection"
 import { buildEntryTable } from "./build-entry-table"
+import { validateEntryCollection } from "./validate-entry-collection"
 
 /** What resolving a list entry's table reads beside the entry's settings. */
 export type EntryTableContext = {
@@ -40,32 +36,23 @@ export const prepareEntryTable = (
   where: string,
   { collections, configs, translationNs }: EntryTableContext
 ): TableConfig<ClientText> => {
-  const target = collections[collection]
-  const targetConfig = configs.find(({ slug }) => slug === collection)
-
-  if (!target || !targetConfig) {
-    throw buildConfigError(
-      `${where} "collection" "${collection}" is not a collection`
-    )
-  }
-
-  // Every collection but a singleton has a table.
-  if (!target.admin.table) {
-    throw buildConfigError(
-      `${where} cannot show the singleton "${target.slug}", which has no table`
-    )
-  }
+  const { target, targetConfig, table } = validateEntryCollection(
+    collection,
+    collections,
+    configs,
+    where
+  )
 
   // The checks read no label, so the resolved table stands in for the config's.
   validateTable(
-    buildEntryTable(target.admin.table as TableConfig, settings),
+    buildEntryTable(table as TableConfig, settings),
     target.columns,
     targetConfig,
     where,
     "table"
   )
 
-  return buildEntryTable(target.admin.table, {
+  return buildEntryTable(table, {
     columns:
       settings.columns &&
       prepareTableLabels(

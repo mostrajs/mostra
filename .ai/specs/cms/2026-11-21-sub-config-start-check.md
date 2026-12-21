@@ -101,8 +101,9 @@ no check of its own.
   <where>: <problem>`, as today, and then Medusa's own lines.
 - **A plugin registered without a config** stops the start with the error a CMS route answers today:
   "The CMS plugin was registered without a config".
-- **A valid config** starts as today. No request builds the registry: every request, the first included,
-  reads the one the loader built.
+- **A valid config** starts as today. The log shows `[cms] The CMS config is valid: <n> collections,
+  <n> block types`. No request builds the registry: every request, the first included, reads the one
+  the loader built.
 - **`medusa db:migrate`** runs the schema migrations whatever the config holds. Its scripts step loads the
   app and fails on an invalid config, as any start does. So does every other command that loads the
   app, such as `medusa user` and `medusa exec`.
@@ -149,7 +150,10 @@ no check of its own.
   checks `prepareRegistry` runs. (user, 2026-12-21)
 - **D10. The loader logs the config's error under `LOG_PREFIX`.** It logs `[cms] <message>` with its
   `logger`, as the service does today, and then throws the error on. Medusa's first line drops a
-  `MedusaError`'s message, and the docs name the `[cms]` line. (user, 2026-12-21)
+  `MedusaError`'s message, and the docs name the `[cms]` line. On a valid config it logs, at `info`,
+  that the config is valid, with the number of its collections and block types. The line is the
+  loader's, not the service's: the loader runs once at start, while the steps' tests build the service
+  too. (user, 2026-12-21)
 
 ### Flow at start
 
@@ -326,6 +330,9 @@ for, with no change of behavior.
      edit (AGENTS.md, "keep a moved file recorded as a rename").
    - **Verification:** the existing tests of `prepareRoutes` pass with their messages unchanged. Each
      new helper has a unit test of its rule. `yarn test:unit`, `yarn typecheck`, `yarn lint`.
+   - **Verified:** the tests of `prepareRoutes` pass unchanged, and each of the seven helpers has a unit
+     test. `yarn test:unit`, `yarn typecheck`, `yarn lint` and `yarn format:check` pass. Git records the
+     move as a rename together with its edit, so it needs no commit of its own (agent, 2026-12-21).
 
 2. **P2.2 - The field column is taken, not found**
    - **Outcome:** `getFieldColumn` returns the column or throws, as `get-` does.
@@ -333,6 +340,8 @@ for, with no change of behavior.
    - **Changes:** the file becomes `get-field-column.ts` and its export `getFieldColumn`. The rename is
      a commit of its own, before the callers change.
    - **Verification:** the existing tests pass unchanged. `yarn test:unit`, `yarn typecheck`.
+   - **Verified:** `yarn test:unit` and `yarn typecheck` pass. Git records the rename together with its
+     edit (agent, 2026-12-21).
 
 3. **P2.3 - The sections check joins `validateOwnSections`**
    - **Outcome:** `prepareFieldSections` holds no check of its own.
@@ -342,6 +351,8 @@ for, with no change of behavior.
      `validateOwnSections`, which `prepareFieldSections` already calls first.
    - **Verification:** the existing tests pass with the message unchanged. A new unit test of
      `validateOwnSections` covers the rule. `yarn test:unit`, `yarn lint`, `yarn format:check`.
+   - **Verified:** `validateOwnSections` has a unit test, and `yarn test:unit`, `yarn lint` and
+     `yarn format:check` pass (agent, 2026-12-21).
 
 4. **P2.4 - The area relation is taken, and the area model's one target validated**
    - **Outcome:** `getAreaRelation` returns the relation or throws, as `get-` does, and `findAreaModel`
@@ -355,14 +366,19 @@ for, with no change of behavior.
      calls before it returns the model.
    - **Verification:** the existing tests of `prepareRegistry` pass with the messages unchanged.
      `validateAreaTargets` has a unit test of its rule. `yarn test:unit`, `yarn typecheck`, `yarn lint`.
+   - **Verified:** `validateAreaTargets` has a unit test, and `yarn test:unit`, `yarn typecheck` and
+     `yarn lint` pass. Git records the rename together with its edit. No file of `src/lib` but a
+     `validate-` or a `get-` helper calls `buildConfigError`, `prepare-config-value` apart (agent,
+     2026-12-21).
 
 ## Short Tracker
 
-- `done` - Phase 1
-- `pending` - Phase 2 / P2.1: the route checks move to `validate-` helpers
+- `done` - Phases 1 and 2
+- `pending` - Close: the changeset, the move to `ended/` and the main spec's pruning, in the PR
 
 ## Short Changelog
 
 - 2026-12-21 - The registry is built by a loader, not by `onApplicationStart`. No warning yet, and its
   shape fixed. Phase 2 added for the config checks outside `validate-` helpers.
 - 2026-12-21 - Phase 2 stays the last phase (D9), the loader logs under `[cms]` (D10), and the first warning's shape goes to the main spec as D43.
+- 2026-12-21 - The loader also logs a valid config under `[cms]` (D10).

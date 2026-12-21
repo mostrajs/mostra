@@ -15,7 +15,7 @@ import { registerRegistry } from "../register-registry"
  */
 const runLoader = (config?: Config) => {
   const container = createContainer() as unknown as MedusaContainer
-  const logger = { error: jest.fn() }
+  const logger = { error: jest.fn(), info: jest.fn() }
   const loading = registerRegistry({
     container,
     options: { config },
@@ -34,6 +34,28 @@ describe("registerRegistry", () => {
     const registry = container.resolve<Registry>("registry")
     expect(registry.collections.recipe.key).toBe("TestRecipe")
     expect(logger.error).not.toHaveBeenCalled()
+  })
+
+  it("logs under the prefix that the config is valid, with its collections and block types", async () => {
+    const { loading, container, logger } = runLoader(buildTestConfig())
+
+    await loading
+
+    const registry = container.resolve<Registry>("registry")
+    const collections = Object.keys(registry.collections).length
+    const blocks = Object.keys(registry.blocks).length
+    expect(logger.info).toHaveBeenCalledWith(
+      `[cms] The CMS config is valid: ${collections} collections, ${blocks} block types`
+    )
+  })
+
+  it("logs no valid config when the config breaks a rule", async () => {
+    const config = buildTestConfig()
+    config.maxDepth = 0
+    const { loading, logger } = runLoader(config)
+
+    await expect(loading).rejects.toThrow()
+    expect(logger.info).not.toHaveBeenCalled()
   })
 
   it("stops the start on a config that breaks a rule, and logs the rule under the prefix", async () => {

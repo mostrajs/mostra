@@ -58,8 +58,6 @@ export default class CmsModuleService extends MedusaService({
     super(...arguments)
     this.registry_ = dependencies.registry
     this.config_ = options?.config
-
-    console.log(`[CMS] Module service initialized with config: ${JSON.stringify(dependencies)}`)
   }
 
   /**

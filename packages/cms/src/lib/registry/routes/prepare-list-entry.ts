@@ -1,11 +1,8 @@
-import {
-  type RouteEntryConfig,
-  buildConfigError,
-  prepareConfigText,
-} from "../../config"
+import { type RouteEntryConfig, prepareConfigText } from "../../config"
 import type { EntryTableContext } from "./prepare-entry-table"
 import type { RegistryRouteEntry } from "../admin-shared/types/route"
 import { prepareEntryTable } from "./prepare-entry-table"
+import { validateEntryPosition } from "./validate-entry-position"
 
 /**
  * Resolves a list's entry: its key, its column, `main` by default, its table's heading and description
@@ -26,9 +23,7 @@ export const prepareListEntry = (
 ): RegistryRouteEntry => {
   const position = entry.position ?? "main"
 
-  if (position !== "main" && position !== "side") {
-    throw buildConfigError(`${where} "position" must be main or side`)
-  }
+  validateEntryPosition(position, where)
 
   return {
     collection: entry.collection,

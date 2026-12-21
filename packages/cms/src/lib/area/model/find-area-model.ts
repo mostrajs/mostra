@@ -1,12 +1,7 @@
-import {
-  buildConfigError,
-  formatContentTypePath,
-  type DmlModel,
-  type Config,
-} from "../../config"
+import { formatContentTypePath, type DmlModel, type Config } from "../../config"
 import { AREA_RELATION, AREAS_RELATION } from "../constants/area-relations"
-import { AREA_PATH } from "../constants/config-path"
-import { findAreaRelation } from "./utils/find-area-relation"
+import { getAreaRelation } from "./utils/get-area-relation"
+import { validateAreaTargets } from "./validate-area-targets"
 
 /**
  * Finds the area model as the target of the `mostra_areas` relation of each collection with areas and of the
@@ -21,7 +16,7 @@ export const findAreaModel = (config: Config): DmlModel | undefined => {
     ...config.collections
       .filter(({ areas }) => Object.keys(areas ?? {}).length)
       .map(({ slug, model }) =>
-        findAreaRelation(
+        getAreaRelation(
           model,
           AREAS_RELATION,
           "hasMany",
@@ -29,7 +24,7 @@ export const findAreaModel = (config: Config): DmlModel | undefined => {
         )
       ),
     ...(config.blocks ?? []).map(({ slug, model }) =>
-      findAreaRelation(
+      getAreaRelation(
         model,
         AREA_RELATION,
         "belongsTo",
@@ -37,13 +32,8 @@ export const findAreaModel = (config: Config): DmlModel | undefined => {
       )
     ),
   ]
-  const targets = [...new Set(relations.map(({ target }) => target))]
 
-  if (targets.length > 1) {
-    throw buildConfigError(
-      `${AREA_PATH}: the "${AREAS_RELATION}" and "${AREA_RELATION}" relations point at more than one model: ${targets.join(", ")}`
-    )
-  }
+  validateAreaTargets(relations)
 
   return relations[0]?.model
 }

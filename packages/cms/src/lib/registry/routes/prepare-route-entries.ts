@@ -1,4 +1,3 @@
-import { buildConfigError } from "../../config"
 import type { EntryTableContext } from "./prepare-entry-table"
 import type {
   RegistryRouteEntry,
@@ -6,6 +5,7 @@ import type {
 } from "../admin-shared/types/route"
 import { prepareSingletonEntry } from "./prepare-singleton-entry"
 import { prepareListEntry } from "./prepare-list-entry"
+import { validateRouteEntryKey } from "./validate-route-entry-key"
 
 /**
  * Resolves the collections a route's page shows: each entry's key, the collection's slug unless given,
@@ -28,17 +28,7 @@ export const prepareRouteEntries = (
     const at = `${where} collection "${entry.collection}"`
     const key = entry.key ?? entry.collection
 
-    // A JS config can give anything here, which the types do not allow.
-    if (typeof key !== "string" || !key.trim()) {
-      throw buildConfigError(`${at} needs a "key" of text`)
-    }
-
-    if (seen.includes(key)) {
-      throw buildConfigError(
-        `${at} takes the key "${key}", which another collection of the page has: give one a "key" of its own`
-      )
-    }
-
+    validateRouteEntryKey(key, seen, at)
     seen.push(key)
 
     return context.collections[entry.collection].singleton

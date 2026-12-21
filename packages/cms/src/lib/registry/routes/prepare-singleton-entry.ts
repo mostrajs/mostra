@@ -1,6 +1,6 @@
-import { type RouteEntryConfig, buildConfigError } from "../../config"
+import type { RouteEntryConfig } from "../../config"
 import type { RegistryRouteEntry } from "../admin-shared/types/route"
-import { LIST_KEYS } from "../constants/route-entry-keys"
+import { validateSingletonEntry } from "./validate-singleton-entry"
 
 /**
  * Resolves a singleton's entry: its key alone, as its sections keep their own columns and headings and
@@ -17,15 +17,7 @@ export const prepareSingletonEntry = (
   key: string,
   where: string
 ): RegistryRouteEntry => {
-  const given = LIST_KEYS.filter(
-    (name) => (entry as Record<string, unknown>)[name] !== undefined
-  )
-
-  if (given.length) {
-    throw buildConfigError(
-      `${where} is a singleton, whose sections keep their own columns and headings and which has no table: leave ${given.join(", ")} out`
-    )
-  }
+  validateSingletonEntry(entry, where)
 
   return { collection: entry.collection, key }
 }

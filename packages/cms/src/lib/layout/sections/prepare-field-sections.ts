@@ -1,8 +1,4 @@
-import {
-  buildConfigError,
-  type ValidationScopeMode,
-  type LayoutSectionConfig,
-} from "../../config"
+import type { ValidationScopeMode, LayoutSectionConfig } from "../../config"
 import { validateFieldSections } from "./validate-field-sections"
 import { validateSectionScopes } from "../validation-scope/validate-section-scopes"
 import { validateSectionKeys } from "./validate-section-keys"
@@ -39,13 +35,6 @@ export const prepareFieldSections = (
   translationNs: string | undefined,
   path: string
 ): RegistryLayoutSection[] => {
-  // A JS config can leave `admin` or its sections out, which the types do not allow.
-  if (!Array.isArray(sections) || !sections.length) {
-    throw buildConfigError(
-      `${path}: admin needs "sections", at least one, that hold every field and area`
-    )
-  }
-
   validateOwnSections(sections, path)
 
   const prepared = prepareLayoutTexts(sections, translationNs, path, true)

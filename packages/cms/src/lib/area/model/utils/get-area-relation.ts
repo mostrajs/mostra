@@ -7,7 +7,7 @@ import {
 } from "../../../model"
 
 /**
- * Finds the relation a model reaches the area model by.
+ * Takes the relation a model reaches the area model by.
  *
  * @param model - The config's `model`.
  * @param name - The relation's fixed name.
@@ -16,7 +16,7 @@ import {
  * @returns The relation.
  * @throws When the model is not a DML model or lacks the relation.
  */
-export const findAreaRelation = (
+export const getAreaRelation = (
   model: DmlModel,
   name: string,
   type: RelationType,

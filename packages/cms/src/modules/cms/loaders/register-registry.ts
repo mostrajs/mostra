@@ -8,9 +8,9 @@ import type { CmsModuleOptions } from "../types/module-options"
 
 /**
  * Builds the registry from the plugin's config and registers it as `registry` in the module's
- * container, where the service reads it. A config that breaks a rule, or no config, stops Medusa's
- * start. The error goes to the log under the plugin's prefix first, as Medusa's own line drops the
- * message of a `MedusaError`.
+ * container, where the service reads it, and logs that the config is valid. A config that breaks a
+ * rule, or no config, stops Medusa's start. The error goes to the log under the plugin's prefix first,
+ * as Medusa's own line drops the message of a `MedusaError`.
  *
  * @param loader - What Medusa gives a module's loader.
  * @param loader.container - The module's container.
@@ -27,6 +27,13 @@ export const registerRegistry = async ({
     const registry = prepareRegistry(getPluginConfig(options))
 
     container.register("registry", asValue(registry))
+
+    const collections = Object.keys(registry.collections).length
+    const blocks = Object.keys(registry.blocks).length
+
+    logger?.info(
+      `${LOG_PREFIX} The CMS config is valid: ${collections} collections, ${blocks} block types`
+    )
   } catch (error) {
     logger?.error(`${LOG_PREFIX} ${(error as Error).message}`)
 

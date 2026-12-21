@@ -1,6 +1,7 @@
 import type { RouteWalk } from "../types/route-walk"
-import { buildConfigError, type Route } from "../../config"
+import type { Route } from "../../config"
 import { validateRoute } from "./validate-route"
+import { validateRouteList } from "./validate-route-list"
 
 /**
  * Checks one level of the routes' tree and walks down it.
@@ -19,10 +20,7 @@ export const pushRouteLevel = (
     ? `admin "routes" route "${parent}" children`
     : 'admin "routes"'
 
-  // A JS config can give anything here, which the types do not allow.
-  if (!Array.isArray(routes)) {
-    throw buildConfigError(`${where} must be a list of routes`)
-  }
+  validateRouteList(routes, where)
 
   for (const route of routes as Route[]) {
     const entry = {
