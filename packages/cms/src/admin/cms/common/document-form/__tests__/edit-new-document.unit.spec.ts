@@ -7,17 +7,19 @@ import { buildEditDefaults } from "../utils/build-edit-defaults"
 import { buildEditSchema } from "../utils/build-edit-schema"
 
 /**
- * Prepares the test settings, a singleton whose title has a default, as the Admin receives it.
+ * Prepares the test site settings, a singleton whose title has a default, as the Admin receives it.
  *
  * @param sections - The fields of each of its sections.
  * @returns The collection.
  */
-const buildSettingsWithSections = (
+const buildSiteSettingsWithSections = (
   ...sections: string[][]
 ): ClientCollection => {
   const config = buildTestConfig()
-  const settings = config.collections.find(({ slug }) => slug === "settings")!
-  settings.admin = {
+  const siteSettings = config.collections.find(
+    ({ slug }) => slug === "site_settings"
+  )!
+  siteSettings.admin = {
     sections: sections.map((fields, index) => ({
       key: `section_${index}`,
       label: `Section ${index}`,
@@ -26,7 +28,7 @@ const buildSettingsWithSections = (
   }
 
   return prepareRegistry(config).collections
-    .settings as unknown as ClientCollection
+    .site_settings as unknown as ClientCollection
 }
 
 /**
@@ -47,59 +49,59 @@ const buildSave = (
   }).document
 
 describe("the form of a document before its first save", () => {
-  const ONE_SECTION = [["title", "featured_note", "featured_recipe_id"]]
-  const TWO_SECTIONS = [["title", "featured_recipe_id"], ["featured_note"]]
+  const ONE_SECTION = [["title", "announcement", "featured_post_id"]]
+  const TWO_SECTIONS = [["title", "featured_post_id"], ["announcement"]]
 
   it("starts with the defaults of the fields, and a stored document with what it stores", () => {
-    const collection = buildSettingsWithSections(...ONE_SECTION)
+    const collection = buildSiteSettingsWithSections(...ONE_SECTION)
 
     expect(buildEditDefaults(collection, null).document.title).toBe("Our shop")
     expect(
-      buildEditDefaults(collection, { id: "tset_1", title: null }).document
+      buildEditDefaults(collection, { id: "tsset_1", title: null }).document
         .title
     ).toBe("")
   })
 
   it("sends the default beside the changed field, at the first save and at the next one", () => {
-    const collection = buildSettingsWithSections(...ONE_SECTION)
+    const collection = buildSiteSettingsWithSections(...ONE_SECTION)
     const opened = buildEditDefaults(collection, null).document
-    const typed = { ...opened, featured_note: "Free delivery" }
+    const typed = { ...opened, announcement: "Free delivery" }
     const first = buildSave(collection, typed, opened)
     const saved = buildSavedValues(opened, typed, first)
     const next = buildSave(
       collection,
-      { ...typed, featured_note: "Free returns" },
+      { ...typed, announcement: "Free returns" },
       saved
     )
 
     expect(first).toEqual({
       title: "Our shop",
-      featured_note: "Free delivery",
-      featured_recipe_id: null,
+      announcement: "Free delivery",
+      featured_post_id: null,
     })
-    expect(next).toEqual({ ...first, featured_note: "Free returns" })
+    expect(next).toEqual({ ...first, announcement: "Free returns" })
   })
 
   it("sends a default the editor emptied as null", () => {
-    const collection = buildSettingsWithSections(...TWO_SECTIONS)
+    const collection = buildSiteSettingsWithSections(...TWO_SECTIONS)
     const opened = buildEditDefaults(collection, null).document
 
     expect(buildSave(collection, { ...opened, title: "" }, opened)).toEqual({
       title: null,
-      featured_recipe_id: null,
+      featured_post_id: null,
     })
   })
 
   it("leaves the default of another section to the server, and still has it at the next save", () => {
-    const collection = buildSettingsWithSections(...TWO_SECTIONS)
+    const collection = buildSiteSettingsWithSections(...TWO_SECTIONS)
     const opened = buildEditDefaults(collection, null).document
-    const typed = { ...opened, featured_note: "Free delivery" }
+    const typed = { ...opened, announcement: "Free delivery" }
     const first = buildSave(collection, typed, opened)
     const saved = buildSavedValues(opened, typed, first)
 
-    expect(first).toEqual({ featured_note: "Free delivery" })
+    expect(first).toEqual({ announcement: "Free delivery" })
     expect(
-      buildSave(collection, { ...typed, featured_recipe_id: "trec_1" }, saved)
-    ).toEqual({ title: "Our shop", featured_recipe_id: "trec_1" })
+      buildSave(collection, { ...typed, featured_post_id: "tpost_1" }, saved)
+    ).toEqual({ title: "Our shop", featured_post_id: "tpost_1" })
   })
 })

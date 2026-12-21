@@ -8,34 +8,34 @@ import { buildUpdatePayload } from "../utils/build-update-payload"
 import { buildClientCollection } from "../../../../../lib/__tests__/utils/build-client-collection"
 
 /**
- * Prepares the test FAQ, a singleton, as the Admin receives it: its required title in one section, and
- * its questions in another.
+ * Prepares the test footer, a singleton, as the Admin receives it: its required title in one section,
+ * and its columns in another.
  *
  * @returns The collection.
  */
-const buildFaqCollection = (): ClientCollection => {
+const buildFooterCollection = (): ClientCollection => {
   const config = buildTestConfig()
-  const faq = config.collections.find(({ slug }) => slug === "faq")!
-  faq.admin = {
-    ...faq.admin,
+  const footer = config.collections.find(({ slug }) => slug === "footer")!
+  footer.admin = {
+    ...footer.admin,
     sections: [
       { key: "heading", label: "Heading", fields: ["title"] },
-      { key: "list", label: "List", fields: [], areas: ["questions"] },
+      { key: "list", label: "List", fields: [], areas: ["columns"] },
     ],
   }
 
-  return buildClientCollection(config, "faq")
+  return buildClientCollection(config, "footer")
 }
 
 const stored = {
-  id: "faq_1",
+  id: "tfoot_1",
   title: "Help",
-  questions: [{ id: "tip_1", mostra_block_type: "tip", text: "Ships today" }],
+  columns: [{ id: "tcard_1", mostra_block_type: "card", title: "Ships today" }],
 }
 
 describe("the form of one section of a document", () => {
   it("starts from the section's fields alone", () => {
-    const heading = pickFormSections(buildFaqCollection(), ["heading"])
+    const heading = pickFormSections(buildFooterCollection(), ["heading"])
 
     expect(buildEditDefaults(heading, stored)).toEqual({
       document: { title: "Help" },
@@ -43,24 +43,24 @@ describe("the form of one section of a document", () => {
   })
 
   it("starts from the section's areas alone", () => {
-    const list = pickFormSections(buildFaqCollection(), ["list"])
+    const list = pickFormSections(buildFooterCollection(), ["list"])
 
     expect(Object.keys(buildEditDefaults(list, stored).document)).toEqual([
-      "questions",
+      "columns",
     ])
   })
 
   it("passes without a required field of another section", () => {
-    const list = pickFormSections(buildFaqCollection(), ["list"])
+    const list = pickFormSections(buildFooterCollection(), ["list"])
     const values = buildEditDefaults(list, {
-      questions: stored.questions,
+      columns: stored.columns,
     })
 
     expect(buildEditSchema(list).safeParse(values).success).toBe(true)
   })
 
   it("refuses its own required field left empty", () => {
-    const heading = pickFormSections(buildFaqCollection(), ["heading"])
+    const heading = pickFormSections(buildFooterCollection(), ["heading"])
     const result = buildEditSchema(heading).safeParse(
       buildEditDefaults(heading, null)
     )
@@ -71,7 +71,7 @@ describe("the form of one section of a document", () => {
   })
 
   it("creates the document with the section's fields alone", () => {
-    const heading = pickFormSections(buildFaqCollection(), ["heading"])
+    const heading = pickFormSections(buildFooterCollection(), ["heading"])
     const defaults = buildEditDefaults(heading, null).document
     const values = { ...defaults, title: "Help" }
 
@@ -83,12 +83,12 @@ describe("the form of one section of a document", () => {
   })
 
   it("updates the document with the section's fields alone", () => {
-    const heading = pickFormSections(buildFaqCollection(), ["heading"])
+    const heading = pickFormSections(buildFooterCollection(), ["heading"])
     const defaults = buildEditDefaults(heading, stored).document
-    const values = { ...defaults, title: "Questions" }
+    const values = { ...defaults, title: "Contact" }
 
     expect(
       buildUpdatePayload(pickChangedScopes(heading, values, defaults, {}), null)
-    ).toEqual({ title: "Questions", mostra_base_version: null })
+    ).toEqual({ title: "Contact", mostra_base_version: null })
   })
 })

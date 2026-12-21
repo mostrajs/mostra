@@ -17,7 +17,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 /**
  * Runs the step against a `cms` service whose list answers nothing.
  *
- * @param input - The step's input, past the recipe and its document.
+ * @param input - The step's input, past the post and its document.
  * @returns The service's list method, to assert on.
  */
 const runStep = async (input: Partial<ListCmsVersionsInput> = {}) => {
@@ -36,7 +36,7 @@ const runStep = async (input: Partial<ListCmsVersionsInput> = {}) => {
   ) => Promise<{ output: ListCmsVersionsOutput }>
 
   await invoke(
-    { collection: "recipe", document_id: "trec_1", ...input },
+    { collection: "post", document_id: "tpost_1", ...input },
     { container }
   )
 
@@ -50,7 +50,7 @@ describe("listCmsVersionsStep", () => {
   it("reads every version of the document newest first, without snapshots", async () => {
     const [filters, config] = await runStep()
 
-    expect(filters).toEqual({ collection: "recipe", document_id: "trec_1" })
+    expect(filters).toEqual({ collection: "post", document_id: "tpost_1" })
     expect(config).toMatchObject({ order: { version: "DESC" } })
     expect(config.select).not.toContain("snapshot")
     expect(config).not.toHaveProperty("take")

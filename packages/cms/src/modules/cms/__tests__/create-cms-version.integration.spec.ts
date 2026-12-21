@@ -8,7 +8,7 @@ import type { CreateCmsVersionInput } from "../service"
 jest.setTimeout(60 * 1000)
 
 /**
- * Builds a draft version of one recipe.
+ * Builds a draft version of one post.
  *
  * @param overrides - The keys to change.
  * @returns The version's input.
@@ -16,8 +16,8 @@ jest.setTimeout(60 * 1000)
 const buildVersion = (
   overrides: Partial<CreateCmsVersionInput> = {}
 ): CreateCmsVersionInput => ({
-  collection: "recipe",
-  document_id: "trec_1",
+  collection: "post",
+  document_id: "tpost_1",
   snapshot: { title: "Soup" },
   status: "draft",
   changed_fields: [],
@@ -45,10 +45,10 @@ moduleIntegrationTestRunner<CmsModuleService>({
      * @param documentId - The document's id.
      * @returns Each version's number and whether it is the latest.
      */
-    const listVersions = async (documentId = "trec_1") =>
+    const listVersions = async (documentId = "tpost_1") =>
       (
         await service.listMostraCmsVersions(
-          { collection: "recipe", document_id: documentId },
+          { collection: "post", document_id: documentId },
           { order: { version: "ASC" } }
         )
       ).map(({ version, latest }) => ({ version, latest }))
@@ -74,7 +74,7 @@ moduleIntegrationTestRunner<CmsModuleService>({
       it("numbers each document apart", async () => {
         await service.createCmsVersion(buildVersion())
         const other = await service.createCmsVersion(
-          buildVersion({ document_id: "trec_2" })
+          buildVersion({ document_id: "tpost_2" })
         )
 
         expect(other).toMatchObject({ version: 1, latest: true })

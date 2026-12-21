@@ -1,6 +1,6 @@
 import { validateEntryPosition } from "../validate-entry-position"
 
-const WHERE = 'admin "routes" route "recipes" collection "recipe"'
+const WHERE = 'admin "routes" route "posts" collection "post"'
 
 describe("validateEntryPosition", () => {
   it.each(["main", "side"])("accepts the column %s", (position) => {

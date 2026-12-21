@@ -21,19 +21,19 @@ const buildPlacedRoute = (
 describe("validateRouteLabel", () => {
   it("accepts a route of one collection without a label", () => {
     expect(() =>
-      validateRouteLabel(buildPlacedRoute(["recipe"]), WHERE)
+      validateRouteLabel(buildPlacedRoute(["post"]), WHERE)
     ).not.toThrow()
   })
 
   it("accepts a route of several collections with a label", () => {
     expect(() =>
-      validateRouteLabel(buildPlacedRoute(["recipe", "link"], "Content"), WHERE)
+      validateRouteLabel(buildPlacedRoute(["post", "link"], "Content"), WHERE)
     ).not.toThrow()
   })
 
   it("rejects a route of several collections without a label", () => {
     expect(() =>
-      validateRouteLabel(buildPlacedRoute(["recipe", "link"]), WHERE)
+      validateRouteLabel(buildPlacedRoute(["post", "link"]), WHERE)
     ).toThrow(`${WHERE} needs a "label", as it shows several collections`)
   })
 })

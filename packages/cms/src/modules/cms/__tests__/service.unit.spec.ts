@@ -1,6 +1,10 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { MedusaError } from "@medusajs/framework/utils"
 import { buildTestConfig } from "../../../lib/__tests__/fixtures"
+import type {
+  LayoutSectionConfig,
+  LayoutTabsConfig,
+} from "../../../lib/config/admin-shared/types/layout"
 import type { Config } from "../../../lib/config/types/config"
 import { FileMediaProvider } from "../../../lib/media-provider/file-media-provider"
 import { prepareRegistry } from "../../../lib/registry/definition/prepare-registry"
@@ -31,6 +35,15 @@ const buildConfigWithoutMedia = (): Config => {
   config.collections[0].admin.sections =
     config.collections[0].admin.sections.filter(({ key }) => key !== "media")
   delete config.blocks![1].fields!.image
+  delete config.blocks!.find(({ slug }) => slug === "hero")!.fields!.image
+  // A page's sharing image sits alone in a collapsible of its SEO tab, which goes with it.
+  const page = config.collections.find(({ slug }) => slug === "page")!
+  const [tabs] = (page.admin.sections[0] as LayoutSectionConfig)
+    .fields as LayoutTabsConfig[]
+  delete page.fields!.og_image
+  tabs.tabs[1].fields = tabs.tabs[1].fields.filter(
+    (item) => typeof item === "string"
+  )
 
   return config
 }
@@ -52,11 +65,11 @@ describe("CmsModuleService", () => {
     it("answers the registry and a registered collection", async () => {
       const service = buildService(buildTestConfig())
 
-      const { registry, collection } = await service.getCollection("recipe")
+      const { registry, collection } = await service.getCollection("post")
 
       expect(registry).toBe(await service.getRegistry())
-      expect(collection.slug).toBe("recipe")
-      expect(collection.key).toBe("TestRecipe")
+      expect(collection.slug).toBe("post")
+      expect(collection.key).toBe("TestPost")
     })
 
     it("refuses an unknown slug with NOT_FOUND", async () => {

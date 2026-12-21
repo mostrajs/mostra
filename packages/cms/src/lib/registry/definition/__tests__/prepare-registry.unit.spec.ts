@@ -20,7 +20,7 @@ import type {
 import { MarkdownViewFeature } from "../../../../shared/rich-text/features/markdown-view-feature"
 import { normalizeSlug } from "../../../../shared/slug/normalize-slug"
 import { FileMediaProvider } from "../../../media-provider/file-media-provider"
-import { buildTestConfig, TestSection } from "../../../__tests__/fixtures"
+import { buildTestConfig, TestArea } from "../../../__tests__/fixtures"
 import type { ConfigText } from "../../../config/admin-shared/types/text"
 import type {
   LayoutBlockSectionConfig,
@@ -58,56 +58,69 @@ const defineDocumentModel = (
     ...columns,
   })
 
+/** The test config's collections with areas, but the post. */
+const COLLECTIONS_WITH_AREAS = [
+  "footer",
+  "page",
+  "product_page",
+  "product_settings",
+]
+
 /**
- * Builds the test config with the recipe's model replaced, its one field the model's `title`. The settings
- * have no relationship to the recipe, whose model it no longer is. The FAQ is left out, so no collection has
- * areas.
+ * Builds the test config with the post's model replaced, its one field the model's `title`. The site
+ * settings have no relationship to the post, whose model it no longer is. The footer, the pages and the
+ * product settings are left out, so no collection has areas.
  *
- * @param documentModel - The model the recipe collection uses.
+ * @param documentModel - The model the post collection uses.
  * @returns The config.
  */
 const buildConfigWithModel = (
   documentModel: ReturnType<typeof defineDocumentModel>
 ): Config => {
   const config = buildTestConfig()
-  config.collections = config.collections.filter(({ slug }) => slug !== "faq")
+  config.collections = config.collections.filter(
+    ({ slug }) => !COLLECTIONS_WITH_AREAS.includes(slug)
+  )
   config.collections[0] = {
-    slug: "recipe",
+    slug: "post",
     model: documentModel,
-    labels: { singular: "Recipe", plural: "Recipes" },
+    labels: { singular: "Post", plural: "Posts" },
     fields: { title: { type: "text", label: "Title" } },
     admin: {
-      sections: [{ key: "recipe", label: "Recipe", fields: ["title"] }],
+      sections: [{ key: "post", label: "Post", fields: ["title"] }],
     },
   }
-  const settings = config.collections.find(({ slug }) => slug === "settings")!
-  delete settings.fields!.featured_recipe_id
-  const noteSection = settings.admin.sections[1] as LayoutSectionConfig
-  noteSection.fields = noteSection.fields.filter(
-    (item) => item !== "featured_recipe_id"
+  const siteSettings = config.collections.find(
+    ({ slug }) => slug === "site_settings"
+  )!
+  delete siteSettings.fields!.featured_post_id
+  const announcementSection = siteSettings.admin
+    .sections[1] as LayoutSectionConfig
+  announcementSection.fields = announcementSection.fields.filter(
+    (item) => item !== "featured_post_id"
   )
 
   return config
 }
 
 /**
- * Builds the test config with the recipe, which has areas, made a singleton without drafts and without
+ * Builds the test config with the post, which has areas, made a singleton without drafts and without
  * a table, edited on its page.
  *
  * @returns The config.
  */
-const buildRecipeSingletonConfig = (): Config => {
+const buildPostSingletonConfig = (): Config => {
   const config = buildTestConfig()
-  const recipe = config.collections[0]
-  recipe.singleton = true
-  recipe.drafts = false
-  recipe.admin = { ...recipe.admin, table: undefined, edit: "page" }
+  const post = config.collections[0]
+  post.singleton = true
+  post.drafts = false
+  post.admin = { ...post.admin, table: undefined, edit: "page" }
 
   return config
 }
 
 /**
- * Builds a section holding the test recipe's fields other than the given ones, and its area, so a test
+ * Builds a section holding the test post's fields other than the given ones, and its area, so a test
  * that lays out a few fields in sections of its own still places every field and area in one.
  *
  * @param config - The test config.
@@ -146,8 +159,8 @@ describe("prepareRegistry", () => {
 
     expect(Object.isFrozen(registry)).toBe(true)
     expect(registry.module).toBe("testContent")
-    expect(registry.collections.recipe).toMatchObject({
-      key: "TestRecipe",
+    expect(registry.collections.post).toMatchObject({
+      key: "TestPost",
       store: true,
     })
   })
@@ -155,55 +168,55 @@ describe("prepareRegistry", () => {
   it("gives a collection no drafts when its config leaves them out", () => {
     const registry = prepareRegistry(buildTestConfig())
 
-    expect(registry.collections.tag.drafts).toBe(false)
+    expect(registry.collections.post_tag.drafts).toBe(false)
   })
 
   it("makes a field a publish needs required always in a collection without drafts", () => {
-    const { tag, recipe } = prepareRegistry(buildTestConfig()).collections
+    const { post_tag: tag, post } =
+      prepareRegistry(buildTestConfig()).collections
     const findRequiredMode = (fields: typeof tag.fields, name: string) =>
       fields.find((field) => field.name === name)?.required
 
     expect(findRequiredMode(tag.fields, "description")).toBe("always")
-    expect(findRequiredMode(recipe.fields, "title")).toBe("publish")
+    expect(findRequiredMode(post.fields, "title")).toBe("publish")
   })
 
   it("turns a collection's drafts on with drafts: true, and off with false", () => {
     const config = buildTestConfig()
 
-    expect(prepareRegistry(config).collections.recipe.drafts).toBe(true)
+    expect(prepareRegistry(config).collections.post.drafts).toBe(true)
 
     config.collections[0].drafts = false
 
-    expect(prepareRegistry(config).collections.recipe.drafts).toBe(false)
+    expect(prepareRegistry(config).collections.post.drafts).toBe(false)
   })
 
   it("keeps a collection a list when its config leaves singleton out", () => {
     const registry = prepareRegistry(buildTestConfig())
 
-    expect(registry.collections.tag.singleton).toBe(false)
+    expect(registry.collections.post_tag.singleton).toBe(false)
   })
 
   it("prepares a singleton without areas and drafts", () => {
     const registry = prepareRegistry(buildTestConfig())
 
-    expect(registry.collections.settings.singleton).toBe(true)
+    expect(registry.collections.site_settings.singleton).toBe(true)
   })
 
   it("prepares a singleton with areas edited on its page", () => {
-    const recipe = prepareRegistry(buildRecipeSingletonConfig()).collections
-      .recipe
+    const post = prepareRegistry(buildPostSingletonConfig()).collections.post
 
-    expect(recipe.singleton).toBe(true)
-    expect(recipe.admin.edit).toBe("page")
-    expect(recipe.areas.map(({ name }) => name)).toEqual(["sections"])
+    expect(post.singleton).toBe(true)
+    expect(post.admin.edit).toBe("page")
+    expect(post.areas.map(({ name }) => name)).toEqual(["sections"])
   })
 
   it("refuses a singleton edited on its page with drafts", () => {
-    const config = buildRecipeSingletonConfig()
+    const config = buildPostSingletonConfig()
     config.collections[0].drafts = true
 
     expect(findRegistryError(config)).toContain(
-      'collection "recipe": a singleton takes no "drafts: true"'
+      'collection "post": a singleton takes no "drafts: true"'
     )
   })
 
@@ -211,41 +224,41 @@ describe("prepareRegistry", () => {
     "refuses a section without a label in a singleton edited in %s mode",
     (edit) => {
       const config = buildTestConfig()
-      const settings = config.collections.find(
-        ({ slug }) => slug === "settings"
+      const siteSettings = config.collections.find(
+        ({ slug }) => slug === "site_settings"
       )!
-      const section = settings.admin.sections[0] as LayoutSectionConfig
-      settings.admin = {
-        ...settings.admin,
+      const section = siteSettings.admin.sections[0] as LayoutSectionConfig
+      siteSettings.admin = {
+        ...siteSettings.admin,
         edit,
         sections: [{ ...section, label: undefined }],
       }
 
       expect(findRegistryError(config)).toContain(
-        `collection "settings": a singleton's admin section [0] needs a "label", which titles the section`
+        `collection "site_settings": a singleton's admin section [0] needs a "label", which titles the section`
       )
     }
   )
 
   it("refuses an unknown edit mode on a singleton", () => {
     const config = buildTestConfig()
-    const settings = config.collections.find(({ slug }) => slug === "settings")!
-    settings.admin = { ...settings.admin, edit: "modal" as never }
+    const siteSettings = config.collections.find(
+      ({ slug }) => slug === "site_settings"
+    )!
+    siteSettings.admin = { ...siteSettings.admin, edit: "modal" as never }
 
     expect(findRegistryError(config)).toContain(
-      'collection "settings": admin "edit" needs "page" or "drawer"'
+      'collection "site_settings": admin "edit" needs "page" or "drawer"'
     )
   })
 
   it("refuses a drawer for a collection with drafts", () => {
     const config = buildTestConfig()
-    const link = config.collections.find(
-      ({ slug }) => slug === "settings_link"
-    )!
+    const link = config.collections.find(({ slug }) => slug === "menu_link")!
     link.drafts = true
 
     expect(findRegistryError(config)).toContain(
-      'collection "settings_link": admin "edit" "drawer" takes no "drafts: true"'
+      'collection "menu_link": admin "edit" "drawer" takes no "drafts: true"'
     )
   })
 
@@ -258,7 +271,7 @@ describe("prepareRegistry", () => {
     }
 
     expect(findRegistryError(config)).toContain(
-      'collection "recipe": admin "edit" "drawer" cannot have areas'
+      'collection "post": admin "edit" "drawer" cannot have areas'
     )
   })
 
@@ -270,7 +283,7 @@ describe("prepareRegistry", () => {
     }
 
     expect(findRegistryError(config)).toContain(
-      'collection "tag": admin "edit" needs "page" or "drawer"'
+      'collection "post_tag": admin "edit" needs "page" or "drawer"'
     )
   })
 
@@ -278,17 +291,17 @@ describe("prepareRegistry", () => {
     "refuses a singleton with a table, its edit mode %s",
     (edit) => {
       const config = buildTestConfig()
-      const settings = config.collections.find(
-        ({ slug }) => slug === "settings"
+      const siteSettings = config.collections.find(
+        ({ slug }) => slug === "site_settings"
       )!
-      settings.admin = {
-        ...settings.admin,
+      siteSettings.admin = {
+        ...siteSettings.admin,
         edit,
         table: { columns: [{ field: "title" }] },
       }
 
       expect(findRegistryError(config)).toContain(
-        'collection "settings": a singleton takes no admin "table", as it has no table'
+        'collection "site_settings": a singleton takes no admin "table", as it has no table'
       )
     }
   )
@@ -297,12 +310,14 @@ describe("prepareRegistry", () => {
     "edits a singleton in %s mode when its config names it",
     (edit) => {
       const config = buildTestConfig()
-      const settings = config.collections.find(
-        ({ slug }) => slug === "settings"
+      const siteSettings = config.collections.find(
+        ({ slug }) => slug === "site_settings"
       )!
-      settings.admin = { ...settings.admin, edit }
+      siteSettings.admin = { ...siteSettings.admin, edit }
 
-      expect(prepareRegistry(config).collections.settings.admin.edit).toBe(edit)
+      expect(prepareRegistry(config).collections.site_settings.admin.edit).toBe(
+        edit
+      )
     }
   )
 
@@ -312,10 +327,14 @@ describe("prepareRegistry", () => {
       useAsTitle: "title",
       sections: config.collections[0].admin.sections,
     }
-    const { recipe, tag, settings } = prepareRegistry(config).collections
+    const {
+      post,
+      post_tag: tag,
+      site_settings: siteSettings,
+    } = prepareRegistry(config).collections
 
-    expect(recipe.admin.edit).toBe("page")
-    expect(recipe.admin.table).toEqual({
+    expect(post.admin.edit).toBe("page")
+    expect(post.admin.table).toEqual({
       columns: [
         { field: "title" },
         { system: "mostra_status" },
@@ -325,8 +344,8 @@ describe("prepareRegistry", () => {
     expect(tag.admin.table).toEqual({
       columns: [{ field: "name" }, { system: "updated_at" }],
     })
-    expect(settings.admin).not.toHaveProperty("table", expect.anything())
-    expect(settings.admin.edit).toBe("drawer")
+    expect(siteSettings.admin).not.toHaveProperty("table", expect.anything())
+    expect(siteSettings.admin.edit).toBe("drawer")
   })
 
   it("titles the default table's rows by their id without useAsTitle", () => {
@@ -335,7 +354,7 @@ describe("prepareRegistry", () => {
       sections: config.collections[0].admin.sections,
     }
 
-    expect(prepareRegistry(config).collections.recipe.admin.table).toEqual({
+    expect(prepareRegistry(config).collections.post.admin.table).toEqual({
       columns: [
         { system: "id" },
         { system: "mostra_status" },
@@ -350,7 +369,7 @@ describe("prepareRegistry", () => {
       sections: config.collections[0].admin.sections,
       table: {
         columns: [
-          { field: "difficulty", label: ({ t }) => t("recipe.difficulty") },
+          { field: "layout", label: ({ t }) => t("post.layout") },
           { system: "updated_at", label: "Changed" },
         ],
         defaultSort: { column: "updated_at", direction: "desc" },
@@ -358,13 +377,13 @@ describe("prepareRegistry", () => {
       },
     }
 
-    expect(prepareRegistry(config).collections.recipe.admin.table).toEqual({
+    expect(prepareRegistry(config).collections.post.admin.table).toEqual({
       columns: [
         {
-          field: "difficulty",
+          field: "layout",
           label: {
             type: "translation",
-            key: "recipe.difficulty",
+            key: "post.layout",
             ns: "cms-test",
           },
         },
@@ -381,33 +400,33 @@ describe("prepareRegistry", () => {
     config.collections[1].drafts = true
 
     expect(findRegistryError(config)).toContain(
-      'collection "tag": a singleton takes no "drafts: true"'
+      'collection "post_tag": a singleton takes no "drafts: true"'
     )
   })
 
   it.each([
     ["title", "text"],
-    ["servings", "number"],
-    ["vegan", "boolean"],
-    ["cooked_at", "date"],
-    ["difficulty", "select"],
-    ["labels", "text_list"],
+    ["reading_time", "number"],
+    ["featured", "boolean"],
+    ["published_on", "date"],
+    ["layout", "select"],
+    ["keywords", "text_list"],
     ["slug", "slug"],
     ["cover", "media"],
   ])("maps %s to the %s kind", (name, kind) => {
-    const { fields } = prepareRegistry(buildTestConfig()).collections.recipe
+    const { fields } = prepareRegistry(buildTestConfig()).collections.post
 
     expect(fields.find((field) => field.name === name)?.kind).toBe(kind)
   })
 
   it("works out from the schemas when a field must be filled", () => {
-    const { fields } = prepareRegistry(buildTestConfig()).collections.recipe
+    const { fields } = prepareRegistry(buildTestConfig()).collections.post
     const findRequiredMode = (name: string) =>
       fields.find((field) => field.name === name)?.required
 
     expect(findRequiredMode("notes")).toBe("always")
     expect(findRequiredMode("title")).toBe("publish")
-    expect(findRequiredMode("servings")).toBeUndefined()
+    expect(findRequiredMode("reading_time")).toBeUndefined()
   })
 
   it("makes a field required always when its every-save schema refuses an empty value", () => {
@@ -419,7 +438,7 @@ describe("prepareRegistry", () => {
       serverPublishValidation: z.string(),
     }
 
-    const { fields } = prepareRegistry(config).collections.recipe
+    const { fields } = prepareRegistry(config).collections.post
 
     expect(fields.find(({ name }) => name === "title")?.required).toBe("always")
   })
@@ -432,7 +451,7 @@ describe("prepareRegistry", () => {
       serverValidation: z.string().max(70).nullish(),
     }
 
-    const { fields } = prepareRegistry(config).collections.recipe
+    const { fields } = prepareRegistry(config).collections.post
 
     expect(fields.find(({ name }) => name === "title")).not.toHaveProperty(
       "required"
@@ -452,15 +471,15 @@ describe("prepareRegistry", () => {
 
   it("makes a nullable column required always when its field's schema says so", () => {
     const config = buildTestConfig()
-    config.collections[0].fields!.servings = {
+    config.collections[0].fields!.reading_time = {
       type: "number",
-      label: "Servings",
+      label: "Reading time",
       serverValidation: z.number(),
     }
 
-    const { fields } = prepareRegistry(config).collections.recipe
+    const { fields } = prepareRegistry(config).collections.post
 
-    expect(fields.find(({ name }) => name === "servings")?.required).toBe(
+    expect(fields.find(({ name }) => name === "reading_time")?.required).toBe(
       "always"
     )
   })
@@ -468,7 +487,7 @@ describe("prepareRegistry", () => {
   it("tells a slug built by normalizeSlug from one built by its own transform", () => {
     const config = buildTestConfig()
     const findSlugTransform = () =>
-      prepareRegistry(config).collections.recipe.fields.find(
+      prepareRegistry(config).collections.post.fields.find(
         ({ name }) => name === "slug"
       )?.transform
 
@@ -489,7 +508,7 @@ describe("prepareRegistry", () => {
     const { notes, ...rest } = config.collections[0].fields!
     config.collections[0].fields = { notes, ...rest }
 
-    const names = prepareRegistry(config).collections.recipe.fields.map(
+    const names = prepareRegistry(config).collections.post.fields.map(
       ({ name }) => name
     )
 
@@ -497,45 +516,48 @@ describe("prepareRegistry", () => {
       "notes",
       "title",
       "slug",
-      "servings",
-      "vegan",
-      "cooked_at",
-      "difficulty",
+      "reading_time",
+      "featured",
+      "published_on",
+      "layout",
       "status",
-      "labels",
+      "keywords",
       "cover",
       "gallery",
-      "summary",
-      "related_recipe_id",
+      "body",
+      "related_post_id",
       "tag_ids",
+      "author_id",
+      "excerpt",
+      "product_ids",
     ])
   })
 
   it("makes no field of a column the config does not list", () => {
     const config = buildTestConfig()
-    delete config.collections[0].fields!.servings
-    const recipeSection = config.collections[0].admin
+    delete config.collections[0].fields!.reading_time
+    const postSection = config.collections[0].admin
       .sections[0] as LayoutSectionConfig
-    recipeSection.fields = recipeSection.fields.filter(
-      (item) => item !== "servings"
+    postSection.fields = postSection.fields.filter(
+      (item) => item !== "reading_time"
     )
 
-    const names = prepareRegistry(config).collections.recipe.fields.map(
+    const names = prepareRegistry(config).collections.post.fields.map(
       ({ name }) => name
     )
 
-    expect(names).not.toContain("servings")
+    expect(names).not.toContain("reading_time")
     expect(names).not.toContain("extra")
   })
 
   it("accepts a json metadata column and keeps it out of the fields", () => {
-    const { fields } = prepareRegistry(buildTestConfig()).collections.recipe
+    const { fields } = prepareRegistry(buildTestConfig()).collections.post
 
     expect(fields.map(({ name }) => name)).not.toContain("metadata")
   })
 
   it("takes each field's type, label and options from its config", () => {
-    const { fields } = prepareRegistry(buildTestConfig()).collections.recipe
+    const { fields } = prepareRegistry(buildTestConfig()).collections.post
     const findField = (name: string) =>
       fields.find((each) => each.name === name)
 
@@ -547,11 +569,11 @@ describe("prepareRegistry", () => {
       kind: "text",
       input: "textarea",
     })
-    expect(findField("difficulty")).toMatchObject({
+    expect(findField("layout")).toMatchObject({
       kind: "select",
       options: [
-        { value: "easy", label: "Easy" },
-        { value: "hard", label: "Hard" },
+        { value: "standard", label: "Standard" },
+        { value: "wide", label: "Wide" },
       ],
     })
   })
@@ -563,7 +585,7 @@ describe("prepareRegistry", () => {
       label: "Cover",
       options: { hook: "covers" },
     }
-    const { fields } = prepareRegistry(config).collections.recipe
+    const { fields } = prepareRegistry(config).collections.post
     const findField = (name: string) =>
       fields.find((each) => each.name === name)
 
@@ -575,7 +597,7 @@ describe("prepareRegistry", () => {
       kind: "combobox",
       clearable: true,
     })
-    expect(findField("difficulty")).toMatchObject({ clearable: false })
+    expect(findField("layout")).toMatchObject({ clearable: false })
   })
 
   it("takes from the config that a field cannot be emptied", () => {
@@ -588,7 +610,7 @@ describe("prepareRegistry", () => {
     }
 
     expect(
-      prepareRegistry(config).collections.recipe.fields.find(
+      prepareRegistry(config).collections.post.fields.find(
         ({ name }) => name === "cover"
       )
     ).toMatchObject({ clearable: false })
@@ -603,7 +625,7 @@ describe("prepareRegistry", () => {
     }
 
     expect(
-      prepareRegistry(config).collections.recipe.fields.find(
+      prepareRegistry(config).collections.post.fields.find(
         ({ name }) => name === "cover"
       )
     ).toMatchObject({ kind: "combobox", options: { hook: "covers" } })
@@ -618,7 +640,7 @@ describe("prepareRegistry", () => {
     }
 
     expect(
-      prepareRegistry(config).collections.recipe.fields.find(
+      prepareRegistry(config).collections.post.fields.find(
         ({ name }) => name === "cover"
       )
     ).toMatchObject({ kind: "combobox", options: { hook: "mostra:products" } })
@@ -626,9 +648,9 @@ describe("prepareRegistry", () => {
 
   it("keeps a combobox of several values on an array column, with its max", () => {
     const config = buildTestConfig()
-    config.collections[0].fields!.labels = {
+    config.collections[0].fields!.keywords = {
       type: "combobox",
-      label: "Labels",
+      label: "Keywords",
       multiple: true,
       max: 3,
       options: [
@@ -638,8 +660,8 @@ describe("prepareRegistry", () => {
     }
 
     expect(
-      prepareRegistry(config).collections.recipe.fields.find(
-        ({ name }) => name === "labels"
+      prepareRegistry(config).collections.post.fields.find(
+        ({ name }) => name === "keywords"
       )
     ).toMatchObject({ kind: "combobox", multiple: true, max: 3 })
   })
@@ -663,34 +685,34 @@ describe("prepareRegistry", () => {
 
   it("keeps the options a combobox on an enum column lists", () => {
     const config = buildTestConfig()
-    config.collections[0].fields!.difficulty = {
+    config.collections[0].fields!.layout = {
       type: "combobox",
-      label: "Difficulty",
-      options: [{ value: "easy", label: "Easy" }],
-      defaultValue: "easy",
+      label: "Layout",
+      options: [{ value: "standard", label: "Standard" }],
+      defaultValue: "standard",
     }
 
     expect(
-      prepareRegistry(config).collections.recipe.fields.find(
-        ({ name }) => name === "difficulty"
+      prepareRegistry(config).collections.post.fields.find(
+        ({ name }) => name === "layout"
       )
     ).toMatchObject({
       kind: "combobox",
-      options: [{ value: "easy", label: "Easy" }],
+      options: [{ value: "standard", label: "Standard" }],
     })
   })
 
   it("takes a field's description from its admin hints", () => {
     const config = buildTestConfig()
-    config.collections[0].fields!.servings = {
+    config.collections[0].fields!.reading_time = {
       type: "number",
-      label: "Servings",
+      label: "Reading time",
       admin: { description: "How many people it feeds" },
     }
 
     expect(
-      prepareRegistry(config).collections.recipe.fields.find(
-        ({ name }) => name === "servings"
+      prepareRegistry(config).collections.post.fields.find(
+        ({ name }) => name === "reading_time"
       )?.description
     ).toBe("How many people it feeds")
   })
@@ -705,19 +727,19 @@ describe("prepareRegistry", () => {
     }
 
     expect(
-      prepareRegistry(config).collections.recipe.fields.find(
+      prepareRegistry(config).collections.post.fields.find(
         ({ name }) => name === "notes"
       )
     ).toMatchObject({ recommendedLength: 160, placeholderFrom: "title" })
   })
 
   it("records the scalar columns, CMS and system ones included", () => {
-    const { columns } = prepareRegistry(buildTestConfig()).collections.recipe
+    const { columns } = prepareRegistry(buildTestConfig()).collections.post
 
     expect(columns).toEqual(
       expect.arrayContaining(["title", "mostra_status", "updated_at"])
     )
-    for (const name of ["extra", "metadata", "labels", "mostra_areas"]) {
+    for (const name of ["extra", "metadata", "keywords", "mostra_areas"]) {
       expect(columns).not.toContain(name)
     }
   })
@@ -744,33 +766,41 @@ describe("prepareRegistry", () => {
 
   it("records the form's sections, in the main column unless placed on the side", () => {
     const config = buildTestConfig()
-    const rest = buildRestSection(config, ["servings", "cooked_at", "labels"])
+    const rest = buildRestSection(config, [
+      "reading_time",
+      "published_on",
+      "keywords",
+    ])
     config.collections[0].admin = {
       sections: [
-        { key: "cooking", label: "Cooking", fields: ["servings", "cooked_at"] },
         {
-          key: "labels",
-          label: "Labels",
-          fields: ["labels"],
+          key: "writing",
+          label: "Writing",
+          fields: ["reading_time", "published_on"],
+        },
+        {
+          key: "keywords",
+          label: "Keywords",
+          fields: ["keywords"],
           position: "side",
         },
         rest,
       ],
     }
 
-    expect(prepareRegistry(config).collections.recipe.admin.sections).toEqual([
+    expect(prepareRegistry(config).collections.post.admin.sections).toEqual([
       {
-        key: "cooking",
-        label: "Cooking",
-        fields: ["servings", "cooked_at"],
+        key: "writing",
+        label: "Writing",
+        fields: ["reading_time", "published_on"],
         position: "main",
         edit: "page",
         sharesPage: false,
       },
       {
-        key: "labels",
-        label: "Labels",
-        fields: ["labels"],
+        key: "keywords",
+        label: "Keywords",
+        fields: ["keywords"],
         position: "side",
         edit: "page",
         sharesPage: false,
@@ -782,32 +812,30 @@ describe("prepareRegistry", () => {
   it("records a section's groups and rows as the config writes them", () => {
     const config = buildTestConfig()
     const fields: LayoutItemConfig[] = [
-      { type: "row", fields: ["servings", "cooked_at"] },
+      { type: "row", fields: ["reading_time", "published_on"] },
       {
         type: "group",
         label: "Cover",
-        description: "Shown above the recipe",
-        fields: ["cover", { type: "row", fields: ["vegan", "labels"] }],
+        description: "Shown above the post",
+        fields: ["cover", { type: "row", fields: ["featured", "keywords"] }],
       },
     ]
     config.collections[0].admin = {
       sections: [
-        { key: "cooking", label: "Cooking", fields },
+        { key: "writing", label: "Writing", fields },
         buildRestSection(config, [
-          "servings",
-          "cooked_at",
+          "reading_time",
+          "published_on",
           "cover",
-          "vegan",
-          "labels",
+          "featured",
+          "keywords",
         ]),
       ],
     }
 
-    expect(
-      prepareRegistry(config).collections.recipe.admin.sections[0]
-    ).toEqual({
-      key: "cooking",
-      label: "Cooking",
+    expect(prepareRegistry(config).collections.post.admin.sections[0]).toEqual({
+      key: "writing",
+      label: "Writing",
       fields,
       position: "main",
       edit: "page",
@@ -821,16 +849,19 @@ describe("prepareRegistry", () => {
       {
         type: "tabs",
         tabs: [
-          { label: "Basics", fields: ["servings", "cooked_at"] },
+          { label: "Basics", fields: ["reading_time", "published_on"] },
           {
             label: "Cover",
-            description: "Shown above the recipe",
+            description: "Shown above the post",
             fields: [
               {
                 type: "collapsible",
                 label: "Image",
                 initCollapsed: true,
-                fields: ["cover", { type: "row", fields: ["vegan", "labels"] }],
+                fields: [
+                  "cover",
+                  { type: "row", fields: ["featured", "keywords"] },
+                ],
               },
             ],
           },
@@ -839,22 +870,20 @@ describe("prepareRegistry", () => {
     ]
     config.collections[0].admin = {
       sections: [
-        { key: "cooking", label: "Cooking", fields },
+        { key: "writing", label: "Writing", fields },
         buildRestSection(config, [
-          "servings",
-          "cooked_at",
+          "reading_time",
+          "published_on",
           "cover",
-          "vegan",
-          "labels",
+          "featured",
+          "keywords",
         ]),
       ],
     }
 
-    expect(
-      prepareRegistry(config).collections.recipe.admin.sections[0]
-    ).toEqual({
-      key: "cooking",
-      label: "Cooking",
+    expect(prepareRegistry(config).collections.post.admin.sections[0]).toEqual({
+      key: "writing",
+      label: "Writing",
       fields,
       position: "main",
       edit: "page",
@@ -867,27 +896,25 @@ describe("prepareRegistry", () => {
     const fields: LayoutItemConfig[] = [
       {
         type: "group",
-        label: "Kitchen",
+        label: "Editorial",
         fields: [{ type: "component", component: "swatch", fields: ["title"] }],
       },
       {
         type: "component",
         component: "pair",
-        fields: { amount: "servings", plant: "vegan" },
+        fields: { minutes: "reading_time", highlight: "featured" },
       },
     ]
     config.collections[0].admin = {
       sections: [
-        { key: "cooking", label: "Cooking", fields },
-        buildRestSection(config, ["title", "servings", "vegan"]),
+        { key: "writing", label: "Writing", fields },
+        buildRestSection(config, ["title", "reading_time", "featured"]),
       ],
     }
 
-    expect(
-      prepareRegistry(config).collections.recipe.admin.sections[0]
-    ).toEqual({
-      key: "cooking",
-      label: "Cooking",
+    expect(prepareRegistry(config).collections.post.admin.sections[0]).toEqual({
+      key: "writing",
+      label: "Writing",
       fields,
       position: "main",
       edit: "page",
@@ -900,13 +927,13 @@ describe("prepareRegistry", () => {
     const buildComponentNode = (fields: string[]) =>
       ({ type: "component", component: "pair", fields }) as const
     const fields: LayoutItemConfig[] = [
-      buildComponentNode(["title", "servings"]),
+      buildComponentNode(["title", "reading_time"]),
       {
         type: "tabs",
         tabs: [
           {
-            label: "Kitchen",
-            fields: [buildComponentNode(["vegan", "difficulty"])],
+            label: "Editorial",
+            fields: [buildComponentNode(["featured", "layout"])],
           },
           {
             label: "More",
@@ -914,7 +941,7 @@ describe("prepareRegistry", () => {
               {
                 type: "collapsible",
                 label: "Notes",
-                fields: [buildComponentNode(["notes", "labels"])],
+                fields: [buildComponentNode(["notes", "keywords"])],
               },
             ],
           },
@@ -923,23 +950,21 @@ describe("prepareRegistry", () => {
     ]
     config.collections[0].admin = {
       sections: [
-        { key: "cooking", label: "Cooking", fields },
+        { key: "writing", label: "Writing", fields },
         buildRestSection(config, [
           "title",
-          "servings",
-          "vegan",
-          "difficulty",
+          "reading_time",
+          "featured",
+          "layout",
           "notes",
-          "labels",
+          "keywords",
         ]),
       ],
     }
 
-    expect(
-      prepareRegistry(config).collections.recipe.admin.sections[0]
-    ).toEqual({
-      key: "cooking",
-      label: "Cooking",
+    expect(prepareRegistry(config).collections.post.admin.sections[0]).toEqual({
+      key: "writing",
+      label: "Writing",
       fields,
       position: "main",
       edit: "page",
@@ -950,7 +975,7 @@ describe("prepareRegistry", () => {
   it("locks a slug on the document page unless its field turns the lock off", () => {
     const config = buildTestConfig()
     const findLockOnEdit = () =>
-      prepareRegistry(config).collections.recipe.fields.find(
+      prepareRegistry(config).collections.post.fields.find(
         ({ name }) => name === "slug"
       )?.lockOnEdit
 
@@ -1023,10 +1048,10 @@ describe("prepareRegistry", () => {
       (config) => {
         config.collections[0].admin = {
           sections: config.collections[0].admin.sections,
-          table: { columns: [{ field: "labels" }] },
+          table: { columns: [{ field: "keywords" }] },
         }
       },
-      'admin "table" column [0] "field" "labels" is not a scalar column',
+      'admin "table" column [0] "field" "keywords" is not a scalar column',
     ],
     [
       "an unknown system column",
@@ -1121,12 +1146,12 @@ describe("prepareRegistry", () => {
       (config) => {
         config.collections[0].admin = {
           sections: [
-            { key: "cooking", label: "Cooking", fields: ["servings"] },
-            { key: "serving", label: "Serving", fields: ["servings"] },
+            { key: "writing", label: "Writing", fields: ["reading_time"] },
+            { key: "reading", label: "Reading", fields: ["reading_time"] },
           ],
         }
       },
-      '"servings" is in more than one admin section',
+      '"reading_time" is in more than one admin section',
     ],
     [
       "a section without fields",
@@ -1143,14 +1168,14 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 {
                   type: "group",
                   label: "Outer",
                   fields: [
-                    { type: "group", label: "Inner", fields: ["servings"] },
+                    { type: "group", label: "Inner", fields: ["reading_time"] },
                   ],
                 },
               ] as unknown as LayoutItemConfig[],
@@ -1158,7 +1183,7 @@ describe("prepareRegistry", () => {
           ],
         }
       },
-      'admin section "Cooking": a group cannot sit in a group',
+      'admin section "Writing": a group cannot sit in a group',
     ],
     [
       "a group in a row",
@@ -1166,14 +1191,14 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 {
                   type: "row",
                   fields: [
-                    "servings",
-                    { type: "group", label: "Inner", fields: ["vegan"] },
+                    "reading_time",
+                    { type: "group", label: "Inner", fields: ["featured"] },
                   ],
                 },
               ] as unknown as LayoutItemConfig[],
@@ -1181,7 +1206,7 @@ describe("prepareRegistry", () => {
           ],
         }
       },
-      'admin section "Cooking": a group cannot sit in a row',
+      'admin section "Writing": a group cannot sit in a row',
     ],
     [
       "a row of one field",
@@ -1189,14 +1214,14 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
-              fields: [{ type: "row", fields: ["servings"] }],
+              key: "writing",
+              label: "Writing",
+              fields: [{ type: "row", fields: ["reading_time"] }],
             },
           ],
         }
       },
-      'admin section "Cooking": a row needs at least two fields',
+      'admin section "Writing": a row needs at least two fields',
     ],
     [
       "a group without fields",
@@ -1204,14 +1229,14 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [{ type: "group", label: "Cover", fields: [] }],
             },
           ],
         }
       },
-      'admin section "Cooking": a group "Cover" lists no fields',
+      'admin section "Writing": a group "Cover" lists no fields',
     ],
     [
       "a JS config's row without fields",
@@ -1219,14 +1244,14 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [{ type: "row" }] as unknown as LayoutItemConfig[],
             },
           ],
         }
       },
-      'admin section "Cooking": a row needs at least two fields',
+      'admin section "Writing": a row needs at least two fields',
     ],
     [
       "a JS config's group without fields",
@@ -1251,8 +1276,8 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 {
                   type: "tabs",
@@ -1263,13 +1288,13 @@ describe("prepareRegistry", () => {
                         {
                           type: "tabs",
                           tabs: [
-                            { label: "C", fields: ["servings"] },
-                            { label: "D", fields: ["vegan"] },
+                            { label: "C", fields: ["reading_time"] },
+                            { label: "D", fields: ["featured"] },
                           ],
                         },
                       ],
                     },
-                    { label: "B", fields: ["cooked_at"] },
+                    { label: "B", fields: ["published_on"] },
                   ],
                 },
               ] as unknown as LayoutItemConfig[],
@@ -1277,7 +1302,7 @@ describe("prepareRegistry", () => {
           ],
         }
       },
-      'admin section "Cooking": tabs cannot sit in a tab',
+      'admin section "Writing": tabs cannot sit in a tab',
     ],
     [
       "a collapsible in a collapsible",
@@ -1285,8 +1310,8 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 {
                   type: "collapsible",
@@ -1295,7 +1320,7 @@ describe("prepareRegistry", () => {
                     {
                       type: "collapsible",
                       label: "Inner",
-                      fields: ["servings"],
+                      fields: ["reading_time"],
                     },
                   ],
                 },
@@ -1304,7 +1329,7 @@ describe("prepareRegistry", () => {
           ],
         }
       },
-      'admin section "Cooking": a collapsible cannot sit in a collapsible',
+      'admin section "Writing": a collapsible cannot sit in a collapsible',
     ],
     [
       "tabs in a group",
@@ -1312,8 +1337,8 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 {
                   type: "group",
@@ -1322,8 +1347,8 @@ describe("prepareRegistry", () => {
                     {
                       type: "tabs",
                       tabs: [
-                        { label: "A", fields: ["servings"] },
-                        { label: "B", fields: ["vegan"] },
+                        { label: "A", fields: ["reading_time"] },
+                        { label: "B", fields: ["featured"] },
                       ],
                     },
                   ],
@@ -1333,7 +1358,7 @@ describe("prepareRegistry", () => {
           ],
         }
       },
-      'admin section "Cooking": tabs cannot sit in a group',
+      'admin section "Writing": tabs cannot sit in a group',
     ],
     [
       "a component node in a row",
@@ -1341,8 +1366,8 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 {
                   type: "row",
@@ -1351,7 +1376,7 @@ describe("prepareRegistry", () => {
                     {
                       type: "component",
                       component: "pair",
-                      fields: ["servings", "vegan"],
+                      fields: ["reading_time", "featured"],
                     },
                   ],
                 },
@@ -1360,7 +1385,7 @@ describe("prepareRegistry", () => {
           ],
         }
       },
-      'admin section "Cooking": a component cannot sit in a row',
+      'admin section "Writing": a component cannot sit in a row',
     ],
     [
       "a group in a component node",
@@ -1368,15 +1393,15 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 {
                   type: "component",
                   component: "pair",
                   fields: [
-                    "servings",
-                    { type: "group", label: "Inner", fields: ["vegan"] },
+                    "reading_time",
+                    { type: "group", label: "Inner", fields: ["featured"] },
                   ],
                 },
               ] as unknown as LayoutItemConfig[],
@@ -1384,7 +1409,7 @@ describe("prepareRegistry", () => {
           ],
         }
       },
-      'admin section "Cooking": a group cannot sit in a component',
+      'admin section "Writing": a group cannot sit in a component',
     ],
     [
       "a component node in a component node",
@@ -1392,8 +1417,8 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 {
                   type: "component",
@@ -1403,7 +1428,7 @@ describe("prepareRegistry", () => {
                     {
                       type: "component",
                       component: "inner",
-                      fields: ["servings", "vegan"],
+                      fields: ["reading_time", "featured"],
                     },
                   ],
                 },
@@ -1412,7 +1437,7 @@ describe("prepareRegistry", () => {
           ],
         }
       },
-      'admin section "Cooking": a component cannot sit in a component',
+      'admin section "Writing": a component cannot sit in a component',
     ],
     [
       "a component node mapping an empty key",
@@ -1420,20 +1445,20 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 {
                   type: "component",
                   component: "pair",
-                  fields: { " ": "servings" },
+                  fields: { " ": "reading_time" },
                 },
               ] as unknown as LayoutItemConfig[],
             },
           ],
         }
       },
-      'admin section "Cooking": component "pair" maps each key it reads to a field name',
+      'admin section "Writing": component "pair" maps each key it reads to a field name',
     ],
     [
       "a component node naming a field twice",
@@ -1441,20 +1466,20 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 {
                   type: "component",
                   component: "pair",
-                  fields: ["servings", "servings"],
+                  fields: ["reading_time", "reading_time"],
                 },
               ] as unknown as LayoutItemConfig[],
             },
           ],
         }
       },
-      'admin section "Cooking": component "pair" names "servings" twice',
+      'admin section "Writing": component "pair" names "reading_time" twice',
     ],
     [
       "a component node with no fields",
@@ -1462,8 +1487,8 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 { type: "component", component: "pair", fields: [] },
               ] as unknown as LayoutItemConfig[],
@@ -1471,7 +1496,7 @@ describe("prepareRegistry", () => {
           ],
         }
       },
-      'admin section "Cooking": component "pair" lists no fields',
+      'admin section "Writing": component "pair" lists no fields',
     ],
     [
       "a component node mapping a field not of the model",
@@ -1479,20 +1504,20 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 {
                   type: "component",
                   component: "pair",
-                  fields: { amount: "portions" },
+                  fields: { minutes: "duration" },
                 },
               ] as unknown as LayoutItemConfig[],
             },
           ],
         }
       },
-      'admin section "Cooking" names "portions", which is not an editable field',
+      'admin section "Writing" names "duration", which is not an editable field',
     ],
     [
       "a component node with an empty name",
@@ -1500,20 +1525,20 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 {
                   type: "component",
                   component: " ",
-                  fields: ["servings", "vegan"],
+                  fields: ["reading_time", "featured"],
                 },
               ] as unknown as LayoutItemConfig[],
             },
           ],
         }
       },
-      'admin section "Cooking": a component node needs the name of a registered component',
+      'admin section "Writing": a component node needs the name of a registered component',
     ],
     [
       "a component node owning a slug",
@@ -1521,8 +1546,8 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 {
                   type: "component",
@@ -1534,7 +1559,7 @@ describe("prepareRegistry", () => {
           ],
         }
       },
-      'admin section "Cooking": a component node cannot own the slug field "slug", as the CMS draws its input',
+      'admin section "Writing": a component node cannot own the slug field "slug", as the CMS draws its input',
     ],
     [
       "a component node owning a media field",
@@ -1542,8 +1567,8 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 {
                   type: "component",
@@ -1555,7 +1580,7 @@ describe("prepareRegistry", () => {
           ],
         }
       },
-      'admin section "Cooking": a component node cannot own the media field "cover", as the CMS draws its input',
+      'admin section "Writing": a component node cannot own the media field "cover", as the CMS draws its input',
     ],
     [
       "tabs of one tab",
@@ -1563,16 +1588,19 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
-                { type: "tabs", tabs: [{ label: "A", fields: ["servings"] }] },
+                {
+                  type: "tabs",
+                  tabs: [{ label: "A", fields: ["reading_time"] }],
+                },
               ] as unknown as LayoutItemConfig[],
             },
           ],
         }
       },
-      'admin section "Cooking": tabs need at least two tabs',
+      'admin section "Writing": tabs need at least two tabs',
     ],
     [
       "a JS config's tabs without tabs",
@@ -1580,14 +1608,14 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [{ type: "tabs" }] as unknown as LayoutItemConfig[],
             },
           ],
         }
       },
-      'admin section "Cooking": tabs need at least two tabs',
+      'admin section "Writing": tabs need at least two tabs',
     ],
     [
       "a tab without fields",
@@ -1595,13 +1623,13 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 {
                   type: "tabs",
                   tabs: [
-                    { label: "A", fields: ["servings"] },
+                    { label: "A", fields: ["reading_time"] },
                     { label: "Empty", fields: [] },
                   ],
                 },
@@ -1610,7 +1638,7 @@ describe("prepareRegistry", () => {
           ],
         }
       },
-      'admin section "Cooking": a tab "Empty" lists no fields',
+      'admin section "Writing": a tab "Empty" lists no fields',
     ],
     [
       "a collapsible without fields",
@@ -1618,8 +1646,8 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 { type: "collapsible", label: "Image", fields: [] },
               ] as unknown as LayoutItemConfig[],
@@ -1627,7 +1655,7 @@ describe("prepareRegistry", () => {
           ],
         }
       },
-      'admin section "Cooking": a collapsible "Image" lists no fields',
+      'admin section "Writing": a collapsible "Image" lists no fields',
     ],
     [
       "a tab naming a hidden field",
@@ -1635,13 +1663,13 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
                 {
                   type: "tabs",
                   tabs: [
-                    { label: "A", fields: ["servings"] },
+                    { label: "A", fields: ["reading_time"] },
                     { label: "B", fields: ["extra"] },
                   ],
                 },
@@ -1650,7 +1678,7 @@ describe("prepareRegistry", () => {
           ],
         }
       },
-      'admin section "Cooking" names "extra", which is not an editable field',
+      'admin section "Writing" names "extra", which is not an editable field',
     ],
     [
       "a group naming a hidden field",
@@ -1658,14 +1686,14 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [{ type: "group", label: "Cover", fields: ["extra"] }],
             },
           ],
         }
       },
-      'admin section "Cooking" names "extra", which is not an editable field',
+      'admin section "Writing" names "extra", which is not an editable field',
     ],
     [
       "a field in a row and outside it",
@@ -1673,17 +1701,17 @@ describe("prepareRegistry", () => {
         config.collections[0].admin = {
           sections: [
             {
-              key: "cooking",
-              label: "Cooking",
+              key: "writing",
+              label: "Writing",
               fields: [
-                "servings",
-                { type: "row", fields: ["servings", "cooked_at"] },
+                "reading_time",
+                { type: "row", fields: ["reading_time", "published_on"] },
               ],
             },
           ],
         }
       },
-      '"servings" is in more than one admin section',
+      '"reading_time" is in more than one admin section',
     ],
     [
       "a json column listed as a field",
@@ -1695,40 +1723,40 @@ describe("prepareRegistry", () => {
     [
       "a field without a label",
       (config) => {
-        config.collections[0].fields!.servings = { type: "number" } as never
+        config.collections[0].fields!.reading_time = { type: "number" } as never
       },
-      'field "servings" needs a label',
+      'field "reading_time" needs a label',
     ],
     [
       "a field of an unknown type",
       (config) => {
-        config.collections[0].fields!.servings = {
+        config.collections[0].fields!.reading_time = {
           type: "stepper",
-          label: "Servings",
+          label: "Reading time",
         } as never
       },
-      'field "servings" has the type "stepper", which is not a field type',
+      'field "reading_time" has the type "stepper", which is not a field type',
     ],
     [
       "a field type on a column of another kind",
       (config) => {
-        config.collections[0].fields!.servings = {
+        config.collections[0].fields!.reading_time = {
           type: "text",
-          label: "Servings",
+          label: "Reading time",
         }
       },
-      'field "servings" of type "text" cannot sit on a number column',
+      'field "reading_time" of type "text" cannot sit on a number column',
     ],
     [
       "a select without options",
       (config) => {
-        config.collections[0].fields!.difficulty = {
+        config.collections[0].fields!.layout = {
           type: "select",
-          label: "Difficulty",
+          label: "Layout",
           options: [],
         }
       },
-      'select "difficulty" needs options',
+      'select "layout" needs options',
     ],
     [
       "a select with an option of an empty value",
@@ -1738,7 +1766,7 @@ describe("prepareRegistry", () => {
           label: "Status",
           options: [
             { value: "", label: "None" },
-            { value: "tested", label: "Tested" },
+            { value: "reviewed", label: "Reviewed" },
           ],
         }
       },
@@ -1747,39 +1775,39 @@ describe("prepareRegistry", () => {
     [
       "a select repeating an option",
       (config) => {
-        config.collections[0].fields!.difficulty = {
+        config.collections[0].fields!.layout = {
           type: "select",
-          label: "Difficulty",
+          label: "Layout",
           options: [
-            { value: "easy", label: "Easy" },
-            { value: "easy", label: "Simple" },
+            { value: "standard", label: "Standard" },
+            { value: "standard", label: "Simple" },
           ],
         }
       },
-      'select "difficulty" repeats an option',
+      'select "layout" repeats an option',
     ],
     [
       "a select offering a value its enum column does not allow",
       (config) => {
-        config.collections[0].fields!.difficulty = {
+        config.collections[0].fields!.layout = {
           type: "select",
-          label: "Difficulty",
+          label: "Layout",
           options: [{ value: "medium", label: "Medium" }],
         }
       },
-      'select "difficulty" offers "medium", which its column does not allow',
+      'select "layout" offers "medium", which its column does not allow',
     ],
     [
       "a clearable select on a column that takes no null",
       (config) => {
-        config.collections[0].fields!.difficulty = {
+        config.collections[0].fields!.layout = {
           type: "select",
-          label: "Difficulty",
-          options: [{ value: "easy", label: "Easy" }],
+          label: "Layout",
+          options: [{ value: "standard", label: "Standard" }],
           admin: { clearable: true },
         }
       },
-      'select "difficulty" takes admin.clearable only on a nullable column',
+      'select "layout" takes admin.clearable only on a nullable column',
     ],
     [
       "a select taking its options from a hook",
@@ -1828,13 +1856,13 @@ describe("prepareRegistry", () => {
     [
       "a combobox taking its options from a hook on an enum column",
       (config) => {
-        config.collections[0].fields!.difficulty = {
+        config.collections[0].fields!.layout = {
           type: "combobox",
-          label: "Difficulty",
+          label: "Layout",
           options: { hook: "difficulties" },
         }
       },
-      'combobox "difficulty" takes its options from a hook, so its column must be text, not an enum',
+      'combobox "layout" takes its options from a hook, so its column must be text, not an enum',
     ],
     [
       "a combobox of several values on a text column",
@@ -1851,13 +1879,13 @@ describe("prepareRegistry", () => {
     [
       "a combobox of one value on an array column",
       (config) => {
-        config.collections[0].fields!.labels = {
+        config.collections[0].fields!.keywords = {
           type: "combobox",
-          label: "Labels",
-          options: { hook: "labels" },
+          label: "Keywords",
+          options: { hook: "keywords" },
         }
       },
-      'combobox "labels" holds several values only on an array column, with multiple: true, and one value on a text or an enum column',
+      'combobox "keywords" holds several values only on an array column, with multiple: true, and one value on a text or an enum column',
     ],
     [
       "a combobox with max but not multiple",
@@ -1874,15 +1902,15 @@ describe("prepareRegistry", () => {
     [
       "a combobox with a max that is not a positive whole number",
       (config) => {
-        config.collections[0].fields!.labels = {
+        config.collections[0].fields!.keywords = {
           type: "combobox",
-          label: "Labels",
+          label: "Keywords",
           multiple: true,
           max: 0,
-          options: { hook: "labels" },
+          options: { hook: "keywords" },
         }
       },
-      'combobox "labels" takes max as a positive whole number, only with multiple: true',
+      'combobox "keywords" takes max as a positive whole number, only with multiple: true',
     ],
     [
       "a CMS column listed as a field",
@@ -1911,7 +1939,7 @@ describe("prepareRegistry", () => {
           label: "Rank",
         }
       },
-      'block "step": "mostra_rank" is managed by the CMS, so it cannot be a field',
+      'block "card_grid": "mostra_rank" is managed by the CMS, so it cannot be a field',
     ],
     [
       "metadata listed as a field",
@@ -1933,13 +1961,13 @@ describe("prepareRegistry", () => {
     [
       "a slug field on a column that is not text",
       (config) => {
-        config.collections[0].fields!.servings = {
+        config.collections[0].fields!.reading_time = {
           type: "slug",
           label: "Slug",
           from: "title",
         }
       },
-      'slug "servings" needs a text column',
+      'slug "reading_time" needs a text column',
     ],
     [
       "a slug built from a column that is not text",
@@ -1947,10 +1975,10 @@ describe("prepareRegistry", () => {
         config.collections[0].fields!.slug = {
           type: "slug",
           label: "Slug",
-          from: "servings",
+          from: "reading_time",
         }
       },
-      'slug "slug" is built from "servings", which is not a text column',
+      'slug "slug" is built from "reading_time", which is not a text column',
     ],
     [
       "a column the database requires with a field required only at a publish",
@@ -1977,57 +2005,57 @@ describe("prepareRegistry", () => {
     [
       "a required key, which the schemas replaced",
       (config) => {
-        config.collections[0].fields!.servings = {
+        config.collections[0].fields!.reading_time = {
           type: "number",
-          label: "Servings",
+          label: "Reading time",
           required: "always",
         } as never
       },
-      'field "servings" takes no "required": its "serverValidation" or "serverPublishValidation" says whether it must be filled',
+      'field "reading_time" takes no "required": its "serverValidation" or "serverPublishValidation" says whether it must be filled',
     ],
     [
       "a publish schema that is not a Zod schema",
       (config) => {
-        config.collections[0].fields!.servings = {
+        config.collections[0].fields!.reading_time = {
           type: "number",
-          label: "Servings",
+          label: "Reading time",
           serverPublishValidation: { min: 1 } as never,
         }
       },
-      '"servings" has a "serverPublishValidation" that is not a Zod schema',
+      '"reading_time" has a "serverPublishValidation" that is not a Zod schema',
     ],
     [
       "a validation that is not a Zod schema",
       (config) => {
-        config.collections[0].fields!.servings = {
+        config.collections[0].fields!.reading_time = {
           type: "number",
-          label: "Servings",
+          label: "Reading time",
           serverValidation: { min: 1 } as never,
         }
       },
-      '"servings" has a "serverValidation" that is not a Zod schema',
+      '"reading_time" has a "serverValidation" that is not a Zod schema',
     ],
     [
       "a validation of another type than its field",
       (config) => {
-        config.collections[0].fields!.servings = {
+        config.collections[0].fields!.reading_time = {
           type: "number",
-          label: "Servings",
+          label: "Reading time",
           serverValidation: z.string(),
         }
       },
-      '"servings" is a number field, so its "serverValidation" must describe a number',
+      '"reading_time" is a number field, so its "serverValidation" must describe a number',
     ],
     [
       "a date's validation describing a Date, which reaches it as text",
       (config) => {
-        config.collections[0].fields!.cooked_at = {
+        config.collections[0].fields!.published_on = {
           type: "date",
-          label: "Cooked at",
+          label: "Published on",
           serverValidation: z.date(),
         }
       },
-      '"cooked_at" is a date field, so its "serverValidation" must describe a string',
+      '"published_on" is a date field, so its "serverValidation" must describe a string',
     ],
     [
       "a list's validation describing one value",
@@ -2058,14 +2086,14 @@ describe("prepareRegistry", () => {
       (config) => {
         delete (config.collections[0] as { labels?: unknown }).labels
       },
-      'collection "recipe": "labels" needs a singular and a plural',
+      'collection "post": "labels" needs a singular and a plural',
     ],
     [
       "a block type without labels, as a JS config can leave them out",
       (config) => {
         delete (config.blocks![0] as { labels?: unknown }).labels
       },
-      'block "step": "labels" needs a singular and a plural',
+      'block "card_grid": "labels" needs a singular and a plural',
     ],
     [
       "a transform that is not a function",
@@ -2098,10 +2126,10 @@ describe("prepareRegistry", () => {
           type: "textarea",
           label: "Notes",
           serverValidation: z.string(),
-          admin: { placeholderFrom: "servings" },
+          admin: { placeholderFrom: "reading_time" },
         }
       },
-      'field "notes" takes its placeholder from "servings", which is not another text field',
+      'field "notes" takes its placeholder from "reading_time", which is not another text field',
     ],
     [
       "a placeholder taken from the field itself",
@@ -2119,28 +2147,28 @@ describe("prepareRegistry", () => {
       "an id prefix used by another collection",
       (config) => {
         config.collections.push({
-          slug: "dish",
-          model: defineDocumentModel("test_dish", { prefix: "trec" }),
-          labels: { singular: "Dish", plural: "Dishes" },
+          slug: "article",
+          model: defineDocumentModel("test_article", { prefix: "tpost" }),
+          labels: { singular: "Article", plural: "Articles" },
           fields: { title: { type: "text", label: "Title" } },
           admin: buildOneSectionAdmin(["title"]),
         })
       },
-      'collection "dish": id prefix "trec" is already used by collection "recipe"',
+      'collection "article": id prefix "tpost" is already used by collection "post"',
     ],
     [
       "a model's rule that is not a Zod schema",
       (config) => {
         config.collections[0].serverValidation = { title: "required" } as never
       },
-      'collection "recipe": "serverValidation" is not a Zod schema',
+      'collection "post": "serverValidation" is not a Zod schema',
     ],
     [
       "a model's rule that is no object",
       (config) => {
         config.collections[0].serverPublishValidation = z.string() as never
       },
-      'collection "recipe": "serverPublishValidation" must be a z.object() of the model\'s fields, without a transform or a preprocess around it',
+      'collection "post": "serverPublishValidation" must be a z.object() of the model\'s fields, without a transform or a preprocess around it',
     ],
     [
       "a model's rule with a transform around its object",
@@ -2149,17 +2177,17 @@ describe("prepareRegistry", () => {
           .object({ title: z.string().nullable() })
           .transform((values) => values) as never
       },
-      'collection "recipe": "serverValidation" must be a z.object() of the model\'s fields, without a transform or a preprocess around it',
+      'collection "post": "serverValidation" must be a z.object() of the model\'s fields, without a transform or a preprocess around it',
     ],
     [
       "a block's rule with a preprocess around its object",
       (config) => {
         config.blocks![0].serverValidation = z.preprocess(
           (values) => values,
-          z.object({ heading: z.string().nullable() })
+          z.object({ title: z.string().nullable() })
         ) as never
       },
-      'block "step": "serverValidation" must be a z.object() of the model\'s fields, without a transform or a preprocess around it',
+      'block "card_grid": "serverValidation" must be a z.object() of the model\'s fields, without a transform or a preprocess around it',
     ],
     [
       "a model's rule naming a key that is no field",
@@ -2168,7 +2196,7 @@ describe("prepareRegistry", () => {
           titel: z.string().nullable(),
         })
       },
-      'collection "recipe": "serverValidation" names "titel", which is no field of the model',
+      'collection "post": "serverValidation" names "titel", which is no field of the model',
     ],
     [
       "a block's rule naming a key that is no field",
@@ -2177,7 +2205,7 @@ describe("prepareRegistry", () => {
           caption: z.string().nullable(),
         })
       },
-      'block "callout": "serverPublishValidation" names "caption", which is no field of the model',
+      'block "image_text": "serverPublishValidation" names "caption", which is no field of the model',
     ],
   ])("refuses %s", (_name, breakConfig, expected) => {
     const config = buildTestConfig()
@@ -2198,7 +2226,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
     const formatCustomSlug = (text: string) => `custom-${text.length}`
     const config = buildTestConfig()
 
-    expect(prepareRegistry(config).collections.recipe.slugTransforms).toEqual({
+    expect(prepareRegistry(config).collections.post.slugTransforms).toEqual({
       slug: normalizeSlug,
     })
 
@@ -2209,7 +2237,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
       serverTransform: formatCustomSlug,
     }
 
-    expect(prepareRegistry(config).collections.recipe.slugTransforms.slug).toBe(
+    expect(prepareRegistry(config).collections.post.slugTransforms.slug).toBe(
       formatCustomSlug
     )
   })
@@ -2223,11 +2251,14 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
 
     const { collections, blocks } = prepareRegistry(config)
 
-    expect(collections.recipe.schemas.model).toEqual({
+    expect(collections.post.schemas.model).toEqual({
       save,
       publish: undefined,
     })
-    expect(blocks.callout.schemas.model).toEqual({ save: undefined, publish })
+    expect(blocks.image_text.schemas.model).toEqual({
+      save: undefined,
+      publish,
+    })
   })
 
   it("accepts a model's rule with a name of its own", () => {
@@ -2235,36 +2266,34 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
     config.collections[0].serverValidation = z
       .object({ title: z.string().nullable() })
       .refine(() => true)
-      .meta({ id: "RecipeRule" })
+      .meta({ id: "PostRule" })
 
     expect(findRegistryError(config)).toBe("")
   })
 
   it("records each field's validation schema apart from the fields", () => {
-    const { recipe } = prepareRegistry(buildTestConfig()).collections
+    const { post } = prepareRegistry(buildTestConfig()).collections
 
-    expect(recipe.schemas.fields.title.save?.safeParse("ab").success).toBe(
+    expect(post.schemas.fields.title.save?.safeParse("ab").success).toBe(false)
+    expect(post.schemas.fields.title.publish?.safeParse(null).success).toBe(
       false
     )
-    expect(recipe.schemas.fields.title.publish?.safeParse(null).success).toBe(
-      false
+    expect(post.fields.find(({ name }) => name === "title")).not.toHaveProperty(
+      "schemas"
     )
-    expect(
-      recipe.fields.find(({ name }) => name === "title")
-    ).not.toHaveProperty("schemas")
   })
 
   it.each([
-    ["servings", z.number().int().min(1)],
-    ["labels", z.array(z.string()).max(3)],
+    ["reading_time", z.number().int().min(1)],
+    ["keywords", z.array(z.string()).max(3)],
     ["slug", z.string().max(60)],
     ["title", z.string().max(70).nullish()],
-    ["vegan", z.boolean()],
-    ["cooked_at", z.iso.datetime()],
-    ["difficulty", z.enum(["easy", "hard"])],
+    ["featured", z.boolean()],
+    ["published_on", z.iso.datetime()],
+    ["layout", z.enum(["standard", "wide"])],
     ["cover", z.string()],
     ["gallery", z.array(z.string()).min(1)],
-    ["servings", z.number().nullable()],
+    ["reading_time", z.number().nullable()],
   ])("accepts a validation describing the type of %s", (name, validation) => {
     const config = buildTestConfig()
     config.collections[0].fields![name] = {
@@ -2276,10 +2305,10 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
   })
 
   it("records the id prefix and the unique columns", () => {
-    const { recipe } = prepareRegistry(buildTestConfig()).collections
+    const { post } = prepareRegistry(buildTestConfig()).collections
 
-    expect(recipe.idPrefix).toBe("trec")
-    expect(recipe.unique).toEqual(["slug"])
+    expect(post.idPrefix).toBe("tpost")
+    expect(post.unique).toEqual(["slug"])
   })
 
   it("refuses a component node owning a unique field", () => {
@@ -2353,14 +2382,14 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
     const documentModel = defineDocumentModel("test_doc", { prefix: "" })
 
     expect(findRegistryError(buildConfigWithModel(documentModel))).toContain(
-      'collection "recipe": the id of TestDoc needs a prefix'
+      'collection "post": the id of TestDoc needs a prefix'
     )
   })
 
   it("refuses a table under the prefix of Mostra's packages", () => {
     expect(
       findRegistryError(buildConfigWithModel(defineDocumentModel("mostra_doc")))
-    ).toContain('collection "recipe": the table "mostra_doc" of MostraDoc')
+    ).toContain('collection "post": the table "mostra_doc" of MostraDoc')
   })
 
   it("refuses a column under the prefix of Mostra's packages", () => {
@@ -2369,7 +2398,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
     })
 
     expect(findRegistryError(buildConfigWithModel(documentModel))).toContain(
-      'collection "recipe": "mostra_rank" of TestDoc starts with "mostra_"'
+      'collection "post": "mostra_rank" of TestDoc starts with "mostra_"'
     )
   })
 })
@@ -2460,26 +2489,27 @@ describe("prepareRegistry, on blocks and areas", () => {
   it("finds the area model through the relations, and records each block type with its relation", () => {
     const registry = prepareRegistry(buildTestConfig())
 
-    expect(registry.area).toEqual({ key: "TestSection", idPrefix: "tsec" })
-    expect(registry.blocks.step).toMatchObject({
-      key: "TestStep",
-      slug: "step",
-      idPrefix: "tstep",
-      relation: "steps",
+    expect(registry.area).toEqual({ key: "TestArea", idPrefix: "tarea" })
+    expect(registry.blocks.card_grid).toMatchObject({
+      key: "TestCardGrid",
+      slug: "card_grid",
+      idPrefix: "tcgrid",
+      relation: "card_grids",
     })
-    expect(registry.blocks.callout).toMatchObject({
-      key: "TestCallout",
-      relation: "callouts",
+    expect(registry.blocks.image_text).toMatchObject({
+      key: "TestImageText",
+      relation: "image_texts",
     })
   })
 
   it("records a block's areas, a type allowed inside itself included", () => {
-    const { step, callout } = prepareRegistry(buildTestConfig()).blocks
+    const { card_grid: cardGrid, image_text: imageText } =
+      prepareRegistry(buildTestConfig()).blocks
 
-    expect(step.areas).toEqual([
-      { name: "tips", label: "Tips", blocks: ["tip", "step"] },
+    expect(cardGrid.areas).toEqual([
+      { name: "items", label: "Items", blocks: ["card", "card_grid"] },
     ])
-    expect(callout.areas).toEqual([])
+    expect(imageText.areas).toEqual([])
   })
 
   it("records maxDepth, 4 when left out", () => {
@@ -2493,26 +2523,30 @@ describe("prepareRegistry, on blocks and areas", () => {
   })
 
   it("leaves rank and the area out of a block's fields", () => {
-    const names = prepareRegistry(buildTestConfig()).blocks.step.fields.map(
-      ({ name }) => name
-    )
+    const names = prepareRegistry(
+      buildTestConfig()
+    ).blocks.card_grid.fields.map(({ name }) => name)
 
-    expect(names).toEqual(["heading"])
+    expect(names).toEqual(["title"])
   })
 
   it("records a collection's areas and how its documents reach them", () => {
-    const { recipe } = prepareRegistry(buildTestConfig()).collections
+    const { post } = prepareRegistry(buildTestConfig()).collections
 
-    expect(recipe.areas).toEqual([
-      { name: "sections", label: "Sections", blocks: ["step", "callout"] },
+    expect(post.areas).toEqual([
+      {
+        name: "sections",
+        label: "Sections",
+        blocks: ["card_grid", "image_text"],
+      },
     ])
-    expect(recipe.areaLink).toEqual({ ownerColumn: "recipe_id" })
+    expect(post.areaLink).toEqual({ ownerColumn: "post_id" })
   })
 
   it("leaves a collection without areas without an area link", () => {
     const config = buildConfigWithModel(defineDocumentModel("test_doc"))
 
-    expect(prepareRegistry(config).collections.recipe).toMatchObject({
+    expect(prepareRegistry(config).collections.post).toMatchObject({
       areas: [],
       areaLink: undefined,
     })
@@ -2532,7 +2566,12 @@ describe("prepareRegistry, on blocks and areas", () => {
     const config = buildTestConfig()
     config.collections[0].admin = {
       sections: [
-        { key: "steps", label: "Steps", fields: [], areas: ["sections"] },
+        {
+          key: "card_grids",
+          label: "Card grids",
+          fields: [],
+          areas: ["sections"],
+        },
         {
           key: "rest",
           label: "Rest",
@@ -2541,11 +2580,9 @@ describe("prepareRegistry, on blocks and areas", () => {
       ],
     }
 
-    expect(
-      prepareRegistry(config).collections.recipe.admin.sections[0]
-    ).toEqual({
-      key: "steps",
-      label: "Steps",
+    expect(prepareRegistry(config).collections.post.admin.sections[0]).toEqual({
+      key: "card_grids",
+      label: "Card grids",
       fields: [],
       areas: ["sections"],
       position: "main",
@@ -2558,21 +2595,21 @@ describe("prepareRegistry, on blocks and areas", () => {
     const config = buildTestConfig()
     const validation = z.string().min(2)
     config.blocks![0].fields = {
-      heading: {
+      title: {
         type: "slug",
         label: "Slug",
-        from: "heading",
+        from: "title",
         serverValidation: validation,
       },
     }
 
-    const { step } = prepareRegistry(config).blocks
+    const { card_grid: cardGrid } = prepareRegistry(config).blocks
 
-    expect(step.schemas).toEqual({
-      fields: { heading: { save: validation, publish: undefined } },
+    expect(cardGrid.schemas).toEqual({
+      fields: { title: { save: validation, publish: undefined } },
       model: { save: undefined, publish: undefined },
     })
-    expect(step.slugTransforms).toEqual({ heading: normalizeSlug })
+    expect(cardGrid.slugTransforms).toEqual({ title: normalizeSlug })
   })
 
   it("records a block section's group as the config writes it", () => {
@@ -2582,7 +2619,7 @@ describe("prepareRegistry, on blocks and areas", () => {
     ]
     config.blocks![1].admin = { sections: [{ label: "Media", fields }] }
 
-    expect(prepareRegistry(config).blocks.callout.admin.sections).toEqual([
+    expect(prepareRegistry(config).blocks.image_text.admin.sections).toEqual([
       { label: "Media", fields },
     ])
   })
@@ -2590,11 +2627,11 @@ describe("prepareRegistry, on blocks and areas", () => {
   it("records a block's sections as the config lists them", () => {
     const config = buildTestConfig()
     config.blocks![0].admin = {
-      sections: [{ label: "Text", fields: ["heading"] }],
+      sections: [{ label: "Text", fields: ["title"] }],
     }
 
-    expect(prepareRegistry(config).blocks.step.admin.sections).toEqual([
-      { label: "Text", fields: ["heading"] },
+    expect(prepareRegistry(config).blocks.card_grid.admin.sections).toEqual([
+      { label: "Text", fields: ["title"] },
     ])
   })
 
@@ -2608,7 +2645,7 @@ describe("prepareRegistry, on blocks and areas", () => {
       (config) => {
         config.blocks![1].model = defineKitModels().KitBlock
       },
-      'area: the "mostra_areas" and "mostra_area" relations point at more than one model: TestSection, TestKitArea',
+      'area: the "mostra_areas" and "mostra_area" relations point at more than one model: TestArea, TestKitArea',
     ],
     [
       "a block slug that is not snake_case",
@@ -2622,7 +2659,7 @@ describe("prepareRegistry, on blocks and areas", () => {
       (config) => {
         config.blocks![1].model = {} as never
       },
-      'block "callout": "model" is not a DML model',
+      'block "image_text": "model" is not a DML model',
     ],
     [
       "a block without a rank column",
@@ -2630,13 +2667,13 @@ describe("prepareRegistry, on blocks and areas", () => {
         config.blocks![1].model = defineDocumentModel("test_loose", {
           prefix: "tloose",
           columns: {
-            mostra_area: model.belongsTo(() => TestSection, {
+            mostra_area: model.belongsTo(() => TestArea, {
               mappedBy: "loose",
             }),
           },
         })
       },
-      'block "callout": needs a "mostra_rank" number column',
+      'block "image_text": needs a "mostra_rank" number column',
     ],
     [
       "a block without an area relation",
@@ -2645,7 +2682,7 @@ describe("prepareRegistry, on blocks and areas", () => {
           prefix: "tloose",
         })
       },
-      'block "callout": needs a "mostra_area" belongsTo to the area model',
+      'block "image_text": needs a "mostra_area" belongsTo to the area model',
     ],
     [
       "a block the area model has no hasMany to",
@@ -2655,43 +2692,43 @@ describe("prepareRegistry, on blocks and areas", () => {
           body: model.text().nullable(),
           image: model.text().nullable(),
           mostra_rank: model.number().default(0),
-          mostra_area: model.belongsTo(() => TestSection, {
+          mostra_area: model.belongsTo(() => TestArea, {
             mappedBy: "loose" as never,
           }),
         }) as never
       },
-      "area: TestSection needs a hasMany to TestLoose",
+      "area: TestArea needs a hasMany to TestLoose",
     ],
     [
       "a block slug field on a column that is not text",
       (config) => {
         config.blocks![0].fields = {
-          mostra_rank: { type: "slug", label: "Slug", from: "heading" },
+          mostra_rank: { type: "slug", label: "Slug", from: "title" },
         }
       },
-      'block "step": slug "mostra_rank" needs a text column',
+      'block "card_grid": slug "mostra_rank" needs a text column',
     ],
     [
       "a block slug built from a column that is not text",
       (config) => {
         config.blocks![0].fields = {
-          heading: { type: "slug", label: "Slug", from: "mostra_rank" },
+          title: { type: "slug", label: "Slug", from: "mostra_rank" },
         }
       },
-      'block "step": slug "heading" is built from "mostra_rank", which is not a text column',
+      'block "card_grid": slug "title" is built from "mostra_rank", which is not a text column',
     ],
     [
       "a block field validation of another type",
       (config) => {
         config.blocks![0].fields = {
-          heading: {
+          title: {
             type: "text",
-            label: "Heading",
+            label: "Title",
             serverValidation: z.number(),
           },
         }
       },
-      'block "step": "heading" is a text field, so its "serverValidation" must describe a string',
+      'block "card_grid": "title" is a text field, so its "serverValidation" must describe a string',
     ],
     [
       "a block section naming a field the block does not have",
@@ -2700,64 +2737,64 @@ describe("prepareRegistry, on blocks and areas", () => {
           sections: [{ label: "Text", fields: ["nope"] }],
         }
       },
-      'block "step": admin section "Text" names "nope", which is not an editable field',
+      'block "card_grid": admin section "Text" names "nope", which is not an editable field',
     ],
     [
       "a block section placed in a column",
       (config) => {
         config.blocks![0].admin = {
           sections: [
-            { label: "Text", fields: ["heading"], position: "side" },
+            { label: "Text", fields: ["title"], position: "side" },
           ] as unknown as LayoutBlockSectionConfig[],
         }
       },
-      'block "step": admin section "Text" of a block takes no position or areas',
+      'block "card_grid": admin section "Text" of a block takes no position or areas',
     ],
     [
       "a block section laying out an area",
       (config) => {
         config.blocks![0].admin = {
           sections: [
-            { label: "Text", fields: ["heading"], areas: ["sections"] },
+            { label: "Text", fields: ["title"], areas: ["sections"] },
           ] as unknown as LayoutBlockSectionConfig[],
         }
       },
-      'block "step": admin section "Text" of a block takes no position or areas',
+      'block "card_grid": admin section "Text" of a block takes no position or areas',
     ],
     [
       "an area allowing a block that is not configured",
       (config) => {
         config.collections[0].areas!.sections.blocks.push("nope")
       },
-      'collection "recipe": area "sections" allows "nope", which is not a configured block',
+      'collection "post": area "sections" allows "nope", which is not a configured block',
     ],
     [
       "an area's minRows of 0",
       (config) => {
         config.collections[0].areas!.sections.minRows = 0
       },
-      'collection "recipe": area "sections" takes minRows as a positive whole number',
+      'collection "post": area "sections" takes minRows as a positive whole number',
     ],
     [
       "an area's negative minRows",
       (config) => {
         config.collections[0].areas!.sections.minRows = -1
       },
-      'collection "recipe": area "sections" takes minRows as a positive whole number',
+      'collection "post": area "sections" takes minRows as a positive whole number',
     ],
     [
       "an area's minRows that is not whole",
       (config) => {
         config.collections[0].areas!.sections.minRows = 1.5
       },
-      'collection "recipe": area "sections" takes minRows as a positive whole number',
+      'collection "post": area "sections" takes minRows as a positive whole number',
     ],
     [
       "an area's maxRows of 0",
       (config) => {
         config.collections[0].areas!.sections.maxRows = 0
       },
-      'collection "recipe": area "sections" takes maxRows as a positive whole number',
+      'collection "post": area "sections" takes maxRows as a positive whole number',
     ],
     [
       "an area's minRows over its maxRows",
@@ -2765,58 +2802,58 @@ describe("prepareRegistry, on blocks and areas", () => {
         config.collections[0].areas!.sections.minRows = 3
         config.collections[0].areas!.sections.maxRows = 2
       },
-      'collection "recipe": area "sections" takes a minRows no larger than its maxRows',
+      'collection "post": area "sections" takes a minRows no larger than its maxRows',
     ],
     [
       "an area under the prefix of Mostra's packages",
       (config) => {
         config.collections[0].areas = {
-          mostra_areas: { label: "Areas", blocks: ["step"] },
+          mostra_areas: { label: "Areas", blocks: ["card_grid"] },
         }
       },
-      'collection "recipe": area "mostra_areas" starts with "mostra_"',
+      'collection "post": area "mostra_areas" starts with "mostra_"',
     ],
     [
       "an area with the name of a column",
       (config) => {
         config.collections[0].areas = {
-          title: { label: "Title", blocks: ["step"] },
+          title: { label: "Title", blocks: ["card_grid"] },
         }
       },
-      'collection "recipe": area "title" has the name of a column',
+      'collection "post": area "title" has the name of a column',
     ],
     [
       "a collection with areas and no areas relation",
       (config) => {
         config.collections.push({
-          slug: "dish",
-          model: defineDocumentModel("test_dish", { prefix: "tdish" }),
-          labels: { singular: "Dish", plural: "Dishes" },
+          slug: "article",
+          model: defineDocumentModel("test_article", { prefix: "tart" }),
+          labels: { singular: "Article", plural: "Articles" },
           admin: buildOneSectionAdmin([], ["sections"]),
-          areas: { sections: { label: "Sections", blocks: ["step"] } },
+          areas: { sections: { label: "Sections", blocks: ["card_grid"] } },
         })
       },
-      'collection "dish": needs a "mostra_areas" hasMany to the area model',
+      'collection "article": needs a "mostra_areas" hasMany to the area model',
     ],
     [
       "a collection with areas the area model has no belongsTo to",
       (config) => {
         config.collections.push({
-          slug: "dish",
-          model: defineDocumentModel("test_dish", {
-            prefix: "tdish",
+          slug: "article",
+          model: defineDocumentModel("test_article", {
+            prefix: "tart",
             columns: {
-              mostra_areas: model.hasMany(() => TestSection, {
-                mappedBy: "dish",
+              mostra_areas: model.hasMany(() => TestArea, {
+                mappedBy: "article",
               }),
             },
           }).cascades({ delete: ["mostra_areas"] as never[] }),
-          labels: { singular: "Dish", plural: "Dishes" },
+          labels: { singular: "Article", plural: "Articles" },
           admin: buildOneSectionAdmin([], ["sections"]),
-          areas: { sections: { label: "Sections", blocks: ["step"] } },
+          areas: { sections: { label: "Sections", blocks: ["card_grid"] } },
         })
       },
-      "area: TestSection needs a belongsTo to TestDish",
+      "area: TestArea needs a belongsTo to TestArticle",
     ],
     [
       "a section naming an area the collection does not have",
@@ -2827,19 +2864,24 @@ describe("prepareRegistry, on blocks and areas", () => {
           ],
         }
       },
-      'collection "recipe": admin section "More" names "nope", which is not an area',
+      'collection "post": admin section "More" names "nope", which is not an area',
     ],
     [
       "an area in two sections",
       (config) => {
         config.collections[0].admin = {
           sections: [
-            { key: "steps", label: "Steps", fields: [], areas: ["sections"] },
+            {
+              key: "card_grids",
+              label: "Card grids",
+              fields: [],
+              areas: ["sections"],
+            },
             { key: "more", label: "More", fields: [], areas: ["sections"] },
           ],
         }
       },
-      'collection "recipe": area "sections" is in more than one admin section',
+      'collection "post": area "sections" is in more than one admin section',
     ],
     [
       "a section without fields or areas",
@@ -2848,46 +2890,46 @@ describe("prepareRegistry, on blocks and areas", () => {
           sections: [{ key: "empty", label: "Empty", fields: [], areas: [] }],
         }
       },
-      'collection "recipe": admin section "Empty" lists no fields or areas',
+      'collection "post": admin section "Empty" lists no fields or areas',
     ],
     [
       "a block area allowing a block that is not configured",
       (config) => {
-        config.blocks![0].areas!.tips.blocks.push("nope")
+        config.blocks![0].areas!.items.blocks.push("nope")
       },
-      'block "step": area "tips" allows "nope", which is not a configured block',
+      'block "card_grid": area "items" allows "nope", which is not a configured block',
     ],
     [
       "a block area's maxRows that is not whole",
       (config) => {
-        config.blocks![0].areas!.tips.maxRows = 2.5
+        config.blocks![0].areas!.items.maxRows = 2.5
       },
-      'block "step": area "tips" takes maxRows as a positive whole number',
+      'block "card_grid": area "items" takes maxRows as a positive whole number',
     ],
     [
       "a block area with the name of a column",
       (config) => {
         config.blocks![0].areas = {
-          heading: { label: "Heading", blocks: ["tip"] },
+          title: { label: "Title", blocks: ["card"] },
         }
       },
-      'block "step": area "heading" has the name of a column',
+      'block "card_grid": area "title" has the name of a column',
     ],
     [
       "a block area under the prefix of Mostra's packages",
       (config) => {
         config.blocks![0].areas = {
-          mostra_tips: { label: "Tips", blocks: ["tip"] },
+          mostra_items: { label: "Items", blocks: ["card"] },
         }
       },
-      'block "step": area "mostra_tips" starts with "mostra_"',
+      'block "card_grid": area "mostra_items" starts with "mostra_"',
     ],
     [
       "a block that declares its areas under the old key",
       (config) => {
         Object.assign(config.blocks![0], { repeaters: {} })
       },
-      'block "step": "repeaters" is now "areas"',
+      'block "card_grid": "repeaters" is now "areas"',
     ],
     [
       "a maxDepth of 0",
@@ -2967,7 +3009,7 @@ describe("prepareRegistry, on blocks and areas", () => {
 })
 
 /**
- * Drops the test recipe's media section, which holds only its cover and gallery, for a test that
+ * Drops the test post's media section, which holds only its cover and gallery, for a test that
  * removes those fields.
  *
  * @param config - The config, changed in place.
@@ -2977,15 +3019,30 @@ const removeMediaSection = (config: Config): void => {
     config.collections[0].admin.sections.filter(({ key }) => key !== "media")
 }
 
+/**
+ * Leaves the pages and the product settings out of the test config, with the blocks only their areas
+ * take, for a test that needs the post's media and the image with text's to be the only ones.
+ *
+ * @param config - The config, changed in place.
+ */
+const removePages = (config: Config): void => {
+  config.collections = config.collections.filter(
+    ({ slug }) => !["page", "product_page", "product_settings"].includes(slug)
+  )
+  config.blocks = config.blocks!.filter(
+    ({ slug }) => !["hero", "text", "accordion_item"].includes(slug)
+  )
+}
+
 describe("prepareRegistry, on media", () => {
   /**
-   * Gives a field of the recipe new settings.
+   * Gives a field of the post new settings.
    *
    * @param config - The config to change.
    * @param name - The field's name.
    * @param settings - The settings to add or replace.
    */
-  const setRecipeField = (
+  const setPostField = (
     config: Config,
     name: string,
     settings: Record<string, unknown>
@@ -3006,7 +3063,7 @@ describe("prepareRegistry, on media", () => {
   })
 
   it("describes a media field with its settings, JPG, PNG and WebP its picker's types by default", () => {
-    const { fields } = prepareRegistry(buildTestConfig()).collections.recipe
+    const { fields } = prepareRegistry(buildTestConfig()).collections.post
     const findField = (name: string) =>
       fields.find((each) => each.name === name)
 
@@ -3035,7 +3092,7 @@ describe("prepareRegistry, on media", () => {
       admin: { mimeTypes: ["image/*"] },
     }
 
-    const { fields } = prepareRegistry(config).collections.recipe
+    const { fields } = prepareRegistry(config).collections.post
 
     expect(fields.find(({ name }) => name === "cover")?.mimeTypes).toEqual([
       "image/*",
@@ -3073,6 +3130,7 @@ describe("prepareRegistry, on media", () => {
   it("needs no provider for a config without media fields", () => {
     const config = buildTestConfig()
     delete config.media
+    removePages(config)
     delete config.collections[0].fields!.cover
     delete config.collections[0].fields!.gallery
     removeMediaSection(config)
@@ -3087,17 +3145,18 @@ describe("prepareRegistry, on media", () => {
       (config) => {
         delete config.media
       },
-      'collection "recipe": media "cover" needs media.provider in the config',
+      'collection "post": media "cover" needs media.provider in the config',
     ],
     [
       "a block's media field in a config without a provider",
       (config) => {
         delete config.media
+        removePages(config)
         delete config.collections[0].fields!.cover
         delete config.collections[0].fields!.gallery
         removeMediaSection(config)
       },
-      'block "callout": media "image" needs media.provider in the config',
+      'block "image_text": media "image" needs media.provider in the config',
     ],
     [
       "a resolve that is not a provider class",
@@ -3138,42 +3197,42 @@ describe("prepareRegistry, on media", () => {
     [
       "a field without stores",
       (config) => {
-        setRecipeField(config, "cover", { stores: undefined })
+        setPostField(config, "cover", { stores: undefined })
       },
       'media "cover" needs stores: "id" or "url"',
     ],
     [
       "a field storing what the provider cannot read",
       (config) => {
-        setRecipeField(config, "cover", { stores: "url" })
+        setPostField(config, "cover", { stores: "url" })
       },
       'media "cover" stores "url", but the media provider "file" stores only "id"',
     ],
     [
       "several files on a text column",
       (config) => {
-        setRecipeField(config, "cover", { multiple: true })
+        setPostField(config, "cover", { multiple: true })
       },
       'media "cover" holds several files only on an array column',
     ],
     [
       "one file on an array column",
       (config) => {
-        setRecipeField(config, "gallery", { multiple: false, max: undefined })
+        setPostField(config, "gallery", { multiple: false, max: undefined })
       },
       'media "gallery" holds several files only on an array column',
     ],
     [
       "max without multiple",
       (config) => {
-        setRecipeField(config, "cover", { max: 2 })
+        setPostField(config, "cover", { max: 2 })
       },
       'media "cover" takes max as a positive whole number, only with multiple: true',
     ],
     [
       "a max that is not a positive whole number",
       (config) => {
-        setRecipeField(config, "gallery", { max: 0 })
+        setPostField(config, "gallery", { max: 0 })
       },
       'media "gallery" takes max as a positive whole number, only with multiple: true',
     ],
@@ -3187,7 +3246,7 @@ describe("prepareRegistry, on media", () => {
 
 describe("prepareRegistry, on links", () => {
   /**
-   * Builds the test config with the recipe's cover, a text column, as a `url` field.
+   * Builds the test config with the post's cover, a text column, as a `url` field.
    *
    * @param linkPolicy - The field's own links.
    * @returns The config.
@@ -3204,13 +3263,13 @@ describe("prepareRegistry, on links", () => {
   }
 
   /**
-   * Reads the resolved links of the recipe's `url` field.
+   * Reads the resolved links of the post's `url` field.
    *
    * @param config - The config.
    * @returns The links.
    */
   const findLinkPolicy = (config: Config) =>
-    prepareRegistry(config).collections.recipe.fields.find(
+    prepareRegistry(config).collections.post.fields.find(
       ({ name }) => name === "cover"
     )?.linkPolicy
 
@@ -3243,7 +3302,7 @@ describe("prepareRegistry, on links", () => {
     const registry = prepareRegistry(config)
 
     expect(
-      registry.collections.recipe.fields.some(
+      registry.collections.post.fields.some(
         ({ kind, linkPolicy }) => kind !== "url" && linkPolicy
       )
     ).toBe(false)
@@ -3266,7 +3325,7 @@ describe("prepareRegistry, on links", () => {
           linkPolicy: { protocols: [], relative: false },
         }
       },
-      'collection "recipe": field "cover": linkPolicy allows no link: list a protocol or set relative to true',
+      'collection "post": field "cover": linkPolicy allows no link: list a protocol or set relative to true',
     ],
     [
       "a field's links whose protocols are no list",
@@ -3277,7 +3336,7 @@ describe("prepareRegistry, on links", () => {
           linkPolicy: { protocols: "https" as unknown as string[] },
         }
       },
-      'collection "recipe": field "cover": linkPolicy takes "protocols" as a list and "relative" as true or false',
+      'collection "post": field "cover": linkPolicy takes "protocols" as a list and "relative" as true or false',
     ],
     [
       "a field's protocol that is not a scheme name",
@@ -3317,7 +3376,7 @@ describe("prepareRegistry, on links", () => {
 
 describe("prepareRegistry, on rich text", () => {
   /**
-   * Builds the test config with the recipe's cover, a text column, as a `richtext` field.
+   * Builds the test config with the post's cover, a text column, as a `richtext` field.
    *
    * @param overrides - The field's own keys.
    * @returns The config.
@@ -3336,13 +3395,13 @@ describe("prepareRegistry, on rich text", () => {
   }
 
   /**
-   * Reads the resolved recipe's `richtext` field.
+   * Reads the resolved post's `richtext` field.
    *
    * @param config - The config.
    * @returns The field.
    */
   const findCoverField = (config: Config) =>
-    prepareRegistry(config).collections.recipe.fields.find(
+    prepareRegistry(config).collections.post.fields.find(
       ({ name }) => name === "cover"
     )
 
@@ -3467,15 +3526,15 @@ describe("prepareRegistry, on rich text", () => {
       ],
     }
 
-    const fields = prepareRegistry(config).collections.recipe.fields
+    const fields = prepareRegistry(config).collections.post.fields
 
     expect(fields.find(({ name }) => name === "cover")?.features).toEqual([
       { key: "bold", props: {} },
       { key: "italic", props: {} },
     ])
     expect(features).toHaveBeenCalledTimes(1)
-    // The summary sets no features, so it takes the config's, which the function's push left alone.
-    expect(fields.find(({ name }) => name === "summary")?.features).toEqual([
+    // The body sets no features, so it takes the config's, which the function's push left alone.
+    expect(fields.find(({ name }) => name === "body")?.features).toEqual([
       { key: "heading", props: { enabledHeadingSizes: ["h2"] } },
       { key: "bold", props: {} },
     ])
@@ -3622,7 +3681,7 @@ describe("prepareRegistry, on rich text", () => {
           features: [{ key: "bold", props: [] as unknown as {} }],
         }
       },
-      'collection "recipe": field "cover": the "bold" feature: its props must be an object',
+      'collection "post": field "cover": the "bold" feature: its props must be an object',
     ],
     [
       "a field's heading level outside h1 to h6",
@@ -3633,7 +3692,7 @@ describe("prepareRegistry, on rich text", () => {
           features: [HeadingFeature({ enabledHeadingSizes: ["h7" as "h1"] })],
         }
       },
-      'collection "recipe": field "cover": the "heading" feature: "enabledHeadingSizes" must be a list of h1 to h6',
+      'collection "post": field "cover": the "heading" feature: "enabledHeadingSizes" must be a list of h1 to h6',
     ],
     [
       "a link feature's policy with javascript",
@@ -3646,7 +3705,7 @@ describe("prepareRegistry, on rich text", () => {
           ],
         }
       },
-      'collection "recipe": field "cover": the "link" feature: linkPolicy "javascript" can run code or embed content, so no link may use it',
+      'collection "post": field "cover": the "link" feature: linkPolicy "javascript" can run code or embed content, so no link may use it',
     ],
     [
       "a features function that throws",
@@ -3779,7 +3838,7 @@ describe("prepareRegistry, on rich text", () => {
 
   it("gives a richtext field the Markdown view only when its features hold it, never by default", () => {
     /**
-     * Lists the keys of the recipe's `richtext` field's features.
+     * Lists the keys of the post's `richtext` field's features.
      *
      * @param config - The config.
      * @returns The keys.
@@ -3831,22 +3890,22 @@ describe("prepareRegistry, on the Admin's texts", () => {
 
     const config = buildTestConfig()
     delete config.admin
-    config.collections[0].fields!.servings.label = "Servings"
-    config.collections[0].fields!.cooked_at.label = "Cooked at"
+    config.collections[0].fields!.reading_time.label = "Reading time"
+    config.collections[0].fields!.published_on.label = "Published on"
 
     expect(prepareRegistry(config).translationNs).toBeUndefined()
   })
 
   it("keeps a string as written and prepares a function as its translation, in the config's namespace or the one it names", () => {
-    const fields = prepareRegistry(buildTestConfig()).collections.recipe.fields
+    const fields = prepareRegistry(buildTestConfig()).collections.post.fields
 
     expect(fields.find(({ name }) => name === "title")?.label).toBe("Title")
-    expect(fields.find(({ name }) => name === "servings")?.label).toEqual(
-      buildTranslation("recipe.servings")
+    expect(fields.find(({ name }) => name === "reading_time")?.label).toEqual(
+      buildTranslation("post.readingTime")
     )
-    expect(fields.find(({ name }) => name === "cooked_at")?.label).toEqual({
+    expect(fields.find(({ name }) => name === "published_on")?.label).toEqual({
       type: "translation",
-      key: "fields.cookedAt",
+      key: "fields.publishedOn",
       ns: "translation",
       options: { context: "short" },
     })
@@ -3854,44 +3913,44 @@ describe("prepareRegistry, on the Admin's texts", () => {
 
   it("prepares every text of a collection and a block type", () => {
     const config = buildTestConfig()
-    const [recipe] = config.collections
-    const step = config.blocks!.find(({ slug }) => slug === "step")!
+    const [post] = config.collections
+    const cardGrid = config.blocks!.find(({ slug }) => slug === "card_grid")!
 
-    recipe.labels = { singular: textOf("recipe.singular"), plural: "Recipes" }
-    recipe.fields!.title.admin = { description: textOf("fields.titleHint") }
-    recipe.fields!.difficulty = {
+    post.labels = { singular: textOf("post.singular"), plural: "Posts" }
+    post.fields!.title.admin = { description: textOf("fields.titleHint") }
+    post.fields!.layout = {
       type: "select",
-      label: "Difficulty",
+      label: "Layout",
       options: [
-        { value: "easy", label: textOf("difficulty.easy") },
-        { value: "hard", label: "Hard" },
+        { value: "standard", label: textOf("layout.standard") },
+        { value: "wide", label: "Wide" },
       ],
-      defaultValue: "easy",
+      defaultValue: "standard",
     }
-    recipe.areas!.sections.label = textOf("recipe.sections")
-    recipe.admin = {
-      ...recipe.admin,
-      description: textOf("recipe.description"),
+    post.areas!.sections.label = textOf("post.sections")
+    post.admin = {
+      ...post.admin,
+      description: textOf("post.description"),
       actions: ({ defaultActions }) => [
         ...defaultActions,
-        { type: "link", label: textOf("recipe.import"), to: "/import" },
+        { type: "link", label: textOf("post.import"), to: "/import" },
       ],
       sections: [
         {
           key: "main",
-          label: textOf("recipe.main"),
+          label: textOf("post.main"),
           fields: [
             {
               type: "tabs",
               tabs: [
-                { label: textOf("recipe.tab"), fields: ["title"] },
+                { label: textOf("post.tab"), fields: ["title"] },
                 {
                   label: "Other",
                   fields: [
                     {
                       type: "group",
-                      label: textOf("recipe.group"),
-                      description: textOf("recipe.groupHint"),
+                      label: textOf("post.group"),
+                      description: textOf("post.groupHint"),
                       fields: ["slug"],
                     },
                   ],
@@ -3903,51 +3962,54 @@ describe("prepareRegistry, on the Admin's texts", () => {
         buildRestSection(config, ["title", "slug"]),
       ],
     }
-    step.labels = { singular: textOf("step.singular"), plural: "Steps" }
-    step.areas!.tips.label = textOf("step.tips")
-    step.admin = {
-      sections: [{ label: textOf("step.main"), fields: ["heading"] }],
+    cardGrid.labels = {
+      singular: textOf("card_grid.singular"),
+      plural: "Card grids",
+    }
+    cardGrid.areas!.items.label = textOf("card_grid.items")
+    cardGrid.admin = {
+      sections: [{ label: textOf("card_grid.main"), fields: ["title"] }],
     }
 
     const registry = prepareRegistry(config)
-    const prepared = registry.collections.recipe
+    const prepared = registry.collections.post
 
     expect(prepared.labels).toEqual({
-      singular: buildTranslation("recipe.singular"),
-      plural: "Recipes",
+      singular: buildTranslation("post.singular"),
+      plural: "Posts",
     })
     expect(prepared.admin.description).toEqual(
-      buildTranslation("recipe.description")
+      buildTranslation("post.description")
     )
     expect(prepared.admin.actions.at(-1)).toEqual({
       type: "link",
-      label: buildTranslation("recipe.import"),
+      label: buildTranslation("post.import"),
       to: "/import",
     })
     expect(
       prepared.fields.find(({ name }) => name === "title")?.description
     ).toEqual(buildTranslation("fields.titleHint"))
     expect(
-      prepared.fields.find(({ name }) => name === "difficulty")?.options
+      prepared.fields.find(({ name }) => name === "layout")?.options
     ).toEqual([
-      { value: "easy", label: buildTranslation("difficulty.easy") },
-      { value: "hard", label: "Hard" },
+      { value: "standard", label: buildTranslation("layout.standard") },
+      { value: "wide", label: "Wide" },
     ])
-    expect(prepared.areas[0].label).toEqual(buildTranslation("recipe.sections"))
+    expect(prepared.areas[0].label).toEqual(buildTranslation("post.sections"))
     expect(prepared.admin.sections[0]).toMatchObject({
-      label: buildTranslation("recipe.main"),
+      label: buildTranslation("post.main"),
       fields: [
         {
           type: "tabs",
           tabs: [
-            { label: buildTranslation("recipe.tab"), fields: ["title"] },
+            { label: buildTranslation("post.tab"), fields: ["title"] },
             {
               label: "Other",
               fields: [
                 {
                   type: "group",
-                  label: buildTranslation("recipe.group"),
-                  description: buildTranslation("recipe.groupHint"),
+                  label: buildTranslation("post.group"),
+                  description: buildTranslation("post.groupHint"),
                   fields: ["slug"],
                 },
               ],
@@ -3956,10 +4018,13 @@ describe("prepareRegistry, on the Admin's texts", () => {
         },
       ],
     })
-    expect(registry.blocks.step).toMatchObject({
-      labels: { singular: buildTranslation("step.singular"), plural: "Steps" },
-      areas: [{ name: "tips", label: buildTranslation("step.tips") }],
-      admin: { sections: [{ label: buildTranslation("step.main") }] },
+    expect(registry.blocks.card_grid).toMatchObject({
+      labels: {
+        singular: buildTranslation("card_grid.singular"),
+        plural: "Card grids",
+      },
+      areas: [{ name: "items", label: buildTranslation("card_grid.items") }],
+      admin: { sections: [{ label: buildTranslation("card_grid.main") }] },
     })
   })
 
@@ -3967,11 +4032,11 @@ describe("prepareRegistry, on the Admin's texts", () => {
     const config = buildTestConfig()
     config.collections[0].admin = {
       ...config.collections[0].admin,
-      sections: [{ key: "main", label: textOf("recipe.main"), fields: [] }],
+      sections: [{ key: "main", label: textOf("post.main"), fields: [] }],
     }
 
     expect(findRegistryError(config)).toContain(
-      'collection "recipe": admin section "recipe.main" lists no fields or areas'
+      'collection "post": admin section "post.main" lists no fields or areas'
     )
   })
 
@@ -3980,7 +4045,7 @@ describe("prepareRegistry, on the Admin's texts", () => {
     delete config.admin
 
     expect(findRegistryError(config)).toContain(
-      'collection "recipe": field "servings" label: the translation "recipe.servings" names no namespace'
+      'collection "post": field "reading_time" label: the translation "post.readingTime" names no namespace'
     )
   })
 
@@ -3998,25 +4063,29 @@ describe("prepareRegistry, on the Admin's texts", () => {
 })
 
 /**
- * Puts the test tag's route under the recipe's in the test config's routes.
+ * Puts the test tag's route under the post's in the test config's routes.
  *
  * @param config - The config, changed in place.
  */
-const putTagUnderRecipe = (config: Config): void => {
+const putTagUnderPost = (config: Config): void => {
   config.admin = {
     ...config.admin,
     routes: [
       {
-        slug: "recipes",
-        collections: ["recipe"],
-        children: [{ slug: "tags", collections: ["tag"] }],
+        slug: "posts",
+        collections: ["post"],
+        children: [{ slug: "post_tags", collections: ["post_tag"] }],
       },
       {
-        slug: "settings",
+        slug: "site_settings",
         label: "Settings",
-        collections: ["settings", "settings_link"],
+        collections: ["site_settings", "menu_link"],
       },
-      { slug: "faq", collections: ["faq"] },
+      { slug: "footer", collections: ["footer"] },
+      { slug: "page", collections: ["page"] },
+      { slug: "product_page", collections: ["product_page"] },
+      { slug: "product_settings", collections: ["product_settings"] },
+      { slug: "post_author", collections: ["post_author"] },
     ],
   }
 }
@@ -4024,23 +4093,27 @@ const putTagUnderRecipe = (config: Config): void => {
 describe("prepareRegistry, on header actions", () => {
   it("gives a list collection a button per child of its route, then create, and a singleton none", () => {
     const config = buildTestConfig()
-    putTagUnderRecipe(config)
+    putTagUnderPost(config)
 
-    const { recipe, tag, settings, settings_link } =
-      prepareRegistry(config).collections
+    const {
+      post,
+      post_tag: tag,
+      site_settings: siteSettings,
+      menu_link: menuLink,
+    } = prepareRegistry(config).collections
 
-    expect(recipe.admin.actions).toEqual([
-      { type: "route", route: "tags" },
+    expect(post.admin.actions).toEqual([
+      { type: "route", route: "post_tags" },
       { type: "create" },
     ])
     expect(tag.admin.actions).toEqual([{ type: "create" }])
-    expect(settings.admin.actions).toEqual([])
-    expect(settings_link.admin.actions).toEqual([{ type: "create" }])
+    expect(siteSettings.admin.actions).toEqual([])
+    expect(menuLink.admin.actions).toEqual([{ type: "create" }])
   })
 
   it("runs an actions function once, on a copy of the defaults, keeping what it returns", () => {
     const config = buildTestConfig()
-    putTagUnderRecipe(config)
+    putTagUnderPost(config)
     const actions = jest.fn(
       ({ defaultActions }: { defaultActions: CollectionAction[] }) => {
         defaultActions.push({ type: "link", label: "Import", to: "/import" })
@@ -4050,7 +4123,7 @@ describe("prepareRegistry, on header actions", () => {
     )
     config.collections[0].admin = { ...config.collections[0].admin, actions }
 
-    expect(prepareRegistry(config).collections.recipe.admin.actions).toEqual([
+    expect(prepareRegistry(config).collections.post.admin.actions).toEqual([
       { type: "link", label: "Import", to: "/import" },
       { type: "create" },
     ])
@@ -4061,11 +4134,11 @@ describe("prepareRegistry, on header actions", () => {
     const config = buildTestConfig()
     config.collections[0].admin = {
       ...config.collections[0].admin,
-      actions: [{ type: "collection", collection: "settings" }],
+      actions: [{ type: "collection", collection: "site_settings" }],
     }
 
-    expect(prepareRegistry(config).collections.recipe.admin.actions).toEqual([
-      { type: "collection", collection: "settings" },
+    expect(prepareRegistry(config).collections.post.admin.actions).toEqual([
+      { type: "collection", collection: "site_settings" },
     ])
   })
 
@@ -4078,7 +4151,7 @@ describe("prepareRegistry, on header actions", () => {
           actions: [{ type: "create" }],
         }
       },
-      'collection "settings": a singleton takes no admin "actions", as it has no table',
+      'collection "site_settings": a singleton takes no admin "actions", as it has no table',
     ],
     [
       "a function that throws",
@@ -4087,7 +4160,7 @@ describe("prepareRegistry, on header actions", () => {
           throw new Error("no import yet")
         }
       },
-      'collection "recipe": the admin "actions" function threw: no import yet',
+      'collection "post": the admin "actions" function threw: no import yet',
     ],
     [
       "a function that returns no list",
@@ -4095,7 +4168,7 @@ describe("prepareRegistry, on header actions", () => {
         config.collections[0].admin!.actions = (() =>
           "create") as unknown as () => CollectionAction[]
       },
-      'collection "recipe": admin "actions" must be a list of actions',
+      'collection "post": admin "actions" must be a list of actions',
     ],
     [
       "an action of an unknown type",
@@ -4104,7 +4177,7 @@ describe("prepareRegistry, on header actions", () => {
           { type: "delete" } as unknown as CollectionAction,
         ]
       },
-      'collection "recipe": admin "actions" [0]: needs a type of create, collection, route, link',
+      'collection "post": admin "actions" [0]: needs a type of create, collection, route, link',
     ],
     [
       "an action naming no route",
@@ -4113,7 +4186,7 @@ describe("prepareRegistry, on header actions", () => {
           { type: "route", route: "gone" },
         ]
       },
-      'collection "recipe": admin "actions" [0]: "route" "gone" is no route',
+      'collection "post": admin "actions" [0]: "route" "gone" is no route',
     ],
     [
       "an action naming no collection",
@@ -4123,7 +4196,7 @@ describe("prepareRegistry, on header actions", () => {
           { type: "collection", collection: "gone" },
         ]
       },
-      'collection "recipe": admin "actions" [1]: "collection" "gone" is no collection on a route',
+      'collection "post": admin "actions" [1]: "collection" "gone" is no collection on a route',
     ],
     [
       "a link without a label",
@@ -4132,7 +4205,7 @@ describe("prepareRegistry, on header actions", () => {
           { type: "link", label: " ", to: "/import" },
         ]
       },
-      'collection "recipe": admin "actions" [0]: a link needs a "label" and a "to" starting with "/"',
+      'collection "post": admin "actions" [0]: a link needs a "label" and a "to" starting with "/"',
     ],
     [
       "a link outside the Admin's paths",
@@ -4141,7 +4214,7 @@ describe("prepareRegistry, on header actions", () => {
           { type: "link", label: "Docs", to: "https://example.com" },
         ]
       },
-      'collection "recipe": admin "actions" [0]: a link needs a "label" and a "to" starting with "/"',
+      'collection "post": admin "actions" [0]: a link needs a "label" and a "to" starting with "/"',
     ],
     [
       "create twice",
@@ -4151,7 +4224,7 @@ describe("prepareRegistry, on header actions", () => {
           { type: "create" },
         ]
       },
-      'collection "recipe": admin "actions" holds "create" twice',
+      'collection "post": admin "actions" holds "create" twice',
     ],
   ])("refuses %s", (_name, breakConfig, expected) => {
     const config = buildTestConfig()
@@ -4252,17 +4325,18 @@ describe("prepareRegistry, on relationships", () => {
   it("maps each relation of every kind to the collection it points at, the area model left out", () => {
     const { collections } = prepareRegistry(buildTestConfig())
 
-    expect(collections.recipe.relations).toEqual({
-      related_recipe: { type: "belongsTo", target: "recipe" },
-      related_by: { type: "hasMany", target: "recipe" },
-      featured_in: { type: "hasMany", target: "settings" },
-      tags: { type: "manyToMany", target: "tag" },
+    expect(collections.post.relations).toEqual({
+      author: { type: "belongsTo", target: "post_author" },
+      related_post: { type: "belongsTo", target: "post" },
+      related_by: { type: "hasMany", target: "post" },
+      featured_in: { type: "hasMany", target: "site_settings" },
+      tags: { type: "manyToMany", target: "post_tag" },
     })
-    expect(collections.tag.relations).toEqual({
-      recipes: { type: "manyToMany", target: "recipe" },
+    expect(collections.post_tag.relations).toEqual({
+      posts: { type: "manyToMany", target: "post" },
     })
-    expect(collections.settings.relations).toEqual({
-      featured_recipe: { type: "belongsTo", target: "recipe" },
+    expect(collections.site_settings.relations).toEqual({
+      featured_post: { type: "belongsTo", target: "post" },
     })
   })
 
@@ -4362,18 +4436,18 @@ describe("prepareRegistry, on relationships", () => {
       (config) => {
         config.collections.at(-1)!.fields!.target_ids = {
           type: "relationship",
-          relationTo: "tag",
+          relationTo: "post_tag",
           label: "Targets",
         }
       },
-      '"relationTo" "tag" is registered for TestTag, but the relation "targets" points at TestRelTarget',
+      '"relationTo" "post_tag" is registered for TestPostTag, but the relation "targets" points at TestRelTarget',
     ],
     [
       "a key of ids that names no manyToMany",
       (config) => {
         config.collections.at(-1)!.fields!.tag_ids = {
           type: "relationship",
-          relationTo: "tag",
+          relationTo: "post_tag",
           label: "Tags",
         }
       },
@@ -4478,22 +4552,22 @@ describe("prepareRegistry, on relationships", () => {
       (config) => {
         config.collections.at(-1)!.fields!.target_id = {
           type: "relationship",
-          relationTo: "step",
+          relationTo: "card_grid",
           label: "Target",
         }
       },
-      'relationship "target_id" points at the block "step"; a relation points at a collection',
+      'relationship "target_id" points at the block "card_grid"; a relation points at a collection',
     ],
     [
       "a relationship to a collection of another model",
       (config) => {
         config.collections.at(-1)!.fields!.target_id = {
           type: "relationship",
-          relationTo: "tag",
+          relationTo: "post_tag",
           label: "Target",
         }
       },
-      '"relationTo" "tag" is registered for TestTag, but the relation "target" points at TestRelTarget',
+      '"relationTo" "post_tag" is registered for TestPostTag, but the relation "target" points at TestRelTarget',
     ],
     [
       "another field type on a belongsTo's key",
@@ -4567,7 +4641,7 @@ describe("prepareRegistry, on relationships", () => {
       (config) => {
         config.blocks![0].fields = {
           ...config.blocks![0].fields,
-          title: { type: "relationship", relationTo: "recipe", label: "Title" },
+          title: { type: "relationship", relationTo: "post", label: "Title" },
         }
       },
       'field "title" is a relationship, which a block cannot hold',

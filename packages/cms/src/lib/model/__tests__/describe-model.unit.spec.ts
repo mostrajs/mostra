@@ -1,17 +1,17 @@
 import { model } from "@medusajs/framework/utils"
 import { describeModel } from "../describe-model"
-import { TestRecipe, TestSection, TestStep } from "../../__tests__/fixtures"
+import { TestArea, TestCardGrid, TestPost } from "../../__tests__/fixtures"
 
 describe("describeModel", () => {
   it("names the model and its table", () => {
-    const description = describeModel(TestRecipe)
+    const description = describeModel(TestPost)
 
-    expect(description.name).toBe("TestRecipe")
-    expect(description.tableName).toBe("test_recipe")
+    expect(description.name).toBe("TestPost")
+    expect(description.tableName).toBe("test_post")
   })
 
   it("describes a column's type, nullability, default and search", () => {
-    const { columns } = describeModel(TestRecipe)
+    const { columns } = describeModel(TestPost)
     const findColumn = (name: string) =>
       columns.find((candidate) => candidate.name === name)
 
@@ -20,11 +20,11 @@ describe("describeModel", () => {
       nullable: true,
       searchable: true,
     })
-    expect(findColumn("vegan")).toMatchObject({
+    expect(findColumn("featured")).toMatchObject({
       dataType: "boolean",
       hasDefault: true,
     })
-    expect(findColumn("difficulty")?.choices).toEqual(["easy", "hard"])
+    expect(findColumn("layout")?.choices).toEqual(["standard", "wide"])
     expect(findColumn("notes")).toMatchObject({
       nullable: false,
       hasDefault: false,
@@ -32,7 +32,7 @@ describe("describeModel", () => {
   })
 
   it("reads the id prefix", () => {
-    expect(describeModel(TestRecipe).idPrefix).toBe("trec")
+    expect(describeModel(TestPost).idPrefix).toBe("tpost")
   })
 
   it("marks a column unique through the model's indexes or .unique()", () => {
@@ -49,7 +49,7 @@ describe("describeModel", () => {
         ?.unique
 
     expect(
-      describeModel(TestRecipe).columns.find(({ name }) => name === "slug")
+      describeModel(TestPost).columns.find(({ name }) => name === "slug")
         ?.unique
     ).toBe(true)
     expect(isUnique("code")).toBe(true)
@@ -57,10 +57,10 @@ describe("describeModel", () => {
   })
 
   it("leaves relations out of the columns, a belongsTo's foreign key among them", () => {
-    const names = describeModel(TestSection).columns.map(({ name }) => name)
+    const names = describeModel(TestArea).columns.map(({ name }) => name)
 
-    expect(names).not.toContain("recipe")
-    expect(names).not.toContain("recipe_id")
+    expect(names).not.toContain("post")
+    expect(names).not.toContain("post_id")
   })
 
   it("names a belongsTo's foreign key as Medusa does", () => {
@@ -126,23 +126,23 @@ describe("describeModel", () => {
   })
 
   it("describes relations with their type, target, model and nullability", () => {
-    const { relations } = describeModel(TestSection)
+    const { relations } = describeModel(TestArea)
 
     expect(relations).toEqual(
       expect.arrayContaining([
         {
-          name: "recipe",
+          name: "post",
           type: "belongsTo",
-          target: "TestRecipe",
-          model: TestRecipe,
+          target: "TestPost",
+          model: TestPost,
           nullable: true,
-          foreignKey: "recipe_id",
+          foreignKey: "post_id",
         },
         {
-          name: "steps",
+          name: "card_grids",
           type: "hasMany",
-          target: "TestStep",
-          model: TestStep,
+          target: "TestCardGrid",
+          model: TestCardGrid,
           nullable: false,
         },
       ])
@@ -150,10 +150,19 @@ describe("describeModel", () => {
   })
 
   it("reads the relations a delete cascades to, and the check expressions", () => {
-    const { cascades, checks } = describeModel(TestSection)
+    const { cascades, checks } = describeModel(TestArea)
 
-    expect(cascades).toEqual(["steps", "callouts", "tips"])
-    expect(checks).toEqual(["num_nonnulls(recipe_id, faq_id) = 1"])
+    expect(cascades).toEqual([
+      "card_grids",
+      "image_texts",
+      "cards",
+      "heroes",
+      "texts",
+      "accordion_items",
+    ])
+    expect(checks).toEqual([
+      "num_nonnulls(post_id, footer_id, page_id, product_page_id, product_settings_id) = 1",
+    ])
   })
 
   it("leaves a check written as a function out of the checks", () => {

@@ -10,44 +10,44 @@ import { buildRichText } from "../../../__tests__/utils/build-rich-text"
 const registry = prepareRegistry(buildTestConfig())
 
 const media: MediaRead = {
-  placement: buildReadPlacement(registry, registry.collections.recipe),
+  placement: buildReadPlacement(registry, registry.collections.post),
   records: {
-    id: ["cover.jpg", "a.png", "callout.jpg"].map(buildMediaFile),
+    id: ["cover.jpg", "a.png", "image-text.jpg"].map(buildMediaFile),
     url: [],
   },
 }
 
-/** A recipe as a read finds it, with a callout holding an image and rich text. */
-const recipe = {
-  id: "trec_1",
+/** A post as a read finds it, with an image with text holding an image and rich text. */
+const post = {
+  id: "tpost_1",
   title: "Soup",
   cover: "cover.jpg",
   gallery: ["gone.png", "a.png"],
-  summary: JSON.stringify(buildRichText("Warm")),
+  body: JSON.stringify(buildRichText("Warm")),
   sections: [
     {
-      id: "tcall_1",
-      mostra_block_type: "callout",
+      id: "timgtx_1",
+      mostra_block_type: "image_text",
       body: JSON.stringify(buildRichText("Hot")),
-      image: "callout.jpg",
+      image: "image-text.jpg",
     },
   ],
 }
 
 describe("buildReadDocument", () => {
   it("places the media records and the rich text documents of a document and of its blocks", () => {
-    expect(buildReadDocument(recipe, media)).toEqual({
-      id: "trec_1",
+    expect(buildReadDocument(post, media)).toEqual({
+      id: "tpost_1",
       title: "Soup",
       cover: buildMediaFile("cover.jpg"),
       gallery: [buildMediaFile("a.png")],
-      summary: buildRichText("Warm"),
+      body: buildRichText("Warm"),
       sections: [
         {
-          id: "tcall_1",
-          mostra_block_type: "callout",
+          id: "timgtx_1",
+          mostra_block_type: "image_text",
           body: buildRichText("Hot"),
-          image: buildMediaFile("callout.jpg"),
+          image: buildMediaFile("image-text.jpg"),
         },
       ],
     })
@@ -55,53 +55,53 @@ describe("buildReadDocument", () => {
 
   it("answers null for one file not found", () => {
     expect(
-      buildReadDocument({ ...recipe, cover: "gone.jpg" }, media).cover
+      buildReadDocument({ ...post, cover: "gone.jpg" }, media).cover
     ).toBeNull()
   })
 
   it("places the media records and the rich text documents of each related document", () => {
     const withRelations: MediaRead = {
       ...media,
-      relations: buildRelationPlacements(registry, registry.collections.recipe),
+      relations: buildRelationPlacements(registry, registry.collections.post),
     }
     const related = {
-      id: "trec_2",
+      id: "tpost_2",
       cover: "cover.jpg",
-      summary: JSON.stringify(buildRichText("Cold")),
+      body: JSON.stringify(buildRichText("Cold")),
     }
 
     expect(
       buildReadDocument(
-        { id: "trec_1", related_recipe: related, related_by: [related] },
+        { id: "tpost_1", related_post: related, related_by: [related] },
         withRelations
       )
     ).toEqual({
-      id: "trec_1",
-      related_recipe: {
-        id: "trec_2",
+      id: "tpost_1",
+      related_post: {
+        id: "tpost_2",
         cover: buildMediaFile("cover.jpg"),
-        summary: buildRichText("Cold"),
+        body: buildRichText("Cold"),
       },
       related_by: [
         {
-          id: "trec_2",
+          id: "tpost_2",
           cover: buildMediaFile("cover.jpg"),
-          summary: buildRichText("Cold"),
+          body: buildRichText("Cold"),
         },
       ],
     })
     expect(
-      buildReadDocument({ id: "trec_1", related_recipe: null }, withRelations)
-    ).toEqual({ id: "trec_1", related_recipe: null })
+      buildReadDocument({ id: "tpost_1", related_post: null }, withRelations)
+    ).toEqual({ id: "tpost_1", related_post: null })
   })
 
   it("leaves the document it is given untouched", () => {
-    buildReadDocument(recipe, media)
+    buildReadDocument(post, media)
 
-    expect(recipe).toMatchObject({
+    expect(post).toMatchObject({
       cover: "cover.jpg",
-      summary: JSON.stringify(buildRichText("Warm")),
+      body: JSON.stringify(buildRichText("Warm")),
     })
-    expect(recipe.sections[0]).toMatchObject({ image: "callout.jpg" })
+    expect(post.sections[0]).toMatchObject({ image: "image-text.jpg" })
   })
 })

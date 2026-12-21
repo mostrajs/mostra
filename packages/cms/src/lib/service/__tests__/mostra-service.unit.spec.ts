@@ -1,4 +1,4 @@
-import { TestRecipe, TestTag } from "../../__tests__/fixtures"
+import { TestPost, TestPostTag } from "../../__tests__/fixtures"
 import { MostraService } from "../mostra-service"
 
 type ReadMethod = (
@@ -7,7 +7,7 @@ type ReadMethod = (
 ) => Promise<unknown>
 
 /** The class `MostraService` builds over two models. */
-const Service = MostraService({ TestRecipe, TestTag })
+const Service = MostraService({ TestPost, TestPostTag })
 
 /**
  * Calls a read method of the class on a service whose model's internal service is a mock, as the
@@ -32,7 +32,7 @@ const callRead = async (
       getFreshManager: () => ({}),
       serialize: async (value: unknown) => value,
     },
-    __container__: { testRecipeService: internal, testTagService: internal },
+    __container__: { testPostService: internal, testPostTagService: internal },
   }
   const read = (Service.prototype as unknown as Record<string, ReadMethod>)[
     name
@@ -52,47 +52,47 @@ const callRead = async (
   return { filters: readFilters, config: readConfig }
 }
 
-/** The plugin's part of a Query context, keeping a tag's recipes to the published ones. */
+/** The plugin's part of a Query context, keeping a tag's posts to the published ones. */
 const MOSTRA_CONTEXT = {
-  mostra: { populateWhere: { recipes: { mostra_status: "published" } } },
+  mostra: { populateWhere: { posts: { mostra_status: "published" } } },
 }
 
 describe("MostraService", () => {
   it("builds a subclass of MedusaService's class that replaces each model's list and listAndCount methods only", () => {
-    expect(Service.prototype).toHaveProperty("retrieveTestRecipe")
-    expect(Service.prototype).toHaveProperty("createTestTags")
+    expect(Service.prototype).toHaveProperty("retrieveTestPost")
+    expect(Service.prototype).toHaveProperty("createTestPostTags")
     expect(Object.getOwnPropertyNames(Service.prototype).sort()).toEqual([
       "constructor",
-      "listAndCountTestRecipes",
-      "listAndCountTestTags",
-      "listTestRecipes",
-      "listTestTags",
+      "listAndCountTestPostTags",
+      "listAndCountTestPosts",
+      "listTestPostTags",
+      "listTestPosts",
     ])
   })
 
   it("hands a read without the plugin's context to the generated method as it is", async () => {
-    const filters = { id: "ttag_1", context: { other: true } }
+    const filters = { id: "tptag_1", context: { other: true } }
     const config = { select: ["id"], options: { populateWhere: "all" } }
 
-    const read = await callRead("listTestTags", filters, config)
+    const read = await callRead("listTestPostTags", filters, config)
 
     expect(read).toEqual({ filters, config })
   })
 
   it("takes the plugin's context out of the filters and adds its conditions to populateWhere", async () => {
     const read = await callRead(
-      "listAndCountTestTags",
-      { id: "ttag_1", context: MOSTRA_CONTEXT },
+      "listAndCountTestPostTags",
+      { id: "tptag_1", context: MOSTRA_CONTEXT },
       { select: ["id"], options: { strategy: "joined" } }
     )
 
     expect(read).toEqual({
-      filters: { id: "ttag_1" },
+      filters: { id: "tptag_1" },
       config: {
         select: ["id"],
         options: {
           strategy: "joined",
-          populateWhere: { recipes: { mostra_status: "published" } },
+          populateWhere: { posts: { mostra_status: "published" } },
         },
       },
     })
@@ -100,13 +100,13 @@ describe("MostraService", () => {
 
   it("keeps the rest of the context and the conditions the config holds, its own keys winning", async () => {
     const read = await callRead(
-      "listTestRecipes",
+      "listTestPosts",
       { context: { ...MOSTRA_CONTEXT, other: true } },
       {
         options: {
           populateWhere: {
-            recipes: { mostra_status: "draft", title: "Soup" },
-            tags: { name: "Stew" },
+            posts: { mostra_status: "draft", title: "Welcome" },
+            tags: { name: "News" },
           },
         },
       }
@@ -117,8 +117,8 @@ describe("MostraService", () => {
       config: {
         options: {
           populateWhere: {
-            recipes: { mostra_status: "published", title: "Soup" },
-            tags: { name: "Stew" },
+            posts: { mostra_status: "published", title: "Welcome" },
+            tags: { name: "News" },
           },
         },
       },

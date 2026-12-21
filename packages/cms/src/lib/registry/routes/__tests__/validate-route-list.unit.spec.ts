@@ -7,7 +7,7 @@ describe("validateRouteList", () => {
     expect(() => validateRouteList([], WHERE)).not.toThrow()
   })
 
-  it.each([[{}], ["recipes"], [undefined]])(
+  it.each([[{}], ["posts"], [undefined]])(
     "rejects %p, which is no list",
     (routes) => {
       expect(() => validateRouteList(routes, WHERE)).toThrow(

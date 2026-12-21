@@ -3,10 +3,10 @@ import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { buildStoreSelection } from "../build-store-selection"
 
 const registry = prepareRegistry(buildTestConfig())
-const collection = registry.collections.recipe
+const collection = registry.collections.post
 
 /**
- * Builds what the store answers of a recipe.
+ * Builds what the store answers of a post.
  *
  * @param fields - The fields Medusa resolved.
  * @returns The selection.
@@ -14,7 +14,7 @@ const collection = registry.collections.recipe
 const buildSelection = (fields: string[]) =>
   buildStoreSelection(registry, collection, fields)
 
-/** What a whole related recipe leaves out: its hidden field, its area, its key of ids and its authorship. */
+/** What a whole related post leaves out: its hidden field, its area, its key of ids and its authorship. */
 const LEFT_OUT_OF_RELATED = [
   "notes",
   "sections",
@@ -23,8 +23,8 @@ const LEFT_OUT_OF_RELATED = [
   "mostra_updated_by",
 ]
 
-/** A whole step at the last level the test config nests: its heading, and no areas. */
-const STEP_AT_DEPTH = { fields: ["heading"], areas: {} }
+/** A whole card grid at the last level the test config nests: its title, and no areas. */
+const CARD_GRID_AT_DEPTH = { fields: ["title"], areas: {} }
 
 describe("buildStoreSelection", () => {
   it("takes the document's public columns, id always", () => {
@@ -40,24 +40,26 @@ describe("buildStoreSelection", () => {
 
   it("selects a block field, and a field inside a block's area", () => {
     expect(
-      buildSelection(["sections.step.heading", "sections.step.tips.tip.text"])
-        .areas
+      buildSelection([
+        "sections.card_grid.title",
+        "sections.card_grid.items.card.title",
+      ]).areas
     ).toEqual({
       sections: {
-        step: {
-          fields: ["heading"],
+        card_grid: {
+          fields: ["title"],
           areas: {
-            tips: { tip: { fields: ["text"], areas: {} } },
+            items: { card: { fields: ["title"], areas: {} } },
           },
         },
       },
     })
   })
 
-  it("selects a block type whole, as Medusa resolves sections.callout.*", () => {
-    expect(buildSelection(["sections.callout.*"]).areas).toEqual({
+  it("selects a block type whole, as Medusa resolves sections.image_text.*", () => {
+    expect(buildSelection(["sections.image_text.*"]).areas).toEqual({
       sections: {
-        callout: { fields: ["body", "image"], areas: {} },
+        image_text: { fields: ["body", "image"], areas: {} },
       },
     })
   })
@@ -65,23 +67,23 @@ describe("buildStoreSelection", () => {
   it("selects an area whole, every type it allows with its areas down to maxDepth", () => {
     const sections = buildSelection(["sections.*"]).areas.sections
 
-    expect(Object.keys(sections)).toEqual(["step", "callout"])
-    expect(sections.step.areas.tips.tip).toEqual({
-      fields: ["text", "block_type"],
+    expect(Object.keys(sections)).toEqual(["card_grid", "image_text"])
+    expect(sections.card_grid.areas.items.card).toEqual({
+      fields: ["title", "block_type"],
       areas: {},
     })
 
-    // Levels 1 to 4: steps in tips in steps, the fourth without areas.
-    let step = sections.step
+    // Levels 1 to 4: card grids in items in card grids, the fourth without areas.
+    let cardGrid = sections.card_grid
     for (let level = 1; level < registry.maxDepth; level++) {
-      step = step.areas.tips.step
+      cardGrid = cardGrid.areas.items.card_grid
     }
-    expect(step).toEqual(STEP_AT_DEPTH)
+    expect(cardGrid).toEqual(CARD_GRID_AT_DEPTH)
   })
 
   it("leaves out a hidden column and a path the area does not allow", () => {
     expect(
-      buildSelection(["notes", "sections.heading", "sections.tip.text"])
+      buildSelection(["notes", "sections.title", "sections.card.title"])
     ).toEqual({
       columns: ["id"],
       areas: { sections: {} },
@@ -112,11 +114,11 @@ describe("buildStoreSelection", () => {
   it("selects the authorship of a document and of a related document only when a path names it", () => {
     const selection = buildSelection([
       "mostra_created_by",
-      "related_recipe.mostra_updated_by",
+      "related_post.mostra_updated_by",
     ])
 
     expect(selection.columns).toEqual(["id", "mostra_created_by"])
-    expect(selection.relations.related_recipe).toContain("mostra_updated_by")
+    expect(selection.relations.related_post).toContain("mostra_updated_by")
   })
 
   it.each([["tags"], ["tags.*"]])(
@@ -136,13 +138,13 @@ describe("buildStoreSelection", () => {
     }
   )
 
-  it("selects a whole related recipe without its hidden field, its area, its key of ids or its authorship", () => {
+  it("selects a whole related post without its hidden field, its area, its key of ids or its authorship", () => {
     const [columns] = Object.values(
-      buildSelection(["related_recipe.*"]).relations
+      buildSelection(["related_post.*"]).relations
     )
 
     expect(columns).toEqual(
-      expect.arrayContaining(["cover", "summary", "related_recipe_id"])
+      expect.arrayContaining(["cover", "body", "related_post_id"])
     )
     expect(
       columns.filter((column) => LEFT_OUT_OF_RELATED.includes(column))
@@ -152,10 +154,10 @@ describe("buildStoreSelection", () => {
   it("leaves out a path to a column the store does not answer of a target, or deeper than one", () => {
     expect(
       buildSelection([
-        "related_recipe.notes",
-        "related_recipe.sections",
-        "related_recipe.tag_ids",
-        "tags.recipes.title",
+        "related_post.notes",
+        "related_post.sections",
+        "related_post.tag_ids",
+        "tags.posts.title",
       ])
     ).toEqual({ columns: ["id"], areas: {}, relations: {}, paths: [] })
   })
@@ -163,12 +165,12 @@ describe("buildStoreSelection", () => {
   it("leaves out every path to a target out of the store", () => {
     const config = buildTestConfig()
     const collections = config.collections.map((entry) =>
-      entry.slug === "tag" ? { ...entry, store: false as const } : entry
+      entry.slug === "post_tag" ? { ...entry, store: false as const } : entry
     )
     const withoutStore = prepareRegistry({ ...config, collections })
 
     expect(
-      buildStoreSelection(withoutStore, withoutStore.collections.recipe, [
+      buildStoreSelection(withoutStore, withoutStore.collections.post, [
         "tags",
         "tags.name",
       ])
@@ -183,7 +185,7 @@ describe("buildStoreSelection", () => {
 
   it("takes no metadata column for a model without one, and hands it on as any other path", () => {
     expect(
-      buildStoreSelection(registry, registry.collections.tag, [
+      buildStoreSelection(registry, registry.collections.post_tag, [
         "name",
         "metadata",
       ])

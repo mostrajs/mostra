@@ -6,7 +6,7 @@ import { buildStoreSelection } from "../build-store-selection"
 const registry = prepareRegistry(buildTestConfig())
 
 /**
- * Builds the fields Query reads for what the store answers of a recipe.
+ * Builds the fields Query reads for what the store answers of a post.
  *
  * @param fields - The fields Medusa resolved.
  * @returns The fields, sorted.
@@ -14,8 +14,8 @@ const registry = prepareRegistry(buildTestConfig())
 const buildReadFields = (fields: string[]) =>
   buildStoreReadFields(
     registry,
-    registry.collections.recipe,
-    buildStoreSelection(registry, registry.collections.recipe, fields)
+    registry.collections.post,
+    buildStoreSelection(registry, registry.collections.post, fields)
   ).sort()
 
 describe("buildStoreReadFields", () => {
@@ -48,26 +48,29 @@ describe("buildStoreReadFields", () => {
 
   it("reads the area rows and, of each selected block type, only its selected columns and its place", () => {
     expect(
-      buildReadFields(["sections.step.heading", "sections.step.tips.tip.text"])
+      buildReadFields([
+        "sections.card_grid.title",
+        "sections.card_grid.items.card.title",
+      ])
     ).toEqual([
       "id",
+      "mostra_areas.card_grids.id",
+      "mostra_areas.card_grids.mostra_area_id",
+      "mostra_areas.card_grids.mostra_rank",
+      "mostra_areas.card_grids.title",
+      "mostra_areas.cards.id",
+      "mostra_areas.cards.mostra_area_id",
+      "mostra_areas.cards.mostra_rank",
+      "mostra_areas.cards.title",
       "mostra_areas.id",
       "mostra_areas.mostra_name",
       "mostra_areas.mostra_parent_id",
-      "mostra_areas.steps.heading",
-      "mostra_areas.steps.id",
-      "mostra_areas.steps.mostra_area_id",
-      "mostra_areas.steps.mostra_rank",
-      "mostra_areas.tips.id",
-      "mostra_areas.tips.mostra_area_id",
-      "mostra_areas.tips.mostra_rank",
-      "mostra_areas.tips.text",
     ])
   })
 
   it("does not read a block type no path names", () => {
-    expect(buildReadFields(["sections.callout.image"])).not.toContain(
-      "mostra_areas.steps.id"
+    expect(buildReadFields(["sections.image_text.image"])).not.toContain(
+      "mostra_areas.card_grids.id"
     )
   })
 })

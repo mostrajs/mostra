@@ -33,7 +33,7 @@ const featured: Field = {
   nullable: true,
   required: "always",
 }
-const questions = { name: "questions", label: "Questions", blocks: ["tip"] }
+const columns = { name: "columns", label: "Columns", blocks: ["card"] }
 
 describe("isSectionComplete", () => {
   it("needs every required field, and no other", () => {
@@ -105,15 +105,15 @@ describe("isSectionComplete", () => {
   })
 
   it("needs as many blocks in an area as its minRows, none before the first save", () => {
-    const scopes = [{ names: ["questions"] }]
-    const card = { fields: [], areas: [{ ...questions, minRows: 1 }] }
+    const scopes = [{ names: ["columns"] }]
+    const card = { fields: [], areas: [{ ...columns, minRows: 1 }] }
 
     expect(isSectionComplete(card, scopes, {})).toBe(false)
     expect(
-      isSectionComplete(card, scopes, { questions: [{ id: "ttip_01" }] })
+      isSectionComplete(card, scopes, { columns: [{ id: "tcard_01" }] })
     ).toBe(true)
     expect(
-      isSectionComplete({ fields: [], areas: [questions] }, scopes, {})
+      isSectionComplete({ fields: [], areas: [columns] }, scopes, {})
     ).toBe(true)
   })
 })

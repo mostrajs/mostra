@@ -32,7 +32,7 @@ describe("registerRegistry", () => {
     await loading
 
     const registry = container.resolve<Registry>("registry")
-    expect(registry.collections.recipe.key).toBe("TestRecipe")
+    expect(registry.collections.post.key).toBe("TestPost")
     expect(logger.error).not.toHaveBeenCalled()
   })
 

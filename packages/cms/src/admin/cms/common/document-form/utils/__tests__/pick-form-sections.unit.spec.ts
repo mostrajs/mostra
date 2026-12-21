@@ -5,21 +5,20 @@ import { prepareRegistry } from "../../../../../../lib/registry/definition/prepa
 import { pickFormSections } from "../pick-form-sections"
 
 /**
- * Prepares the test recipe as the Admin receives it.
+ * Prepares the test post as the Admin receives it.
  *
  * @param sections - The sections of its form, or those of the test config when left out.
  * @returns The collection.
  */
-const buildRecipe = (sections?: LayoutSectionConfig[]): ClientCollection => {
+const buildPost = (sections?: LayoutSectionConfig[]): ClientCollection => {
   const config = buildTestConfig()
-  const recipe = config.collections.find(({ slug }) => slug === "recipe")!
+  const post = config.collections.find(({ slug }) => slug === "post")!
 
   if (sections) {
-    recipe.admin = { sections }
+    post.admin = { sections }
   }
 
-  return prepareRegistry(config).collections
-    .recipe as unknown as ClientCollection
+  return prepareRegistry(config).collections.post as unknown as ClientCollection
 }
 
 /**
@@ -36,21 +35,23 @@ const describeNames = ({ admin, fields, areas }: ClientCollection) => ({
 
 describe("pickFormSections", () => {
   it("gives the collection itself without keys", () => {
-    const recipe = buildRecipe()
+    const post = buildPost()
 
-    expect(pickFormSections(recipe)).toBe(recipe)
+    expect(pickFormSections(post)).toBe(post)
   })
 
   it("keeps every field and area with the keys of every section", () => {
-    const recipe = buildRecipe()
+    const post = buildPost()
 
     expect(
-      describeNames(pickFormSections(recipe, ["recipe", "media", "content"]))
-    ).toEqual(describeNames(recipe))
+      describeNames(
+        pickFormSections(post, ["post", "media", "content", "details"])
+      )
+    ).toEqual(describeNames(post))
   })
 
   it("keeps one section with its fields, and leaves out an area of another section", () => {
-    expect(describeNames(pickFormSections(buildRecipe(), ["media"]))).toEqual({
+    expect(describeNames(pickFormSections(buildPost(), ["media"]))).toEqual({
       sections: ["media"],
       fields: ["cover", "gallery"],
       areas: [],
@@ -58,18 +59,16 @@ describe("pickFormSections", () => {
   })
 
   it("keeps the area of a section of areas alone", () => {
-    expect(describeNames(pickFormSections(buildRecipe(), ["content"]))).toEqual(
-      {
-        sections: ["content"],
-        fields: [],
-        areas: ["sections"],
-      }
-    )
+    expect(describeNames(pickFormSections(buildPost(), ["content"]))).toEqual({
+      sections: ["content"],
+      fields: [],
+      areas: ["sections"],
+    })
   })
 
   it("keeps the fields inside a section's tabs, rows and component nodes", () => {
-    const laidOut = ["title", "notes", "servings", "vegan", "labels"]
-    const recipe = buildRecipe([
+    const laidOut = ["title", "notes", "reading_time", "featured", "keywords"]
+    const post = buildPost([
       {
         key: "product",
         label: "Product",
@@ -81,11 +80,11 @@ describe("pickFormSections", () => {
               {
                 label: "More",
                 fields: [
-                  { type: "row", fields: ["servings", "vegan"] },
+                  { type: "row", fields: ["reading_time", "featured"] },
                   {
                     type: "component",
                     component: "pair",
-                    fields: { text: "notes", tags: "labels" },
+                    fields: { text: "notes", tags: "keywords" },
                   },
                 ],
               },
@@ -96,24 +95,24 @@ describe("pickFormSections", () => {
       {
         key: "rest",
         label: "Rest",
-        fields: buildRecipe()
+        fields: buildPost()
           .fields.map(({ name }) => name)
           .filter((name) => !laidOut.includes(name)),
         areas: ["sections"],
       },
     ])
 
-    const { fields } = describeNames(pickFormSections(recipe, ["product"]))
+    const { fields } = describeNames(pickFormSections(post, ["product"]))
 
     expect([...fields].sort()).toEqual([...laidOut].sort())
   })
 
   it("leaves the whole collection as it was", () => {
-    const recipe = buildRecipe()
-    const before = describeNames(recipe)
+    const post = buildPost()
+    const before = describeNames(post)
 
-    pickFormSections(recipe, ["media"])
+    pickFormSections(post, ["media"])
 
-    expect(describeNames(recipe)).toEqual(before)
+    expect(describeNames(post)).toEqual(before)
   })
 })

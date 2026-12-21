@@ -33,7 +33,7 @@ const runStep = async (rows: Partial<CmsVersionRecord>[]) => {
 
   return (
     await invoke(
-      { collection: "recipe", document_id: "trec_1", id: "cmsver_1" },
+      { collection: "post", document_id: "tpost_1", id: "cmsver_1" },
       { container }
     )
   ).output
@@ -49,7 +49,7 @@ describe("getCmsVersionStep", () => {
   it("answers not found for a version of no document or another one", async () => {
     await expect(runStep([])).rejects.toMatchObject({
       type: "not_found",
-      message: 'Version "cmsver_1" was not found for document "trec_1"',
+      message: 'Version "cmsver_1" was not found for document "tpost_1"',
     })
   })
 })

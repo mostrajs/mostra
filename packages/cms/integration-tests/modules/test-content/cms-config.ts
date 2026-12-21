@@ -2,49 +2,100 @@ import { z } from "@medusajs/framework/zod"
 import { FileMediaProvider } from "../../../src/lib/media-provider/file-media-provider"
 import { TEST_CONTENT_MODULE } from "./index"
 import {
-  TestCallout,
-  TestFaq,
-  TestRecipe,
-  TestSettings,
-  TestSettingsLink,
-  TestStep,
-  TestTag,
-  TestTip,
+  TestAccordionItem,
+  TestCard,
+  TestCardGrid,
+  TestFooter,
+  TestHero,
+  TestImageText,
+  TestMenuLink,
+  TestPage,
+  TestPost,
+  TestPostAuthor,
+  TestPostTag,
+  TestProductPage,
+  TestProductSettings,
+  TestSiteSettings,
+  TestText,
 } from "./models"
+import type { Route } from "../../../src/lib/config/admin-shared/types/route"
 import type { Config } from "../../../src/lib/config/types/config"
 
+/** The image types a hero and a page's sharing image take. */
+const IMAGE_MIME_TYPES = ["image/png", "image/jpeg"]
+
+/** A product page's rating, from 1 (low) to 5 (high). */
+const RATING_SCORE = z
+  .number()
+  .int()
+  .min(1, "Use a score from 1 to 5")
+  .max(5, "Use a score from 1 to 5")
+  .nullish()
+
+/** The collections whose routes are not at the top of Content: beside another collection, or under it. */
+const PLACED_COLLECTIONS = [
+  "menu_link",
+  "post_author",
+  "post_tag",
+  "product_settings",
+]
+
+/** The child routes of a default route, by its slug. */
+const CHILD_ROUTES: Record<string, Route[]> = {
+  post: [
+    { slug: "post_author", collections: ["post_author"] },
+    { slug: "post_tag", collections: ["post_tag"] },
+  ],
+  product_page: [
+    { slug: "product_settings", collections: ["product_settings"] },
+  ],
+}
+
 /**
- * Builds a valid config over the test models, for the unit tests and the test app alike.
+ * Places a default route: the site settings with their links beside them on one route, and the posts and
+ * the product pages with their child routes.
+ *
+ * @param route - The default route of a collection.
+ * @returns The route in its place.
+ */
+const placeRoute = (route: Route): Route => {
+  if (route.slug === "site_settings") {
+    return {
+      ...route,
+      label: "Settings",
+      collections: ["site_settings", "menu_link"],
+    }
+  }
+
+  const children = CHILD_ROUTES[route.slug]
+
+  return children ? { ...route, children } : route
+}
+
+/**
+ * Builds a valid config over the test models, for the unit tests and the test app alike. Its first
+ * collections and blocks keep the order the tests read them by index in.
  *
  * @returns A config a test can break.
  */
 export const buildTestConfig = (): Config => ({
   module: TEST_CONTENT_MODULE,
   admin: {
-    // Two of the recipe's labels are translations, one in this namespace and one in Medusa's own.
+    // Two of the post's labels are translations, one in this namespace and one in Medusa's own.
     translationNs: "cms-test",
-    // The settings' page shows the settings and their links, a route of two collections. A function
-    // of the default, so a collection a test adds is a route of its own.
+    // A function of the default, so a collection a test adds is a route of its own.
     routes: ({ defaultRoutes }) =>
       defaultRoutes
-        .filter(({ collections }) => !collections.includes("settings_link"))
-        .map((route) =>
-          route.slug === "settings"
-            ? {
-                ...route,
-                label: "Settings",
-                collections: ["settings", "settings_link"],
-              }
-            : route
-        ),
+        .filter(({ slug }) => !PLACED_COLLECTIONS.includes(slug))
+        .map(placeRoute),
   },
   collections: [
     {
-      slug: "recipe",
-      model: TestRecipe,
+      slug: "post",
+      model: TestPost,
       // Drafts and versions on, which a collection opts into.
       drafts: true,
-      labels: { singular: "Recipe", plural: "Recipes" },
+      labels: { singular: "Post", plural: "Posts" },
       admin: {
         useAsTitle: "title",
         table: {
@@ -58,20 +109,20 @@ export const buildTestConfig = (): Config => ({
         // Every field and area in a section: the media beside the rest, the blocks in a card of their own.
         sections: [
           {
-            key: "recipe",
-            label: "Recipe",
+            key: "post",
+            label: "Post",
             fields: [
               "title",
               "slug",
-              "servings",
-              "vegan",
-              "cooked_at",
-              "difficulty",
+              "reading_time",
+              "featured",
+              "published_on",
+              "layout",
               "status",
-              "labels",
+              "keywords",
               "notes",
-              "summary",
-              "related_recipe_id",
+              "body",
+              "related_post_id",
               "tag_ids",
             ],
           },
@@ -82,6 +133,12 @@ export const buildTestConfig = (): Config => ({
             position: "side",
           },
           { key: "content", label: "Content", fields: [], areas: ["sections"] },
+          {
+            key: "details",
+            label: "Details",
+            fields: ["author_id", "excerpt", "product_ids"],
+            position: "side",
+          },
         ],
       },
       // A low relations limit, as a project may set one, so a deep block path is refused.
@@ -97,43 +154,43 @@ export const buildTestConfig = (): Config => ({
           serverPublishValidation: z.string(),
         },
         slug: { type: "slug", label: "Slug", from: "title" },
-        servings: {
+        reading_time: {
           type: "number",
-          label: ({ t }) => t("recipe.servings"),
+          label: ({ t }) => t("post.readingTime"),
         },
-        vegan: {
+        featured: {
           type: "boolean",
-          label: "Vegan",
+          label: "Featured",
           store: { filterable: true },
         },
-        cooked_at: {
+        published_on: {
           type: "date",
           label: ({ t }) =>
-            t("fields.cookedAt", { ns: "translation", context: "short" }),
+            t("fields.publishedOn", { ns: "translation", context: "short" }),
           store: { filterable: true },
         },
-        difficulty: {
+        layout: {
           type: "select",
-          label: "Difficulty",
+          label: "Layout",
           options: [
-            { value: "easy", label: "Easy" },
-            { value: "hard", label: "Hard" },
+            { value: "standard", label: "Standard" },
+            { value: "wide", label: "Wide" },
           ],
           // Its column is not nullable, and the model's own default does not count.
-          defaultValue: "easy",
+          defaultValue: "standard",
         },
         status: {
           type: "select",
-          label: "Kitchen status",
+          label: "Editorial status",
           options: [
-            { value: "tested", label: "Tested" },
-            { value: "draft", label: "First try" },
+            { value: "reviewed", label: "Reviewed" },
+            { value: "draft", label: "First draft" },
           ],
           store: { filterable: true },
         },
-        labels: {
+        keywords: {
           type: "text_list",
-          label: "Labels",
+          label: "Keywords",
           store: { filterable: true },
         },
         cover: { type: "media", label: "Cover", stores: "id" },
@@ -151,29 +208,51 @@ export const buildTestConfig = (): Config => ({
           serverValidation: z.string(),
           store: { hidden: true },
         },
-        summary: { type: "richtext", label: "Summary" },
-        related_recipe_id: {
+        body: { type: "richtext", label: "Body" },
+        related_post_id: {
           type: "relationship",
-          relationTo: "recipe",
-          label: "Related recipe",
+          relationTo: "post",
+          label: "Related post",
           store: { filterable: true },
         },
-        // The ids of the recipe's tags, through the `tags` manyToMany.
+        // The ids of the post's tags, through the `tags` manyToMany.
         tag_ids: {
           type: "relationship",
-          relationTo: "tag",
+          relationTo: "post_tag",
           label: "Tags",
           store: { filterable: true },
         },
+        // A relationship without an options hook, as the test app registers none.
+        author_id: {
+          type: "relationship",
+          relationTo: "post_author",
+          label: "Author",
+        },
+        excerpt: {
+          type: "textarea",
+          label: "Excerpt",
+          serverValidation: z
+            .string()
+            .max(200, "Use at most 200 characters")
+            .nullish(),
+          admin: { recommendedLength: 160 },
+        },
+        product_ids: {
+          type: "combobox",
+          label: "Products",
+          multiple: true,
+          max: 4,
+          options: { hook: "mostra:products" },
+        },
       },
       areas: {
-        sections: { label: "Sections", blocks: ["step", "callout"] },
+        sections: { label: "Sections", blocks: ["card_grid", "image_text"] },
       },
     },
     {
       // A dictionary without drafts: live from its creation, each save live at once.
-      slug: "tag",
-      model: TestTag,
+      slug: "post_tag",
+      model: TestPostTag,
       labels: { singular: "Tag", plural: "Tags" },
       admin: {
         useAsTitle: "name",
@@ -196,19 +275,19 @@ export const buildTestConfig = (): Config => ({
     },
     {
       // Settings held in one document, saved live.
-      slug: "settings",
-      model: TestSettings,
+      slug: "site_settings",
+      model: TestSiteSettings,
       singleton: true,
-      labels: { singular: "Settings", plural: "Settings" },
+      labels: { singular: "Site settings", plural: "Site settings" },
       admin: {
         sections: [
-          { key: "main", label: "Settings", fields: ["title"] },
+          { key: "main", label: "Site settings", fields: ["title"] },
           // A section of its own, with a required field the first one is saved without. A save of the
-          // recipe alone leaves that field out.
+          // post alone leaves that field out.
           {
-            key: "note",
-            label: "Note",
-            fields: ["featured_note", "featured_recipe_id"],
+            key: "announcement",
+            label: "Announcement",
+            fields: ["announcement", "featured_post_id"],
           },
         ],
       },
@@ -216,43 +295,43 @@ export const buildTestConfig = (): Config => ({
       serverValidation: z
         .object({
           title: z.string().nullable(),
-          featured_note: z.string().nullable(),
+          announcement: z.string().nullable(),
         })
         .refine(
-          ({ title, featured_note }) =>
-            title !== "Featured" || featured_note !== null,
-          { path: ["title"], message: "Write the featured note first" }
+          ({ title, announcement }) =>
+            title !== "Featured" || announcement !== null,
+          { path: ["title"], message: "Write the announcement first" }
         ),
       fields: {
-        // A first save of the note alone stores it.
+        // A first save of the announcement alone stores it.
         title: { type: "text", label: "Title", defaultValue: "Our shop" },
-        featured_note: {
+        announcement: {
           type: "textarea",
-          label: "Featured note",
+          label: "Announcement",
           serverPublishValidation: z.string(),
         },
-        featured_recipe_id: {
+        featured_post_id: {
           type: "relationship",
-          relationTo: "recipe",
-          label: "Featured recipe",
+          relationTo: "post",
+          label: "Featured post",
         },
       },
     },
     {
       // A singleton with areas, edited on its page with one save, live at once.
-      slug: "faq",
-      model: TestFaq,
+      slug: "footer",
+      model: TestFooter,
       singleton: true,
-      labels: { singular: "FAQ", plural: "FAQ" },
+      labels: { singular: "Footer", plural: "Footer" },
       admin: {
         useAsTitle: "title",
         edit: "page",
         sections: [
           {
-            key: "faq",
-            label: "FAQ",
+            key: "footer",
+            label: "Footer",
             fields: ["title"],
-            areas: ["questions"],
+            areas: ["columns"],
           },
         ],
       },
@@ -260,13 +339,13 @@ export const buildTestConfig = (): Config => ({
         title: { type: "text", label: "Title", serverValidation: z.string() },
       },
       areas: {
-        questions: { label: "Questions", blocks: ["tip"] },
+        columns: { label: "Columns", blocks: ["card"] },
       },
     },
     {
-      // Rows on the settings' route beside the singleton, without drafts, edited in a drawer.
-      slug: "settings_link",
-      model: TestSettingsLink,
+      // Rows on the site settings' route beside the singleton, without drafts, edited in a drawer.
+      slug: "menu_link",
+      model: TestMenuLink,
       labels: { singular: "Link", plural: "Links" },
       admin: {
         useAsTitle: "label",
@@ -292,43 +371,308 @@ export const buildTestConfig = (): Config => ({
         url: { type: "url", label: "URL" },
       },
     },
+    {
+      slug: "page",
+      model: TestPage,
+      drafts: true,
+      labels: { singular: "Page", plural: "Pages" },
+      admin: {
+        useAsTitle: "title",
+        table: {
+          columns: [
+            { field: "title" },
+            { field: "slug" },
+            { system: "mostra_status" },
+            { system: "updated_at" },
+          ],
+        },
+        sections: [
+          {
+            key: "page",
+            label: "Page",
+            fields: [
+              {
+                type: "tabs",
+                tabs: [
+                  { label: "General", fields: ["title"] },
+                  // Checked apart from the General tab: a page saves its title without a description.
+                  {
+                    label: "SEO",
+                    validationScope: true,
+                    fields: [
+                      "seo_title",
+                      "seo_description",
+                      {
+                        type: "collapsible",
+                        label: "Sharing",
+                        fields: ["og_image"],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            key: "address",
+            label: "Address",
+            fields: ["slug"],
+            position: "side",
+          },
+          { key: "content", label: "Content", fields: [], areas: ["sections"] },
+        ],
+      },
+      fields: {
+        title: { type: "text", label: "Title", serverValidation: z.string() },
+        slug: {
+          type: "slug",
+          label: "Slug",
+          from: "title",
+          serverPublishValidation: z.string(),
+        },
+        seo_title: {
+          type: "text",
+          label: "SEO title",
+          admin: { placeholderFrom: "title" },
+        },
+        seo_description: {
+          type: "textarea",
+          label: "SEO description",
+          serverValidation: z.string(),
+        },
+        og_image: {
+          type: "media",
+          label: "Sharing image",
+          stores: "id",
+          admin: { mimeTypes: IMAGE_MIME_TYPES },
+        },
+      },
+      areas: {
+        sections: {
+          label: "Sections",
+          blocks: ["hero", "text", "card_grid", "image_text"],
+        },
+      },
+    },
+    {
+      slug: "product_page",
+      model: TestProductPage,
+      drafts: true,
+      labels: { singular: "Product page", plural: "Product pages" },
+      admin: {
+        useAsTitle: "product_id",
+        table: {
+          columns: [
+            { field: "product_id" },
+            { system: "mostra_status" },
+            { system: "updated_at" },
+          ],
+        },
+        sections: [
+          {
+            key: "product",
+            label: "Product",
+            fields: [
+              {
+                type: "tabs",
+                tabs: [
+                  { label: "Product", fields: ["product_id"] },
+                  {
+                    label: "Specification",
+                    fields: [
+                      "origin",
+                      { type: "row", fields: ["weight", "finish"] },
+                      "materials",
+                      {
+                        type: "group",
+                        label: "Ratings",
+                        description: "From 1, low, to 5, high",
+                        fields: [
+                          { type: "row", fields: ["durability", "comfort"] },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+          { key: "content", label: "Content", fields: [], areas: ["sections"] },
+        ],
+      },
+      fields: {
+        product_id: {
+          type: "combobox",
+          label: "Product",
+          options: { hook: "mostra:products" },
+          serverValidation: z.string(),
+        },
+        origin: { type: "text", label: "Origin" },
+        weight: {
+          type: "number",
+          label: "Weight in grams",
+          serverValidation: z.number().int().min(0).max(100000).nullish(),
+        },
+        finish: {
+          type: "select",
+          label: "Finish",
+          options: [
+            { value: "matte", label: "Matte" },
+            { value: "gloss", label: "Gloss" },
+          ],
+        },
+        materials: { type: "text_list", label: "Materials" },
+        durability: {
+          type: "number",
+          label: "Durability",
+          serverValidation: RATING_SCORE,
+        },
+        comfort: {
+          type: "number",
+          label: "Comfort",
+          serverValidation: RATING_SCORE,
+        },
+      },
+      areas: {
+        sections: { label: "Sections", blocks: ["hero", "text"], maxRows: 4 },
+      },
+    },
+    {
+      // No `edit`: the text opens in a drawer, and the FAQ, made of blocks, on a page of its own.
+      slug: "product_settings",
+      model: TestProductSettings,
+      singleton: true,
+      labels: { singular: "Product settings", plural: "Product settings" },
+      admin: {
+        sections: [
+          {
+            key: "shipping_returns",
+            label: "Shipping and returns",
+            fields: ["shipping_returns"],
+          },
+          { key: "faq", label: "FAQ", fields: [], areas: ["faq"] },
+        ],
+      },
+      fields: {
+        shipping_returns: {
+          type: "richtext",
+          label: "Shipping and returns",
+          serverValidation: z.looseObject({}),
+        },
+      },
+      areas: {
+        faq: { label: "FAQ", blocks: ["accordion_item"], minRows: 1 },
+      },
+    },
+    {
+      slug: "post_author",
+      model: TestPostAuthor,
+      labels: { singular: "Author", plural: "Authors" },
+      admin: {
+        useAsTitle: "name",
+        edit: "drawer",
+        table: {
+          columns: [
+            { field: "name" },
+            { field: "role" },
+            { system: "updated_at" },
+          ],
+          defaultSort: { column: "name", direction: "asc" },
+        },
+        sections: [
+          { key: "author", label: "Author", fields: ["name", "role", "bio"] },
+        ],
+      },
+      fields: {
+        name: { type: "text", label: "Name", serverValidation: z.string() },
+        role: {
+          type: "text",
+          label: "Role",
+          admin: { description: "What the author does, such as Editor" },
+        },
+        bio: { type: "textarea", label: "Bio" },
+      },
+    },
   ],
   blocks: [
     {
-      slug: "step",
-      model: TestStep,
-      labels: { singular: "Step", plural: "Steps" },
+      slug: "card_grid",
+      model: TestCardGrid,
+      labels: { singular: "Card grid", plural: "Card grids" },
       fields: {
-        heading: {
+        title: {
           type: "text",
-          label: "Heading",
+          label: "Title",
           serverPublishValidation: z.string(),
         },
       },
       areas: {
-        tips: { label: "Tips", blocks: ["tip", "step"] },
+        items: { label: "Items", blocks: ["card", "card_grid"] },
       },
     },
     {
-      slug: "callout",
-      model: TestCallout,
-      labels: { singular: "Callout", plural: "Callouts" },
+      slug: "image_text",
+      model: TestImageText,
+      labels: { singular: "Image with text", plural: "Images with text" },
       fields: {
         body: { type: "richtext", label: "Body" },
         image: { type: "media", label: "Image", stores: "id" },
       },
     },
     {
-      slug: "tip",
-      model: TestTip,
-      labels: { singular: "Tip", plural: "Tips" },
+      slug: "card",
+      model: TestCard,
+      labels: { singular: "Card", plural: "Cards" },
       fields: {
-        text: {
+        title: {
           type: "text",
-          label: "Text",
+          label: "Title",
           serverPublishValidation: z.string(),
         },
         block_type: { type: "text", label: "Own block type" },
+      },
+    },
+    {
+      slug: "hero",
+      model: TestHero,
+      labels: { singular: "Hero", plural: "Heroes" },
+      fields: {
+        title: {
+          type: "text",
+          label: "Title",
+          serverPublishValidation: z.string(),
+        },
+        subtitle: { type: "textarea", label: "Subtitle" },
+        image: {
+          type: "media",
+          label: "Image",
+          stores: "id",
+          admin: { mimeTypes: IMAGE_MIME_TYPES },
+        },
+        cta_label: { type: "text", label: "Button label" },
+        cta_href: { type: "url", label: "Button link" },
+      },
+    },
+    {
+      slug: "text",
+      model: TestText,
+      labels: { singular: "Text", plural: "Texts" },
+      fields: {
+        title: { type: "text", label: "Title" },
+        body: { type: "richtext", label: "Body" },
+      },
+    },
+    {
+      slug: "accordion_item",
+      model: TestAccordionItem,
+      labels: { singular: "Question", plural: "Questions" },
+      fields: {
+        title: {
+          type: "text",
+          label: "Question",
+          serverPublishValidation: z.string(),
+        },
+        body: { type: "richtext", label: "Answer" },
       },
     },
   ],

@@ -7,28 +7,32 @@ import { buildMediaFile } from "../../../__tests__/utils/build-media-file"
 
 const registry = prepareRegistry(buildTestConfig())
 
-/** A recipe with a cover, a gallery, and a callout with an image among its sections. */
-const recipe = {
+/** A post with a cover, a gallery, and an image with text among its sections. */
+const post = {
   title: "Soup",
   cover: "cover.jpg",
   gallery: ["b.png", "a.pdf", "gone.png"],
   sections: [
-    { id: "tstep_1", mostra_block_type: "step", heading: "Cut" },
-    { id: "tcall_1", mostra_block_type: "callout", image: "callout.jpg" },
+    { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Cut" },
+    {
+      id: "timgtx_1",
+      mostra_block_type: "image_text",
+      image: "image-text.jpg",
+    },
   ],
 }
 
 const read: MediaRead = {
-  placement: buildReadPlacement(registry, registry.collections.recipe),
+  placement: buildReadPlacement(registry, registry.collections.post),
   records: {
-    id: ["cover.jpg", "a.pdf", "b.png", "callout.jpg"].map(buildMediaFile),
+    id: ["cover.jpg", "a.pdf", "b.png", "image-text.jpg"].map(buildMediaFile),
     url: [],
   },
 }
 
 describe("mapMediaRecords", () => {
   it("puts each record in place of its value, a list in its stored order without the missing", () => {
-    const placed = mapMediaRecords(recipe, read)
+    const placed = mapMediaRecords(post, read)
 
     expect(placed.cover).toEqual(buildMediaFile("cover.jpg"))
     expect(placed.gallery).toEqual([
@@ -36,7 +40,7 @@ describe("mapMediaRecords", () => {
       buildMediaFile("a.pdf"),
     ])
     expect((placed.sections as Record<string, unknown>[])[1].image).toEqual(
-      buildMediaFile("callout.jpg")
+      buildMediaFile("image-text.jpg")
     )
   })
 
@@ -48,9 +52,9 @@ describe("mapMediaRecords", () => {
   })
 
   it("leaves the document it is given untouched", () => {
-    mapMediaRecords(recipe, read)
+    mapMediaRecords(post, read)
 
-    expect(recipe.cover).toBe("cover.jpg")
-    expect(recipe.sections[1]).toMatchObject({ image: "callout.jpg" })
+    expect(post.cover).toBe("cover.jpg")
+    expect(post.sections[1]).toMatchObject({ image: "image-text.jpg" })
   })
 })

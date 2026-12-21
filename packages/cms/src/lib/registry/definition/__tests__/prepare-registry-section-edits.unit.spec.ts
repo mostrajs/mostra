@@ -9,13 +9,13 @@ import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
 /**
  * Builds a singleton's config with its edit mode and the one of its first section.
  *
- * @param slug - The singleton's slug: the settings have no areas, and the FAQ's one section has one.
+ * @param slug - The singleton's slug: the site settings have no areas, and the footer's one section has one.
  * @param edit - The singleton's `admin.edit`, left out when `undefined`.
  * @param sectionEdit - The section's `edit`, left out when `undefined`.
  * @returns The config.
  */
 const buildConfigWithEdits = (
-  slug: "settings" | "faq",
+  slug: "site_settings" | "footer",
   edit: EditMode | undefined,
   sectionEdit: EditMode | undefined
 ): Config =>
@@ -37,8 +37,9 @@ describe("prepareRegistry, on how a section is edited", () => {
     "without areas, under the singleton's %s and its own %s: %s, the shared page %s",
     (edit, sectionEdit, expected, sharesPage) => {
       expect(
-        prepareRegistry(buildConfigWithEdits("settings", edit, sectionEdit))
-          .collections.settings.admin.sections[0]
+        prepareRegistry(
+          buildConfigWithEdits("site_settings", edit, sectionEdit)
+        ).collections.site_settings.admin.sections[0]
       ).toMatchObject({ edit: expected, sharesPage })
     }
   )
@@ -53,16 +54,16 @@ describe("prepareRegistry, on how a section is edited", () => {
     "with areas, under the singleton's %s and its own %s: a page, shared %s",
     (edit, sectionEdit, sharesPage) => {
       expect(
-        prepareRegistry(buildConfigWithEdits("faq", edit, sectionEdit))
-          .collections.faq.admin.sections[0]
+        prepareRegistry(buildConfigWithEdits("footer", edit, sectionEdit))
+          .collections.footer.admin.sections[0]
       ).toMatchObject({ edit: "page", sharesPage })
     }
   )
 
   it("leaves the other sections in the singleton's mode", () => {
     const { sections } = prepareRegistry(
-      buildConfigWithEdits("settings", "page", "drawer")
-    ).collections.settings.admin
+      buildConfigWithEdits("site_settings", "page", "drawer")
+    ).collections.site_settings.admin
 
     expect(sections[1]).toMatchObject({ edit: "page", sharesPage: true })
   })
@@ -71,9 +72,9 @@ describe("prepareRegistry, on how a section is edited", () => {
     "refuses a drawer for a section with areas, under the singleton's %s",
     (edit) => {
       expect(
-        findRegistryError(buildConfigWithEdits("faq", edit, "drawer"))
+        findRegistryError(buildConfigWithEdits("footer", edit, "drawer"))
       ).toContain(
-        'collection "faq": admin section [0] has areas, so it takes no "edit" "drawer", as a drawer has no blocks'
+        'collection "footer": admin section [0] has areas, so it takes no "edit" "drawer", as a drawer has no blocks'
       )
     }
   )
@@ -81,22 +82,22 @@ describe("prepareRegistry, on how a section is edited", () => {
   it("refuses an unknown mode", () => {
     expect(
       findRegistryError(
-        buildConfigWithEdits("settings", undefined, "modal" as never)
+        buildConfigWithEdits("site_settings", undefined, "modal" as never)
       )
     ).toContain(
-      'collection "settings": admin section [0]: "edit" needs "page" or "drawer"'
+      'collection "site_settings": admin section [0]: "edit" needs "page" or "drawer"'
     )
   })
 
   it("refuses the mode on a list's section", () => {
     expect(
       findRegistryError(
-        buildChangedConfig("tag", ({ admin }) => {
+        buildChangedConfig("post_tag", ({ admin }) => {
           admin.sections[1].edit = "page"
         })
       )
     ).toContain(
-      `collection "tag": admin section [1] takes no "edit", as a list's document is edited whole`
+      `collection "post_tag": admin section [1] takes no "edit", as a list's document is edited whole`
     )
   })
 })
@@ -110,26 +111,26 @@ describe("prepareRegistry, on the key of a section", () => {
   ])('refuses "%s" in a singleton', (key) => {
     expect(
       findRegistryError(
-        buildChangedConfig("settings", ({ admin }) => {
+        buildChangedConfig("site_settings", ({ admin }) => {
           admin.sections[0].key = key
         })
       )
     ).toContain(
-      `collection "settings": admin section key "${key}" takes lowercase letters, digits, "_" and "-" only, as it is part of an address`
+      `collection "site_settings": admin section key "${key}" takes lowercase letters, digits, "_" and "-" only, as it is part of an address`
     )
   })
 
   it("takes lowercase letters, digits, _ and - in a singleton, and any key in a list", () => {
     expect(
       findRegistryError(
-        buildChangedConfig("settings", ({ admin }) => {
+        buildChangedConfig("site_settings", ({ admin }) => {
           admin.sections[0].key = "shipping_returns-2"
         })
       )
     ).toBe("")
     expect(
       findRegistryError(
-        buildChangedConfig("tag", ({ admin }) => {
+        buildChangedConfig("post_tag", ({ admin }) => {
           admin.sections[0].key = "Shipping returns"
         })
       )
@@ -139,39 +140,39 @@ describe("prepareRegistry, on the key of a section", () => {
 
 describe("prepareRegistry, on a column the model requires", () => {
   const message =
-    'collection "faq": "title" is required by its column, which blocks the first save of every other section. Make the column nullable and keep the field\'s "serverValidation"'
+    'collection "footer": "title" is required by its column, which blocks the first save of every other section. Make the column nullable and keep the field\'s "serverValidation"'
 
   /**
-   * Builds the test config with the FAQ, whose title's column is not nullable, in two sections.
+   * Builds the test config with the footer, whose title's column is not nullable, in two sections.
    *
-   * @param change - Changes the FAQ's config further, in place.
+   * @param change - Changes the footer's config further, in place.
    * @returns The config.
    */
-  const buildSplitFaqConfig = (
-    change: (faq: CollectionConfig) => void = () => undefined
+  const buildSplitFooterConfig = (
+    change: (footer: CollectionConfig) => void = () => undefined
   ) =>
-    buildChangedConfig("faq", (faq) => {
-      faq.admin.sections = [
-        { key: "faq", label: "FAQ", fields: ["title"] },
+    buildChangedConfig("footer", (footer) => {
+      footer.admin.sections = [
+        { key: "footer", label: "Footer", fields: ["title"] },
         {
-          key: "questions",
-          label: "Questions",
+          key: "columns",
+          label: "Columns",
           fields: [],
-          areas: ["questions"],
+          areas: ["columns"],
         },
       ]
-      change(faq)
+      change(footer)
     })
 
   it("takes it in a singleton edited in one place", () => {
     expect(findRegistryError(buildTestConfig())).toBe("")
-    expect(findRegistryError(buildSplitFaqConfig())).toBe("")
+    expect(findRegistryError(buildSplitFooterConfig())).toBe("")
   })
 
   it("refuses it when each section is edited alone", () => {
     expect(
       findRegistryError(
-        buildSplitFaqConfig(({ admin }) => {
+        buildSplitFooterConfig(({ admin }) => {
           delete admin.edit
         })
       )
@@ -181,7 +182,7 @@ describe("prepareRegistry, on a column the model requires", () => {
   it("refuses it when one section leaves the singleton's page", () => {
     expect(
       findRegistryError(
-        buildSplitFaqConfig(({ admin }) => {
+        buildSplitFooterConfig(({ admin }) => {
           admin.sections[1].edit = "page"
         })
       )
@@ -191,8 +192,8 @@ describe("prepareRegistry, on a column the model requires", () => {
   it("takes it in a list, whose document is edited whole", () => {
     expect(
       findRegistryError(
-        buildSplitFaqConfig((faq) => {
-          delete faq.singleton
+        buildSplitFooterConfig((footer) => {
+          delete footer.singleton
         })
       )
     ).toBe("")

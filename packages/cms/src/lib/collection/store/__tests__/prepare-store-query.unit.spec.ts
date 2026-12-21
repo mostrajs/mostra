@@ -37,21 +37,27 @@ const FIELDS = [
 ]
 
 /**
- * A collection of a title, a slug, a hidden note, `metadata` and an area of steps and callouts; a step
- * has a heading, a hidden note, and tips that hold tips and steps; documents nest two levels.
+ * A collection of a title, a slug, a hidden note, `metadata` and an area of card grids and images with
+ * text; a card grid has a title, a hidden note, and items that hold cards and card grids; documents nest two levels.
  */
 const INPUT: StoreQueryInput = {
   fields: FIELDS,
   columns: listStoreColumns(FIELDS, true),
-  areas: [{ name: "sections", label: "Sections", blocks: ["step", "callout"] }],
-  blocks: {
-    step: {
-      slug: "step",
-      fields: [buildField("heading"), buildField("note", true)],
-      areas: [{ name: "tips", label: "Tips", blocks: ["tip", "step"] }],
+  areas: [
+    {
+      name: "sections",
+      label: "Sections",
+      blocks: ["card_grid", "image_text"],
     },
-    callout: { slug: "callout", fields: [buildField("body")], areas: [] },
-    tip: { slug: "tip", fields: [buildField("text")], areas: [] },
+  ],
+  blocks: {
+    card_grid: {
+      slug: "card_grid",
+      fields: [buildField("title"), buildField("note", true)],
+      areas: [{ name: "items", label: "Items", blocks: ["card", "card_grid"] }],
+    },
+    image_text: { slug: "image_text", fields: [buildField("body")], areas: [] },
+    card: { slug: "card", fields: [buildField("title")], areas: [] },
   },
   maxDepth: 2,
   relations: {},
@@ -80,7 +86,7 @@ const prepareQuery = async (
 }
 
 /**
- * Builds a test config whose recipe collection has the given `store` config.
+ * Builds a test config whose post collection has the given `store` config.
  *
  * @param store - The collection's `store` config.
  * @returns The config.
@@ -93,7 +99,7 @@ const buildConfigWithStore = (
   return config
 }
 
-const PATH = 'collection "recipe"'
+const PATH = 'collection "post"'
 
 describe("prepareStoreQuery", () => {
   const { list, retrieve } = prepareStoreQuery(INPUT, undefined, PATH)
@@ -131,14 +137,14 @@ describe("prepareStoreQuery", () => {
       (
         await prepareQuery(retrieve, {
           fields:
-            "sections.step.heading,sections.callout.*,sections.step.tips.tip.text",
+            "sections.card_grid.title,sections.image_text.*,sections.card_grid.items.card.title",
         })
       ).fields
     ).toEqual([
       "id",
-      "sections.callout.*",
-      "sections.step.heading",
-      "sections.step.tips.tip.text",
+      "sections.card_grid.items.card.title",
+      "sections.card_grid.title",
+      "sections.image_text.*",
     ])
   })
 
@@ -147,7 +153,7 @@ describe("prepareStoreQuery", () => {
       (
         await prepareQuery(retrieve, {
           fields:
-            "sections.heading,sections.step.note,sections.step.tips.step.tips.tip.text",
+            "sections.title,sections.card_grid.note,sections.card_grid.items.card_grid.items.card.title",
         })
       ).fields
     ).toEqual(["id"])
@@ -208,7 +214,7 @@ describe("prepareStoreQuery", () => {
         fields: [
           ...INPUT.fields,
           {
-            ...buildField("vegan"),
+            ...buildField("featured"),
             kind: "boolean",
             store: { filterable: true },
           },
@@ -218,12 +224,14 @@ describe("prepareStoreQuery", () => {
       PATH
     )
 
-    expect(list.schema.parse({ vegan: "true" })).toMatchObject({ vegan: true })
-    expect(list.schema.parse({ vegan: "false" })).toMatchObject({
-      vegan: false,
+    expect(list.schema.parse({ featured: "true" })).toMatchObject({
+      featured: true,
     })
-    expect(list.schema.safeParse({ vegan: "maybe" }).success).toBe(false)
-    expect(list.schema.safeParse({ title: "Soup" }).success).toBe(false)
+    expect(list.schema.parse({ featured: "false" })).toMatchObject({
+      featured: false,
+    })
+    expect(list.schema.safeParse({ featured: "maybe" }).success).toBe(false)
+    expect(list.schema.safeParse({ title: "Welcome" }).success).toBe(false)
   })
 
   describe("combining filters", () => {
@@ -233,12 +241,12 @@ describe("prepareStoreQuery", () => {
         fields: [
           ...INPUT.fields,
           {
-            ...buildField("vegan"),
+            ...buildField("featured"),
             kind: "boolean",
             store: { filterable: true },
           },
           {
-            ...buildField("cooked_at"),
+            ...buildField("published_on"),
             kind: "date",
             store: { filterable: true },
           },
@@ -251,38 +259,40 @@ describe("prepareStoreQuery", () => {
     it("takes a date's operators", () => {
       expect(
         list.schema.parse({
-          cooked_at: { $gte: "2026-11-01", $lt: "2026-12-01" },
+          published_on: { $gte: "2026-11-01", $lt: "2026-12-01" },
         })
-      ).toMatchObject({ cooked_at: { $gte: "2026-11-01", $lt: "2026-12-01" } })
+      ).toMatchObject({
+        published_on: { $gte: "2026-11-01", $lt: "2026-12-01" },
+      })
     })
 
     it("takes $and and $or of the list's filters, each read as at the top level", () => {
       expect(
         list.schema.parse({
-          $or: [{ vegan: "true" }, { cooked_at: "2026-11-01" }],
-          $and: [{ vegan: "false" }],
+          $or: [{ featured: "true" }, { published_on: "2026-11-01" }],
+          $and: [{ featured: "false" }],
         })
       ).toMatchObject({
-        $or: [{ vegan: true }, { cooked_at: "2026-11-01" }],
-        $and: [{ vegan: false }],
+        $or: [{ featured: true }, { published_on: "2026-11-01" }],
+        $and: [{ featured: false }],
       })
     })
 
     it("drops $or and $and nested in an item of $and", () => {
       expect(
         list.schema.parse({
-          $and: [{ $or: [{ vegan: "true" }], vegan: "false" }],
+          $and: [{ $or: [{ featured: "true" }], featured: "false" }],
         })
-      ).toMatchObject({ $and: [{ vegan: false }] })
+      ).toMatchObject({ $and: [{ featured: false }] })
       expect(
-        list.schema.parse({ $and: [{ $or: [{ vegan: "true" }] }] })
+        list.schema.parse({ $and: [{ $or: [{ featured: "true" }] }] })
       ).toMatchObject({ $and: [{}] })
     })
 
     it("drops an unknown key inside $or, and refuses one at the top level", () => {
       expect(
-        list.schema.parse({ $or: [{ foo: "1", vegan: "true" }] })
-      ).toMatchObject({ $or: [{ vegan: true }] })
+        list.schema.parse({ $or: [{ foo: "1", featured: "true" }] })
+      ).toMatchObject({ $or: [{ featured: true }] })
       expect(list.schema.parse({ $or: [{ foo: "1" }] })).toMatchObject({
         $or: [{}],
       })
@@ -341,29 +351,29 @@ describe("prepareStoreQuery", () => {
       {
         fields: [
           {
-            ...buildField("vegan"),
+            ...buildField("featured"),
             kind: "boolean" as const,
             store: { hidden: true as const, filterable: true as const },
           },
         ],
       },
-      /field "vegan" is filterable and hidden/,
+      /field "featured" is filterable and hidden/,
     ],
     [
       "a block's field",
       {
         blocks: {
           ...INPUT.blocks,
-          tip: {
-            slug: "tip",
+          card: {
+            slug: "card",
             fields: [
-              { ...buildField("text"), store: { filterable: true as const } },
+              { ...buildField("title"), store: { filterable: true as const } },
             ],
             areas: [],
           },
         },
       },
-      /block "tip": field "text" is filterable, and a block's field never is/,
+      /block "card": field "title" is filterable, and a block's field never is/,
     ],
   ])("refuses a filterable %s", (_label, input, message) => {
     expect(() =>
@@ -404,13 +414,13 @@ describe("prepareStoreQuery", () => {
     ["an area on a list", { list: { defaults: ["title", "sections"] } }],
     [
       "a block field on a list",
-      { list: { defaults: ["sections.step.heading"] } },
+      { list: { defaults: ["sections.card_grid.title"] } },
     ],
     ["a page size over 100", { list: { defaultLimit: 101 } }],
     ["a page size of 0", { list: { defaultLimit: 0 } }],
   ])("refuses a store config naming %s", (_label, store) => {
     expect(() => prepareStoreQuery(INPUT, store, PATH)).toThrow(
-      /: collection "recipe": store\./
+      /: collection "post": store\./
     )
   })
 
@@ -419,54 +429,56 @@ describe("prepareStoreQuery", () => {
       buildConfigWithStore({ list: { defaultLimit: 5 } })
     )
 
-    expect(registry.collections.recipe.storeQuery.list.config).toMatchObject({
+    expect(registry.collections.post.storeQuery.list.config).toMatchObject({
       defaultLimit: 5,
       allowed: expect.arrayContaining([
         "title",
         "cover",
         "sections",
-        "sections.step.heading",
-        "sections.callout.image",
-        "sections.step.tips.tip.text",
+        "sections.card_grid.title",
+        "sections.image_text.image",
+        "sections.card_grid.items.card.title",
       ]),
     })
   })
 
   describe("a relation's object", () => {
     const { collections } = prepareRegistry(buildTestConfig())
-    const tags = collections.tag.storeQuery.list.schema
-    const recipes = collections.recipe.storeQuery.list.schema
+    const tags = collections.post_tag.storeQuery.list.schema
+    const posts = collections.post.storeQuery.list.schema
 
     it("takes the target's filterable fields, read as at the top level", () => {
       expect(
-        tags.parse({ recipes: { vegan: "true", status: "tested" } })
-      ).toMatchObject({ recipes: { vegan: true, status: ["tested"] } })
+        tags.parse({ posts: { featured: "true", status: "reviewed" } })
+      ).toMatchObject({ posts: { featured: true, status: ["reviewed"] } })
     })
 
     it("takes id with $exists true only", () => {
+      expect(posts.parse({ tags: { id: { $exists: "true" } } })).toMatchObject({
+        tags: { id: { $exists: true } },
+      })
       expect(
-        recipes.parse({ tags: { id: { $exists: "true" } } })
-      ).toMatchObject({ tags: { id: { $exists: true } } })
-      expect(
-        recipes.safeParse({ tags: { id: { $exists: "false" } } }).success
+        posts.safeParse({ tags: { id: { $exists: "false" } } }).success
       ).toBe(false)
     })
 
     it("drops an unknown key and the target's key of a manyToMany", () => {
       expect(
-        tags.parse({ recipes: { foo: "1", tag_ids: "ttag_1", vegan: "true" } })
-      ).toEqual({ limit: 20, offset: 0, recipes: { vegan: true } })
+        tags.parse({
+          posts: { foo: "1", tag_ids: "tptag_1", featured: "true" },
+        })
+      ).toEqual({ limit: 20, offset: 0, posts: { featured: true } })
     })
 
     it("takes $and and $or inside it, and sits inside the list's $or", () => {
       expect(
         tags.parse({
-          recipes: { $or: [{ vegan: "true" }, { status: "tested" }] },
-          $or: [{ recipes: { id: { $exists: "true" } } }],
+          posts: { $or: [{ featured: "true" }, { status: "reviewed" }] },
+          $or: [{ posts: { id: { $exists: "true" } } }],
         })
       ).toMatchObject({
-        recipes: { $or: [{ vegan: true }, { status: ["tested"] }] },
-        $or: [{ recipes: { id: { $exists: true } } }],
+        posts: { $or: [{ featured: true }, { status: ["reviewed"] }] },
+        $or: [{ posts: { id: { $exists: true } } }],
       })
     })
 
@@ -475,14 +487,14 @@ describe("prepareStoreQuery", () => {
       const keptOut = prepareRegistry({
         ...config,
         collections: config.collections.map((collection) =>
-          collection.slug === "tag"
+          collection.slug === "post_tag"
             ? { ...collection, store: false }
             : collection
         ),
       })
 
       expect(
-        keptOut.collections.recipe.storeQuery.list.schema.safeParse({
+        keptOut.collections.post.storeQuery.list.schema.safeParse({
           tags: { id: { $exists: "true" } },
         }).success
       ).toBe(false)
@@ -492,7 +504,7 @@ describe("prepareStoreQuery", () => {
   it("still builds the query of a collection kept out of the store", () => {
     const registry = prepareRegistry(buildConfigWithStore(false))
 
-    expect(registry.collections.recipe.store).toBe(false)
-    expect(registry.collections.recipe.storeQuery.list.config.isList).toBe(true)
+    expect(registry.collections.post.store).toBe(false)
+    expect(registry.collections.post.storeQuery.list.config.isList).toBe(true)
   })
 })

@@ -10,10 +10,10 @@ import { buildMediaFile } from "../../../__tests__/utils/build-media-file"
 import { buildRichText } from "../../../__tests__/utils/build-rich-text"
 
 const registry = prepareRegistry(buildTestConfig())
-const collection = registry.collections.recipe
+const collection = registry.collections.post
 
 /**
- * Builds what the store answers of a recipe from the fields Medusa resolved.
+ * Builds what the store answers of a post from the fields Medusa resolved.
  *
  * @param fields - The resolved fields.
  * @returns The selection.
@@ -21,15 +21,15 @@ const collection = registry.collections.recipe
 const buildSelection = (fields: string[]) =>
   buildStoreSelection(registry, collection, fields)
 
-/** Every public column of a recipe and its whole area, as a single document's defaults resolve. */
+/** Every public column of a post and its whole area, as a single document's defaults resolve. */
 const WHOLE = buildSelection(
   collection.storeQuery.retrieve.config.defaults!.map(String)
 )
 
 const media: MediaRead = {
-  placement: buildReadPlacement(registry, registry.collections.recipe),
+  placement: buildReadPlacement(registry, registry.collections.post),
   records: {
-    id: ["cover.jpg", "a.png", "b.png", "callout.jpg"].map(buildMediaFile),
+    id: ["cover.jpg", "a.png", "b.png", "image-text.jpg"].map(buildMediaFile),
     url: [],
   },
 }
@@ -41,9 +41,9 @@ const SYSTEM = {
   deleted_at: null,
 }
 
-/** A published recipe as `get-cms-document` reads it, with a step holding a tip and a callout. */
-const recipe = {
-  id: "trec_1",
+/** A published post as `get-cms-document` reads it, with a card grid holding a card and an image with text. */
+const post = {
+  id: "tpost_1",
   title: "Soup",
   slug: "soup",
   mostra_status: "published",
@@ -53,38 +53,38 @@ const recipe = {
   notes: "Season to taste",
   cover: "cover.jpg",
   gallery: ["b.png", "gone.png", "a.png"],
-  summary: JSON.stringify(buildRichText("Warm")),
+  body: JSON.stringify(buildRichText("Warm")),
   metadata: null,
   ...SYSTEM,
   mostra_areas: [
-    { id: "tsec_1", mostra_name: "sections", mostra_parent_id: null },
+    { id: "tarea_1", mostra_name: "sections", mostra_parent_id: null },
   ],
   sections: [
     {
-      id: "tstep_1",
-      mostra_block_type: "step",
-      heading: "Cut",
+      id: "tcgrid_1",
+      mostra_block_type: "card_grid",
+      title: "Cut",
       mostra_rank: 0,
-      mostra_area_id: "tsec_1",
+      mostra_area_id: "tarea_1",
       ...SYSTEM,
-      tips: [
+      items: [
         {
-          id: "ttip_1",
-          mostra_block_type: "tip",
-          text: "Sharp",
+          id: "tcard_1",
+          mostra_block_type: "card",
+          title: "Sharp",
           mostra_rank: 0,
-          mostra_area_id: "tsec_2",
+          mostra_area_id: "tarea_2",
           ...SYSTEM,
         },
       ],
     },
     {
-      id: "tcall_1",
-      mostra_block_type: "callout",
+      id: "timgtx_1",
+      mostra_block_type: "image_text",
       body: JSON.stringify(buildRichText("Hot")),
-      image: "callout.jpg",
+      image: "image-text.jpg",
       mostra_rank: 1,
-      mostra_area_id: "tsec_1",
+      mostra_area_id: "tarea_1",
       ...SYSTEM,
     },
   ],
@@ -92,44 +92,42 @@ const recipe = {
 
 describe("buildStoreDocument", () => {
   it("answers the public columns and status and every block in order, at any depth, without the authorship or a block's place", () => {
-    expect(buildStoreDocument(buildReadDocument(recipe, media), WHOLE)).toEqual(
-      {
-        id: "trec_1",
-        title: "Soup",
-        slug: "soup",
-        mostra_status: "published",
-        mostra_published_at: "2026-11-18T10:00:00.000Z",
-        updated_at: "2026-11-18T10:00:00.000Z",
-        cover: buildMediaFile("cover.jpg"),
-        gallery: [buildMediaFile("b.png"), buildMediaFile("a.png")],
-        summary: buildRichText("Warm"),
-        metadata: null,
-        sections: [
-          {
-            id: "tstep_1",
-            mostra_block_type: "step",
-            heading: "Cut",
-            tips: [{ id: "ttip_1", mostra_block_type: "tip", text: "Sharp" }],
-          },
-          {
-            id: "tcall_1",
-            mostra_block_type: "callout",
-            body: buildRichText("Hot"),
-            image: buildMediaFile("callout.jpg"),
-          },
-        ],
-      }
-    )
+    expect(buildStoreDocument(buildReadDocument(post, media), WHOLE)).toEqual({
+      id: "tpost_1",
+      title: "Soup",
+      slug: "soup",
+      mostra_status: "published",
+      mostra_published_at: "2026-11-18T10:00:00.000Z",
+      updated_at: "2026-11-18T10:00:00.000Z",
+      cover: buildMediaFile("cover.jpg"),
+      gallery: [buildMediaFile("b.png"), buildMediaFile("a.png")],
+      body: buildRichText("Warm"),
+      metadata: null,
+      sections: [
+        {
+          id: "tcgrid_1",
+          mostra_block_type: "card_grid",
+          title: "Cut",
+          items: [{ id: "tcard_1", mostra_block_type: "card", title: "Sharp" }],
+        },
+        {
+          id: "timgtx_1",
+          mostra_block_type: "image_text",
+          body: buildRichText("Hot"),
+          image: buildMediaFile("image-text.jpg"),
+        },
+      ],
+    })
   })
 
   it("answers only the columns selected, id always", () => {
     expect(
       buildStoreDocument(
-        buildReadDocument(recipe, media),
+        buildReadDocument(post, media),
         buildSelection(["title"])
       )
     ).toEqual({
-      id: "trec_1",
+      id: "tpost_1",
       title: "Soup",
     })
   })
@@ -137,27 +135,30 @@ describe("buildStoreDocument", () => {
   it("answers only the block types and fields selected, through areas", () => {
     expect(
       buildStoreDocument(
-        buildReadDocument(recipe, media),
-        buildSelection(["sections.step.heading", "sections.step.tips.tip.text"])
+        buildReadDocument(post, media),
+        buildSelection([
+          "sections.card_grid.title",
+          "sections.card_grid.items.card.title",
+        ])
       ).sections
     ).toEqual([
       {
-        id: "tstep_1",
-        mostra_block_type: "step",
-        heading: "Cut",
-        tips: [{ id: "ttip_1", mostra_block_type: "tip", text: "Sharp" }],
+        id: "tcgrid_1",
+        mostra_block_type: "card_grid",
+        title: "Cut",
+        items: [{ id: "tcard_1", mostra_block_type: "card", title: "Sharp" }],
       },
     ])
     expect(
       buildStoreDocument(
-        buildReadDocument(recipe, media),
-        buildSelection(["sections.callout.image"])
+        buildReadDocument(post, media),
+        buildSelection(["sections.image_text.image"])
       ).sections
     ).toEqual([
       {
-        id: "tcall_1",
-        mostra_block_type: "callout",
-        image: buildMediaFile("callout.jpg"),
+        id: "timgtx_1",
+        mostra_block_type: "image_text",
+        image: buildMediaFile("image-text.jpg"),
       },
     ])
   })
@@ -165,22 +166,22 @@ describe("buildStoreDocument", () => {
   it("never answers a hidden field, even when the fields name it", () => {
     expect(
       buildStoreDocument(
-        buildReadDocument(recipe, media),
+        buildReadDocument(post, media),
         buildSelection(["title", "notes"])
       )
-    ).toEqual({ id: "trec_1", title: "Soup" })
+    ).toEqual({ id: "tpost_1", title: "Soup" })
   })
 
   it("hands on a path that is no column or area, such as a project's own link", () => {
     expect(
       buildStoreDocument(
         buildReadDocument(
-          { ...recipe, campaign: { id: "camp_1", title: "Spring" } },
+          { ...post, campaign: { id: "camp_1", title: "Spring" } },
           media
         ),
         buildSelection(["campaign.title"])
       )
-    ).toEqual({ id: "trec_1", campaign: { id: "camp_1", title: "Spring" } })
+    ).toEqual({ id: "tpost_1", campaign: { id: "camp_1", title: "Spring" } })
   })
 
   it("answers each relation selected with the columns selected of its documents, their media and rich text read", () => {
@@ -189,18 +190,18 @@ describe("buildStoreDocument", () => {
       relations: buildRelationPlacements(registry, collection),
     }
     const stock = {
-      id: "trec_2",
+      id: "tpost_2",
       title: "Stock",
       mostra_status: "published",
       mostra_published_at: "2026-11-17T10:00:00.000Z",
       notes: "Skim",
       cover: "cover.jpg",
-      summary: JSON.stringify(buildRichText("Clear")),
+      body: JSON.stringify(buildRichText("Clear")),
       metadata: {},
       ...SYSTEM,
     }
     const soup = {
-      id: "ttag_1",
+      id: "tptag_1",
       name: "Soup",
       mostra_status: "published",
       mostra_published_at: "2026-11-16T10:00:00.000Z",
@@ -208,25 +209,25 @@ describe("buildStoreDocument", () => {
     }
     const document = buildStoreDocument(
       buildReadDocument(
-        { ...recipe, related_recipe: stock, tags: [soup] },
+        { ...post, related_post: stock, tags: [soup] },
         withRelations
       ),
-      buildSelection(["related_recipe.*", "tags.name"])
+      buildSelection(["related_post.*", "tags.name"])
     )
 
-    expect(document.related_recipe).toEqual({
-      id: "trec_2",
+    expect(document.related_post).toEqual({
+      id: "tpost_2",
       title: "Stock",
       mostra_status: "published",
       mostra_published_at: "2026-11-17T10:00:00.000Z",
       updated_at: "2026-11-18T10:00:00.000Z",
       cover: buildMediaFile("cover.jpg"),
-      summary: buildRichText("Clear"),
+      body: buildRichText("Clear"),
       metadata: null,
     })
     expect(document.tags).toEqual([
       {
-        id: "ttag_1",
+        id: "tptag_1",
         name: "Soup",
         mostra_status: "published",
         mostra_published_at: "2026-11-16T10:00:00.000Z",
@@ -238,10 +239,10 @@ describe("buildStoreDocument", () => {
   it("answers null for a belongsTo without its document", () => {
     expect(
       buildStoreDocument(
-        buildReadDocument({ ...recipe, related_recipe: null }, media),
-        buildSelection(["related_recipe.title"])
+        buildReadDocument({ ...post, related_post: null }, media),
+        buildSelection(["related_post.title"])
       )
-    ).toEqual({ id: "trec_1", related_recipe: null })
+    ).toEqual({ id: "tpost_1", related_post: null })
   })
 
   it.each([
@@ -249,10 +250,8 @@ describe("buildStoreDocument", () => {
     ["undefined", undefined],
   ])("answers metadata as null when it is %s", (_label, metadata) => {
     expect(
-      buildStoreDocument(
-        buildReadDocument({ ...recipe, metadata }, media),
-        WHOLE
-      ).metadata
+      buildStoreDocument(buildReadDocument({ ...post, metadata }, media), WHOLE)
+        .metadata
     ).toBe(null)
   })
 
@@ -260,15 +259,13 @@ describe("buildStoreDocument", () => {
     const metadata = { theme: "dark", order: { top: 1 } }
 
     expect(
-      buildStoreDocument(
-        buildReadDocument({ ...recipe, metadata }, media),
-        WHOLE
-      ).metadata
+      buildStoreDocument(buildReadDocument({ ...post, metadata }, media), WHOLE)
+        .metadata
     ).toEqual(metadata)
   })
 
   it("adds no metadata to a model without the column", () => {
-    const { metadata: _metadata, ...withoutMetadata } = recipe
+    const { metadata: _metadata, ...withoutMetadata } = post
 
     expect(
       buildStoreDocument(buildReadDocument(withoutMetadata, media), WHOLE)
@@ -279,10 +276,10 @@ describe("buildStoreDocument", () => {
     const document = buildStoreDocument(
       buildReadDocument(
         {
-          ...recipe,
+          ...post,
           sections: [
-            { ...recipe.sections[0], mostra_allowed: false },
-            recipe.sections[1],
+            { ...post.sections[0], mostra_allowed: false },
+            post.sections[1],
           ],
         },
         media
@@ -291,20 +288,20 @@ describe("buildStoreDocument", () => {
     )
 
     expect(document.sections).toEqual([
-      expect.objectContaining({ id: "tcall_1" }),
+      expect.objectContaining({ id: "timgtx_1" }),
     ])
   })
 
   it("leaves the document it is given untouched", () => {
-    buildStoreDocument(buildReadDocument(recipe, media), WHOLE)
+    buildStoreDocument(buildReadDocument(post, media), WHOLE)
 
-    expect(recipe).toMatchObject({
+    expect(post).toMatchObject({
       mostra_status: "published",
       cover: "cover.jpg",
     })
-    expect(recipe.sections[0]).toMatchObject({
+    expect(post.sections[0]).toMatchObject({
       mostra_rank: 0,
-      mostra_area_id: "tsec_1",
+      mostra_area_id: "tarea_1",
     })
   })
 })

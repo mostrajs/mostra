@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "../../../src/lib/config/admin-shared/types/collection"
 import type { Config } from "../../../src/lib/config/types/config"
-import { buildTestConfig } from "../../modules/test-content/cms-config"
+import { buildRecipeTestConfig } from "../../modules/test-content/recipe-cms-config"
 import { buildRecipeWithTabs } from "./utils/build-recipe-with-tabs"
 import { buildFaqWithSections } from "./utils/build-faq-with-sections"
 import { buildSettingsWithEdits } from "./utils/build-settings-with-edits"
@@ -24,7 +24,7 @@ const CHANGES: Record<
  * @returns The config.
  */
 export const buildAdminConfig = (): Config => {
-  const config = buildTestConfig()
+  const config = buildRecipeTestConfig()
 
   return {
     ...config,

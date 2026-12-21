@@ -6,7 +6,7 @@ const registry = prepareRegistry(buildTestConfig())
 
 describe("buildReadPlacement", () => {
   it("lists the collection's media fields, its areas, and every block type they reach with its media fields", () => {
-    const placement = buildReadPlacement(registry, registry.collections.recipe)
+    const placement = buildReadPlacement(registry, registry.collections.post)
 
     expect(placement.mediaFields.map(({ name }) => name)).toEqual([
       "cover",
@@ -20,18 +20,16 @@ describe("buildReadPlacement", () => {
         fields: fields.map(({ name }) => name),
       }))
     ).toEqual([
-      { slug: "step", areas: ["tips"], fields: [] },
-      { slug: "callout", areas: [], fields: ["image"] },
-      { slug: "tip", areas: [], fields: [] },
+      { slug: "card_grid", areas: ["items"], fields: [] },
+      { slug: "image_text", areas: [], fields: ["image"] },
+      { slug: "card", areas: [], fields: [] },
     ])
   })
 
   it("lists the rich text fields of the collection and of each block type apart from the media fields", () => {
-    const placement = buildReadPlacement(registry, registry.collections.recipe)
+    const placement = buildReadPlacement(registry, registry.collections.post)
 
-    expect(placement.richTextFields.map(({ name }) => name)).toEqual([
-      "summary",
-    ])
+    expect(placement.richTextFields.map(({ name }) => name)).toEqual(["body"])
     expect(
       placement.blocks.map(({ slug, mediaFields: fields, richTextFields }) => ({
         slug,
@@ -39,14 +37,14 @@ describe("buildReadPlacement", () => {
         richTextFields: richTextFields.map(({ name }) => name),
       }))
     ).toEqual([
-      { slug: "step", fields: [], richTextFields: [] },
-      { slug: "callout", fields: ["image"], richTextFields: ["body"] },
-      { slug: "tip", fields: [], richTextFields: [] },
+      { slug: "card_grid", fields: [], richTextFields: [] },
+      { slug: "image_text", fields: ["image"], richTextFields: ["body"] },
+      { slug: "card", fields: [], richTextFields: [] },
     ])
   })
 
   it("holds no functions, as it travels between steps", () => {
-    const placement = buildReadPlacement(registry, registry.collections.recipe)
+    const placement = buildReadPlacement(registry, registry.collections.post)
 
     expect(JSON.parse(JSON.stringify(placement))).toEqual(placement)
   })

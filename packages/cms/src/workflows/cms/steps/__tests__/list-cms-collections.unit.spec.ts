@@ -19,15 +19,19 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 /**
  * Builds the test module's service with its counting method.
  *
- * @param count - The number of recipes the method reports.
+ * @param count - The number of posts the method reports.
  * @returns The service.
  */
 const createTestModuleService = (count: number) => ({
-  listAndCountTestRecipes: jest.fn(async () => [[{ id: "trec_1" }], count]),
-  listAndCountTestTags: jest.fn(async () => [[], 0]),
-  listAndCountTestSettings: jest.fn(async () => [[], 0]),
-  listAndCountTestSettingsLinks: jest.fn(async () => [[], 0]),
-  listAndCountTestFaqs: jest.fn(async () => [[], 0]),
+  listAndCountTestPosts: jest.fn(async () => [[{ id: "tpost_1" }], count]),
+  listAndCountTestPostTags: jest.fn(async () => [[], 0]),
+  listAndCountTestSiteSettings: jest.fn(async () => [[], 0]),
+  listAndCountTestMenuLinks: jest.fn(async () => [[], 0]),
+  listAndCountTestFooters: jest.fn(async () => [[], 0]),
+  listAndCountTestPages: jest.fn(async () => [[], 0]),
+  listAndCountTestProductPages: jest.fn(async () => [[], 0]),
+  listAndCountTestProductSettings: jest.fn(async () => [[], 0]),
+  listAndCountTestPostAuthors: jest.fn(async () => [[], 0]),
 })
 
 /**
@@ -63,11 +67,11 @@ const runStep = async (
 
 describe("listCmsCollectionsStep", () => {
   it("returns each collection with its document count", async () => {
-    const [recipe] = await runStep(createTestModuleService(3))
+    const [post] = await runStep(createTestModuleService(3))
 
-    expect(recipe).toMatchObject({
-      slug: "recipe",
-      labels: { singular: "Recipe", plural: "Recipes" },
+    expect(post).toMatchObject({
+      slug: "post",
+      labels: { singular: "Post", plural: "Posts" },
       drafts: true,
       singleton: false,
       store: true,
@@ -84,64 +88,70 @@ describe("listCmsCollectionsStep", () => {
       },
       count: 3,
     })
-    expect(recipe.fields.map(({ name }) => name)).toContain("title")
+    expect(post.fields.map(({ name }) => name)).toContain("title")
   })
 
   it("leaves the service key and the area link out of the projection", async () => {
-    const [recipe] = await runStep(createTestModuleService(0))
+    const [post] = await runStep(createTestModuleService(0))
 
-    expect(recipe).not.toHaveProperty("key")
-    expect(recipe).not.toHaveProperty("areaLink")
+    expect(post).not.toHaveProperty("key")
+    expect(post).not.toHaveProperty("areaLink")
   })
 
   it("returns each collection's areas with the slugs of their block types", async () => {
-    const [recipe] = await runStep(createTestModuleService(0))
+    const [post] = await runStep(createTestModuleService(0))
 
-    expect(recipe.areas).toEqual([
-      { name: "sections", label: "Sections", blocks: ["step", "callout"] },
+    expect(post.areas).toEqual([
+      {
+        name: "sections",
+        label: "Sections",
+        blocks: ["card_grid", "image_text"],
+      },
     ])
   })
 
   it("describes each block type its areas reach with its fields, areas and sections, without its key, relation and functions", async () => {
-    const [recipe] = await runStep(createTestModuleService(0))
+    const [post] = await runStep(createTestModuleService(0))
 
-    expect(recipe.blocks).toEqual([
+    expect(post.blocks).toEqual([
       expect.objectContaining({
-        slug: "step",
-        labels: { singular: "Step", plural: "Steps" },
-        areas: [{ name: "tips", label: "Tips", blocks: ["tip", "step"] }],
+        slug: "card_grid",
+        labels: { singular: "Card grid", plural: "Card grids" },
+        areas: [
+          { name: "items", label: "Items", blocks: ["card", "card_grid"] },
+        ],
         admin: { sections: [] },
       }),
-      expect.objectContaining({ slug: "callout", areas: [] }),
-      // Reached only through the step's area.
-      expect.objectContaining({ slug: "tip" }),
+      expect.objectContaining({ slug: "image_text", areas: [] }),
+      // Reached only through the card grid's area.
+      expect.objectContaining({ slug: "card" }),
     ])
-    expect(recipe.blocks[0].fields.map(({ name }) => name)).toEqual(["heading"])
-    expect(recipe.blocks[0]).not.toHaveProperty("key")
-    expect(recipe.blocks[0]).not.toHaveProperty("relation")
-    expect(recipe.blocks[0]).not.toHaveProperty("slugTransforms")
-    expect(recipe.blocks[0]).not.toHaveProperty("validation")
-    expect(recipe.blocks[0]).not.toHaveProperty("areaColumn")
+    expect(post.blocks[0].fields.map(({ name }) => name)).toEqual(["title"])
+    expect(post.blocks[0]).not.toHaveProperty("key")
+    expect(post.blocks[0]).not.toHaveProperty("relation")
+    expect(post.blocks[0]).not.toHaveProperty("slugTransforms")
+    expect(post.blocks[0]).not.toHaveProperty("validation")
+    expect(post.blocks[0]).not.toHaveProperty("areaColumn")
   })
 
   it("requires a block's publish field at every save without drafts, and at a publish with them", async () => {
     const collections = await runStep(createTestModuleService(0))
     /**
-     * Lists the fields a collection's tip has.
+     * Lists the fields a collection's card has.
      *
      * @param slug - The collection's slug.
      * @returns The fields.
      */
-    const listTipFields = (slug: string) =>
+    const listCardFields = (slug: string) =>
       collections
         .find((collection) => collection.slug === slug)!
-        .blocks.find((block) => block.slug === "tip")!.fields
+        .blocks.find((block) => block.slug === "card")!.fields
 
-    expect(listTipFields("faq")).toContainEqual(
-      expect.objectContaining({ name: "text", required: "always" })
+    expect(listCardFields("footer")).toContainEqual(
+      expect.objectContaining({ name: "title", required: "always" })
     )
-    expect(listTipFields("recipe")).toContainEqual(
-      expect.objectContaining({ name: "text", required: "publish" })
+    expect(listCardFields("post")).toContainEqual(
+      expect.objectContaining({ name: "title", required: "publish" })
     )
   })
 
@@ -149,7 +159,7 @@ describe("listCmsCollectionsStep", () => {
     const config = buildTestConfig()
     config.collections[0].areas!.extras = {
       label: "Extras",
-      blocks: ["callout", "step"],
+      blocks: ["image_text", "card_grid"],
     }
     ;(
       config.collections[0].admin.sections.find(
@@ -157,23 +167,23 @@ describe("listCmsCollectionsStep", () => {
       ) as LayoutSectionConfig
     ).areas!.push("extras")
 
-    const [recipe] = await runStep(createTestModuleService(0), config)
+    const [post] = await runStep(createTestModuleService(0), config)
 
-    expect(recipe.areas.map(({ name }) => name)).toEqual(["sections", "extras"])
-    expect(recipe.blocks.map(({ slug }) => slug)).toEqual([
-      "step",
-      "callout",
-      "tip",
+    expect(post.areas.map(({ name }) => name)).toEqual(["sections", "extras"])
+    expect(post.blocks.map(({ slug }) => slug)).toEqual([
+      "card_grid",
+      "image_text",
+      "card",
     ])
   })
 
   it("carries what a save checks together, without the columns the model requires", async () => {
     const collections = await runStep(createTestModuleService(0))
-    const settings = collections.find(({ slug }) => slug === "settings")!
+    const settings = collections.find(({ slug }) => slug === "site_settings")!
 
     expect(settings.validationScopes).toEqual([
       { names: ["title"] },
-      { names: ["featured_note", "featured_recipe_id"] },
+      { names: ["announcement", "featured_post_id"] },
     ])
     expect(settings).not.toHaveProperty("requiredColumns")
   })
@@ -182,32 +192,32 @@ describe("listCmsCollectionsStep", () => {
     const config = buildTestConfig()
     config.maxDepth = 2
 
-    const [recipe] = await runStep(createTestModuleService(0), config)
+    const [post] = await runStep(createTestModuleService(0), config)
 
-    expect(recipe.maxDepth).toBe(2)
+    expect(post.maxDepth).toBe(2)
   })
 
   it("carries a relationship's kind, its target and the hook that draws it", async () => {
     const config = buildTestConfig()
     const settingsConfig = config.collections.find(
-      ({ slug }) => slug === "settings"
+      ({ slug }) => slug === "site_settings"
     )!
-    settingsConfig.fields!.featured_recipe_id = {
+    settingsConfig.fields!.featured_post_id = {
       type: "relationship",
-      relationTo: "recipe",
-      label: "Featured recipe",
-      options: { hook: "recipes" },
+      relationTo: "post",
+      label: "Featured post",
+      options: { hook: "posts" },
     }
 
     const collections = await runStep(createTestModuleService(0), config)
-    const settings = collections.find(({ slug }) => slug === "settings")!
+    const settings = collections.find(({ slug }) => slug === "site_settings")!
 
     expect(
-      settings.fields.find(({ name }) => name === "featured_recipe_id")
+      settings.fields.find(({ name }) => name === "featured_post_id")
     ).toMatchObject({
       kind: "relationship",
-      relationTo: "recipe",
-      options: { hook: "recipes" },
+      relationTo: "post",
+      options: { hook: "posts" },
     })
   })
 
@@ -216,7 +226,7 @@ describe("listCmsCollectionsStep", () => {
 
     await runStep(service)
 
-    expect(service.listAndCountTestRecipes).toHaveBeenCalledWith(
+    expect(service.listAndCountTestPosts).toHaveBeenCalledWith(
       {},
       { take: 1, select: ["id"] }
     )

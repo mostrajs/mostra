@@ -1,7 +1,7 @@
 import type { LayoutSectionConfig } from "../../../config"
 import { validateOwnSections } from "../validate-own-sections"
 
-const PATH = 'collection "recipe"'
+const PATH = 'collection "post"'
 
 describe("validateOwnSections", () => {
   it("accepts sections that lay out their own fields", () => {

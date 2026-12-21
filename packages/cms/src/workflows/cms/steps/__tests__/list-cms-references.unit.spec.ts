@@ -69,65 +69,65 @@ const runStep = async (
 describe("listCmsReferencesStep", () => {
   it("reads every relationship pointing at the collection, by its key", async () => {
     const query = createQuery({
-      test_settings: ["tset_1"],
-      test_recipe: ["trec_2"],
+      test_site_settings: ["tsset_1"],
+      test_post: ["tpost_2"],
     })
 
     const references = await runStep(
-      { collection: "recipe", id: "trec_1" },
+      { collection: "post", id: "tpost_1" },
       query
     )
 
     expect(references).toEqual(
       expect.arrayContaining([
         {
-          collection: "settings",
-          field: "featured_recipe_id",
-          id: "tset_1",
+          collection: "site_settings",
+          field: "featured_post_id",
+          id: "tsset_1",
         },
-        { collection: "recipe", field: "related_recipe_id", id: "trec_2" },
+        { collection: "post", field: "related_post_id", id: "tpost_2" },
       ])
     )
     expect(references).toHaveLength(2)
     expect(query.graph).toHaveBeenCalledWith({
-      entity: "test_settings",
+      entity: "test_site_settings",
       fields: ["id"],
-      filters: { featured_recipe_id: "trec_1" },
+      filters: { featured_post_id: "tpost_1" },
     })
     expect(query.graph).toHaveBeenCalledWith({
-      entity: "test_recipe",
+      entity: "test_post",
       fields: ["id"],
-      filters: { related_recipe_id: "trec_1" },
+      filters: { related_post_id: "tpost_1" },
     })
   })
 
   it("leaves a document pointing at itself out of its own references", async () => {
     await expect(
       runStep(
-        { collection: "recipe", id: "trec_1" },
-        createQuery({ test_recipe: ["trec_1"] })
+        { collection: "post", id: "tpost_1" },
+        createQuery({ test_post: ["tpost_1"] })
       )
     ).resolves.toEqual([])
   })
 
   it("answers no reference when nothing points at the document", async () => {
     await expect(
-      runStep({ collection: "recipe", id: "trec_1" })
+      runStep({ collection: "post", id: "tpost_1" })
     ).resolves.toEqual([])
   })
 
   it("reads the rows that hold a document through a manyToMany's pivot", async () => {
-    const query = createQuery({ test_recipe: ["trec_1"] })
+    const query = createQuery({ test_post: ["tpost_1"] })
 
     await expect(
-      runStep({ collection: "tag", id: "ttag_1" }, query)
+      runStep({ collection: "post_tag", id: "tptag_1" }, query)
     ).resolves.toEqual([
-      { collection: "recipe", field: "tag_ids", id: "trec_1" },
+      { collection: "post", field: "tag_ids", id: "tpost_1" },
     ])
     expect(query.graph).toHaveBeenCalledWith({
-      entity: "test_recipe",
+      entity: "test_post",
       fields: ["id"],
-      filters: { tags: { id: "ttag_1" } },
+      filters: { tags: { id: "tptag_1" } },
     })
   })
 
@@ -135,7 +135,7 @@ describe("listCmsReferencesStep", () => {
     const query = createQuery()
 
     await expect(
-      runStep({ collection: "faq", id: "tfaq_1" }, query)
+      runStep({ collection: "footer", id: "tfoot_1" }, query)
     ).resolves.toEqual([])
     expect(query.graph).not.toHaveBeenCalled()
   })

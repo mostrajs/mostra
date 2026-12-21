@@ -4,9 +4,9 @@ describe("buildPath", () => {
   it("builds a route's page, and a path under it", () => {
     expect(buildPath("pages")).toBe("/cms/pages")
     expect(buildPath("pages", "tpage_01")).toBe("/cms/pages/tpage_01")
-    expect(buildPath("settings", "tables", "links", "tsl_01", "edit")).toBe(
-      "/cms/settings/tables/links/tsl_01/edit"
-    )
+    expect(
+      buildPath("site_settings", "tables", "menu_link", "tmlink_01", "edit")
+    ).toBe("/cms/site_settings/tables/menu_link/tmlink_01/edit")
   })
 
   it("refuses a collection on no route, which has no page", () => {

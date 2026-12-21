@@ -4,7 +4,7 @@ import { buildReadPlacement } from "../../read-document/build-read-placement"
 import { listMediaSlots } from "../list-media-slots"
 
 const registry = prepareRegistry(buildTestConfig())
-const placement = buildReadPlacement(registry, registry.collections.recipe)
+const placement = buildReadPlacement(registry, registry.collections.post)
 
 describe("listMediaSlots", () => {
   it("lists the document's media fields, then its blocks' at any depth, each with its path and values", () => {
@@ -13,11 +13,11 @@ describe("listMediaSlots", () => {
       gallery: ["b.png", "a.pdf"],
       sections: [
         {
-          mostra_block_type: "step",
-          heading: "Cut",
-          tips: [{ mostra_block_type: "step", tips: [] }],
+          mostra_block_type: "card_grid",
+          title: "Cut",
+          items: [{ mostra_block_type: "card_grid", items: [] }],
         },
-        { mostra_block_type: "callout", image: "callout.jpg" },
+        { mostra_block_type: "image_text", image: "image-text.jpg" },
       ],
     }
 
@@ -30,7 +30,7 @@ describe("listMediaSlots", () => {
     ).toEqual([
       { name: "cover", path: "cover", values: ["cover.jpg"] },
       { name: "gallery", path: "gallery", values: ["b.png", "a.pdf"] },
-      { name: "image", path: "sections.1.image", values: ["callout.jpg"] },
+      { name: "image", path: "sections.1.image", values: ["image-text.jpg"] },
     ])
   })
 

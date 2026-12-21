@@ -4,10 +4,10 @@ import type { DocumentAreaRow } from "../../types/document-areas"
 import { listLiveRows } from "../list-live-rows"
 
 const registry = prepareRegistry(buildTestConfig())
-const { recipe } = registry.collections
+const { post } = registry.collections
 
 /**
- * Builds an area row of the recipe.
+ * Builds an area row of the post.
  *
  * @param overrides - The row's own columns and its blocks, under their relations.
  * @returns The row.
@@ -15,7 +15,7 @@ const { recipe } = registry.collections
 const buildAreaRow = (
   overrides: Partial<DocumentAreaRow> = {}
 ): DocumentAreaRow => ({
-  id: "tsec_1",
+  id: "tarea_1",
   mostra_name: "sections",
   mostra_parent_id: null,
   ...overrides,
@@ -23,39 +23,45 @@ const buildAreaRow = (
 
 describe("listLiveRows", () => {
   it("lists the document, its area rows and its blocks per model, a model without rows with no ids", () => {
-    const live = listLiveRows(registry, recipe, {
-      id: "trec_1",
+    const live = listLiveRows(registry, post, {
+      id: "tpost_1",
       mostra_areas: [
-        buildAreaRow({ steps: [{ id: "tstep_1" }, { id: "tstep_2" }] }),
+        buildAreaRow({ card_grids: [{ id: "tcgrid_1" }, { id: "tcgrid_2" }] }),
         buildAreaRow({
-          id: "tsec_2",
-          mostra_name: "tips",
-          mostra_parent_id: "tstep_1",
-          steps: [{ id: "tstep_3" }],
-          tips: [{ id: "ttip_1" }],
+          id: "tarea_2",
+          mostra_name: "items",
+          mostra_parent_id: "tcgrid_1",
+          card_grids: [{ id: "tcgrid_3" }],
+          cards: [{ id: "tcard_1" }],
         }),
       ],
     })
 
     expect(live).toEqual([
-      { key: "TestRecipe", ids: ["trec_1"] },
-      { key: "TestSection", ids: ["tsec_1", "tsec_2"] },
-      { key: "TestStep", ids: ["tstep_1", "tstep_2", "tstep_3"] },
-      { key: "TestCallout", ids: [] },
-      { key: "TestTip", ids: ["ttip_1"] },
+      { key: "TestPost", ids: ["tpost_1"] },
+      { key: "TestArea", ids: ["tarea_1", "tarea_2"] },
+      { key: "TestCardGrid", ids: ["tcgrid_1", "tcgrid_2", "tcgrid_3"] },
+      { key: "TestImageText", ids: [] },
+      { key: "TestCard", ids: ["tcard_1"] },
+      { key: "TestHero", ids: [] },
+      { key: "TestText", ids: [] },
+      { key: "TestAccordionItem", ids: [] },
     ])
   })
 
   it("lists the blocks of an area the config no longer has", () => {
-    const live = listLiveRows(registry, recipe, {
-      id: "trec_1",
+    const live = listLiveRows(registry, post, {
+      id: "tpost_1",
       sections: [],
       mostra_areas: [
-        buildAreaRow({ mostra_name: "aside", steps: [{ id: "tstep_1" }] }),
+        buildAreaRow({
+          mostra_name: "aside",
+          card_grids: [{ id: "tcgrid_1" }],
+        }),
       ],
     })
 
-    expect(live).toContainEqual({ key: "TestStep", ids: ["tstep_1"] })
+    expect(live).toContainEqual({ key: "TestCardGrid", ids: ["tcgrid_1"] })
   })
 
   it("lists the blocks nested past maxDepth", () => {
@@ -63,35 +69,35 @@ describe("listLiveRows", () => {
     config.maxDepth = 1
     const shallow = prepareRegistry(config)
 
-    const live = listLiveRows(shallow, shallow.collections.recipe, {
-      id: "trec_1",
-      sections: [{ id: "tstep_1", mostra_block_type: "step" }],
+    const live = listLiveRows(shallow, shallow.collections.post, {
+      id: "tpost_1",
+      sections: [{ id: "tcgrid_1", mostra_block_type: "card_grid" }],
       mostra_areas: [
-        buildAreaRow({ steps: [{ id: "tstep_1" }] }),
+        buildAreaRow({ card_grids: [{ id: "tcgrid_1" }] }),
         buildAreaRow({
-          id: "tsec_2",
-          mostra_name: "tips",
-          mostra_parent_id: "tstep_1",
-          tips: [{ id: "ttip_1" }],
+          id: "tarea_2",
+          mostra_name: "items",
+          mostra_parent_id: "tcgrid_1",
+          cards: [{ id: "tcard_1" }],
         }),
       ],
     })
 
-    expect(live).toContainEqual({ key: "TestTip", ids: ["ttip_1"] })
+    expect(live).toContainEqual({ key: "TestCard", ids: ["tcard_1"] })
   })
 
   it("lists the document alone when its collection has no areas, as its area rows are not read", () => {
-    const live = listLiveRows(registry, registry.collections.settings_link, {
-      id: "tlink_1",
+    const live = listLiveRows(registry, registry.collections.menu_link, {
+      id: "tmlink_1",
     })
 
-    expect(live).toEqual([{ key: "TestSettingsLink", ids: ["tlink_1"] }])
+    expect(live).toEqual([{ key: "TestMenuLink", ids: ["tmlink_1"] }])
   })
 
   it("lists no ids when the document is no longer live", () => {
-    const live = listLiveRows(registry, recipe, undefined)
+    const live = listLiveRows(registry, post, undefined)
 
     expect(live.flatMap(({ ids }) => ids)).toEqual([])
-    expect(live.map(({ key }) => key)).toContain("TestRecipe")
+    expect(live.map(({ key }) => key)).toContain("TestPost")
   })
 })

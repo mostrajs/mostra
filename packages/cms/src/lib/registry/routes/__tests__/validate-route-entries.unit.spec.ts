@@ -16,13 +16,13 @@ describe("validateRouteEntries", () => {
   it("returns each entry as an object, a slug as its collection", () => {
     expect(
       validateRouteEntries(
-        buildRoute(["recipe", { collection: "link", key: "links" }]),
+        buildRoute(["post", { collection: "link", key: "links" }]),
         WHERE
       )
-    ).toEqual([{ collection: "recipe" }, { collection: "link", key: "links" }])
+    ).toEqual([{ collection: "post" }, { collection: "link", key: "links" }])
   })
 
-  it.each([[[]], ["recipe"], [undefined]])(
+  it.each([[[]], ["post"], [undefined]])(
     "rejects the collections %p, which are no list of one at least",
     (collections) => {
       expect(() =>

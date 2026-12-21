@@ -6,7 +6,7 @@ import { buildMediaFile } from "../../../../../../lib/__tests__/utils/build-medi
 
 const registry = prepareRegistry(buildTestConfig())
 const collection = {
-  ...registry.collections.recipe,
+  ...registry.collections.post,
   blocks: Object.values(registry.blocks),
 } as unknown as ClientCollection
 
@@ -14,21 +14,21 @@ describe("listFormMedia", () => {
   it("lists the records the read holds in the document's and its blocks' media fields", () => {
     expect(
       listFormMedia(collection, {
-        title: "Soup",
+        title: "Hello",
         cover: buildMediaFile("cover.png"),
         gallery: [buildMediaFile("a.png"), null],
         sections: [
-          { mostra_block_type: "step", heading: "Cut" },
+          { mostra_block_type: "card_grid", title: "Intro" },
           {
-            mostra_block_type: "callout",
-            image: buildMediaFile("callout.png"),
+            mostra_block_type: "image_text",
+            image: buildMediaFile("image_text.png"),
           },
         ],
       })
     ).toEqual([
       buildMediaFile("cover.png"),
       buildMediaFile("a.png"),
-      buildMediaFile("callout.png"),
+      buildMediaFile("image_text.png"),
     ])
   })
 

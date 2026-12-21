@@ -41,7 +41,7 @@ const createCaching = () => ({
 const runStep = async (
   write: DocumentWrite,
   caching: ReturnType<typeof createCaching> | undefined,
-  collection = "recipe"
+  collection = "post"
 ): Promise<void> => {
   const container = {
     resolve: jest.fn(
@@ -73,39 +73,40 @@ describe("clearCmsCacheStep", () => {
 
     await runStep(
       {
-        create: [{ key: "TestStep", rows: [{ id: "tstep_new" }] }],
+        create: [{ key: "TestCardGrid", rows: [{ id: "tcgrid_new" }] }],
         update: [
-          { key: "TestRecipe", rows: [{ id: "trec_1", title: "Soup" }] },
-          { key: "TestCallout", rows: [{ id: "tcall_1" }] },
+          { key: "TestPost", rows: [{ id: "tpost_1", title: "Soup" }] },
+          { key: "TestImageText", rows: [{ id: "timgtx_1" }] },
         ],
-        delete: [{ key: "TestTip", ids: ["ttip_1"] }],
+        delete: [{ key: "TestCard", ids: ["tcard_1"] }],
       },
       caching
     )
 
     expect(caching.computeTags).toHaveBeenCalledWith(
-      { rows: [{ id: "tstep_new" }] },
+      { rows: [{ id: "tcgrid_new" }] },
       { operation: "created" }
     )
     expect(caching.computeTags).toHaveBeenCalledWith(
-      { rows: [{ id: "trec_1" }, { id: "tcall_1" }] },
+      { rows: [{ id: "tpost_1" }, { id: "timgtx_1" }] },
       { operation: "updated" }
     )
     expect(caching.computeTags).toHaveBeenCalledWith(
-      { rows: [{ id: "ttip_1" }] },
+      { rows: [{ id: "tcard_1" }] },
       { operation: "deleted" }
     )
     expect(caching.clear).toHaveBeenCalledTimes(1)
     expect(caching.clear.mock.calls[0][0].tags.sort()).toEqual(
       [
-        "created:tstep_new",
-        "updated:trec_1",
-        "updated:tcall_1",
-        "deleted:ttip_1",
+        "created:tcgrid_new",
+        "updated:tpost_1",
+        "updated:timgtx_1",
+        "deleted:tcard_1",
         "Row:list:*",
-        "TestRecipe:list:*",
-        "TestTag:list:*",
-        "TestSettings:list:*",
+        "TestPost:list:*",
+        "TestPostTag:list:*",
+        "TestSiteSettings:list:*",
+        "TestPostAuthor:list:*",
       ].sort()
     )
   })
@@ -116,19 +117,19 @@ describe("clearCmsCacheStep", () => {
     await runStep(
       {
         create: [],
-        update: [{ key: "TestTag", rows: [{ id: "ttag_1" }] }],
+        update: [{ key: "TestPostTag", rows: [{ id: "tptag_1" }] }],
         delete: [],
       },
       caching,
-      "tag"
+      "post_tag"
     )
 
     expect(caching.clear.mock.calls[0][0].tags.sort()).toEqual(
       [
-        "updated:ttag_1",
+        "updated:tptag_1",
         "Row:list:*",
-        "TestTag:list:*",
-        "TestRecipe:list:*",
+        "TestPostTag:list:*",
+        "TestPost:list:*",
       ].sort()
     )
   })
@@ -139,15 +140,15 @@ describe("clearCmsCacheStep", () => {
     await runStep(
       {
         create: [],
-        update: [{ key: "TestFaq", rows: [{ id: "tfaq_1" }] }],
+        update: [{ key: "TestFooter", rows: [{ id: "tfoot_1" }] }],
         delete: [],
       },
       caching,
-      "faq"
+      "footer"
     )
 
     expect(caching.clear.mock.calls[0][0].tags.sort()).toEqual(
-      ["updated:tfaq_1", "Row:list:*", "TestFaq:list:*"].sort()
+      ["updated:tfoot_1", "Row:list:*", "TestFooter:list:*"].sort()
     )
   })
 
@@ -157,8 +158,8 @@ describe("clearCmsCacheStep", () => {
     await runStep(
       {
         create: [],
-        update: [{ key: "TestRecipe", rows: [{ id: "trec_1" }] }],
-        delete: [{ key: "TestTip", ids: [] }],
+        update: [{ key: "TestPost", rows: [{ id: "tpost_1" }] }],
+        delete: [{ key: "TestCard", ids: [] }],
       },
       caching
     )
@@ -174,7 +175,7 @@ describe("clearCmsCacheStep", () => {
       runStep(
         {
           create: [],
-          update: [{ key: "TestRecipe", rows: [{ id: "trec_1" }] }],
+          update: [{ key: "TestPost", rows: [{ id: "tpost_1" }] }],
           delete: [],
         },
         undefined

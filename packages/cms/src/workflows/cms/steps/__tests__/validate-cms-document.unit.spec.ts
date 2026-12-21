@@ -24,7 +24,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 })
 
 /**
- * Builds a rich text document of one paragraph, as a callout's body holds it.
+ * Builds a rich text document of one paragraph, as the body of an image with text holds it.
  *
  * @param text - The paragraph's text.
  * @returns The document.
@@ -64,16 +64,16 @@ const invokeStep = async (
 }
 
 /**
- * Runs the step on the recipe collection.
+ * Runs the step on the post collection.
  *
  * @param document - The values to check.
- * @param taken - The unique values live recipes hold.
+ * @param taken - The unique values live posts hold.
  * @param config - The CMS config, or the test config when left out.
  * @param report - Whether the step returns the problems instead of throwing.
  * @param stored - The stored document, for an edit.
  * @param mode - The schema's mode, when the caller sets it.
  * @param areas - The areas the body holds.
- * @param collection - The collection's slug; the recipes by default.
+ * @param collection - The collection's slug; the posts by default.
  * @returns What the step resolves to.
  */
 const runStep = async (
@@ -84,7 +84,7 @@ const runStep = async (
   stored?: Record<string, unknown>,
   mode?: "shape" | "publish",
   areas?: ValidateCmsDocumentInput["areas"],
-  collection = "recipe"
+  collection = "post"
 ) =>
   invokeStep(
     { collection, document, taken, report, stored, mode, areas },
@@ -102,7 +102,7 @@ describe("validateCmsDocumentStep", () => {
         undefined,
         undefined,
         undefined,
-        "tag"
+        "post_tag"
       )
     ).rejects.toMatchObject({
       type: "invalid_data",
@@ -117,10 +117,10 @@ describe("validateCmsDocumentStep", () => {
         {},
         undefined,
         undefined,
-        { id: "ttag_1", name: "Spicy", mostra_status: "draft" },
+        { id: "tptag_1", name: "Spicy", mostra_status: "draft" },
         undefined,
         undefined,
-        "tag"
+        "post_tag"
       )
     ).rejects.toMatchObject({ type: "invalid_data" })
   })
@@ -159,7 +159,11 @@ describe("validateCmsDocumentStep", () => {
 
   it("refuses the shape with a line per problem", async () => {
     await expect(
-      runStep({ notes: "Simmer", servings: "four", mostra_status: "published" })
+      runStep({
+        notes: "Simmer",
+        reading_time: "four",
+        mostra_status: "published",
+      })
     ).rejects.toMatchObject({
       type: "invalid_data",
       message: expect.stringContaining("mostra_status: Unknown field"),
@@ -204,7 +208,7 @@ describe("validateCmsDocumentStep", () => {
   it("leaves a stored unique value the body does not send out of the taken ones", async () => {
     await expect(
       runStep({ title: "Pie" }, { slug: ["soup"] }, undefined, false, {
-        id: "trec_1",
+        id: "tpost_1",
         mostra_status: "draft",
         slug: "soup",
         notes: "Simmer",
@@ -214,7 +218,7 @@ describe("validateCmsDocumentStep", () => {
 
   it("checks an edit over the stored values", async () => {
     const stored = {
-      id: "trec_1",
+      id: "tpost_1",
       mostra_status: "draft",
       title: "Soup",
       slug: "soup",
@@ -250,7 +254,7 @@ describe("validateCmsDocumentStep", () => {
 
     for (const cover of [JSON.stringify(document), "Plain\ntext"]) {
       const stored = {
-        id: "trec_1",
+        id: "tpost_1",
         mostra_status: "draft",
         notes: "Simmer",
         cover,
@@ -263,7 +267,7 @@ describe("validateCmsDocumentStep", () => {
   })
 
   it("requires the fields a publish needs for a publish", async () => {
-    const stored = { id: "trec_1", mostra_status: "draft", notes: "Simmer" }
+    const stored = { id: "tpost_1", mostra_status: "draft", notes: "Simmer" }
 
     await expect(
       runStep({}, {}, undefined, false, stored, "publish")
@@ -295,7 +299,7 @@ describe("validateCmsDocumentStep", () => {
 
   it("requires the fields a publish needs on a save of a published document", async () => {
     const stored = {
-      id: "trec_1",
+      id: "tpost_1",
       mostra_status: "published",
       title: "Soup",
       notes: "Simmer",
@@ -314,23 +318,23 @@ describe("validateCmsDocumentStep", () => {
 
   describe("areas", () => {
     const stored = {
-      id: "trec_1",
+      id: "tpost_1",
       mostra_status: "draft",
       notes: "Simmer",
       sections: [
-        { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
-        { id: "tcall_1", mostra_block_type: "callout", body: "Hot" },
+        { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Chop" },
+        { id: "timgtx_1", mostra_block_type: "image_text", body: "Hot" },
       ],
     }
 
     /**
-     * Builds a config whose `sections` area allows steps only, so its callouts are stale.
+     * Builds a config whose `sections` area allows card grids only, so its images with text are stale.
      *
      * @returns The config.
      */
-    const buildConfigWithoutCallouts = (): Config => {
+    const buildConfigWithoutImageTexts = (): Config => {
       const config = buildTestConfig()
-      config.collections[0].areas!.sections.blocks = ["step"]
+      config.collections[0].areas!.sections.blocks = ["card_grid"]
 
       return config
     }
@@ -339,8 +343,8 @@ describe("validateCmsDocumentStep", () => {
       await expect(
         runStep({}, {}, undefined, false, stored, undefined, {
           sections: [
-            { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
-            { mostra_block_type: "callout", body: buildRichText("New") },
+            { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Chop" },
+            { mostra_block_type: "image_text", body: buildRichText("New") },
           ],
         })
       ).resolves.toMatchObject({ output: { errors: [] } })
@@ -349,11 +353,11 @@ describe("validateCmsDocumentStep", () => {
     it("refuses a block's field of the wrong type at its path", async () => {
       await expect(
         runStep({}, {}, undefined, false, stored, undefined, {
-          sections: [{ mostra_block_type: "step", heading: 3 }],
+          sections: [{ mostra_block_type: "card_grid", title: 3 }],
         })
       ).rejects.toMatchObject({
         type: "invalid_data",
-        message: expect.stringContaining("sections.0.heading:"),
+        message: expect.stringContaining("sections.0.title:"),
       })
     })
 
@@ -361,12 +365,12 @@ describe("validateCmsDocumentStep", () => {
       const config = buildTestConfig()
       config.blocks![1].serverPublishValidation = z
         .object({ body: z.string().nullable(), image: z.string().nullable() })
-        .refine((callout) => !callout.image || callout.body, {
+        .refine((imageText) => !imageText.image || imageText.body, {
           path: ["body"],
           message: "Describe the image",
         })
       const areas = {
-        sections: [{ mostra_block_type: "callout", image: "med_1" }],
+        sections: [{ mostra_block_type: "image_text", image: "med_1" }],
       }
 
       await expect(
@@ -385,12 +389,12 @@ describe("validateCmsDocumentStep", () => {
         runStep(
           {},
           {},
-          buildConfigWithoutCallouts(),
+          buildConfigWithoutImageTexts(),
           false,
           stored,
           undefined,
           {
-            sections: [{ id: "tcall_1", mostra_block_type: "callout" }],
+            sections: [{ id: "timgtx_1", mostra_block_type: "image_text" }],
           }
         )
       ).resolves.toMatchObject({ output: { errors: [] } })
@@ -401,14 +405,14 @@ describe("validateCmsDocumentStep", () => {
         runStep(
           {},
           {},
-          buildConfigWithoutCallouts(),
+          buildConfigWithoutImageTexts(),
           false,
           stored,
           undefined,
           {
             sections: [
-              { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
-              { id: "tcall_9", mostra_block_type: "callout" },
+              { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Chop" },
+              { id: "timgtx_9", mostra_block_type: "image_text" },
             ],
           }
         )
@@ -422,8 +426,8 @@ describe("validateCmsDocumentStep", () => {
       await expect(
         runStep({}, {}, undefined, false, stored, undefined, {
           sections: [
-            { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
-            { id: "tstep_1", mostra_block_type: "step", heading: "Stir" },
+            { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Chop" },
+            { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Stir" },
           ],
         })
       ).rejects.toMatchObject({
@@ -437,18 +441,22 @@ describe("validateCmsDocumentStep", () => {
         runStep({}, {}, undefined, false, stored, undefined, {
           sections: [
             {
-              id: "tstep_1",
-              mostra_block_type: "step",
-              heading: "Chop",
-              tips: [
-                { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+              id: "tcgrid_1",
+              mostra_block_type: "card_grid",
+              title: "Chop",
+              items: [
+                {
+                  id: "tcgrid_1",
+                  mostra_block_type: "card_grid",
+                  title: "Chop",
+                },
               ],
             },
           ],
         })
       ).rejects.toMatchObject({
         type: "invalid_data",
-        message: "sections.0.tips.0: This block is sent more than once",
+        message: "sections.0.items.0: This block is sent more than once",
       })
     })
 
@@ -456,8 +464,8 @@ describe("validateCmsDocumentStep", () => {
       await expect(
         runStep({}, {}, undefined, false, stored, undefined, {
           sections: [
-            { mostra_block_type: "step", heading: "Chop" },
-            { mostra_block_type: "step", heading: "Stir" },
+            { mostra_block_type: "card_grid", title: "Chop" },
+            { mostra_block_type: "card_grid", title: "Stir" },
           ],
         })
       ).resolves.toMatchObject({ output: { errors: [] } })
@@ -467,8 +475,8 @@ describe("validateCmsDocumentStep", () => {
       await expect(
         runStep({}, {}, undefined, true, stored, undefined, {
           sections: [
-            { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
-            { id: "tstep_1", mostra_block_type: "step", heading: "Stir" },
+            { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Chop" },
+            { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Stir" },
           ],
         })
       ).resolves.toMatchObject({
@@ -483,48 +491,56 @@ describe("validateCmsDocumentStep", () => {
       })
     })
 
-    it("keeps a stale step in a step's tips only where it is stored, in the same step's tips", async () => {
+    it("keeps a stale card grid in a card grid's items only where it is stored, in the same card grid's items", async () => {
       const config = buildTestConfig()
-      config.blocks![0].areas!.tips.blocks = ["tip"]
+      config.blocks![0].areas!.items.blocks = ["card"]
       const nested = {
-        id: "trec_1",
+        id: "tpost_1",
         mostra_status: "draft",
         notes: "Simmer",
         sections: [
           {
-            id: "tstep_1",
-            mostra_block_type: "step",
-            tips: [{ id: "tstep_2", mostra_block_type: "step" }],
+            id: "tcgrid_1",
+            mostra_block_type: "card_grid",
+            items: [{ id: "tcgrid_2", mostra_block_type: "card_grid" }],
           },
-          { id: "tstep_3", mostra_block_type: "step", tips: [] },
+          { id: "tcgrid_3", mostra_block_type: "card_grid", items: [] },
         ],
       }
-      const keptStep = { id: "tstep_2", mostra_block_type: "step" }
+      const keptCardGrid = { id: "tcgrid_2", mostra_block_type: "card_grid" }
 
       await expect(
         runStep({}, {}, config, false, nested, undefined, {
           sections: [
-            { id: "tstep_1", mostra_block_type: "step", tips: [keptStep] },
-            { id: "tstep_3", mostra_block_type: "step", tips: [] },
+            {
+              id: "tcgrid_1",
+              mostra_block_type: "card_grid",
+              items: [keptCardGrid],
+            },
+            { id: "tcgrid_3", mostra_block_type: "card_grid", items: [] },
           ],
         })
       ).resolves.toMatchObject({ output: { errors: [] } })
       await expect(
         runStep({}, {}, config, false, nested, undefined, {
           sections: [
-            { id: "tstep_1", mostra_block_type: "step", tips: [] },
-            { id: "tstep_3", mostra_block_type: "step", tips: [keptStep] },
+            { id: "tcgrid_1", mostra_block_type: "card_grid", items: [] },
+            {
+              id: "tcgrid_3",
+              mostra_block_type: "card_grid",
+              items: [keptCardGrid],
+            },
           ],
         })
       ).rejects.toMatchObject({
-        message: "sections.1.tips.0: This block type is not allowed here",
+        message: "sections.1.items.0: This block type is not allowed here",
       })
     })
 
     it("refuses an unknown block type sent as an id and a type", async () => {
       await expect(
         runStep({}, {}, undefined, false, stored, undefined, {
-          sections: [{ id: "tstep_1", mostra_block_type: "video" }],
+          sections: [{ id: "tcgrid_1", mostra_block_type: "video" }],
         })
       ).rejects.toMatchObject({
         message: "sections.0: This block type is not allowed here",
@@ -534,9 +550,9 @@ describe("validateCmsDocumentStep", () => {
     it("checks the areas a document holds itself, as a publish of a snapshot sends them", async () => {
       await expect(
         runStep(
-          { sections: [{ id: "tcall_9", mostra_block_type: "callout" }] },
+          { sections: [{ id: "timgtx_9", mostra_block_type: "image_text" }] },
           {},
-          buildConfigWithoutCallouts(),
+          buildConfigWithoutImageTexts(),
           false,
           stored,
           "shape"
@@ -550,7 +566,7 @@ describe("validateCmsDocumentStep", () => {
 
 describe("validateCmsDocumentStep, on media", () => {
   /**
-   * Runs the step on the recipe collection with the media records a read found.
+   * Runs the step on the post collection with the media records a read found.
    *
    * @param input - The values, the areas and what else the step takes.
    * @returns What the step resolves to.
@@ -574,11 +590,11 @@ describe("validateCmsDocumentStep, on media", () => {
 
     return invoke(
       {
-        collection: "recipe",
+        collection: "post",
         taken: {},
         ...input,
         media: {
-          placement: buildReadPlacement(registry, registry.collections.recipe),
+          placement: buildReadPlacement(registry, registry.collections.post),
           records: {
             id: [{ id: "cover.jpg", url: "http://localhost/static/cover.jpg" }],
             url: [],
@@ -600,7 +616,7 @@ describe("validateCmsDocumentStep, on media", () => {
       runMediaStep({
         document: { notes: "Simmer", cover: "lost.jpg" },
         areas: {
-          sections: [{ mostra_block_type: "callout", image: "gone.jpg" }],
+          sections: [{ mostra_block_type: "image_text", image: "gone.jpg" }],
         },
       })
     ).rejects.toMatchObject({
@@ -624,7 +640,7 @@ describe("validateCmsDocumentStep, on media", () => {
 
 describe("validateCmsDocumentStep, on relationships", () => {
   /**
-   * Runs the step on the settings, whose required note is stored, with the live documents a read found.
+   * Runs the step on the site settings, whose required announcement is stored, with the live documents a read found.
    *
    * @param input - The values, what the read found, and whether to report.
    * @returns What the step resolves to.
@@ -647,10 +663,10 @@ describe("validateCmsDocumentStep, on relationships", () => {
 
     return invoke(
       {
-        collection: "settings",
+        collection: "site_settings",
         taken: {},
         submitted: Object.keys(input.document),
-        stored: { id: "tset_1", featured_note: "Free delivery" },
+        stored: { id: "tsset_1", announcement: "Free delivery" },
         ...input,
       },
       { container }
@@ -660,8 +676,8 @@ describe("validateCmsDocumentStep, on relationships", () => {
   it("passes a relationship naming a live document", async () => {
     await expect(
       runRelationStep({
-        document: { featured_recipe_id: "trec_1" },
-        related: { featured_recipe_id: ["trec_1"] },
+        document: { featured_post_id: "tpost_1" },
+        related: { featured_post_id: ["tpost_1"] },
       })
     ).resolves.toMatchObject({ output: { errors: [] } })
   })
@@ -669,26 +685,26 @@ describe("validateCmsDocumentStep, on relationships", () => {
   it("refuses a relationship naming no live document, at its path", async () => {
     await expect(
       runRelationStep({
-        document: { featured_recipe_id: "trec_gone" },
-        related: { featured_recipe_id: [] },
+        document: { featured_post_id: "tpost_gone" },
+        related: { featured_post_id: [] },
       })
     ).rejects.toMatchObject({
       type: "invalid_data",
-      message: 'featured_recipe_id: The document "trec_gone" was not found',
+      message: 'featured_post_id: The document "tpost_gone" was not found',
     })
   })
 
   it("reports a relationship naming no live document in report mode", async () => {
     const { output } = await runRelationStep({
-      document: { featured_recipe_id: "trec_gone" },
-      related: { featured_recipe_id: [] },
+      document: { featured_post_id: "tpost_gone" },
+      related: { featured_post_id: [] },
       report: true,
     })
 
     expect(output.errors).toEqual([
       {
-        path: "featured_recipe_id",
-        message: 'The document "trec_gone" was not found',
+        path: "featured_post_id",
+        message: 'The document "tpost_gone" was not found',
       },
     ])
   })
@@ -727,30 +743,28 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
   }
 
   /**
-   * Builds the test config with the recipe a singleton without drafts. Its sections are a title beside a tab
+   * Builds the test config with the post a singleton without drafts. Its sections are a title beside a tab
    * of its required status, its media, its blocks, and the rest of its fields.
    *
-   * @param change - Changes the recipe's config in place.
+   * @param change - Changes the post's config in place.
    * @returns The config.
    */
-  const buildRecipeConfig = (
-    change: (
-      recipe: CollectionConfig,
-      delivery: LayoutTabConfig
-    ) => void = () => undefined
+  const buildPostConfig = (
+    change: (post: CollectionConfig, delivery: LayoutTabConfig) => void = () =>
+      undefined
   ): Config => {
     const config = buildTestConfig()
-    const recipe = config.collections[0]
+    const post = config.collections[0]
     const delivery: LayoutTabConfig = {
       label: "Delivery",
       validationScope: true,
-      fields: ["servings", "status"],
+      fields: ["reading_time", "status"],
     }
 
-    recipe.singleton = true
-    recipe.drafts = false
-    Object.assign(recipe.fields!.status, { serverValidation: z.string() })
-    recipe.admin = {
+    post.singleton = true
+    post.drafts = false
+    Object.assign(post.fields!.status, { serverValidation: z.string() })
+    post.admin = {
       edit: "page",
       sections: [
         {
@@ -767,7 +781,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
         {
           key: "content",
           label: "Content",
-          fields: ["difficulty"],
+          fields: ["layout"],
           areas: ["sections"],
         },
         {
@@ -775,39 +789,42 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
           label: "Rest",
           fields: [
             "slug",
-            "vegan",
-            "cooked_at",
+            "featured",
+            "published_on",
             "notes",
-            "labels",
-            "summary",
-            "related_recipe_id",
+            "keywords",
+            "body",
+            "related_post_id",
             "tag_ids",
+            "author_id",
+            "excerpt",
+            "product_ids",
           ],
         },
       ],
     }
-    change(recipe, delivery)
+    change(post, delivery)
 
     return config
   }
 
   /**
-   * Builds the test config with the settings changed.
+   * Builds the test config with the site settings changed.
    *
-   * @param change - Changes the settings' config in place.
+   * @param change - Changes the site settings' config in place.
    * @returns The config.
    */
-  const buildSettingsConfig = (
-    change: (settings: CollectionConfig) => void
+  const buildSiteSettingsConfig = (
+    change: (siteSettings: CollectionConfig) => void
   ): Config => {
     const config = buildTestConfig()
-    change(config.collections.find(({ slug }) => slug === "settings")!)
+    change(config.collections.find(({ slug }) => slug === "site_settings")!)
 
     return config
   }
 
   /**
-   * Builds a rule over the settings' title, note and recipe that never passes.
+   * Builds a rule over the site settings' title, announcement and post that never passes.
    *
    * @param path - The path of its issue.
    * @returns The rule.
@@ -816,26 +833,26 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     z
       .object({
         title: z.string().nullable(),
-        featured_note: z.string().nullable(),
-        featured_recipe_id: z.string().nullable(),
+        announcement: z.string().nullable(),
+        featured_post_id: z.string().nullable(),
       })
       .refine(() => false, { path, message: "Broken rule" })
 
-  /** A saved recipe with every required field filled. */
+  /** A saved post with every required field filled. */
   const stored = {
-    id: "trec_1",
+    id: "tpost_1",
     mostra_status: "published",
     title: "Soup",
     notes: "Simmer",
-    status: "tested",
+    status: "reviewed",
   }
 
-  /** The same recipe without its required status. */
+  /** The same post without its required status. */
   const incomplete = { ...stored, status: null }
 
   it("saves a section while a tab that is a scope of its own misses its required field", async () => {
     expect(
-      await listSaveErrors("recipe", buildRecipeConfig(), {
+      await listSaveErrors("post", buildPostConfig(), {
         document: { title: "Pie" },
         stored: incomplete,
       })
@@ -843,12 +860,12 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
   })
 
   it("refuses the same save when the tab is part of its section's scope", async () => {
-    const config = buildRecipeConfig((_recipe, delivery) => {
+    const config = buildPostConfig((_post, delivery) => {
       delete delivery.validationScope
     })
 
     expect(
-      await listSaveErrors("recipe", config, {
+      await listSaveErrors("post", config, {
         document: { title: "Pie" },
         stored: incomplete,
       })
@@ -857,8 +874,8 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
 
   it("refuses an optional field of a scope whose required field is empty", async () => {
     expect(
-      await listSaveErrors("recipe", buildRecipeConfig(), {
-        document: { title: "Pie", servings: 4 },
+      await listSaveErrors("post", buildPostConfig(), {
+        document: { title: "Pie", reading_time: 4 },
         stored: incomplete,
       })
     ).toEqual(["status: Required"])
@@ -866,8 +883,8 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
 
   it("takes a required field of the scope the body leaves out from the stored document", async () => {
     expect(
-      await listSaveErrors("recipe", buildRecipeConfig(), {
-        document: { servings: 4 },
+      await listSaveErrors("post", buildPostConfig(), {
+        document: { reading_time: 4 },
         stored,
       })
     ).toEqual([])
@@ -875,13 +892,13 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
 
   it("takes a tab that is a scope of its own once the save leaves all of it empty", async () => {
     expect(
-      await listSaveErrors("recipe", buildRecipeConfig(), {
-        document: { servings: null, status: null },
-        stored: { ...stored, servings: 4 },
+      await listSaveErrors("post", buildPostConfig(), {
+        document: { reading_time: null, status: null },
+        stored: { ...stored, reading_time: 4 },
       })
     ).toEqual([])
     expect(
-      await listSaveErrors("recipe", buildRecipeConfig(), {
+      await listSaveErrors("post", buildPostConfig(), {
         document: { status: null },
         stored,
       })
@@ -889,37 +906,37 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
   })
 
   it("takes a tab that is a scope of its own while its other field keeps its default", async () => {
-    const config = buildRecipeConfig((recipe, delivery) => {
-      delivery.fields = ["difficulty", "status"]
-      Object.assign(recipe.admin!.sections![2], { fields: ["servings"] })
+    const config = buildPostConfig((post, delivery) => {
+      delivery.fields = ["layout", "status"]
+      Object.assign(post.admin!.sections![2], { fields: ["reading_time"] })
     })
 
     expect(
-      await listSaveErrors("recipe", config, {
-        document: { difficulty: "easy", status: null },
-        stored: { ...stored, difficulty: "hard" },
+      await listSaveErrors("post", config, {
+        document: { layout: "standard", status: null },
+        stored: { ...stored, layout: "wide" },
       })
     ).toEqual([])
     expect(
-      await listSaveErrors("recipe", config, {
-        document: { difficulty: "hard", status: null },
-        stored: { ...stored, difficulty: "easy" },
+      await listSaveErrors("post", config, {
+        document: { layout: "wide", status: null },
+        stored: { ...stored, layout: "standard" },
       })
     ).toEqual(["status: Required"])
   })
 
   it("takes a tab that is a scope of its own left empty but for the slug the server filled", async () => {
-    const config = buildRecipeConfig((recipe, delivery) => {
-      const rest = recipe.admin!.sections![3]
+    const config = buildPostConfig((post, delivery) => {
+      const rest = post.admin!.sections![3]
       delivery.fields = ["slug", "status"]
       rest.fields = [
-        "servings",
+        "reading_time",
         ...rest.fields.filter((name) => name !== "slug"),
       ]
     })
 
     expect(
-      await listSaveErrors("recipe", config, {
+      await listSaveErrors("post", config, {
         document: { slug: "soup", status: null },
         stored: { ...stored, slug: "soup" },
         submitted: ["slug", "status"],
@@ -929,17 +946,17 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
   })
 
   it("checks a changed slug without the fields of its section", async () => {
-    const config = buildRecipeConfig()
+    const config = buildPostConfig()
     const incompleteRest = { ...stored, notes: null }
 
     expect(
-      await listSaveErrors("recipe", config, {
+      await listSaveErrors("post", config, {
         document: { slug: "pie" },
         stored: incompleteRest,
       })
     ).toEqual([])
     expect(
-      await listSaveErrors("recipe", config, {
+      await listSaveErrors("post", config, {
         document: { slug: "Not a slug" },
         stored: incompleteRest,
       })
@@ -948,20 +965,20 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
 
   it("refuses a required field emptied while a stored one of its tab stays filled", async () => {
     expect(
-      await listSaveErrors("recipe", buildRecipeConfig(), {
+      await listSaveErrors("post", buildPostConfig(), {
         document: { status: null },
-        stored: { ...stored, servings: 4 },
+        stored: { ...stored, reading_time: 4 },
       })
     ).toEqual(["status: Required"])
   })
 
   it("refuses a section left empty, as only a part with the key may be", async () => {
-    const config = buildRecipeConfig((recipe) => {
-      Object.assign(recipe.fields!.cover, { serverValidation: z.string() })
+    const config = buildPostConfig((post) => {
+      Object.assign(post.fields!.cover, { serverValidation: z.string() })
     })
 
     expect(
-      await listSaveErrors("recipe", config, {
+      await listSaveErrors("post", config, {
         document: { cover: null, gallery: null },
         stored: { ...stored, cover: "cover.png" },
       })
@@ -970,7 +987,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
 
   it("needs an empty tab that is a scope of its own for a publish", async () => {
     expect(
-      await listSaveErrors("recipe", buildRecipeConfig(), {
+      await listSaveErrors("post", buildPostConfig(), {
         document: {},
         stored: incomplete,
         submitted: undefined,
@@ -980,14 +997,14 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
 
   it("checks no field of a scope the body does not touch, its type included", async () => {
     expect(
-      await listSaveErrors("recipe", buildRecipeConfig(), {
+      await listSaveErrors("post", buildPostConfig(), {
         document: { title: "Pie" },
         stored: { ...stored, status: "removed" },
       })
     ).toEqual([])
     expect(
-      await listSaveErrors("recipe", buildRecipeConfig(), {
-        document: { servings: 4 },
+      await listSaveErrors("post", buildPostConfig(), {
+        document: { reading_time: 4 },
         stored: { ...stored, status: "removed" },
       })
     ).toEqual([expect.stringContaining("status: ")])
@@ -999,13 +1016,13 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
   ])(
     "checks the whole document at a save of %s with the document as one scope",
     async (_name, document) => {
-      const config = buildRecipeConfig((recipe, delivery) => {
-        recipe.validationScope = "document"
+      const config = buildPostConfig((post, delivery) => {
+        post.validationScope = "document"
         delete delivery.validationScope
       })
 
       expect(
-        await listSaveErrors("recipe", config, {
+        await listSaveErrors("post", config, {
           document,
           stored: incomplete,
         })
@@ -1015,50 +1032,52 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
 
   it("creates a singleton from an empty body, unless a column the model requires is missing", async () => {
     expect(
-      await listSaveErrors("settings", buildTestConfig(), { document: {} })
+      await listSaveErrors("site_settings", buildTestConfig(), {
+        document: {},
+      })
     ).toEqual([])
     expect(
-      await listSaveErrors("faq", buildTestConfig(), { document: {} })
+      await listSaveErrors("footer", buildTestConfig(), { document: {} })
     ).toEqual(["title: Required"])
   })
 
   it("requires a column the model requires at a create, whatever scope the body touches", async () => {
     const config = buildTestConfig()
-    config.collections.find(({ slug }) => slug === "faq")!.admin.sections = [
+    config.collections.find(({ slug }) => slug === "footer")!.admin.sections = [
       { key: "title", label: "Title", fields: ["title"] },
-      { key: "faq", label: "FAQ", fields: [], areas: ["questions"] },
+      { key: "footer", label: "Footer", fields: [], areas: ["columns"] },
     ]
 
     expect(
-      await listSaveErrors("faq", config, {
+      await listSaveErrors("footer", config, {
         document: {},
-        areas: { questions: [] },
+        areas: { columns: [] },
       })
     ).toEqual(["title: Required"])
   })
 
   it("saves one field of a list's document while another scope misses a required field", async () => {
     expect(
-      await listSaveErrors("tag", buildTestConfig(), {
+      await listSaveErrors("post_tag", buildTestConfig(), {
         document: { name: "Mild" },
-        stored: { id: "ttag_1", name: "Spicy", mostra_status: "published" },
+        stored: { id: "tptag_1", name: "Spicy", mostra_status: "published" },
       })
     ).toEqual([])
   })
 
   it("checks a new document of a list whole, whatever the body names", async () => {
     expect(
-      await listSaveErrors("tag", buildTestConfig(), {
+      await listSaveErrors("post_tag", buildTestConfig(), {
         document: { name: "Mild" },
       })
     ).toEqual(["description: Required"])
   })
 
   it("checks a slug the server filled by its own field, without the rest of its scope", async () => {
-    const config = buildRecipeConfig((recipe) => {
-      recipe.fields!.vegan = {
+    const config = buildPostConfig((post) => {
+      post.fields!.featured = {
         type: "boolean",
-        label: "Vegan",
+        label: "Featured",
         serverValidation: z.boolean(),
       }
     })
@@ -1066,7 +1085,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     const filled_slugs = ["slug"]
 
     expect(
-      await listSaveErrors("recipe", config, {
+      await listSaveErrors("post", config, {
         document: { title: "Soup", slug: "soup" },
         submitted,
         filled_slugs,
@@ -1074,7 +1093,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
       })
     ).toEqual([])
     expect(
-      await listSaveErrors("recipe", config, {
+      await listSaveErrors("post", config, {
         document: { title: "Soup", slug: "Not a slug" },
         submitted,
         filled_slugs,
@@ -1084,8 +1103,8 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
   })
 
   it("checks no value the server added outside the scopes of a singleton's first save", async () => {
-    const config = buildRecipeConfig((recipe) => {
-      recipe.fields!.notes = {
+    const config = buildPostConfig((post) => {
+      post.fields!.notes = {
         type: "textarea",
         label: "Notes",
         defaultValue: "Simmer",
@@ -1094,83 +1113,83 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     const document = {
       title: "Soup",
       notes: "Simmer",
-      difficulty: "easy",
+      layout: "standard",
       status: null,
-      vegan: false,
+      featured: false,
     }
 
     expect(
-      await listSaveErrors("recipe", config, {
+      await listSaveErrors("post", config, {
         document,
         submitted: ["title"],
       })
     ).toEqual([])
     expect(
-      await listSaveErrors("recipe", config, {
+      await listSaveErrors("post", config, {
         document,
-        submitted: ["title", "status", "servings"],
+        submitted: ["title", "status", "reading_time"],
       })
     ).toEqual([])
     expect(
-      await listSaveErrors("recipe", config, {
-        document: { ...document, servings: 2 },
-        submitted: ["servings"],
+      await listSaveErrors("post", config, {
+        document: { ...document, reading_time: 2 },
+        submitted: ["reading_time"],
       })
     ).toEqual(["status: Required"])
   })
 
   it("reads the default of a section that is not sent in a rule over two sections", async () => {
-    const config = buildSettingsConfig((settings) => {
-      settings.serverValidation = z
+    const config = buildSiteSettingsConfig((siteSettings) => {
+      siteSettings.serverValidation = z
         .object({ title: z.string().nullable() })
         .refine(({ title }) => title !== "Our shop", {
-          path: ["featured_note"],
+          path: ["announcement"],
           message: "Name the shop first",
         })
     })
 
     expect(
-      await listSaveErrors("settings", config, {
+      await listSaveErrors("site_settings", config, {
         document: {
           title: "Our shop",
-          featured_note: "Free delivery",
-          featured_recipe_id: null,
+          announcement: "Free delivery",
+          featured_post_id: null,
         },
-        submitted: ["featured_note"],
+        submitted: ["announcement"],
       })
-    ).toEqual(["featured_note: Name the shop first"])
+    ).toEqual(["announcement: Name the shop first"])
   })
 
   describe("the blocks of an area the body leaves out", () => {
-    const sections = [{ id: "tstep_1", mostra_block_type: "step" }]
+    const sections = [{ id: "tcgrid_1", mostra_block_type: "card_grid" }]
 
     /**
-     * Sets how many blocks the recipe's area takes.
+     * Sets how many blocks the post's area takes.
      *
-     * @param recipe - The recipe's config.
+     * @param post - The post's config.
      */
-    const pushAreaLimits = (recipe: CollectionConfig) => {
-      Object.assign(recipe.areas!.sections, { minRows: 1, maxRows: 2 })
+    const pushAreaLimits = (post: CollectionConfig) => {
+      Object.assign(post.areas!.sections, { minRows: 1, maxRows: 2 })
     }
 
     it("refuses too few or too many of them in a touched scope of a singleton", async () => {
-      const config = buildRecipeConfig(pushAreaLimits)
-      const document = { difficulty: "easy" }
+      const config = buildPostConfig(pushAreaLimits)
+      const document = { layout: "standard" }
 
       expect(
-        await listSaveErrors("recipe", config, {
+        await listSaveErrors("post", config, {
           document: { ...document, notes: "Simmer" },
-          submitted: ["difficulty"],
+          submitted: ["layout"],
         })
       ).toEqual(["sections: Add at least 1 block"])
       expect(
-        await listSaveErrors("recipe", config, {
+        await listSaveErrors("post", config, {
           document,
           stored: { ...stored, sections: [] },
         })
       ).toEqual(["sections: Add at least 1 block"])
       expect(
-        await listSaveErrors("recipe", config, {
+        await listSaveErrors("post", config, {
           document,
           stored: {
             ...stored,
@@ -1182,8 +1201,8 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
 
     it("takes the stored number when it fits, without checking the blocks again", async () => {
       expect(
-        await listSaveErrors("recipe", buildRecipeConfig(pushAreaLimits), {
-          document: { difficulty: "easy" },
+        await listSaveErrors("post", buildPostConfig(pushAreaLimits), {
+          document: { layout: "standard" },
           stored: { ...stored, sections },
         })
       ).toEqual([])
@@ -1191,7 +1210,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
 
     it("leaves them to the save of their own scope", async () => {
       expect(
-        await listSaveErrors("recipe", buildRecipeConfig(pushAreaLimits), {
+        await listSaveErrors("post", buildPostConfig(pushAreaLimits), {
           document: { title: "Pie" },
           stored: { ...stored, sections: [] },
         })
@@ -1199,14 +1218,14 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     })
 
     it("does not count them in a list, whose create form shows no areas", async () => {
-      const config = buildRecipeConfig((recipe) => {
-        pushAreaLimits(recipe)
-        delete recipe.singleton
+      const config = buildPostConfig((post) => {
+        pushAreaLimits(post)
+        delete post.singleton
       })
 
       expect(
-        await listSaveErrors("recipe", config, {
-          document: { difficulty: "easy" },
+        await listSaveErrors("post", config, {
+          document: { layout: "standard" },
           stored: { ...stored, sections: [] },
         })
       ).toEqual([])
@@ -1215,87 +1234,91 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
 
   describe("the rules over several fields", () => {
     it("refuses a save by a rule inside its scope while another scope is incomplete", async () => {
-      const config = buildSettingsConfig((settings) => {
-        settings.admin.sections = [
+      const config = buildSiteSettingsConfig((siteSettings) => {
+        siteSettings.admin.sections = [
           {
             key: "main",
-            label: "Settings",
-            fields: ["title", "featured_recipe_id"],
+            label: "Site settings",
+            fields: ["title", "featured_post_id"],
           },
-          { key: "note", label: "Note", fields: ["featured_note"] },
+          {
+            key: "announcement",
+            label: "Announcement",
+            fields: ["announcement"],
+          },
         ]
-        settings.serverValidation = z
+        siteSettings.serverValidation = z
           .object({
             title: z.string().nullable(),
-            featured_recipe_id: z.string().nullable(),
+            featured_post_id: z.string().nullable(),
           })
-          .refine(
-            ({ title, featured_recipe_id }) => !featured_recipe_id || title,
-            { path: ["title"], message: "Name the recipe" }
-          )
+          .refine(({ title, featured_post_id }) => !featured_post_id || title, {
+            path: ["title"],
+            message: "Name the post",
+          })
       })
 
       expect(
-        await listSaveErrors("settings", config, {
-          document: { featured_recipe_id: "trec_1" },
+        await listSaveErrors("site_settings", config, {
+          document: { featured_post_id: "tpost_1" },
         })
-      ).toEqual(["title: Name the recipe"])
+      ).toEqual(["title: Name the post"])
     })
 
     it("reads the stored fields of another scope, and refuses at a field of the touched one", async () => {
       const config = buildTestConfig()
       const document = { title: "Featured" }
 
-      expect(await listSaveErrors("settings", config, { document })).toEqual([
-        "title: Write the featured note first",
-      ])
       expect(
-        await listSaveErrors("settings", config, {
+        await listSaveErrors("site_settings", config, { document })
+      ).toEqual(["title: Write the announcement first"])
+      expect(
+        await listSaveErrors("site_settings", config, {
           document,
-          stored: { id: "tset_1", featured_note: "Free delivery" },
+          stored: { id: "tsset_1", announcement: "Free delivery" },
         })
       ).toEqual([])
     })
 
     it("leaves an error at a field of another scope to that scope's save", async () => {
-      const config = buildSettingsConfig((settings) => {
-        settings.serverValidation = buildFailingRule(["featured_note"])
+      const config = buildSiteSettingsConfig((siteSettings) => {
+        siteSettings.serverValidation = buildFailingRule(["announcement"])
       })
 
       expect(
-        await listSaveErrors("settings", config, {
+        await listSaveErrors("site_settings", config, {
           document: { title: "Main" },
         })
       ).toEqual([])
       expect(
-        await listSaveErrors("settings", config, {
-          document: { featured_note: "Free delivery" },
-          stored: { id: "tset_1", title: "Main" },
+        await listSaveErrors("site_settings", config, {
+          document: { announcement: "Free delivery" },
+          stored: { id: "tsset_1", title: "Main" },
         })
-      ).toEqual(["featured_note: Broken rule"])
+      ).toEqual(["announcement: Broken rule"])
     })
 
     it("refuses at a field of another scope in a list", async () => {
-      const config = buildSettingsConfig((settings) => {
-        delete settings.singleton
-        settings.serverValidation = buildFailingRule(["featured_note"])
+      const config = buildSiteSettingsConfig((siteSettings) => {
+        delete siteSettings.singleton
+        siteSettings.serverValidation = buildFailingRule(["announcement"])
       })
 
       expect(
-        await listSaveErrors("settings", config, {
+        await listSaveErrors("site_settings", config, {
           document: { title: "Main" },
-          stored: { id: "tset_1" },
+          stored: { id: "tsset_1" },
         })
-      ).toEqual(["featured_note: Broken rule"])
+      ).toEqual(["announcement: Broken rule"])
     })
 
     it("refuses every save by a rule that names no field", async () => {
-      const config = buildSettingsConfig((settings) => {
-        settings.serverValidation = buildFailingRule([])
+      const config = buildSiteSettingsConfig((siteSettings) => {
+        siteSettings.serverValidation = buildFailingRule([])
       })
 
       expect(
-        await listSaveErrors("settings", config, {
+        await listSaveErrors("site_settings", config, {
           document: { title: "Main" },
         })
       ).toEqual([": Broken rule"])
@@ -1308,18 +1331,18 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
        *
        * @param status - The rule's schema of the status.
        * @param value - The stored status.
-       * @param change - Changes the recipe's config in place.
+       * @param change - Changes the post's config in place.
        * @returns The errors, as one line each.
        */
       const listTitleErrors = (
         status: z.ZodType,
         value: string,
-        change: (recipe: CollectionConfig) => void = () => undefined
+        change: (post: CollectionConfig) => void = () => undefined
       ) =>
         listSaveErrors(
-          "recipe",
-          buildRecipeConfig((recipe) => {
-            recipe.serverValidation = z
+          "post",
+          buildPostConfig((post) => {
+            post.serverValidation = z
               .object({ title: z.string().nullable(), status })
               .superRefine((values, context) =>
                 context.addIssue({
@@ -1328,13 +1351,13 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
                   message: `Got ${values.status}`,
                 })
               )
-            change(recipe)
+            change(post)
           }),
           { document: { title: "Pie" }, stored: { ...stored, status: value } }
         )
 
       it("gives the rule null for an option the config has dropped", async () => {
-        const choice = z.enum(["tested", "draft"]).nullable()
+        const choice = z.enum(["reviewed", "draft"]).nullable()
 
         expect(await listTitleErrors(choice, "draft")).toEqual([
           "title: Got draft",
@@ -1347,10 +1370,10 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
       it("gives null for a text that fits its field and not the rule", async () => {
         expect(
           await listTitleErrors(
-            z.enum(["tested", "draft"]).nullable(),
+            z.enum(["reviewed", "draft"]).nullable(),
             "removed",
-            (recipe) => {
-              recipe.fields!.status = {
+            (post) => {
+              post.fields!.status = {
                 type: "text",
                 label: "Status",
                 serverValidation: z.string(),
@@ -1368,13 +1391,13 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     })
 
     it("runs the rule of a publish when the error of the first rule waits for another scope", async () => {
-      const config = buildSettingsConfig((settings) => {
-        settings.serverValidation = buildFailingRule(["featured_note"])
-        settings.serverPublishValidation = buildFailingRule(["title"])
+      const config = buildSiteSettingsConfig((siteSettings) => {
+        siteSettings.serverValidation = buildFailingRule(["announcement"])
+        siteSettings.serverPublishValidation = buildFailingRule(["title"])
       })
 
       expect(
-        await listSaveErrors("settings", config, {
+        await listSaveErrors("site_settings", config, {
           document: { title: "Main" },
         })
       ).toEqual(["title: Broken rule"])

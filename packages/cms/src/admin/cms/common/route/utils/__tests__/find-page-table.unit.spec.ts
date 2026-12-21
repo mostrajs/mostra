@@ -14,30 +14,30 @@ const buildRoute = (
 })
 
 const collections = [
-  { slug: "tag", singleton: false },
-  { slug: "recipe", singleton: false },
-  { slug: "settings", singleton: true },
+  { slug: "post_tag", singleton: false },
+  { slug: "post", singleton: false },
+  { slug: "site_settings", singleton: true },
 ]
 
 describe("findPageTable", () => {
   it("finds a list on the route by its entry's key", () => {
     const route = buildRoute([
-      ["tag", "tag"],
-      ["recipe", "dishes"],
+      ["post_tag", "post_tag"],
+      ["post", "articles"],
     ])
 
-    expect(findPageTable(route, collections, "tag")).toBe("tag")
-    expect(findPageTable(route, collections, "dishes")).toBe("recipe")
+    expect(findPageTable(route, collections, "post_tag")).toBe("post_tag")
+    expect(findPageTable(route, collections, "articles")).toBe("post")
   })
 
   it("finds nothing for a key the page has no table under, a singleton's and a list's slug under another key included", () => {
     const route = buildRoute([
-      ["settings", "settings"],
-      ["recipe", "dishes"],
+      ["site_settings", "site_settings"],
+      ["post", "articles"],
     ])
 
-    expect(findPageTable(route, collections, "settings")).toBeUndefined()
-    expect(findPageTable(route, collections, "recipe")).toBeUndefined()
+    expect(findPageTable(route, collections, "site_settings")).toBeUndefined()
+    expect(findPageTable(route, collections, "post")).toBeUndefined()
     expect(findPageTable(route, collections, "nope")).toBeUndefined()
   })
 })

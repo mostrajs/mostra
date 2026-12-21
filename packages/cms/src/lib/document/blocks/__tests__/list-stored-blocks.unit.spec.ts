@@ -3,17 +3,17 @@ import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { listStoredBlocks } from "../list-stored-blocks"
 
 const registry = prepareRegistry(buildTestConfig())
-const { recipe } = registry.collections
+const { post } = registry.collections
 
 describe("listStoredBlocks", () => {
   it("lists the blocks at any depth, each with its path and its type from the registry", () => {
-    const blocks = listStoredBlocks(registry, recipe, {
-      id: "trec_1",
+    const blocks = listStoredBlocks(registry, post, {
+      id: "tpost_1",
       sections: [
         {
-          id: "tstep_1",
-          mostra_block_type: "step",
-          tips: [{ id: "ttip_1", mostra_block_type: "tip" }],
+          id: "tcgrid_1",
+          mostra_block_type: "card_grid",
+          items: [{ id: "tcard_1", mostra_block_type: "card" }],
         },
       ],
     })
@@ -24,12 +24,12 @@ describe("listStoredBlocks", () => {
     }))
 
     expect(places).toEqual([
-      { id: "tstep_1", path: "sections.0", key: "TestStep" },
-      { id: "ttip_1", path: "sections.0.tips.0", key: "TestTip" },
+      { id: "tcgrid_1", path: "sections.0", key: "TestCardGrid" },
+      { id: "tcard_1", path: "sections.0.items.0", key: "TestCard" },
     ])
   })
 
   it("lists nothing for a new document", () => {
-    expect(listStoredBlocks(registry, recipe, undefined)).toEqual([])
+    expect(listStoredBlocks(registry, post, undefined)).toEqual([])
   })
 })

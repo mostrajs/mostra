@@ -63,17 +63,24 @@ const buildField = (
  * @returns The block type.
  */
 const buildBlock = (): ClientBlock<ClientText> => ({
-  slug: "step",
-  idPrefix: "tstep",
-  labels: { singular: buildTranslation("step.singular"), plural: "Steps" },
+  slug: "card_grid",
+  idPrefix: "tcgrid",
+  labels: {
+    singular: buildTranslation("cardGrid.singular"),
+    plural: "Card grids",
+  },
   fields: [
-    buildField({ name: "heading", label: buildTranslation("step.heading") }),
+    buildField({ name: "title", label: buildTranslation("cardGrid.title") }),
   ],
   areas: [
-    { name: "tips", label: buildTranslation("step.tips"), blocks: ["tip"] },
+    {
+      name: "items",
+      label: buildTranslation("cardGrid.items"),
+      blocks: ["card"],
+    },
   ],
   admin: {
-    sections: [{ label: buildTranslation("step.main"), fields: ["heading"] }],
+    sections: [{ label: buildTranslation("cardGrid.main"), fields: ["title"] }],
   },
 })
 
@@ -83,23 +90,23 @@ const buildBlock = (): ClientBlock<ClientText> => ({
  * @returns The collection.
  */
 const buildCollection = (): CollectionWithCount<ClientText> => ({
-  slug: "recipe",
-  idPrefix: "trec",
-  labels: { singular: buildTranslation("recipe.singular"), plural: "Recipes" },
+  slug: "post",
+  idPrefix: "tpost",
+  labels: { singular: buildTranslation("post.singular"), plural: "Posts" },
   drafts: true,
   singleton: false,
   store: true,
   count: 2,
   admin: {
     table: {
-      columns: [{ field: "title", label: buildTranslation("recipe.title") }],
+      columns: [{ field: "title", label: buildTranslation("post.title") }],
     },
     edit: "page",
-    description: buildTranslation("recipe.description"),
-    route: "recipe",
+    description: buildTranslation("post.description"),
+    route: "post",
     actions: [
-      { type: "collection", collection: "tag" },
-      { type: "link", label: buildTranslation("recipe.import"), to: "/import" },
+      { type: "collection", collection: "post_tag" },
+      { type: "link", label: buildTranslation("post.import"), to: "/import" },
       { type: "create" },
     ],
     sections: [
@@ -110,23 +117,23 @@ const buildCollection = (): CollectionWithCount<ClientText> => ({
         edit: "page",
         sharesPage: false,
         fields: [
-          { type: "row", fields: ["title", "difficulty"] },
+          { type: "row", fields: ["title", "layout"] },
           {
             type: "tabs",
             tabs: [
               {
-                label: buildTranslation("recipe.tab"),
+                label: buildTranslation("post.tab"),
                 fields: [
                   {
                     type: "collapsible",
-                    label: buildTranslation("recipe.more", {
+                    label: buildTranslation("post.more", {
                       context: "short",
                     }),
                     fields: ["title"],
                   },
                 ],
               },
-              { label: "Other", fields: ["difficulty"] },
+              { label: "Other", fields: ["layout"] },
             ],
           },
         ],
@@ -138,20 +145,22 @@ const buildCollection = (): CollectionWithCount<ClientText> => ({
   fields: [
     buildField({ description: buildTranslation("fields.titleHint") }),
     buildField({
-      name: "difficulty",
+      name: "layout",
       kind: "select",
-      label: "Difficulty",
-      options: [{ value: "easy", label: buildTranslation("difficulty.easy") }],
+      label: "Layout",
+      options: [
+        { value: "standard", label: buildTranslation("layout.standard") },
+      ],
     }),
   ],
   areas: [
     {
       name: "sections",
-      label: buildTranslation("recipe.sections"),
-      blocks: ["step"],
+      label: buildTranslation("post.sections"),
+      blocks: ["card_grid"],
     },
   ],
-  validationScopes: [{ names: ["title", "difficulty", "sections"] }],
+  validationScopes: [{ names: ["title", "layout", "sections"] }],
   blocks: [buildBlock()],
   maxDepth: 4,
 })
@@ -161,7 +170,7 @@ const buildCollection = (): CollectionWithCount<ClientText> => ({
  *
  * @returns The collection as the walk returns it.
  */
-const translateRecipe = () =>
+const translatePost = () =>
   translateCollectionList(
     { collections: [buildCollection()], routes: [], media_provider: null },
     fakeT
@@ -170,74 +179,74 @@ const translateRecipe = () =>
 /**
  * Reads the collection's first section, a `details` one.
  *
- * @param recipe - The translated collection.
+ * @param post - The translated collection.
  * @returns The section.
  */
-const getMainSection = (recipe: ReturnType<typeof translateRecipe>) =>
-  recipe.admin.sections[0] as RegistryLayoutSection<string>
+const getMainSection = (post: ReturnType<typeof translatePost>) =>
+  post.admin.sections[0] as RegistryLayoutSection<string>
 
 describe("translateCollectionList", () => {
   it("turns every translation into its text, at any depth, with its namespace and options", () => {
-    const recipe = translateRecipe()
+    const post = translatePost()
 
-    expect(recipe.labels.singular).toBe("cms-test:recipe.singular")
-    expect(recipe.admin.description).toBe("cms-test:recipe.description")
-    expect(recipe.admin.table?.columns[0]).toEqual({
+    expect(post.labels.singular).toBe("cms-test:post.singular")
+    expect(post.admin.description).toBe("cms-test:post.description")
+    expect(post.admin.table?.columns[0]).toEqual({
       field: "title",
-      label: "cms-test:recipe.title",
+      label: "cms-test:post.title",
     })
-    expect(recipe.admin.actions[1]).toEqual({
+    expect(post.admin.actions[1]).toEqual({
       type: "link",
-      label: "cms-test:recipe.import",
+      label: "cms-test:post.import",
       to: "/import",
     })
-    expect(recipe.fields[0]).toMatchObject({
+    expect(post.fields[0]).toMatchObject({
       label: "cms-test:fields.title",
       description: "cms-test:fields.titleHint",
     })
-    expect(recipe.fields[1].options).toEqual([
-      { value: "easy", label: "cms-test:difficulty.easy" },
+    expect(post.fields[1].options).toEqual([
+      { value: "standard", label: "cms-test:layout.standard" },
     ])
-    expect(recipe.areas[0].label).toBe("cms-test:recipe.sections")
-    expect(getMainSection(recipe).fields[1]).toEqual({
+    expect(post.areas[0].label).toBe("cms-test:post.sections")
+    expect(getMainSection(post).fields[1]).toEqual({
       type: "tabs",
       tabs: [
         {
-          label: "cms-test:recipe.tab",
+          label: "cms-test:post.tab",
           fields: [
             {
               type: "collapsible",
-              label: 'cms-test:recipe.more{"context":"short"}',
+              label: 'cms-test:post.more{"context":"short"}',
               fields: ["title"],
             },
           ],
         },
-        { label: "Other", fields: ["difficulty"] },
+        { label: "Other", fields: ["layout"] },
       ],
     })
-    expect(recipe.blocks[0]).toMatchObject({
-      labels: { singular: "cms-test:step.singular", plural: "Steps" },
-      fields: [{ label: "cms-test:step.heading" }],
-      areas: [{ name: "tips", label: "cms-test:step.tips" }],
-      admin: { sections: [{ label: "cms-test:step.main" }] },
+    expect(post.blocks[0]).toMatchObject({
+      labels: { singular: "cms-test:cardGrid.singular", plural: "Card grids" },
+      fields: [{ label: "cms-test:cardGrid.title" }],
+      areas: [{ name: "items", label: "cms-test:cardGrid.items" }],
+      admin: { sections: [{ label: "cms-test:cardGrid.main" }] },
     })
   })
 
   it("keeps a string as written and a node's or an action's own type as it is", () => {
-    const recipe = translateRecipe()
+    const post = translatePost()
 
-    expect(recipe.labels.plural).toBe("Recipes")
-    expect(recipe.fields[1].label).toBe("Difficulty")
-    expect(recipe.admin.sections[0].label).toBe("Main")
-    expect(getMainSection(recipe).fields[0]).toEqual({
+    expect(post.labels.plural).toBe("Posts")
+    expect(post.fields[1].label).toBe("Layout")
+    expect(post.admin.sections[0].label).toBe("Main")
+    expect(getMainSection(post).fields[0]).toEqual({
       type: "row",
-      fields: ["title", "difficulty"],
+      fields: ["title", "layout"],
     })
-    expect(recipe.admin.actions[0]).toEqual({
+    expect(post.admin.actions[0]).toEqual({
       type: "collection",
-      collection: "tag",
+      collection: "post_tag",
     })
-    expect(recipe.admin.actions[2]).toEqual({ type: "create" })
+    expect(post.admin.actions[2]).toEqual({ type: "create" })
   })
 
   it("keeps the response's other keys, and translates a route's label", () => {
@@ -246,16 +255,16 @@ describe("translateCollectionList", () => {
         collections: [buildCollection()],
         routes: [
           {
-            slug: "recipes",
-            label: buildTranslation("recipe.route"),
-            collections: [{ collection: "recipe", key: "recipe" }],
-            children: ["tags"],
+            slug: "post",
+            label: buildTranslation("post.route"),
+            collections: [{ collection: "post", key: "post" }],
+            children: ["post_tag"],
           },
           {
-            slug: "tags",
+            slug: "post_tag",
             label: "Tags",
-            collections: [{ collection: "tag", key: "tag" }],
-            parent: "recipes",
+            collections: [{ collection: "post_tag", key: "post_tag" }],
+            parent: "post",
             children: [],
           },
         ],
@@ -266,11 +275,11 @@ describe("translateCollectionList", () => {
 
     expect(list.media_provider).toEqual({ searchable: true, maxFileSize: 10 })
     expect(list.routes.map(({ slug, label }) => [slug, label])).toEqual([
-      ["recipes", "cms-test:recipe.route"],
-      ["tags", "Tags"],
+      ["post", "cms-test:post.route"],
+      ["post_tag", "Tags"],
     ])
     expect(list.collections[0]).toMatchObject({
-      slug: "recipe",
+      slug: "post",
       count: 2,
       maxDepth: 4,
       columns: ["title"],

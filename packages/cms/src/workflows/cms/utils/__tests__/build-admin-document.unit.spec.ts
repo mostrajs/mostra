@@ -11,13 +11,13 @@ import type { DocumentRow } from "../../types/document"
 import type { CmsVersionRecord } from "../../types/version-record"
 
 /**
- * Builds a recipe's row.
+ * Builds a post's row.
  *
  * @param status - Its status.
  * @returns The row.
  */
 const buildRow = (status: DocumentRow["mostra_status"]): DocumentRow => ({
-  id: "trec_1",
+  id: "tpost_1",
   mostra_status: status,
   updated_at: "2026-11-09T10:00:00.000Z",
   title: "Soup",
@@ -77,7 +77,7 @@ describe("buildAdminDocumentRead", () => {
     const row: DocumentRow = {
       ...buildRow("draft"),
       mostra_areas: [
-        { id: "tsec_1", mostra_name: "sections", mostra_parent_id: null },
+        { id: "tarea_1", mostra_name: "sections", mostra_parent_id: null },
       ],
     }
 
@@ -90,8 +90,8 @@ describe("buildAdminDocumentRead", () => {
 
 describe("buildAdminListedDocument", () => {
   const versions = [
-    { document_id: "trec_1", version: 5, status: "draft" },
-    { document_id: "trec_1", version: 4, status: "published" },
+    { document_id: "tpost_1", version: 5, status: "draft" },
+    { document_id: "tpost_1", version: 4, status: "published" },
   ] as unknown as CmsVersionRecord[]
 
   it("gives a published document the version the store serves, and its waiting draft", () => {
@@ -120,7 +120,7 @@ describe("buildAdminListedDocument", () => {
 describe("completeAdminDocumentRead", () => {
   const registry = prepareRegistry(buildTestConfig())
   const media = {
-    placement: buildReadPlacement(registry, registry.collections.recipe),
+    placement: buildReadPlacement(registry, registry.collections.post),
     records: {
       id: ["old.jpg", "new.jpg"].map((id) => ({
         id,
@@ -133,8 +133,8 @@ describe("completeAdminDocumentRead", () => {
     { ...buildRow("published"), cover: "old.jpg" },
     {
       id: "cmsver_1",
-      collection: "recipe",
-      document_id: "trec_1",
+      collection: "post",
+      document_id: "tpost_1",
       version: 2,
       status: "draft",
       latest: true,
@@ -160,17 +160,17 @@ describe("completeAdminDocumentRead", () => {
         ...buildRow("draft"),
         sections: [
           {
-            id: "tstep_1",
-            mostra_block_type: "step",
+            id: "tcgrid_1",
+            mostra_block_type: "card_grid",
             mostra_rank: 0,
-            mostra_area_id: "tsec_1",
-            tips: [
+            mostra_area_id: "tarea_1",
+            items: [
               {
-                id: "ttip_1",
-                mostra_block_type: "tip",
-                text: "Sharp knife",
+                id: "tcard_1",
+                mostra_block_type: "card",
+                title: "Sharp knife",
                 mostra_rank: 0,
-                mostra_area_id: "tsec_2",
+                mostra_area_id: "tarea_2",
               },
             ],
           },
@@ -181,9 +181,11 @@ describe("completeAdminDocumentRead", () => {
 
     expect(completed.document.sections).toEqual([
       {
-        id: "tstep_1",
-        mostra_block_type: "step",
-        tips: [{ id: "ttip_1", mostra_block_type: "tip", text: "Sharp knife" }],
+        id: "tcgrid_1",
+        mostra_block_type: "card_grid",
+        items: [
+          { id: "tcard_1", mostra_block_type: "card", title: "Sharp knife" },
+        ],
       },
     ])
   })
@@ -206,13 +208,13 @@ describe("completeAdminDocumentRead", () => {
 describe("completeAdminDocumentRead, on rich text", () => {
   const config = buildTestConfig()
   config.collections[0].fields!.cover = { type: "richtext", label: "Body" }
-  config.blocks!.find(({ slug }) => slug === "callout")!.fields!.body = {
+  config.blocks!.find(({ slug }) => slug === "image_text")!.fields!.body = {
     type: "richtext",
     label: "Body",
   }
   const registry = prepareRegistry(config)
   const media = {
-    placement: buildReadPlacement(registry, registry.collections.recipe),
+    placement: buildReadPlacement(registry, registry.collections.post),
     records: { id: [], url: [] },
   }
   const document = {
@@ -242,18 +244,18 @@ describe("completeAdminDocumentRead, on rich text", () => {
         cover: JSON.stringify(document),
         sections: [
           {
-            id: "tstep_1",
-            mostra_block_type: "step",
+            id: "tcgrid_1",
+            mostra_block_type: "card_grid",
             mostra_rank: 0,
-            mostra_area_id: "tsec_1",
-            tips: [],
+            mostra_area_id: "tarea_1",
+            items: [],
           },
           {
-            id: "tcall_1",
-            mostra_block_type: "callout",
+            id: "timgtx_1",
+            mostra_block_type: "image_text",
             body: "Hot\nPan",
             mostra_rank: 1,
-            mostra_area_id: "tsec_1",
+            mostra_area_id: "tarea_1",
           },
         ],
       }),

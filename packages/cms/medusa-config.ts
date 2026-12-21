@@ -3,7 +3,7 @@ import { defineConfig, Modules } from "@medusajs/framework/utils"
 import { CMS_MODULE } from "./src/modules/cms"
 import { buildAdminConfig } from "./integration-tests/admin/app/build-admin-config"
 import { buildViteConfig } from "./integration-tests/admin/app/build-vite-config"
-import { buildTestConfig } from "./integration-tests/modules/test-content/cms-config"
+import { buildRecipeTestConfig } from "./integration-tests/modules/test-content/recipe-cms-config"
 
 /**
  * The app the integration tests run: the plugin's own `src` with the CMS module, a test module holding the
@@ -52,7 +52,7 @@ export default defineConfig({
         // The browser tests of the Admin lay out some of the test models' forms their own way.
         config: process.env.MOSTRA_ADMIN_TESTS
           ? buildAdminConfig()
-          : buildTestConfig(),
+          : buildRecipeTestConfig(),
       },
     },
   },

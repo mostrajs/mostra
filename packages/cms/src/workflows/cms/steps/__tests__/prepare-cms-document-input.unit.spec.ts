@@ -19,29 +19,32 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
   }
 })
 
-/** What a new recipe stores for the fields its body leaves out. */
+/** What a new post stores for the fields its body leaves out. */
 const LEFT_OUT = {
   title: null,
   slug: null,
-  servings: null,
-  vegan: false,
-  cooked_at: null,
-  difficulty: "easy",
+  reading_time: null,
+  featured: false,
+  published_on: null,
+  layout: "standard",
   status: null,
-  labels: null,
+  keywords: null,
   cover: null,
   gallery: null,
   notes: null,
-  summary: null,
-  related_recipe_id: null,
+  body: null,
+  related_post_id: null,
   tag_ids: null,
+  author_id: null,
+  excerpt: null,
+  product_ids: null,
 }
 
 /**
- * Runs the step on the recipe collection, as the admin `user_1`.
+ * Runs the step on the post collection, as the admin `user_1`.
  *
  * @param document - The submitted values.
- * @param taken - The unique values live recipes hold.
+ * @param taken - The unique values live posts hold.
  * @param config - The CMS config, or the test config when left out.
  * @param stored - The stored document, for an edit.
  * @returns The step's output.
@@ -67,7 +70,7 @@ const runStep = async (
 
   return (
     await invoke(
-      { collection: "recipe", actor_id: "user_1", document, taken, stored },
+      { collection: "post", actor_id: "user_1", document, taken, stored },
       { container }
     )
   ).output
@@ -104,16 +107,16 @@ describe("prepareCmsDocumentInputStep", () => {
       type: "slug",
       label: "Slug",
       from: "title",
-      serverTransform: (text) => `recipe-${text.length}`,
+      serverTransform: (text) => `post-${text.length}`,
     }
 
     const { values } = await runStep(
       { title: "Soup" },
-      { slug: ["recipe-4"] },
+      { slug: ["post-4"] },
       config
     )
 
-    expect(values.slug).toBe("recipe-4-2")
+    expect(values.slug).toBe("post-4-2")
   })
 
   it("keeps a submitted slug", async () => {
@@ -147,7 +150,7 @@ describe("prepareCmsDocumentInputStep", () => {
 
   it("stamps only the editor on an edit", async () => {
     const prepared = await runStep({ notes: "Simmer" }, {}, undefined, {
-      id: "trec_1",
+      id: "tpost_1",
       title: "Soup",
       slug: "soup",
     })
@@ -165,7 +168,7 @@ describe("prepareCmsDocumentInputStep", () => {
       { slug: null },
       { slug: ["soup"] },
       undefined,
-      { id: "trec_1", title: "Soup", slug: "soup" }
+      { id: "tpost_1", title: "Soup", slug: "soup" }
     )
 
     expect(values.slug).toBe("soup-2")
@@ -176,7 +179,7 @@ describe("prepareCmsDocumentInputStep", () => {
       { title: "Pie" },
       { slug: ["pie"] },
       undefined,
-      { id: "trec_1", title: null, slug: null }
+      { id: "tpost_1", title: null, slug: null }
     )
 
     expect(values).toEqual({ title: "Pie", slug: "pie-2" })
@@ -188,7 +191,7 @@ describe("prepareCmsDocumentInputStep", () => {
       { notes: "Simmer" },
       { slug: ["soup"] },
       undefined,
-      { id: "trec_1", title: "Soup", slug: null }
+      { id: "tpost_1", title: "Soup", slug: null }
     )
 
     expect(values).toEqual({ notes: "Simmer", slug: "soup-2" })
@@ -197,12 +200,12 @@ describe("prepareCmsDocumentInputStep", () => {
 
   it("leaves a slug stored empty without a source, or when the edit empties the source", async () => {
     const withoutSource = await runStep({ notes: "Simmer" }, {}, undefined, {
-      id: "trec_1",
+      id: "tpost_1",
       title: null,
       slug: null,
     })
     const emptiedSource = await runStep({ title: null }, {}, undefined, {
-      id: "trec_1",
+      id: "tpost_1",
       title: "Soup",
       slug: null,
     })
@@ -213,7 +216,7 @@ describe("prepareCmsDocumentInputStep", () => {
 
   it("leaves a slug the edit does not send as stored", async () => {
     const { values } = await runStep({ title: "Pie" }, {}, undefined, {
-      id: "trec_1",
+      id: "tpost_1",
       title: "Soup",
       slug: "soup",
     })
@@ -222,7 +225,7 @@ describe("prepareCmsDocumentInputStep", () => {
   })
 
   it("keeps the areas the body holds apart from the values", async () => {
-    const sections = [{ mostra_block_type: "step", heading: "Chop" }]
+    const sections = [{ mostra_block_type: "card_grid", title: "Chop" }]
 
     const prepared = await runStep({ notes: "Simmer", sections })
 
@@ -231,24 +234,24 @@ describe("prepareCmsDocumentInputStep", () => {
   })
 
   it("keeps a default the editor emptied, sent as null", async () => {
-    const { values } = await runStep({ notes: "Simmer", difficulty: null })
+    const { values } = await runStep({ notes: "Simmer", layout: null })
 
-    expect(values.difficulty).toBeNull()
+    expect(values.layout).toBeNull()
   })
 
   it("stores what the config gives, not the model's default", async () => {
     const config = buildTestConfig()
-    // The model's own default of this column is "easy".
-    config.collections[0].fields!.difficulty = {
+    // The model's own default of this column is "standard".
+    config.collections[0].fields!.layout = {
       type: "select",
-      label: "Difficulty",
-      options: [{ value: "easy", label: "Easy" }],
+      label: "Layout",
+      options: [{ value: "standard", label: "Standard" }],
       serverValidation: z.string(),
     }
 
     const { values } = await runStep({ notes: "Simmer" }, {}, config)
 
-    expect(values.difficulty).toBeNull()
+    expect(values.layout).toBeNull()
   })
 
   it("builds the slug from the source's default, with the first free suffix", async () => {
@@ -272,20 +275,22 @@ describe("prepareCmsDocumentInputStep", () => {
 
   it("gives a new block of a stored document its defaults, and a stored one nothing", async () => {
     const config = buildTestConfig()
-    const step = config.blocks!.find(({ slug }) => slug === "step")!
-    Object.assign(step.fields!.heading, { defaultValue: "Next" })
+    const cardGrid = config.blocks!.find(({ slug }) => slug === "card_grid")!
+    Object.assign(cardGrid.fields!.title, { defaultValue: "Next" })
     const stored = {
-      id: "trec_1",
+      id: "tpost_1",
       title: "Soup",
       slug: "soup",
-      sections: [{ id: "tstep_1", mostra_block_type: "step", heading: null }],
+      sections: [
+        { id: "tcgrid_1", mostra_block_type: "card_grid", title: null },
+      ],
     }
 
     const { values, areas } = await runStep(
       {
         sections: [
-          { id: "tstep_1", mostra_block_type: "step" },
-          { mostra_block_type: "step" },
+          { id: "tcgrid_1", mostra_block_type: "card_grid" },
+          { mostra_block_type: "card_grid" },
         ],
       },
       {},
@@ -295,8 +300,8 @@ describe("prepareCmsDocumentInputStep", () => {
 
     expect(values).toEqual({})
     expect(areas.sections).toEqual([
-      { id: "tstep_1", mostra_block_type: "step" },
-      { mostra_block_type: "step", heading: "Next" },
+      { id: "tcgrid_1", mostra_block_type: "card_grid" },
+      { mostra_block_type: "card_grid", title: "Next" },
     ])
   })
 })

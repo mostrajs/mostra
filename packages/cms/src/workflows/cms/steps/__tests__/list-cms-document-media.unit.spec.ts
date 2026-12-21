@@ -18,7 +18,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 })
 
 /**
- * Runs the step on the recipe collection, over a File Module stub that knows every key.
+ * Runs the step on the post collection, over a File Module stub that knows every key.
  *
  * @param documents - The documents whose media are read.
  * @returns The step's output and the stub's `retrieveFile`.
@@ -46,7 +46,7 @@ const runStep = async (documents: ListCmsDocumentMediaInput["documents"]) => {
   ) => Promise<{ output: MediaRead }>
 
   const { output } = await invoke(
-    { collection: "recipe", documents },
+    { collection: "post", documents },
     { container }
   )
 
@@ -59,19 +59,21 @@ describe("listCmsDocumentMediaStep", () => {
       {
         cover: "cover.jpg",
         gallery: ["a.png", "cover.jpg"],
-        sections: [{ mostra_block_type: "callout", image: "callout.jpg" }],
+        sections: [
+          { mostra_block_type: "image_text", image: "image-text.jpg" },
+        ],
       },
     ])
 
     expect(retrieveFile.mock.calls.map(([id]) => id)).toEqual([
       "cover.jpg",
       "a.png",
-      "callout.jpg",
+      "image-text.jpg",
     ])
     expect(output.records.id.map(({ id }) => id)).toEqual([
       "cover.jpg",
       "a.png",
-      "callout.jpg",
+      "image-text.jpg",
     ])
     expect(output.records.url).toEqual([])
     expect(output.placement.mediaFields.map(({ name }) => name)).toEqual([
@@ -80,16 +82,16 @@ describe("listCmsDocumentMediaStep", () => {
     ])
   })
 
-  it("reads the record of a media field in a block inside a step's tips", async () => {
+  it("reads the record of a media field in a block inside a card grid's items", async () => {
     const { output } = await runStep([
       {
         sections: [
           {
-            mostra_block_type: "step",
-            tips: [
+            mostra_block_type: "card_grid",
+            items: [
               {
-                mostra_block_type: "step",
-                tips: [{ mostra_block_type: "callout", image: "deep.jpg" }],
+                mostra_block_type: "card_grid",
+                items: [{ mostra_block_type: "image_text", image: "deep.jpg" }],
               },
             ],
           },
@@ -103,10 +105,10 @@ describe("listCmsDocumentMediaStep", () => {
   it("reads the records of the related documents' media fields, and hands on where they hold media", async () => {
     const { output } = await runStep([
       {
-        related_recipe: { id: "trec_2", cover: "related.jpg" },
-        related_by: [{ id: "trec_3", gallery: ["by.png"] }],
+        related_post: { id: "tpost_2", cover: "related.jpg" },
+        related_by: [{ id: "tpost_3", gallery: ["by.png"] }],
       },
-      { related_recipe: null, related_by: [] },
+      { related_post: null, related_by: [] },
     ])
 
     expect(output.records.id.map(({ id }) => id)).toEqual([
@@ -114,7 +116,7 @@ describe("listCmsDocumentMediaStep", () => {
       "by.png",
     ])
     expect(
-      output.relations?.related_recipe.mediaFields.map(({ name }) => name)
+      output.relations?.related_post.mediaFields.map(({ name }) => name)
     ).toEqual(["cover", "gallery"])
   })
 

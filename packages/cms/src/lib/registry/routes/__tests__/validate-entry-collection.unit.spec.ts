@@ -47,20 +47,20 @@ describe("validateEntryCollection", () => {
   })
 
   it("rejects a singleton, which has no table", () => {
-    const settings = buildCollection({
-      slug: "settings",
+    const siteSettings = buildCollection({
+      slug: "site_settings",
       admin: {} as PreparedCollection["admin"],
     })
 
     expect(() =>
       validateEntryCollection(
-        "settings",
-        { settings },
-        [buildCollectionConfig("settings")],
+        "site_settings",
+        { site_settings: siteSettings },
+        [buildCollectionConfig("site_settings")],
         WHERE
       )
     ).toThrow(
-      `${WHERE} cannot show the singleton "settings", which has no table`
+      `${WHERE} cannot show the singleton "site_settings", which has no table`
     )
   })
 })
