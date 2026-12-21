@@ -1,5 +1,6 @@
 import { moduleIntegrationTestRunner } from "@medusajs/test-utils"
 import { CMS_MODULE } from ".."
+import { buildTestConfig } from "../../../lib/__tests__/fixtures"
 import { MostraCmsVersion } from "../models"
 import type CmsModuleService from "../service"
 import type { CreateCmsVersionInput } from "../service"
@@ -34,6 +35,8 @@ const buildVersion = (
 moduleIntegrationTestRunner<CmsModuleService>({
   moduleName: CMS_MODULE,
   moduleModels: [MostraCmsVersion],
+  // The module's loader builds the registry at start, and stops it without a config.
+  moduleOptions: { config: buildTestConfig() },
   resolve: "./src/modules/cms",
   testSuite: ({ service }) => {
     /**

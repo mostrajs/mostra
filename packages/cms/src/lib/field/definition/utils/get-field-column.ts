@@ -2,7 +2,7 @@ import { buildConfigError } from "../../../config"
 import type { ModelColumn, ModelDescription } from "../../../model"
 
 /**
- * Finds the column a config field names: one of the model's, a `belongsTo`'s foreign key, or a
+ * Takes the column a config field names: one of the model's, a `belongsTo`'s foreign key, or a
  * `manyToMany`'s key of ids.
  *
  * @param model - The model.
@@ -11,7 +11,7 @@ import type { ModelColumn, ModelDescription } from "../../../model"
  * @returns The column.
  * @throws When the model has no column of that name.
  */
-export const findFieldColumn = (
+export const getFieldColumn = (
   model: ModelDescription,
   name: string,
   path: string

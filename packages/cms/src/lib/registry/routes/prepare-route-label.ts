@@ -1,10 +1,7 @@
 import type { PlacedRoute } from "../admin-shared/types/route"
 import type { PreparedCollection } from "../../collection"
-import {
-  type ClientText,
-  prepareConfigText,
-  buildConfigError,
-} from "../../config"
+import { type ClientText, prepareConfigText } from "../../config"
+import { validateRouteLabel } from "./validate-route-label"
 
 /**
  * Names a route's page: its `label`, or its one collection's page label, a singleton's singular and a
@@ -17,20 +14,17 @@ import {
  * @throws When a route of several collections gives none.
  */
 export const prepareRouteLabel = (
-  { route, entries }: PlacedRoute,
+  placed: PlacedRoute,
   collections: Record<string, PreparedCollection>,
   translationNs: string | undefined
 ): ClientText => {
+  const { route, entries } = placed
   const where = `admin "routes" route "${route.slug}"`
+
+  validateRouteLabel(placed, where)
 
   if (route.label !== undefined) {
     return prepareConfigText(route.label, translationNs, `${where} label`)
-  }
-
-  if (entries.length > 1) {
-    throw buildConfigError(
-      `${where} needs a "label", as it shows several collections`
-    )
   }
 
   const { singleton, labels } = collections[entries[0].collection]

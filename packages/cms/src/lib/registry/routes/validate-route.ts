@@ -5,7 +5,7 @@ import {
 } from "../../config"
 import type { RouteWalk } from "../types/route-walk"
 import { validateContentTypeSlug } from "../slug/validate-content-type-slug"
-import { listRouteEntries } from "./utils/list-route-entries"
+import { validateRouteEntries } from "./validate-route-entries"
 
 /**
  * Checks one route: a snake_case slug no other route has, and collections that are registered and on
@@ -31,7 +31,7 @@ export const validateRoute = (
 
   validateContentTypeSlug(slug, bySlug, `${where}: route "${slug}"`)
 
-  const entries = listRouteEntries(route, `${where}: route "${slug}"`)
+  const entries = validateRouteEntries(route, `${where}: route "${slug}"`)
   const taken = placed.flatMap((entry) =>
     entry.entries.map(({ collection }) => collection)
   )

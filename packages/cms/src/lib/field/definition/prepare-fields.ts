@@ -1,5 +1,5 @@
 import { normalizeSlug } from "../../../shared/slug/normalize-slug"
-import { findFieldColumn } from "./utils/find-field-column"
+import { getFieldColumn } from "./utils/get-field-column"
 import { findRequired } from "../required/utils/find-required"
 import { prepareField } from "./prepare-field"
 import type { RegistryField } from "../admin-shared/types/field"
@@ -58,7 +58,7 @@ export const prepareFields = (
   validateTextFields(config, path)
 
   const fields = entries.map(([name, override]): RegistryField => {
-    const column = findFieldColumn(model, name, path)
+    const column = getFieldColumn(model, name, path)
 
     validateFieldColumn(column, name, override, managedColumns, path)
     validateRelationshipField(model, name, override, path)

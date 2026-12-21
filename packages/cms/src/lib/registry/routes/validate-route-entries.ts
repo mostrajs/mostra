@@ -2,17 +2,17 @@ import {
   type Route,
   type RouteEntryConfig,
   buildConfigError,
-} from "../../../config"
+} from "../../config"
 
 /**
- * Lists the collections a route's page shows, each entry as an object.
+ * Checks the collections a route's page shows, and returns each entry as an object.
  *
  * @param route - The route, as the config gave it.
  * @param where - The route's place, for error messages.
  * @returns The entries, in order.
  * @throws When the route gives no list, or an empty one.
  */
-export const listRouteEntries = (
+export const validateRouteEntries = (
   route: Route,
   where: string
 ): RouteEntryConfig[] => {

@@ -1,8 +1,4 @@
-import type {
-  Context,
-  Logger,
-  MedusaContainer,
-} from "@medusajs/framework/types"
+import type { Context, MedusaContainer } from "@medusajs/framework/types"
 import {
   InjectManager,
   InjectTransactionManager,
@@ -16,16 +12,13 @@ import type { CmsVersionChangeType } from "./types/version-change-type"
 import type { Config } from "../../lib/config"
 import type { RegistryCollection } from "../../lib/collection"
 import type { AbstractMediaProvider } from "../../lib/media-provider"
-import { prepareRegistry, type Registry } from "../../lib/registry"
-import { LOG_PREFIX } from "../../shared/message/constants/log-prefix"
+import type { Registry } from "../../lib/registry"
 
 /** What the module's container gives the service. */
 type InjectedDependencies = {
-  logger: Logger
+  /** The registry the module's loader built from the config. */
+  registry: Registry
 }
-
-/** The registry the service built, or the error its config gave, kept for the life of the service. */
-type BuiltRegistry = { registry: Registry } | { error: Error }
 
 /** A new version of a document; its number and `latest` are the service's to set. */
 export type CreateCmsVersionInput = {
@@ -46,32 +39,31 @@ export type CreateCmsVersionInput = {
 }
 
 /**
- * Holds the config the project passes to the plugin, the registry built from it, and the versions of
- * its documents.
+ * Holds the config the project passes to the plugin, the registry the module's loader built from it,
+ * and the versions of its documents.
  */
 export default class CmsModuleService extends MedusaService({
   MostraCmsVersion,
 }) {
   protected readonly config_?: Config
-  protected readonly logger_: Logger
-  protected registry_?: BuiltRegistry
+  protected readonly registry_: Registry
 
   /**
-   * Keeps the plugin options and the logger.
+   * Keeps the plugin options and the registry the loader built.
    *
    * @param dependencies - The module's container, passed on to the generated methods.
    * @param options - The plugin options.
    */
   constructor(dependencies: InjectedDependencies, options?: CmsModuleOptions) {
     super(...arguments)
-    this.logger_ = dependencies.logger
+    this.registry_ = dependencies.registry
     this.config_ = options?.config
   }
 
   /**
    * Returns the project's CMS config.
    *
-   * @returns The config, or `undefined` when the plugin was registered without one.
+   * @returns The config. A started app always has one: the module's loader stops the start without it.
    */
   // eslint-disable-next-line @medusajs/service-methods-must-be-async -- an in-memory read of the plugin's options
   getConfig(): Config | undefined {
@@ -79,21 +71,12 @@ export default class CmsModuleService extends MedusaService({
   }
 
   /**
-   * Returns the registry, built on the first call and kept for the life of the service. A failure is
-   * kept too, logged once, so every CMS route answers with the same message. The registry is built
-   * before the first `await`, so two calls at once build it once.
+   * Returns the registry the module's loader built when Medusa started.
    *
    * @returns The registry.
-   * @throws The kept error: `UNEXPECTED_STATE` without a config, or the config's own error.
    */
   async getRegistry(): Promise<Registry> {
-    this.registry_ ??= this.buildRegistry_()
-
-    if ("error" in this.registry_) {
-      throw this.registry_.error
-    }
-
-    return this.registry_.registry
+    return this.registry_
   }
 
   /**
@@ -101,7 +84,7 @@ export default class CmsModuleService extends MedusaService({
    *
    * @param slug - The collection's slug, as in the URL.
    * @returns The registry and the collection.
-   * @throws `NOT_FOUND` for an unknown slug, or the registry's error when the config is invalid.
+   * @throws `NOT_FOUND` for an unknown slug.
    */
   async getCollection(
     slug: string
@@ -126,8 +109,7 @@ export default class CmsModuleService extends MedusaService({
    *
    * @param container - The step's or the request's container.
    * @returns A new provider.
-   * @throws `NOT_ALLOWED` when the config names no media provider, or the registry's error when the
-   * config is invalid.
+   * @throws `NOT_ALLOWED` when the config names no media provider.
    */
   async buildMediaProvider(
     container: MedusaContainer
@@ -142,28 +124,6 @@ export default class CmsModuleService extends MedusaService({
     }
 
     return new media.resolve(container, media.options)
-  }
-
-  /**
-   * Builds the registry from the config, and logs the error when the config gives one.
-   *
-   * @returns The registry, or the error.
-   */
-  protected buildRegistry_(): BuiltRegistry {
-    try {
-      if (!this.config_) {
-        throw new MedusaError(
-          MedusaError.Types.UNEXPECTED_STATE,
-          "The CMS plugin was registered without a config"
-        )
-      }
-
-      return { registry: prepareRegistry(this.config_) }
-    } catch (error) {
-      this.logger_.error(`${LOG_PREFIX} ${(error as Error).message}`)
-
-      return { error: error as Error }
-    }
   }
 
   /**
