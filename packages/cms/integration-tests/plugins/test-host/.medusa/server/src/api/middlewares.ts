@@ -7,11 +7,11 @@ import { allowFields, defineMiddlewares } from "@medusajs/framework/http"
 const RELATION_PATHS = [
   "tags.name",
   "tags",
-  "recipes.title",
-  "related_recipe.title",
-  "related_recipe.notes",
-  "related_recipe",
-  "tags.recipes.title",
+  "posts.title",
+  "related_post.title",
+  "related_post.notes",
+  "related_post",
+  "tags.posts.title",
 ]
 
 /**

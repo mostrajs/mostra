@@ -6,22 +6,26 @@ import { createAdminHeaders } from "../../utils/admin"
 
 jest.setTimeout(60 * 1000)
 
-/** The recipe's labels as the test config gives them: two translations beside a plain text. */
+/** The post's labels as the test config gives them: two translations beside a plain text. */
 const EXPECTED_LABELS = {
   title: "Title",
-  servings: { type: "translation", key: "recipe.servings", ns: "cms-test" },
-  cooked_at: {
+  reading_time: {
     type: "translation",
-    key: "fields.cookedAt",
+    key: "post.readingTime",
+    ns: "cms-test",
+  },
+  published_on: {
+    type: "translation",
+    key: "fields.publishedOn",
     ns: "translation",
     options: { context: "short" },
   },
 }
 
 /**
- * Picks the labels of the recipe's fields the test config translates.
+ * Picks the labels of the post's fields the test config translates.
  *
- * @param fields - The recipe's fields, as the list answers them.
+ * @param fields - The post's fields, as the list answers them.
  * @returns Per field name, its label.
  */
 const pickExpectedLabels = (fields: { name: string; label: unknown }[]) =>
@@ -32,7 +36,7 @@ const pickExpectedLabels = (fields: { name: string; label: unknown }[]) =>
   )
 
 /**
- * `GET /admin/cms/collections` and `listCmsCollectionsWorkflow`: the recipe collection with its fields,
+ * `GET /admin/cms/collections` and `listCmsCollectionsWorkflow`: the post collection with its fields,
  * its count of live documents, and the admin session the route needs.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
@@ -40,52 +44,52 @@ const pickExpectedLabels = (fields: { name: string; label: unknown }[]) =>
 medusaIntegrationTestRunner({
   testSuite: ({ api, getContainer }) => {
     describe("listCmsCollectionsWorkflow", () => {
-      it("counts the live recipes and leaves a soft-deleted one out", async () => {
+      it("counts the live posts and leaves a soft-deleted one out", async () => {
         const content =
           getContainer().resolve<TestContentModuleService>(TEST_CONTENT_MODULE)
-        const [, removed] = await content.createTestRecipes([
+        const [, removed] = await content.createTestPosts([
           { notes: "Simmer" },
           { notes: "Bake" },
         ])
 
-        await content.softDeleteTestRecipes([removed.id])
+        await content.softDeleteTestPosts([removed.id])
 
         const { result } =
           await listCmsCollectionsWorkflow(getContainer()).run()
 
         expect(
-          result.collections.find(({ slug }) => slug === "recipe")?.count
+          result.collections.find(({ slug }) => slug === "post")?.count
         ).toBe(1)
       })
 
       it("answers a text as a string, or as a translation for the Admin", async () => {
         const { result } =
           await listCmsCollectionsWorkflow(getContainer()).run()
-        const recipe = result.collections.find(({ slug }) => slug === "recipe")
+        const post = result.collections.find(({ slug }) => slug === "post")
 
-        expect(pickExpectedLabels(recipe!.fields)).toEqual(EXPECTED_LABELS)
+        expect(pickExpectedLabels(post!.fields)).toEqual(EXPECTED_LABELS)
         expect(result).not.toHaveProperty("translation_ns")
       })
     })
 
     describe("GET /admin/cms/collections", () => {
-      it("returns the recipe collection with its fields and no service key", async () => {
+      it("returns the post collection with its fields and no service key", async () => {
         const headers = await createAdminHeaders(getContainer())
         const response = await api.get("/admin/cms/collections", headers)
-        const recipe = response.data.collections.find(
-          ({ slug }: { slug: string }) => slug === "recipe"
+        const post = response.data.collections.find(
+          ({ slug }: { slug: string }) => slug === "post"
         )
 
         expect(response.status).toBe(200)
-        expect(recipe).toMatchObject({
-          labels: { singular: "Recipe", plural: "Recipes" },
+        expect(post).toMatchObject({
+          labels: { singular: "Post", plural: "Posts" },
           store: true,
           count: 0,
         })
-        expect(recipe.fields.map(({ name }: { name: string }) => name)).toEqual(
+        expect(post.fields.map(({ name }: { name: string }) => name)).toEqual(
           expect.arrayContaining(["title", "slug", "notes"])
         )
-        expect(recipe).not.toHaveProperty("key")
+        expect(post).not.toHaveProperty("key")
       })
 
       it("marks a singleton and leaves a list collection unmarked", async () => {
@@ -96,8 +100,8 @@ medusaIntegrationTestRunner({
             (collection: { slug: string }) => collection.slug === slug
           )?.singleton
 
-        expect(isSingleton("settings")).toBe(true)
-        expect(isSingleton("recipe")).toBe(false)
+        expect(isSingleton("site_settings")).toBe(true)
+        expect(isSingleton("post")).toBe(false)
       })
 
       it("returns each collection's header actions, a singleton's none", async () => {
@@ -108,11 +112,15 @@ medusaIntegrationTestRunner({
             (collection: { slug: string }) => collection.slug === slug
           )?.admin.actions
 
-        expect(findActions("recipe")).toEqual([{ type: "create" }])
-        expect(findActions("settings")).toEqual([])
+        expect(findActions("post")).toEqual([
+          { type: "route", route: "post_author" },
+          { type: "route", route: "post_tag" },
+          { type: "create" },
+        ])
+        expect(findActions("site_settings")).toEqual([])
       })
 
-      it("returns the routes in the tree's order, the settings and their links on one route, and each collection's route", async () => {
+      it("returns the routes in the tree's order, the site settings and their links on one route, and each collection's route", async () => {
         const headers = await createAdminHeaders(getContainer())
         const response = await api.get("/admin/cms/collections", headers)
         const findAdmin = (slug: string) =>
@@ -134,27 +142,40 @@ medusaIntegrationTestRunner({
           )
         ).toEqual([
           {
-            slug: "recipe",
-            label: "Recipes",
+            slug: "post",
+            label: "Posts",
             collections: [
-              expect.objectContaining({ collection: "recipe", key: "recipe" }),
+              expect.objectContaining({ collection: "post", key: "post" }),
             ],
           },
           {
-            slug: "tag",
+            slug: "post_author",
+            label: "Authors",
+            collections: [
+              expect.objectContaining({
+                collection: "post_author",
+                key: "post_author",
+              }),
+            ],
+          },
+          {
+            slug: "post_tag",
             label: "Tags",
             collections: [
-              expect.objectContaining({ collection: "tag", key: "tag" }),
+              expect.objectContaining({
+                collection: "post_tag",
+                key: "post_tag",
+              }),
             ],
           },
           {
-            slug: "settings",
+            slug: "site_settings",
             label: "Settings",
             collections: [
-              { collection: "settings", key: "settings" },
+              { collection: "site_settings", key: "site_settings" },
               {
-                collection: "settings_link",
-                key: "settings_link",
+                collection: "menu_link",
+                key: "menu_link",
                 position: "main",
                 table: {
                   columns: [
@@ -168,13 +189,37 @@ medusaIntegrationTestRunner({
             ],
           },
           {
-            slug: "faq",
-            label: "FAQ",
-            collections: [{ collection: "faq", key: "faq" }],
+            slug: "footer",
+            label: "Footer",
+            collections: [{ collection: "footer", key: "footer" }],
+          },
+          {
+            slug: "page",
+            label: "Pages",
+            collections: [
+              expect.objectContaining({ collection: "page", key: "page" }),
+            ],
+          },
+          {
+            slug: "product_page",
+            label: "Product pages",
+            collections: [
+              expect.objectContaining({
+                collection: "product_page",
+                key: "product_page",
+              }),
+            ],
+          },
+          {
+            slug: "product_settings",
+            label: "Product settings",
+            collections: [
+              { collection: "product_settings", key: "product_settings" },
+            ],
           },
         ])
-        expect(findAdmin("settings")).toMatchObject({
-          route: "settings",
+        expect(findAdmin("site_settings")).toMatchObject({
+          route: "site_settings",
           sections: [
             {
               key: "main",
@@ -183,7 +228,7 @@ medusaIntegrationTestRunner({
               sharesPage: false,
             },
             {
-              key: "note",
+              key: "announcement",
               position: "main",
               edit: "drawer",
               sharesPage: false,
@@ -192,53 +237,61 @@ medusaIntegrationTestRunner({
         })
         expect(
           response.data.collections.find(
-            ({ slug }: { slug: string }) => slug === "settings"
+            ({ slug }: { slug: string }) => slug === "site_settings"
           ).validationScopes
         ).toEqual([
           { names: ["title"] },
-          { names: ["featured_note", "featured_recipe_id"] },
+          { names: ["announcement", "featured_post_id"] },
         ])
-        expect(findAdmin("settings").sections[0]).not.toHaveProperty("type")
-        expect(findAdmin("settings_link")).toMatchObject({ route: "settings" })
-        expect(findAdmin("settings_link")).not.toHaveProperty("node")
-        expect(findAdmin("recipe")).toMatchObject({ route: "recipe" })
+        expect(findAdmin("site_settings").sections[0]).not.toHaveProperty(
+          "type"
+        )
+        expect(findAdmin("menu_link")).toMatchObject({ route: "site_settings" })
+        expect(findAdmin("menu_link")).not.toHaveProperty("node")
+        expect(findAdmin("post")).toMatchObject({ route: "post" })
       })
 
-      it("returns the recipe's areas with every block type they reach, a block's areas and maxDepth included", async () => {
+      it("returns the post's areas with every block type they reach, a block's areas and maxDepth included", async () => {
         const headers = await createAdminHeaders(getContainer())
         const response = await api.get("/admin/cms/collections", headers)
-        const recipe = response.data.collections.find(
-          ({ slug }: { slug: string }) => slug === "recipe"
+        const post = response.data.collections.find(
+          ({ slug }: { slug: string }) => slug === "post"
         )
 
-        expect(recipe.areas).toEqual([
-          { name: "sections", label: "Sections", blocks: ["step", "callout"] },
+        expect(post.areas).toEqual([
+          {
+            name: "sections",
+            label: "Sections",
+            blocks: ["card_grid", "image_text"],
+          },
         ])
-        expect(recipe.blocks.map(({ slug }: { slug: string }) => slug)).toEqual(
-          ["step", "callout", "tip"]
-        )
-        expect(recipe.blocks[0].areas).toEqual([
-          { name: "tips", label: "Tips", blocks: ["tip", "step"] },
+        expect(post.blocks.map(({ slug }: { slug: string }) => slug)).toEqual([
+          "card_grid",
+          "image_text",
+          "card",
         ])
-        expect(recipe.maxDepth).toBe(4)
-        expect(recipe).not.toHaveProperty("areaLink")
+        expect(post.blocks[0].areas).toEqual([
+          { name: "items", label: "Items", blocks: ["card", "card_grid"] },
+        ])
+        expect(post.maxDepth).toBe(4)
+        expect(post).not.toHaveProperty("areaLink")
       })
 
       it("returns what the media picker needs of FileMediaProvider, and the texts as strings or translations", async () => {
         const headers = await createAdminHeaders(getContainer())
         const response = await api.get("/admin/cms/collections", headers)
-        const recipe = response.data.collections.find(
-          ({ slug }: { slug: string }) => slug === "recipe"
+        const post = response.data.collections.find(
+          ({ slug }: { slug: string }) => slug === "post"
         )
 
         expect(response.data.media_provider).toEqual({
           searchable: false,
           maxFileSize: 10 * 1024 * 1024,
         })
-        expect(pickExpectedLabels(recipe.fields)).toEqual(EXPECTED_LABELS)
+        expect(pickExpectedLabels(post.fields)).toEqual(EXPECTED_LABELS)
         expect(response.data).not.toHaveProperty("translation_ns")
         expect(
-          recipe.fields.find(({ name }: { name: string }) => name === "gallery")
+          post.fields.find(({ name }: { name: string }) => name === "gallery")
         ).toMatchObject({
           kind: "media",
           stores: "id",
@@ -251,11 +304,11 @@ medusaIntegrationTestRunner({
       it("returns a rich text field's resolved built-in features, its links in the link feature", async () => {
         const headers = await createAdminHeaders(getContainer())
         const response = await api.get("/admin/cms/collections", headers)
-        const recipe = response.data.collections.find(
-          ({ slug }: { slug: string }) => slug === "recipe"
+        const post = response.data.collections.find(
+          ({ slug }: { slug: string }) => slug === "post"
         )
-        const body = recipe.blocks
-          .find(({ slug }: { slug: string }) => slug === "callout")
+        const body = post.blocks
+          .find(({ slug }: { slug: string }) => slug === "image_text")
           .fields.find(({ name }: { name: string }) => name === "body")
 
         expect(body.features).toEqual([

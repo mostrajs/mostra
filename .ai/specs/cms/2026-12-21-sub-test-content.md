@@ -363,6 +363,10 @@ step formats the files it changed by path.
    - **Changes:** the HTTP tests as in P1.3. The `test-host` paths become `posts.title`, `related_post.title`,
      `related_post.notes`, `related_post` and `tags.posts.title`. `buildAdminConfig` keeps the old builder.
    - **Verification:** the exit gate of the phase. The app starts with the added models in its config.
+   - **Verified:** the HTTP tests run 323 tests in 15 files, all passing. Each moved file failed once with an
+     expected value changed by hand. The list of routes gets the added ones, and the post's actions get the
+     buttons of its child routes. The store test of a relation that is no relation asks for `articles`, as
+     `posts` is now the tag's relation. The gate passes (agent, 2026-12-21).
 
 ### Phase 3
 
@@ -403,8 +407,8 @@ step formats the files it changed by path.
 
 ## Short Tracker
 
-- `done` - Phase 1
-- `pending` - Phase 2 / P2.1: the test app and the HTTP tests on `buildTestConfig`
+- `done` - Phases 1 and 2
+- `pending` - Phase 3 / P3.1: the builders of the Admin's test app on `buildTestConfig`
 
 ## Short Changelog
 

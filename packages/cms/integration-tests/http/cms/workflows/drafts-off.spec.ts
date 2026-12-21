@@ -74,7 +74,7 @@ medusaIntegrationTestRunner({
     const createTag = async () => {
       const { result } = await createCmsDocumentWorkflow(getContainer()).run({
         input: {
-          collection: "tag",
+          collection: "post_tag",
           actor_id: "user_1",
           document: { name: "Spicy", description: "Hot" },
         },
@@ -88,7 +88,7 @@ medusaIntegrationTestRunner({
       it("publishes a tag at once, records no version, and emits created as published", async () => {
         const { result } = await createCmsDocumentWorkflow(getContainer()).run({
           input: {
-            collection: "tag",
+            collection: "post_tag",
             actor_id: "user_1",
             document: { name: "Spicy", description: "Hot" },
           },
@@ -101,12 +101,12 @@ medusaIntegrationTestRunner({
           mostra_published_at: expect.any(String),
         })
         expect(result.latest_version).toBeNull()
-        expect(await listVersions("tag", result.document.id)).toEqual([])
+        expect(await listVersions("post_tag", result.document.id)).toEqual([])
         expect(listCmsEvents()).toEqual([
           {
             name: DocumentEvents.DOCUMENT_CREATED,
             data: {
-              collection: "tag",
+              collection: "post_tag",
               id: result.document.id,
               status: "published",
             },
@@ -118,7 +118,7 @@ medusaIntegrationTestRunner({
         await expect(
           createCmsDocumentWorkflow(getContainer()).run({
             input: {
-              collection: "tag",
+              collection: "post_tag",
               actor_id: "user_1",
               document: { name: "Spicy" },
             },
@@ -127,16 +127,16 @@ medusaIntegrationTestRunner({
 
         const [tags] = await getContainer()
           .resolve<TestContentModuleService>(TEST_CONTENT_MODULE)
-          .listAndCountTestTags()
+          .listAndCountTestPostTags()
 
         expect(tags).toEqual([])
         expect(listCmsEvents()).toEqual([])
       })
 
-      it("keeps a recipe a draft with its first version", async () => {
+      it("keeps a post a draft with its first version", async () => {
         const { result } = await createCmsDocumentWorkflow(getContainer()).run({
           input: {
-            collection: "recipe",
+            collection: "post",
             actor_id: "user_1",
             document: { title: "Bean stew", notes: "Simmer" },
           },
@@ -153,7 +153,7 @@ medusaIntegrationTestRunner({
 
         const { result } = await updateCmsDocumentWorkflow(getContainer()).run({
           input: {
-            collection: "tag",
+            collection: "post_tag",
             id: tag.id,
             actor_id: "user_1",
             document: { name: "Mild" },
@@ -166,12 +166,12 @@ medusaIntegrationTestRunner({
           mostra_status: "published",
         })
         expect(result.latest_version).toBeNull()
-        expect(await listVersions("tag", tag.id)).toEqual([])
+        expect(await listVersions("post_tag", tag.id)).toEqual([])
         expect(listCmsEvents()).toEqual([
           {
             name: DocumentEvents.DOCUMENT_UPDATED,
             data: {
-              collection: "tag",
+              collection: "post_tag",
               id: tag.id,
               action: "publish",
               status: "published",
@@ -186,7 +186,7 @@ medusaIntegrationTestRunner({
         await expect(
           updateCmsDocumentWorkflow(getContainer()).run({
             input: {
-              collection: "tag",
+              collection: "post_tag",
               id: tag.id,
               actor_id: "user_1",
               document: { description: null },
@@ -206,7 +206,7 @@ medusaIntegrationTestRunner({
           (id) =>
             publishCmsDocumentWorkflow(getContainer()).run({
               input: {
-                collection: "tag",
+                collection: "post_tag",
                 id,
                 actor_id: "user_1",
                 base_version: null,
@@ -217,14 +217,14 @@ medusaIntegrationTestRunner({
           "unpublishCmsDocumentWorkflow",
           (id) =>
             unpublishCmsDocumentWorkflow(getContainer()).run({
-              input: { collection: "tag", id, actor_id: "user_1" },
+              input: { collection: "post_tag", id, actor_id: "user_1" },
             }),
         ],
         [
           "discardCmsDocumentDraftWorkflow",
           (id) =>
             discardCmsDocumentDraftWorkflow(getContainer()).run({
-              input: { collection: "tag", id, base_version: null },
+              input: { collection: "post_tag", id, base_version: null },
             }),
         ],
         [
@@ -232,7 +232,7 @@ medusaIntegrationTestRunner({
           (id) =>
             restoreCmsDocumentVersionWorkflow(getContainer()).run({
               input: {
-                collection: "tag",
+                collection: "post_tag",
                 id,
                 version_id: "cmsver_1",
                 actor_id: "user_1",
@@ -244,14 +244,14 @@ medusaIntegrationTestRunner({
           "listCmsDocumentVersionsWorkflow",
           (id) =>
             listCmsDocumentVersionsWorkflow(getContainer()).run({
-              input: { collection: "tag", id, limit: 20, offset: 0 },
+              input: { collection: "post_tag", id, limit: 20, offset: 0 },
             }),
         ],
         [
           "getCmsDocumentVersionWorkflow",
           (id) =>
             getCmsDocumentVersionWorkflow(getContainer()).run({
-              input: { collection: "tag", id, version_id: "cmsver_1" },
+              input: { collection: "post_tag", id, version_id: "cmsver_1" },
             }),
         ],
       ]
@@ -267,13 +267,13 @@ medusaIntegrationTestRunner({
 
         const [stored] = await getContainer()
           .resolve<TestContentModuleService>(TEST_CONTENT_MODULE)
-          .listTestTags({ id: tag.id })
+          .listTestPostTags({ id: tag.id })
 
         expect(stored).toMatchObject({
           name: "Spicy",
           mostra_status: "published",
         })
-        expect(await listVersions("tag", tag.id)).toEqual([])
+        expect(await listVersions("post_tag", tag.id)).toEqual([])
         expect(listCmsEvents()).toEqual([])
       })
     })
@@ -283,7 +283,7 @@ medusaIntegrationTestRunner({
         const tag = await createTag()
 
         const { result } = await getCmsDocumentWorkflow(getContainer()).run({
-          input: { collection: "tag", id: tag.id },
+          input: { collection: "post_tag", id: tag.id },
         })
 
         expect(result.document).toMatchObject({ id: tag.id, name: "Spicy" })

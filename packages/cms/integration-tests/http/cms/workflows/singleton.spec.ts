@@ -10,7 +10,7 @@ import type TestContentModuleService from "../../../modules/test-content/service
 jest.setTimeout(60 * 1000)
 
 /**
- * The writes of a singleton, the test module's settings. The first create passes. A second create and a
+ * The writes of a singleton, the test module's site settings. The first create passes. A second create and a
  * delete are refused with nothing written and no event emitted. A host's code that calls a workflow meets the
  * same check by section as the routes.
  *
@@ -45,65 +45,65 @@ medusaIntegrationTestRunner({
         .filter((name) => name.startsWith("cms.document."))
 
     /**
-     * Creates the settings document through its workflow.
+     * Creates the site settings document through its workflow.
      *
      * @param title - The document's title.
      * @returns The workflow's run.
      */
-    const createSettings = (title: string) =>
+    const createSiteSettings = (title: string) =>
       createCmsDocumentWorkflow(getContainer()).run({
         input: {
-          collection: "settings",
+          collection: "site_settings",
           actor_id: "user_1",
           document: { title },
         },
       })
 
     /**
-     * Lists the live settings documents.
+     * Lists the live site settings documents.
      *
      * @returns Their titles.
      */
-    const listSettingsTitles = async () => {
+    const listSiteSettingsTitles = async () => {
       const [documents] = await getContainer()
         .resolve<TestContentModuleService>(TEST_CONTENT_MODULE)
-        .listAndCountTestSettings()
+        .listAndCountTestSiteSettings()
 
       return documents.map(({ title }) => title)
     }
 
-    it("creates the first settings document", async () => {
-      const { result } = await createSettings("Main")
+    it("creates the first site settings document", async () => {
+      const { result } = await createSiteSettings("Main")
 
       expect(result.document).toMatchObject({
         title: "Main",
         mostra_status: "published",
       })
-      expect(await listSettingsTitles()).toEqual(["Main"])
+      expect(await listSiteSettingsTitles()).toEqual(["Main"])
     })
 
     it("refuses a first create whose section misses its required field, writing nothing", async () => {
       await expect(
         createCmsDocumentWorkflow(getContainer()).run({
           input: {
-            collection: "settings",
+            collection: "site_settings",
             actor_id: "user_1",
-            document: { title: "Main", featured_note: null },
+            document: { title: "Main", announcement: null },
           },
         })
       ).rejects.toMatchObject({
         type: "invalid_data",
-        message: "featured_note: Required",
+        message: "announcement: Required",
       })
-      expect(await listSettingsTitles()).toEqual([])
+      expect(await listSiteSettingsTitles()).toEqual([])
       expect(listCmsEventNames()).toEqual([])
     })
 
     it("updates one section while the other misses its required field", async () => {
-      const { result } = await createSettings("Main")
+      const { result } = await createSiteSettings("Main")
       const updated = await updateCmsDocumentWorkflow(getContainer()).run({
         input: {
-          collection: "settings",
+          collection: "site_settings",
           id: result.document.id,
           actor_id: "user_1",
           document: { title: "Changed" },
@@ -112,31 +112,31 @@ medusaIntegrationTestRunner({
 
       expect(updated.result.document).toMatchObject({
         title: "Changed",
-        featured_note: null,
+        announcement: null,
       })
     })
 
-    it("refuses a second settings document, writing nothing", async () => {
-      await createSettings("Main")
+    it("refuses a second site settings document, writing nothing", async () => {
+      await createSiteSettings("Main")
       emit.mockClear()
 
-      await expect(createSettings("Second")).rejects.toMatchObject({
+      await expect(createSiteSettings("Second")).rejects.toMatchObject({
         type: "not_allowed",
       })
-      expect(await listSettingsTitles()).toEqual(["Main"])
+      expect(await listSiteSettingsTitles()).toEqual(["Main"])
       expect(listCmsEventNames()).toEqual([])
     })
 
-    it("refuses to delete the settings document, keeping it", async () => {
-      const { result } = await createSettings("Main")
+    it("refuses to delete the site settings document, keeping it", async () => {
+      const { result } = await createSiteSettings("Main")
       emit.mockClear()
 
       await expect(
         deleteCmsDocumentWorkflow(getContainer()).run({
-          input: { collection: "settings", id: result.document.id },
+          input: { collection: "site_settings", id: result.document.id },
         })
       ).rejects.toMatchObject({ type: "not_allowed" })
-      expect(await listSettingsTitles()).toEqual(["Main"])
+      expect(await listSiteSettingsTitles()).toEqual(["Main"])
       expect(listCmsEventNames()).toEqual([])
     })
   },
