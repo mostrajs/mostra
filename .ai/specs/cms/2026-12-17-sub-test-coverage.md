@@ -4,7 +4,7 @@
 **Status:** review
 **Task:** MOS-71
 **Area:** tooling | admin
-**Related:** [main-spec](./2026-11-04-main-spec.md), D41 and D42, [sub-admin-browser-tests](./ended/2026-12-15-sub-admin-browser-tests.md), B1 to B8, [sub-test-content](./2026-12-21-sub-test-content.md)
+**Related:** [main-spec](./2026-11-04-main-spec.md), D41 and D42, [sub-admin-browser-tests](./ended/2026-12-15-sub-admin-browser-tests.md), B1 to B8, [sub-test-content](./ended/2026-12-21-sub-test-content.md)
 
 ## TLDR
 
@@ -179,7 +179,7 @@ names are those of `sub-test-content`.
 
 ## Dependencies
 
-- [sub-test-content](./2026-12-21-sub-test-content.md) is closed first. Its models have every column and shape
+- [sub-test-content](./ended/2026-12-21-sub-test-content.md) is closed first. Its models have every column and shape
   this sub-spec tests.
 - The test database, `yarn test:db:up`.
 
@@ -502,7 +502,7 @@ hand.
 
 ## Short Tracker
 
-- `blocked` - Phase 1 / P1.1: waits for `sub-test-content` to close
+- `pending` - Phase 1 / P1.1: the scenarios move to their groups
 
 ## Short Changelog
 

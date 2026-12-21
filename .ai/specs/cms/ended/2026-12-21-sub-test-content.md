@@ -1,10 +1,10 @@
 # Test Models in the Shapes of a Host's Content
 
 **Date:** 2026-12-21
-**Status:** active
+**Status:** done
 **Task:** MOS-74
 **Area:** tooling
-**Related:** [main-spec](./2026-11-04-main-spec.md), [sub-test-coverage](./2026-12-17-sub-test-coverage.md), B2 of [sub-admin-browser-tests](./ended/2026-12-15-sub-admin-browser-tests.md)
+**Related:** [main-spec](../2026-11-04-main-spec.md), [sub-test-coverage](../2026-12-17-sub-test-coverage.md), B2 of [sub-admin-browser-tests](./2026-12-15-sub-admin-browser-tests.md)
 
 ## TLDR
 
@@ -62,8 +62,8 @@ Paths are written from `packages/cms/`.
   an example filter.
 - `docs/` and `README.md` name no test model. `CONTRIBUTING.md` names the `Test*` models only as a kind.
 - `integration-tests/modules/test-content/migrations/` - 14 migrations and `.snapshot-test-content.json`.
-  Lessons: [a-migration-snapshot-is-named-after-the-module-key](../../lessons/a-migration-snapshot-is-named-after-the-module-key.md),
-  [prettier-on-integration-tests-rewrites-the-test-migrations](../../lessons/prettier-on-integration-tests-rewrites-the-test-migrations.md).
+  Lessons: [a-migration-snapshot-is-named-after-the-module-key](../../../lessons/a-migration-snapshot-is-named-after-the-module-key.md),
+  [prettier-on-integration-tests-rewrites-the-test-migrations](../../../lessons/prettier-on-integration-tests-rewrites-the-test-migrations.md).
 - The first host, `apps/backend/src/cms/` - collections `page`, `post`, `post_author`, `post_category`,
   `post_tag`, `site_settings`, `product_page` and `product_settings`, and blocks such as `hero`, `text`,
   `image_text`, `card_grid` with `card`, and `accordion_item`. The authors and the tags are child routes of the
@@ -245,7 +245,7 @@ has not moved.
 ## Dependencies
 
 - The test database, `yarn test:db:up`, and the user's `yarn test:db:generate` in P1.2 and P4.2.
-- [sub-test-coverage](./2026-12-17-sub-test-coverage.md) waits for this sub-spec. It is rewritten
+- [sub-test-coverage](../2026-12-17-sub-test-coverage.md) waits for this sub-spec. It is rewritten
   before its Phase 1: it covers the unit, HTTP and browser layers (user, 2026-12-21), uses the models of this
   sub-spec, and drops its C4.
 
@@ -260,13 +260,14 @@ has not moved.
 
 ## Acceptance Criteria
 
-- [ ] A search of `packages/cms/` outside `migrations/` finds no `recipe`, `TestTag`, `TestSettings`, `TestFaq`,
-      `TestSection`, `TestStep`, `TestTip`, `TestCallout`, `settings_link` or `faq`.
-- [ ] Each case listed in "Current State and Evidence" exists on a renamed model.
-- [ ] Each model of "Added models" is in the config, and the test app starts with it.
-- [ ] `yarn test:unit`, the HTTP tests and `yarn test:admin` pass with the counts of tests recorded in P1.1.
-- [ ] The test module has one migration and its snapshot.
-- [ ] The gate passes.
+- [x] A search of `packages/cms/` outside `migrations/` finds no `recipe`, `TestTag`, `TestSettings`, `TestFaq`,
+      `TestSection`, `TestStep`, `TestTip`, `TestCallout` or `settings_link`, and no `faq` that names the old
+      model. The product settings' area `faq`, which "Added models" names, stays.
+- [x] Each case listed in "Current State and Evidence" exists on a renamed model.
+- [x] Each model of "Added models" is in the config, and the test app starts with it.
+- [x] `yarn test:unit`, the HTTP tests and `yarn test:admin` pass with the counts of tests recorded in P1.1.
+- [x] The test module has one migration and its snapshot.
+- [x] The gate passes.
 
 ## Phasing
 
@@ -424,3 +425,4 @@ step formats the files it changed by path.
 ## Short Changelog
 
 - 2026-12-21 - Written: the test models renamed after a host's content, and the models the coverage needs added.
+- 2026-12-21 - Done: every layer runs on the new models, and the test module has one migration.
