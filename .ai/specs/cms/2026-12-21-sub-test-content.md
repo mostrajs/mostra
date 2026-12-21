@@ -377,6 +377,8 @@ step formats the files it changed by path.
      `build-site-settings-with-edits.ts` and `build-post-tag-with-group.ts`, each with its new names.
      `git status --short` shows them as renames.
    - **Verification:** the gate passes. The scenarios run in P3.2, as they change with the builders.
+   - **Verified:** three builders changed too much for git to see the move, so the move has a commit of its
+     own before the edit (agent, 2026-12-21).
 
 2. **P3.2 - The scenarios**
    - **Outcome:** every scenario runs on the new names.
@@ -384,6 +386,10 @@ step formats the files it changed by path.
    - **Changes:** names, labels, addresses and values. Scenario files keep their names, as they name their
      subject.
    - **Verification:** the exit gate of the phase.
+   - **Verified:** `yarn test:admin` passes twice in a row with 54 tests in 19 files. Each moved scenario file
+     failed once with an address changed by hand. A block's field and its document's field are both
+     **Title** now, so a scenario finds a block's field by its form path, such as `document.sections.0.title`
+     (agent, 2026-12-21).
 
 ### Phase 4
 
@@ -407,8 +413,8 @@ step formats the files it changed by path.
 
 ## Short Tracker
 
-- `done` - Phases 1 and 2
-- `pending` - Phase 3 / P3.1: the builders of the Admin's test app on `buildTestConfig`
+- `done` - Phases 1, 2 and 3
+- `pending` - Phase 4 / P4.1: the old models and `buildRecipeTestConfig` deleted
 
 ## Short Changelog
 

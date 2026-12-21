@@ -14,13 +14,13 @@ test.describe(
     test("an emptied slug follows the new title and is saved with it", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Soup",
         notes: "Simmer",
-        status: "tested",
+        status: "reviewed",
       })
       const slug = page.getByRole("textbox", { name: /^Slug/ })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
 
       await test.step("unlock the slug and empty it", async () => {
         await expect(slug).toHaveValue("soup")
@@ -44,13 +44,13 @@ test.describe(
     test("a group with validationScope is saved empty, though its slug is filled again", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "tag", {
+      const { id } = await createDocument(page.request, "post_tag", {
         name: "Vegan",
         description: "Dishes without meat",
       })
       const slug = page.getByRole("textbox", { name: /^Slug/ })
       const description = page.getByRole("textbox", { name: /^Description/ })
-      await page.goto(`/app/cms/tag/tag/${id}`)
+      await page.goto(`/app/cms/post_tag/post_tag/${id}`)
 
       await test.step("empty the slug and the required description", async () => {
         await expect(slug).toHaveValue("vegan")
@@ -78,13 +78,13 @@ test.describe(
     test("a slug changed alone is saved without the fields beside it", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Moussaka",
         notes: "Salt the aubergines",
-        status: "tested",
+        status: "reviewed",
       })
       const slug = page.getByRole("textbox", { name: /^Slug/ })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
 
       await test.step("unlock the slug and change it", async () => {
         await expect(slug).toHaveValue("moussaka")

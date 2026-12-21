@@ -16,23 +16,25 @@ test.describe(
     test("a save keeps the open tab, the open block and what is typed next", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Ramen",
         notes: "Rest the dough",
-        status: "tested",
-        sections: [{ mostra_block_type: "step", heading: "Boil" }],
+        status: "reviewed",
+        sections: [{ mostra_block_type: "card_grid", title: "Boil" }],
       })
-      const kitchenTab = page.getByRole("tab", { name: "Kitchen" })
-      const servings = page.getByRole("spinbutton", { name: /^Servings/ })
-      const heading = page.getByRole("textbox", { name: /^Heading/ })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      const editorialTab = page.getByRole("tab", { name: "Editorial" })
+      const readingTime = page.getByRole("spinbutton", {
+        name: /^Reading time/,
+      })
+      const cardGridTitle = page.locator('[name="document.sections.0.title"]')
+      await page.goto(`/app/cms/post/post/${id}`)
 
       await test.step("change the title, a block and another tab", async () => {
         await page.getByRole("textbox", { name: /^Title/ }).fill("Miso ramen")
         await page.getByRole("button", { name: "Show fields" }).click()
-        await heading.fill("Simmer")
-        await kitchenTab.click()
-        await servings.fill("2")
+        await cardGridTitle.fill("Simmer")
+        await editorialTab.click()
+        await readingTime.fill("2")
       })
 
       const openGate = await addRequestGate(page, "GET")
@@ -40,9 +42,9 @@ test.describe(
       await test.step("save, and type before the page reads the document again", async () => {
         expect(await saveDocument(page)).toMatchObject({
           title: "Miso ramen",
-          servings: 2,
+          reading_time: 2,
         })
-        await servings.fill("3")
+        await readingTime.fill("3")
         openGate()
         await expect(
           page.getByRole("heading", { name: "Miso ramen", level: 1 })
@@ -50,50 +52,50 @@ test.describe(
       })
 
       await test.step("the tab and the block are open, and the typed value is there", async () => {
-        await expect(kitchenTab).toHaveAttribute("aria-selected", "true")
-        await expect(heading).toHaveValue("Simmer")
-        await expect(servings).toHaveValue("3")
+        await expect(editorialTab).toHaveAttribute("aria-selected", "true")
+        await expect(cardGridTitle).toHaveValue("Simmer")
+        await expect(readingTime).toHaveValue("3")
       })
 
       await test.step("save the typed value from the version just saved", async () => {
         expect(await saveDocument(page)).toEqual({
-          servings: 3,
-          difficulty: "easy",
-          status: "tested",
+          reading_time: 3,
+          layout: "standard",
+          status: "reviewed",
           mostra_base_version: 2,
         })
       })
     })
 
     test("a new block keeps its id in the next save", async ({ page }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Dumplings",
         notes: "Fold tightly",
-        status: "tested",
+        status: "reviewed",
       })
-      const heading = page.getByRole("textbox", { name: /^Heading/ })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      const cardGridTitle = page.locator('[name="document.sections.0.title"]')
+      await page.goto(`/app/cms/post/post/${id}`)
 
       await test.step("add a block and save", async () => {
         await page.getByRole("button", { name: "Add block" }).click()
-        await page.getByRole("menuitem", { name: "Step" }).click()
-        await heading.fill("Fold")
+        await page.getByRole("menuitem", { name: "Card grid" }).click()
+        await cardGridTitle.fill("Fold")
 
         expect(await saveDocument(page)).toMatchObject({
-          sections: [{ mostra_block_type: "step", heading: "Fold" }],
+          sections: [{ mostra_block_type: "card_grid", title: "Fold" }],
         })
       })
 
       await test.step("change the block and save it under its id", async () => {
-        await heading.fill("Steam")
+        await cardGridTitle.fill("Steam")
 
         expect(await saveDocument(page)).toEqual({
           sections: [
             {
               id: expect.any(String),
-              mostra_block_type: "step",
-              heading: "Steam",
-              tips: [],
+              mostra_block_type: "card_grid",
+              title: "Steam",
+              items: [],
             },
           ],
           mostra_base_version: 2,
@@ -104,14 +106,14 @@ test.describe(
     test("a read that fails after a save keeps the form and what is typed", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Pho",
         notes: "Char the onion",
-        status: "tested",
+        status: "reviewed",
       })
       const title = page.getByRole("textbox", { name: /^Title/ })
       let failedReads = 0
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
 
       await test.step("change the title, and save while every read of the document fails", async () => {
         await title.fill("Beef pho")

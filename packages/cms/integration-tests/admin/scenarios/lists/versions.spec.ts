@@ -18,14 +18,14 @@ test.describe(
     test("a save after a colleague's is refused, and Reload opens the colleague's version", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Paella",
         notes: "Do not stir",
-        status: "tested",
+        status: "reviewed",
       })
       const title = page.getByRole("textbox", { name: /^Title/ })
       const reload = page.getByRole("button", { name: "Reload" })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
       await title.fill("Seafood paella")
       const openGate = await addRequestGate(page, "GET")
 
@@ -34,7 +34,7 @@ test.describe(
           title: "Seafood paella",
           mostra_base_version: 1,
         })
-        await updateDocument(page.request, "recipe", id, {
+        await updateDocument(page.request, "post", id, {
           title: "Colleague's paella",
           notes: "Do not stir",
           mostra_base_version: 2,
@@ -72,18 +72,18 @@ test.describe(
     })
 
     test("a restored version opens in the form", async ({ page }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Gazpacho",
         notes: "Chill it",
-        status: "tested",
+        status: "reviewed",
       })
-      await updateDocument(page.request, "recipe", id, {
+      await updateDocument(page.request, "post", id, {
         title: "Hot gazpacho",
         notes: "Chill it",
         mostra_base_version: 1,
       })
       const title = page.getByRole("textbox", { name: /^Title/ })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
       await expect(title).toHaveValue("Hot gazpacho")
 
       await test.step("restore the first version", async () => {
@@ -109,19 +109,19 @@ test.describe(
     test("discarded changes leave the published version in the form", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Tiramisu",
         notes: "Use cold coffee",
-        status: "tested",
+        status: "reviewed",
       })
-      await publishDocument(page.request, "recipe", id, 1)
-      await updateDocument(page.request, "recipe", id, {
+      await publishDocument(page.request, "post", id, 1)
+      await updateDocument(page.request, "post", id, {
         title: "Matcha tiramisu",
         notes: "Use cold coffee",
         mostra_base_version: 2,
       })
       const title = page.getByRole("textbox", { name: /^Title/ })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
       await expect(title).toHaveValue("Matcha tiramisu")
 
       await test.step("discard the draft", async () => {
@@ -148,17 +148,17 @@ test.describe(
     test("a save after an unpublish builds on its version", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Ratatouille",
         notes: "Slice thinly",
-        status: "tested",
+        status: "reviewed",
       })
-      await publishDocument(page.request, "recipe", id, 1)
+      await publishDocument(page.request, "post", id, 1)
       const unpublish = page.getByRole("button", {
         name: "Unpublish",
         exact: true,
       })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
 
       await test.step("unpublish the document", async () => {
         await unpublish.click()

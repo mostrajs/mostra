@@ -14,13 +14,13 @@ test.describe(
     test("a save of one section sends nothing of the other", async ({
       page,
     }) => {
-      await createDocument(page.request, "tag", {
+      await createDocument(page.request, "post_tag", {
         name: "Spicy",
         description: "Hot dishes",
       })
 
       await test.step("open the document's page", async () => {
-        await page.goto("/app/cms/tag")
+        await page.goto("/app/cms/post_tag")
         await page.getByRole("cell", { name: "Spicy", exact: true }).click()
         await expect(
           page.getByRole("heading", { name: "Spicy", level: 1 })

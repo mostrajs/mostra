@@ -13,7 +13,7 @@ test.describe(
       page,
     }) => {
       const modal = page.getByRole("dialog")
-      await page.goto("/app/cms/settings/tables/settings_link/create")
+      await page.goto("/app/cms/site_settings/tables/menu_link/create")
 
       await test.step("the required field has its default, and no other field is there", async () => {
         await expect(
@@ -41,7 +41,7 @@ test.describe(
     }) => {
       const saves: Request[] = []
       const modal = page.getByRole("dialog")
-      await page.goto("/app/cms/settings/tables/settings_link/create")
+      await page.goto("/app/cms/site_settings/tables/menu_link/create")
       pushSaves(page, saves)
 
       await test.step("empty the field and create", async () => {

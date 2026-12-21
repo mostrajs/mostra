@@ -13,15 +13,15 @@ test.describe(
     test("a document's page opened again has what a colleague saved since", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Borscht",
         notes: "Grate the beetroot",
-        status: "tested",
+        status: "reviewed",
       })
       const title = page.getByRole("textbox", { name: /^Title/ })
 
       await test.step("open the document, then go back to the list", async () => {
-        await page.goto("/app/cms/recipe")
+        await page.goto("/app/cms/post")
         await page.getByRole("cell", { name: "Borscht", exact: true }).click()
         await expect(title).toHaveValue("Borscht")
         await page.goBack()
@@ -29,7 +29,7 @@ test.describe(
       })
 
       await test.step("a colleague saves, and the page opens with the new title", async () => {
-        await updateDocument(page.request, "recipe", id, {
+        await updateDocument(page.request, "post", id, {
           title: "White borscht",
           notes: "Grate the beetroot",
           mostra_base_version: 1,
@@ -52,7 +52,7 @@ test.describe(
     test("a row's drawer opened again has what a colleague saved since", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "settings_link", {
+      const { id } = await createDocument(page.request, "menu_link", {
         label: "Careers",
         url: "https://example.com/careers",
       })
@@ -60,7 +60,7 @@ test.describe(
       const url = drawer.getByRole("textbox", { name: /^URL/ })
 
       await test.step("open the row's drawer, then go back to the table", async () => {
-        await page.goto("/app/cms/settings")
+        await page.goto("/app/cms/site_settings")
         await page.getByRole("cell", { name: "Careers", exact: true }).click()
         await expect(url).toHaveValue("https://example.com/careers")
         await page.goBack()
@@ -68,7 +68,7 @@ test.describe(
       })
 
       await test.step("a colleague saves, and the drawer opens with the new address", async () => {
-        await updateDocument(page.request, "settings_link", id, {
+        await updateDocument(page.request, "menu_link", id, {
           label: "Careers",
           url: "https://example.com/jobs",
           mostra_base_version: null,

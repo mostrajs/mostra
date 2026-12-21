@@ -18,7 +18,9 @@ test.describe(
       page,
     }) => {
       await test.step("its drawer opens with its own field", async () => {
-        await page.goto("/app/cms/settings/sections/settings/main/edit")
+        await page.goto(
+          "/app/cms/site_settings/sections/site_settings/main/edit"
+        )
         const drawer = page.getByRole("dialog")
         await expect(
           drawer.getByRole("textbox", { name: /^Title/ })
@@ -27,7 +29,7 @@ test.describe(
       })
 
       await test.step("it has no page of its own", async () => {
-        await page.goto("/app/cms/settings/settings/singleton/main")
+        await page.goto("/app/cms/site_settings/site_settings/singleton/main")
         await expect(page.getByText(ERROR_TITLE)).toBeVisible()
       })
     })
@@ -36,15 +38,19 @@ test.describe(
       page,
     }) => {
       await test.step("its page opens with its own field", async () => {
-        await page.goto("/app/cms/settings/settings/singleton/note")
+        await page.goto(
+          "/app/cms/site_settings/site_settings/singleton/announcement"
+        )
         await expect(
-          page.getByRole("textbox", { name: /^Featured note/ })
+          page.getByRole("textbox", { name: /^Announcement/ })
         ).toBeVisible()
         await expect(page.getByRole("textbox")).toHaveCount(1)
       })
 
       await test.step("it has no drawer", async () => {
-        await page.goto("/app/cms/settings/sections/settings/note/edit")
+        await page.goto(
+          "/app/cms/site_settings/sections/site_settings/announcement/edit"
+        )
         await expect(page.getByText(ERROR_TITLE)).toBeVisible()
       })
     })
@@ -53,18 +59,18 @@ test.describe(
       page,
     }) => {
       await test.step("the section without a mode of its own is there, and the others are not", async () => {
-        await page.goto("/app/cms/settings/settings/singleton")
+        await page.goto("/app/cms/site_settings/site_settings/singleton")
         await expect(
-          page.getByRole("heading", { name: "Recipe", exact: true, level: 2 })
+          page.getByRole("heading", { name: "Post", exact: true, level: 2 })
         ).toBeVisible()
         await expect(page.getByRole("textbox", { name: /^Title/ })).toBeHidden()
         await expect(
-          page.getByRole("textbox", { name: /^Featured note/ })
+          page.getByRole("textbox", { name: /^Announcement/ })
         ).toBeHidden()
       })
 
       await test.step("without a mode on any section, all of them are there", async () => {
-        await page.goto("/app/cms/faq/faq/singleton")
+        await page.goto("/app/cms/footer/footer/singleton")
         await expect(
           page.getByRole("textbox", { name: /^Title/ })
         ).toBeVisible()
@@ -75,8 +81,8 @@ test.describe(
 
       await test.step("such a section has no page of its own and no drawer", async () => {
         for (const address of [
-          "/app/cms/faq/faq/singleton/questions",
-          "/app/cms/faq/sections/faq/faq/edit",
+          "/app/cms/footer/footer/singleton/columns",
+          "/app/cms/footer/sections/footer/footer/edit",
         ]) {
           await page.goto(address)
           await expect(page.getByText(ERROR_TITLE)).toBeVisible()
@@ -87,17 +93,17 @@ test.describe(
     test("a singleton without a section that shares its page has no such page", async ({
       page,
     }) => {
-      await addOwnSectionPages(page, "settings")
+      await addOwnSectionPages(page, "site_settings")
 
       await test.step("the section that shared it opens on a page of its own", async () => {
-        await page.goto("/app/cms/settings/settings/singleton/recipe")
+        await page.goto("/app/cms/site_settings/site_settings/singleton/post")
         await expect(
-          page.getByRole("heading", { name: "Recipe", exact: true, level: 2 })
+          page.getByRole("heading", { name: "Post", exact: true, level: 2 })
         ).toBeVisible()
       })
 
       await test.step("the singleton's page does not open", async () => {
-        await page.goto("/app/cms/settings/settings/singleton")
+        await page.goto("/app/cms/site_settings/site_settings/singleton")
         await expect(page.getByText(ERROR_TITLE)).toBeVisible()
       })
     })
@@ -106,8 +112,8 @@ test.describe(
       page,
     }) => {
       for (const address of [
-        "/app/cms/settings/sections/settings/missing/edit",
-        "/app/cms/faq/faq/singleton/missing",
+        "/app/cms/site_settings/sections/site_settings/missing/edit",
+        "/app/cms/footer/footer/singleton/missing",
       ]) {
         await test.step(address, async () => {
           await page.goto(address)

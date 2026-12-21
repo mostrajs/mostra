@@ -16,20 +16,20 @@ test.describe(
   () => {
     test("a document is created, saved and published", async ({ page }) => {
       await test.step("create it from the fields it needs", async () => {
-        await page.goto("/app/cms/recipe/tables/recipe/create")
+        await page.goto("/app/cms/post/tables/post/create")
         const modal = page.getByRole("dialog")
 
         await modal.getByRole("textbox", { name: /^Title/ }).fill("Goulash")
         await modal.getByRole("tab", { name: "Notes" }).click()
         await modal.getByRole("textbox", { name: /^Notes/ }).fill("Stew slowly")
-        await modal.getByRole("tab", { name: "Kitchen" }).click()
-        await modal.getByRole("combobox", { name: /^Kitchen status/ }).click()
-        await page.getByRole("option", { name: "Tested" }).click()
+        await modal.getByRole("tab", { name: "Editorial" }).click()
+        await modal.getByRole("combobox", { name: /^Editorial status/ }).click()
+        await page.getByRole("option", { name: "Reviewed" }).click()
 
         expect(await saveDocument(page, modal, "Create")).toEqual({
           title: "Goulash",
           notes: "Stew slowly",
-          status: "tested",
+          status: "reviewed",
         })
       })
 
@@ -63,28 +63,28 @@ test.describe(
     test("a changed block is sent with its area and no field", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Pancakes",
         notes: "Rest the batter",
-        status: "tested",
-        sections: [{ mostra_block_type: "step", heading: "Mix" }],
+        status: "reviewed",
+        sections: [{ mostra_block_type: "card_grid", title: "Mix" }],
       })
 
       await test.step("open the block", async () => {
-        await page.goto(`/app/cms/recipe/recipe/${id}`)
+        await page.goto(`/app/cms/post/post/${id}`)
         await page.getByRole("button", { name: "Show fields" }).click()
       })
 
-      await test.step("change its heading and save", async () => {
-        await page.getByRole("textbox", { name: /^Heading/ }).fill("Whisk")
+      await test.step("change its title and save", async () => {
+        await page.locator('[name="document.sections.0.title"]').fill("Whisk")
 
         expect(await saveDocument(page)).toEqual({
           sections: [
             {
               id: expect.any(String),
-              mostra_block_type: "step",
-              heading: "Whisk",
-              tips: [],
+              mostra_block_type: "card_grid",
+              title: "Whisk",
+              items: [],
             },
           ],
           mostra_base_version: expect.any(Number),
@@ -95,24 +95,24 @@ test.describe(
     test("a publish keeps the form open, and the next draft builds on it", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Lasagna",
         notes: "Rest before serving",
-        status: "tested",
+        status: "reviewed",
       })
-      await publishDocument(page.request, "recipe", id, 1)
-      const kitchenTab = page.getByRole("tab", { name: "Kitchen" })
-      const heading = page.getByRole("textbox", { name: /^Heading/ })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await publishDocument(page.request, "post", id, 1)
+      const editorialTab = page.getByRole("tab", { name: "Editorial" })
+      const cardGridTitle = page.locator('[name="document.sections.0.title"]')
+      await page.goto(`/app/cms/post/post/${id}`)
 
       await test.step("add a block in a draft of the published document", async () => {
-        await kitchenTab.click()
+        await editorialTab.click()
         await page.getByRole("button", { name: "Add block" }).click()
-        await page.getByRole("menuitem", { name: "Step" }).click()
-        await heading.fill("Layer")
+        await page.getByRole("menuitem", { name: "Card grid" }).click()
+        await cardGridTitle.fill("Layer")
 
         expect(await saveDocument(page, page, "Save draft")).toMatchObject({
-          sections: [{ mostra_block_type: "step", heading: "Layer" }],
+          sections: [{ mostra_block_type: "card_grid", title: "Layer" }],
           mostra_base_version: 2,
         })
       })
@@ -128,7 +128,7 @@ test.describe(
           .getByRole("button", { name: "Publish", exact: true })
           .click()
         // The form and the other actions are locked until the answer comes.
-        await expect(heading).toBeDisabled()
+        await expect(cardGridTitle).toBeDisabled()
         await expect(
           page.getByRole("button", { name: "Unpublish" })
         ).toBeDisabled()
@@ -138,20 +138,20 @@ test.describe(
       })
 
       await test.step("the tab and the block are still open", async () => {
-        await expect(kitchenTab).toHaveAttribute("aria-selected", "true")
-        await expect(heading).toHaveValue("Layer")
+        await expect(editorialTab).toHaveAttribute("aria-selected", "true")
+        await expect(cardGridTitle).toHaveValue("Layer")
       })
 
       await test.step("change the block and save it under the id the publish gave it", async () => {
-        await heading.fill("Bake")
+        await cardGridTitle.fill("Bake")
 
         expect(await saveDocument(page, page, "Save draft")).toEqual({
           sections: [
             {
               id: expect.any(String),
-              mostra_block_type: "step",
-              heading: "Bake",
-              tips: [],
+              mostra_block_type: "card_grid",
+              title: "Bake",
+              items: [],
             },
           ],
           mostra_base_version: 4,
@@ -162,15 +162,15 @@ test.describe(
     test("a published document is unpublished only once its changes are saved", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Paella",
         notes: "Do not stir",
-        status: "tested",
+        status: "reviewed",
       })
-      await publishDocument(page.request, "recipe", id, 1)
+      await publishDocument(page.request, "post", id, 1)
       const unpublish = page.getByRole("button", { name: "Unpublish" })
       const saveFirst = page.getByText("Save your changes first")
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
 
       await test.step("change the title, and the unpublish waits", async () => {
         await expect(unpublish).toBeEnabled()

@@ -12,14 +12,14 @@ test.describe(
     test("a check that fails takes the earlier errors away, and the save goes through", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Risotto",
         notes: "Keep stirring",
-        status: "tested",
+        status: "reviewed",
       })
       const title = page.getByRole("textbox", { name: /^Title/ })
       const error = page.getByText("Use at least 3 characters")
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
 
       await test.step("type a title too short, and the server's error shows", async () => {
         await title.fill("Ri")

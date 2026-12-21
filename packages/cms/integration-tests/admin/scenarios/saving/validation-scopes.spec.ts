@@ -4,7 +4,7 @@ import { pushSaves } from "../../utils/page/push-saves"
 import { saveDocument } from "../../utils/page/save-document"
 import { updateDocument } from "../../utils/api/update-document"
 
-// The recipe's tabs: Basics and Notes share their section's scope, and Kitchen has `validationScope`.
+// The post's tabs: Basics and Notes share their section's scope, and Editorial has `validationScope`.
 test.describe(
   "validation scopes",
   {
@@ -17,14 +17,14 @@ test.describe(
     test("a tab without validationScope blocks a save of another tab, and counts its errors", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Bread",
         notes: "Knead",
-        status: "tested",
+        status: "reviewed",
       })
       const saves: Request[] = []
       const notesTab = page.getByRole("tab", { name: /^Notes/ })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
       pushSaves(page, saves)
 
       await test.step("empty the required notes", async () => {
@@ -47,21 +47,21 @@ test.describe(
     test("an empty tab with validationScope does not block a save of another tab", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Salad",
         notes: "Serve cold",
-        status: "tested",
+        status: "reviewed",
       })
-      await updateDocument(page.request, "recipe", id, {
+      await updateDocument(page.request, "post", id, {
         status: null,
         mostra_base_version: 1,
       })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
 
       await test.step("the tab is empty", async () => {
-        await page.getByRole("tab", { name: "Kitchen" }).click()
+        await page.getByRole("tab", { name: "Editorial" }).click()
         await expect(
-          page.getByRole("combobox", { name: /^Kitchen status/ })
+          page.getByRole("combobox", { name: /^Editorial status/ })
         ).toHaveText("Select")
       })
 
@@ -78,28 +78,30 @@ test.describe(
     test("a tab with validationScope filled in part blocks its save", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Curry",
         notes: "Toast the spices",
-        status: "tested",
+        status: "reviewed",
       })
-      await updateDocument(page.request, "recipe", id, {
+      await updateDocument(page.request, "post", id, {
         status: null,
         mostra_base_version: 1,
       })
       const saves: Request[] = []
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
       pushSaves(page, saves)
 
       await test.step("fill in its optional field alone and save", async () => {
-        await page.getByRole("tab", { name: "Kitchen" }).click()
-        await page.getByRole("spinbutton", { name: /^Servings/ }).fill("4")
+        await page.getByRole("tab", { name: "Editorial" }).click()
+        await page.getByRole("spinbutton", { name: /^Reading time/ }).fill("4")
         await page.getByRole("button", { name: "Save", exact: true }).click()
       })
 
       await test.step("its required field shows the error, and nothing is sent", async () => {
         await expect(
-          page.getByRole("tabpanel", { name: /^Kitchen/ }).getByText("Required")
+          page
+            .getByRole("tabpanel", { name: /^Editorial/ })
+            .getByText("Required")
         ).toBeVisible()
         expect(saves).toHaveLength(0)
       })
@@ -108,68 +110,70 @@ test.describe(
     test("the error of a tab with validationScope goes once the tab is emptied again", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Dal",
         notes: "Rinse the lentils",
-        status: "tested",
+        status: "reviewed",
       })
-      await updateDocument(page.request, "recipe", id, {
+      await updateDocument(page.request, "post", id, {
         status: null,
         mostra_base_version: 1,
       })
-      const kitchenTab = page.getByRole("tab", { name: /^Kitchen/ })
+      const editorialTab = page.getByRole("tab", { name: /^Editorial/ })
       const required = page
-        .getByRole("tabpanel", { name: /^Kitchen/ })
+        .getByRole("tabpanel", { name: /^Editorial/ })
         .getByText("Required", { exact: true })
-      const servings = page.getByRole("spinbutton", { name: /^Servings/ })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      const readingTime = page.getByRole("spinbutton", {
+        name: /^Reading time/,
+      })
+      await page.goto(`/app/cms/post/post/${id}`)
 
       await test.step("fill in its optional field alone and save", async () => {
-        await kitchenTab.click()
-        await servings.fill("4")
+        await editorialTab.click()
+        await readingTime.fill("4")
         await page.getByRole("button", { name: "Save", exact: true }).click()
 
         await expect(required).toBeVisible()
-        await expect(kitchenTab.getByLabel("1 error")).toBeVisible()
+        await expect(editorialTab.getByLabel("1 error")).toBeVisible()
       })
 
       await test.step("another value of the field keeps the error", async () => {
-        await servings.fill("6")
+        await readingTime.fill("6")
 
         await expect(required).toBeVisible()
       })
 
       await test.step("empty the field, and the error and its count are gone", async () => {
-        await servings.fill("")
+        await readingTime.fill("")
 
         await expect(required).toBeHidden()
-        await expect(kitchenTab.getByLabel("1 error")).toBeHidden()
-        await expect(kitchenTab.getByText("Incomplete")).toBeHidden()
+        await expect(editorialTab.getByLabel("1 error")).toBeHidden()
+        await expect(editorialTab.getByText("Incomplete")).toBeHidden()
       })
     })
 
     test("a tab with validationScope is saved once all of it is emptied", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Omelette",
         notes: "Low heat",
-        servings: 2,
-        status: "tested",
+        reading_time: 2,
+        status: "reviewed",
       })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
 
       await test.step("empty its fields but the one that keeps its default", async () => {
-        await page.getByRole("tab", { name: "Kitchen" }).click()
-        await page.getByRole("spinbutton", { name: /^Servings/ }).fill("")
-        await page.getByRole("combobox", { name: /^Kitchen status/ }).click()
+        await page.getByRole("tab", { name: "Editorial" }).click()
+        await page.getByRole("spinbutton", { name: /^Reading time/ }).fill("")
+        await page.getByRole("combobox", { name: /^Editorial status/ }).click()
         await page.getByRole("option", { name: "Clear" }).click()
       })
 
       await test.step("save, and they are sent empty beside the default", async () => {
         expect(await saveDocument(page)).toEqual({
-          servings: null,
-          difficulty: "easy",
+          reading_time: null,
+          layout: "standard",
           status: null,
           mostra_base_version: expect.any(Number),
         })
@@ -179,118 +183,120 @@ test.describe(
     test("a tab with validationScope says what it needs, by what is filled in", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Falafel",
         notes: "Soak overnight",
-        status: "tested",
+        status: "reviewed",
       })
-      await updateDocument(page.request, "recipe", id, {
+      await updateDocument(page.request, "post", id, {
         status: null,
         mostra_base_version: 1,
       })
-      const kitchenTab = page.getByRole("tab", { name: /^Kitchen/ })
-      const kitchen = page.getByRole("tabpanel", { name: /^Kitchen/ })
-      const servings = page.getByRole("spinbutton", { name: /^Servings/ })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
-      await kitchenTab.click()
+      const editorialTab = page.getByRole("tab", { name: /^Editorial/ })
+      const editorial = page.getByRole("tabpanel", { name: /^Editorial/ })
+      const readingTime = page.getByRole("spinbutton", {
+        name: /^Reading time/,
+      })
+      await page.goto(`/app/cms/post/post/${id}`)
+      await editorialTab.click()
 
       await test.step("the empty tab names the field it would need, and has no mark", async () => {
         await expect(
-          kitchen.getByText(
-            "If you fill in anything here, also fill in: Kitchen status",
+          editorial.getByText(
+            "If you fill in anything here, also fill in: Editorial status",
             { exact: true }
           )
         ).toBeVisible()
-        await expect(kitchen.getByText("(Required to publish)")).toBeVisible()
-        await expect(kitchenTab.getByText("Incomplete")).toBeHidden()
+        await expect(editorial.getByText("(Required to publish)")).toBeVisible()
+        await expect(editorialTab.getByText("Incomplete")).toBeHidden()
       })
 
       await test.step("fill in its optional field, and the other one is required", async () => {
-        await servings.fill("4")
+        await readingTime.fill("4")
 
-        await expect(kitchenTab.getByText("Incomplete")).toBeVisible()
-        await expect(kitchen.getByText("(Required to publish)")).toBeHidden()
+        await expect(editorialTab.getByText("Incomplete")).toBeVisible()
+        await expect(editorial.getByText("(Required to publish)")).toBeHidden()
       })
 
       await test.step("save, and the count of errors takes the place of the mark", async () => {
         await page.getByRole("button", { name: "Save", exact: true }).click()
 
-        await expect(kitchenTab.getByLabel("1 error")).toBeVisible()
-        await expect(kitchenTab.getByText("Incomplete")).toBeHidden()
+        await expect(editorialTab.getByLabel("1 error")).toBeVisible()
+        await expect(editorialTab.getByText("Incomplete")).toBeHidden()
       })
 
       await test.step("fill in the required field, and the tab is complete", async () => {
-        await page.getByRole("combobox", { name: /^Kitchen status/ }).click()
-        await page.getByRole("option", { name: "Tested" }).click()
+        await page.getByRole("combobox", { name: /^Editorial status/ }).click()
+        await page.getByRole("option", { name: "Reviewed" }).click()
 
-        await expect(kitchenTab.getByLabel("1 error")).toBeHidden()
-        await expect(kitchenTab.getByText("Incomplete")).toBeHidden()
+        await expect(editorialTab.getByLabel("1 error")).toBeHidden()
+        await expect(editorialTab.getByText("Incomplete")).toBeHidden()
       })
 
       await test.step("empty both, and the tab is as it was", async () => {
-        await servings.fill("")
-        await expect(kitchen.getByText("(Required to publish)")).toBeHidden()
-        await page.getByRole("combobox", { name: /^Kitchen status/ }).click()
+        await readingTime.fill("")
+        await expect(editorial.getByText("(Required to publish)")).toBeHidden()
+        await page.getByRole("combobox", { name: /^Editorial status/ }).click()
         await page.getByRole("option", { name: "Clear" }).click()
 
-        await expect(kitchen.getByText("(Required to publish)")).toBeVisible()
-        await expect(kitchenTab.getByText("Incomplete")).toBeHidden()
+        await expect(editorial.getByText("(Required to publish)")).toBeVisible()
+        await expect(editorialTab.getByText("Incomplete")).toBeHidden()
       })
     })
 
     test("a field with its defaultValue leaves a tab with validationScope empty, another value does not", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Shakshuka",
         notes: "Crack the eggs last",
-        status: "tested",
+        status: "reviewed",
       })
-      await updateDocument(page.request, "recipe", id, {
+      await updateDocument(page.request, "post", id, {
         status: null,
         mostra_base_version: 1,
       })
-      const kitchenTab = page.getByRole("tab", { name: /^Kitchen/ })
-      const kitchen = page.getByRole("tabpanel", { name: /^Kitchen/ })
-      const difficulty = page.getByRole("combobox", { name: /^Difficulty/ })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
-      await kitchenTab.click()
+      const editorialTab = page.getByRole("tab", { name: /^Editorial/ })
+      const editorial = page.getByRole("tabpanel", { name: /^Editorial/ })
+      const layout = page.getByRole("combobox", { name: /^Layout/ })
+      await page.goto(`/app/cms/post/post/${id}`)
+      await editorialTab.click()
 
       await test.step("the default alone requires nothing", async () => {
-        await expect(difficulty).toHaveText("Easy")
-        await expect(kitchen.getByText("(Required to publish)")).toBeVisible()
-        await expect(kitchenTab.getByText("Incomplete")).toBeHidden()
+        await expect(layout).toHaveText("Standard")
+        await expect(editorial.getByText("(Required to publish)")).toBeVisible()
+        await expect(editorialTab.getByText("Incomplete")).toBeHidden()
       })
 
       await test.step("pick another option, and the required field is missing", async () => {
-        await difficulty.click()
-        await page.getByRole("option", { name: "Hard" }).click()
+        await layout.click()
+        await page.getByRole("option", { name: "Wide" }).click()
 
-        await expect(kitchenTab.getByText("Incomplete")).toBeVisible()
-        await expect(kitchen.getByText("(Required to publish)")).toBeHidden()
+        await expect(editorialTab.getByText("Incomplete")).toBeVisible()
+        await expect(editorial.getByText("(Required to publish)")).toBeHidden()
       })
 
       await test.step("pick the default again, and the tab is empty", async () => {
-        await difficulty.click()
-        await page.getByRole("option", { name: "Easy" }).click()
+        await layout.click()
+        await page.getByRole("option", { name: "Standard" }).click()
 
-        await expect(kitchenTab.getByText("Incomplete")).toBeHidden()
-        await expect(kitchen.getByText("(Required to publish)")).toBeVisible()
+        await expect(editorialTab.getByText("Incomplete")).toBeHidden()
+        await expect(editorial.getByText("(Required to publish)")).toBeVisible()
       })
     })
 
     test("a tab without validationScope and the form of a new document say nothing of it", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Tabbouleh",
         notes: "Chop finely",
-        status: "tested",
+        status: "reviewed",
       })
       const hint = page.getByText(/^If you fill in anything here/)
 
       await test.step("empty the required field of the tab without the key", async () => {
-        await page.goto(`/app/cms/recipe/recipe/${id}`)
+        await page.goto(`/app/cms/post/post/${id}`)
         await page.getByRole("tab", { name: "Notes" }).click()
         await page.getByRole("textbox", { name: /^Notes/ }).fill("")
 
@@ -301,16 +307,16 @@ test.describe(
       })
 
       await test.step("open the form of a new document, whose tab needs its field", async () => {
-        await page.goto("/app/cms/recipe/tables/recipe/create")
+        await page.goto("/app/cms/post/tables/post/create")
         const modal = page.getByRole("dialog")
-        await modal.getByRole("tab", { name: "Kitchen" }).click()
+        await modal.getByRole("tab", { name: "Editorial" }).click()
 
         await expect(
-          modal.getByRole("combobox", { name: /^Kitchen status/ })
+          modal.getByRole("combobox", { name: /^Editorial status/ })
         ).toBeVisible()
         await expect(
           modal
-            .getByRole("tabpanel", { name: "Kitchen" })
+            .getByRole("tabpanel", { name: "Editorial" })
             .getByText("(Required to publish)")
         ).toBeHidden()
         await expect(hint).toBeHidden()

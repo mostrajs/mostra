@@ -11,21 +11,21 @@ test.describe(
     test("ids typed in a relationship of several documents are saved as a list, and removing them all clears it", async ({
       page,
     }) => {
-      const spicy = await createDocument(page.request, "tag", {
+      const spicy = await createDocument(page.request, "post_tag", {
         name: "Spicy",
         description: "Hot with chili",
       })
-      const sour = await createDocument(page.request, "tag", {
+      const sour = await createDocument(page.request, "post_tag", {
         name: "Sour",
         description: "Sharp with vinegar",
       })
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Kimchi stew",
         notes: "Simmer the kimchi",
-        status: "tested",
+        status: "reviewed",
       })
       const tags = page.getByRole("textbox", { name: "Tags" })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
 
       await test.step("type the ids of two tags and save", async () => {
         await tags.fill(spicy.id)

@@ -1,27 +1,25 @@
 import { z } from "@medusajs/framework/zod"
 import type { CollectionConfig } from "../../../../src/lib/config/admin-shared/types/collection"
 
-/** The recipe's fields outside its first tab. */
-const OTHER_TABS_FIELDS = ["notes", "servings", "difficulty", "status"]
+/** The post's fields outside its first tab. */
+const OTHER_TABS_FIELDS = ["notes", "reading_time", "layout", "status"]
 
 /**
- * Lays the recipe's first section out in three tabs. **Basics** is a plain tab, and **Notes** has a required
- * field. **Kitchen** is a validation scope of its own with an optional field, a select with a default and a
- * required select. Its cover is a combobox, in the section beside them, and its labels are one of several
+ * Lays the post's first section out in three tabs. **Basics** is a plain tab, and **Notes** has a required
+ * field. **Editorial** is a validation scope of its own with an optional field, a select with a default and a
+ * required select. Its cover is a combobox, in the section beside them, and its keywords are one of several
  * values.
  *
- * @param recipe - The recipe's config.
+ * @param post - The post's config.
  * @returns The config with the tabs.
  */
-export const buildRecipeWithTabs = (
-  recipe: CollectionConfig
-): CollectionConfig => {
-  const [section, ...sections] = recipe.admin!.sections!
+export const buildPostWithTabs = (post: CollectionConfig): CollectionConfig => {
+  const [section, ...sections] = post.admin!.sections!
 
   return {
-    ...recipe,
+    ...post,
     admin: {
-      ...recipe.admin,
+      ...post.admin,
       sections: [
         {
           ...section,
@@ -37,9 +35,9 @@ export const buildRecipeWithTabs = (
                 },
                 { label: "Notes", fields: ["notes"] },
                 {
-                  label: "Kitchen",
+                  label: "Editorial",
                   validationScope: true,
-                  fields: ["servings", "difficulty", "status"],
+                  fields: ["reading_time", "layout", "status"],
                 },
               ],
             },
@@ -49,34 +47,35 @@ export const buildRecipeWithTabs = (
       ],
     },
     fields: {
-      ...recipe.fields,
-      servings: { type: "number", label: "Servings" },
+      ...post.fields,
+      reading_time: { type: "number", label: "Reading time" },
       status: {
         type: "select",
-        label: "Kitchen status",
+        label: "Editorial status",
         options: [
-          { value: "tested", label: "Tested" },
-          { value: "draft", label: "First try" },
+          { value: "reviewed", label: "Reviewed" },
+          { value: "draft", label: "First draft" },
         ],
         admin: { clearable: true },
         serverValidation: z.string(),
       },
-      // The test models have no column for a combobox, so these take two that no scenario uses.
+      // The shared config lists no field for the post's own combobox columns, so these take two that no
+      // scenario uses.
       cover: {
         type: "combobox",
-        label: "Serving dish",
+        label: "Topic",
         options: [
-          { value: "bowl", label: "Bowl" },
-          { value: "plate", label: "Plate" },
+          { value: "news", label: "News" },
+          { value: "guides", label: "Guides" },
         ],
       },
-      labels: {
+      keywords: {
         type: "combobox",
-        label: "Taste",
+        label: "Audience",
         multiple: true,
         options: [
-          { value: "spicy", label: "Spicy" },
-          { value: "sour", label: "Sour" },
+          { value: "beginners", label: "Beginners" },
+          { value: "experts", label: "Experts" },
         ],
       },
     },
