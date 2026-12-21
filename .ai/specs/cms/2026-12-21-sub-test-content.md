@@ -403,6 +403,9 @@ step formats the files it changed by path.
      `src/lib/collection/store/utils/build-relation-filter.ts`, `src/lib/service/types/query-context.ts` and
      `src/lib/document/rows/list-revived-rows.ts`.
    - **Verification:** the gate passes.
+   - **Verified:** the gate passes, and `yarn test:unit` runs 2,020 tests in 253 files. Outside `migrations/`,
+     the search of the acceptance criteria finds `faq` alone: the product settings' area, which "Added models"
+     names, the configs of unit tests that build no test model, URL anchors and `docs/` (agent, 2026-12-21).
 
 2. **P4.2 - One migration**
    - **Outcome:** the test module has one migration and its snapshot.
@@ -410,11 +413,13 @@ step formats the files it changed by path.
    - **Changes:** the user deletes the migrations and `.snapshot-test-content.json`, and runs
      `yarn test:db:generate`.
    - **Verification:** the exit gate of the phase.
+   - **Verified:** `Migration20261221163439` creates the 16 tables of the models and `test_post_test_post_tags`,
+     and names no old table (user's `yarn test:db:generate`). On it, the HTTP tests run 323 tests in 15 files
+     and `yarn test:admin` 54 tests, all passing. The gate passes (agent, 2026-12-21).
 
 ## Short Tracker
 
-- `done` - Phases 1, 2 and 3
-- `pending` - Phase 4 / P4.1: the old models and `buildRecipeTestConfig` deleted
+- `done` - Phases 1 to 4
 
 ## Short Changelog
 

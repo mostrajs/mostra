@@ -23,7 +23,7 @@ export type ModelRelation = {
   /** The model it points at. */
   model: DmlModel
   nullable: boolean
-  /** A `belongsTo`'s column holding the target's id, e.g. `recipe_id`; no other relation has one. */
+  /** A `belongsTo`'s column holding the target's id, e.g. `post_id`; no other relation has one. */
   foreignKey?: string
   /**
    * A `manyToMany`'s key, e.g. `tag_ids` of `tags`, under which the CMS holds the ids of its documents. It

@@ -2,10 +2,8 @@ import { MostraService } from "../../../src/lib/service/mostra-service"
 import {
   TestAccordionItem,
   TestArea,
-  TestCallout,
   TestCard,
   TestCardGrid,
-  TestFaq,
   TestFooter,
   TestHero,
   TestImageText,
@@ -16,15 +14,8 @@ import {
   TestPostTag,
   TestProductPage,
   TestProductSettings,
-  TestRecipe,
-  TestSection,
-  TestSettings,
-  TestSettingsLink,
   TestSiteSettings,
-  TestStep,
-  TestTag,
   TestText,
-  TestTip,
 } from "./models"
 
 /**
@@ -33,15 +24,6 @@ import {
  * host's module service does.
  */
 export default class TestContentModuleService extends MostraService({
-  TestRecipe,
-  TestSection,
-  TestStep,
-  TestTip,
-  TestCallout,
-  TestTag,
-  TestSettings,
-  TestSettingsLink,
-  TestFaq,
   TestPost,
   TestArea,
   TestCardGrid,

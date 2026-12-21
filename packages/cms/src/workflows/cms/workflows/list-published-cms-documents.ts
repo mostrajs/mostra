@@ -21,7 +21,7 @@ export type ListPublishedCmsDocumentsInput = {
   fields?: string[]
   /**
    * Values of the collection's filterable fields, as `req.filterableFields` holds them: a boolean, or one
-   * value or a list, of which a document must hold any, `{ vegan: true, tag_ids: ["tag_1", "tag_2"] }`.
+   * value or a list, of which a document must hold any, `{ featured: true, tag_ids: ["tag_1", "tag_2"] }`.
    * Each becomes its field's operator, as the store's list route has it. An object, an operator of the
    * project's own or a date's `{ $gte }`, passes to Query as it is. `$and` and `$or` take a list of such
    * filters.

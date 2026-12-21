@@ -31,7 +31,7 @@ export type TableConfig<TText = ConfigText> = {
    * parameters in the URL beside its filters.
    *
    * @example
-   * filters: ["vegan", "difficulty"]
+   * filters: ["featured", "layout"]
    */
   filters?: string[]
 }
