@@ -1,14 +1,14 @@
 # Config Start Check
 
 **Date:** 2026-11-21
-**Status:** active
+**Status:** done
 **Task:** MOS-14
 **Area:** backend
-**Related:** [main-spec](./2026-11-04-main-spec.md),
-[sub-lib-structure-review](./ended/2026-11-21-sub-lib-structure-review.md),
-[sub-registry-flow](./ended/2026-12-18-sub-registry-flow.md)
+**Related:** [main-spec](../2026-11-04-main-spec.md),
+[sub-lib-structure-review](./2026-11-21-sub-lib-structure-review.md),
+[sub-registry-flow](./2026-12-18-sub-registry-flow.md)
 
-> Folder: `.ai/specs/cms/`
+> Folder: `.ai/specs/cms/ended/`
 > Filename: `2026-11-21-sub-config-start-check.md`
 
 ## TLDR
@@ -46,7 +46,7 @@ no check of its own.
   `block/` 5, `media/` 4 and `model/` 3. No check warns.
 - `validateConfig(config)` (`lib/registry/definition/validate-config.ts`) runs `prepareRegistry` and
   returns nothing. A host calls it in a unit test
-  ([docs/getting-started.md](../../../packages/cms/docs/getting-started.md), "Testing the config").
+  ([docs/getting-started.md](../../../../packages/cms/docs/getting-started.md), "Testing the config").
 - `docs/getting-started.md`, "Config errors", says the plugin checks the config at the first call and
   logs `[cms] The CMS config is invalid: <where>: <problem>` once.
 - `packages/cms/src/modules/cms/__tests__/create-cms-version.integration.spec.ts` runs
@@ -232,13 +232,13 @@ config" of `docs/getting-started.md`: the plugin checks the config at start, not
 
 ## Acceptance Criteria
 
-- [ ] An invalid config, or none, stops Medusa's start, and the log shows the error's message under
+- [x] An invalid config, or none, stops Medusa's start, and the log shows the error's message under
       `[cms]`.
-- [ ] A valid config starts, and no request builds the registry.
-- [ ] `validateConfig` throws at the first problem and returns nothing, as today.
-- [ ] No file of `src/lib` but a `validate-` or a `get-` helper calls `buildConfigError`,
+- [x] A valid config starts, and no request builds the registry.
+- [x] `validateConfig` throws at the first problem and returns nothing, as today.
+- [x] No file of `src/lib` but a `validate-` or a `get-` helper calls `buildConfigError`,
       `prepare-config-value` apart.
-- [ ] Every config error's message is unchanged.
+- [x] Every config error's message is unchanged.
 
 ## Phasing
 
@@ -374,7 +374,8 @@ for, with no change of behavior.
 ## Short Tracker
 
 - `done` - Phases 1 and 2
-- `pending` - Close: the changeset, the move to `ended/` and the main spec's pruning, in the PR
+- `deferred` - Rollout: the docs PR that rewrites "Config errors" and "Testing the config", in the main
+  spec's Implementation Order
 
 ## Short Changelog
 
@@ -382,3 +383,4 @@ for, with no change of behavior.
   shape fixed. Phase 2 added for the config checks outside `validate-` helpers.
 - 2026-12-21 - Phase 2 stays the last phase (D9), the loader logs under `[cms]` (D10), and the first warning's shape goes to the main spec as D43.
 - 2026-12-21 - The loader also logs a valid config under `[cms]` (D10).
+- 2026-12-21 - Done. The change ships as a patch, and the docs PR moves to the main spec's Implementation Order.
