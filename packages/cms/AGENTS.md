@@ -77,8 +77,10 @@ src/
 
 ```
 options.config         the plugin's option in medusa-config.ts
-  CmsModuleService     getRegistry() builds the registry on the first call, and keeps it or its error
+  registerRegistry     the module's loader builds the registry when Medusa starts, and stops the start on
+                       an invalid config or none
     prepareRegistry    prepareConfigContext, prepareBlock and prepareCollection per content type, prepareRoutes
+  CmsModuleService     holds the registry the loader built, and getRegistry() returns it
 step                   const { registry, collection } = await cms.getCollection(slug)
 middleware             await req.scope.resolve<CmsModuleService>(CMS_MODULE).getCollection(slug)
 Admin                  listCmsCollectionsStep projects the registry for GET /admin/cms/collections, and

@@ -1,25 +1,19 @@
-import type { Logger, MedusaContainer } from "@medusajs/framework/types"
+import type { MedusaContainer } from "@medusajs/framework/types"
 import { MedusaError } from "@medusajs/framework/utils"
 import { buildTestConfig } from "../../../lib/__tests__/fixtures"
 import type { Config } from "../../../lib/config/types/config"
 import { FileMediaProvider } from "../../../lib/media-provider/file-media-provider"
+import { prepareRegistry } from "../../../lib/registry/definition/prepare-registry"
 import CmsModuleService from "../service"
 
 /**
- * Builds the service on a config, with a logger whose calls a test reads.
+ * Builds the service on a config, with the registry the module's loader builds from it.
  *
- * @param config - The config the project passes to the plugin, or none.
- * @returns The service and its logger.
+ * @param config - The config the project passes to the plugin.
+ * @returns The service.
  */
-const buildService = (config?: Config) => {
-  const logger = { error: jest.fn() }
-  const service = new CmsModuleService(
-    { logger: logger as unknown as Logger },
-    { config }
-  )
-
-  return { service, logger }
-}
+const buildService = (config: Config) =>
+  new CmsModuleService({ registry: prepareRegistry(config) }, { config })
 
 /**
  * Builds the test config without a media provider, and without the fields and the section that need
@@ -43,63 +37,20 @@ const buildConfigWithoutMedia = (): Config => {
 
 describe("CmsModuleService", () => {
   describe("getRegistry", () => {
-    it("builds the registry from the config on the first call, and keeps it", async () => {
-      const { service } = buildService(buildTestConfig())
+    it("answers the registry the module's loader built", async () => {
+      const registry = prepareRegistry(buildTestConfig())
+      const service = new CmsModuleService(
+        { registry },
+        { config: buildTestConfig() }
+      )
 
-      const registry = await service.getRegistry()
-
-      expect(registry.collections.recipe.key).toBe("TestRecipe")
       expect(await service.getRegistry()).toBe(registry)
-    })
-
-    it("builds the registry once for two calls at once", async () => {
-      const { service } = buildService(buildTestConfig())
-      const build = jest.spyOn(
-        service as unknown as { buildRegistry_: () => unknown },
-        "buildRegistry_"
-      )
-
-      const [first, second] = await Promise.all([
-        service.getRegistry(),
-        service.getRegistry(),
-      ])
-
-      expect(first).toBe(second)
-      expect(build).toHaveBeenCalledTimes(1)
-    })
-
-    it("refuses every call without a config, and logs it once", async () => {
-      const { service, logger } = buildService()
-
-      for (let call = 0; call < 2; call++) {
-        await expect(service.getRegistry()).rejects.toMatchObject({
-          type: MedusaError.Types.UNEXPECTED_STATE,
-          message: "The CMS plugin was registered without a config",
-        })
-      }
-      expect(logger.error).toHaveBeenCalledTimes(1)
-    })
-
-    it("answers every call with the config's error, and logs it once", async () => {
-      const config = buildTestConfig()
-      config.maxDepth = 0
-      const { service, logger } = buildService(config)
-
-      for (let call = 0; call < 2; call++) {
-        await expect(service.getRegistry()).rejects.toThrow(
-          "maxDepth: needs a positive whole number"
-        )
-      }
-      expect(logger.error).toHaveBeenCalledTimes(1)
-      expect(logger.error).toHaveBeenCalledWith(
-        expect.stringContaining("maxDepth: needs a positive whole number")
-      )
     })
   })
 
   describe("getCollection", () => {
     it("answers the registry and a registered collection", async () => {
-      const { service } = buildService(buildTestConfig())
+      const service = buildService(buildTestConfig())
 
       const { registry, collection } = await service.getCollection("recipe")
 
@@ -109,7 +60,7 @@ describe("CmsModuleService", () => {
     })
 
     it("refuses an unknown slug with NOT_FOUND", async () => {
-      const { service } = buildService(buildTestConfig())
+      const service = buildService(buildTestConfig())
 
       await expect(service.getCollection("nope")).rejects.toMatchObject({
         type: MedusaError.Types.NOT_FOUND,
@@ -127,7 +78,7 @@ describe("CmsModuleService", () => {
           options: { maxFileSize: 2048 },
         },
       }
-      const { service } = buildService(config)
+      const service = buildService(config)
       const container = {} as MedusaContainer
 
       const provider = await service.buildMediaProvider(container)
@@ -140,7 +91,7 @@ describe("CmsModuleService", () => {
     })
 
     it("creates a new provider for each call", async () => {
-      const { service } = buildService(buildTestConfig())
+      const service = buildService(buildTestConfig())
       const container = {} as MedusaContainer
 
       expect(await service.buildMediaProvider(container)).not.toBe(
@@ -149,7 +100,7 @@ describe("CmsModuleService", () => {
     })
 
     it("refuses a config without a media provider", async () => {
-      const { service } = buildService(buildConfigWithoutMedia())
+      const service = buildService(buildConfigWithoutMedia())
 
       await expect(
         service.buildMediaProvider({} as MedusaContainer)

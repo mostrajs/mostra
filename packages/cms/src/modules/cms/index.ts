@@ -1,5 +1,5 @@
 import { Module } from "@medusajs/framework/utils"
-import { validateConfigTables } from "./loaders/validate-config-tables"
+import { registerRegistry } from "./loaders/register-registry"
 import CmsModuleService from "./service"
 
 /**
@@ -10,5 +10,5 @@ export const CMS_MODULE = "mostra_cms"
 
 export default Module(CMS_MODULE, {
   service: CmsModuleService,
-  loaders: [validateConfigTables],
+  loaders: [registerRegistry],
 })

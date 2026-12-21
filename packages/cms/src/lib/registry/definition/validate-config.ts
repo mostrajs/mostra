@@ -6,7 +6,7 @@ import type { Config } from "../../config"
  * instead of its deploy.
  *
  * @param config - The project's CMS config.
- * @throws At the first problem found, as the plugin reports it when the CMS is first used.
+ * @throws At the first problem found, as the plugin reports it when Medusa starts.
  */
 export const validateConfig = (config: Config): void => {
   prepareRegistry(config)
