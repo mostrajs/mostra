@@ -4,18 +4,18 @@ import type { CollectionConfig } from "../../../config/admin-shared/types/collec
 
 /** A collection with a field of each kind the check reads; only `fields` matters to it. */
 const collection = {
-  slug: "recipe",
+  slug: "post",
   fields: {
     title: { type: "text", label: "Title" },
-    vegan: { type: "boolean", label: "Vegan" },
-    difficulty: {
+    featured: { type: "boolean", label: "Featured" },
+    layout: {
       type: "select",
-      label: "Difficulty",
-      options: [{ value: "easy", label: "Easy" }],
+      label: "Layout",
+      options: [{ value: "standard", label: "Standard" }],
     },
-    related_recipe_id: {
+    related_post_id: {
       type: "relationship",
-      relationTo: "recipe",
+      relationTo: "post",
       label: "Related",
     },
     order: { type: "boolean", label: "Ordered" },
@@ -39,7 +39,7 @@ const buildTable = (filters: unknown): TableConfig =>
  */
 const findErrorMessage = (table: TableConfig): string => {
   try {
-    validateTableFilters(table, collection, 'collection "recipe"', "table")
+    validateTableFilters(table, collection, 'collection "post"', "table")
     return ""
   } catch (error) {
     return (error as Error).message
@@ -48,12 +48,12 @@ const findErrorMessage = (table: TableConfig): string => {
 
 describe("validateTableFilters", () => {
   it("takes select and boolean fields, and a table without filters", () => {
-    expect(findErrorMessage(buildTable(["vegan", "difficulty"]))).toBe("")
+    expect(findErrorMessage(buildTable(["featured", "layout"]))).toBe("")
     expect(findErrorMessage(buildTable(undefined))).toBe("")
   })
 
   it.each<[string, unknown, string]>([
-    ["no list", "vegan", "table filters needs a list of fields"],
+    ["no list", "featured", "table filters needs a list of fields"],
     [
       "no field",
       ["nope"],
@@ -66,15 +66,19 @@ describe("validateTableFilters", () => {
     ],
     [
       "a relationship, which waits for the picker",
-      ["related_recipe_id"],
-      'table filter [0] "related_recipe_id" is no select or boolean field',
+      ["related_post_id"],
+      'table filter [0] "related_post_id" is no select or boolean field',
     ],
     [
       "a field named after a parameter of the table",
       ["order"],
       'table filter [0] "order" shares its name with a parameter of the table',
     ],
-    ["a field twice", ["vegan", "vegan"], 'table filters "vegan" twice'],
+    [
+      "a field twice",
+      ["featured", "featured"],
+      'table filters "featured" twice',
+    ],
   ])("refuses %s", (_name, filters, message) => {
     expect(findErrorMessage(buildTable(filters))).toContain(message)
   })

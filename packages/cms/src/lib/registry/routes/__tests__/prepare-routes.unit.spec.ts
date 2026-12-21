@@ -1,16 +1,17 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../definition/prepare-registry"
 import type { RegistryRoute } from "../../admin-shared/types/route"
+import type { CollectionConfig } from "../../../config/admin-shared/types/collection"
 import type { LayoutSectionConfig } from "../../../config/admin-shared/types/layout"
 import type { Route } from "../../../config/admin-shared/types/route"
 import type { Config } from "../../../config/types/config"
 import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
 
-/** The test config's settings section, holding every field of the singleton. */
-const SETTINGS_MAIN: LayoutSectionConfig = {
+/** The test config's site settings section, holding every field of the singleton. */
+const SITE_SETTINGS_MAIN: LayoutSectionConfig = {
   key: "main",
-  label: "Settings",
-  fields: ["title", "featured_note", "featured_recipe_id"],
+  label: "Site settings",
+  fields: ["title", "announcement", "featured_post_id"],
 }
 
 /** The links' table, resolved: the collection's own `admin.table`. */
@@ -19,9 +20,25 @@ const LINKS_TABLE = {
   defaultSort: { column: "label", direction: "asc" },
 }
 
+/** The collections a test's own routes place. */
+const ROUTED_COLLECTIONS = ["post", "post_tag", "site_settings", "menu_link"]
+
 /**
- * Builds the test config with the given routes, or none. Given routes, the config leaves the FAQ out,
- * so the routes need not reach it.
+ * Takes the author out of the post, as its collection is left out with the others no test route places.
+ *
+ * @param post - The post's config, changed in place.
+ */
+const removePostAuthor = (post: CollectionConfig) => {
+  delete post.fields!.author_id
+  post.admin.sections = post.admin.sections.map((section) => ({
+    ...section,
+    fields: section.fields.filter((field) => field !== "author_id"),
+  }))
+}
+
+/**
+ * Builds the test config with the given routes, or none. Given routes, the config keeps only the
+ * collections in `ROUTED_COLLECTIONS`, so the routes need not reach the others.
  *
  * @param routes - The routes; the test config's own when left out, none when `null`.
  * @returns The config.
@@ -35,7 +52,10 @@ const buildConfigWithRoutes = (
     delete config.admin!.routes
   } else if (routes !== undefined) {
     config.admin = { ...config.admin, routes }
-    config.collections = config.collections.filter(({ slug }) => slug !== "faq")
+    config.collections = config.collections.filter(({ slug }) =>
+      ROUTED_COLLECTIONS.includes(slug)
+    )
+    removePostAuthor(config.collections[0])
   }
 
   return config
@@ -48,12 +68,14 @@ const buildConfigWithRoutes = (
  * @param sections - The singleton's sections.
  * @returns The config.
  */
-const addSettingsSections = (
+const addSiteSettingsSections = (
   config: Config,
   sections: LayoutSectionConfig[]
 ): Config => {
-  const settings = config.collections.find(({ slug }) => slug === "settings")!
-  settings.admin = { ...settings.admin, sections }
+  const siteSettings = config.collections.find(
+    ({ slug }) => slug === "site_settings"
+  )!
+  siteSettings.admin = { ...siteSettings.admin, sections }
 
   return config
 }
@@ -78,134 +100,144 @@ describe("prepareRoutes", () => {
     const registry = prepareRegistry(buildConfigWithRoutes(null))
 
     expect(registry.routes.map(describeRoute)).toEqual([
-      ["recipe", "Recipes", undefined, ["recipe"], []],
-      ["tag", "Tags", undefined, ["tag"], []],
-      ["settings", "Settings", undefined, ["settings"], []],
-      ["faq", "FAQ", undefined, ["faq"], []],
-      ["settings_link", "Links", undefined, ["settings_link"], []],
+      ["post", "Posts", undefined, ["post"], []],
+      ["post_tag", "Tags", undefined, ["post_tag"], []],
+      ["site_settings", "Site settings", undefined, ["site_settings"], []],
+      ["footer", "Footer", undefined, ["footer"], []],
+      ["menu_link", "Links", undefined, ["menu_link"], []],
+      ["page", "Pages", undefined, ["page"], []],
+      ["product_page", "Product pages", undefined, ["product_page"], []],
+      [
+        "product_settings",
+        "Product settings",
+        undefined,
+        ["product_settings"],
+        [],
+      ],
+      ["post_author", "Authors", undefined, ["post_author"], []],
     ])
-    expect(registry.collections.recipe.admin.route).toBe("recipe")
+    expect(registry.collections.post.admin.route).toBe("post")
   })
 
-  it("shows the settings and their links on one route, the links' table the collection's own", () => {
+  it("shows the site settings and their links on one route, the links' table the collection's own", () => {
     const registry = prepareRegistry(buildConfigWithRoutes())
 
     expect(
-      registry.routes.find(({ slug }) => slug === "settings")
+      registry.routes.find(({ slug }) => slug === "site_settings")
     ).toMatchObject({
       label: "Settings",
       collections: [
-        { collection: "settings", key: "settings" },
+        { collection: "site_settings", key: "site_settings" },
         {
-          collection: "settings_link",
-          key: "settings_link",
+          collection: "menu_link",
+          key: "menu_link",
           position: "main",
           table: LINKS_TABLE,
         },
       ],
     })
-    expect(registry.collections.settings_link.admin.route).toBe("settings")
+    expect(registry.collections.menu_link.admin.route).toBe("site_settings")
   })
 
-  it("places a list, a route of the settings and their links under it, and a list beside, in the tree's order", () => {
+  it("places a list, a route of the site settings and their links under it, and a list beside, in the tree's order", () => {
     const registry = prepareRegistry(
       buildConfigWithRoutes([
         {
-          slug: "recipes",
-          collections: ["recipe"],
+          slug: "posts",
+          collections: ["post"],
           children: [
             {
               slug: "site_settings",
               label: "Site settings",
-              collections: ["settings", "settings_link"],
+              collections: ["site_settings", "menu_link"],
             },
           ],
         },
-        { slug: "tags", collections: ["tag"] },
+        { slug: "post_tags", collections: ["post_tag"] },
       ])
     )
 
     expect(registry.routes.map(describeRoute)).toEqual([
-      ["recipes", "Recipes", undefined, ["recipe"], ["site_settings"]],
+      ["posts", "Posts", undefined, ["post"], ["site_settings"]],
       [
         "site_settings",
         "Site settings",
-        "recipes",
-        ["settings", "settings_link"],
+        "posts",
+        ["site_settings", "menu_link"],
         [],
       ],
-      ["tags", "Tags", undefined, ["tag"], []],
+      ["post_tags", "Tags", undefined, ["post_tag"], []],
     ])
-    expect(registry.collections.recipe.admin.route).toBe("recipes")
-    expect(registry.collections.settings_link.admin.route).toBe("site_settings")
+    expect(registry.collections.post.admin.route).toBe("posts")
+    expect(registry.collections.menu_link.admin.route).toBe("site_settings")
   })
 
   it("resolves a route of several collections: its label, a list's heading, table and column, a singleton's key alone", () => {
     const registry = prepareRegistry(
       buildConfigWithRoutes([
         {
-          slug: "kitchen",
-          label: ({ t }) => t("kitchen.label"),
-          description: "Recipes and settings",
+          slug: "blog",
+          label: ({ t }) => t("blog.label"),
+          description: "Posts and settings",
           collections: [
-            "settings",
+            "site_settings",
             {
-              collection: "recipe",
-              key: "dishes",
-              label: ({ t }) => t("kitchen.dishes"),
-              description: "What we cook",
+              collection: "post",
+              key: "articles",
+              label: ({ t }) => t("blog.articles"),
+              description: "What we write",
               position: "side",
               pageSize: 5,
             },
-            "tag",
+            "post_tag",
           ],
-          children: [{ slug: "links", collections: ["settings_link"] }],
+          children: [{ slug: "links", collections: ["menu_link"] }],
         },
       ])
     )
 
     expect(registry.routes[0]).toEqual({
-      slug: "kitchen",
-      label: { type: "translation", key: "kitchen.label", ns: "cms-test" },
-      description: "Recipes and settings",
+      slug: "blog",
+      label: { type: "translation", key: "blog.label", ns: "cms-test" },
+      description: "Posts and settings",
       collections: [
-        { collection: "settings", key: "settings" },
+        { collection: "site_settings", key: "site_settings" },
         {
-          collection: "recipe",
-          key: "dishes",
-          label: { type: "translation", key: "kitchen.dishes", ns: "cms-test" },
-          description: "What we cook",
+          collection: "post",
+          key: "articles",
+          label: { type: "translation", key: "blog.articles", ns: "cms-test" },
+          description: "What we write",
           position: "side",
           table: {
-            ...registry.collections.recipe.admin.table,
+            ...registry.collections.post.admin.table,
             pageSize: 5,
           },
         },
         {
-          collection: "tag",
-          key: "tag",
+          collection: "post_tag",
+          key: "post_tag",
           position: "main",
-          table: registry.collections.tag.admin.table,
+          table: registry.collections.post_tag.admin.table,
         },
       ],
       parent: undefined,
       children: ["links"],
     })
-    expect(registry.collections.settings.admin.route).toBe("kitchen")
+    expect(registry.collections.site_settings.admin.route).toBe("blog")
   })
 
   it("puts a list entry's settings over its collection's table, its column labels prepared", () => {
     const registry = prepareRegistry(
       buildConfigWithRoutes([
-        { slug: "recipe", collections: ["recipe"] },
-        { slug: "tag", collections: ["tag"] },
+        { slug: "post", collections: ["post"] },
+        { slug: "post_tag", collections: ["post_tag"] },
         {
-          slug: "settings",
+          slug: "site_settings",
           label: "Settings",
           collections: [
-            "settings",
+            "site_settings",
             {
-              collection: "settings_link",
+              collection: "menu_link",
               columns: [{ field: "label" }, { field: "url", label: "Address" }],
               pageSize: 10,
             },
@@ -225,51 +257,53 @@ describe("prepareRoutes", () => {
     const registry = prepareRegistry(
       buildConfigWithRoutes([
         {
-          slug: "recipes",
-          collections: ["recipe"],
-          children: [{ slug: "settings", collections: ["settings"] }],
+          slug: "posts",
+          collections: ["post"],
+          children: [{ slug: "site_settings", collections: ["site_settings"] }],
         },
         {
-          slug: "kitchen",
-          label: "Kitchen",
-          collections: ["tag", "settings_link"],
+          slug: "blog",
+          label: "Blog",
+          collections: ["post_tag", "menu_link"],
         },
       ])
     )
 
-    expect(registry.collections.recipe.admin.actions).toEqual([
-      { type: "route", route: "settings" },
+    expect(registry.collections.post.admin.actions).toEqual([
+      { type: "route", route: "site_settings" },
       { type: "create" },
     ])
-    expect(registry.collections.tag.admin.actions).toEqual([{ type: "create" }])
+    expect(registry.collections.post_tag.admin.actions).toEqual([
+      { type: "create" },
+    ])
   })
 
   it("lists a singleton's route's children, which stand under its sections", () => {
     const registry = prepareRegistry(
       buildConfigWithRoutes([
-        { slug: "recipe", collections: ["recipe"] },
+        { slug: "post", collections: ["post"] },
         {
-          slug: "settings",
-          collections: ["settings"],
-          children: [{ slug: "tag", collections: ["tag"] }],
+          slug: "site_settings",
+          collections: ["site_settings"],
+          children: [{ slug: "post_tag", collections: ["post_tag"] }],
         },
-        { slug: "links", collections: ["settings_link"] },
+        { slug: "links", collections: ["menu_link"] },
       ])
     )
 
     expect(
-      registry.routes.find(({ slug }) => slug === "settings")?.children
-    ).toEqual(["tag"])
+      registry.routes.find(({ slug }) => slug === "site_settings")?.children
+    ).toEqual(["post_tag"])
   })
 
   it("runs a routes function once, on a copy of the default", () => {
     const routes = jest.fn(({ defaultRoutes }: { defaultRoutes: Route[] }) => {
-      defaultRoutes[0].collections.push("tag")
+      defaultRoutes[0].collections.push("post_tag")
 
       return [...defaultRoutes].reverse().map((route) => ({
         ...route,
         collections: route.collections.filter(
-          (entry, index) => index === 0 || entry !== "tag"
+          (entry, index) => index === 0 || entry !== "post_tag"
         ),
       }))
     })
@@ -277,30 +311,30 @@ describe("prepareRoutes", () => {
 
     expect(routes).toHaveBeenCalledTimes(1)
     expect(registry.routes.map(({ slug }) => slug)).toEqual([
-      "settings_link",
-      "settings",
-      "tag",
-      "recipe",
+      "menu_link",
+      "site_settings",
+      "post_tag",
+      "post",
     ])
   })
 
   it("keeps a singleton's sections in their order, each in its column", () => {
-    const config = addSettingsSections(buildConfigWithRoutes(), [
-      { key: "note", label: "Note", fields: ["featured_note"] },
+    const config = addSiteSettingsSections(buildConfigWithRoutes(), [
+      { key: "announcement", label: "Announcement", fields: ["announcement"] },
       {
         key: "title",
         label: "Title",
-        fields: ["title", "featured_recipe_id"],
+        fields: ["title", "featured_post_id"],
         position: "side",
       },
     ])
 
     expect(
-      prepareRegistry(config).collections.settings.admin.sections.map(
+      prepareRegistry(config).collections.site_settings.admin.sections.map(
         ({ key, position }) => [key, position]
       )
     ).toEqual([
-      ["note", "main"],
+      ["announcement", "main"],
       ["title", "side"],
     ])
   })
@@ -308,34 +342,31 @@ describe("prepareRoutes", () => {
   it.each<[string, () => Config, string]>([
     [
       "a route list that is no list",
-      () => buildConfigWithRoutes((() => "recipe") as unknown as () => Route[]),
+      () => buildConfigWithRoutes((() => "post") as unknown as () => Route[]),
       'admin "routes" must be a list of routes',
     ],
     [
       "a route without a slug",
       () =>
-        buildConfigWithRoutes([
-          { collections: ["recipe"] } as unknown as Route,
-        ]),
+        buildConfigWithRoutes([{ collections: ["post"] } as unknown as Route]),
       'admin "routes": a route needs a "slug" of text',
     ],
     [
       "a slug not snake_case",
-      () =>
-        buildConfigWithRoutes([{ slug: "Recipes", collections: ["recipe"] }]),
-      'admin "routes": route "Recipes": not snake_case, or repeated',
+      () => buildConfigWithRoutes([{ slug: "Posts", collections: ["post"] }]),
+      'admin "routes": route "Posts": not snake_case, or repeated',
     ],
     [
       "a slug twice in the tree",
       () =>
         buildConfigWithRoutes([
           {
-            slug: "recipes",
-            collections: ["recipe"],
-            children: [{ slug: "recipes", collections: ["tag"] }],
+            slug: "posts",
+            collections: ["post"],
+            children: [{ slug: "posts", collections: ["post_tag"] }],
           },
         ]),
-      'admin "routes" route "recipes" children: route "recipes": not snake_case, or repeated',
+      'admin "routes" route "posts" children: route "posts": not snake_case, or repeated',
     ],
     [
       "a route naming no collection",
@@ -346,15 +377,15 @@ describe("prepareRoutes", () => {
       "a collection on two routes",
       () =>
         buildConfigWithRoutes([
-          { slug: "recipes", collections: ["recipe"] },
-          { slug: "cooking", collections: ["recipe"] },
+          { slug: "posts", collections: ["post"] },
+          { slug: "writing", collections: ["post"] },
         ]),
-      '"recipe" is on two routes; its documents have one address',
+      '"post" is on two routes; its documents have one address',
     ],
     [
       "a route without collections",
-      () => buildConfigWithRoutes([{ slug: "recipe" } as Route]),
-      'admin "routes": route "recipe" "collections" must be a list of one collection at least',
+      () => buildConfigWithRoutes([{ slug: "post" } as Route]),
+      'admin "routes": route "post" "collections" must be a list of one collection at least',
     ],
     [
       "a route of no collections",
@@ -368,8 +399,11 @@ describe("prepareRoutes", () => {
       "a route of several collections without a label",
       () =>
         buildConfigWithRoutes([
-          { slug: "site", collections: ["recipe", "tag"] },
-          { slug: "settings", collections: ["settings", "settings_link"] },
+          { slug: "site", collections: ["post", "post_tag"] },
+          {
+            slug: "site_settings",
+            collections: ["site_settings", "menu_link"],
+          },
         ]),
       'admin "routes" route "site" needs a "label", as it shows several collections',
     ],
@@ -377,26 +411,26 @@ describe("prepareRoutes", () => {
       "a collection twice on one route",
       () =>
         buildConfigWithRoutes([
-          { slug: "site", label: "Site", collections: ["recipe", "recipe"] },
+          { slug: "site", label: "Site", collections: ["post", "post"] },
         ]),
-      '"recipe" is on two routes; its documents have one address',
+      '"post" is on two routes; its documents have one address',
     ],
     [
       "a singleton's entry with a list's key",
       () =>
         buildConfigWithRoutes([
-          { slug: "recipe", collections: ["recipe"] },
+          { slug: "post", collections: ["post"] },
           {
             slug: "site",
             label: "Site",
             collections: [
-              { collection: "settings", label: "Settings", pageSize: 5 },
-              "tag",
-              "settings_link",
+              { collection: "site_settings", label: "Settings", pageSize: 5 },
+              "post_tag",
+              "menu_link",
             ],
           },
         ]),
-      'route "site" collection "settings" is a singleton, whose sections keep their own columns and headings and which has no table: leave label, pageSize out',
+      'route "site" collection "site_settings" is a singleton, whose sections keep their own columns and headings and which has no table: leave label, pageSize out',
     ],
     [
       "a list's entry in an unknown column",
@@ -406,14 +440,14 @@ describe("prepareRoutes", () => {
             slug: "site",
             label: "Site",
             collections: [
-              { collection: "recipe", position: "top" as "main" },
-              "tag",
-              "settings",
-              "settings_link",
+              { collection: "post", position: "top" as "main" },
+              "post_tag",
+              "site_settings",
+              "menu_link",
             ],
           },
         ]),
-      'route "site" collection "recipe" "position" must be main or side',
+      'route "site" collection "post" "position" must be main or side',
     ],
     [
       "a list's entry whose table names no field",
@@ -423,31 +457,31 @@ describe("prepareRoutes", () => {
             slug: "site",
             label: "Site",
             collections: [
-              { collection: "recipe", columns: [{ field: "nope" }] },
-              "tag",
-              "settings",
-              "settings_link",
+              { collection: "post", columns: [{ field: "nope" }] },
+              "post_tag",
+              "site_settings",
+              "menu_link",
             ],
           },
         ]),
-      'route "site" collection "recipe": table column [0] "field" "nope" is not a field',
+      'route "site" collection "post": table column [0] "field" "nope" is not a field',
     ],
     [
       "a list's entry whose columns leave out the collection's first order",
       () =>
         buildConfigWithRoutes([
-          { slug: "recipe", collections: ["recipe"] },
-          { slug: "tag", collections: ["tag"] },
+          { slug: "post", collections: ["post"] },
+          { slug: "post_tag", collections: ["post_tag"] },
           {
-            slug: "settings",
+            slug: "site_settings",
             label: "Settings",
             collections: [
-              "settings",
-              { collection: "settings_link", columns: [{ field: "url" }] },
+              "site_settings",
+              { collection: "menu_link", columns: [{ field: "url" }] },
             ],
           },
         ]),
-      'collection "settings_link": table defaultSort "label" is no sortable column of the table',
+      'collection "menu_link": table defaultSort "label" is no sortable column of the table',
     ],
     [
       "a key two collections of a page share",
@@ -457,37 +491,37 @@ describe("prepareRoutes", () => {
             slug: "site",
             label: "Site",
             collections: [
-              { collection: "recipe", key: "tag" },
-              "tag",
-              "settings",
-              "settings_link",
+              { collection: "post", key: "post_tag" },
+              "post_tag",
+              "site_settings",
+              "menu_link",
             ],
           },
         ]),
-      'route "site" collection "tag" takes the key "tag", which another collection of the page has',
+      'route "site" collection "post_tag" takes the key "post_tag", which another collection of the page has',
     ],
     [
       "a collection on no route",
       () =>
         buildConfigWithRoutes([
-          { slug: "recipe", collections: ["recipe"] },
-          { slug: "settings", collections: ["settings"] },
-          { slug: "links", collections: ["settings_link"] },
+          { slug: "post", collections: ["post"] },
+          { slug: "site_settings", collections: ["site_settings"] },
+          { slug: "links", collections: ["menu_link"] },
         ]),
-      'admin "routes": "tag" stands on no route, so the Admin cannot reach it',
+      'admin "routes": "post_tag" stands on no route, so the Admin cannot reach it',
     ],
     [
       "a section naming another collection, as table sections did",
       () =>
-        addSettingsSections(buildConfigWithRoutes(), [
-          SETTINGS_MAIN,
+        addSiteSettingsSections(buildConfigWithRoutes(), [
+          SITE_SETTINGS_MAIN,
           {
             type: "table",
-            collection: "settings_link",
+            collection: "menu_link",
             label: "Links",
           } as unknown as LayoutSectionConfig,
         ]),
-      'collection "settings": admin section [1] lays out its own fields alone: show another collection\'s table on a route',
+      'collection "site_settings": admin section [1] lays out its own fields alone: show another collection\'s table on a route',
     ],
   ])("refuses %s", (_name, build, message) => {
     expect(findRegistryError(build())).toContain(message)
@@ -498,8 +532,8 @@ describe("prepareRoutes", () => {
       "missing",
       [
         {
-          label: "Settings",
-          fields: ["title", "featured_note", "featured_recipe_id"],
+          label: "Site settings",
+          fields: ["title", "announcement", "featured_post_id"],
         } as LayoutSectionConfig,
       ],
       'admin section [0] needs a "key" of text',
@@ -510,15 +544,17 @@ describe("prepareRoutes", () => {
         { key: "main", label: "Title", fields: ["title"] },
         {
           key: "main",
-          label: "Note",
-          fields: ["featured_note", "featured_recipe_id"],
+          label: "Announcement",
+          fields: ["announcement", "featured_post_id"],
         },
       ],
       'admin section key "main" is taken by another section',
     ],
   ])("refuses a section key that is %s", (_name, sections, message) => {
     expect(
-      findRegistryError(addSettingsSections(buildConfigWithRoutes(), sections))
+      findRegistryError(
+        addSiteSettingsSections(buildConfigWithRoutes(), sections)
+      )
     ).toContain(message)
   })
 })

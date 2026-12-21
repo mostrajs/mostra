@@ -29,11 +29,11 @@ type CreatedIds = { key: string; ids: string[] }[]
  * @returns The service, which returns each created row as given.
  */
 const createTestModuleService = () => ({
-  createTestRecipes: jest.fn(async (rows: Record<string, unknown>[]) =>
+  createTestPosts: jest.fn(async (rows: Record<string, unknown>[]) =>
     rows.map((row) => ({ ...row, mostra_status: "draft" }))
   ),
-  deleteTestRecipes: jest.fn(async (_ids: string[]) => undefined),
-  createTestSections: jest.fn(async (rows: Record<string, unknown>[]) => rows),
+  deleteTestPosts: jest.fn(async (_ids: string[]) => undefined),
+  createTestAreas: jest.fn(async (rows: Record<string, unknown>[]) => rows),
 })
 
 /**
@@ -99,8 +99,8 @@ const catchFailure = async (call: Promise<unknown>) => {
 
 const CREATE: DocumentWrite["create"] = [
   {
-    key: "TestRecipe",
-    rows: [{ id: "trec_1", title: "Soup", notes: "Simmer" }],
+    key: "TestPost",
+    rows: [{ id: "tpost_1", title: "Soup", notes: "Simmer" }],
   },
 ]
 
@@ -110,11 +110,11 @@ describe("createCmsDocumentContentStep", () => {
     const { invoke } = getInvokeAndCompensate()
 
     await invoke(
-      { collection: "recipe", create: CREATE },
+      { collection: "post", create: CREATE },
       { container: buildContainer(service) }
     )
 
-    expect(service.createTestRecipes).toHaveBeenCalledWith(CREATE[0].rows)
+    expect(service.createTestPosts).toHaveBeenCalledWith(CREATE[0].rows)
   })
 
   it("deletes exactly what the run created during compensation", async () => {
@@ -122,7 +122,7 @@ describe("createCmsDocumentContentStep", () => {
     const { invoke, compensate } = getInvokeAndCompensate()
 
     const response = await invoke(
-      { collection: "recipe", create: CREATE },
+      { collection: "post", create: CREATE },
       { container: buildContainer(service) }
     )
     await compensate(response.compensateInput, {
@@ -130,9 +130,9 @@ describe("createCmsDocumentContentStep", () => {
     })
 
     expect(response.compensateInput).toEqual([
-      { key: "TestRecipe", ids: ["trec_1"] },
+      { key: "TestPost", ids: ["tpost_1"] },
     ])
-    expect(service.deleteTestRecipes).toHaveBeenCalledWith(["trec_1"])
+    expect(service.deleteTestPosts).toHaveBeenCalledWith(["tpost_1"])
   })
 
   it("does nothing during compensation when the run wrote nothing", async () => {
@@ -141,21 +141,21 @@ describe("createCmsDocumentContentStep", () => {
 
     await compensate(undefined, { container: buildContainer(service) })
 
-    expect(service.deleteTestRecipes).not.toHaveBeenCalled()
+    expect(service.deleteTestPosts).not.toHaveBeenCalled()
   })
 
   it("answers a permanent failure holding the calls made when a later call fails", async () => {
     const service = createTestModuleService()
-    service.createTestSections.mockRejectedValueOnce(new Error("Lost"))
+    service.createTestAreas.mockRejectedValueOnce(new Error("Lost"))
     const { invoke } = getInvokeAndCompensate()
 
     const error = await catchFailure(
       invoke(
         {
-          collection: "recipe",
+          collection: "post",
           create: [
             ...CREATE,
-            { key: "TestSection", rows: [{ id: "tsec_1", name: "sections" }] },
+            { key: "TestArea", rows: [{ id: "tarea_1", name: "sections" }] },
           ],
         },
         { container: buildContainer(service) }
@@ -164,19 +164,19 @@ describe("createCmsDocumentContentStep", () => {
 
     expect(error.message).toBe("Lost")
     expect(error.getStepResponse().output).toEqual([
-      { key: "TestRecipe", ids: ["trec_1"] },
+      { key: "TestPost", ids: ["tpost_1"] },
     ])
   })
 
   it("throws a first call's error as it is", async () => {
     const service = createTestModuleService()
     const failure = new Error("Lost")
-    service.createTestRecipes.mockRejectedValueOnce(failure)
+    service.createTestPosts.mockRejectedValueOnce(failure)
     const { invoke } = getInvokeAndCompensate()
 
     await expect(
       invoke(
-        { collection: "recipe", create: CREATE },
+        { collection: "post", create: CREATE },
         { container: buildContainer(service) }
       )
     ).rejects.toBe(failure)

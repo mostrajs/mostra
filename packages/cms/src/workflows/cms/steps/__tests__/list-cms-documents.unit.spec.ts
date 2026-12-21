@@ -32,7 +32,7 @@ type GraphInput = {
  * @returns The document.
  */
 const buildDocument = (overrides: Partial<DocumentRow> = {}): DocumentRow => ({
-  id: "trec_1",
+  id: "tpost_1",
   mostra_status: "draft",
   updated_at: "2026-11-09T10:00:00.000Z",
   title: "Soup",
@@ -61,7 +61,7 @@ const createQuery = (
 /**
  * Runs the step with a container holding the CMS module and Query.
  *
- * @param input - The step's input, over the recipe collection unless it says otherwise.
+ * @param input - The step's input, over the post collection unless it says otherwise.
  * @param query - Query.
  * @returns The step's output.
  */
@@ -87,7 +87,7 @@ const runStep = async (
   ) => Promise<{ output: ListCmsDocumentsOutput }>
 
   const response = await invoke(
-    { collection: "recipe", limit: 20, offset: 0, ...input },
+    { collection: "post", limit: 20, offset: 0, ...input },
     { container }
   )
 
@@ -96,7 +96,7 @@ const runStep = async (
 
 describe("listCmsDocumentsStep", () => {
   it("returns the page of documents with the total count", async () => {
-    const documents = [buildDocument(), buildDocument({ id: "trec_2" })]
+    const documents = [buildDocument(), buildDocument({ id: "tpost_2" })]
 
     const result = await runStep({}, createQuery(documents, 7))
 
@@ -110,7 +110,7 @@ describe("listCmsDocumentsStep", () => {
 
     expect(query.graph).toHaveBeenCalledWith(
       {
-        entity: "test_recipe",
+        entity: "test_post",
         fields: ["*"],
         filters: {},
         pagination: { skip: 0, take: 20, order: { updated_at: "DESC" } },
@@ -123,12 +123,15 @@ describe("listCmsDocumentsStep", () => {
     const query = createQuery()
 
     await runStep(
-      { filters: { vegan: true, mostra_status: "draft" }, status: "published" },
+      {
+        filters: { featured: true, mostra_status: "draft" },
+        status: "published",
+      },
       query
     )
 
     expect(query.graph.mock.calls[0][0].filters).toEqual({
-      vegan: true,
+      featured: true,
       mostra_status: "published",
     })
   })
@@ -139,20 +142,20 @@ describe("listCmsDocumentsStep", () => {
     await runStep(
       {
         filters: {
-          status: "tested",
-          related_recipe_id: ["trec_1", "trec_2"],
-          labels: ["quick", "cheap"],
-          tag_ids: "ttag_1",
+          status: "reviewed",
+          related_post_id: ["tpost_1", "tpost_2"],
+          keywords: ["quick", "cheap"],
+          tag_ids: "tptag_1",
         },
       },
       query
     )
 
     expect(query.graph.mock.calls[0][0].filters).toEqual({
-      status: { $in: ["tested"] },
-      related_recipe_id: { $in: ["trec_1", "trec_2"] },
-      labels: { $overlap: ["quick", "cheap"] },
-      tags: { id: { $in: ["ttag_1"] } },
+      status: { $in: ["reviewed"] },
+      related_post_id: { $in: ["tpost_1", "tpost_2"] },
+      keywords: { $overlap: ["quick", "cheap"] },
+      tags: { id: { $in: ["tptag_1"] } },
     })
   })
 
@@ -163,7 +166,7 @@ describe("listCmsDocumentsStep", () => {
       {
         filters: {
           $or: [
-            { related_recipe: { vegan: true, mostra_status: "draft" } },
+            { related_post: { featured: true, mostra_status: "draft" } },
             { tags: { id: { $exists: true } } },
           ],
         },
@@ -174,8 +177,8 @@ describe("listCmsDocumentsStep", () => {
     expect(query.graph.mock.calls[0][0].filters).toEqual({
       $or: [
         {
-          related_recipe: {
-            vegan: true,
+          related_post: {
+            featured: true,
             mostra_status: "published",
             deleted_at: null,
           },
@@ -225,7 +228,7 @@ describe("listCmsDocumentsStep", () => {
     expect(query.graph.mock.calls[0][0].pagination.order).toEqual(expected)
   })
 
-  it.each(["extra", "labels", "nope", "summary"])(
+  it.each(["extra", "keywords", "nope", "body"])(
     "refuses to order by %s, which is not a scalar column or holds rich text",
     async (order) => {
       const query = createQuery()
@@ -245,7 +248,7 @@ describe("listCmsDocumentsStep", () => {
     expect(query.graph.mock.calls[0][1]).toEqual({
       cache: {
         enable: true,
-        tags: ["TestRecipe:list:*"],
+        tags: ["TestPost:list:*"],
         computeAutomaticTags: true,
       },
     })
@@ -264,15 +267,15 @@ describe("listCmsDocumentsStep", () => {
       buildDocument({
         mostra_areas: [
           {
-            id: "tsec_1",
+            id: "tarea_1",
             mostra_name: "sections",
             mostra_parent_id: null,
-            steps: [
+            card_grids: [
               {
-                id: "tstep_1",
+                id: "tcgrid_1",
                 mostra_rank: 0,
-                mostra_area_id: "tsec_1",
-                heading: "Cut",
+                mostra_area_id: "tarea_1",
+                title: "Cut",
               },
             ],
           },
@@ -281,15 +284,18 @@ describe("listCmsDocumentsStep", () => {
     ])
 
     const result = await runStep(
-      { fields: ["title", "sections.step.heading"] },
+      { fields: ["title", "sections.card_grid.title"] },
       query
     )
 
     expect(query.graph.mock.calls[0][0].fields).toEqual(
-      expect.arrayContaining(["title", "mostra_areas.steps.heading"])
+      expect.arrayContaining(["title", "mostra_areas.card_grids.title"])
     )
     expect(result.documents[0].sections).toEqual([
-      expect.objectContaining({ id: "tstep_1", mostra_block_type: "step" }),
+      expect.objectContaining({
+        id: "tcgrid_1",
+        mostra_block_type: "card_grid",
+      }),
     ])
   })
 
@@ -310,8 +316,8 @@ describe("listCmsDocumentsStep", () => {
 
   it("keeps the rows of a relation the fields name, beside its key of ids", async () => {
     const tags = [
-      { id: "ttag_2", name: "Stew" },
-      { id: "ttag_1", name: "Soup" },
+      { id: "tptag_2", name: "Stew" },
+      { id: "tptag_1", name: "Soup" },
     ]
 
     const result = await runStep(
@@ -320,7 +326,7 @@ describe("listCmsDocumentsStep", () => {
     )
 
     expect(result.documents[0]).toMatchObject({
-      tag_ids: ["ttag_1", "ttag_2"],
+      tag_ids: ["tptag_1", "tptag_2"],
       tags,
     })
   })

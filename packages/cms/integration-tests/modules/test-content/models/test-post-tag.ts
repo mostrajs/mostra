@@ -1,9 +1,9 @@
 import { model } from "@medusajs/framework/utils"
-import { TestRecipe } from "./test-recipe"
+import { TestPost } from "./test-post"
 
-export const TestTag = model
-  .define("test_tag", {
-    id: model.id({ prefix: "ttag" }).primaryKey(),
+export const TestPostTag = model
+  .define("test_post_tag", {
+    id: model.id({ prefix: "tptag" }).primaryKey(),
     name: model.text().searchable(),
     slug: model.text().nullable(),
     description: model.text().nullable(),
@@ -11,11 +11,11 @@ export const TestTag = model
     mostra_published_at: model.dateTime().nullable(),
     mostra_created_by: model.text().nullable(),
     mostra_updated_by: model.text().nullable(),
-    recipes: model.manyToMany(() => TestRecipe, { mappedBy: "tags" }),
+    posts: model.manyToMany(() => TestPost, { mappedBy: "tags" }),
   })
   .indexes([
     {
-      name: "IDX_test_tag_slug_unique",
+      name: "IDX_test_post_tag_slug_unique",
       on: ["slug"],
       unique: true,
       where: "deleted_at IS NULL",

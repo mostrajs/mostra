@@ -11,14 +11,14 @@ test.describe(
     test("a changed field is sent with the rest of its section", async ({
       page,
     }) => {
-      await createDocument(page.request, "settings_link", {
+      await createDocument(page.request, "menu_link", {
         label: "Help center",
         url: "https://example.com/help",
       })
       const drawer = page.getByRole("dialog")
 
       await test.step("open the row's drawer", async () => {
-        await page.goto("/app/cms/settings")
+        await page.goto("/app/cms/site_settings")
         await page
           .getByRole("cell", { name: "Help center", exact: true })
           .click()

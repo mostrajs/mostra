@@ -20,22 +20,22 @@ test.describe(
     test("the fields and the blocks are locked while a save runs", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Pho",
         notes: "Char the onion",
-        status: "tested",
+        status: "reviewed",
       })
-      const title = page.getByRole("textbox", { name: /^Title/ })
-      const headings = page.getByRole("textbox", { name: /^Heading/ })
+      const title = page.locator('[name="document.title"]')
+      const cardGridTitles = page.locator('[name^="document.sections."][name$=".title"]')
       const addBlock = page.getByRole("button", { name: "Add block" }).last()
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
       const openGate = await addRequestGate(page, "POST")
 
       await test.step("add two blocks", async () => {
         for (const [index, text] of ["Boil", "Serve"].entries()) {
           await addBlock.click()
-          await page.getByRole("menuitem", { name: "Step" }).click()
-          await headings.nth(index).fill(text)
+          await page.getByRole("menuitem", { name: "Card grid" }).click()
+          await cardGridTitles.nth(index).fill(text)
         }
       })
 
@@ -45,7 +45,7 @@ test.describe(
 
         await sent
         await expect(title).toBeDisabled()
-        await expect(headings.first()).toBeDisabled()
+        await expect(cardGridTitles.first()).toBeDisabled()
         await expect(addBlock).toBeDisabled()
         await openBlockMenu(page, 0)
         await expect(
@@ -62,12 +62,12 @@ test.describe(
       await test.step("the form is open again, and a toast says it is saved", async () => {
         await expect(page.getByText("Changes saved")).toBeVisible()
         await expect(title).toBeEnabled()
-        await expect(headings.first()).toBeEnabled()
+        await expect(cardGridTitles.first()).toBeEnabled()
         await expect(addBlock).toBeEnabled()
       })
 
       await test.step("move a block, and each one is saved under its own id", async () => {
-        const { document } = await getDocument(page.request, "recipe", id)
+        const { document } = await getDocument(page.request, "post", id)
         const [boil, serve] = document.sections as { id: string }[]
 
         await openBlockMenu(page, 0)
@@ -75,8 +75,8 @@ test.describe(
 
         expect(await saveDocument(page)).toMatchObject({
           sections: [
-            { id: serve.id, heading: "Serve" },
-            { id: boil.id, heading: "Boil" },
+            { id: serve.id, title: "Serve" },
+            { id: boil.id, title: "Boil" },
           ],
         })
       })
@@ -85,11 +85,11 @@ test.describe(
     test("a rich text is locked in its place while a save runs", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Borscht",
         notes: "Grate the beets",
-        status: "tested",
-        summary: {
+        status: "reviewed",
+        body: {
           root: {
             type: "root",
             children: [
@@ -103,89 +103,89 @@ test.describe(
           },
         },
       })
-      const summary = page.getByRole("textbox", { name: /^Summary/ })
-      const text = summary.getByText("Serve with cream")
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      const body = page.getByRole("textbox", { name: /^Body/ })
+      const text = body.getByText("Serve with cream")
+      await page.goto(`/app/cms/post/post/${id}`)
       await page.getByRole("textbox", { name: /^Title/ }).fill("Cold borscht")
-      await expect(summary).toBeEditable()
+      await expect(body).toBeEditable()
       const place = await text.boundingBox()
       const openGate = await addRequestGate(page, "POST")
 
       await test.step("save, and the text cannot be edited and does not move", async () => {
         const save = saveDocument(page)
 
-        await expect(summary).toHaveAttribute("contenteditable", "false")
+        await expect(body).toHaveAttribute("contenteditable", "false")
         expect(await text.boundingBox()).toEqual(place)
         openGate()
         await save
       })
 
       await test.step("the text can be edited again", async () => {
-        await expect(summary).toHaveAttribute("contenteditable", "true")
+        await expect(body).toHaveAttribute("contenteditable", "true")
       })
     })
 
     test("a combobox keeps its values while a save runs", async ({ page }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Laksa",
         notes: "Toast the paste",
-        status: "tested",
-        cover: "bowl",
-        labels: ["spicy"],
+        status: "reviewed",
+        cover: "news",
+        keywords: ["beginners"],
       })
-      const dish = getComboboxBox(page, "Serving dish")
-      const taste = getComboboxBox(page, "Taste")
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
-      await expect(dish.getByRole("button")).toHaveCount(2)
+      const topic = getComboboxBox(page, "Topic")
+      const audience = getComboboxBox(page, "Audience")
+      await page.goto(`/app/cms/post/post/${id}`)
+      await expect(topic.getByRole("button")).toHaveCount(2)
       await page.getByRole("textbox", { name: /^Title/ }).fill("Curry laksa")
       const openGate = await addRequestGate(page, "POST")
       const save = saveDocument(page)
 
       await test.step("one value cannot be cleared, and a pick does not change it", async () => {
         await expect(
-          page.getByRole("combobox", { name: "Serving dish" })
+          page.getByRole("combobox", { name: "Topic" })
         ).toBeDisabled()
-        await expect(dish.getByRole("button")).toHaveCount(1)
-        await dish.getByRole("button").last().click()
-        await page.getByRole("option", { name: "Plate" }).click()
-        await expect(dish).toHaveText("Bowl")
+        await expect(topic.getByRole("button")).toHaveCount(1)
+        await topic.getByRole("button").last().click()
+        await page.getByRole("option", { name: "Guides" }).click()
+        await expect(topic).toHaveText("News")
       })
 
       await test.step("several values cannot be removed or added", async () => {
         await expect(
-          page.getByRole("combobox", { name: "Taste" })
+          page.getByRole("combobox", { name: "Audience" })
         ).toBeDisabled()
-        await taste.getByRole("button").first().click()
-        await expect(taste).toHaveText("Spicy")
-        await taste.getByRole("button").last().click()
-        await page.getByRole("option", { name: "Sour" }).click()
+        await audience.getByRole("button").first().click()
+        await expect(audience).toHaveText("Beginners")
+        await audience.getByRole("button").last().click()
+        await page.getByRole("option", { name: "Experts" }).click()
         await page.keyboard.press("Escape")
-        await expect(taste).toHaveText("Spicy")
+        await expect(audience).toHaveText("Beginners")
       })
 
       await test.step("after the save nothing is changed, and the value can be cleared", async () => {
         openGate()
         await save
-        await expect(dish.getByRole("button")).toHaveCount(2)
-        await expect(dish).toHaveText("Bowl")
-        await expect(taste).toHaveText("Spicy")
+        await expect(topic.getByRole("button")).toHaveCount(2)
+        await expect(topic).toHaveText("News")
+        await expect(audience).toHaveText("Beginners")
         await expect(
           page.getByRole("button", { name: "Save", exact: true })
         ).toBeDisabled()
-        await dish.getByRole("button").first().click()
+        await topic.getByRole("button").first().click()
 
         expect(await saveDocument(page)).toMatchObject({ cover: null })
       })
     })
 
     test("a drawer is locked while its save runs", async ({ page }) => {
-      await createDocument(page.request, "settings_link", {
+      await createDocument(page.request, "menu_link", {
         label: "Opening hours",
         url: "https://example.com/hours",
       })
       const drawer = page.getByRole("dialog")
       const label = drawer.getByRole("textbox", { name: /^Label/ })
-      await page.goto("/app/cms/settings")
+      await page.goto("/app/cms/site_settings")
       await page
         .getByRole("cell", { name: "Opening hours", exact: true })
         .click()
@@ -214,7 +214,7 @@ test.describe(
     }) => {
       const modal = page.getByRole("dialog")
       const label = modal.getByRole("textbox", { name: /^Label/ })
-      await page.goto("/app/cms/settings/tables/settings_link/create")
+      await page.goto("/app/cms/site_settings/tables/menu_link/create")
       await label.fill("Careers")
       const openGate = await addRequestGate(page, "POST")
 
@@ -235,20 +235,20 @@ test.describe(
     test("a toast shows that a discard runs, and then its result", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Hummus",
         notes: "Peel the chickpeas",
-        status: "tested",
+        status: "reviewed",
       })
-      await publishDocument(page.request, "recipe", id, 1)
-      await updateDocument(page.request, "recipe", id, {
+      await publishDocument(page.request, "post", id, 1)
+      await updateDocument(page.request, "post", id, {
         title: "Beet hummus",
         notes: "Peel the chickpeas",
         mostra_base_version: 2,
       })
       const title = page.getByRole("textbox", { name: /^Title/ })
       const running = page.getByText("Discarding changes", { exact: true })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
       const openGate = await addRequestGate(page, "POST", ACTION_PATH)
 
       await test.step("discard the draft, and the form is locked", async () => {
@@ -276,13 +276,13 @@ test.describe(
     test("the toast of a delete gives its result also when the editor left the page", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Burnt toast",
         notes: "Do not repeat",
-        status: "tested",
+        status: "reviewed",
       })
       const running = page.getByText("Deleting the document", { exact: true })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
       const openGate = await addRequestGate(page, "DELETE")
 
       await test.step("delete the document, and the form is locked", async () => {

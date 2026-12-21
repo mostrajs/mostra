@@ -40,13 +40,13 @@ const runStep = async (collection: string) => {
 
 describe("validateCmsDraftsStep", () => {
   it("passes a collection with drafts", async () => {
-    await expect(runStep("recipe")).resolves.toMatchObject({
+    await expect(runStep("post")).resolves.toMatchObject({
       output: undefined,
     })
   })
 
   it("refuses a collection without drafts", async () => {
-    await expect(runStep("tag")).rejects.toMatchObject({
+    await expect(runStep("post_tag")).rejects.toMatchObject({
       type: "not_allowed",
       message:
         "Drafts and versions are off for this collection, so changes go live when saved.",

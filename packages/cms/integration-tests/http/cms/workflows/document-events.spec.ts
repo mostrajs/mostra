@@ -48,14 +48,14 @@ medusaIntegrationTestRunner({
         .map(({ name, data }) => ({ name, data }))
 
     /**
-     * Creates a draft recipe through its workflow, then forgets the events it emitted.
+     * Creates a draft post through its workflow, then forgets the events it emitted.
      *
      * @returns Its id, and its version's id and number.
      */
-    const createRecipe = async () => {
+    const createPost = async () => {
       const { result } = await createCmsDocumentWorkflow(getContainer()).run({
         input: {
-          collection: "recipe",
+          collection: "post",
           actor_id: "user_1",
           document: { title: "Bean stew", notes: "Simmer" },
         },
@@ -70,16 +70,16 @@ medusaIntegrationTestRunner({
     }
 
     /**
-     * Saves a recipe's title, then forgets the events it emitted.
+     * Saves a post's title, then forgets the events it emitted.
      *
-     * @param id - The recipe's id.
+     * @param id - The post's id.
      * @param baseVersion - The number of its latest version.
      * @returns The number of the version the save recorded.
      */
-    const saveRecipe = async (id: string, baseVersion: number) => {
+    const savePost = async (id: string, baseVersion: number) => {
       const { result } = await updateCmsDocumentWorkflow(getContainer()).run({
         input: {
-          collection: "recipe",
+          collection: "post",
           id,
           actor_id: "user_1",
           document: { title: "Bean soup" },
@@ -92,16 +92,16 @@ medusaIntegrationTestRunner({
     }
 
     /**
-     * Publishes a recipe's latest version, then forgets the events it emitted.
+     * Publishes a post's latest version, then forgets the events it emitted.
      *
-     * @param id - The recipe's id.
+     * @param id - The post's id.
      * @param baseVersion - The number of its latest version.
      * @returns The number of the published version.
      */
-    const publishRecipe = async (id: string, baseVersion: number) => {
+    const publishPost = async (id: string, baseVersion: number) => {
       const { result } = await publishCmsDocumentWorkflow(getContainer()).run({
         input: {
-          collection: "recipe",
+          collection: "post",
           id,
           actor_id: "user_1",
           base_version: baseVersion,
@@ -112,10 +112,10 @@ medusaIntegrationTestRunner({
       return result.latest_version!.version
     }
 
-    it("emits created with the draft's status when a recipe is created", async () => {
+    it("emits created with the draft's status when a post is created", async () => {
       const { result } = await createCmsDocumentWorkflow(getContainer()).run({
         input: {
-          collection: "recipe",
+          collection: "post",
           actor_id: "user_1",
           document: { title: "Bean stew", notes: "Simmer" },
         },
@@ -125,7 +125,7 @@ medusaIntegrationTestRunner({
         {
           name: DocumentEvents.DOCUMENT_CREATED,
           data: {
-            collection: "recipe",
+            collection: "post",
             id: result.document.id,
             status: "draft",
           },
@@ -134,15 +134,15 @@ medusaIntegrationTestRunner({
     })
 
     it("emits updated with save when a draft is saved", async () => {
-      const recipe = await createRecipe()
+      const post = await createPost()
 
       await updateCmsDocumentWorkflow(getContainer()).run({
         input: {
-          collection: "recipe",
-          id: recipe.id,
+          collection: "post",
+          id: post.id,
           actor_id: "user_1",
           document: { title: "Bean soup" },
-          base_version: recipe.version,
+          base_version: post.version,
         },
       })
 
@@ -150,8 +150,8 @@ medusaIntegrationTestRunner({
         {
           name: DocumentEvents.DOCUMENT_UPDATED,
           data: {
-            collection: "recipe",
-            id: recipe.id,
+            collection: "post",
+            id: post.id,
             action: "save",
             status: "draft",
           },
@@ -159,15 +159,15 @@ medusaIntegrationTestRunner({
       ])
     })
 
-    it("emits updated with publish when a recipe is published", async () => {
-      const recipe = await createRecipe()
+    it("emits updated with publish when a post is published", async () => {
+      const post = await createPost()
 
       await publishCmsDocumentWorkflow(getContainer()).run({
         input: {
-          collection: "recipe",
-          id: recipe.id,
+          collection: "post",
+          id: post.id,
           actor_id: "user_1",
-          base_version: recipe.version,
+          base_version: post.version,
         },
       })
 
@@ -175,8 +175,8 @@ medusaIntegrationTestRunner({
         {
           name: DocumentEvents.DOCUMENT_UPDATED,
           data: {
-            collection: "recipe",
-            id: recipe.id,
+            collection: "post",
+            id: post.id,
             action: "publish",
             status: "published",
           },
@@ -184,14 +184,14 @@ medusaIntegrationTestRunner({
       ])
     })
 
-    it("emits updated with save and the published status when a published recipe is saved", async () => {
-      const recipe = await createRecipe()
-      const published = await publishRecipe(recipe.id, recipe.version)
+    it("emits updated with save and the published status when a published post is saved", async () => {
+      const post = await createPost()
+      const published = await publishPost(post.id, post.version)
 
       await updateCmsDocumentWorkflow(getContainer()).run({
         input: {
-          collection: "recipe",
-          id: recipe.id,
+          collection: "post",
+          id: post.id,
           actor_id: "user_1",
           document: { title: "Bean soup" },
           base_version: published,
@@ -202,8 +202,8 @@ medusaIntegrationTestRunner({
         {
           name: DocumentEvents.DOCUMENT_UPDATED,
           data: {
-            collection: "recipe",
-            id: recipe.id,
+            collection: "post",
+            id: post.id,
             action: "save",
             status: "published",
           },
@@ -211,21 +211,21 @@ medusaIntegrationTestRunner({
       ])
     })
 
-    it("emits updated with discard when a published recipe's draft is discarded", async () => {
-      const recipe = await createRecipe()
-      const published = await publishRecipe(recipe.id, recipe.version)
-      const draft = await saveRecipe(recipe.id, published)
+    it("emits updated with discard when a published post's draft is discarded", async () => {
+      const post = await createPost()
+      const published = await publishPost(post.id, post.version)
+      const draft = await savePost(post.id, published)
 
       await discardCmsDocumentDraftWorkflow(getContainer()).run({
-        input: { collection: "recipe", id: recipe.id, base_version: draft },
+        input: { collection: "post", id: post.id, base_version: draft },
       })
 
       expect(listCmsEvents()).toEqual([
         {
           name: DocumentEvents.DOCUMENT_UPDATED,
           data: {
-            collection: "recipe",
-            id: recipe.id,
+            collection: "post",
+            id: post.id,
             action: "discard",
             status: "published",
           },
@@ -234,14 +234,14 @@ medusaIntegrationTestRunner({
     })
 
     it("emits one updated with restore when a version is restored", async () => {
-      const recipe = await createRecipe()
-      const saved = await saveRecipe(recipe.id, recipe.version)
+      const post = await createPost()
+      const saved = await savePost(post.id, post.version)
 
       await restoreCmsDocumentVersionWorkflow(getContainer()).run({
         input: {
-          collection: "recipe",
-          id: recipe.id,
-          version_id: recipe.versionId,
+          collection: "post",
+          id: post.id,
+          version_id: post.versionId,
           actor_id: "user_1",
           base_version: saved,
         },
@@ -251,8 +251,8 @@ medusaIntegrationTestRunner({
         {
           name: DocumentEvents.DOCUMENT_UPDATED,
           data: {
-            collection: "recipe",
-            id: recipe.id,
+            collection: "post",
+            id: post.id,
             action: "restore",
             status: "draft",
           },
@@ -260,20 +260,20 @@ medusaIntegrationTestRunner({
       ])
     })
 
-    it("emits updated with unpublish when a recipe is unpublished", async () => {
-      const recipe = await createRecipe()
-      await publishRecipe(recipe.id, recipe.version)
+    it("emits updated with unpublish when a post is unpublished", async () => {
+      const post = await createPost()
+      await publishPost(post.id, post.version)
 
       await unpublishCmsDocumentWorkflow(getContainer()).run({
-        input: { collection: "recipe", id: recipe.id, actor_id: "user_1" },
+        input: { collection: "post", id: post.id, actor_id: "user_1" },
       })
 
       expect(listCmsEvents()).toEqual([
         {
           name: DocumentEvents.DOCUMENT_UPDATED,
           data: {
-            collection: "recipe",
-            id: recipe.id,
+            collection: "post",
+            id: post.id,
             action: "unpublish",
             status: "draft",
           },
@@ -281,33 +281,33 @@ medusaIntegrationTestRunner({
       ])
     })
 
-    it("emits deleted when a recipe is deleted", async () => {
-      const recipe = await createRecipe()
+    it("emits deleted when a post is deleted", async () => {
+      const post = await createPost()
 
       await deleteCmsDocumentWorkflow(getContainer()).run({
-        input: { collection: "recipe", id: recipe.id },
+        input: { collection: "post", id: post.id },
       })
 
       expect(listCmsEvents()).toEqual([
         {
           name: DocumentEvents.DOCUMENT_DELETED,
-          data: { collection: "recipe", id: recipe.id },
+          data: { collection: "post", id: post.id },
         },
       ])
     })
 
     it("emits nothing when a save is refused", async () => {
-      const recipe = await createRecipe()
-      await saveRecipe(recipe.id, recipe.version)
+      const post = await createPost()
+      await savePost(post.id, post.version)
 
       await expect(
         updateCmsDocumentWorkflow(getContainer()).run({
           input: {
-            collection: "recipe",
-            id: recipe.id,
+            collection: "post",
+            id: post.id,
             actor_id: "user_1",
             document: { title: "Bean broth" },
-            base_version: recipe.version,
+            base_version: post.version,
           },
         })
       ).rejects.toMatchObject({ type: "not_allowed" })

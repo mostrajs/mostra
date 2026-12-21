@@ -22,136 +22,132 @@ const buildField = (name: string, kind: FieldKind, multiple?: true): Field => ({
 /** A collection with a filterable field of each kind, a `manyToMany` among them, and a title. */
 const COLLECTION = {
   fields: [
-    buildField("vegan", "boolean"),
-    buildField("related_recipe_id", "relationship"),
+    buildField("featured", "boolean"),
+    buildField("related_post_id", "relationship"),
     buildField("tag_ids", "relationship", true),
     buildField("status", "select"),
-    buildField("cuisine", "combobox"),
-    buildField("diets", "combobox", true),
-    buildField("labels", "text_list"),
-    buildField("cooked_at", "date"),
+    buildField("topic", "combobox"),
+    buildField("audiences", "combobox", true),
+    buildField("keywords", "text_list"),
+    buildField("published_on", "date"),
     { ...buildField("title", "text"), store: undefined },
   ],
   idsKeyRelations: { tag_ids: "tags" },
-  relations: { tags: { type: "manyToMany" as const, target: "tag" } },
+  relations: { tags: { type: "manyToMany" as const, target: "post_tag" } },
 }
 
-/** A tag with a filterable select, on the other side of the recipe's tags. */
+/** A tag with a filterable select, on the other side of the post's tags. */
 const TAG = {
   fields: [buildField("kind", "select")],
   idsKeyRelations: {},
-  relations: { recipes: { type: "manyToMany" as const, target: "recipe" } },
+  relations: { posts: { type: "manyToMany" as const, target: "post" } },
 }
 
 /** The collections a relation's object reaches. */
-const COLLECTIONS = { recipe: COLLECTION, tag: TAG }
+const COLLECTIONS = { post: COLLECTION, post_tag: TAG }
 
 describe("buildStoreFilters", () => {
   it.each<[string, Record<string, unknown>, Record<string, unknown>]>([
     [
       "a belongsTo's ids",
-      { related_recipe_id: ["trec_1", "trec_2"] },
-      { related_recipe_id: { $in: ["trec_1", "trec_2"] } },
+      { related_post_id: ["tpost_1", "tpost_2"] },
+      { related_post_id: { $in: ["tpost_1", "tpost_2"] } },
     ],
     [
       "a manyToMany's ids through its relation",
-      { tag_ids: ["ttag_1", "ttag_2"] },
-      { tags: { id: { $in: ["ttag_1", "ttag_2"] } } },
+      { tag_ids: ["tptag_1", "tptag_2"] },
+      { tags: { id: { $in: ["tptag_1", "tptag_2"] } } },
     ],
     [
       "a select's values",
-      { status: ["tested"] },
-      { status: { $in: ["tested"] } },
+      { status: ["reviewed"] },
+      { status: { $in: ["reviewed"] } },
     ],
-    [
-      "a combobox's values",
-      { cuisine: ["thai"] },
-      { cuisine: { $in: ["thai"] } },
-    ],
+    ["a combobox's values", { topic: ["news"] }, { topic: { $in: ["news"] } }],
     [
       "a multiple combobox's values",
-      { diets: ["vegan", "keto"] },
-      { diets: { $overlap: ["vegan", "keto"] } },
+      { audiences: ["editors", "readers"] },
+      { audiences: { $overlap: ["editors", "readers"] } },
     ],
     [
       "a text_list's values",
-      { labels: ["quick"] },
-      { labels: { $overlap: ["quick"] } },
+      { keywords: ["launch"] },
+      { keywords: { $overlap: ["launch"] } },
     ],
     [
       "a date's values",
-      { cooked_at: ["2026-11-01"] },
-      { cooked_at: { $in: ["2026-11-01"] } },
+      { published_on: ["2026-11-01"] },
+      { published_on: { $in: ["2026-11-01"] } },
     ],
   ])("turns %s into its operator", (_label, filters, expected) => {
-    expect(buildStoreFilters(COLLECTIONS, "recipe", filters)).toEqual(expected)
+    expect(buildStoreFilters(COLLECTIONS, "post", filters)).toEqual(expected)
   })
 
   it("takes one value as a list of one", () => {
     expect(
-      buildStoreFilters(COLLECTIONS, "recipe", {
-        tag_ids: "ttag_1",
-        status: "tested",
+      buildStoreFilters(COLLECTIONS, "post", {
+        tag_ids: "tptag_1",
+        status: "reviewed",
       })
     ).toEqual({
-      tags: { id: { $in: ["ttag_1"] } },
-      status: { $in: ["tested"] },
+      tags: { id: { $in: ["tptag_1"] } },
+      status: { $in: ["reviewed"] },
     })
   })
 
   it("passes a boolean, an operator of the caller's own and a key that is no filterable field as they are", () => {
     const filters = {
-      vegan: false,
+      featured: false,
       status: { $ne: "draft" },
-      title: "Soup",
-      id: ["trec_1"],
+      title: "Welcome",
+      id: ["tpost_1"],
     }
 
-    expect(buildStoreFilters(COLLECTIONS, "recipe", filters)).toEqual(filters)
+    expect(buildStoreFilters(COLLECTIONS, "post", filters)).toEqual(filters)
   })
 
   it("passes a date's operators as they are", () => {
     const filters = {
-      cooked_at: { $gte: "2026-11-01", $lt: "2026-12-01" },
+      published_on: { $gte: "2026-11-01", $lt: "2026-12-01" },
     }
 
-    expect(buildStoreFilters(COLLECTIONS, "recipe", filters)).toEqual(filters)
+    expect(buildStoreFilters(COLLECTIONS, "post", filters)).toEqual(filters)
   })
 
   it("builds each item of $and and $or as the top level", () => {
     expect(
-      buildStoreFilters(COLLECTIONS, "recipe", {
-        $or: [{ vegan: true }, { tag_ids: ["ttag_1"] }],
-        $and: [{ status: "tested" }],
+      buildStoreFilters(COLLECTIONS, "post", {
+        $or: [{ featured: true }, { tag_ids: ["tptag_1"] }],
+        $and: [{ status: "reviewed" }],
       })
     ).toEqual({
-      $or: [{ vegan: true }, { tags: { id: { $in: ["ttag_1"] } } }],
-      $and: [{ status: { $in: ["tested"] } }],
+      $or: [{ featured: true }, { tags: { id: { $in: ["tptag_1"] } } }],
+      $and: [{ status: { $in: ["reviewed"] } }],
     })
   })
 
   it("leaves out an item of $or that the schema emptied, and $or without an item", () => {
     expect(
-      buildStoreFilters(COLLECTIONS, "recipe", {
-        $or: [{}, { status: "tested" }],
+      buildStoreFilters(COLLECTIONS, "post", {
+        $or: [{}, { status: "reviewed" }],
         $and: [{}],
       })
-    ).toEqual({ $or: [{ status: { $in: ["tested"] } }] })
+    ).toEqual({ $or: [{ status: { $in: ["reviewed"] } }] })
   })
 
   it("builds a relation's object with its target's filters, its documents published and not deleted over the caller's value", () => {
     expect(
-      buildStoreFilters(COLLECTIONS, "recipe", {
+      buildStoreFilters(COLLECTIONS, "post", {
         tags: {
           id: { $exists: true },
-          kind: "diet",
+          kind: "series",
           mostra_status: "draft",
         },
       })
     ).toEqual({
       tags: {
         id: { $exists: true },
-        kind: { $in: ["diet"] },
+        kind: { $in: ["series"] },
         mostra_status: "published",
         deleted_at: null,
       },
@@ -160,34 +156,34 @@ describe("buildStoreFilters", () => {
 
   it("builds a relation's object inside $or", () => {
     expect(
-      buildStoreFilters(COLLECTIONS, "tag", {
-        $or: [{ recipes: { vegan: true } }, { kind: "diet" }],
+      buildStoreFilters(COLLECTIONS, "post_tag", {
+        $or: [{ posts: { featured: true } }, { kind: "series" }],
       })
     ).toEqual({
       $or: [
         {
-          recipes: {
-            vegan: true,
+          posts: {
+            featured: true,
             mostra_status: "published",
             deleted_at: null,
           },
         },
-        { kind: { $in: ["diet"] } },
+        { kind: { $in: ["series"] } },
       ],
     })
   })
 
   it("joins with $and a key of ids and the relation's object, which both filter the relation", () => {
     expect(
-      buildStoreFilters(COLLECTIONS, "recipe", {
-        tag_ids: ["ttag_1"],
+      buildStoreFilters(COLLECTIONS, "post", {
+        tag_ids: ["tptag_1"],
         tags: { id: { $exists: true } },
-        $and: [{ vegan: true }],
+        $and: [{ featured: true }],
       })
     ).toEqual({
-      tags: { id: { $in: ["ttag_1"] } },
+      tags: { id: { $in: ["tptag_1"] } },
       $and: [
-        { vegan: true },
+        { featured: true },
         {
           tags: {
             id: { $exists: true },
@@ -200,6 +196,6 @@ describe("buildStoreFilters", () => {
   })
 
   it("builds no filter from no values", () => {
-    expect(buildStoreFilters(COLLECTIONS, "recipe")).toEqual({})
+    expect(buildStoreFilters(COLLECTIONS, "post")).toEqual({})
   })
 })

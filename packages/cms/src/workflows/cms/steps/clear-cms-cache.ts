@@ -34,8 +34,8 @@ const listRowIds = (calls: RowCalls): unknown[] =>
  * `updated` or `deleted`. Every row has its id before the write, a new one included, and the
  * document's tag is among them, so a cached read of the document goes whatever block changed. The
  * collection's tag is added as it is, for a cached read that found nothing. So is the tag of each
- * collection with a relation to it, from `listRelatedCacheTags`: a cached read of a tag whose only recipe
- * was a draft holds no tag of the recipe, nor does a list filtered by a relation.
+ * collection with a relation to it, from `listRelatedCacheTags`: a cached read of a tag whose only post
+ * was a draft holds no tag of the post, nor does a list filtered by a relation.
  *
  * Without the Caching Module it does nothing. It has no compensation: after a rollback the next read
  * fills the cache again from what is stored.

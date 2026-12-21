@@ -1,10 +1,10 @@
 import { validateRouteEntryKey } from "../validate-route-entry-key"
 
-const WHERE = 'admin "routes" route "recipes" collection "recipe"'
+const WHERE = 'admin "routes" route "posts" collection "post"'
 
 describe("validateRouteEntryKey", () => {
   it("accepts a key no other entry of the page has", () => {
-    expect(() => validateRouteEntryKey("recipe", ["link"], WHERE)).not.toThrow()
+    expect(() => validateRouteEntryKey("post", ["link"], WHERE)).not.toThrow()
   })
 
   it.each([["   "], [42]])("rejects the key %p, as it is no text", (key) => {
@@ -14,8 +14,8 @@ describe("validateRouteEntryKey", () => {
   })
 
   it("rejects a key another entry of the page has", () => {
-    expect(() => validateRouteEntryKey("recipe", ["recipe"], WHERE)).toThrow(
-      `${WHERE} takes the key "recipe", which another collection of the page has: give one a "key" of its own`
+    expect(() => validateRouteEntryKey("post", ["post"], WHERE)).toThrow(
+      `${WHERE} takes the key "post", which another collection of the page has: give one a "key" of its own`
     )
   })
 })

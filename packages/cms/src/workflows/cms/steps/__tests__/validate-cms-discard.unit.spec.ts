@@ -15,19 +15,19 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 })
 
 /**
- * Builds a stored recipe.
+ * Builds a stored post.
  *
  * @param status - Its status.
- * @returns The recipe.
+ * @returns The post.
  */
 const buildStored = (status: DocumentRow["mostra_status"]): DocumentRow => ({
-  id: "trec_1",
+  id: "tpost_1",
   mostra_status: status,
   updated_at: "2026-11-09T10:00:00.000Z",
 })
 
 /**
- * Builds a version of the recipe.
+ * Builds a version of the post.
  *
  * @param overrides - What differs from its first published version.
  * @returns The version.
@@ -36,8 +36,8 @@ const buildVersion = (
   overrides: Partial<CmsVersionRecord> = {}
 ): CmsVersionRecord => ({
   id: "ver_1",
-  collection: "recipe",
-  document_id: "trec_1",
+  collection: "post",
+  document_id: "tpost_1",
   version: 1,
   status: "published",
   change_type: "publish",
@@ -101,7 +101,7 @@ describe("validateCmsDiscardStep", () => {
         runStep({ stored, latest, published: buildVersion() })
       ).rejects.toMatchObject({
         type: "not_allowed",
-        message: 'Document "trec_1" has no unpublished changes to discard',
+        message: 'Document "tpost_1" has no unpublished changes to discard',
       })
     }
   )
@@ -111,7 +111,7 @@ describe("validateCmsDiscardStep", () => {
       runStep({ stored: buildStored("published"), latest: draft })
     ).rejects.toMatchObject({
       type: "not_allowed",
-      message: 'Document "trec_1" has no published version to return to',
+      message: 'Document "tpost_1" has no published version to return to',
     })
   })
 })

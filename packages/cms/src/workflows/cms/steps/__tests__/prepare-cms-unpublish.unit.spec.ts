@@ -18,7 +18,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 })
 
 /**
- * Runs the step on a published recipe.
+ * Runs the step on a published post.
  *
  * @returns The step's output.
  */
@@ -36,13 +36,13 @@ const runStep = async (): Promise<DocumentWrite> => {
     context: { container: typeof container }
   ) => Promise<{ output: DocumentWrite }>
   const stored: DocumentRow = {
-    id: "trec_1",
+    id: "tpost_1",
     mostra_status: "published",
     updated_at: "2026-11-09T10:00:00.000Z",
     title: "Soup",
   }
 
-  return (await invoke({ collection: "recipe", stored }, { container })).output
+  return (await invoke({ collection: "post", stored }, { container })).output
 }
 
 describe("prepareCmsUnpublishStep", () => {
@@ -52,9 +52,13 @@ describe("prepareCmsUnpublishStep", () => {
       delete: [],
       update: [
         {
-          key: "TestRecipe",
+          key: "TestPost",
           rows: [
-            { id: "trec_1", mostra_status: "draft", mostra_published_at: null },
+            {
+              id: "tpost_1",
+              mostra_status: "draft",
+              mostra_published_at: null,
+            },
           ],
         },
       ],

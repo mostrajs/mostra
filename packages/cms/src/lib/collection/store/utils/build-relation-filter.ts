@@ -5,7 +5,7 @@ import { buildFieldFilters } from "./build-field-filters"
 
 /**
  * A related document's `id` in a filter: `$exists: true` only, from the query's text or as a boolean, so
- * `?recipes[id][$exists]=true` keeps the documents with at least one related document. Any other value
+ * `?posts[id][$exists]=true` keeps the documents with at least one related document. Any other value
  * answers 400.
  */
 const ID_EXISTS = z.object({

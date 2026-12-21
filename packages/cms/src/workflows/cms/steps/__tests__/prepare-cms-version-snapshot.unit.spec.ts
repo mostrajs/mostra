@@ -19,7 +19,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 })
 
 /**
- * Builds a rich text document of one paragraph, as a callout's body holds it.
+ * Builds a rich text document of one paragraph, as the body of an image with text holds it.
  *
  * @param text - The paragraph's text.
  * @returns The document.
@@ -34,7 +34,7 @@ const buildRichText = (text: string) => ({
 const HOT = buildRichText("Hot")
 
 /**
- * Runs the step on the recipe collection.
+ * Runs the step on the post collection.
  *
  * @param input - The step's input, past the collection.
  * @param config - The CMS config, or the test config when left out.
@@ -62,7 +62,7 @@ const runStep = async (
   ) => Promise<{ output: CmsVersionSnapshot }>
 
   const { output } = await invoke(
-    { collection: "recipe", ...input },
+    { collection: "post", ...input },
     { container }
   )
 
@@ -73,18 +73,18 @@ describe("prepareCmsVersionSnapshotStep", () => {
   it("keeps the editable fields only, a date as JSON stores it", async () => {
     const { snapshot } = await runStep({
       document: {
-        id: "trec_1",
+        id: "tpost_1",
         mostra_status: "published",
         created_at: new Date(),
         title: "Soup",
         extra: { hidden: true },
-        cooked_at: new Date("2026-11-09T10:00:00.000Z"),
+        published_on: new Date("2026-11-09T10:00:00.000Z"),
       },
     })
 
     expect(snapshot).toEqual({
       title: "Soup",
-      cooked_at: "2026-11-09T10:00:00.000Z",
+      published_on: "2026-11-09T10:00:00.000Z",
     })
   })
 
@@ -93,17 +93,17 @@ describe("prepareCmsVersionSnapshotStep", () => {
       document: {
         title: "Bean stew",
         notes: "Simmer",
-        cooked_at: new Date("2026-11-09T10:00:00.000Z"),
+        published_on: new Date("2026-11-09T10:00:00.000Z"),
       },
       previous: {
         title: "Soup",
         notes: "Simmer",
-        cooked_at: "2026-11-09T10:00:00.000Z",
-        servings: 4,
+        published_on: "2026-11-09T10:00:00.000Z",
+        reading_time: 4,
       },
     })
 
-    expect(changed_fields).toEqual(["title", "servings"])
+    expect(changed_fields).toEqual(["title", "reading_time"])
   })
 
   it("counts nothing as changed without a previous version", async () => {
@@ -129,19 +129,19 @@ describe("prepareCmsVersionSnapshotStep", () => {
       document: {
         title: "Soup",
         subtitle: "Old",
-        aside: [{ id: "tstep_2", mostra_block_type: "step" }],
+        aside: [{ id: "tcgrid_2", mostra_block_type: "card_grid" }],
         sections: [
           {
-            id: "tstep_1",
-            mostra_block_type: "step",
-            heading: "Chop",
+            id: "tcgrid_1",
+            mostra_block_type: "card_grid",
+            title: "Chop",
             color: "red",
-            notes: [{ id: "ttip_1", mostra_block_type: "tip" }],
-            tips: [
+            notes: [{ id: "tcard_1", mostra_block_type: "card" }],
+            items: [
               {
-                id: "ttip_2",
-                mostra_block_type: "tip",
-                text: "Sharp",
+                id: "tcard_2",
+                mostra_block_type: "card",
+                title: "Sharp",
                 color: "red",
               },
             ],
@@ -154,10 +154,10 @@ describe("prepareCmsVersionSnapshotStep", () => {
       title: "Soup",
       sections: [
         {
-          id: "tstep_1",
-          mostra_block_type: "step",
-          heading: "Chop",
-          tips: [{ id: "ttip_2", mostra_block_type: "tip", text: "Sharp" }],
+          id: "tcgrid_1",
+          mostra_block_type: "card_grid",
+          title: "Chop",
+          items: [{ id: "tcard_2", mostra_block_type: "card", title: "Sharp" }],
         },
       ],
     })
@@ -167,12 +167,14 @@ describe("prepareCmsVersionSnapshotStep", () => {
   it("keeps a block whose type its area no longer allows, with its id and type only", async () => {
     const { snapshot } = await runStep({
       document: {
-        sections: [{ id: "ttip_1", mostra_block_type: "tip", text: "Sharp" }],
+        sections: [
+          { id: "tcard_1", mostra_block_type: "card", title: "Sharp" },
+        ],
       },
     })
 
     expect(snapshot.sections).toEqual([
-      { id: "ttip_1", mostra_block_type: "tip" },
+      { id: "tcard_1", mostra_block_type: "card" },
     ])
   })
 
@@ -181,19 +183,19 @@ describe("prepareCmsVersionSnapshotStep", () => {
       title: "Soup",
       sections: [
         {
-          id: "tstep_1",
-          mostra_block_type: "step",
-          heading: "Chop",
+          id: "tcgrid_1",
+          mostra_block_type: "card_grid",
+          title: "Chop",
           mostra_rank: 0,
-          mostra_area_id: "tsec_1",
+          mostra_area_id: "tarea_1",
           created_at: new Date(),
         },
         {
-          id: "tcall_1",
-          mostra_block_type: "callout",
+          id: "timgtx_1",
+          mostra_block_type: "image_text",
           body: JSON.stringify(HOT),
           mostra_rank: 1,
-          mostra_area_id: "tsec_1",
+          mostra_area_id: "tarea_1",
           mostra_allowed: false,
         },
       ],
@@ -203,20 +205,20 @@ describe("prepareCmsVersionSnapshotStep", () => {
       const { snapshot } = await runStep({ document: stored })
 
       expect(snapshot.sections).toEqual([
-        { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
-        { id: "tcall_1", mostra_block_type: "callout", body: HOT },
+        { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Chop" },
+        { id: "timgtx_1", mostra_block_type: "image_text", body: HOT },
       ])
     })
 
     it("keeps a block a draft added without an id", async () => {
       const { snapshot } = await runStep({
         document: {
-          sections: [{ mostra_block_type: "step", heading: "Serve" }],
+          sections: [{ mostra_block_type: "card_grid", title: "Serve" }],
         },
       })
 
       expect(snapshot.sections).toEqual([
-        { mostra_block_type: "step", heading: "Serve" },
+        { mostra_block_type: "card_grid", title: "Serve" },
       ])
     })
 
@@ -225,8 +227,8 @@ describe("prepareCmsVersionSnapshotStep", () => {
         document: {
           title: "Soup",
           sections: [
-            { id: "tcall_1", mostra_block_type: "callout", body: HOT },
-            { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+            { id: "timgtx_1", mostra_block_type: "image_text", body: HOT },
+            { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Chop" },
           ],
         },
         previous: stored,
@@ -235,8 +237,8 @@ describe("prepareCmsVersionSnapshotStep", () => {
         document: {
           title: "Soup",
           sections: [
-            { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
-            { id: "tcall_1", mostra_block_type: "callout", body: HOT },
+            { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Chop" },
+            { id: "timgtx_1", mostra_block_type: "image_text", body: HOT },
           ],
         },
         previous: stored,
@@ -252,7 +254,7 @@ describe("prepareCmsVersionSnapshotStep", () => {
           title: "Soup",
           sections: [
             { id: "tvid_1", mostra_block_type: "video", url: "x" },
-            { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+            { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Chop" },
             { id: "tvid_2", mostra_block_type: "video", url: "y" },
           ],
         },
@@ -260,7 +262,7 @@ describe("prepareCmsVersionSnapshotStep", () => {
       })
 
       expect(snapshot.sections).toEqual([
-        { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+        { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Chop" },
       ])
       expect(logger.warn).toHaveBeenCalledTimes(1)
       expect(logger.warn).toHaveBeenCalledWith(
@@ -268,35 +270,35 @@ describe("prepareCmsVersionSnapshotStep", () => {
       )
     })
 
-    it("keeps a step's tips as a body holds them, and counts the area when a tip changes", async () => {
-      const buildStep = (text: string) => ({
-        id: "tstep_1",
-        mostra_block_type: "step",
-        heading: "Chop",
+    it("keeps a card grid's items as a body holds them, and counts the area when a card changes", async () => {
+      const buildCardGrid = (title: string) => ({
+        id: "tcgrid_1",
+        mostra_block_type: "card_grid",
+        title: "Chop",
         mostra_rank: 0,
-        mostra_area_id: "tsec_1",
-        tips: [
+        mostra_area_id: "tarea_1",
+        items: [
           {
-            id: "ttip_1",
-            mostra_block_type: "tip",
-            text,
+            id: "tcard_1",
+            mostra_block_type: "card",
+            title,
             mostra_rank: 0,
-            mostra_area_id: "tsec_2",
+            mostra_area_id: "tarea_2",
           },
         ],
       })
 
       const { snapshot, changed_fields } = await runStep({
-        document: { title: "Soup", sections: [buildStep("Blunt")] },
-        previous: { title: "Soup", sections: [buildStep("Sharp")] },
+        document: { title: "Soup", sections: [buildCardGrid("Blunt")] },
+        previous: { title: "Soup", sections: [buildCardGrid("Sharp")] },
       })
 
       expect(snapshot.sections).toEqual([
         {
-          id: "tstep_1",
-          mostra_block_type: "step",
-          heading: "Chop",
-          tips: [{ id: "ttip_1", mostra_block_type: "tip", text: "Blunt" }],
+          id: "tcgrid_1",
+          mostra_block_type: "card_grid",
+          title: "Chop",
+          items: [{ id: "tcard_1", mostra_block_type: "card", title: "Blunt" }],
         },
       ])
       expect(changed_fields).toEqual(["sections"])
@@ -307,11 +309,11 @@ describe("prepareCmsVersionSnapshotStep", () => {
         document: {
           sections: [
             {
-              id: "tstep_1",
-              mostra_block_type: "step",
-              tips: [
-                { id: "tcall_1", mostra_block_type: "callout", body: HOT },
-                { id: "ttip_1", mostra_block_type: "tip", text: "Sharp" },
+              id: "tcgrid_1",
+              mostra_block_type: "card_grid",
+              items: [
+                { id: "timgtx_1", mostra_block_type: "image_text", body: HOT },
+                { id: "tcard_1", mostra_block_type: "card", title: "Sharp" },
               ],
             },
           ],
@@ -321,13 +323,13 @@ describe("prepareCmsVersionSnapshotStep", () => {
 
       expect(snapshot.sections).toEqual([
         {
-          id: "tstep_1",
-          mostra_block_type: "step",
-          tips: [{ id: "ttip_1", mostra_block_type: "tip", text: "Sharp" }],
+          id: "tcgrid_1",
+          mostra_block_type: "card_grid",
+          items: [{ id: "tcard_1", mostra_block_type: "card", title: "Sharp" }],
         },
       ])
       expect(logger.warn).toHaveBeenCalledWith(
-        expect.stringContaining("sections.0.tips.0 (callout)")
+        expect.stringContaining("sections.0.items.0 (image_text)")
       )
     })
   })
@@ -336,7 +338,7 @@ describe("prepareCmsVersionSnapshotStep", () => {
 describe("prepareCmsVersionSnapshotStep, on rich text", () => {
   const config = buildTestConfig()
   config.collections[0].fields!.cover = { type: "richtext", label: "Body" }
-  config.blocks!.find(({ slug }) => slug === "callout")!.fields!.body = {
+  config.blocks!.find(({ slug }) => slug === "image_text")!.fields!.body = {
     type: "richtext",
     label: "Body",
   }
@@ -359,7 +361,7 @@ describe("prepareCmsVersionSnapshotStep, on rich text", () => {
           title: "Soup",
           cover: JSON.stringify(document),
           sections: [
-            { id: "tcall_1", mostra_block_type: "callout", body: empty },
+            { id: "timgtx_1", mostra_block_type: "image_text", body: empty },
           ],
         },
       },
@@ -369,7 +371,9 @@ describe("prepareCmsVersionSnapshotStep, on rich text", () => {
     expect(snapshot).toEqual({
       title: "Soup",
       cover: document,
-      sections: [{ id: "tcall_1", mostra_block_type: "callout", body: null }],
+      sections: [
+        { id: "timgtx_1", mostra_block_type: "image_text", body: null },
+      ],
     })
   })
 
@@ -380,7 +384,7 @@ describe("prepareCmsVersionSnapshotStep, on rich text", () => {
           title: "Soup",
           cover: document,
           sections: [
-            { id: "tcall_1", mostra_block_type: "callout", body: document },
+            { id: "timgtx_1", mostra_block_type: "image_text", body: document },
           ],
         },
         previous: {
@@ -388,8 +392,8 @@ describe("prepareCmsVersionSnapshotStep, on rich text", () => {
           cover: JSON.stringify(document),
           sections: [
             {
-              id: "tcall_1",
-              mostra_block_type: "callout",
+              id: "timgtx_1",
+              mostra_block_type: "image_text",
               body: JSON.stringify(document),
             },
           ],
@@ -444,16 +448,16 @@ describe("prepareCmsVersionSnapshotStep, on the order of keys", () => {
     const { changed_fields } = await runStep({
       document: {
         title: "Soup",
-        summary: document,
+        body: document,
         sections: [
-          { id: "tcall_1", mostra_block_type: "callout", body: document },
+          { id: "timgtx_1", mostra_block_type: "image_text", body: document },
         ],
       },
       previous: {
         title: "Soup",
-        summary: reordered,
+        body: reordered,
         sections: [
-          { id: "tcall_1", mostra_block_type: "callout", body: reordered },
+          { id: "timgtx_1", mostra_block_type: "image_text", body: reordered },
         ],
       },
     })

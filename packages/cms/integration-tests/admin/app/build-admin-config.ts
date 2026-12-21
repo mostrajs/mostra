@@ -1,20 +1,20 @@
 import type { CollectionConfig } from "../../../src/lib/config/admin-shared/types/collection"
 import type { Config } from "../../../src/lib/config/types/config"
 import { buildTestConfig } from "../../modules/test-content/cms-config"
-import { buildRecipeWithTabs } from "./utils/build-recipe-with-tabs"
-import { buildFaqWithSections } from "./utils/build-faq-with-sections"
-import { buildSettingsWithEdits } from "./utils/build-settings-with-edits"
-import { buildTagWithGroup } from "./utils/build-tag-with-group"
+import { buildPostWithTabs } from "./utils/build-post-with-tabs"
+import { buildFooterWithSections } from "./utils/build-footer-with-sections"
+import { buildSiteSettingsWithEdits } from "./utils/build-site-settings-with-edits"
+import { buildPostTagWithGroup } from "./utils/build-post-tag-with-group"
 
 /** What changes in the config of a collection, by its slug. */
 const CHANGES: Record<
   string,
   (collection: CollectionConfig) => CollectionConfig
 > = {
-  recipe: buildRecipeWithTabs,
-  faq: buildFaqWithSections,
-  settings: buildSettingsWithEdits,
-  tag: buildTagWithGroup,
+  post: buildPostWithTabs,
+  footer: buildFooterWithSections,
+  site_settings: buildSiteSettingsWithEdits,
+  post_tag: buildPostTagWithGroup,
 }
 
 /**

@@ -23,7 +23,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 const registry = prepareRegistry(buildTestConfig())
 
 const media: MediaRead = {
-  placement: buildReadPlacement(registry, registry.collections.recipe),
+  placement: buildReadPlacement(registry, registry.collections.post),
   records: { id: [], url: [] },
 }
 
@@ -61,7 +61,7 @@ const runStep = async (
 
   return (
     await invoke(
-      { collection: "recipe", documents, media, ...input },
+      { collection: "post", documents, media, ...input },
       { container }
     )
   ).output
@@ -70,9 +70,14 @@ const runStep = async (
 describe("prepareCmsStoreDocumentsStep", () => {
   it("answers each document with the list's defaults when no fields are given, in order", async () => {
     const documents = await runStep([
-      { id: "trec_1", mostra_status: "published", title: "Soup", notes: "Hot" },
       {
-        id: "trec_2",
+        id: "tpost_1",
+        mostra_status: "published",
+        title: "Soup",
+        notes: "Hot",
+      },
+      {
+        id: "tpost_2",
         mostra_status: "published",
         title: "Stew",
         notes: "Slow",
@@ -80,19 +85,19 @@ describe("prepareCmsStoreDocumentsStep", () => {
     ])
 
     expect(documents).toEqual([
-      { id: "trec_1", mostra_status: "published", title: "Soup" },
-      { id: "trec_2", mostra_status: "published", title: "Stew" },
+      { id: "tpost_1", mostra_status: "published", title: "Soup" },
+      { id: "tpost_2", mostra_status: "published", title: "Stew" },
     ])
   })
 
   it("answers only the fields given", async () => {
     const documents = await runStep(
-      [{ id: "trec_1", title: "Soup", slug: "soup" }],
+      [{ id: "tpost_1", title: "Soup", slug: "soup" }],
       undefined,
       { route: "retrieve", fields: ["slug"] }
     )
 
-    expect(documents).toEqual([{ id: "trec_1", slug: "soup" }])
+    expect(documents).toEqual([{ id: "tpost_1", slug: "soup" }])
   })
 
   it("logs once per document the blocks it left out, naming them", async () => {
@@ -101,19 +106,23 @@ describe("prepareCmsStoreDocumentsStep", () => {
     await runStep(
       [
         {
-          id: "trec_1",
+          id: "tpost_1",
           sections: [
-            { id: "tstep_1", mostra_block_type: "step", mostra_allowed: false },
             {
-              id: "tcall_1",
-              mostra_block_type: "callout",
+              id: "tcgrid_1",
+              mostra_block_type: "card_grid",
+              mostra_allowed: false,
+            },
+            {
+              id: "timgtx_1",
+              mostra_block_type: "image_text",
               mostra_allowed: false,
             },
           ],
         },
         {
-          id: "trec_2",
-          sections: [{ id: "tstep_2", mostra_block_type: "step" }],
+          id: "tpost_2",
+          sections: [{ id: "tcgrid_2", mostra_block_type: "card_grid" }],
         },
       ],
       logger
@@ -121,10 +130,10 @@ describe("prepareCmsStoreDocumentsStep", () => {
 
     expect(logger.warn).toHaveBeenCalledTimes(1)
     expect(logger.warn).toHaveBeenCalledWith(
-      expect.stringContaining('"trec_1" of "recipe"')
+      expect.stringContaining('"tpost_1" of "post"')
     )
     expect(logger.warn).toHaveBeenCalledWith(
-      expect.stringContaining("tstep_1, tcall_1")
+      expect.stringContaining("tcgrid_1, timgtx_1")
     )
   })
 })

@@ -64,6 +64,11 @@ describe("getCmsMediaProviderStep", () => {
     config.collections[0].admin.sections =
       config.collections[0].admin.sections.filter(({ key }) => key !== "media")
     delete config.blocks![1].fields!.image
+    delete config.blocks!.find(({ slug }) => slug === "hero")!.fields!.image
+    // The page's sharing image sits in its tabs, so the page goes with it.
+    config.collections = config.collections.filter(
+      ({ slug }) => slug !== "page"
+    )
 
     await expect(runStep(config)).resolves.toBeNull()
   })

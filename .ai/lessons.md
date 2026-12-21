@@ -71,6 +71,7 @@ durable rule.
 - [yarn dev can load a second dashboard into the host's Admin](lessons/yarn-dev-can-load-a-second-dashboard-into-the-host-admin.md) - area:tooling,admin; topic:tooling
 - [A pushed build in a pnpm host cannot reach the plugin's dependencies](lessons/a-pushed-build-in-a-pnpm-host-cannot-reach-the-plugin-dependencies.md) - area:tooling,admin; topic:tooling
 - [yarn dev compiles a changed test into the package](lessons/yarn-dev-compiles-a-changed-test-into-the-package.md) - area:tooling,testing; topic:tooling,testing
+- [yarn typecheck skips the integration tests](lessons/yarn-typecheck-skips-the-integration-tests.md) - area:tooling,testing; topic:testing,typescript
 - [pnpm in the plugin hides its Medusa CLI](lessons/pnpm-in-the-plugin-hides-its-medusa-cli.md) - area:tooling; topic:tooling
 - [npm validates a new trusted publisher only by a publish within two days](lessons/npm-validates-a-new-trusted-publisher-only-by-a-publish.md) - area:tooling; topic:tooling
 - [A trusted publisher publishes directly only with npm publish allowed](lessons/a-trusted-publisher-publishes-directly-only-with-npm-publish.md) - area:tooling; topic:tooling

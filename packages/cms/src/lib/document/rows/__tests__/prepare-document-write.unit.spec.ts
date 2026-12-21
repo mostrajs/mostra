@@ -12,7 +12,7 @@ import type { Registry } from "../../../registry/types/registry"
 const registry = prepareRegistry(buildTestConfig())
 
 /**
- * Builds a rich text document of one paragraph, as a callout's body holds it.
+ * Builds a rich text document of one paragraph, as an image with text's body holds it.
  *
  * @param text - The paragraph's text.
  * @returns The document.
@@ -26,17 +26,20 @@ const buildRichText = (text: string) => ({
 
 const HOT = buildRichText("Hot")
 const HOT_JSON = JSON.stringify(HOT)
-const TIP = buildRichText("Tip")
-const TIP_JSON = JSON.stringify(TIP)
+const WARM = buildRichText("Warm")
+const WARM_JSON = JSON.stringify(WARM)
 
 /**
- * Builds a registry whose recipes also have an `aside` area of callouts.
+ * Builds a registry whose posts also have an `aside` area of images with text.
  *
  * @returns The registry.
  */
 const buildRegistryWithAside = (): Registry => {
   const config = buildTestConfig()
-  config.collections[0].areas!.aside = { label: "Aside", blocks: ["callout"] }
+  config.collections[0].areas!.aside = {
+    label: "Aside",
+    blocks: ["image_text"],
+  }
   ;(
     config.collections[0].admin.sections.find(
       ({ key }) => key === "content"
@@ -47,71 +50,71 @@ const buildRegistryWithAside = (): Registry => {
 }
 
 /**
- * Builds a registry whose `sections` area allows steps only, so its callouts are stale.
+ * Builds a registry whose `sections` area allows card grids only, so its images with text are stale.
  *
  * @returns The registry.
  */
-const buildRegistryWithoutCallouts = (): Registry => {
+const buildRegistryWithoutImageTexts = (): Registry => {
   const config = buildTestConfig()
-  config.collections[0].areas!.sections.blocks = ["step"]
+  config.collections[0].areas!.sections.blocks = ["card_grid"]
 
   return prepareRegistry(config)
 }
 
 /**
- * Builds the stored recipe `trec_1` as `get-cms-document` returns it.
+ * Builds the stored post `tpost_1` as `get-cms-document` returns it.
  *
  * @param areaRows - The area rows, with their block rows under their relations.
  * @param fromRegistry - The registry the read resolves areas with.
- * @returns The recipe, with its area rows under `mostra_areas` and its areas under their names.
+ * @returns The post, with its area rows under `mostra_areas` and its areas under their names.
  */
 const buildStored = (
   areaRows: Record<string, unknown>[] = [
     {
-      id: "tsec_1",
+      id: "tarea_1",
       mostra_name: "sections",
       mostra_parent_id: null,
-      recipe_id: "trec_1",
-      steps: [
+      post_id: "tpost_1",
+      card_grids: [
         {
-          id: "tstep_1",
-          heading: "Chop",
+          id: "tcgrid_1",
+          title: "Chop",
           mostra_rank: 0,
-          mostra_area_id: "tsec_1",
+          mostra_area_id: "tarea_1",
         },
         {
-          id: "tstep_2",
-          heading: "Cook",
+          id: "tcgrid_2",
+          title: "Cook",
           mostra_rank: 2,
-          mostra_area_id: "tsec_1",
+          mostra_area_id: "tarea_1",
         },
       ],
-      callouts: [
+      image_texts: [
         {
-          id: "tcall_1",
+          id: "timgtx_1",
           body: HOT_JSON,
           mostra_rank: 1,
-          mostra_area_id: "tsec_1",
+          mostra_area_id: "tarea_1",
         },
       ],
     },
   ],
   fromRegistry: Registry = registry
 ): Record<string, unknown> => {
-  const document = { id: "trec_1", title: "Soup", mostra_areas: areaRows }
+  const document = { id: "tpost_1", title: "Soup", mostra_areas: areaRows }
 
   return {
     ...document,
     ...buildDocumentAreas(
       fromRegistry,
-      fromRegistry.collections.recipe,
+      fromRegistry.collections.post,
       document
     ),
   }
 }
 
 /**
- * Builds an edit of `trec_1` by `user_2`.
+ * Builds an edit of `tpost_1` by `user_2`.
  *
  * @param areas - The areas the body holds.
  * @returns The submission.
@@ -125,9 +128,9 @@ const buildEdit = (
 })
 
 /**
- * Prepares the write of a save of `trec_1`.
+ * Prepares the write of a save of `tpost_1`.
  *
- * @param stored - The stored recipe, or nothing for a new one.
+ * @param stored - The stored post, or nothing for a new one.
  * @param submitted - What the save submits.
  * @param fromRegistry - The registry of the save.
  * @returns The write.
@@ -139,8 +142,8 @@ const prepareSave = (
 ) =>
   prepareDocumentWrite(
     fromRegistry,
-    fromRegistry.collections.recipe,
-    "trec_1",
+    fromRegistry.collections.post,
+    "tpost_1",
     stored,
     submitted
   )
@@ -156,10 +159,10 @@ describe("prepareDocumentWrite", () => {
     expect(write).toEqual({
       create: [
         {
-          key: "TestRecipe",
+          key: "TestPost",
           rows: [
             {
-              id: "trec_1",
+              id: "tpost_1",
               title: "Soup",
               mostra_created_by: "user_1",
               mostra_updated_by: "user_1",
@@ -174,15 +177,15 @@ describe("prepareDocumentWrite", () => {
 
   it("writes a manyToMany's ids under its relation, which the generated method takes", () => {
     const write = prepareSave(undefined, {
-      values: { title: "Soup", tag_ids: ["ttag_1", "ttag_2"] },
+      values: { title: "Soup", tag_ids: ["tptag_1", "tptag_2"] },
       mostra_created_by: "user_1",
       mostra_updated_by: "user_1",
     })
 
     expect(write.create[0].rows[0]).toEqual({
-      id: "trec_1",
+      id: "tpost_1",
       title: "Soup",
-      tags: ["ttag_1", "ttag_2"],
+      tags: ["tptag_1", "tptag_2"],
       mostra_created_by: "user_1",
       mostra_updated_by: "user_1",
     })
@@ -195,8 +198,10 @@ describe("prepareDocumentWrite", () => {
       create: [],
       update: [
         {
-          key: "TestRecipe",
-          rows: [{ id: "trec_1", title: "Broth", mostra_updated_by: "user_2" }],
+          key: "TestPost",
+          rows: [
+            { id: "tpost_1", title: "Broth", mostra_updated_by: "user_2" },
+          ],
         },
       ],
       delete: [],
@@ -208,9 +213,9 @@ describe("prepareDocumentWrite", () => {
       buildStored(),
       buildEdit({
         sections: [
-          { id: "tstep_2", mostra_block_type: "step", heading: "Cook" },
-          { id: "tcall_1", mostra_block_type: "callout", body: HOT },
-          { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+          { id: "tcgrid_2", mostra_block_type: "card_grid", title: "Cook" },
+          { id: "timgtx_1", mostra_block_type: "image_text", body: HOT },
+          { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Chop" },
         ],
       })
     )
@@ -219,34 +224,34 @@ describe("prepareDocumentWrite", () => {
     expect(write.delete).toEqual([])
     expect(write.update).toEqual([
       {
-        key: "TestRecipe",
-        rows: [{ id: "trec_1", title: "Broth", mostra_updated_by: "user_2" }],
+        key: "TestPost",
+        rows: [{ id: "tpost_1", title: "Broth", mostra_updated_by: "user_2" }],
       },
       {
-        key: "TestStep",
+        key: "TestCardGrid",
         rows: [
           {
-            id: "tstep_2",
-            heading: "Cook",
+            id: "tcgrid_2",
+            title: "Cook",
             mostra_rank: 0,
-            mostra_area_id: "tsec_1",
+            mostra_area_id: "tarea_1",
           },
           {
-            id: "tstep_1",
-            heading: "Chop",
+            id: "tcgrid_1",
+            title: "Chop",
             mostra_rank: 2,
-            mostra_area_id: "tsec_1",
+            mostra_area_id: "tarea_1",
           },
         ],
       },
       {
-        key: "TestCallout",
+        key: "TestImageText",
         rows: [
           {
-            id: "tcall_1",
+            id: "timgtx_1",
             body: HOT_JSON,
             mostra_rank: 1,
-            mostra_area_id: "tsec_1",
+            mostra_area_id: "tarea_1",
           },
         ],
       },
@@ -258,27 +263,27 @@ describe("prepareDocumentWrite", () => {
       buildStored(),
       buildEdit({
         sections: [
-          { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
-          { id: "tcall_1", mostra_block_type: "step", heading: "Rest" },
-          { id: "tstep_2", mostra_block_type: "step", heading: "Cook" },
+          { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Chop" },
+          { id: "timgtx_1", mostra_block_type: "card_grid", title: "Rest" },
+          { id: "tcgrid_2", mostra_block_type: "card_grid", title: "Cook" },
         ],
       })
     )
 
     expect(write.create).toEqual([
       {
-        key: "TestStep",
+        key: "TestCardGrid",
         rows: [
           {
-            id: expect.stringMatching(/^tstep_/),
-            heading: "Rest",
+            id: expect.stringMatching(/^tcgrid_/),
+            title: "Rest",
             mostra_rank: 1,
-            mostra_area_id: "tsec_1",
+            mostra_area_id: "tarea_1",
           },
         ],
       },
     ])
-    expect(write.delete).toEqual([{ key: "TestCallout", ids: ["tcall_1"] }])
+    expect(write.delete).toEqual([{ key: "TestImageText", ids: ["timgtx_1"] }])
   })
 
   it("moves a block to another area of the document by updating its area", () => {
@@ -286,24 +291,24 @@ describe("prepareDocumentWrite", () => {
     const stored = buildStored(
       [
         {
-          id: "tsec_1",
+          id: "tarea_1",
           mostra_name: "sections",
           mostra_parent_id: null,
-          recipe_id: "trec_1",
-          callouts: [
+          post_id: "tpost_1",
+          image_texts: [
             {
-              id: "tcall_1",
+              id: "timgtx_1",
               body: HOT_JSON,
               mostra_rank: 0,
-              mostra_area_id: "tsec_1",
+              mostra_area_id: "tarea_1",
             },
           ],
         },
         {
-          id: "tsec_2",
+          id: "tarea_2",
           mostra_name: "aside",
           mostra_parent_id: null,
-          recipe_id: "trec_1",
+          post_id: "tpost_1",
         },
       ],
       withAside
@@ -313,7 +318,7 @@ describe("prepareDocumentWrite", () => {
       stored,
       buildEdit({
         sections: [],
-        aside: [{ id: "tcall_1", mostra_block_type: "callout", body: HOT }],
+        aside: [{ id: "timgtx_1", mostra_block_type: "image_text", body: HOT }],
       }),
       withAside
     )
@@ -321,13 +326,13 @@ describe("prepareDocumentWrite", () => {
     expect(write.create).toEqual([])
     expect(write.delete).toEqual([])
     expect(write.update[1]).toEqual({
-      key: "TestCallout",
+      key: "TestImageText",
       rows: [
         {
-          id: "tcall_1",
+          id: "timgtx_1",
           body: HOT_JSON,
           mostra_rank: 0,
-          mostra_area_id: "tsec_2",
+          mostra_area_id: "tarea_2",
         },
       ],
     })
@@ -338,28 +343,28 @@ describe("prepareDocumentWrite", () => {
       buildStored(),
       buildEdit({
         sections: [
-          { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
-          { id: "tcall_1", mostra_block_type: "callout", body: HOT },
-          { id: "tstep_2", mostra_block_type: "step", heading: "Cook" },
-          { id: "tstep_9", mostra_block_type: "step", heading: "Serve" },
+          { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Chop" },
+          { id: "timgtx_1", mostra_block_type: "image_text", body: HOT },
+          { id: "tcgrid_2", mostra_block_type: "card_grid", title: "Cook" },
+          { id: "tcgrid_9", mostra_block_type: "card_grid", title: "Serve" },
         ],
       })
     )
 
     expect(write.create).toEqual([
       {
-        key: "TestStep",
+        key: "TestCardGrid",
         rows: [
           {
-            id: expect.stringMatching(/^tstep_/),
-            heading: "Serve",
+            id: expect.stringMatching(/^tcgrid_/),
+            title: "Serve",
             mostra_rank: 3,
-            mostra_area_id: "tsec_1",
+            mostra_area_id: "tarea_1",
           },
         ],
       },
     ])
-    expect(write.create[0].rows[0].id).not.toBe("tstep_9")
+    expect(write.create[0].rows[0].id).not.toBe("tcgrid_9")
     expect(write.delete).toEqual([])
   })
 
@@ -368,44 +373,44 @@ describe("prepareDocumentWrite", () => {
       buildStored(),
       buildEdit({
         sections: [
-          { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
-          { id: "tcall_1", mostra_block_type: "callout", body: HOT },
+          { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Chop" },
+          { id: "timgtx_1", mostra_block_type: "image_text", body: HOT },
         ],
       })
     )
 
     expect(write.create).toEqual([])
-    expect(write.delete).toEqual([{ key: "TestStep", ids: ["tstep_2"] }])
+    expect(write.delete).toEqual([{ key: "TestCardGrid", ids: ["tcgrid_2"] }])
   })
 
   it("deletes every block of an area sent empty", () => {
     const write = prepareSave(buildStored(), buildEdit({ sections: [] }))
 
     expect(write.delete).toEqual([
-      { key: "TestStep", ids: ["tstep_1", "tstep_2"] },
-      { key: "TestCallout", ids: ["tcall_1"] },
+      { key: "TestCardGrid", ids: ["tcgrid_1", "tcgrid_2"] },
+      { key: "TestImageText", ids: ["timgtx_1"] },
     ])
   })
 
   it("keeps a stale block sent as its id and type, updating its rank only", () => {
-    const withoutCallouts = buildRegistryWithoutCallouts()
+    const withoutImageTexts = buildRegistryWithoutImageTexts()
 
     const write = prepareSave(
-      buildStored(undefined, withoutCallouts),
+      buildStored(undefined, withoutImageTexts),
       buildEdit({
         sections: [
-          { id: "tcall_1", mostra_block_type: "callout" },
-          { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
-          { id: "tstep_2", mostra_block_type: "step", heading: "Cook" },
+          { id: "timgtx_1", mostra_block_type: "image_text" },
+          { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Chop" },
+          { id: "tcgrid_2", mostra_block_type: "card_grid", title: "Cook" },
         ],
       }),
-      withoutCallouts
+      withoutImageTexts
     )
 
     expect(write.delete).toEqual([])
     expect(write.update).toContainEqual({
-      key: "TestCallout",
-      rows: [{ id: "tcall_1", mostra_rank: 0 }],
+      key: "TestImageText",
+      rows: [{ id: "timgtx_1", mostra_rank: 0 }],
     })
   })
 
@@ -416,38 +421,38 @@ describe("prepareDocumentWrite", () => {
       mostra_updated_by: "user_1",
       areas: {
         sections: [
-          { mostra_block_type: "step", heading: "Chop" },
-          { mostra_block_type: "callout", body: HOT },
+          { mostra_block_type: "card_grid", title: "Chop" },
+          { mostra_block_type: "image_text", body: HOT },
         ],
       },
     })
     const areaId = write.create[1].rows[0].id
 
     expect(write.create.map(({ key }) => key)).toEqual([
-      "TestRecipe",
-      "TestSection",
-      "TestStep",
-      "TestCallout",
+      "TestPost",
+      "TestArea",
+      "TestCardGrid",
+      "TestImageText",
     ])
     expect(write.create[1].rows).toEqual([
       {
-        id: expect.stringMatching(/^tsec_/),
+        id: expect.stringMatching(/^tarea_/),
         mostra_name: "sections",
         mostra_parent_id: null,
-        recipe_id: "trec_1",
+        post_id: "tpost_1",
       },
     ])
     expect(write.create[2].rows).toEqual([
       {
-        id: expect.stringMatching(/^tstep_/),
-        heading: "Chop",
+        id: expect.stringMatching(/^tcgrid_/),
+        title: "Chop",
         mostra_rank: 0,
         mostra_area_id: areaId,
       },
     ])
     expect(write.create[3].rows).toEqual([
       {
-        id: expect.stringMatching(/^tcall_/),
+        id: expect.stringMatching(/^timgtx_/),
         body: HOT_JSON,
         mostra_rank: 1,
         mostra_area_id: areaId,
@@ -464,31 +469,31 @@ describe("prepareDocumentWrite", () => {
       buildStored(undefined, withAside),
       buildEdit({
         sections: [
-          { mostra_block_type: "step", heading: "Plate" },
-          { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
-          { id: "tcall_1", mostra_block_type: "callout", body: HOT },
-          { id: "tstep_2", mostra_block_type: "step", heading: "Cook" },
+          { mostra_block_type: "card_grid", title: "Plate" },
+          { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Chop" },
+          { id: "timgtx_1", mostra_block_type: "image_text", body: HOT },
+          { id: "tcgrid_2", mostra_block_type: "card_grid", title: "Cook" },
         ],
-        aside: [{ mostra_block_type: "callout", body: TIP }],
+        aside: [{ mostra_block_type: "image_text", body: WARM }],
       }),
       withAside
     )
 
     expect(write.create.map(({ key }) => key)).toEqual([
-      "TestSection",
-      "TestStep",
-      "TestCallout",
+      "TestArea",
+      "TestCardGrid",
+      "TestImageText",
     ])
     expect(write.create[0].rows).toEqual([
       {
-        id: expect.stringMatching(/^tsec_/),
+        id: expect.stringMatching(/^tarea_/),
         mostra_name: "aside",
         mostra_parent_id: null,
-        recipe_id: "trec_1",
+        post_id: "tpost_1",
       },
     ])
     expect(write.create[2].rows[0]).toMatchObject({
-      body: TIP_JSON,
+      body: WARM_JSON,
       mostra_rank: 0,
       mostra_area_id: write.create[0].rows[0].id,
     })
@@ -496,60 +501,60 @@ describe("prepareDocumentWrite", () => {
 })
 
 /**
- * Builds the stored recipe `trec_1` with one step `tstep_1` in `sections`, holding in its `tips` a tip
- * `ttip_1` and a step `tstep_2`, which holds a tip `ttip_2` in its own `tips`.
+ * Builds the stored post `tpost_1` with one card grid `tcgrid_1` in `sections`, holding in its `items` a card
+ * `tcard_1` and a card grid `tcgrid_2`, which holds a card `tcard_2` in its own `items`.
  *
- * @returns The recipe as `get-cms-document` returns it.
+ * @returns The post as `get-cms-document` returns it.
  */
 const buildNestedStored = (): Record<string, unknown> =>
   buildStored([
     {
-      id: "tsec_1",
+      id: "tarea_1",
       mostra_name: "sections",
       mostra_parent_id: null,
-      recipe_id: "trec_1",
-      steps: [
+      post_id: "tpost_1",
+      card_grids: [
         {
-          id: "tstep_1",
-          heading: "Chop",
+          id: "tcgrid_1",
+          title: "Chop",
           mostra_rank: 0,
-          mostra_area_id: "tsec_1",
+          mostra_area_id: "tarea_1",
         },
       ],
     },
     {
-      id: "tsec_2",
-      mostra_name: "tips",
-      mostra_parent_id: "tstep_1",
-      recipe_id: "trec_1",
-      tips: [
+      id: "tarea_2",
+      mostra_name: "items",
+      mostra_parent_id: "tcgrid_1",
+      post_id: "tpost_1",
+      cards: [
         {
-          id: "ttip_1",
-          text: "Sharp",
+          id: "tcard_1",
+          title: "Sharp",
           mostra_rank: 0,
-          mostra_area_id: "tsec_2",
+          mostra_area_id: "tarea_2",
         },
       ],
-      steps: [
+      card_grids: [
         {
-          id: "tstep_2",
-          heading: "Halve",
+          id: "tcgrid_2",
+          title: "Halve",
           mostra_rank: 1,
-          mostra_area_id: "tsec_2",
+          mostra_area_id: "tarea_2",
         },
       ],
     },
     {
-      id: "tsec_3",
-      mostra_name: "tips",
-      mostra_parent_id: "tstep_2",
-      recipe_id: "trec_1",
-      tips: [
+      id: "tarea_3",
+      mostra_name: "items",
+      mostra_parent_id: "tcgrid_2",
+      post_id: "tpost_1",
+      cards: [
         {
-          id: "ttip_2",
-          text: "Slow",
+          id: "tcard_2",
+          title: "Slow",
           mostra_rank: 0,
-          mostra_area_id: "tsec_3",
+          mostra_area_id: "tarea_3",
         },
       ],
     },
@@ -578,7 +583,7 @@ const listDeletedIds = (write: ReturnType<typeof prepareSave>, key: string) =>
   write.delete.find((call) => call.key === key)?.ids ?? []
 
 describe("prepareDocumentWrite, on areas", () => {
-  it("creates a new step's tips: the step's id first, its area's row under it, area rows before blocks", () => {
+  it("creates a new card grid's items: the card grid's id first, its area's row under it, area rows before blocks", () => {
     const write = prepareSave(undefined, {
       values: { title: "Soup" },
       mostra_created_by: "user_1",
@@ -586,99 +591,104 @@ describe("prepareDocumentWrite, on areas", () => {
       areas: {
         sections: [
           {
-            mostra_block_type: "step",
-            heading: "Chop",
-            tips: [{ mostra_block_type: "tip", text: "Sharp" }],
+            mostra_block_type: "card_grid",
+            title: "Chop",
+            items: [{ mostra_block_type: "card", title: "Sharp" }],
           },
         ],
       },
     })
-    const [step] = listRows(write.create, "TestStep")
-    const [tip] = listRows(write.create, "TestTip")
-    const areaRows = listRows(write.create, "TestSection")
+    const [cardGrid] = listRows(write.create, "TestCardGrid")
+    const [card] = listRows(write.create, "TestCard")
+    const areaRows = listRows(write.create, "TestArea")
 
-    expect(step).not.toHaveProperty("tips")
+    expect(cardGrid).not.toHaveProperty("items")
     expect(areaRows).toEqual([
       expect.objectContaining({
         mostra_name: "sections",
         mostra_parent_id: null,
       }),
       {
-        id: expect.stringMatching(/^tsec_/),
-        mostra_name: "tips",
-        mostra_parent_id: step.id,
-        recipe_id: "trec_1",
+        id: expect.stringMatching(/^tarea_/),
+        mostra_name: "items",
+        mostra_parent_id: cardGrid.id,
+        post_id: "tpost_1",
       },
     ])
-    expect(tip).toEqual({
-      id: expect.stringMatching(/^ttip_/),
-      text: "Sharp",
+    expect(card).toEqual({
+      id: expect.stringMatching(/^tcard_/),
+      title: "Sharp",
       mostra_rank: 0,
       mostra_area_id: areaRows[1].id,
     })
     expect(write.create.map(({ key }) => key)).toEqual([
-      "TestRecipe",
-      "TestSection",
-      "TestStep",
-      "TestTip",
+      "TestPost",
+      "TestArea",
+      "TestCardGrid",
+      "TestCard",
     ])
   })
 
-  it("updates stored tips in place, two levels down, and writes no area row again", () => {
+  it("updates stored cards in place, two levels down, and writes no area row again", () => {
     const write = prepareSave(
       buildNestedStored(),
       buildEdit({
         sections: [
           {
-            id: "tstep_1",
-            mostra_block_type: "step",
-            heading: "Chop",
-            tips: [
+            id: "tcgrid_1",
+            mostra_block_type: "card_grid",
+            title: "Chop",
+            items: [
               {
-                id: "tstep_2",
-                mostra_block_type: "step",
-                heading: "Halve",
-                tips: [
-                  { id: "ttip_2", mostra_block_type: "tip", text: "Slower" },
+                id: "tcgrid_2",
+                mostra_block_type: "card_grid",
+                title: "Halve",
+                items: [
+                  { id: "tcard_2", mostra_block_type: "card", title: "Slower" },
                 ],
               },
-              { id: "ttip_1", mostra_block_type: "tip", text: "Sharp" },
+              { id: "tcard_1", mostra_block_type: "card", title: "Sharp" },
             ],
           },
         ],
       })
     )
 
-    expect(listRows(write.create, "TestSection")).toEqual([])
-    expect(listRows(write.update, "TestTip")).toEqual([
+    expect(listRows(write.create, "TestArea")).toEqual([])
+    expect(listRows(write.update, "TestCard")).toEqual([
       {
-        id: "ttip_2",
-        text: "Slower",
+        id: "tcard_2",
+        title: "Slower",
         mostra_rank: 0,
-        mostra_area_id: "tsec_3",
+        mostra_area_id: "tarea_3",
       },
-      { id: "ttip_1", text: "Sharp", mostra_rank: 1, mostra_area_id: "tsec_2" },
+      {
+        id: "tcard_1",
+        title: "Sharp",
+        mostra_rank: 1,
+        mostra_area_id: "tarea_2",
+      },
     ])
     expect(write.delete).toEqual([])
   })
 
-  it("moves a tip from the inner step's tips to the outer step's, deleting nothing", () => {
+  it("moves a card from the inner card grid's items to the outer card grid's, deleting nothing", () => {
     const write = prepareSave(
       buildNestedStored(),
       buildEdit({
         sections: [
           {
-            id: "tstep_1",
-            mostra_block_type: "step",
-            heading: "Chop",
-            tips: [
-              { id: "ttip_1", mostra_block_type: "tip", text: "Sharp" },
-              { id: "ttip_2", mostra_block_type: "tip", text: "Slow" },
+            id: "tcgrid_1",
+            mostra_block_type: "card_grid",
+            title: "Chop",
+            items: [
+              { id: "tcard_1", mostra_block_type: "card", title: "Sharp" },
+              { id: "tcard_2", mostra_block_type: "card", title: "Slow" },
               {
-                id: "tstep_2",
-                mostra_block_type: "step",
-                heading: "Halve",
-                tips: [],
+                id: "tcgrid_2",
+                mostra_block_type: "card_grid",
+                title: "Halve",
+                items: [],
               },
             ],
           },
@@ -686,130 +696,161 @@ describe("prepareDocumentWrite, on areas", () => {
       })
     )
 
-    expect(listRows(write.update, "TestTip")).toEqual([
-      { id: "ttip_1", text: "Sharp", mostra_rank: 0, mostra_area_id: "tsec_2" },
-      { id: "ttip_2", text: "Slow", mostra_rank: 1, mostra_area_id: "tsec_2" },
+    expect(listRows(write.update, "TestCard")).toEqual([
+      {
+        id: "tcard_1",
+        title: "Sharp",
+        mostra_rank: 0,
+        mostra_area_id: "tarea_2",
+      },
+      {
+        id: "tcard_2",
+        title: "Slow",
+        mostra_rank: 1,
+        mostra_area_id: "tarea_2",
+      },
     ])
     expect(write.delete).toEqual([])
   })
 
-  it("keeps two steps' areas of one name apart", () => {
+  it("keeps two card grids' areas of one name apart", () => {
     const write = prepareSave(
       buildNestedStored(),
       buildEdit({
         sections: [
           {
-            id: "tstep_1",
-            mostra_block_type: "step",
-            heading: "Chop",
-            tips: [
-              { id: "tstep_2", mostra_block_type: "step", heading: "Halve" },
+            id: "tcgrid_1",
+            mostra_block_type: "card_grid",
+            title: "Chop",
+            items: [
+              {
+                id: "tcgrid_2",
+                mostra_block_type: "card_grid",
+                title: "Halve",
+              },
             ],
           },
           {
-            mostra_block_type: "step",
-            heading: "Serve",
-            tips: [{ mostra_block_type: "tip", text: "Warm plates" }],
+            mostra_block_type: "card_grid",
+            title: "Serve",
+            items: [{ mostra_block_type: "card", title: "Warm plates" }],
           },
         ],
       })
     )
-    const newStep = listRows(write.create, "TestStep")[0]
+    const newCardGrid = listRows(write.create, "TestCardGrid")[0]
 
-    expect(listRows(write.create, "TestSection")).toEqual([
+    expect(listRows(write.create, "TestArea")).toEqual([
       expect.objectContaining({
-        mostra_name: "tips",
-        mostra_parent_id: newStep.id,
+        mostra_name: "items",
+        mostra_parent_id: newCardGrid.id,
       }),
     ])
-    // tstep_2 kept its tips, whose key the body left out.
-    expect(listDeletedIds(write, "TestTip")).toEqual(["ttip_1"])
-    expect(listDeletedIds(write, "TestSection")).toEqual([])
+    // tcgrid_2 kept its items, whose key the body left out.
+    expect(listDeletedIds(write, "TestCard")).toEqual(["tcard_1"])
+    expect(listDeletedIds(write, "TestArea")).toEqual([])
   })
 
-  it("removes a step with everything its tips hold, at two levels, area rows last", () => {
+  it("removes a card grid with everything its items hold, at two levels, area rows last", () => {
     const write = prepareSave(buildNestedStored(), buildEdit({ sections: [] }))
 
     expect(write.delete).toEqual([
-      { key: "TestStep", ids: ["tstep_1", "tstep_2"] },
-      { key: "TestTip", ids: ["ttip_1", "ttip_2"] },
-      { key: "TestSection", ids: ["tsec_2", "tsec_3"] },
+      { key: "TestCardGrid", ids: ["tcgrid_1", "tcgrid_2"] },
+      { key: "TestCard", ids: ["tcard_1", "tcard_2"] },
+      { key: "TestArea", ids: ["tarea_2", "tarea_3"] },
     ])
   })
 
-  it("spares a tip the body moved out of a removed step", () => {
+  it("spares a card the body moved out of a removed card grid", () => {
     const write = prepareSave(
       buildNestedStored(),
       buildEdit({
         sections: [
           {
-            id: "tstep_1",
-            mostra_block_type: "step",
-            heading: "Chop",
-            tips: [
-              { id: "ttip_1", mostra_block_type: "tip", text: "Sharp" },
-              { id: "ttip_2", mostra_block_type: "tip", text: "Slow" },
+            id: "tcgrid_1",
+            mostra_block_type: "card_grid",
+            title: "Chop",
+            items: [
+              { id: "tcard_1", mostra_block_type: "card", title: "Sharp" },
+              { id: "tcard_2", mostra_block_type: "card", title: "Slow" },
             ],
           },
         ],
       })
     )
 
-    expect(listRows(write.update, "TestTip")).toEqual([
-      { id: "ttip_1", text: "Sharp", mostra_rank: 0, mostra_area_id: "tsec_2" },
-      { id: "ttip_2", text: "Slow", mostra_rank: 1, mostra_area_id: "tsec_2" },
+    expect(listRows(write.update, "TestCard")).toEqual([
+      {
+        id: "tcard_1",
+        title: "Sharp",
+        mostra_rank: 0,
+        mostra_area_id: "tarea_2",
+      },
+      {
+        id: "tcard_2",
+        title: "Slow",
+        mostra_rank: 1,
+        mostra_area_id: "tarea_2",
+      },
     ])
     expect(write.delete).toEqual([
-      { key: "TestStep", ids: ["tstep_2"] },
-      { key: "TestSection", ids: ["tsec_3"] },
+      { key: "TestCardGrid", ids: ["tcgrid_2"] },
+      { key: "TestArea", ids: ["tarea_3"] },
     ])
   })
 
-  it("deletes the tree of a step whose type changed in place", () => {
+  it("deletes the tree of a card grid whose type changed in place", () => {
     const write = prepareSave(
       buildNestedStored(),
       buildEdit({
-        sections: [{ id: "tstep_1", mostra_block_type: "callout", body: HOT }],
+        sections: [
+          { id: "tcgrid_1", mostra_block_type: "image_text", body: HOT },
+        ],
       })
     )
 
-    expect(listRows(write.create, "TestCallout")).toHaveLength(1)
-    expect(listDeletedIds(write, "TestStep")).toEqual(["tstep_1", "tstep_2"])
-    expect(listDeletedIds(write, "TestSection")).toEqual(["tsec_2", "tsec_3"])
+    expect(listRows(write.create, "TestImageText")).toHaveLength(1)
+    expect(listDeletedIds(write, "TestCardGrid")).toEqual([
+      "tcgrid_1",
+      "tcgrid_2",
+    ])
+    expect(listDeletedIds(write, "TestArea")).toEqual(["tarea_2", "tarea_3"])
   })
 
-  it("keeps a stale step's tips as stored", () => {
+  it("keeps a stale card grid's items as stored", () => {
     const config = buildTestConfig()
-    config.blocks![0].areas!.tips.blocks = ["tip"]
+    config.blocks![0].areas!.items.blocks = ["card"]
     const narrowed = prepareRegistry(config)
 
     const write = prepareSave(
       buildStored(
         [
           {
-            id: "tsec_1",
+            id: "tarea_1",
             mostra_name: "sections",
             mostra_parent_id: null,
-            recipe_id: "trec_1",
-            steps: [
-              { id: "tstep_1", mostra_rank: 0, mostra_area_id: "tsec_1" },
+            post_id: "tpost_1",
+            card_grids: [
+              { id: "tcgrid_1", mostra_rank: 0, mostra_area_id: "tarea_1" },
             ],
           },
           {
-            id: "tsec_2",
-            mostra_name: "tips",
-            mostra_parent_id: "tstep_1",
-            recipe_id: "trec_1",
-            steps: [
-              { id: "tstep_2", mostra_rank: 0, mostra_area_id: "tsec_2" },
+            id: "tarea_2",
+            mostra_name: "items",
+            mostra_parent_id: "tcgrid_1",
+            post_id: "tpost_1",
+            card_grids: [
+              { id: "tcgrid_2", mostra_rank: 0, mostra_area_id: "tarea_2" },
             ],
           },
           {
-            id: "tsec_3",
-            mostra_name: "tips",
-            mostra_parent_id: "tstep_2",
-            recipe_id: "trec_1",
-            tips: [{ id: "ttip_1", mostra_rank: 0, mostra_area_id: "tsec_3" }],
+            id: "tarea_3",
+            mostra_name: "items",
+            mostra_parent_id: "tcgrid_2",
+            post_id: "tpost_1",
+            cards: [
+              { id: "tcard_1", mostra_rank: 0, mostra_area_id: "tarea_3" },
+            ],
           },
         ],
         narrowed
@@ -817,18 +858,18 @@ describe("prepareDocumentWrite, on areas", () => {
       buildEdit({
         sections: [
           {
-            id: "tstep_1",
-            mostra_block_type: "step",
-            tips: [{ id: "tstep_2", mostra_block_type: "step" }],
+            id: "tcgrid_1",
+            mostra_block_type: "card_grid",
+            items: [{ id: "tcgrid_2", mostra_block_type: "card_grid" }],
           },
         ],
       }),
       narrowed
     )
 
-    expect(listRows(write.update, "TestStep")).toEqual([
-      { id: "tstep_1", mostra_rank: 0, mostra_area_id: "tsec_1" },
-      { id: "tstep_2", mostra_rank: 0 },
+    expect(listRows(write.update, "TestCardGrid")).toEqual([
+      { id: "tcgrid_1", mostra_rank: 0, mostra_area_id: "tarea_1" },
+      { id: "tcgrid_2", mostra_rank: 0 },
     ])
     expect(write.delete).toEqual([])
   })
@@ -848,14 +889,14 @@ describe("prepareDocumentWrite, on rich text", () => {
   }
 
   /**
-   * Builds a registry whose recipe's cover and callout's body are `richtext` fields.
+   * Builds a registry whose post's cover and image with text's body are `richtext` fields.
    *
    * @returns The registry.
    */
   const buildRichTextRegistry = (): Registry => {
     const config = buildTestConfig()
     config.collections[0].fields!.cover = { type: "richtext", label: "Body" }
-    config.blocks!.find(({ slug }) => slug === "callout")!.fields!.body = {
+    config.blocks!.find(({ slug }) => slug === "image_text")!.fields!.body = {
       type: "richtext",
       label: "Body",
     }
@@ -872,40 +913,42 @@ describe("prepareDocumentWrite, on rich text", () => {
         { values: { title: "Soup", cover: document } },
         richTextRegistry
       ).create[0].rows[0]
-    ).toEqual({ id: "trec_1", title: "Soup", cover: JSON.stringify(document) })
+    ).toEqual({ id: "tpost_1", title: "Soup", cover: JSON.stringify(document) })
     expect(
       prepareSave(buildStored(), { values: { cover: empty } }, richTextRegistry)
         .update[0].rows[0]
-    ).toEqual({ id: "trec_1", cover: null })
+    ).toEqual({ id: "tpost_1", cover: null })
   })
 
-  it("writes a block's rich text as its JSON, in a step's tips too", () => {
+  it("writes a block's rich text as its JSON, in a card grid's items too", () => {
     const write = prepareSave(
       undefined,
       {
         values: { title: "Soup" },
         areas: {
           sections: [
-            { mostra_block_type: "callout", body: document },
+            { mostra_block_type: "image_text", body: document },
             {
-              mostra_block_type: "step",
-              heading: "Chop",
-              tips: [{ mostra_block_type: "step", heading: "Halve" }],
+              mostra_block_type: "card_grid",
+              title: "Chop",
+              items: [{ mostra_block_type: "card_grid", title: "Halve" }],
             },
           ],
         },
       },
       buildRichTextRegistry()
     )
-    const callouts = write.create.find(({ key }) => key === "TestCallout")
+    const imageTexts = write.create.find(({ key }) => key === "TestImageText")
 
-    expect(callouts?.rows[0]).toMatchObject({ body: JSON.stringify(document) })
+    expect(imageTexts?.rows[0]).toMatchObject({
+      body: JSON.stringify(document),
+    })
   })
 
   it("leaves a value of another field as it is", () => {
     expect(
       prepareSave(buildStored(), { values: { notes: '{"root":1}' } }).update[0]
         .rows[0]
-    ).toEqual({ id: "trec_1", notes: '{"root":1}' })
+    ).toEqual({ id: "tpost_1", notes: '{"root":1}' })
   })
 })

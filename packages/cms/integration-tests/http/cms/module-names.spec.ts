@@ -20,7 +20,7 @@ medusaIntegrationTestRunner({
       it("reads a document's version through Query as mostra_cms_version", async () => {
         const { result } = await createCmsDocumentWorkflow(getContainer()).run({
           input: {
-            collection: "recipe",
+            collection: "post",
             actor_id: "user_1",
             document: { title: "Soup", notes: "Simmer" },
           },
@@ -36,7 +36,7 @@ medusaIntegrationTestRunner({
 
         expect(data).toEqual([
           expect.objectContaining({
-            collection: "recipe",
+            collection: "post",
             version: 1,
             latest: true,
           }),

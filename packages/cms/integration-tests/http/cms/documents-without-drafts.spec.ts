@@ -16,7 +16,7 @@ type Headers = { headers: Record<string, string> }
  * The routes of a collection without drafts, the test module's tags. A create answers a published document
  * the store lists at once, and a save changes what the store answers at once. A create without what a publish
  * needs is refused. A save needs only the required fields of the sections it changes. The routes of drafts
- * and versions answer 400. A link of the settings is created without its required label, which has a default,
+ * and versions answer 400. A link of the site settings is created without its required label, which has a default,
  * and is refused with the label sent empty.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
@@ -33,7 +33,7 @@ medusaIntegrationTestRunner({
       // The database is emptied between tests without events, so the cache is cleared by hand.
       await getContainer()
         .resolve<ICachingModuleService>(Modules.CACHING)
-        .clear({ tags: [buildCollectionCacheTag({ key: "TestTag" })] })
+        .clear({ tags: [buildCollectionCacheTag({ key: "TestPostTag" })] })
     })
 
     /**
@@ -43,12 +43,14 @@ medusaIntegrationTestRunner({
      * @returns The response.
      */
     const createTag = (body: Record<string, unknown>) =>
-      getResponse(api.post("/admin/cms/collections/tag/documents", body, admin))
+      getResponse(
+        api.post("/admin/cms/collections/post_tag/documents", body, admin)
+      )
 
     it("answers a created tag published, and the store lists it at once", async () => {
-      const emptyList = await api.get("/store/cms/tag", store)
+      const emptyList = await api.get("/store/cms/post_tag", store)
       const created = await createTag({ name: "Spicy", description: "Hot" })
-      const list = await api.get("/store/cms/tag", store)
+      const list = await api.get("/store/cms/post_tag", store)
 
       expect(emptyList.data.documents).toEqual([])
       expect(created.status).toBe(200)
@@ -63,14 +65,14 @@ medusaIntegrationTestRunner({
     it("changes what the store answers at the save", async () => {
       const created = await createTag({ name: "Spicy", description: "Hot" })
       const id = created.data.document.id
-      const before = await api.get(`/store/cms/tag/${id}`, store)
+      const before = await api.get(`/store/cms/post_tag/${id}`, store)
 
       await api.post(
-        `/admin/cms/collections/tag/documents/${id}`,
+        `/admin/cms/collections/post_tag/documents/${id}`,
         { name: "Mild", mostra_base_version: null },
         admin
       )
-      const after = await api.get(`/store/cms/tag/${id}`, store)
+      const after = await api.get(`/store/cms/post_tag/${id}`, store)
 
       expect(before.data.document.name).toBe("Spicy")
       expect(after.data.document.name).toBe("Mild")
@@ -85,7 +87,7 @@ medusaIntegrationTestRunner({
       ["POST", "versions/cmsver_1/restore", { mostra_base_version: null }],
     ])("answers 400 to %s .../%s on a tag", async (method, path, body) => {
       const created = await createTag({ name: "Spicy", description: "Hot" })
-      const url = `/admin/cms/collections/tag/documents/${created.data.document.id}/${path}`
+      const url = `/admin/cms/collections/post_tag/documents/${created.data.document.id}/${path}`
       const response = await getResponse(
         method === "GET" ? api.get(url, admin) : api.post(url, body, admin)
       )
@@ -102,7 +104,7 @@ medusaIntegrationTestRunner({
       beforeEach(async () => {
         const [tag] = await getContainer()
           .resolve<TestContentModuleService>(TEST_CONTENT_MODULE)
-          .createTestTags([{ name: "Spicy", slug: "spicy" }])
+          .createTestPostTags([{ name: "Spicy", slug: "spicy" }])
         id = tag.id
       })
 
@@ -115,7 +117,7 @@ medusaIntegrationTestRunner({
       const updateTag = (body: Record<string, unknown>) =>
         getResponse(
           api.post(
-            `/admin/cms/collections/tag/documents/${id}`,
+            `/admin/cms/collections/post_tag/documents/${id}`,
             { ...body, mostra_base_version: null },
             admin
           )
@@ -147,7 +149,7 @@ medusaIntegrationTestRunner({
       it("builds a slug that is stored empty from the stored name, whatever the save sends", async () => {
         const [tag] = await getContainer()
           .resolve<TestContentModuleService>(TEST_CONTENT_MODULE)
-          .createTestTags([{ name: "Spicy", slug: null }])
+          .createTestPostTags([{ name: "Spicy", slug: null }])
         id = tag.id
 
         const updated = await updateTag({ description: "Hot" })
@@ -170,11 +172,7 @@ medusaIntegrationTestRunner({
        */
       const createLink = (body: Record<string, unknown>) =>
         getResponse(
-          api.post(
-            "/admin/cms/collections/settings_link/documents",
-            body,
-            admin
-          )
+          api.post("/admin/cms/collections/menu_link/documents", body, admin)
         )
 
       it("is created with the default when the body leaves the label out", async () => {
@@ -200,12 +198,12 @@ medusaIntegrationTestRunner({
       const id = created.data.document.id
       const updated = await getResponse(
         api.post(
-          `/admin/cms/collections/tag/documents/${id}`,
+          `/admin/cms/collections/post_tag/documents/${id}`,
           { name: null, description: null, mostra_base_version: null },
           admin
         )
       )
-      const read = await api.get(`/store/cms/tag/${id}`, store)
+      const read = await api.get(`/store/cms/post_tag/${id}`, store)
 
       expect(updated.status).toBe(400)
       expect(updated.data.message.split("\n").sort()).toEqual([
@@ -229,7 +227,7 @@ medusaIntegrationTestRunner({
       const created = await createTag({ name: null })
       const [, count] = await getContainer()
         .resolve<TestContentModuleService>(TEST_CONTENT_MODULE)
-        .listAndCountTestTags()
+        .listAndCountTestPostTags()
 
       expect(created.status).toBe(400)
       expect(created.data.message.split("\n").sort()).toEqual([

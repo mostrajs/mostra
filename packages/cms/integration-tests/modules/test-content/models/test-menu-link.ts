@@ -1,7 +1,7 @@
 import { model } from "@medusajs/framework/utils"
 
-export const TestSettingsLink = model.define("test_settings_link", {
-  id: model.id({ prefix: "tslink" }).primaryKey(),
+export const TestMenuLink = model.define("test_menu_link", {
+  id: model.id({ prefix: "tmlink" }).primaryKey(),
   label: model.text().searchable().nullable(),
   url: model.text().nullable(),
   mostra_status: model.enum(["draft", "published"]).default("draft"),

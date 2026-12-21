@@ -1,13 +1,13 @@
 import { listNewBlockIds } from "../list-new-block-ids"
 
 const collection = {
-  areas: [{ name: "sections", label: "Sections", blocks: ["step"] }],
+  areas: [{ name: "sections", label: "Sections", blocks: ["card_grid"] }],
   blocks: [
     {
-      slug: "step",
-      areas: [{ name: "tips", label: "Tips", blocks: ["step", "tip"] }],
+      slug: "card_grid",
+      areas: [{ name: "items", label: "Items", blocks: ["card_grid", "card"] }],
     },
-    { slug: "tip", areas: [] },
+    { slug: "card", areas: [] },
   ],
 } as unknown as Parameters<typeof listNewBlockIds>[0]
 
@@ -18,32 +18,32 @@ describe("listNewBlockIds", () => {
         collection,
         {
           sections: [
-            { id: "step_1", mostra_block_type: "step", tips: [] },
+            { id: "tcgrid_1", mostra_block_type: "card_grid", items: [] },
             {
-              mostra_block_type: "step",
-              tips: [{ mostra_block_type: "tip" }],
+              mostra_block_type: "card_grid",
+              items: [{ mostra_block_type: "card" }],
             },
           ],
         },
         {
           sections: [
-            { id: "step_1", mostra_block_type: "step", tips: [] },
+            { id: "tcgrid_1", mostra_block_type: "card_grid", items: [] },
             {
-              id: "step_2",
-              mostra_block_type: "step",
-              tips: [{ id: "tip_1", mostra_block_type: "tip" }],
+              id: "tcgrid_2",
+              mostra_block_type: "card_grid",
+              items: [{ id: "tcard_1", mostra_block_type: "card" }],
             },
           ],
         }
       )
     ).toEqual([
-      { path: "sections.1", type: "step", id: "step_2" },
-      { path: "sections.1.tips.0", type: "tip", id: "tip_1" },
+      { path: "sections.1", type: "card_grid", id: "tcgrid_2" },
+      { path: "sections.1.items.0", type: "card", id: "tcard_1" },
     ])
   })
 
   it("lists nothing for a block the server gave no id yet, as in a draft of a published document", () => {
-    const values = { sections: [{ mostra_block_type: "step", tips: [] }] }
+    const values = { sections: [{ mostra_block_type: "card_grid", items: [] }] }
 
     expect(listNewBlockIds(collection, values, values)).toEqual([])
   })
@@ -52,8 +52,8 @@ describe("listNewBlockIds", () => {
     expect(
       listNewBlockIds(
         collection,
-        { sections: [{ mostra_block_type: "step" }] },
-        { sections: [{ id: "tip_1", mostra_block_type: "tip" }] }
+        { sections: [{ mostra_block_type: "card_grid" }] },
+        { sections: [{ id: "tcard_1", mostra_block_type: "card" }] }
       )
     ).toEqual([])
   })

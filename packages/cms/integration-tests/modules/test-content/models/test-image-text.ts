@@ -1,18 +1,18 @@
 import { model } from "@medusajs/framework/utils"
-import { TestSection } from "./test-section"
+import { TestArea } from "./test-area"
 
-export const TestCallout = model
-  .define("test_callout", {
-    id: model.id({ prefix: "tcall" }).primaryKey(),
+export const TestImageText = model
+  .define("test_image_text", {
+    id: model.id({ prefix: "timgtx" }).primaryKey(),
     body: model.text().nullable(),
     image: model.text().nullable(),
     metadata: model.json().nullable(),
-    mostra_area: model.belongsTo(() => TestSection, { mappedBy: "callouts" }),
+    mostra_area: model.belongsTo(() => TestArea, { mappedBy: "image_texts" }),
     mostra_rank: model.number().default(0),
   })
   .indexes([
     {
-      name: "IDX_test_callout_area_id_rank",
+      name: "IDX_test_image_text_area_id_rank",
       on: ["mostra_area_id", "mostra_rank"],
       where: "deleted_at IS NULL",
     },

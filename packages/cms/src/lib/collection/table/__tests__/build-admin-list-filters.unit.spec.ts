@@ -19,23 +19,23 @@ const buildField = (name: string, kind: FieldKind): Field => ({
 /** A collection's fields, one of each kind the schema reads and one it leaves out. */
 const schema = buildAdminListFilters([
   buildField("title", "text"),
-  buildField("difficulty", "select"),
-  buildField("related_recipe_id", "relationship"),
-  buildField("vegan", "boolean"),
+  buildField("layout", "select"),
+  buildField("related_post_id", "relationship"),
+  buildField("featured", "boolean"),
 ])
 
 describe("buildAdminListFilters", () => {
   it("reads a select's and a relationship's values as lists, and a boolean as a boolean", () => {
     expect(
       schema.parse({
-        difficulty: "easy",
-        related_recipe_id: ["rec_1", "rec_2"],
-        vegan: "true",
+        layout: "standard",
+        related_post_id: ["tpost_1", "tpost_2"],
+        featured: "true",
       })
     ).toEqual({
-      difficulty: ["easy"],
-      related_recipe_id: ["rec_1", "rec_2"],
-      vegan: true,
+      layout: ["standard"],
+      related_post_id: ["tpost_1", "tpost_2"],
+      featured: true,
     })
   })
 
@@ -45,11 +45,11 @@ describe("buildAdminListFilters", () => {
   })
 
   it.each<[string, Record<string, unknown>]>([
-    ["a field of another kind", { title: "Soup" }],
-    ["a field the collection does not have", { nope: "easy" }],
-    ["an empty value", { difficulty: "" }],
-    ["an empty list", { difficulty: [] }],
-    ["a boolean that is no boolean", { vegan: "maybe" }],
+    ["a field of another kind", { title: "Welcome" }],
+    ["a field the collection does not have", { nope: "standard" }],
+    ["an empty value", { layout: "" }],
+    ["an empty list", { layout: [] }],
+    ["a boolean that is no boolean", { featured: "maybe" }],
   ])("refuses %s", (_name, filters) => {
     expect(schema.safeParse(filters).success).toBe(false)
   })

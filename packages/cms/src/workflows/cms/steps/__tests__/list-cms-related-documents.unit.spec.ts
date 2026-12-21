@@ -18,17 +18,17 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 })
 
 /**
- * Builds the test module's service with the recipes' list method.
+ * Builds the test module's service with the posts' list method.
  *
- * @param ids - The ids of the live recipes the method answers.
+ * @param ids - The ids of the live posts the method answers.
  * @returns The service.
  */
 const createTestModuleService = (ids: string[] = []) => ({
-  listTestRecipes: jest.fn(
+  listTestPosts: jest.fn(
     async (_filters: Record<string, unknown>, _config: { select: string[] }) =>
       ids.map((id) => ({ id }))
   ),
-  listTestTags: jest.fn(
+  listTestPostTags: jest.fn(
     async (_filters: Record<string, unknown>, _config: { select: string[] }) =>
       ids.map((id) => ({ id }))
   ),
@@ -67,19 +67,19 @@ const runStep = async (
 
 describe("listCmsRelatedDocumentsStep", () => {
   it("reads the ids a relationship holds among the target's live documents", async () => {
-    const service = createTestModuleService(["trec_1"])
+    const service = createTestModuleService(["tpost_1"])
 
     await expect(
       runStep(
         {
-          collection: "settings",
-          document: { featured_recipe_id: "trec_1" },
+          collection: "site_settings",
+          document: { featured_post_id: "tpost_1" },
         },
         service
       )
-    ).resolves.toEqual({ featured_recipe_id: ["trec_1"] })
-    expect(service.listTestRecipes).toHaveBeenCalledWith(
-      { id: ["trec_1"] },
+    ).resolves.toEqual({ featured_post_id: ["tpost_1"] })
+    expect(service.listTestPosts).toHaveBeenCalledWith(
+      { id: ["tpost_1"] },
       { select: ["id"] }
     )
   })
@@ -87,10 +87,10 @@ describe("listCmsRelatedDocumentsStep", () => {
   it("answers no live document for an id the target does not hold", async () => {
     await expect(
       runStep({
-        collection: "settings",
-        document: { featured_recipe_id: "trec_gone" },
+        collection: "site_settings",
+        document: { featured_post_id: "tpost_gone" },
       })
-    ).resolves.toEqual({ featured_recipe_id: [] })
+    ).resolves.toEqual({ featured_post_id: [] })
   })
 
   it("reads nothing when no relationship holds an id", async () => {
@@ -99,29 +99,29 @@ describe("listCmsRelatedDocumentsStep", () => {
     await expect(
       runStep(
         {
-          collection: "settings",
-          document: { title: "Home", featured_recipe_id: null },
+          collection: "site_settings",
+          document: { title: "Home", featured_post_id: null },
         },
         service
       )
     ).resolves.toEqual({})
-    expect(service.listTestRecipes).not.toHaveBeenCalled()
+    expect(service.listTestPosts).not.toHaveBeenCalled()
   })
 
   it("reads every id of a manyToMany's list in one read of its target", async () => {
-    const service = createTestModuleService(["ttag_1"])
+    const service = createTestModuleService(["tptag_1"])
 
     await expect(
       runStep(
         {
-          collection: "recipe",
-          document: { tag_ids: ["ttag_1", "ttag_gone"] },
+          collection: "post",
+          document: { tag_ids: ["tptag_1", "tptag_gone"] },
         },
         service
       )
-    ).resolves.toEqual({ tag_ids: ["ttag_1"] })
-    expect(service.listTestTags).toHaveBeenCalledWith(
-      { id: ["ttag_1", "ttag_gone"] },
+    ).resolves.toEqual({ tag_ids: ["tptag_1"] })
+    expect(service.listTestPostTags).toHaveBeenCalledWith(
+      { id: ["tptag_1", "tptag_gone"] },
       { select: ["id"] }
     )
   })
@@ -130,20 +130,20 @@ describe("listCmsRelatedDocumentsStep", () => {
     const service = createTestModuleService()
 
     await expect(
-      runStep({ collection: "recipe", document: { tag_ids: [] } }, service)
+      runStep({ collection: "post", document: { tag_ids: [] } }, service)
     ).resolves.toEqual({})
-    expect(service.listTestTags).not.toHaveBeenCalled()
+    expect(service.listTestPostTags).not.toHaveBeenCalled()
   })
 
-  it("reads a recipe pointing at itself as any other", async () => {
+  it("reads a post pointing at itself as any other", async () => {
     await expect(
       runStep(
         {
-          collection: "recipe",
-          document: { related_recipe_id: "trec_1" },
+          collection: "post",
+          document: { related_post_id: "tpost_1" },
         },
-        createTestModuleService(["trec_1"])
+        createTestModuleService(["tpost_1"])
       )
-    ).resolves.toEqual({ related_recipe_id: ["trec_1"] })
+    ).resolves.toEqual({ related_post_id: ["tpost_1"] })
   })
 })

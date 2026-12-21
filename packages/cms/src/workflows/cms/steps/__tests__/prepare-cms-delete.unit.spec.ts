@@ -31,17 +31,17 @@ describe("prepareCmsDeleteStep", () => {
       stepInput: PrepareCmsDeleteInput,
       context: { container: typeof container }
     ) => Promise<{ output: DocumentWrite }>
-    const stored = { id: "trec_1", mostra_status: "published" } as DocumentRow
+    const stored = { id: "tpost_1", mostra_status: "published" } as DocumentRow
 
     const { output } = await invoke(
-      { collection: "recipe", stored },
+      { collection: "post", stored },
       { container }
     )
 
     expect(output).toEqual({
       create: [],
       update: [],
-      delete: [{ key: "TestRecipe", ids: ["trec_1"] }],
+      delete: [{ key: "TestPost", ids: ["tpost_1"] }],
     })
   })
 })

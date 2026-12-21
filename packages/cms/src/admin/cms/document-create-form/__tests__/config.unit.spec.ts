@@ -10,7 +10,7 @@ import {
 } from "../config"
 
 /**
- * Prepares the test recipe collection with a section laying out the given items, and the recipe's other
+ * Prepares the test post collection with a section laying out the given items, and the post's other
  * fields and its area in a second section.
  *
  * @param fields - The first section's layout.
@@ -18,15 +18,15 @@ import {
  */
 const buildCollection = (fields: LayoutItemConfig[]) => {
   const config = buildTestConfig()
-  const recipeConfig = config.collections[0]
+  const postConfig = config.collections[0]
   const laidOut = collectLayoutNames(fields)
-  recipeConfig.admin = {
+  postConfig.admin = {
     sections: [
-      { key: "cooking", label: "Cooking", fields: fields as never },
+      { key: "writing", label: "Writing", fields: fields as never },
       {
         key: "rest",
         label: "Rest",
-        fields: Object.keys(recipeConfig.fields!).filter(
+        fields: Object.keys(postConfig.fields!).filter(
           (name) => !laidOut.includes(name)
         ),
         areas: ["sections"],
@@ -34,14 +34,13 @@ const buildCollection = (fields: LayoutItemConfig[]) => {
     ],
   }
 
-  return prepareRegistry(config).collections
-    .recipe as unknown as ClientCollection
+  return prepareRegistry(config).collections.post as unknown as ClientCollection
 }
 
 describe("getCreateFields", () => {
   it("shows the fields required always or at publish", () => {
     expect(
-      getCreateFields(buildCollection(["servings"])).map(({ name }) => name)
+      getCreateFields(buildCollection(["reading_time"])).map(({ name }) => name)
     ).toEqual(["title", "notes"])
   })
 
@@ -51,26 +50,30 @@ describe("getCreateFields", () => {
         {
           type: "component",
           component: "pair",
-          fields: { amount: "servings", text: "notes" },
+          fields: { amount: "reading_time", text: "notes" },
         },
-        { type: "component", component: "flags", fields: ["vegan", "labels"] },
+        {
+          type: "component",
+          component: "flags",
+          fields: ["featured", "keywords"],
+        },
       ])
     ).map(({ name }) => name)
 
     expect(names).toEqual(
-      expect.arrayContaining(["title", "notes", "servings"])
+      expect.arrayContaining(["title", "notes", "reading_time"])
     )
-    expect(names).not.toContain("vegan")
+    expect(names).not.toContain("featured")
   })
 })
 
 describe("the values of the create form", () => {
-  /** The recipe whose difficulty, on a column that is not nullable, is shown beside the notes. */
-  const withDifficulty = buildCollection([
+  /** The post whose layout, on a column that is not nullable, is shown beside the notes. */
+  const withLayout = buildCollection([
     {
       type: "component",
       component: "pair",
-      fields: { level: "difficulty", text: "notes" },
+      fields: { level: "layout", text: "notes" },
     },
   ])
 
@@ -100,31 +103,31 @@ describe("the values of the create form", () => {
   }
 
   it("starts with the default of each field it shows", () => {
-    expect(buildCreateDefaults(getCreateFields(withDifficulty))).toEqual({
-      document: { title: "", difficulty: "easy", notes: "" },
+    expect(buildCreateDefaults(getCreateFields(withLayout))).toEqual({
+      document: { title: "", layout: "standard", notes: "" },
     })
   })
 
   it("sends an empty field as null, and leaves out those it does not show", () => {
     expect(
-      validateForm(buildCollection(["servings"]), { notes: "Simmer" })
-    ).toEqual({ body: { title: null, notes: "Simmer" } })
+      validateForm(buildCollection(["reading_time"]), { notes: "Review" })
+    ).toEqual({ body: { title: null, notes: "Review" } })
   })
 
   it("refuses a default the editor emptied on a column that is not nullable", () => {
-    expect(
-      validateForm(withDifficulty, { notes: "Simmer", difficulty: "" })
-    ).toEqual({ errors: ["difficulty: Required"] })
+    expect(validateForm(withLayout, { notes: "Review", layout: "" })).toEqual({
+      errors: ["layout: Required"],
+    })
   })
 
   it("refuses a required slug left empty", () => {
-    const collection = buildCollection(["servings"])
+    const collection = buildCollection(["reading_time"])
     const fields = collection.fields.map((field) =>
       field.kind === "slug" ? { ...field, required: "always" as const } : field
     )
 
     expect(
-      validateForm({ ...collection, fields }, { notes: "Simmer" })
+      validateForm({ ...collection, fields }, { notes: "Review" })
     ).toEqual({
       errors: ["slug: Required"],
     })

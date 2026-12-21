@@ -31,18 +31,18 @@ medusaIntegrationTestRunner({
 
       // The database is emptied between tests without events, so the cache is cleared by hand.
       await caching.clear({
-        tags: [buildCollectionCacheTag({ key: "TestRecipe" })],
+        tags: [buildCollectionCacheTag({ key: "TestPost" })],
       })
     })
 
     /**
-     * Creates a published recipe.
+     * Creates a published post.
      *
      * @param title - Its title.
-     * @returns The recipe.
+     * @returns The post.
      */
-    const publishRecipe = async (title: string) => {
-      const [recipe] = await content.createTestRecipes([
+    const publishPost = async (title: string) => {
+      const [post] = await content.createTestPosts([
         {
           title,
           slug: title.toLowerCase().replace(/ /g, "-"),
@@ -52,37 +52,37 @@ medusaIntegrationTestRunner({
         },
       ])
 
-      return recipe
+      return post
     }
 
     /**
-     * Renames a recipe in the database, past the module and its events, so only a read of the
+     * Renames a post in the database, past the module and its events, so only a read of the
      * database sees it.
      *
-     * @param id - The recipe's id.
+     * @param id - The post's id.
      * @param title - Its new title.
      */
     const renameInDatabase = async (id: string, title: string) => {
       await getContainer()
-        .resolve<Knex>(ContainerRegistrationKeys.PG_CONNECTION)("test_recipe")
+        .resolve<Knex>(ContainerRegistrationKeys.PG_CONNECTION)("test_post")
         .where({ id })
         .update({ title })
     }
 
     describe("getPublishedCmsDocumentWorkflow", () => {
       it("answers the store's document by id and by slug", async () => {
-        const recipe = await publishRecipe("Bean stew")
+        const post = await publishPost("Bean stew")
         const run = getPublishedCmsDocumentWorkflow(getContainer()).run
 
         const byId = await run({
-          input: { collection: "recipe", id: recipe.id },
+          input: { collection: "post", id: post.id },
         })
         const bySlug = await run({
-          input: { collection: "recipe", slug: "bean-stew" },
+          input: { collection: "post", slug: "bean-stew" },
         })
 
         expect(byId.result.document).toMatchObject({
-          id: recipe.id,
+          id: post.id,
           title: "Bean stew",
           sections: [],
         })
@@ -94,23 +94,23 @@ medusaIntegrationTestRunner({
       })
 
       it("finds no draft", async () => {
-        const [draft] = await content.createTestRecipes([
+        const [draft] = await content.createTestPosts([
           { title: "Draft", notes: "Simmer" },
         ])
 
         await expect(
           getPublishedCmsDocumentWorkflow(getContainer()).run({
-            input: { collection: "recipe", id: draft.id },
+            input: { collection: "post", id: draft.id },
           })
         ).rejects.toMatchObject({ type: "not_found" })
       })
 
       it("serves a second read from the cache, and reads past it with cache false", async () => {
-        const recipe = await publishRecipe("Bean stew")
-        const input = { collection: "recipe", id: recipe.id }
+        const post = await publishPost("Bean stew")
+        const input = { collection: "post", id: post.id }
 
         await getPublishedCmsDocumentWorkflow(getContainer()).run({ input })
-        await renameInDatabase(recipe.id, "Bean soup")
+        await renameInDatabase(post.id, "Bean soup")
         const cached = await getPublishedCmsDocumentWorkflow(
           getContainer()
         ).run({ input })
@@ -124,27 +124,27 @@ medusaIntegrationTestRunner({
     })
 
     describe("listPublishedCmsDocumentsWorkflow", () => {
-      it("answers a page of published recipes without their areas, with the count", async () => {
-        const recipe = await publishRecipe("Bean stew")
-        await content.createTestRecipes([{ title: "Draft", notes: "Simmer" }])
+      it("answers a page of published posts without their areas, with the count", async () => {
+        const post = await publishPost("Bean stew")
+        await content.createTestPosts([{ title: "Draft", notes: "Simmer" }])
 
         const { result } = await listPublishedCmsDocumentsWorkflow(
           getContainer()
-        ).run({ input: { collection: "recipe", limit: 20, offset: 0 } })
+        ).run({ input: { collection: "post", limit: 20, offset: 0 } })
 
         expect(result.count).toBe(1)
         expect(result.documents).toEqual([
-          expect.objectContaining({ id: recipe.id, title: "Bean stew" }),
+          expect.objectContaining({ id: post.id, title: "Bean stew" }),
         ])
         expect(result.documents[0]).not.toHaveProperty("sections")
       })
 
       it("serves a second read from the cache, and reads past it with cache false", async () => {
-        const recipe = await publishRecipe("Bean stew")
-        const input = { collection: "recipe", limit: 20, offset: 0 }
+        const post = await publishPost("Bean stew")
+        const input = { collection: "post", limit: 20, offset: 0 }
 
         await listPublishedCmsDocumentsWorkflow(getContainer()).run({ input })
-        await renameInDatabase(recipe.id, "Bean soup")
+        await renameInDatabase(post.id, "Bean soup")
         const cached = await listPublishedCmsDocumentsWorkflow(
           getContainer()
         ).run({ input })
@@ -159,25 +159,25 @@ medusaIntegrationTestRunner({
 
     describe("listPublishedCmsDocumentsWorkflow's filters", () => {
       it("takes the store's values in filters, one value or a list, and an operator of its own", async () => {
-        const [soup, stew] = await content.createTestTags([
+        const [soup, stew] = await content.createTestPostTags([
           { name: "Soup" },
           { name: "Stew" },
         ])
-        await content.createTestRecipes(
+        await content.createTestPosts(
           [
-            { title: "Bean soup", tags: [soup.id], status: "tested" },
-            { title: "Beef stew", labels: ["slow"], status: "draft" },
+            { title: "Bean soup", tags: [soup.id], status: "reviewed" },
+            { title: "Beef stew", keywords: ["slow"], status: "draft" },
             { title: "Lentil stew", tags: [stew.id] },
-          ].map((recipe, index) => ({
+          ].map((post, index) => ({
             notes: "Simmer",
             mostra_status: "published" as const,
             mostra_published_at: new Date(Date.UTC(2026, 10, index + 1)),
-            ...recipe,
+            ...post,
           }))
         )
 
         /**
-         * Lists the titles of the published recipes the filters match.
+         * Lists the titles of the published posts the filters match.
          *
          * @param filters - The workflow's filters.
          * @returns The titles, the newest published first.
@@ -185,12 +185,12 @@ medusaIntegrationTestRunner({
         const listTitles = async (filters: Record<string, unknown>) =>
           (
             await listPublishedCmsDocumentsWorkflow(getContainer()).run({
-              input: { collection: "recipe", limit: 20, offset: 0, filters },
+              input: { collection: "post", limit: 20, offset: 0, filters },
             })
           ).result.documents.map(({ title }) => title)
 
         expect(await listTitles({ tag_ids: soup.id })).toEqual(["Bean soup"])
-        expect(await listTitles({ labels: ["slow"] })).toEqual(["Beef stew"])
+        expect(await listTitles({ keywords: ["slow"] })).toEqual(["Beef stew"])
         expect(await listTitles({ status: { $in: ["draft"] } })).toEqual([
           "Beef stew",
         ])
@@ -201,25 +201,25 @@ medusaIntegrationTestRunner({
       })
 
       it("takes $or and a relation's object, whose related documents stay published whatever it asks", async () => {
-        const [published, drafted] = await content.createTestTags([
+        const [published, drafted] = await content.createTestPostTags([
           { name: "Soup", mostra_status: "published" as const },
           { name: "Stew", mostra_status: "draft" as const },
         ])
-        await content.createTestRecipes(
+        await content.createTestPosts(
           [
             { title: "Bean soup", tags: [published.id] },
             { title: "Beef stew", tags: [drafted.id] },
-            { title: "Lentil salad", status: "tested" },
-          ].map((recipe, index) => ({
+            { title: "Lentil salad", status: "reviewed" },
+          ].map((post, index) => ({
             notes: "Simmer",
             mostra_status: "published" as const,
             mostra_published_at: new Date(Date.UTC(2026, 10, index + 1)),
-            ...recipe,
+            ...post,
           }))
         )
 
         /**
-         * Lists the titles of the published recipes the filters match.
+         * Lists the titles of the published posts the filters match.
          *
          * @param filters - The workflow's filters.
          * @returns The titles, the newest published first.
@@ -227,7 +227,7 @@ medusaIntegrationTestRunner({
         const listTitles = async (filters: Record<string, unknown>) =>
           (
             await listPublishedCmsDocumentsWorkflow(getContainer()).run({
-              input: { collection: "recipe", limit: 20, offset: 0, filters },
+              input: { collection: "post", limit: 20, offset: 0, filters },
             })
           ).result.documents.map(({ title }) => title)
 
@@ -238,7 +238,7 @@ medusaIntegrationTestRunner({
         ).toEqual(["Bean soup"])
         expect(
           await listTitles({
-            $or: [{ status: "tested" }, { tags: { id: { $exists: true } } }],
+            $or: [{ status: "reviewed" }, { tags: { id: { $exists: true } } }],
           })
         ).toEqual(["Lentil salad", "Bean soup"])
       })
@@ -246,12 +246,12 @@ medusaIntegrationTestRunner({
 
     describe("the collection's cache tag", () => {
       it("is the list tag Medusa computes for the collection's documents", async () => {
-        const recipe = await publishRecipe("Bean stew")
+        const post = await publishPost("Bean stew")
         const cms = getContainer().resolve<CmsModuleService>(CMS_MODULE)
-        const { collection } = await cms.getCollection("recipe")
+        const { collection } = await cms.getCollection("post")
 
         const tags = await caching.computeTags(
-          { id: recipe.id },
+          { id: post.id },
           { operation: "updated" }
         )
 

@@ -11,13 +11,13 @@ test.describe(
     test("a second save without a reload sends only what changed since the first", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Risotto",
         notes: "Keep stirring",
-        servings: 2,
-        status: "tested",
+        reading_time: 2,
+        status: "reviewed",
       })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
 
       await test.step("change the title and save", async () => {
         await page
@@ -26,21 +26,21 @@ test.describe(
         const body = await saveDocument(page)
 
         expect(body).toMatchObject({ title: "Mushroom risotto" })
-        expect(body).not.toHaveProperty("servings")
+        expect(body).not.toHaveProperty("reading_time")
         // The page has read the saved version.
         await expect(
           page.getByRole("heading", { name: "Mushroom risotto", level: 1 })
         ).toBeVisible()
       })
 
-      await test.step("change the servings in another scope and save", async () => {
-        await page.getByRole("tab", { name: "Kitchen" }).click()
-        await page.getByRole("spinbutton", { name: /^Servings/ }).fill("4")
+      await test.step("change the reading time in another scope and save", async () => {
+        await page.getByRole("tab", { name: "Editorial" }).click()
+        await page.getByRole("spinbutton", { name: /^Reading time/ }).fill("4")
 
         expect(await saveDocument(page)).toEqual({
-          servings: 4,
-          difficulty: "easy",
-          status: "tested",
+          reading_time: 4,
+          layout: "standard",
+          status: "reviewed",
           mostra_base_version: expect.any(Number),
         })
       })
@@ -50,9 +50,9 @@ test.describe(
         await expect(page.getByRole("textbox", { name: /^Title/ })).toHaveValue(
           "Mushroom risotto"
         )
-        await page.getByRole("tab", { name: "Kitchen" }).click()
+        await page.getByRole("tab", { name: "Editorial" }).click()
         await expect(
-          page.getByRole("spinbutton", { name: /^Servings/ })
+          page.getByRole("spinbutton", { name: /^Reading time/ })
         ).toHaveValue("4")
       })
     })
@@ -60,14 +60,14 @@ test.describe(
     test("a drawer saved without a change sends every field it shows", async ({
       page,
     }) => {
-      await createDocument(page.request, "settings_link", {
+      await createDocument(page.request, "menu_link", {
         label: "Returns",
         url: "https://example.com/returns",
       })
       const drawer = page.getByRole("dialog")
 
       await test.step("open the row's drawer", async () => {
-        await page.goto("/app/cms/settings")
+        await page.goto("/app/cms/site_settings")
         await page.getByRole("cell", { name: "Returns", exact: true }).click()
         await expect(
           drawer.getByRole("textbox", { name: /^Label/ })

@@ -124,30 +124,30 @@ medusaIntegrationTestRunner({
         .filter((name) => name.startsWith("cms.document."))
 
     /**
-     * Creates a draft recipe through its workflow.
+     * Creates a draft post through its workflow.
      *
      * @returns The workflow's run.
      */
-    const createRecipe = () =>
+    const createPost = () =>
       createCmsDocumentWorkflow(getContainer()).run({
         input: {
-          collection: "recipe",
+          collection: "post",
           actor_id: "user_1",
           document: { title: "Bean stew", notes: "Simmer" },
         },
       })
 
     /**
-     * Saves a recipe's title through its workflow.
+     * Saves a post's title through its workflow.
      *
-     * @param id - The recipe's id.
+     * @param id - The post's id.
      * @param baseVersion - The number of its latest version.
      * @returns The workflow's run.
      */
-    const saveRecipe = (id: string, baseVersion: number) =>
+    const savePost = (id: string, baseVersion: number) =>
       updateCmsDocumentWorkflow(getContainer()).run({
         input: {
-          collection: "recipe",
+          collection: "post",
           id,
           actor_id: "user_1",
           document: { title: "Bean soup" },
@@ -156,16 +156,16 @@ medusaIntegrationTestRunner({
       })
 
     /**
-     * Publishes a recipe's latest version through its workflow.
+     * Publishes a post's latest version through its workflow.
      *
-     * @param id - The recipe's id.
+     * @param id - The post's id.
      * @param baseVersion - The number of its latest version.
      * @returns The workflow's run.
      */
-    const publishRecipe = (id: string, baseVersion: number) =>
+    const publishPost = (id: string, baseVersion: number) =>
       publishCmsDocumentWorkflow(getContainer()).run({
         input: {
-          collection: "recipe",
+          collection: "post",
           id,
           actor_id: "user_1",
           base_version: baseVersion,
@@ -173,38 +173,38 @@ medusaIntegrationTestRunner({
       })
 
     /**
-     * Unpublishes a recipe through its workflow.
+     * Unpublishes a post through its workflow.
      *
-     * @param id - The recipe's id.
+     * @param id - The post's id.
      * @returns The workflow's run.
      */
-    const unpublishRecipe = (id: string) =>
+    const unpublishPost = (id: string) =>
       unpublishCmsDocumentWorkflow(getContainer()).run({
-        input: { collection: "recipe", id, actor_id: "user_1" },
+        input: { collection: "post", id, actor_id: "user_1" },
       })
 
     /**
-     * Reads a recipe as the Admin does.
+     * Reads a post as the Admin does.
      *
-     * @param id - The recipe's id.
+     * @param id - The post's id.
      * @returns Its row and its latest version.
      */
-    const getRecipe = async (id: string) => {
+    const getPost = async (id: string) => {
       const { result } = await getCmsDocumentWorkflow(getContainer()).run({
-        input: { collection: "recipe", id },
+        input: { collection: "post", id },
       })
 
       return result
     }
 
     /**
-     * Creates a recipe and publishes it, with no handler refusing.
+     * Creates a post and publishes it, with no handler refusing.
      *
-     * @returns The published recipe's id and the number of its latest version.
+     * @returns The published post's id and the number of its latest version.
      */
-    const createPublishedRecipe = async () => {
-      const { result: created } = await createRecipe()
-      const { result: published } = await publishRecipe(
+    const createPublishedPost = async () => {
+      const { result: created } = await createPost()
+      const { result: published } = await publishPost(
         created.document.id,
         created.latest_version!.version
       )
@@ -229,14 +229,14 @@ medusaIntegrationTestRunner({
     it("gives the create's handler the input and no document, and refuses the create", async () => {
       refuse("create")
 
-      await expect(createRecipe()).rejects.toMatchObject({
+      await expect(createPost()).rejects.toMatchObject({
         type: "not_allowed",
         message: "The host refuses this create.",
       })
       expect(calls).toEqual([
         {
           workflow: "create",
-          collection: "recipe",
+          collection: "post",
           document_id: null,
           document_status: null,
           change_type: null,
@@ -244,19 +244,19 @@ medusaIntegrationTestRunner({
       ])
       expect(listCmsEventNames()).toEqual([])
 
-      const recipes = await getContainer()
+      const posts = await getContainer()
         .resolve<TestContentModuleService>(TEST_CONTENT_MODULE)
-        .listTestRecipes()
-      expect(recipes).toEqual([])
+        .listTestPosts()
+      expect(posts).toEqual([])
     })
 
     it("refuses a draft's save, leaving its row and versions as they were", async () => {
-      const { result } = await createRecipe()
+      const { result } = await createPost()
       const { id } = result.document
       refuse("update")
 
       await expect(
-        saveRecipe(id, result.latest_version!.version)
+        savePost(id, result.latest_version!.version)
       ).rejects.toMatchObject({ type: "not_allowed" })
       expect(calls).toEqual([
         expect.objectContaining({
@@ -267,18 +267,18 @@ medusaIntegrationTestRunner({
       ])
       expect(listCmsEventNames()).toEqual([])
 
-      const read = await getRecipe(id)
+      const read = await getPost(id)
       expect(read.document.title).toBe("Bean stew")
       expect(read.latest_version!.version).toBe(result.latest_version!.version)
     })
 
     it("refuses a published document's save, recording no draft version", async () => {
-      const recipe = await createPublishedRecipe()
+      const post = await createPublishedPost()
       refuse("update")
 
-      await expect(saveRecipe(recipe.id, recipe.version)).rejects.toMatchObject(
-        { type: "not_allowed" }
-      )
+      await expect(savePost(post.id, post.version)).rejects.toMatchObject({
+        type: "not_allowed",
+      })
       expect(calls).toEqual([
         expect.objectContaining({
           workflow: "update",
@@ -286,31 +286,31 @@ medusaIntegrationTestRunner({
         }),
       ])
       expect(listCmsEventNames()).toEqual([])
-      expect((await getRecipe(recipe.id)).latest_version!.version).toBe(
-        recipe.version
+      expect((await getPost(post.id)).latest_version!.version).toBe(
+        post.version
       )
     })
 
-    it("refuses a publish, leaving the recipe a draft", async () => {
-      const { result } = await createRecipe()
+    it("refuses a publish, leaving the post a draft", async () => {
+      const { result } = await createPost()
       const { id } = result.document
       refuse("publish")
 
       await expect(
-        publishRecipe(id, result.latest_version!.version)
+        publishPost(id, result.latest_version!.version)
       ).rejects.toMatchObject({ type: "not_allowed" })
       expect(calls).toEqual([
         expect.objectContaining({ workflow: "publish", document_id: id }),
       ])
       expect(listCmsEventNames()).toEqual([])
-      expect((await getRecipe(id)).document.mostra_status).toBe("draft")
+      expect((await getPost(id)).document.mostra_status).toBe("draft")
     })
 
-    it("refuses an unpublish, leaving the recipe published", async () => {
-      const recipe = await createPublishedRecipe()
+    it("refuses an unpublish, leaving the post published", async () => {
+      const post = await createPublishedPost()
       refuse("unpublish")
 
-      await expect(unpublishRecipe(recipe.id)).rejects.toMatchObject({
+      await expect(unpublishPost(post.id)).rejects.toMatchObject({
         type: "not_allowed",
       })
       expect(calls).toEqual([
@@ -320,32 +320,30 @@ medusaIntegrationTestRunner({
         }),
       ])
       expect(listCmsEventNames()).toEqual([])
-      expect((await getRecipe(recipe.id)).document.mostra_status).toBe(
-        "published"
-      )
+      expect((await getPost(post.id)).document.mostra_status).toBe("published")
     })
 
-    it("refuses a delete, leaving the recipe live", async () => {
-      const { result } = await createRecipe()
+    it("refuses a delete, leaving the post live", async () => {
+      const { result } = await createPost()
       const { id } = result.document
       refuse("delete")
 
       await expect(
         deleteCmsDocumentWorkflow(getContainer()).run({
-          input: { collection: "recipe", id },
+          input: { collection: "post", id },
         })
       ).rejects.toMatchObject({ type: "not_allowed" })
       expect(calls).toEqual([
         expect.objectContaining({ workflow: "delete", document_id: id }),
       ])
       expect(listCmsEventNames()).toEqual([])
-      expect((await getRecipe(id)).document.id).toBe(id)
+      expect((await getPost(id)).document.id).toBe(id)
     })
 
     it("runs the update's handler for a restore, with its change type", async () => {
-      const { result } = await createRecipe()
+      const { result } = await createPost()
       const { id } = result.document
-      const { result: saved } = await saveRecipe(
+      const { result: saved } = await savePost(
         id,
         result.latest_version!.version
       )
@@ -353,7 +351,7 @@ medusaIntegrationTestRunner({
 
       await restoreCmsDocumentVersionWorkflow(getContainer()).run({
         input: {
-          collection: "recipe",
+          collection: "post",
           id,
           version_id: result.latest_version!.id,
           actor_id: "user_1",
@@ -367,10 +365,10 @@ medusaIntegrationTestRunner({
     })
 
     it("runs no handler when a plugin check refuses first", async () => {
-      const { result } = await createRecipe()
+      const { result } = await createPost()
       calls.length = 0
 
-      await expect(unpublishRecipe(result.document.id)).rejects.toMatchObject({
+      await expect(unpublishPost(result.document.id)).rejects.toMatchObject({
         type: "not_allowed",
       })
       expect(calls).toEqual([])
@@ -378,12 +376,12 @@ medusaIntegrationTestRunner({
 
     it("answers 400 with the handler's message to an Admin delete it refuses", async () => {
       const admin = await createAdminHeaders(getContainer())
-      const { result } = await createRecipe()
+      const { result } = await createPost()
       refuse("delete")
 
       const response = await getResponse(
         api.delete(
-          `/admin/cms/collections/recipe/documents/${result.document.id}`,
+          `/admin/cms/collections/post/documents/${result.document.id}`,
           admin
         )
       )

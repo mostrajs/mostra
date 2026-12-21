@@ -12,12 +12,12 @@ const collection = {
 } as unknown as ClientCollection
 
 const saved = {
-  title: "Soup",
+  title: "Hello",
   note: "",
   cover: "",
   slug: "",
   days: null,
-  sections: [{ id: "blk_1", mostra_block_type: "step", heading: "Cut" }],
+  sections: [{ id: "blk_1", mostra_block_type: "card_grid", title: "Intro" }],
 }
 
 /**
@@ -34,15 +34,15 @@ const pickScopes = (
 
 describe("pickChangedScopes", () => {
   it("picks the changed scope whole, its empty fields included, and no other", () => {
-    expect(pickScopes({ title: "Stew" })).toEqual({
-      title: "Stew",
+    expect(pickScopes({ title: "Welcome" })).toEqual({
+      title: "Welcome",
       note: "",
       cover: "",
     })
   })
 
   it("picks each changed scope", () => {
-    expect(Object.keys(pickScopes({ title: "Stew", days: 2 }))).toEqual([
+    expect(Object.keys(pickScopes({ title: "Welcome", days: 2 }))).toEqual([
       "title",
       "note",
       "cover",
@@ -51,25 +51,25 @@ describe("pickChangedScopes", () => {
   })
 
   it("picks every field and no unchanged area when nothing changed or a change was undone", () => {
-    const fields = { title: "Soup", note: "", cover: "", slug: "", days: null }
+    const fields = { title: "Hello", note: "", cover: "", slug: "", days: null }
 
     expect(pickScopes({})).toEqual(fields)
-    expect(pickScopes({ title: "Soup" })).toEqual(fields)
+    expect(pickScopes({ title: "Hello" })).toEqual(fields)
   })
 
   it("counts a chosen file as a change", () => {
     expect(pickScopes({ cover: "pending:1" })).toEqual({
-      title: "Soup",
+      title: "Hello",
       note: "",
       cover: "pending:1",
     })
   })
 
   it("picks a changed area with the fields of its scope", () => {
-    const sections = [{ ...saved.sections[0], heading: "Chop" }]
+    const sections = [{ ...saved.sections[0], title: "Outro" }]
 
     expect(pickScopes({ sections })).toEqual({
-      title: "Soup",
+      title: "Hello",
       note: "",
       cover: "",
       sections,
@@ -78,23 +78,28 @@ describe("pickChangedScopes", () => {
 
   it("leaves a slug the form filled out of a change of its source", () => {
     expect(
-      pickScopes({ title: "Stew", slug: "stew" }, { slug: "stew" })
+      pickScopes({ title: "Welcome", slug: "welcome" }, { slug: "welcome" })
     ).toEqual({
-      title: "Stew",
+      title: "Welcome",
       note: "",
       cover: "",
     })
   })
 
   it("picks a slug the editor typed alone", () => {
-    expect(pickScopes({ slug: "my-stew" }, { slug: "stew" })).toEqual({
-      slug: "my-stew",
+    expect(pickScopes({ slug: "my-welcome" }, { slug: "welcome" })).toEqual({
+      slug: "my-welcome",
     })
   })
 
   it("picks only the names the form holds of a scope that goes beyond it", () => {
     expect(
-      pickChangedScopes(collection, { title: "Stew" }, { title: "Soup" }, {})
-    ).toEqual({ title: "Stew" })
+      pickChangedScopes(
+        collection,
+        { title: "Welcome" },
+        { title: "Hello" },
+        {}
+      )
+    ).toEqual({ title: "Welcome" })
   })
 })

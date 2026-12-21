@@ -17,12 +17,10 @@ const buildConfig = (
   field: Record<string, unknown>
 ): Config => {
   const config = buildTestConfig()
-  const settingsLink = config.collections.find(
-    ({ slug }) => slug === "settings_link"
-  )!
+  const menuLink = config.collections.find(({ slug }) => slug === "menu_link")!
 
   config.collections.push({
-    ...settingsLink,
+    ...menuLink,
     slug: "sample",
     labels: { singular: "Sample", plural: "Samples" },
     model: model.define("test_sample", {
@@ -58,13 +56,13 @@ const options = [
 describe("prepareRegistry, on default values", () => {
   it.each<[string, Parameters<typeof buildConfig>[0], Record<string, unknown>]>(
     [
-      ["text", model.text(), { defaultValue: "Soup" }],
-      ["textarea", model.text(), { defaultValue: "Soup\nand bread" }],
+      ["text", model.text(), { defaultValue: "Welcome" }],
+      ["textarea", model.text(), { defaultValue: "Welcome\nto the shop" }],
       ["url", model.text(), { defaultValue: "/about" }],
       ["number", model.number(), { defaultValue: 0 }],
       ["boolean", model.boolean(), { defaultValue: false }],
       ["date", model.dateTime(), { defaultValue: "2026-01-31T10:00:00+01:00" }],
-      ["text_list", model.array(), { defaultValue: ["Soup"] }],
+      ["text_list", model.array(), { defaultValue: ["Welcome"] }],
       ["select", model.text(), { options, defaultValue: "wide" }],
       ["combobox", model.text(), { options, defaultValue: "wide" }],
       [
@@ -111,7 +109,7 @@ describe("prepareRegistry, on default values", () => {
     expect(() =>
       prepareSample(model.text().nullable(), {
         type: "text",
-        defaultValue: "Soup",
+        defaultValue: "Welcome",
         serverPublishValidation: z.string().min(10),
       })
     ).not.toThrow()
@@ -211,7 +209,7 @@ describe("prepareRegistry, on default values", () => {
     [
       "a unique column",
       model.text().unique().nullable(),
-      { type: "text", defaultValue: "Soup" },
+      { type: "text", defaultValue: "Welcome" },
       'field "value" is unique, so it takes no "defaultValue"',
     ],
   ])("refuses %s", (_case, column, field, message) => {
@@ -220,10 +218,10 @@ describe("prepareRegistry, on default values", () => {
 
   it("refuses a wrong default of a block's field", () => {
     const config = buildTestConfig()
-    Object.assign(config.blocks![0].fields!.heading, { defaultValue: 1 })
+    Object.assign(config.blocks![0].fields!.title, { defaultValue: 1 })
 
     expect(() => prepareRegistry(config)).toThrow(
-      'block "step": field "heading" has a "defaultValue" that does not fit it'
+      'block "card_grid": field "title" has a "defaultValue" that does not fit it'
     )
   })
 })

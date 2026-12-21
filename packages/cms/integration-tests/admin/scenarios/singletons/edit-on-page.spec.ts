@@ -6,7 +6,7 @@ import { clickSectionEdit } from "../../utils/page/click-section-edit"
 import { getSectionCard } from "../../utils/page/get-section-card"
 import { saveDocument } from "../../utils/page/save-document"
 
-// The FAQ has one document for the whole run, so no other file writes to it.
+// The footer has one document for the whole run, so no other file writes to it.
 test.describe(
   "a singleton edited on its page",
   {
@@ -16,40 +16,38 @@ test.describe(
     ],
   },
   () => {
-    test("a question is saved after the title without a reload, and the cards show both", async ({
+    test("a column is saved after the title without a reload, and the cards show both", async ({
       page,
     }) => {
-      const faqCard = getSectionCard(page, "FAQ")
-      const questionsCard = getSectionCard(page, "Questions")
-      const question = page.getByRole("textbox", { name: /^Text/ })
+      const footerCard = getSectionCard(page, "Footer")
+      const columnsCard = getSectionCard(page, "Columns")
+      const column = page.locator('[name="document.columns.0.title"]')
 
-      await test.step("each section has a card, incomplete without its title or its question", async () => {
-        await page.goto("/app/cms/faq")
-        await expect(faqCard.getByText("Incomplete")).toBeVisible()
-        await expect(questionsCard.getByText("Incomplete")).toBeVisible()
-        await expect(
-          questionsCard.getByText("—", { exact: true })
-        ).toBeVisible()
+      await test.step("each section has a card, incomplete without its title or its column", async () => {
+        await page.goto("/app/cms/footer")
+        await expect(footerCard.getByText("Incomplete")).toBeVisible()
+        await expect(columnsCard.getByText("Incomplete")).toBeVisible()
+        await expect(columnsCard.getByText("—", { exact: true })).toBeVisible()
       })
 
       await test.step("Edit of a card opens the singleton's page, with every section", async () => {
-        await clickSectionEdit(page, "Questions")
-        await expect(page).toHaveURL(/\/app\/cms\/faq\/faq\/singleton$/)
+        await clickSectionEdit(page, "Columns")
+        await expect(page).toHaveURL(/\/app\/cms\/footer\/footer\/singleton$/)
         await expect(
           page.getByRole("button", { name: "Add block" })
         ).toBeVisible()
       })
 
-      await page.getByRole("textbox", { name: /^Title/ }).fill("Questions")
+      await page.getByRole("textbox", { name: /^Title/ }).fill("Contact")
       const openGate = await addRequestGate(page, "GET")
 
       await test.step("save the title, which creates the document", async () => {
-        expect(await saveDocument(page)).toEqual({ title: "Questions" })
+        expect(await saveDocument(page)).toEqual({ title: "Contact" })
       })
 
-      await test.step("add a question before the page reads the new document", async () => {
+      await test.step("add a column before the page reads the new document", async () => {
         await page.getByRole("button", { name: "Add block" }).click()
-        await question.fill("Do you deliver?")
+        await column.fill("Do you deliver?")
         openGate()
         // The page has read the new document.
         await expect(
@@ -57,14 +55,14 @@ test.describe(
         ).toBeVisible()
       })
 
-      await test.step("the question is still there, and is saved alone", async () => {
-        await expect(question).toHaveValue("Do you deliver?")
+      await test.step("the column is still there, and is saved alone", async () => {
+        await expect(column).toHaveValue("Do you deliver?")
 
         expect(await saveDocument(page)).toEqual({
-          questions: [
+          columns: [
             {
-              mostra_block_type: "tip",
-              text: "Do you deliver?",
+              mostra_block_type: "card",
+              title: "Do you deliver?",
               block_type: null,
             },
           ],
@@ -72,15 +70,15 @@ test.describe(
         })
       })
 
-      await test.step("change the question and save it under its id", async () => {
-        await question.fill("Do you deliver abroad?")
+      await test.step("change the column and save it under its id", async () => {
+        await column.fill("Do you deliver abroad?")
 
         expect(await saveDocument(page)).toEqual({
-          questions: [
+          columns: [
             {
               id: expect.any(String),
-              mostra_block_type: "tip",
-              text: "Do you deliver abroad?",
+              mostra_block_type: "card",
+              title: "Do you deliver abroad?",
               block_type: null,
             },
           ],
@@ -88,21 +86,21 @@ test.describe(
         })
       })
 
-      await test.step("a reload shows both, the question once", async () => {
+      await test.step("a reload shows both, the column once", async () => {
         await page.reload()
         await expect(page.getByRole("textbox", { name: /^Title/ })).toHaveValue(
-          "Questions"
+          "Contact"
         )
         await expect(page.getByText("Do you deliver abroad?")).toHaveCount(1)
       })
 
-      await test.step("the cards show the title and the number of questions, and are complete", async () => {
-        await page.goto("/app/cms/faq")
+      await test.step("the cards show the title and the number of columns, and are complete", async () => {
+        await page.goto("/app/cms/footer")
         await expect(
-          faqCard.getByText("Questions", { exact: true })
+          footerCard.getByText("Contact", { exact: true })
         ).toBeVisible()
         await expect(
-          questionsCard.getByText("1 block", { exact: true })
+          columnsCard.getByText("1 block", { exact: true })
         ).toBeVisible()
         await expect(page.getByText("Incomplete")).toBeHidden()
       })
@@ -111,13 +109,13 @@ test.describe(
     test("a first save after a colleague's is refused, and Reload opens the colleague's document", async ({
       page,
     }) => {
-      const stored = await getSingletonDocument(page.request, "faq")
-      const showList = await addEmptyList(page, "faq")
+      const stored = await getSingletonDocument(page.request, "footer")
+      const showList = await addEmptyList(page, "footer")
       const title = page.getByRole("textbox", { name: /^Title/ })
       const reload = page.getByRole("button", { name: "Reload" })
 
       await test.step("type a title before any document is there", async () => {
-        await page.goto("/app/cms/faq/faq/singleton")
+        await page.goto("/app/cms/footer/footer/singleton")
         await expect(title).toHaveValue("")
         await title.fill("Help")
       })

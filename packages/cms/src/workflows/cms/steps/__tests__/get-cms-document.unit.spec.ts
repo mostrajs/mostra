@@ -77,22 +77,25 @@ const runStep = async (
 
 describe("getCmsDocumentStep", () => {
   it("reads the document with its area rows and every configured block type", async () => {
-    const query = createQuery([{ id: "trec_1", mostra_areas: [] }])
+    const query = createQuery([{ id: "tpost_1", mostra_areas: [] }])
 
-    await runStep({ collection: "recipe", id: "trec_1" }, query)
+    await runStep({ collection: "post", id: "tpost_1" }, query)
 
     expect(query.graph).toHaveBeenCalledWith(
       {
-        entity: "test_recipe",
+        entity: "test_post",
         fields: [
           "*",
           "tags.id",
           "mostra_areas.*",
-          "mostra_areas.steps.*",
-          "mostra_areas.callouts.*",
-          "mostra_areas.tips.*",
+          "mostra_areas.card_grids.*",
+          "mostra_areas.image_texts.*",
+          "mostra_areas.cards.*",
+          "mostra_areas.heroes.*",
+          "mostra_areas.texts.*",
+          "mostra_areas.accordion_items.*",
         ],
-        filters: { id: "trec_1" },
+        filters: { id: "tpost_1" },
       },
       {}
     )
@@ -100,30 +103,30 @@ describe("getCmsDocumentStep", () => {
 
   it("returns the document's columns, its area rows without their blocks, and each area under its name", async () => {
     const area = {
-      id: "tsec_1",
+      id: "tarea_1",
       mostra_name: "sections",
       mostra_parent_id: null,
-      recipe_id: "trec_1",
-      steps: [
+      post_id: "tpost_1",
+      card_grids: [
         {
-          id: "tstep_1",
-          heading: "Chop",
+          id: "tcgrid_1",
+          title: "Chop",
           mostra_rank: 1,
-          mostra_area_id: "tsec_1",
+          mostra_area_id: "tarea_1",
         },
       ],
-      callouts: [
+      image_texts: [
         {
-          id: "tcall_1",
+          id: "timgtx_1",
           body: "Hot",
           mostra_rank: 0,
-          mostra_area_id: "tsec_1",
+          mostra_area_id: "tarea_1",
         },
       ],
     }
     const query = createQuery([
       {
-        id: "trec_1",
+        id: "tpost_1",
         mostra_status: "draft",
         updated_at: "2026-11-09T10:00:00.000Z",
         title: "Soup",
@@ -131,74 +134,77 @@ describe("getCmsDocumentStep", () => {
       },
     ])
 
-    const document = await runStep(
-      { collection: "recipe", id: "trec_1" },
-      query
-    )
+    const document = await runStep({ collection: "post", id: "tpost_1" }, query)
 
     expect(document).toEqual({
-      id: "trec_1",
+      id: "tpost_1",
       mostra_status: "draft",
       updated_at: "2026-11-09T10:00:00.000Z",
       title: "Soup",
       mostra_areas: [
-        { id: "tsec_1", mostra_name: "sections", mostra_parent_id: null },
+        { id: "tarea_1", mostra_name: "sections", mostra_parent_id: null },
       ],
       sections: [
-        { ...area.callouts[0], mostra_block_type: "callout" },
-        { ...area.steps[0], mostra_block_type: "step", tips: [] },
+        { ...area.image_texts[0], mostra_block_type: "image_text" },
+        { ...area.card_grids[0], mostra_block_type: "card_grid", items: [] },
       ],
     })
   })
 
-  it("puts a step's tips under it, and logs once the area rows no block it reads holds", async () => {
+  it("puts a card grid's cards under it, and logs once the area rows no block it reads holds", async () => {
     const logger = { warn: jest.fn() }
     const query = createQuery([
       {
-        id: "trec_1",
+        id: "tpost_1",
         mostra_areas: [
           {
-            id: "tsec_1",
+            id: "tarea_1",
             mostra_name: "sections",
             mostra_parent_id: null,
-            steps: [
-              { id: "tstep_1", mostra_rank: 0, mostra_area_id: "tsec_1" },
+            card_grids: [
+              { id: "tcgrid_1", mostra_rank: 0, mostra_area_id: "tarea_1" },
             ],
           },
           {
-            id: "tsec_2",
-            mostra_name: "tips",
-            mostra_parent_id: "tstep_1",
-            tips: [{ id: "ttip_1", mostra_rank: 0, mostra_area_id: "tsec_2" }],
+            id: "tarea_2",
+            mostra_name: "items",
+            mostra_parent_id: "tcgrid_1",
+            cards: [
+              { id: "tcard_1", mostra_rank: 0, mostra_area_id: "tarea_2" },
+            ],
           },
-          { id: "tsec_3", mostra_name: "tips", mostra_parent_id: "tstep_gone" },
           {
-            id: "tsec_4",
-            mostra_name: "tips",
-            mostra_parent_id: "tstep_gone_too",
+            id: "tarea_3",
+            mostra_name: "items",
+            mostra_parent_id: "tcgrid_gone",
+          },
+          {
+            id: "tarea_4",
+            mostra_name: "items",
+            mostra_parent_id: "tcgrid_gone_too",
           },
         ],
       },
     ])
 
     const document = await runStep(
-      { collection: "recipe", id: "trec_1" },
+      { collection: "post", id: "tpost_1" },
       query,
       undefined,
       logger
     )
 
-    expect((document.sections as Record<string, unknown>[])[0].tips).toEqual([
+    expect((document.sections as Record<string, unknown>[])[0].items).toEqual([
       {
-        id: "ttip_1",
+        id: "tcard_1",
         mostra_rank: 0,
-        mostra_area_id: "tsec_2",
-        mostra_block_type: "tip",
+        mostra_area_id: "tarea_2",
+        mostra_block_type: "card",
       },
     ])
     expect(logger.warn).toHaveBeenCalledTimes(1)
     expect(logger.warn).toHaveBeenCalledWith(
-      expect.stringContaining("tsec_3, tsec_4")
+      expect.stringContaining("tarea_3, tarea_4")
     )
   })
 
@@ -209,9 +215,9 @@ describe("getCmsDocumentStep", () => {
       config.collections[0].admin.sections.filter(
         ({ key }) => key !== "content"
       )
-    const query = createQuery([{ id: "trec_1" }])
+    const query = createQuery([{ id: "tpost_1" }])
 
-    await runStep({ collection: "recipe", id: "trec_1" }, query, config)
+    await runStep({ collection: "post", id: "tpost_1" }, query, config)
 
     expect(query.graph).toHaveBeenCalledWith(
       expect.objectContaining({ fields: ["*", "tags.id"] }),
@@ -220,10 +226,10 @@ describe("getCmsDocumentStep", () => {
   })
 
   it("reads only the document's columns when the areas are left out", async () => {
-    const query = createQuery([{ id: "trec_1", mostra_status: "draft" }])
+    const query = createQuery([{ id: "tpost_1", mostra_status: "draft" }])
 
     const document = await runStep(
-      { collection: "recipe", id: "trec_1", with_areas: false },
+      { collection: "post", id: "tpost_1", with_areas: false },
       query
     )
 
@@ -231,45 +237,45 @@ describe("getCmsDocumentStep", () => {
       expect.objectContaining({ fields: ["*", "tags.id"] }),
       {}
     )
-    expect(document).toEqual({ id: "trec_1", mostra_status: "draft" })
+    expect(document).toEqual({ id: "tpost_1", mostra_status: "draft" })
   })
 
   it("answers a manyToMany's ids under its key of ids, sorted", async () => {
     const query = createQuery([
       {
-        id: "trec_1",
+        id: "tpost_1",
         mostra_status: "draft",
-        tags: [{ id: "ttag_2" }, { id: "ttag_1" }],
+        tags: [{ id: "tptag_2" }, { id: "tptag_1" }],
       },
     ])
 
     const document = await runStep(
-      { collection: "recipe", id: "trec_1", with_areas: false },
+      { collection: "post", id: "tpost_1", with_areas: false },
       query
     )
 
     expect(document).toEqual({
-      id: "trec_1",
+      id: "tpost_1",
       mostra_status: "draft",
-      tag_ids: ["ttag_1", "ttag_2"],
+      tag_ids: ["tptag_1", "tptag_2"],
     })
   })
 
   it("answers not found for an unknown or deleted document", async () => {
     await expect(
-      runStep({ collection: "recipe", id: "trec_gone" })
+      runStep({ collection: "post", id: "tpost_gone" })
     ).rejects.toMatchObject({
       type: "not_found",
-      message: 'Document "trec_gone" was not found in collection "recipe"',
+      message: 'Document "tpost_gone" was not found in collection "post"',
     })
   })
 
   it("reads by the slug field's column, in the status asked for", async () => {
-    const query = createQuery([{ id: "trec_1", slug: "soup" }])
+    const query = createQuery([{ id: "tpost_1", slug: "soup" }])
 
     await runStep(
       {
-        collection: "recipe",
+        collection: "post",
         slug: "soup",
         status: "published",
         with_areas: false,
@@ -285,54 +291,52 @@ describe("getCmsDocumentStep", () => {
 
   it("answers not found for an unknown slug, naming it", async () => {
     await expect(
-      runStep({ collection: "recipe", slug: "gone" })
+      runStep({ collection: "post", slug: "gone" })
     ).rejects.toMatchObject({
       type: "not_found",
-      message: 'Document with slug "gone" was not found in collection "recipe"',
+      message: 'Document with slug "gone" was not found in collection "post"',
     })
   })
 
   it("answers not found for a slug read of a collection without a slug field, reading nothing", async () => {
     const config = buildTestConfig()
     delete config.collections[0].fields?.slug
-    const recipeSection = config.collections[0].admin
+    const postSection = config.collections[0].admin
       .sections[0] as LayoutSectionConfig
-    recipeSection.fields = recipeSection.fields.filter(
-      (item) => item !== "slug"
-    )
-    const query = createQuery([{ id: "trec_1" }])
+    postSection.fields = postSection.fields.filter((item) => item !== "slug")
+    const query = createQuery([{ id: "tpost_1" }])
 
     await expect(
-      runStep({ collection: "recipe", slug: "soup" }, query, config)
+      runStep({ collection: "post", slug: "soup" }, query, config)
     ).rejects.toMatchObject({
       type: "not_found",
-      message: 'Collection "recipe" has no slug field',
+      message: 'Collection "post" has no slug field',
     })
     expect(query.graph).not.toHaveBeenCalled()
   })
 
   it("reads through the cache with the collection's list tag when asked", async () => {
-    const query = createQuery([{ id: "trec_1" }])
+    const query = createQuery([{ id: "tpost_1" }])
 
     await runStep(
-      { collection: "recipe", id: "trec_1", with_areas: false, cache: true },
+      { collection: "post", id: "tpost_1", with_areas: false, cache: true },
       query
     )
 
     expect(query.graph.mock.calls[0][1]).toEqual({
       cache: {
         enable: true,
-        tags: ["TestRecipe:list:*"],
+        tags: ["TestPost:list:*"],
         computeAutomaticTags: true,
       },
     })
   })
 
   it("passes no cache option by default", async () => {
-    const query = createQuery([{ id: "trec_1" }])
+    const query = createQuery([{ id: "tpost_1" }])
 
     await runStep(
-      { collection: "recipe", id: "trec_1", with_areas: false },
+      { collection: "post", id: "tpost_1", with_areas: false },
       query
     )
 
@@ -343,19 +347,19 @@ describe("getCmsDocumentStep", () => {
     const logger = { warn: jest.fn() }
     const query = createQuery([
       {
-        id: "trec_1",
+        id: "tpost_1",
         title: "Soup",
         mostra_areas: [
           {
-            id: "tsec_1",
+            id: "tarea_1",
             mostra_name: "sections",
             mostra_parent_id: null,
-            steps: [],
+            card_grids: [],
           },
           {
-            id: "tsec_2",
-            mostra_name: "tips",
-            mostra_parent_id: "tstep_unread",
+            id: "tarea_2",
+            mostra_name: "items",
+            mostra_parent_id: "tcgrid_unread",
           },
         ],
       },
@@ -363,9 +367,9 @@ describe("getCmsDocumentStep", () => {
 
     await runStep(
       {
-        collection: "recipe",
-        id: "trec_1",
-        fields: ["title", "sections.step.heading"],
+        collection: "post",
+        id: "tpost_1",
+        fields: ["title", "sections.card_grid.title"],
       },
       query,
       undefined,
@@ -374,39 +378,39 @@ describe("getCmsDocumentStep", () => {
 
     expect(query.graph.mock.calls[0][0].fields.sort()).toEqual([
       "id",
+      "mostra_areas.card_grids.id",
+      "mostra_areas.card_grids.mostra_area_id",
+      "mostra_areas.card_grids.mostra_rank",
+      "mostra_areas.card_grids.title",
       "mostra_areas.id",
       "mostra_areas.mostra_name",
       "mostra_areas.mostra_parent_id",
-      "mostra_areas.steps.heading",
-      "mostra_areas.steps.id",
-      "mostra_areas.steps.mostra_area_id",
-      "mostra_areas.steps.mostra_rank",
       "title",
     ])
     expect(logger.warn).not.toHaveBeenCalled()
   })
 
   it("asks for published related documents only when the fields go through a relation", async () => {
-    const throughRelation = createQuery([{ id: "trec_1" }])
-    const idsOnly = createQuery([{ id: "trec_1" }])
+    const throughRelation = createQuery([{ id: "tpost_1" }])
+    const idsOnly = createQuery([{ id: "tpost_1" }])
 
     await runStep(
       {
-        collection: "recipe",
-        id: "trec_1",
-        fields: ["title", "related_recipe.title"],
+        collection: "post",
+        id: "tpost_1",
+        fields: ["title", "related_post.title"],
       },
       throughRelation
     )
     await runStep(
-      { collection: "recipe", id: "trec_1", fields: ["title", "tag_ids"] },
+      { collection: "post", id: "tpost_1", fields: ["title", "tag_ids"] },
       idsOnly
     )
 
     expect(throughRelation.graph.mock.calls[0][0]).toMatchObject({
       context: {
         mostra: {
-          populateWhere: { related_recipe: { mostra_status: "published" } },
+          populateWhere: { related_post: { mostra_status: "published" } },
         },
       },
     })
@@ -415,7 +419,7 @@ describe("getCmsDocumentStep", () => {
 
   it("answers not found for an unknown collection", async () => {
     await expect(
-      runStep({ collection: "unknown", id: "trec_1" })
+      runStep({ collection: "unknown", id: "tpost_1" })
     ).rejects.toMatchObject({ type: "not_found" })
   })
 })

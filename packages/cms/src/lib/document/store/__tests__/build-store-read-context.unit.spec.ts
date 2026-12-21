@@ -7,26 +7,26 @@ import { buildStoreSelection } from "../build-store-selection"
 const registry = prepareRegistry(buildTestConfig())
 
 /**
- * Builds the Query context of a recipe read of the fields Medusa resolved.
+ * Builds the Query context of a post read of the fields Medusa resolved.
  *
  * @param fields - The resolved fields.
  * @returns The context.
  */
 const buildContext = (fields: string[]) =>
   buildStoreReadContext(
-    buildStoreSelection(registry, registry.collections.recipe, fields)
+    buildStoreSelection(registry, registry.collections.post, fields)
   )
 
 describe("buildStoreReadContext", () => {
   it("keeps each relation the selection names to its published documents, once", () => {
-    const context = buildContext(["tags.name", "tags.slug", "related_recipe.*"])
+    const context = buildContext(["tags.name", "tags.slug", "related_post.*"])
 
     expect(QueryContext.isQueryContext(context)).toBe(true)
     expect(context).toMatchObject({
       mostra: {
         populateWhere: {
           tags: { mostra_status: "published" },
-          related_recipe: { mostra_status: "published" },
+          related_post: { mostra_status: "published" },
         },
       },
     })
@@ -38,7 +38,7 @@ describe("buildStoreReadContext", () => {
 
   it("builds no context for a path outside the relations, or one the selection leaves out", () => {
     expect(buildContext(["brand.name"])).toBeUndefined()
-    expect(buildContext(["tags.recipes.title"])).toBeUndefined()
+    expect(buildContext(["tags.posts.title"])).toBeUndefined()
     expect(buildContext([])).toBeUndefined()
   })
 })

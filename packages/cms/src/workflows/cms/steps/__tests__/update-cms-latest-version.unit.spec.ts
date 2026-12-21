@@ -58,8 +58,8 @@ const [invoke, compensate] = updateCmsLatestVersionStep as unknown as [
 ]
 
 const INPUT: UpdateCmsLatestVersionInput = {
-  collection: "recipe",
-  document_id: "trec_1",
+  collection: "post",
+  document_id: "tpost_1",
   version_id: "cmsver_3",
 }
 

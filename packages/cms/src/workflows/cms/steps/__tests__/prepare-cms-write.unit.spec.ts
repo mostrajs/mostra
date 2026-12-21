@@ -17,10 +17,10 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 })
 
 /**
- * Runs the step on a prepared recipe.
+ * Runs the step on a prepared post.
  *
  * @param input - The prepared document, for an edit the stored one, and a collection other than the
- * recipes; a new recipe by `user_1` by default.
+ * posts; a new post by `user_1` by default.
  * @returns The step's output.
  */
 const runStep = async (
@@ -46,8 +46,7 @@ const runStep = async (
     context: { container: typeof container }
   ) => Promise<{ output: DocumentWrite }>
 
-  return (await invoke({ collection: "recipe", ...input }, { container }))
-    .output
+  return (await invoke({ collection: "post", ...input }, { container })).output
 }
 
 describe("prepareCmsWriteStep", () => {
@@ -57,10 +56,10 @@ describe("prepareCmsWriteStep", () => {
     expect(write).toEqual({
       create: [
         {
-          key: "TestRecipe",
+          key: "TestPost",
           rows: [
             {
-              id: expect.stringMatching(/^trec_/),
+              id: expect.stringMatching(/^tpost_/),
               title: "Soup",
               notes: "Simmer",
               mostra_created_by: "user_1",
@@ -83,7 +82,7 @@ describe("prepareCmsWriteStep", () => {
   it("publishes a new document of a collection without drafts", async () => {
     const [row] = (
       await runStep({
-        collection: "tag",
+        collection: "post_tag",
         document: {
           values: { name: "Spicy", description: "Hot" },
           areas: {},
@@ -94,7 +93,7 @@ describe("prepareCmsWriteStep", () => {
     ).create[0].rows
 
     expect(row).toMatchObject({
-      id: expect.stringMatching(/^ttag_/),
+      id: expect.stringMatching(/^tptag_/),
       mostra_status: "published",
       mostra_published_at: expect.any(Date),
     })
@@ -103,18 +102,18 @@ describe("prepareCmsWriteStep", () => {
   it("publishes a draft row of a collection without drafts at its next save", async () => {
     const [row] = (
       await runStep({
-        collection: "tag",
+        collection: "post_tag",
         document: {
           values: { name: "Mild" },
           areas: {},
           mostra_updated_by: "user_1",
         },
-        stored: { id: "ttag_1", name: "Spicy", mostra_status: "draft" },
+        stored: { id: "tptag_1", name: "Spicy", mostra_status: "draft" },
       })
     ).update[0].rows
 
     expect(row).toMatchObject({
-      id: "ttag_1",
+      id: "tptag_1",
       name: "Mild",
       mostra_status: "published",
       mostra_published_at: expect.any(Date),
@@ -124,13 +123,13 @@ describe("prepareCmsWriteStep", () => {
   it("keeps a published document's status and publish time without drafts", async () => {
     const [row] = (
       await runStep({
-        collection: "tag",
+        collection: "post_tag",
         document: {
           values: { name: "Mild" },
           areas: {},
           mostra_updated_by: "user_1",
         },
-        stored: { id: "ttag_1", name: "Spicy", mostra_status: "published" },
+        stored: { id: "tptag_1", name: "Spicy", mostra_status: "published" },
       })
     ).update[0].rows
 
@@ -140,7 +139,7 @@ describe("prepareCmsWriteStep", () => {
 
   it("updates an edited document's values and editor, and creates nothing", async () => {
     const write = await runStep({
-      stored: { id: "trec_1", title: "Soup", notes: "Simmer" },
+      stored: { id: "tpost_1", title: "Soup", notes: "Simmer" },
       document: {
         values: { notes: null },
         areas: {},
@@ -152,10 +151,10 @@ describe("prepareCmsWriteStep", () => {
       create: [],
       update: [
         {
-          key: "TestRecipe",
+          key: "TestPost",
           rows: [
             {
-              id: "trec_1",
+              id: "tpost_1",
               notes: null,
               mostra_updated_by: "user_2",
               updated_at: expect.any(Date),
@@ -170,23 +169,23 @@ describe("prepareCmsWriteStep", () => {
   it("moves the update time of a document whose blocks alone are saved", async () => {
     const [row] = (
       await runStep({
-        collection: "faq",
+        collection: "footer",
         stored: {
-          id: "tfaq_1",
+          id: "tfoot_1",
           title: "Help",
           mostra_status: "published",
           mostra_updated_by: "user_1",
         },
         document: {
           values: {},
-          areas: { questions: [{ mostra_block_type: "tip", text: "Returns" }] },
+          areas: { columns: [{ mostra_block_type: "card", title: "Returns" }] },
           mostra_updated_by: "user_1",
         },
       })
     ).update[0].rows
 
     expect(row).toEqual({
-      id: "tfaq_1",
+      id: "tfoot_1",
       mostra_updated_by: "user_1",
       updated_at: expect.any(Date),
     })

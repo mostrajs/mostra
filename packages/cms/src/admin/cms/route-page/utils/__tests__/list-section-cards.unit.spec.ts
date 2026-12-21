@@ -11,18 +11,20 @@ import type { LayoutSectionConfig } from "../../../../../lib/config/admin-shared
  * @param edit - The mode of the sections that name none, `"drawer"` when left out.
  * @returns The collection.
  */
-const buildSettings = (
+const buildSiteSettings = (
   sections: LayoutSectionConfig[],
   edit?: "page" | "drawer"
 ): ClientCollection => {
   const config = buildTestConfig()
-  const settings = config.collections.find(({ slug }) => slug === "settings")!
-  // The default routes, so the links stay in reach without the settings' table section.
+  const siteSettings = config.collections.find(
+    ({ slug }) => slug === "site_settings"
+  )!
+  // The default routes, so the links stay in reach without the site settings' table section.
   delete config.admin!.routes
-  settings.admin = { sections, edit }
+  siteSettings.admin = { sections, edit }
 
   return prepareRegistry(config).collections
-    .settings as unknown as ClientCollection
+    .site_settings as unknown as ClientCollection
 }
 
 /**
@@ -41,38 +43,38 @@ const describeCards = (cards: ReturnType<typeof listSectionCards>["main"]) =>
 describe("listSectionCards", () => {
   it("keys each section's card by its key and places it in its column", () => {
     const { main, side } = listSectionCards(
-      buildSettings([
+      buildSiteSettings([
         {
-          key: "note",
-          label: "Note",
-          fields: ["featured_note"],
+          key: "announcement",
+          label: "Announcement",
+          fields: ["announcement"],
           position: "side",
         },
         {
           key: "title",
           label: "Title",
           description: "The heading",
-          fields: ["title", "featured_recipe_id"],
+          fields: ["title", "featured_post_id"],
         },
       ])
     )
 
     expect(describeCards(main)).toEqual([
-      { key: "title", label: "Title", fields: ["title", "featured_recipe_id"] },
+      { key: "title", label: "Title", fields: ["title", "featured_post_id"] },
     ])
     expect(main[0].description).toBe("The heading")
     expect(describeCards(side)).toEqual([
-      { key: "note", label: "Note", fields: ["featured_note"] },
+      { key: "announcement", label: "Announcement", fields: ["announcement"] },
     ])
   })
 
   it("draws no card beyond the sections, a singleton's fields all in them", () => {
     const { main, side } = listSectionCards(
-      buildSettings([
+      buildSiteSettings([
         {
           key: "main",
-          label: "Settings",
-          fields: ["title", "featured_note", "featured_recipe_id"],
+          label: "Site settings",
+          fields: ["title", "announcement", "featured_post_id"],
         },
       ])
     )
@@ -82,16 +84,16 @@ describe("listSectionCards", () => {
 
   it("tells each card whether its section opens in a drawer, on its own page or on the shared one", () => {
     const { main } = listSectionCards(
-      buildSettings(
+      buildSiteSettings(
         [
           { key: "title", label: "Title", fields: ["title"], edit: "drawer" },
           {
-            key: "note",
-            label: "Note",
-            fields: ["featured_note"],
+            key: "announcement",
+            label: "Announcement",
+            fields: ["announcement"],
             edit: "page",
           },
-          { key: "recipe", label: "Recipe", fields: ["featured_recipe_id"] },
+          { key: "post", label: "Post", fields: ["featured_post_id"] },
         ],
         "page"
       )
@@ -101,26 +103,26 @@ describe("listSectionCards", () => {
       main.map(({ key, edit, sharesPage }) => ({ key, edit, sharesPage }))
     ).toEqual([
       { key: "title", edit: "drawer", sharesPage: false },
-      { key: "note", edit: "page", sharesPage: false },
-      { key: "recipe", edit: "page", sharesPage: true },
+      { key: "announcement", edit: "page", sharesPage: false },
+      { key: "post", edit: "page", sharesPage: true },
     ])
   })
 
   it("gives a section its areas, and a section of areas alone its card", () => {
     const config = buildTestConfig()
-    const faq = config.collections.find(({ slug }) => slug === "faq")!
-    faq.admin!.sections = [
-      { key: "faq", label: "FAQ", fields: ["title"] },
+    const footer = config.collections.find(({ slug }) => slug === "footer")!
+    footer.admin!.sections = [
+      { key: "footer", label: "Footer", fields: ["title"] },
       {
-        key: "questions",
-        label: "Questions",
+        key: "columns",
+        label: "Columns",
         fields: [],
-        areas: ["questions"],
+        areas: ["columns"],
       },
     ]
 
     const { main } = listSectionCards(
-      prepareRegistry(config).collections.faq as unknown as ClientCollection
+      prepareRegistry(config).collections.footer as unknown as ClientCollection
     )
 
     expect(
@@ -130,8 +132,8 @@ describe("listSectionCards", () => {
         areas: areas.map(({ name }) => name),
       }))
     ).toEqual([
-      { key: "faq", fields: ["title"], areas: [] },
-      { key: "questions", fields: [], areas: ["questions"] },
+      { key: "footer", fields: ["title"], areas: [] },
+      { key: "columns", fields: [], areas: ["columns"] },
     ])
   })
 })

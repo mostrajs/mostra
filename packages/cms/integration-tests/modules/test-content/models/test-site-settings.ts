@@ -1,13 +1,13 @@
 import { model } from "@medusajs/framework/utils"
-import { TestRecipe } from "./test-recipe"
+import { TestPost } from "./test-post"
 
-export const TestSettings = model.define("test_settings", {
-  id: model.id({ prefix: "tset" }).primaryKey(),
+export const TestSiteSettings = model.define("test_site_settings", {
+  id: model.id({ prefix: "tsset" }).primaryKey(),
   title: model.text().nullable(),
-  featured_note: model.text().nullable(),
+  announcement: model.text().nullable(),
   // A singleton without drafts pointing at a collection with drafts.
-  featured_recipe: model
-    .belongsTo(() => TestRecipe, { mappedBy: "featured_in" })
+  featured_post: model
+    .belongsTo(() => TestPost, { mappedBy: "featured_in" })
     .nullable(),
   mostra_status: model.enum(["draft", "published"]).default("draft"),
   mostra_published_at: model.dateTime().nullable(),

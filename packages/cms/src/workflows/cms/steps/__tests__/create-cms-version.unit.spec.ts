@@ -65,8 +65,8 @@ const [invoke, compensate] = createCmsVersionStep as unknown as [
 ]
 
 const INPUT: CreateCmsVersionInput = {
-  collection: "recipe",
-  document_id: "trec_1",
+  collection: "post",
+  document_id: "tpost_1",
   snapshot: { title: "Soup" },
   status: "draft",
   changed_fields: ["title"],

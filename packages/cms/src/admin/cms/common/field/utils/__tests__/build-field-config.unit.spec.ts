@@ -177,7 +177,7 @@ describe("buildFieldConfig", () => {
         buildField({
           name: "tag_ids",
           kind: "relationship",
-          relationTo: "tag",
+          relationTo: "post_tag",
           options: { hook: "tags" },
           multiple: true,
         })
@@ -191,7 +191,7 @@ describe("buildFieldConfig", () => {
         buildField({
           name: "tag_ids",
           kind: "relationship",
-          relationTo: "tag",
+          relationTo: "post_tag",
           multiple: true,
         })
       )
@@ -201,9 +201,9 @@ describe("buildFieldConfig", () => {
   it("draws a belongsTo relationship without a hook as a text input of the id", () => {
     const config = buildFieldConfig(
       buildField({
-        name: "recipe_id",
+        name: "post_id",
         kind: "relationship",
-        relationTo: "recipe",
+        relationTo: "post",
         multiple: false,
       })
     )

@@ -44,19 +44,19 @@ describe("validateCmsSingletonStep", () => {
     ["a delete", { operation: "delete" }],
   ] as const)("passes %s in a list collection", async (_name, operation) => {
     await expect(
-      runStep({ collection: "tag", ...operation })
+      runStep({ collection: "post_tag", ...operation })
     ).resolves.toMatchObject({ output: undefined })
   })
 
   it("passes the first create in a singleton", async () => {
     await expect(
-      runStep({ collection: "settings", operation: "create", count: 0 })
+      runStep({ collection: "site_settings", operation: "create", count: 0 })
     ).resolves.toMatchObject({ output: undefined })
   })
 
   it("refuses a create in a singleton that holds its document", async () => {
     await expect(
-      runStep({ collection: "settings", operation: "create", count: 1 })
+      runStep({ collection: "site_settings", operation: "create", count: 1 })
     ).rejects.toMatchObject({
       type: "not_allowed",
       message:
@@ -66,7 +66,7 @@ describe("validateCmsSingletonStep", () => {
 
   it("refuses a delete in a singleton", async () => {
     await expect(
-      runStep({ collection: "settings", operation: "delete" })
+      runStep({ collection: "site_settings", operation: "delete" })
     ).rejects.toMatchObject({
       type: "not_allowed",
       message:

@@ -14,9 +14,9 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 })
 
 /**
- * Runs the step on a stored recipe.
+ * Runs the step on a stored post.
  *
- * @param status - The recipe's status.
+ * @param status - The post's status.
  * @returns The step's output.
  */
 const runStep = async (status: DocumentRow["mostra_status"]): Promise<void> => {
@@ -24,7 +24,7 @@ const runStep = async (status: DocumentRow["mostra_status"]): Promise<void> => {
     stepInput: ValidateCmsUnpublishInput
   ) => Promise<{ output: void }>
   const stored: DocumentRow = {
-    id: "trec_1",
+    id: "tpost_1",
     mostra_status: status,
     updated_at: "2026-11-09T10:00:00.000Z",
   }
@@ -40,7 +40,7 @@ describe("validateCmsUnpublishStep", () => {
   it("refuses a document that is not published", async () => {
     await expect(runStep("draft")).rejects.toMatchObject({
       type: "not_allowed",
-      message: 'Document "trec_1" is not published',
+      message: 'Document "tpost_1" is not published',
     })
   })
 })

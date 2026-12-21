@@ -31,37 +31,37 @@ import {
 
 jest.setTimeout(60 * 1000)
 
-/** The recipes the store would list, read through the cache. */
+/** The posts the store would list, read through the cache. */
 const LIST_PUBLISHED = {
-  collection: "recipe",
+  collection: "post",
   status: "published" as const,
   limit: 50,
   offset: 0,
   cache: true,
 }
 
-/** Lists the published recipes through the cache. */
+/** Lists the published posts through the cache. */
 const listPublishedWorkflow = createWorkflow(
-  "test-list-cms-published-recipes-cached",
+  "test-list-cms-published-posts-cached",
   () => new WorkflowResponse(listCmsDocumentsStep(LIST_PUBLISHED))
 )
 
-/** Lists every recipe through the cache. */
+/** Lists every post through the cache. */
 const listAllWorkflow = createWorkflow(
-  "test-list-cms-recipes-cached",
+  "test-list-cms-posts-cached",
   () =>
     new WorkflowResponse(
       listCmsDocumentsStep({ ...LIST_PUBLISHED, status: undefined })
     )
 )
 
-/** Reads one recipe through the cache. */
+/** Reads one post through the cache. */
 const readWorkflow = createWorkflow(
-  "test-read-cms-recipe-cached",
+  "test-read-cms-post-cached",
   (input: { id: string }) =>
     new WorkflowResponse(
       getCmsDocumentStep({
-        collection: "recipe",
+        collection: "post",
         id: input.id,
         with_areas: false,
         cache: true,
@@ -72,9 +72,9 @@ const readWorkflow = createWorkflow(
 // Each write below runs inside one workflow with the cached read after it. Module events wait for the
 // end of that workflow, so the read sees the write only through `clear-cms-cache`.
 
-/** Creates a recipe, then lists every recipe through the cache. */
+/** Creates a post, then lists every post through the cache. */
 const createThenListWorkflow = createWorkflow(
-  "test-create-cms-recipe-then-list-cached",
+  "test-create-cms-post-then-list-cached",
   (input: CreateCmsDocumentInput) => {
     createCmsDocumentWorkflow.runAsStep({ input })
 
@@ -84,15 +84,15 @@ const createThenListWorkflow = createWorkflow(
   }
 )
 
-/** Saves a draft recipe, then reads it through the cache. */
+/** Saves a draft post, then reads it through the cache. */
 const updateThenReadWorkflow = createWorkflow(
-  "test-update-cms-recipe-then-read-cached",
+  "test-update-cms-post-then-read-cached",
   (input: UpdateCmsDocumentInput) => {
     updateCmsDocumentWorkflow.runAsStep({ input })
 
     return new WorkflowResponse(
       getCmsDocumentStep({
-        collection: "recipe",
+        collection: "post",
         id: input.id,
         with_areas: false,
         cache: true,
@@ -101,9 +101,9 @@ const updateThenReadWorkflow = createWorkflow(
   }
 )
 
-/** Publishes a recipe, then lists the published ones through the cache. */
+/** Publishes a post, then lists the published ones through the cache. */
 const publishThenListWorkflow = createWorkflow(
-  "test-publish-cms-recipe-then-list-cached",
+  "test-publish-cms-post-then-list-cached",
   (input: PublishCmsDocumentInput) => {
     publishCmsDocumentWorkflow.runAsStep({ input })
 
@@ -111,9 +111,9 @@ const publishThenListWorkflow = createWorkflow(
   }
 )
 
-/** Unpublishes a recipe, then lists the published ones through the cache. */
+/** Unpublishes a post, then lists the published ones through the cache. */
 const unpublishThenListWorkflow = createWorkflow(
-  "test-unpublish-cms-recipe-then-list-cached",
+  "test-unpublish-cms-post-then-list-cached",
   (input: UnpublishCmsDocumentInput) => {
     unpublishCmsDocumentWorkflow.runAsStep({ input })
 
@@ -121,9 +121,9 @@ const unpublishThenListWorkflow = createWorkflow(
   }
 )
 
-/** Deletes a recipe, then lists every recipe through the cache. */
+/** Deletes a post, then lists every post through the cache. */
 const deleteThenListWorkflow = createWorkflow(
-  "test-delete-cms-recipe-then-list-cached",
+  "test-delete-cms-post-then-list-cached",
   (input: DeleteCmsDocumentInput) => {
     deleteCmsDocumentWorkflow.runAsStep({ input })
 
@@ -146,19 +146,19 @@ medusaIntegrationTestRunner({
       // The database is emptied between tests without events, so the cache is cleared by hand.
       await getContainer()
         .resolve<ICachingModuleService>(Modules.CACHING)
-        .clear({ tags: [buildCollectionCacheTag({ key: "TestRecipe" })] })
+        .clear({ tags: [buildCollectionCacheTag({ key: "TestPost" })] })
     })
 
     /**
-     * Creates a draft recipe through its workflow, so it has a version.
+     * Creates a draft post through its workflow, so it has a version.
      *
      * @param title - Its title.
      * @returns Its id and the number of its version.
      */
-    const createRecipe = async (title: string) => {
+    const createPost = async (title: string) => {
       const { result } = await createCmsDocumentWorkflow(getContainer()).run({
         input: {
-          collection: "recipe",
+          collection: "post",
           actor_id: "user_1",
           document: { title, notes: "Simmer" },
         },
@@ -171,7 +171,7 @@ medusaIntegrationTestRunner({
     }
 
     /**
-     * Lists the ids of the recipes a cached list answers.
+     * Lists the ids of the posts a cached list answers.
      *
      * @param workflow - The listing workflow.
      * @returns The ids.
@@ -184,12 +184,12 @@ medusaIntegrationTestRunner({
       )
 
     describe("createCmsDocumentWorkflow", () => {
-      it("clears the cached list, so the new recipe is listed at once", async () => {
+      it("clears the cached list, so the new post is listed at once", async () => {
         const before = await listIds(listAllWorkflow)
 
         const { result } = await createThenListWorkflow(getContainer()).run({
           input: {
-            collection: "recipe",
+            collection: "post",
             actor_id: "user_1",
             document: { title: "Bean stew", notes: "Simmer" },
           },
@@ -204,18 +204,18 @@ medusaIntegrationTestRunner({
 
     describe("updateCmsDocumentWorkflow", () => {
       it("clears the cached read of a draft it saves", async () => {
-        const recipe = await createRecipe("Bean stew")
+        const post = await createPost("Bean stew")
         const before = await readWorkflow(getContainer()).run({
-          input: { id: recipe.id },
+          input: { id: post.id },
         })
 
         const { result } = await updateThenReadWorkflow(getContainer()).run({
           input: {
-            collection: "recipe",
-            id: recipe.id,
+            collection: "post",
+            id: post.id,
             actor_id: "user_1",
             document: { title: "Bean soup" },
-            base_version: recipe.version,
+            base_version: post.version,
           },
         })
 
@@ -225,56 +225,56 @@ medusaIntegrationTestRunner({
     })
 
     describe("publishCmsDocumentWorkflow", () => {
-      it("clears a cached empty list of published recipes", async () => {
-        const recipe = await createRecipe("Bean stew")
+      it("clears a cached empty list of published posts", async () => {
+        const post = await createPost("Bean stew")
         const before = await listIds(listPublishedWorkflow)
 
         const { result } = await publishThenListWorkflow(getContainer()).run({
           input: {
-            collection: "recipe",
-            id: recipe.id,
+            collection: "post",
+            id: post.id,
             actor_id: "user_1",
-            base_version: recipe.version,
+            base_version: post.version,
           },
         })
 
         expect(before).toEqual([])
-        expect(result.documents.map(({ id }) => id)).toEqual([recipe.id])
+        expect(result.documents.map(({ id }) => id)).toEqual([post.id])
       })
     })
 
     describe("unpublishCmsDocumentWorkflow", () => {
-      it("clears the cached list of published recipes it leaves", async () => {
-        const recipe = await createRecipe("Bean stew")
+      it("clears the cached list of published posts it leaves", async () => {
+        const post = await createPost("Bean stew")
         await publishCmsDocumentWorkflow(getContainer()).run({
           input: {
-            collection: "recipe",
-            id: recipe.id,
+            collection: "post",
+            id: post.id,
             actor_id: "user_1",
-            base_version: recipe.version,
+            base_version: post.version,
           },
         })
         const before = await listIds(listPublishedWorkflow)
 
         const { result } = await unpublishThenListWorkflow(getContainer()).run({
-          input: { collection: "recipe", id: recipe.id, actor_id: "user_1" },
+          input: { collection: "post", id: post.id, actor_id: "user_1" },
         })
 
-        expect(before).toEqual([recipe.id])
+        expect(before).toEqual([post.id])
         expect(result.documents).toEqual([])
       })
     })
 
     describe("deleteCmsDocumentWorkflow", () => {
-      it("clears the cached list it removes the recipe from", async () => {
-        const recipe = await createRecipe("Bean stew")
+      it("clears the cached list it removes the post from", async () => {
+        const post = await createPost("Bean stew")
         const before = await listIds(listAllWorkflow)
 
         const { result } = await deleteThenListWorkflow(getContainer()).run({
-          input: { collection: "recipe", id: recipe.id },
+          input: { collection: "post", id: post.id },
         })
 
-        expect(before).toEqual([recipe.id])
+        expect(before).toEqual([post.id])
         expect(result.documents).toEqual([])
       })
     })

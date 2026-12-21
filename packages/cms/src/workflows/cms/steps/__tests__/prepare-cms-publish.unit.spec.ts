@@ -18,7 +18,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 })
 
 /**
- * Builds a rich text document of one paragraph, as a callout's body holds it.
+ * Builds a rich text document of one paragraph, as the body of an image with text holds it.
  *
  * @param text - The paragraph's text.
  * @returns The document.
@@ -31,9 +31,9 @@ const buildRichText = (text: string) => ({
 })
 
 /**
- * Runs the step on a stored recipe.
+ * Runs the step on a stored post.
  *
- * @param status - The recipe's status.
+ * @param status - The post's status.
  * @param content - The latest version's content, empty without a version.
  * @param areas - Its areas as `get-cms-document` reads them: the area rows and each area by its name.
  * @returns The step's output.
@@ -56,7 +56,7 @@ const runStep = async (
     context: { container: typeof container }
   ) => Promise<{ output: DocumentWrite }>
   const stored: DocumentRow = {
-    id: "trec_1",
+    id: "tpost_1",
     mostra_status: status,
     updated_at: "2026-11-09T10:00:00.000Z",
     title: "Soup",
@@ -66,7 +66,7 @@ const runStep = async (
   return (
     await invoke(
       {
-        collection: "recipe",
+        collection: "post",
         stored,
         content,
       },
@@ -86,10 +86,10 @@ describe("prepareCmsPublishStep", () => {
       delete: [],
       update: [
         {
-          key: "TestRecipe",
+          key: "TestPost",
           rows: [
             {
-              id: "trec_1",
+              id: "tpost_1",
               mostra_status: "published",
               mostra_published_at: expect.any(Date),
             },
@@ -106,7 +106,7 @@ describe("prepareCmsPublishStep", () => {
     const write = await runStep("published", { title: "Bean stew" })
 
     expect(write.update[0].rows[0]).toEqual({
-      id: "trec_1",
+      id: "tpost_1",
       title: "Bean stew",
       mostra_status: "published",
       mostra_published_at: expect.any(Date),
@@ -120,7 +120,7 @@ describe("prepareCmsPublishStep", () => {
     })
 
     expect(write.update[0].rows[0]).toEqual({
-      id: "trec_1",
+      id: "tpost_1",
       title: "Bean stew",
       status: "draft",
       mostra_status: "published",
@@ -134,44 +134,44 @@ describe("prepareCmsPublishStep", () => {
       {
         title: "Soup",
         sections: [
-          { mostra_block_type: "callout", body: buildRichText("New") },
-          { id: "tstep_1", mostra_block_type: "step", heading: "Chop" },
+          { mostra_block_type: "image_text", body: buildRichText("New") },
+          { id: "tcgrid_1", mostra_block_type: "card_grid", title: "Chop" },
         ],
       },
       {
         mostra_areas: [
           {
-            id: "tsec_1",
+            id: "tarea_1",
             mostra_name: "sections",
             mostra_parent_id: null,
-            steps: [
+            card_grids: [
               {
-                id: "tstep_1",
-                heading: "Chop",
+                id: "tcgrid_1",
+                title: "Chop",
                 mostra_rank: 0,
-                mostra_area_id: "tsec_1",
+                mostra_area_id: "tarea_1",
               },
               {
-                id: "tstep_2",
-                heading: "Cook",
+                id: "tcgrid_2",
+                title: "Cook",
                 mostra_rank: 1,
-                mostra_area_id: "tsec_1",
+                mostra_area_id: "tarea_1",
               },
             ],
-            callouts: [],
+            image_texts: [],
           },
         ],
         sections: [
           {
-            id: "tstep_1",
-            mostra_block_type: "step",
-            heading: "Chop",
+            id: "tcgrid_1",
+            mostra_block_type: "card_grid",
+            title: "Chop",
             mostra_rank: 0,
           },
           {
-            id: "tstep_2",
-            mostra_block_type: "step",
-            heading: "Cook",
+            id: "tcgrid_2",
+            mostra_block_type: "card_grid",
+            title: "Cook",
             mostra_rank: 1,
           },
         ],
@@ -180,23 +180,23 @@ describe("prepareCmsPublishStep", () => {
 
     expect(write.create).toEqual([
       {
-        key: "TestCallout",
+        key: "TestImageText",
         rows: [
           {
-            id: expect.stringMatching(/^tcall_/),
+            id: expect.stringMatching(/^timgtx_/),
             body: JSON.stringify(buildRichText("New")),
             mostra_rank: 0,
-            mostra_area_id: "tsec_1",
+            mostra_area_id: "tarea_1",
           },
         ],
       },
     ])
     expect(write.update).toEqual([
       {
-        key: "TestRecipe",
+        key: "TestPost",
         rows: [
           {
-            id: "trec_1",
+            id: "tpost_1",
             title: "Soup",
             mostra_status: "published",
             mostra_published_at: expect.any(Date),
@@ -204,17 +204,17 @@ describe("prepareCmsPublishStep", () => {
         ],
       },
       {
-        key: "TestStep",
+        key: "TestCardGrid",
         rows: [
           {
-            id: "tstep_1",
-            heading: "Chop",
+            id: "tcgrid_1",
+            title: "Chop",
             mostra_rank: 1,
-            mostra_area_id: "tsec_1",
+            mostra_area_id: "tarea_1",
           },
         ],
       },
     ])
-    expect(write.delete).toEqual([{ key: "TestStep", ids: ["tstep_2"] }])
+    expect(write.delete).toEqual([{ key: "TestCardGrid", ids: ["tcgrid_2"] }])
   })
 })

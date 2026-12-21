@@ -29,11 +29,11 @@ type StoredRows = { key: string; rows: Record<string, unknown>[] }[]
  * @returns The service, which returns each updated row as given.
  */
 const createTestModuleService = () => ({
-  updateTestRecipes: jest.fn(async (rows: Record<string, unknown>[]) =>
+  updateTestPosts: jest.fn(async (rows: Record<string, unknown>[]) =>
     rows.map((row) => ({ ...row, mostra_status: "draft" }))
   ),
-  updateTestSteps: jest.fn(async (rows: Record<string, unknown>[]) => rows),
-  updateTestTips: jest.fn(async (rows: Record<string, unknown>[]) => rows),
+  updateTestCardGrids: jest.fn(async (rows: Record<string, unknown>[]) => rows),
+  updateTestCards: jest.fn(async (rows: Record<string, unknown>[]) => rows),
 })
 
 /**
@@ -99,39 +99,39 @@ const catchFailure = async (call: Promise<unknown>) => {
 
 const UPDATE: DocumentWrite["update"] = [
   {
-    key: "TestRecipe",
-    rows: [{ id: "trec_1", notes: null, mostra_updated_by: "user_2" }],
+    key: "TestPost",
+    rows: [{ id: "tpost_1", notes: null, mostra_updated_by: "user_2" }],
   },
 ]
 
 const STORED = {
-  id: "trec_1",
+  id: "tpost_1",
   title: "Soup",
   notes: "Simmer",
   mostra_created_by: "user_1",
   mostra_updated_by: "user_1",
   mostra_areas: [
-    { id: "tsec_1", mostra_name: "sections", mostra_parent_id: null },
+    { id: "tarea_1", mostra_name: "sections", mostra_parent_id: null },
   ],
   sections: [
     {
-      id: "tstep_1",
-      mostra_block_type: "step",
-      heading: "Chop",
+      id: "tcgrid_1",
+      mostra_block_type: "card_grid",
+      title: "Chop",
       mostra_rank: 0,
-      mostra_area_id: "tsec_1",
+      mostra_area_id: "tarea_1",
     },
   ],
 }
 
-const STEP_UPDATE: DocumentWrite["update"][number] = {
-  key: "TestStep",
+const CARD_GRID_UPDATE: DocumentWrite["update"][number] = {
+  key: "TestCardGrid",
   rows: [
     {
-      id: "tstep_1",
-      heading: "Dice",
+      id: "tcgrid_1",
+      title: "Dice",
       mostra_rank: 1,
-      mostra_area_id: "tsec_2",
+      mostra_area_id: "tarea_2",
     },
   ],
 }
@@ -142,11 +142,11 @@ describe("updateCmsDocumentContentStep", () => {
     const { invoke } = getInvokeAndCompensate()
 
     await invoke(
-      { collection: "recipe", update: UPDATE, stored: STORED },
+      { collection: "post", update: UPDATE, stored: STORED },
       { container: buildContainer(service) }
     )
 
-    expect(service.updateTestRecipes).toHaveBeenCalledWith(UPDATE[0].rows)
+    expect(service.updateTestPosts).toHaveBeenCalledWith(UPDATE[0].rows)
   })
 
   it("writes the stored values of the updated columns back during compensation", async () => {
@@ -154,15 +154,15 @@ describe("updateCmsDocumentContentStep", () => {
     const { invoke, compensate } = getInvokeAndCompensate()
 
     const response = await invoke(
-      { collection: "recipe", update: UPDATE, stored: STORED },
+      { collection: "post", update: UPDATE, stored: STORED },
       { container: buildContainer(service) }
     )
     await compensate(response.compensateInput, {
       container: buildContainer(service),
     })
 
-    expect(service.updateTestRecipes).toHaveBeenLastCalledWith([
-      { id: "trec_1", notes: "Simmer", mostra_updated_by: "user_1" },
+    expect(service.updateTestPosts).toHaveBeenLastCalledWith([
+      { id: "tpost_1", notes: "Simmer", mostra_updated_by: "user_1" },
     ])
   })
 
@@ -170,14 +170,14 @@ describe("updateCmsDocumentContentStep", () => {
     const service = createTestModuleService()
     const { invoke, compensate } = getInvokeAndCompensate()
     const update: DocumentWrite["update"] = [
-      { key: "TestRecipe", rows: [{ id: "trec_1", tags: ["ttag_3"] }] },
+      { key: "TestPost", rows: [{ id: "tpost_1", tags: ["tptag_3"] }] },
     ]
 
     const response = await invoke(
       {
-        collection: "recipe",
+        collection: "post",
         update,
-        stored: { ...STORED, tag_ids: ["ttag_1", "ttag_2"] },
+        stored: { ...STORED, tag_ids: ["tptag_1", "tptag_2"] },
       },
       { container: buildContainer(service) }
     )
@@ -185,8 +185,8 @@ describe("updateCmsDocumentContentStep", () => {
       container: buildContainer(service),
     })
 
-    expect(service.updateTestRecipes).toHaveBeenLastCalledWith([
-      { id: "trec_1", tags: ["ttag_1", "ttag_2"] },
+    expect(service.updateTestPosts).toHaveBeenLastCalledWith([
+      { id: "tpost_1", tags: ["tptag_1", "tptag_2"] },
     ])
   })
 
@@ -196,7 +196,7 @@ describe("updateCmsDocumentContentStep", () => {
 
     await compensate(undefined, { container: buildContainer(service) })
 
-    expect(service.updateTestRecipes).not.toHaveBeenCalled()
+    expect(service.updateTestPosts).not.toHaveBeenCalled()
   })
 
   it("writes a block's stored values back during compensation", async () => {
@@ -205,8 +205,8 @@ describe("updateCmsDocumentContentStep", () => {
 
     const response = await invoke(
       {
-        collection: "recipe",
-        update: [...UPDATE, STEP_UPDATE],
+        collection: "post",
+        update: [...UPDATE, CARD_GRID_UPDATE],
         stored: STORED,
       },
       { container: buildContainer(service) }
@@ -215,17 +215,17 @@ describe("updateCmsDocumentContentStep", () => {
       container: buildContainer(service),
     })
 
-    expect(service.updateTestSteps).toHaveBeenLastCalledWith([
+    expect(service.updateTestCardGrids).toHaveBeenLastCalledWith([
       {
-        id: "tstep_1",
-        heading: "Chop",
+        id: "tcgrid_1",
+        title: "Chop",
         mostra_rank: 0,
-        mostra_area_id: "tsec_1",
+        mostra_area_id: "tarea_1",
       },
     ])
   })
 
-  it("writes a tip's stored values back during compensation, from a step's tips", async () => {
+  it("writes a card's stored values back during compensation, from a card grid's items", async () => {
     const service = createTestModuleService()
     const { invoke, compensate } = getInvokeAndCompensate()
     const stored = {
@@ -233,13 +233,13 @@ describe("updateCmsDocumentContentStep", () => {
       sections: [
         {
           ...STORED.sections[0],
-          tips: [
+          items: [
             {
-              id: "ttip_1",
-              mostra_block_type: "tip",
-              text: "Sharp",
+              id: "tcard_1",
+              mostra_block_type: "card",
+              title: "Sharp",
               mostra_rank: 0,
-              mostra_area_id: "tsec_2",
+              mostra_area_id: "tarea_2",
             },
           ],
         },
@@ -248,16 +248,16 @@ describe("updateCmsDocumentContentStep", () => {
 
     const response = await invoke(
       {
-        collection: "recipe",
+        collection: "post",
         update: [
           {
-            key: "TestTip",
+            key: "TestCard",
             rows: [
               {
-                id: "ttip_1",
-                text: "Blunt",
+                id: "tcard_1",
+                title: "Blunt",
                 mostra_rank: 3,
-                mostra_area_id: "tsec_1",
+                mostra_area_id: "tarea_1",
               },
             ],
           },
@@ -270,21 +270,26 @@ describe("updateCmsDocumentContentStep", () => {
       container: buildContainer(service),
     })
 
-    expect(service.updateTestTips).toHaveBeenLastCalledWith([
-      { id: "ttip_1", text: "Sharp", mostra_rank: 0, mostra_area_id: "tsec_2" },
+    expect(service.updateTestCards).toHaveBeenLastCalledWith([
+      {
+        id: "tcard_1",
+        title: "Sharp",
+        mostra_rank: 0,
+        mostra_area_id: "tarea_2",
+      },
     ])
   })
 
   it("answers a permanent failure holding the calls made when a later call fails", async () => {
     const service = createTestModuleService()
-    service.updateTestSteps.mockRejectedValueOnce(new Error("Lost"))
+    service.updateTestCardGrids.mockRejectedValueOnce(new Error("Lost"))
     const { invoke } = getInvokeAndCompensate()
 
     const error = await catchFailure(
       invoke(
         {
-          collection: "recipe",
-          update: [...UPDATE, STEP_UPDATE],
+          collection: "post",
+          update: [...UPDATE, CARD_GRID_UPDATE],
           stored: STORED,
         },
         { container: buildContainer(service) }
@@ -294,8 +299,8 @@ describe("updateCmsDocumentContentStep", () => {
     expect(error.message).toBe("Lost")
     expect(error.getStepResponse().output).toEqual([
       {
-        key: "TestRecipe",
-        rows: [{ id: "trec_1", notes: "Simmer", mostra_updated_by: "user_1" }],
+        key: "TestPost",
+        rows: [{ id: "tpost_1", notes: "Simmer", mostra_updated_by: "user_1" }],
       },
     ])
   })
@@ -303,12 +308,12 @@ describe("updateCmsDocumentContentStep", () => {
   it("throws a first call's error as it is", async () => {
     const service = createTestModuleService()
     const failure = new Error("Lost")
-    service.updateTestRecipes.mockRejectedValueOnce(failure)
+    service.updateTestPosts.mockRejectedValueOnce(failure)
     const { invoke } = getInvokeAndCompensate()
 
     await expect(
       invoke(
-        { collection: "recipe", update: UPDATE, stored: STORED },
+        { collection: "post", update: UPDATE, stored: STORED },
         { container: buildContainer(service) }
       )
     ).rejects.toBe(failure)

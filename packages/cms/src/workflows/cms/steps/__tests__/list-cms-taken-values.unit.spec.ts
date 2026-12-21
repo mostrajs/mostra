@@ -25,14 +25,14 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
  * @returns The service.
  */
 const createTestModuleService = (rows: Record<string, unknown>[] = []) => ({
-  listTestRecipes: jest.fn(
+  listTestPosts: jest.fn(
     async (_filters: Record<string, unknown>, _config: { select: string[] }) =>
       rows
   ),
 })
 
 /**
- * Runs the step on the recipe collection.
+ * Runs the step on the post collection.
  *
  * @param document - The submitted values.
  * @param service - The test module's service.
@@ -63,7 +63,7 @@ const runStep = async (
     context: { container: typeof container }
   ) => Promise<{ output: TakenValues }>
 
-  return (await invoke({ collection: "recipe", document, id }, { container }))
+  return (await invoke({ collection: "post", document, id }, { container }))
     .output
 }
 
@@ -73,7 +73,7 @@ describe("listCmsTakenValuesStep", () => {
 
     const taken = await runStep({ title: "Soup", slug: "soup" }, service)
 
-    expect(service.listTestRecipes).toHaveBeenCalledWith(
+    expect(service.listTestPosts).toHaveBeenCalledWith(
       { $or: [{ slug: "soup" }, { slug: { $like: "soup-%" } }] },
       { select: ["slug"] }
     )
@@ -85,7 +85,7 @@ describe("listCmsTakenValuesStep", () => {
 
     await runStep({ title: "Żurek" }, service)
 
-    expect(service.listTestRecipes.mock.calls[0][0]).toEqual({
+    expect(service.listTestPosts.mock.calls[0][0]).toEqual({
       $or: [{ slug: "zurek" }, { slug: { $like: "zurek-%" } }],
     })
   })
@@ -96,14 +96,14 @@ describe("listCmsTakenValuesStep", () => {
       type: "slug",
       label: "Slug",
       from: "title",
-      serverTransform: (text) => `recipe-${text.length}`,
+      serverTransform: (text) => `post-${text.length}`,
     }
     const service = createTestModuleService()
 
     await runStep({ title: "Soup" }, service, config)
 
-    expect(service.listTestRecipes.mock.calls[0][0]).toEqual({
-      $or: [{ slug: "recipe-4" }, { slug: { $like: "recipe-4-%" } }],
+    expect(service.listTestPosts.mock.calls[0][0]).toEqual({
+      $or: [{ slug: "post-4" }, { slug: { $like: "post-4-%" } }],
     })
   })
 
@@ -116,22 +116,22 @@ describe("listCmsTakenValuesStep", () => {
     const edited = createTestModuleService()
 
     await runStep({ notes: "Simmer" }, created, config)
-    await runStep({ notes: "Simmer" }, edited, config, "trec_1")
+    await runStep({ notes: "Simmer" }, edited, config, "tpost_1")
 
-    expect(created.listTestRecipes.mock.calls[0][0]).toEqual({
+    expect(created.listTestPosts.mock.calls[0][0]).toEqual({
       $or: [{ slug: "daily-soup" }, { slug: { $like: "daily-soup-%" } }],
     })
-    expect(edited.listTestRecipes).not.toHaveBeenCalled()
+    expect(edited.listTestPosts).not.toHaveBeenCalled()
   })
 
   it("leaves the edited document out of the lookup", async () => {
     const service = createTestModuleService()
 
-    await runStep({ slug: "soup" }, service, undefined, "trec_1")
+    await runStep({ slug: "soup" }, service, undefined, "tpost_1")
 
-    expect(service.listTestRecipes.mock.calls[0][0]).toEqual({
+    expect(service.listTestPosts.mock.calls[0][0]).toEqual({
       $or: [{ slug: "soup" }, { slug: { $like: "soup-%" } }],
-      id: { $ne: "trec_1" },
+      id: { $ne: "tpost_1" },
     })
   })
 
@@ -141,6 +141,6 @@ describe("listCmsTakenValuesStep", () => {
     const taken = await runStep({ notes: "Simmer" }, service)
 
     expect(taken).toEqual({})
-    expect(service.listTestRecipes).not.toHaveBeenCalled()
+    expect(service.listTestPosts).not.toHaveBeenCalled()
   })
 })

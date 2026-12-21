@@ -41,24 +41,24 @@ const runStep = async (collection: string): Promise<CollectionOptions> => {
 
 describe("getCmsCollectionStep", () => {
   it("answers that a collection has drafts", async () => {
-    expect(await runStep("recipe")).toEqual({
-      slug: "recipe",
+    expect(await runStep("post")).toEqual({
+      slug: "post",
       drafts: true,
       singleton: false,
     })
   })
 
   it("answers that a collection has no drafts", async () => {
-    expect(await runStep("tag")).toEqual({
-      slug: "tag",
+    expect(await runStep("post_tag")).toEqual({
+      slug: "post_tag",
       drafts: false,
       singleton: false,
     })
   })
 
   it("answers that a collection is a singleton", async () => {
-    expect(await runStep("settings")).toEqual({
-      slug: "settings",
+    expect(await runStep("site_settings")).toEqual({
+      slug: "site_settings",
       drafts: false,
       singleton: true,
     })

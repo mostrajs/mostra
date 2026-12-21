@@ -1,5 +1,5 @@
 import { model } from "@medusajs/framework/utils"
-import { TestRecipe, TestSection, TestStep } from "../../__tests__/fixtures"
+import { TestArea, TestCardGrid, TestPost } from "../../__tests__/fixtures"
 import type { DmlModel } from "../../config/admin-shared/types/content-type"
 import { describeModel } from "../describe-model"
 import { validateColumnNames } from "../validate-column-names"
@@ -31,7 +31,7 @@ const check =
 describe("validateColumnNames", () => {
   it("accepts the names the plugin reads on each kind of model", () => {
     expect(
-      check(TestRecipe, [
+      check(TestPost, [
         "mostra_status",
         "mostra_published_at",
         "mostra_created_by",
@@ -39,10 +39,8 @@ describe("validateColumnNames", () => {
         "mostra_areas",
       ])
     ).not.toThrow()
-    expect(check(TestStep, ["mostra_rank", "mostra_area"])).not.toThrow()
-    expect(
-      check(TestSection, ["mostra_name", "mostra_parent_id"])
-    ).not.toThrow()
+    expect(check(TestCardGrid, ["mostra_rank", "mostra_area"])).not.toThrow()
+    expect(check(TestArea, ["mostra_name", "mostra_parent_id"])).not.toThrow()
   })
 
   it("accepts the same names without the prefix, as they are the project's", () => {
@@ -88,11 +86,11 @@ describe("validateColumnNames", () => {
     expect(
       check(
         defineModel({
-          mostra_recipe: model.belongsTo(() => TestRecipe, {
+          mostra_post: model.belongsTo(() => TestPost, {
             mappedBy: "docs" as never,
           }),
         })
       )
-    ).toThrow('"mostra_recipe" of TestDoc')
+    ).toThrow('"mostra_post" of TestDoc')
   })
 })

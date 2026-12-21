@@ -6,70 +6,70 @@ import type { Registry } from "../../../registry/types/registry"
 const registry = prepareRegistry(buildTestConfig())
 
 /**
- * Builds a registry whose `sections` area allows steps only, so its callouts are stale.
+ * Builds a registry whose `sections` area allows card grids only, so its images with text are stale.
  *
  * @returns The registry.
  */
-const buildRegistryWithoutCallouts = (): Registry => {
+const buildRegistryWithoutImageTexts = (): Registry => {
   const config = buildTestConfig()
-  config.collections[0].areas!.sections.blocks = ["step"]
+  config.collections[0].areas!.sections.blocks = ["card_grid"]
 
   return prepareRegistry(config)
 }
 
 /**
- * Builds a recipe as `query.graph` reads it, with one `sections` area row.
+ * Builds a post as `query.graph` reads it, with one `sections` area row.
  *
  * @param area - The area row's block rows, under their relations.
- * @returns The recipe.
+ * @returns The post.
  */
-const buildRecipe = (area: Record<string, unknown> = {}) => ({
-  id: "trec_1",
+const buildPost = (area: Record<string, unknown> = {}) => ({
+  id: "tpost_1",
   title: "Soup",
   mostra_areas: [
     {
-      id: "tsec_1",
+      id: "tarea_1",
       mostra_name: "sections",
       mostra_parent_id: null,
-      recipe_id: "trec_1",
+      post_id: "tpost_1",
       ...area,
     },
   ],
 })
 
 /**
- * Builds the areas of a recipe of the test registry.
+ * Builds the areas of a post of the test registry.
  *
- * @param document - The recipe as read.
+ * @param document - The post as read.
  * @returns The areas.
  */
-const buildRecipeAreas = (document: Record<string, unknown>) =>
-  buildDocumentAreas(registry, registry.collections.recipe, document)
+const buildPostAreas = (document: Record<string, unknown>) =>
+  buildDocumentAreas(registry, registry.collections.post, document)
 
 describe("buildDocumentAreas", () => {
   it("orders an area's blocks by rank across block types, each with its type", () => {
-    const areas = buildRecipeAreas(
-      buildRecipe({
-        steps: [
+    const areas = buildPostAreas(
+      buildPost({
+        card_grids: [
           {
-            id: "tstep_2",
-            heading: "Cook",
+            id: "tcgrid_2",
+            title: "Cook",
             mostra_rank: 2,
-            mostra_area_id: "tsec_1",
+            mostra_area_id: "tarea_1",
           },
           {
-            id: "tstep_1",
-            heading: "Chop",
+            id: "tcgrid_1",
+            title: "Chop",
             mostra_rank: 0,
-            mostra_area_id: "tsec_1",
+            mostra_area_id: "tarea_1",
           },
         ],
-        callouts: [
+        image_texts: [
           {
-            id: "tcall_1",
+            id: "timgtx_1",
             body: "Hot",
             mostra_rank: 1,
-            mostra_area_id: "tsec_1",
+            mostra_area_id: "tarea_1",
           },
         ],
       })
@@ -78,67 +78,70 @@ describe("buildDocumentAreas", () => {
     expect(areas).toEqual({
       sections: [
         {
-          id: "tstep_1",
-          heading: "Chop",
+          id: "tcgrid_1",
+          title: "Chop",
           mostra_rank: 0,
-          mostra_area_id: "tsec_1",
-          mostra_block_type: "step",
-          tips: [],
+          mostra_area_id: "tarea_1",
+          mostra_block_type: "card_grid",
+          items: [],
         },
         {
-          id: "tcall_1",
+          id: "timgtx_1",
           body: "Hot",
           mostra_rank: 1,
-          mostra_area_id: "tsec_1",
-          mostra_block_type: "callout",
+          mostra_area_id: "tarea_1",
+          mostra_block_type: "image_text",
         },
         {
-          id: "tstep_2",
-          heading: "Cook",
+          id: "tcgrid_2",
+          title: "Cook",
           mostra_rank: 2,
-          mostra_area_id: "tsec_1",
-          mostra_block_type: "step",
-          tips: [],
+          mostra_area_id: "tarea_1",
+          mostra_block_type: "card_grid",
+          items: [],
         },
       ],
     })
   })
 
   it("orders blocks of equal rank by id", () => {
-    const areas = buildRecipeAreas(
-      buildRecipe({
-        steps: [{ id: "tstep_b", mostra_rank: 0 }],
-        callouts: [{ id: "tcall_a", mostra_rank: 0 }],
+    const areas = buildPostAreas(
+      buildPost({
+        // A card is read after a card grid, but its id comes first.
+        card_grids: [{ id: "tcgrid_b", mostra_rank: 0 }],
+        cards: [{ id: "tcard_a", mostra_rank: 0 }],
       })
     )
 
-    expect(areas.sections.map(({ id }) => id)).toEqual(["tcall_a", "tstep_b"])
+    expect(areas.sections.map(({ id }) => id)).toEqual(["tcard_a", "tcgrid_b"])
   })
 
   it("serves an area without a row, or without blocks, as an empty list", () => {
-    expect(buildRecipeAreas({ id: "trec_1", mostra_areas: [] })).toEqual({
+    expect(buildPostAreas({ id: "tpost_1", mostra_areas: [] })).toEqual({
       sections: [],
     })
-    expect(buildRecipeAreas(buildRecipe({ steps: [], callouts: [] }))).toEqual({
+    expect(
+      buildPostAreas(buildPost({ card_grids: [], image_texts: [] }))
+    ).toEqual({
       sections: [],
     })
   })
 
   it("reads only the document's own areas, of a configured name", () => {
-    const areas = buildRecipeAreas({
-      id: "trec_1",
+    const areas = buildPostAreas({
+      id: "tpost_1",
       mostra_areas: [
         {
-          id: "tsec_2",
+          id: "tarea_2",
           mostra_name: "sections",
-          mostra_parent_id: "tstep_9",
-          steps: [{ id: "tstep_nested", mostra_rank: 0 }],
+          mostra_parent_id: "tcgrid_9",
+          card_grids: [{ id: "tcgrid_nested", mostra_rank: 0 }],
         },
         {
-          id: "tsec_3",
+          id: "tarea_3",
           mostra_name: "unknown",
           mostra_parent_id: null,
-          steps: [{ id: "tstep_unknown", mostra_rank: 0 }],
+          card_grids: [{ id: "tcgrid_unknown", mostra_rank: 0 }],
         },
       ],
     })
@@ -147,150 +150,155 @@ describe("buildDocumentAreas", () => {
   })
 
   it("ignores rows under a relation that is not a configured block type", () => {
-    const areas = buildRecipeAreas(
-      buildRecipe({ banners: [{ id: "tban_1", mostra_rank: 0 }] })
+    const areas = buildPostAreas(
+      buildPost({ banners: [{ id: "tban_1", mostra_rank: 0 }] })
     )
 
     expect(areas).toEqual({ sections: [] })
   })
 
   it("marks a block whose type its area no longer allows", () => {
-    const staleRegistry = buildRegistryWithoutCallouts()
+    const staleRegistry = buildRegistryWithoutImageTexts()
 
     const areas = buildDocumentAreas(
       staleRegistry,
-      staleRegistry.collections.recipe,
-      buildRecipe({
-        steps: [{ id: "tstep_1", mostra_rank: 0 }],
-        callouts: [{ id: "tcall_1", body: "Hot", mostra_rank: 1 }],
+      staleRegistry.collections.post,
+      buildPost({
+        card_grids: [{ id: "tcgrid_1", mostra_rank: 0 }],
+        image_texts: [{ id: "timgtx_1", body: "Hot", mostra_rank: 1 }],
       })
     )
 
     expect(areas.sections).toEqual([
-      { id: "tstep_1", mostra_rank: 0, mostra_block_type: "step", tips: [] },
       {
-        id: "tcall_1",
+        id: "tcgrid_1",
+        mostra_rank: 0,
+        mostra_block_type: "card_grid",
+        items: [],
+      },
+      {
+        id: "timgtx_1",
         body: "Hot",
         mostra_rank: 1,
-        mostra_block_type: "callout",
+        mostra_block_type: "image_text",
         mostra_allowed: false,
       },
     ])
   })
 
-  it("puts each step's tips under it, a tip and a step inside a step in rank order, down the levels", () => {
-    const areas = buildRecipeAreas({
-      id: "trec_1",
+  it("puts each card grid's items under it, a card and a card grid inside a card grid in rank order, down the levels", () => {
+    const areas = buildPostAreas({
+      id: "tpost_1",
       mostra_areas: [
         {
-          id: "tsec_1",
+          id: "tarea_1",
           mostra_name: "sections",
           mostra_parent_id: null,
-          steps: [{ id: "tstep_1", mostra_rank: 0 }],
+          card_grids: [{ id: "tcgrid_1", mostra_rank: 0 }],
         },
         {
-          id: "tsec_2",
-          mostra_name: "tips",
-          mostra_parent_id: "tstep_1",
-          tips: [{ id: "ttip_1", text: "Sharp knife", mostra_rank: 1 }],
-          steps: [{ id: "tstep_2", mostra_rank: 0 }],
+          id: "tarea_2",
+          mostra_name: "items",
+          mostra_parent_id: "tcgrid_1",
+          cards: [{ id: "tcard_1", title: "Sharp knife", mostra_rank: 1 }],
+          card_grids: [{ id: "tcgrid_2", mostra_rank: 0 }],
         },
         {
-          id: "tsec_3",
-          mostra_name: "tips",
-          mostra_parent_id: "tstep_2",
-          tips: [{ id: "ttip_2", text: "Low heat", mostra_rank: 0 }],
+          id: "tarea_3",
+          mostra_name: "items",
+          mostra_parent_id: "tcgrid_2",
+          cards: [{ id: "tcard_2", title: "Low heat", mostra_rank: 0 }],
         },
       ],
     })
 
     expect(areas.sections).toEqual([
       {
-        id: "tstep_1",
+        id: "tcgrid_1",
         mostra_rank: 0,
-        mostra_block_type: "step",
-        tips: [
+        mostra_block_type: "card_grid",
+        items: [
           {
-            id: "tstep_2",
+            id: "tcgrid_2",
             mostra_rank: 0,
-            mostra_block_type: "step",
-            tips: [
+            mostra_block_type: "card_grid",
+            items: [
               {
-                id: "ttip_2",
-                text: "Low heat",
+                id: "tcard_2",
+                title: "Low heat",
                 mostra_rank: 0,
-                mostra_block_type: "tip",
+                mostra_block_type: "card",
               },
             ],
           },
           {
-            id: "ttip_1",
-            text: "Sharp knife",
+            id: "tcard_1",
+            title: "Sharp knife",
             mostra_rank: 1,
-            mostra_block_type: "tip",
+            mostra_block_type: "card",
           },
         ],
       },
     ])
   })
 
-  it("keeps two steps' tips apart, though their areas share a name", () => {
-    const areas = buildRecipeAreas({
-      id: "trec_1",
+  it("keeps two card grids' items apart, though their areas share a name", () => {
+    const areas = buildPostAreas({
+      id: "tpost_1",
       mostra_areas: [
         {
-          id: "tsec_1",
+          id: "tarea_1",
           mostra_name: "sections",
           mostra_parent_id: null,
-          steps: [
-            { id: "tstep_1", mostra_rank: 0 },
-            { id: "tstep_2", mostra_rank: 1 },
+          card_grids: [
+            { id: "tcgrid_1", mostra_rank: 0 },
+            { id: "tcgrid_2", mostra_rank: 1 },
           ],
         },
         {
-          id: "tsec_2",
-          mostra_name: "tips",
-          mostra_parent_id: "tstep_2",
-          tips: [{ id: "ttip_1", mostra_rank: 0 }],
+          id: "tarea_2",
+          mostra_name: "items",
+          mostra_parent_id: "tcgrid_2",
+          cards: [{ id: "tcard_1", mostra_rank: 0 }],
         },
       ],
     })
 
-    expect(areas.sections.map(({ tips }) => tips)).toEqual([
+    expect(areas.sections.map(({ items }) => items)).toEqual([
       [],
-      [{ id: "ttip_1", mostra_rank: 0, mostra_block_type: "tip" }],
+      [{ id: "tcard_1", mostra_rank: 0, mostra_block_type: "card" }],
     ])
   })
 
   it("marks a block its area no longer allows", () => {
     const config = buildTestConfig()
-    config.blocks![0].areas!.tips.blocks = ["tip"]
+    config.blocks![0].areas!.items.blocks = ["card"]
     const narrowed = prepareRegistry(config)
 
-    const areas = buildDocumentAreas(narrowed, narrowed.collections.recipe, {
-      id: "trec_1",
+    const areas = buildDocumentAreas(narrowed, narrowed.collections.post, {
+      id: "tpost_1",
       mostra_areas: [
         {
-          id: "tsec_1",
+          id: "tarea_1",
           mostra_name: "sections",
           mostra_parent_id: null,
-          steps: [{ id: "tstep_1", mostra_rank: 0 }],
+          card_grids: [{ id: "tcgrid_1", mostra_rank: 0 }],
         },
         {
-          id: "tsec_2",
-          mostra_name: "tips",
-          mostra_parent_id: "tstep_1",
-          steps: [{ id: "tstep_2", mostra_rank: 0 }],
+          id: "tarea_2",
+          mostra_name: "items",
+          mostra_parent_id: "tcgrid_1",
+          card_grids: [{ id: "tcgrid_2", mostra_rank: 0 }],
         },
       ],
     })
 
-    expect(areas.sections[0].tips).toEqual([
+    expect(areas.sections[0].items).toEqual([
       {
-        id: "tstep_2",
+        id: "tcgrid_2",
         mostra_rank: 0,
-        mostra_block_type: "step",
-        tips: [],
+        mostra_block_type: "card_grid",
+        items: [],
         mostra_allowed: false,
       },
     ])
@@ -301,26 +309,26 @@ describe("buildDocumentAreas", () => {
     config.maxDepth = 1
     const shallow = prepareRegistry(config)
 
-    const areas = buildDocumentAreas(shallow, shallow.collections.recipe, {
-      id: "trec_1",
+    const areas = buildDocumentAreas(shallow, shallow.collections.post, {
+      id: "tpost_1",
       mostra_areas: [
         {
-          id: "tsec_1",
+          id: "tarea_1",
           mostra_name: "sections",
           mostra_parent_id: null,
-          steps: [{ id: "tstep_1", mostra_rank: 0 }],
+          card_grids: [{ id: "tcgrid_1", mostra_rank: 0 }],
         },
         {
-          id: "tsec_2",
-          mostra_name: "tips",
-          mostra_parent_id: "tstep_1",
-          tips: [{ id: "ttip_1", mostra_rank: 0 }],
+          id: "tarea_2",
+          mostra_name: "items",
+          mostra_parent_id: "tcgrid_1",
+          cards: [{ id: "tcard_1", mostra_rank: 0 }],
         },
       ],
     })
 
     expect(areas.sections).toEqual([
-      { id: "tstep_1", mostra_rank: 0, mostra_block_type: "step" },
+      { id: "tcgrid_1", mostra_rank: 0, mostra_block_type: "card_grid" },
     ])
   })
 })

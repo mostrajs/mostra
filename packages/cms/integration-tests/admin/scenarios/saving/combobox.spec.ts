@@ -12,24 +12,24 @@ test.describe(
     test("a value picked in an empty combobox can be cleared and picked again", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Bibimbap",
         notes: "Season the vegetables",
-        status: "tested",
+        status: "reviewed",
       })
-      const dish = page.getByRole("combobox", { name: "Serving dish" })
-      const box = getComboboxBox(page, "Serving dish")
+      const topic = page.getByRole("combobox", { name: "Topic" })
+      const box = getComboboxBox(page, "Topic")
       const buttons = box.getByRole("button")
-      const bowl = page.getByRole("option", { name: "Bowl" })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      const news = page.getByRole("option", { name: "News" })
+      await page.goto(`/app/cms/post/post/${id}`)
 
       await test.step("pick an option in the empty field and save", async () => {
         await expect(box).toHaveText("")
-        await dish.click()
-        await bowl.click()
-        await expect(box).toHaveText("Bowl")
+        await topic.click()
+        await news.click()
+        await expect(box).toHaveText("News")
 
-        expect(await saveDocument(page)).toMatchObject({ cover: "bowl" })
+        expect(await saveDocument(page)).toMatchObject({ cover: "news" })
       })
 
       await test.step("clear it, and the field is empty and is saved empty", async () => {
@@ -42,34 +42,34 @@ test.describe(
       })
 
       await test.step("pick the same option again and save", async () => {
-        await dish.click()
-        await bowl.click()
-        await expect(box).toHaveText("Bowl")
+        await topic.click()
+        await news.click()
+        await expect(box).toHaveText("News")
 
-        expect(await saveDocument(page)).toMatchObject({ cover: "bowl" })
+        expect(await saveDocument(page)).toMatchObject({ cover: "news" })
       })
     })
 
     test("a value picked in an empty combobox and cleared again leaves nothing to save", async ({
       page,
     }) => {
-      const { id } = await createDocument(page.request, "recipe", {
+      const { id } = await createDocument(page.request, "post", {
         title: "Japchae",
         notes: "Soak the noodles",
-        status: "tested",
+        status: "reviewed",
       })
-      const dish = page.getByRole("combobox", { name: "Serving dish" })
-      const box = getComboboxBox(page, "Serving dish")
+      const topic = page.getByRole("combobox", { name: "Topic" })
+      const box = getComboboxBox(page, "Topic")
       const buttons = box.getByRole("button")
       const save = page.getByRole("button", { name: "Save", exact: true })
-      await page.goto(`/app/cms/recipe/recipe/${id}`)
+      await page.goto(`/app/cms/post/post/${id}`)
 
       await test.step("pick an option, and the form can be saved", async () => {
         await expect(box).toHaveText("")
         await expect(save).toBeDisabled()
-        await dish.click()
-        await page.getByRole("option", { name: "Bowl" }).click()
-        await expect(box).toHaveText("Bowl")
+        await topic.click()
+        await page.getByRole("option", { name: "News" }).click()
+        await expect(box).toHaveText("News")
         await expect(save).toBeEnabled()
       })
 

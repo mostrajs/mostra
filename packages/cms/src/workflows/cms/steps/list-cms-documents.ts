@@ -45,7 +45,7 @@ export type ListCmsDocumentsInput = {
   fields?: string[]
   /**
    * Values of the collection's filterable fields, as the store's list route validated them: a boolean,
-   * or one value or a list, of which a document must hold any, `{ vegan: true, tag_ids: ["tag_1"] }`. An
+   * or one value or a list, of which a document must hold any, `{ featured: true, tag_ids: ["tag_1"] }`. An
    * object passes to Query as it is, and so does the value of a key that is no filterable field. `$and`
    * and `$or` take a list of such filters.
    */

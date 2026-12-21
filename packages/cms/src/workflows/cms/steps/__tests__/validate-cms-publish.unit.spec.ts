@@ -15,10 +15,10 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 })
 
 /**
- * Runs the step on a stored recipe.
+ * Runs the step on a stored post.
  *
- * @param status - The recipe's status.
- * @param latestStatus - The status of its latest version, or nothing for a recipe without versions.
+ * @param status - The post's status.
+ * @param latestStatus - The status of its latest version, or nothing for a post without versions.
  * @returns The step's output.
  */
 const runStep = async (
@@ -29,7 +29,7 @@ const runStep = async (
     stepInput: ValidateCmsPublishInput
   ) => Promise<{ output: void }>
   const stored: DocumentRow = {
-    id: "trec_1",
+    id: "tpost_1",
     mostra_status: status,
     updated_at: "2026-11-09T10:00:00.000Z",
   }
@@ -56,7 +56,7 @@ describe("validateCmsPublishStep", () => {
     async (_case, latestStatus) => {
       await expect(runStep("published", latestStatus)).rejects.toMatchObject({
         type: "not_allowed",
-        message: 'Document "trec_1" is already published',
+        message: 'Document "tpost_1" is already published',
       })
     }
   )

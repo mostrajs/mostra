@@ -52,9 +52,9 @@ describe("parseDocumentErrors", () => {
 
   it("keeps a line that starts with no dot path as a general error", () => {
     expect(
-      parseDocumentErrors("Test recipe with slug: soup, already exists.")
+      parseDocumentErrors("Test post with slug: soup, already exists.")
     ).toEqual([
-      { path: "", message: "Test recipe with slug: soup, already exists." },
+      { path: "", message: "Test post with slug: soup, already exists." },
     ])
   })
 })
