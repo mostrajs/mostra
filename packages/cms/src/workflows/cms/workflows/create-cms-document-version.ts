@@ -1,11 +1,14 @@
 import {
   createWorkflow,
+  parallelize,
   transform,
+  when,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import type { CmsVersionChangeType } from "../../../modules/cms/types/version-change-type"
 import { createCmsVersionStep } from "../steps/create-cms-version"
 import { deleteCmsVersionsStep } from "../steps/delete-cms-versions"
+import { getCmsVersionLimitStep } from "../steps/get-cms-version-limit"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsOldVersionsStep } from "../steps/prepare-cms-old-versions"
 import { prepareCmsVersionSnapshotStep } from "../steps/prepare-cms-version-snapshot"
@@ -30,12 +33,16 @@ export type CreateCmsDocumentVersionInput = {
  * Records a version of a document as its latest, then keeps the document within its version limit, and
  * returns the version with its snapshot. Other workflows run it as a step after their own writes.
  *
+ * A version's number counts the deleted versions too, so a document never holds more live versions than
+ * the number of its newest. While that number is within the limit, nothing is read or deleted.
+ *
  * Step order:
  *   1. prepareCmsVersionSnapshotStep - the snapshot of the document and the fields it changed
- *   2. createCmsVersionStep - records it as the latest version
- *   3. listCmsVersionsStep - reads all of the document's versions
- *   4. prepareCmsOldVersionsStep - picks those over the limit
- *   5. deleteCmsVersionsStep - deletes them; a failure is logged and the version stands
+ *   2. getCmsVersionLimitStep - reads the version limit, in one parallelize() with step 1
+ *   3. createCmsVersionStep - records it as the latest version
+ *   4. when("prune-cms-old-versions"), with a version numbered over the limit: listCmsVersionsStep, which
+ *      reads all of the document's versions -> prepareCmsOldVersionsStep, which picks those over the
+ *      limit -> deleteCmsVersionsStep, which deletes them, the version standing if it fails
  *
  * createCmsVersionStep removes the version and gives `latest` back during compensation, and
  * deleteCmsVersionsStep restores what it deleted.
@@ -43,32 +50,42 @@ export type CreateCmsDocumentVersionInput = {
 export const createCmsDocumentVersionWorkflow = createWorkflow(
   "create-cms-document-version",
   (input: CreateCmsDocumentVersionInput) => {
-    const prepared = prepareCmsVersionSnapshotStep({
-      collection: input.collection,
-      document: input.document,
-      previous: input.previous,
-    })
-    const version = createCmsVersionStep(
-      transform({ input, prepared }, ({ input, prepared }) => ({
-        collection: input.collection,
-        document_id: input.document_id,
-        snapshot: prepared.snapshot,
-        status: input.status,
-        changed_fields: prepared.changed_fields,
-        change_type: input.change_type,
-        restored_from: input.restored_from ?? null,
-        created_by: input.actor_id,
-      }))
-    )
-    const all = listCmsVersionsStep({
+    // Picked once, as each field read of the input in the composition copies the whole input with its documents.
+    const record = transform({ input }, ({ input }) => ({
       collection: input.collection,
       document_id: input.document_id,
-    })
-    const old = prepareCmsOldVersionsStep({ versions: all.versions })
+      status: input.status,
+      change_type: input.change_type,
+      restored_from: input.restored_from ?? null,
+      created_by: input.actor_id,
+    }))
+    const [prepared, limit] = parallelize(
+      prepareCmsVersionSnapshotStep(input),
+      getCmsVersionLimitStep()
+    )
+    const version = createCmsVersionStep(
+      transform({ record, prepared }, ({ record, prepared }) => ({
+        ...record,
+        snapshot: prepared.snapshot,
+        changed_fields: prepared.changed_fields,
+      }))
+    )
 
-    deleteCmsVersionsStep({ ids: old }).config({
-      name: "delete-cms-old-versions",
-      continueOnPermanentFailure: true,
+    when(
+      "prune-cms-old-versions",
+      { version, limit },
+      ({ version, limit }) => version.version > limit
+    ).then(() => {
+      const all = listCmsVersionsStep({
+        collection: record.collection,
+        document_id: record.document_id,
+      })
+      const old = prepareCmsOldVersionsStep({ versions: all.versions, limit })
+
+      deleteCmsVersionsStep({ ids: old }).config({
+        name: "delete-cms-old-versions",
+        continueOnPermanentFailure: true,
+      })
     })
 
     return new WorkflowResponse(version)

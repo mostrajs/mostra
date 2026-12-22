@@ -1,6 +1,3 @@
-import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
-import { CMS_MODULE } from "../../../../modules/cms"
-import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import {
   type PrepareCmsOldVersionsInput,
   prepareCmsOldVersionsStep,
@@ -37,36 +34,21 @@ const buildVersions = (statuses: CmsVersionRecord["status"][]) =>
  * Runs the step with a version limit.
  *
  * @param versions - The document's versions, newest first.
- * @param max - The config's limit; the default when left out.
+ * @param limit - How many versions a document keeps.
  * @returns The ids the step picks.
  */
-const runStep = async (versions: CmsVersionRecord[], max?: number) => {
-  const config = buildTestConfig()
-
-  if (max !== undefined) {
-    config.versions = { maxPerDocument: max }
-  }
-
-  const container = {
-    resolve: jest.fn((registrationName: string) => {
-      if (registrationName === CMS_MODULE) {
-        return buildTestCmsModule(config)
-      }
-      throw new Error(`Unexpected dependency: ${registrationName}`)
-    }),
-  }
+const runStep = async (versions: CmsVersionRecord[], limit: number) => {
   const invoke = prepareCmsOldVersionsStep as unknown as (
-    stepInput: PrepareCmsOldVersionsInput,
-    context: { container: typeof container }
+    stepInput: PrepareCmsOldVersionsInput
   ) => Promise<{ output: string[] }>
 
-  return (await invoke({ versions }, { container })).output
+  return (await invoke({ versions, limit })).output
 }
 
 describe("prepareCmsOldVersionsStep", () => {
   it("keeps every version within the limit", async () => {
     expect(
-      await runStep(buildVersions(["draft", "published", "draft"]))
+      await runStep(buildVersions(["draft", "published", "draft"]), 50)
     ).toEqual([])
   })
 
