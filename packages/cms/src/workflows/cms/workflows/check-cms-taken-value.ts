@@ -4,7 +4,9 @@ import {
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import { listCmsTakenValuesStep } from "../steps/list-cms-taken-values"
-import { findFreeValue } from "../utils/find-free-value"
+import { buildTakenValueCheck } from "../utils/build-taken-value-check"
+
+export type { CheckCmsTakenValueOutput } from "../types/taken-values"
 
 export type CheckCmsTakenValueInput = {
   /** The collection's slug. */
@@ -14,12 +16,6 @@ export type CheckCmsTakenValueInput = {
   value: string
   /** The document being edited, whose own value is not taken. */
   id?: string
-}
-
-export type CheckCmsTakenValueOutput = {
-  taken: boolean
-  /** The first free `-<n>` form of the value; only when the value is taken. */
-  suggestion?: string
 }
 
 /**
@@ -43,15 +39,8 @@ export const checkCmsTakenValueWorkflow = createWorkflow(
       document,
       id: input.id,
     })
-    const result = transform(
-      { input, takenValues },
-      ({ input, takenValues }): CheckCmsTakenValueOutput => {
-        const values = takenValues[input.column] ?? []
-
-        return values.includes(input.value)
-          ? { taken: true, suggestion: findFreeValue(input.value, values) }
-          : { taken: false }
-      }
+    const result = transform({ input, takenValues }, ({ input, takenValues }) =>
+      buildTakenValueCheck(takenValues, input.column, input.value)
     )
 
     return new WorkflowResponse(result)
