@@ -50,6 +50,12 @@ and the Admin **Content** screens. It owns no content table.
   note in a spec, a changeset or a commit message. The rule above applies from the first project that
   depends on a published version on (user, 2026-12-02). `0.3.0` is the exception: it is called breaking, as
   nobody can tell who uses the package (user, 2026-12-07).
+- **The agent skills follow the contract and the docs.** The skills in
+  [mostrajs/skills](https://github.com/mostrajs/skills) teach a host's coding agent the config, the models,
+  the Store API and the workflows, and link to the pages of `docs/`. When a change alters the contract, or
+  renames, moves or removes a docs page, it updates the skills in a PR to that repository. The skills PR
+  merges with the docs of the change, as the skills fetch the live pages. The PR of the change links the
+  skills PR, or says why the skills need no change (user, 2026-12-22).
 - **The columns of `collectionColumns`, `blockColumns` and `areaColumns` are a host's schema.** When a version
   adds or changes one, its changeset asks the host to run `db:generate` and `db:migrate`.
 
