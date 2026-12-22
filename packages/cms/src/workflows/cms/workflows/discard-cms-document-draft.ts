@@ -1,6 +1,7 @@
 import { emitEventStep } from "@medusajs/medusa/core-flows"
 import {
   createWorkflow,
+  parallelize,
   transform,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
@@ -41,9 +42,9 @@ export type DiscardCmsDocumentDraftInput = {
  * Step order:
  *   1. validateCmsDraftsStep - refuses a collection without drafts, which has no versions
  *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`
- *   3. listCmsVersionsStep - reads the latest version
- *   4. validateCmsBaseVersionStep - refuses a discard from a version that is no longer the latest
- *   5. listCmsVersionsStep - reads the newest published version
+ *   3. listCmsVersionsStep - reads the latest version, in one parallelize() with steps 2 and 4
+ *   4. listCmsVersionsStep - reads the newest published version with its snapshot
+ *   5. validateCmsBaseVersionStep - refuses a discard from a version that is no longer the latest
  *   6. validateCmsDiscardStep - refuses a document with nothing to discard, and returns that version
  *   7. updateCmsLatestVersionStep - makes it the latest
  *   8. emitEventStep - `cms.document.updated` with the collection, the id, `discard` and the row's status
@@ -56,15 +57,24 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
   (input: DiscardCmsDocumentDraftInput) => {
     validateCmsDraftsStep({ collection: input.collection })
 
-    const stored = getCmsDocumentStep({
-      collection: input.collection,
-      id: input.id,
-    })
-    const latestList = listCmsVersionsStep({
-      collection: input.collection,
-      document_id: input.id,
-      latest: true,
-    })
+    const [stored, latestList, publishedList] = parallelize(
+      getCmsDocumentStep({
+        collection: input.collection,
+        id: input.id,
+      }),
+      listCmsVersionsStep({
+        collection: input.collection,
+        document_id: input.id,
+        latest: true,
+      }),
+      listCmsVersionsStep({
+        collection: input.collection,
+        document_id: input.id,
+        status: "published",
+        limit: 1,
+        with_snapshot: true,
+      }).config({ name: "list-cms-published-versions" })
+    )
     const latest = transform(
       { latestList },
       ({ latestList }) => latestList.versions[0]
@@ -72,13 +82,6 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
 
     validateCmsBaseVersionStep({ latest, base_version: input.base_version })
 
-    const publishedList = listCmsVersionsStep({
-      collection: input.collection,
-      document_id: input.id,
-      status: "published",
-      limit: 1,
-      with_snapshot: true,
-    }).config({ name: "list-cms-published-versions" })
     const target = validateCmsDiscardStep({
       stored,
       latest,
