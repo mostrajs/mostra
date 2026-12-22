@@ -66,18 +66,24 @@ export const listPublishedCmsDocumentsWorkflow = createWorkflow(
       cache: input.cache !== false,
     }))
     const page = listCmsDocumentsStep(read)
+    // Picked once, as each field read of the page in the composition copies the whole page.
+    const pageDocuments = transform({ page }, ({ page }) => page.documents)
     const media = listCmsDocumentMediaStep({
       collection: input.collection,
-      documents: page.documents,
+      documents: pageDocuments,
     })
     const documents = prepareCmsStoreDocumentsStep({
       collection: input.collection,
-      documents: page.documents,
+      documents: pageDocuments,
       media,
       route: "list",
       fields: input.fields,
     })
+    const result = transform({ documents, page }, ({ documents, page }) => ({
+      documents,
+      count: page.count,
+    }))
 
-    return new WorkflowResponse({ documents, count: page.count })
+    return new WorkflowResponse(result)
   }
 )

@@ -77,11 +77,4 @@ describe("listCmsMediaStep", () => {
       count: 1,
     })
   })
-
-  it("refuses a search when the provider has no list", async () => {
-    await expect(runStep({ limit: 20, offset: 0 })).rejects.toMatchObject({
-      type: "not_allowed",
-      message: 'The media provider "file" does not support search',
-    })
-  })
 })

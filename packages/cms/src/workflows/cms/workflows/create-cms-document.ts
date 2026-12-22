@@ -2,11 +2,13 @@ import { emitEventStep } from "@medusajs/medusa/core-flows"
 import {
   createHook,
   createWorkflow,
+  parallelize,
   transform,
   when,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import { clearCmsCacheStep } from "../steps/clear-cms-cache"
+import { prepareCmsCacheTagsStep } from "../steps/prepare-cms-cache-tags"
 import { createCmsDocumentContentStep } from "../steps/create-cms-document-content"
 import { getCmsCollectionStep } from "../steps/get-cms-collection"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
@@ -49,25 +51,27 @@ export type CreateCmsDocumentInput = {
  *   2. when("validate-cms-singleton-create"), in a singleton: listCmsDocumentsStep, which reads one live
  *      document from the database -> validateCmsSingletonStep, which refuses a create in a singleton
  *      that holds its document
- *   4. listCmsTakenValuesStep - reads the unique values live documents already hold
- *   5. prepareCmsDocumentInputStep - adds the defaults of the fields left out, fills empty slugs with a
+ *   3. listCmsTakenValuesStep - reads the unique values live documents already hold
+ *   4. prepareCmsDocumentInputStep - adds the defaults of the fields left out, fills empty slugs with a
  *      free value, stamps the authorship
- *   6. listCmsDocumentMediaStep - reads the media records the submitted values name
- *   7. listCmsRelatedDocumentsStep - reads the live documents the submitted relationships name
- *   8. validateCmsDocumentStep - checks the shape, the areas included, as a publish without drafts. It
+ *   5. listCmsDocumentMediaStep - reads the media records the submitted values name
+ *   6. listCmsRelatedDocumentsStep - reads the live documents the submitted relationships name, in one
+ *      parallelize() with step 5
+ *   7. validateCmsDocumentStep - checks the shape, the areas included, as a publish without drafts. It
  *      refuses a taken unique value, a media value without a record and a relationship naming no live
  *      document. A list's document is checked whole, a singleton's by the validation scopes `document`
  *      touches, the filled slugs and the columns that need a value
- *   9. prepareCmsWriteStep - generates the ids and decides the create calls, `published` without drafts
- *   10. the `validate` hook - a host's handler, given the input, the collection and `document: null`,
- *       refuses the create by throwing; a no-op without one
- *   11. createCmsDocumentContentStep - writes the document, its area rows and its blocks
- *   12. clearCmsCacheStep - clears the cached store reads the write changes, the collection's lists among them
- *   13. getCmsDocumentStep - reads the document back with its areas
- *   14. when("record-cms-first-version"), with drafts: createCmsDocumentVersionWorkflow - records
+ *   8. prepareCmsWriteStep - generates the ids and decides the create calls, `published` without drafts
+ *   9. the `validate` hook - a host's handler, given the input, the collection and `document: null`,
+ *      refuses the create by throwing; a no-op without one
+ *   10. createCmsDocumentContentStep - writes the document, its area rows and its blocks
+ *   11. prepareCmsCacheTagsStep -> clearCmsCacheStep, which clears the cached store reads the write
+ *       changes, the collection's lists among them
+ *   12. getCmsDocumentStep - reads the document back with its areas
+ *   13. when("record-cms-first-version"), with drafts: createCmsDocumentVersionWorkflow - records
  *       version 1, a `save`
- *   15. emitEventStep - `cms.document.created` with the collection, the id and the status
- *   16. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
+ *   14. emitEventStep - `cms.document.created` with the collection, the id and the status
+ *   15. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
  *
  * A new document has nothing to update or delete, so the update and delete steps of a save do not run.
  * createCmsDocumentContentStep deletes the rows it created during compensation, and the version
@@ -76,7 +80,12 @@ export type CreateCmsDocumentInput = {
 export const createCmsDocumentWorkflow = createWorkflow(
   "create-cms-document",
   (input: CreateCmsDocumentInput) => {
-    const options = getCmsCollectionStep({ collection: input.collection })
+    // Picked once, as each field read of the input in the composition copies the whole input with its body.
+    const request = transform({ input }, ({ input }) => ({
+      collection: input.collection,
+      actor_id: input.actor_id,
+    }))
+    const options = getCmsCollectionStep({ collection: request.collection })
 
     when(
       "validate-cms-singleton-create",
@@ -84,43 +93,44 @@ export const createCmsDocumentWorkflow = createWorkflow(
       ({ options }) => options.singleton
     ).then(() => {
       const existing = listCmsDocumentsStep({
-        collection: input.collection,
+        collection: request.collection,
         limit: 1,
         offset: 0,
       })
 
       validateCmsSingletonStep({
-        collection: input.collection,
+        collection: request.collection,
         operation: "create",
         count: existing.count,
       })
     })
 
     const taken = listCmsTakenValuesStep({
-      collection: input.collection,
+      collection: request.collection,
       document: input.document,
     })
     const prepared = prepareCmsDocumentInputStep({
-      collection: input.collection,
-      actor_id: input.actor_id,
+      collection: request.collection,
+      actor_id: request.actor_id,
       document: input.document,
       taken,
     })
 
-    const media = listCmsDocumentMediaStep({
-      collection: input.collection,
-      documents: transform({ prepared }, ({ prepared }) => [
-        buildPreparedContent(prepared),
-      ]),
-    })
-
-    const related = listCmsRelatedDocumentsStep({
-      collection: input.collection,
-      document: prepared.values,
-    })
+    const [media, related] = parallelize(
+      listCmsDocumentMediaStep({
+        collection: request.collection,
+        documents: transform({ prepared }, ({ prepared }) => [
+          buildPreparedContent(prepared),
+        ]),
+      }),
+      listCmsRelatedDocumentsStep({
+        collection: request.collection,
+        document: prepared.values,
+      })
+    )
 
     validateCmsDocumentStep({
-      collection: input.collection,
+      collection: request.collection,
       document: prepared.values,
       areas: prepared.areas,
       submitted: transform({ input }, ({ input }) =>
@@ -133,24 +143,28 @@ export const createCmsDocumentWorkflow = createWorkflow(
     })
 
     const write = prepareCmsWriteStep({
-      collection: input.collection,
+      collection: request.collection,
       document: prepared,
     })
 
     const validate = createHook("validate", {
       input,
-      collection: input.collection,
+      collection: request.collection,
       document: null,
     })
 
     createCmsDocumentContentStep({
-      collection: input.collection,
+      collection: request.collection,
       create: write.create,
     })
-    clearCmsCacheStep({ collection: input.collection, write })
+    const cacheTags = prepareCmsCacheTagsStep({
+      collection: request.collection,
+      write,
+    })
+    clearCmsCacheStep({ tags: cacheTags })
 
     const document = getCmsDocumentStep({
-      collection: input.collection,
+      collection: request.collection,
       id: transform(
         { write },
         ({ write }) => write.create[0].rows[0].id as string
@@ -162,14 +176,14 @@ export const createCmsDocumentWorkflow = createWorkflow(
       ({ options }) => options.drafts
     ).then(() =>
       createCmsDocumentVersionWorkflow.runAsStep({
-        input: transform({ input, document }, ({ input, document }) => ({
-          collection: input.collection,
+        input: transform({ request, document }, ({ request, document }) => ({
+          collection: request.collection,
           document_id: document.id,
           document,
           previous: null,
           status: "draft" as const,
           change_type: "save" as const,
-          actor_id: input.actor_id,
+          actor_id: request.actor_id,
         })),
       })
     )
@@ -177,9 +191,9 @@ export const createCmsDocumentWorkflow = createWorkflow(
     emitEventStep({
       eventName: DocumentEvents.DOCUMENT_CREATED,
       data: transform(
-        { input, document },
-        ({ input, document }): DocumentCreatedEventData => ({
-          collection: input.collection,
+        { request, document },
+        ({ request, document }): DocumentCreatedEventData => ({
+          collection: request.collection,
           id: document.id,
           status: document.mostra_status,
         })
@@ -191,7 +205,7 @@ export const createCmsDocumentWorkflow = createWorkflow(
     )
 
     const readMedia = listCmsDocumentMediaStep({
-      collection: input.collection,
+      collection: request.collection,
       documents: transform({ read }, ({ read }) =>
         listAdminReadDocuments(read)
       ),

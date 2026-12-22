@@ -14,3 +14,9 @@ export type CmsVersionRecord = {
   created_at: string | Date
   snapshot?: Record<string, unknown>
 }
+
+/** What a check reads of a version: its number, its status and who recorded it. */
+export type CmsVersionStamp = Pick<
+  CmsVersionRecord,
+  "version" | "status" | "created_by"
+>

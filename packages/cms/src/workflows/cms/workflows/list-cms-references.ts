@@ -1,5 +1,6 @@
 import {
   createWorkflow,
+  parallelize,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
@@ -14,20 +15,22 @@ import {
  *
  * Step order:
  *   1. getCmsDocumentStep - reads the document's own row, or throws `NOT_FOUND`
- *   2. listCmsReferencesStep - reads the rows whose relationship fields hold its id
+ *   2. listCmsReferencesStep - reads the rows whose relationship fields hold its id, in one parallelize()
+ *      with step 1
  *
  * The workflow only reads, so it has nothing to compensate.
  */
 export const listCmsReferencesWorkflow = createWorkflow(
   "list-cms-references",
   (input: ListCmsReferencesInput) => {
-    getCmsDocumentStep({
-      collection: input.collection,
-      id: input.id,
-      with_areas: false,
-    })
-
-    const references = listCmsReferencesStep(input)
+    const [, references] = parallelize(
+      getCmsDocumentStep({
+        collection: input.collection,
+        id: input.id,
+        with_areas: false,
+      }),
+      listCmsReferencesStep(input)
+    )
 
     return new WorkflowResponse(references)
   }

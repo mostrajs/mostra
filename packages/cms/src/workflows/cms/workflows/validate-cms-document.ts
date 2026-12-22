@@ -1,5 +1,6 @@
 import {
   createWorkflow,
+  parallelize,
   transform,
   when,
   WorkflowResponse,
@@ -50,7 +51,8 @@ export type ValidateCmsDocumentWorkflowInput = {
  *      document's draft checks none, as its publish checks them
  *   5. prepareCmsDocumentInputStep - adds the defaults and fills empty slugs, as a save would
  *   6. listCmsDocumentMediaStep - reads the media records the submitted values name
- *   7. listCmsRelatedDocumentsStep - reads the live documents the submitted relationships name
+ *   7. listCmsRelatedDocumentsStep - reads the live documents the submitted relationships name, in one
+ *      parallelize() with step 6
  *   8. validateCmsDocumentStep - lists the problems of the shape, the media values without a record, the
  *      relationships naming no live document and the taken values
  *
@@ -59,25 +61,31 @@ export type ValidateCmsDocumentWorkflowInput = {
 export const validateCmsDocumentWorkflow = createWorkflow(
   "validate-cms-document",
   (input: ValidateCmsDocumentWorkflowInput) => {
-    const options = getCmsCollectionStep({ collection: input.collection })
+    // Picked once, as each field read of the input in the composition copies the whole input with its body.
+    const request = transform({ input }, ({ input }) => ({
+      collection: input.collection,
+      actor_id: input.actor_id,
+      id: input.id,
+    }))
+    const options = getCmsCollectionStep({ collection: request.collection })
     const row = when(
       "get-cms-edited-document",
-      { input },
-      ({ input }) => input.id !== undefined
+      { request },
+      ({ request }) => request.id !== undefined
     ).then(() =>
       getCmsDocumentStep({
-        collection: input.collection,
-        id: input.id as string,
+        collection: request.collection,
+        id: request.id as string,
       })
     )
     const latestList = when(
       "get-cms-edited-version",
-      { input, options },
-      ({ input, options }) => input.id !== undefined && options.drafts
+      { request, options },
+      ({ request, options }) => request.id !== undefined && options.drafts
     ).then(() =>
       listCmsVersionsStep({
-        collection: input.collection,
-        document_id: input.id as string,
+        collection: request.collection,
+        document_id: request.id as string,
         latest: true,
         with_snapshot: true,
       })
@@ -100,9 +108,9 @@ export const validateCmsDocumentWorkflow = createWorkflow(
       }))
 
       return listCmsTakenValuesStep({
-        collection: input.collection,
+        collection: request.collection,
         document: current,
-        id: input.id,
+        id: request.id,
       })
     })
     const taken = transform(
@@ -110,24 +118,26 @@ export const validateCmsDocumentWorkflow = createWorkflow(
       ({ listedTaken }): TakenValues => listedTaken ?? {}
     )
     const prepared = prepareCmsDocumentInputStep({
-      collection: input.collection,
-      actor_id: input.actor_id,
+      collection: request.collection,
+      actor_id: request.actor_id,
       document: input.document,
       taken,
       stored,
     })
-    const media = listCmsDocumentMediaStep({
-      collection: input.collection,
-      documents: transform({ prepared }, ({ prepared }) => [
-        buildPreparedContent(prepared),
-      ]),
-    })
-    const related = listCmsRelatedDocumentsStep({
-      collection: input.collection,
-      document: prepared.values,
-    })
+    const [media, related] = parallelize(
+      listCmsDocumentMediaStep({
+        collection: request.collection,
+        documents: transform({ prepared }, ({ prepared }) => [
+          buildPreparedContent(prepared),
+        ]),
+      }),
+      listCmsRelatedDocumentsStep({
+        collection: request.collection,
+        document: prepared.values,
+      })
+    )
     const result = validateCmsDocumentStep({
-      collection: input.collection,
+      collection: request.collection,
       document: prepared.values,
       areas: prepared.areas,
       submitted: transform({ input }, ({ input }) =>

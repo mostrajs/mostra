@@ -1,5 +1,6 @@
 import {
   createWorkflow,
+  parallelize,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import { getCmsMediaProviderStep } from "../steps/get-cms-media-provider"
@@ -16,14 +17,18 @@ import { listCmsRoutesStep } from "../steps/list-cms-routes"
  *   2. listCmsRoutesStep - reads the Admin's routes from the registry, in the tree's order
  *   3. getCmsMediaProviderStep - reads whether the provider can be searched, and its upload limit
  *
+ * The three run at once in one parallelize().
+ *
  * The workflow only reads, so it has nothing to compensate.
  */
 export const listCmsCollectionsWorkflow = createWorkflow(
   "list-cms-collections",
   () => {
-    const collections = listCmsCollectionsStep()
-    const routes = listCmsRoutesStep()
-    const mediaProvider = getCmsMediaProviderStep()
+    const [collections, routes, mediaProvider] = parallelize(
+      listCmsCollectionsStep(),
+      listCmsRoutesStep(),
+      getCmsMediaProviderStep()
+    )
 
     return new WorkflowResponse({
       collections,

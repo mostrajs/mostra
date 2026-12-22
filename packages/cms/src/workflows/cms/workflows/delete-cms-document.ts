@@ -2,10 +2,12 @@ import { emitEventStep } from "@medusajs/medusa/core-flows"
 import {
   createHook,
   createWorkflow,
+  parallelize,
   transform,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import { clearCmsCacheStep } from "../steps/clear-cms-cache"
+import { prepareCmsCacheTagsStep } from "../steps/prepare-cms-cache-tags"
 import { deleteCmsDocumentContentStep } from "../steps/delete-cms-document-content"
 import { deleteCmsVersionsStep } from "../steps/delete-cms-versions"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
@@ -25,15 +27,16 @@ export type DeleteCmsDocumentInput = {
  * Deletes a document of a collection, published or not, and returns its id.
  *
  * Step order:
- *   1. getCmsDocumentStep - reads the live document with its areas, or throws `NOT_FOUND`
- *   2. validateCmsSingletonStep - refuses the delete in a singleton
- *   3. prepareCmsDeleteStep - decides the soft delete of its row
- *   4. the `validate` hook - a host's handler, given the input, the collection and the stored document,
+ *   1. validateCmsSingletonStep - refuses the delete in a singleton
+ *   2. getCmsDocumentStep - reads the live document with its areas, or throws `NOT_FOUND`
+ *   3. listCmsVersionsStep - reads its versions, in one parallelize() with step 2
+ *   4. prepareCmsDeleteStep - decides the soft delete of its row
+ *   5. the `validate` hook - a host's handler, given the input, the collection and the stored document,
  *      refuses the delete by throwing; a no-op without one
- *   5. deleteCmsDocumentContentStep - soft-deletes it, its areas and blocks with it
- *   6. clearCmsCacheStep - clears the cached store reads the write changes, the collection's lists among them
- *   7. listCmsVersionsStep - reads its versions
- *   8. deleteCmsVersionsStep - soft-deletes them
+ *   6. deleteCmsDocumentContentStep - soft-deletes it, its areas and blocks with it
+ *   7. prepareCmsCacheTagsStep -> clearCmsCacheStep, which clears the cached store reads the write
+ *      changes, the collection's lists among them
+ *   8. deleteCmsVersionsStep - soft-deletes its versions
  *   9. emitEventStep - `cms.document.deleted` with the collection and the id
  *
  * deleteCmsDocumentContentStep restores the document during compensation, keeping deleted what was not
@@ -42,14 +45,22 @@ export type DeleteCmsDocumentInput = {
 export const deleteCmsDocumentWorkflow = createWorkflow(
   "delete-cms-document",
   (input: DeleteCmsDocumentInput) => {
-    const stored = getCmsDocumentStep(input)
-
     validateCmsSingletonStep({
       collection: input.collection,
       operation: "delete",
     })
 
-    const write = prepareCmsDeleteStep({ collection: input.collection, stored })
+    const [stored, versions] = parallelize(
+      getCmsDocumentStep(input),
+      listCmsVersionsStep({
+        collection: input.collection,
+        document_id: input.id,
+      })
+    )
+    const write = prepareCmsDeleteStep({
+      collection: input.collection,
+      id: input.id,
+    })
 
     const validate = createHook("validate", {
       input,
@@ -62,13 +73,11 @@ export const deleteCmsDocumentWorkflow = createWorkflow(
       id: input.id,
       delete: write.delete,
     })
-    clearCmsCacheStep({ collection: input.collection, write })
-
-    const versions = listCmsVersionsStep({
+    const cacheTags = prepareCmsCacheTagsStep({
       collection: input.collection,
-      document_id: input.id,
+      write,
     })
-
+    clearCmsCacheStep({ tags: cacheTags })
     deleteCmsVersionsStep({
       ids: transform({ versions }, ({ versions }) =>
         versions.versions.map(({ id }) => id)
