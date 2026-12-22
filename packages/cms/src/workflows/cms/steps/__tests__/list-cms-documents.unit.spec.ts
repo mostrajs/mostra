@@ -254,6 +254,21 @@ describe("listCmsDocumentsStep", () => {
     })
   })
 
+  it("reads a cached page in the locale asked, with Medusa's translation list tag", async () => {
+    const query = createQuery()
+
+    await runStep({ cache: true, locale: "de-de" }, query)
+
+    expect(query.graph.mock.calls[0][1]).toEqual({
+      locale: "de-DE",
+      cache: {
+        enable: true,
+        tags: ["TestPost:list:*", "Translation:list:*"],
+        computeAutomaticTags: true,
+      },
+    })
+  })
+
   it("passes no cache option by default", async () => {
     const query = createQuery()
 

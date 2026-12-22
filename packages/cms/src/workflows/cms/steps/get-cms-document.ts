@@ -21,7 +21,7 @@ import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { Registry } from "../../../lib/registry"
 import type { DocumentRow, DocumentStatus } from "../types/document"
-import { buildCacheOptions } from "../utils/build-cache-options"
+import { buildDocumentGraphOptions } from "../utils/build-document-graph-options"
 
 export type GetCmsDocumentInput = {
   /** The collection's slug. */
@@ -38,6 +38,12 @@ export type GetCmsDocumentInput = {
    * write read the database.
    */
   cache?: boolean
+  /**
+   * The language of a store's read, as Medusa normalizes it: Query lays the translations in it over the base
+   * values of the document, its blocks and its related documents. The Admin and a write leave it out and
+   * read the base values.
+   */
+  locale?: string
   /**
    * The store's selection, the fields Medusa resolved for the request: only the columns, areas, block
    * types and block fields they name are read. The Admin and a write leave it out and read everything.
@@ -208,7 +214,9 @@ const listStrayAreaRows = (
  * areas under their names, as `buildDocumentAreas` builds them, so each block is held once.
  *
  * Reads the database unless `cache` is set. A cached read is tagged with the collection's list tag
- * beside the tags of what it found, so a document not found yet is cleared once one is written.
+ * beside the tags of what it found, so a document not found yet is cleared once one is written. With
+ * `locale`, Query answers the translations in that language, and a cached read also carries Medusa's
+ * translation list tag, which every write of a translation clears.
  *
  * Reads through `query.graph`, which leaves out soft-deleted rows, so a deleted document is not found
  * either; the area rows, a block's areas included, as every area points at its document, are
@@ -243,7 +251,10 @@ export const getCmsDocumentStep = createStep(
       ? buildStoreReadFields(registry, collection, selection)
       : listAllFields(registry, collection, withAreas)
     const filters = buildDocumentFilters(collection, input)
-    const cacheOptions = buildCacheOptions(collection, input.cache)
+    const graphOptions = buildDocumentGraphOptions(collection, {
+      cached: input.cache,
+      locale: input.locale,
+    })
     const context = selection && buildStoreReadContext(selection)
     const graphConfig: GraphConfig = { entity, fields, filters }
 
@@ -253,7 +264,7 @@ export const getCmsDocumentStep = createStep(
 
     const { data } = await container
       .resolve(ContainerRegistrationKeys.QUERY)
-      .graph(graphConfig, cacheOptions)
+      .graph(graphConfig, graphOptions)
     const [found] = data
 
     if (!found) {

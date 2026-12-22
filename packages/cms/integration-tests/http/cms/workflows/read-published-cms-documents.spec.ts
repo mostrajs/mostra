@@ -1,5 +1,10 @@
 import type { ICachingModuleService } from "@medusajs/framework/types"
-import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import {
+  ContainerRegistrationKeys,
+  Modules,
+  TRANSLATION_LIST_CACHE_TAG,
+} from "@medusajs/framework/utils"
+import { batchTranslationsWorkflow } from "@medusajs/medusa/core-flows"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import type { Knex } from "knex"
 import { buildCollectionCacheTag } from "../../../../src/lib/cache/build-collection-cache-tag"
@@ -14,8 +19,8 @@ jest.setTimeout(60 * 1000)
 
 /**
  * `get-published-cms-document` and `list-published-cms-documents`: the store's shape, a draft not
- * found, the list's filters, a second read served from the cache and `cache: false` reading past it, and the collection's
- * cache tag being the one Medusa computes for its documents.
+ * found, the list's filters, a second read served from the cache and `cache: false` reading past it, a read
+ * in a `locale` in any spelling, and the collection's cache tag being the one Medusa computes for its documents.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
  */
@@ -31,7 +36,10 @@ medusaIntegrationTestRunner({
 
       // The database is emptied between tests without events, so the cache is cleared by hand.
       await caching.clear({
-        tags: [buildCollectionCacheTag({ key: "TestPost" })],
+        tags: [
+          buildCollectionCacheTag({ key: "TestPost" }),
+          TRANSLATION_LIST_CACHE_TAG,
+        ],
       })
     })
 
@@ -242,6 +250,72 @@ medusaIntegrationTestRunner({
           })
         ).toEqual(["Lentil salad", "Bean soup"])
       })
+    })
+
+    describe("a read in a locale", () => {
+      /**
+       * Publishes a post and writes its German title through Medusa's workflow.
+       *
+       * @returns The post.
+       */
+      const publishTranslatedPost = async () => {
+        const post = await publishPost("Bean stew")
+
+        await batchTranslationsWorkflow(getContainer()).run({
+          input: {
+            create: [
+              {
+                reference_id: post.id,
+                reference: "test_post",
+                locale_code: "de-DE",
+                translations: { title: "Bohneneintopf" },
+              },
+            ],
+            update: [],
+            delete: [],
+          },
+        })
+
+        return post
+      }
+
+      it.each([
+        ["de-DE", "Bohneneintopf"],
+        ["de-de", "Bohneneintopf"],
+        [undefined, "Bean stew"],
+      ])(
+        "answers a document read with locale %s in its language",
+        async (locale, title) => {
+          const post = await publishTranslatedPost()
+
+          const { result } = await getPublishedCmsDocumentWorkflow(
+            getContainer()
+          ).run({ input: { collection: "post", id: post.id, locale } })
+
+          expect(result.document.title).toBe(title)
+        }
+      )
+
+      it.each([
+        ["de-DE", "Bohneneintopf"],
+        ["DE-de", "Bohneneintopf"],
+        [undefined, "Bean stew"],
+      ])(
+        "answers a page read with locale %s in its language",
+        async (locale, title) => {
+          await publishTranslatedPost()
+
+          const { result } = await listPublishedCmsDocumentsWorkflow(
+            getContainer()
+          ).run({
+            input: { collection: "post", limit: 20, offset: 0, locale },
+          })
+
+          expect(result.documents.map((document) => document.title)).toEqual([
+            title,
+          ])
+        }
+      )
     })
 
     describe("the collection's cache tag", () => {

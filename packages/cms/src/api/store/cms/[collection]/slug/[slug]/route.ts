@@ -4,7 +4,8 @@ import { getPublishedCmsDocumentWorkflow } from "../../../../../../workflows/cms
 /**
  * Reads one published document of the collection by the value of its slug field, with its areas.
  *
- * @param req - The request, with the collection and the slug in its params.
+ * @param req - The request, with the collection and the slug in its params, and the language Medusa read
+ *   from `?locale=` or `x-medusa-locale`.
  * @param res - The response.
  * @throws `NOT_FOUND` for a draft, a deleted or an unknown document, and for a collection without a slug
  * field, as a 404.
@@ -15,6 +16,7 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
       collection: req.params.collection,
       slug: req.params.slug,
       fields: req.queryConfig.fields,
+      locale: req.locale,
     },
   })
 

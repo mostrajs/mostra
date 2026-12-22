@@ -16,6 +16,12 @@ export type GetPublishedCmsDocumentInput = {
    */
   cache?: boolean
   /**
+   * The language to answer in, such as the store's `req.locale`: the translations in it replace the base
+   * values of the document, its blocks and its related documents, field by field. A field with no
+   * translation, or an empty one, keeps its base value. Spelled in any case, as Medusa normalizes it.
+   */
+  locale?: string
+  /**
    * The fields to answer, with Medusa's syntax already resolved, as `req.queryConfig.fields` holds them;
    * the collection's defaults for a single document when left out.
    */
@@ -40,8 +46,8 @@ export type GetPublishedCmsDocumentInput = {
  *
  * Step order:
  *   1. getCmsDocumentStep - reads the published document, only what `fields` selects when given,
- *      through the cache unless `cache` is `false`, or throws `NOT_FOUND` for a draft, a deleted or an
- *      unknown document
+ *      through the cache unless `cache` is `false`, in `locale`'s translations when given, or throws
+ *      `NOT_FOUND` for a draft, a deleted or an unknown document
  *   2. listCmsDocumentMediaStep - reads the media records its fields name, blocks included
  *   3. prepareCmsStoreDocumentsStep - turns it into the store's document, of the fields selected or
  *      the collection's defaults

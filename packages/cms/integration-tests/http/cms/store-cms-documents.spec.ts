@@ -2,7 +2,8 @@ import type {
   ICachingModuleService,
   IFileModuleService,
 } from "@medusajs/framework/types"
-import { Modules } from "@medusajs/framework/utils"
+import { Modules, TRANSLATION_LIST_CACHE_TAG } from "@medusajs/framework/utils"
+import { batchTranslationsWorkflow } from "@medusajs/medusa/core-flows"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { buildCollectionCacheTag } from "../../../src/lib/cache/build-collection-cache-tag"
 import { TEST_CONTENT_MODULE } from "../../modules/test-content"
@@ -39,8 +40,9 @@ type Headers = { headers: Record<string, string> }
  * a draft, an unpublished and a deleted post never served; paging and its limits; the relation paths a
  * host adds to `req.allowed`, which the test plugin `integration-tests/plugins/test-host` adds; the filters of each
  * kind of field, one value or a list, with their count and pages; the query keys the
- * routes refuse; the publishable key; and the cached reads answering every write at once, a draft of a
- * published post left out until it is published. `store: false` and a collection without a slug field
+ * routes refuse; the publishable key; the cached reads answering every write at once, a draft of a
+ * published post left out until it is published; and the reads in a language, through `?locale=` or
+ * `x-medusa-locale`, of translations written through Medusa's `batchTranslationsWorkflow`. `store: false` and a collection without a slug field
  * wait for the second collection of 1i.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
@@ -65,6 +67,7 @@ medusaIntegrationTestRunner({
           tags: [
             buildCollectionCacheTag({ key: "TestPost" }),
             buildCollectionCacheTag({ key: "TestPostTag" }),
+            TRANSLATION_LIST_CACHE_TAG,
           ],
         })
     })
@@ -1457,6 +1460,307 @@ medusaIntegrationTestRunner({
             items: [],
           },
         ])
+      })
+    })
+
+    describe("reads in a language", () => {
+      /** A translation's fields, keyed by the id of the row translated. */
+      type TranslationInput = {
+        id: string
+        reference: string
+        translations: Record<string, string>
+      }
+
+      /**
+       * Writes German translations through Medusa's workflow, as its Admin screen does.
+       *
+       * @param inputs - Each row's id, its entity in snake case and its translated fields.
+       * @returns The translations created, with their ids.
+       */
+      const writeTranslations = async (inputs: TranslationInput[]) => {
+        const create = inputs.map(({ id, reference, translations }) => ({
+          reference_id: id,
+          reference,
+          locale_code: "de-DE",
+          translations,
+        }))
+        const { result } = await batchTranslationsWorkflow(getContainer()).run({
+          input: { create, update: [], delete: [] },
+        })
+
+        return result.created
+      }
+
+      /**
+       * Publishes a post with a card grid holding a card, and an image with text.
+       *
+       * @returns The post's id and the ids of its blocks.
+       */
+      const publishPostWithBlocks = async () => {
+        const post = await publishPost({
+          title: "Bean stew",
+          sections: [
+            {
+              mostra_block_type: "card_grid",
+              title: "Chop",
+              items: [{ mostra_block_type: "card", title: "Sharp" }],
+            },
+            { mostra_block_type: "image_text", body: HOT },
+          ],
+        })
+        const read = await fetchStoreRoute(`/store/cms/post/${post.id}`)
+        const [grid, imageText] = read.data.document.sections
+
+        return {
+          id: post.id,
+          gridId: grid.id as string,
+          cardId: grid.items[0].id as string,
+          imageTextId: imageText.id as string,
+        }
+      }
+
+      /**
+       * Translates every field of a post published by `publishPostWithBlocks`.
+       *
+       * @param post - The post's id and the ids of its blocks.
+       */
+      const writePostTranslations = async (
+        post: Awaited<ReturnType<typeof publishPostWithBlocks>>
+      ) => {
+        await writeTranslations([
+          {
+            id: post.id,
+            reference: "test_post",
+            translations: { title: "Bohneneintopf" },
+          },
+          {
+            id: post.gridId,
+            reference: "test_card_grid",
+            translations: { title: "Hacken" },
+          },
+          {
+            id: post.cardId,
+            reference: "test_card",
+            translations: { title: "Scharf" },
+          },
+          {
+            id: post.imageTextId,
+            reference: "test_image_text",
+            translations: { body: JSON.stringify(buildRichText("Heiss")) },
+          },
+        ])
+      }
+
+      /**
+       * Reads a store route with the locale in the header Medusa reads.
+       *
+       * @param url - The route.
+       * @param locale - The locale.
+       * @returns The response.
+       */
+      const fetchWithLocaleHeader = (url: string, locale: string) =>
+        fetchStoreRoute(url, {
+          headers: { ...store.headers, "x-medusa-locale": locale },
+        })
+
+      it("answers a post, its block and a nested block in the locale asked, by id and by slug", async () => {
+        const post = await publishPostWithBlocks()
+
+        await writePostTranslations(post)
+        const byId = await fetchStoreRoute(
+          `/store/cms/post/${post.id}?locale=de-DE`
+        )
+        const bySlug = await fetchStoreRoute(
+          "/store/cms/post/slug/bean-stew?locale=de-DE"
+        )
+
+        expect(byId.status).toBe(200)
+        expect(byId.data.document).toEqual(
+          expect.objectContaining({
+            id: post.id,
+            title: "Bohneneintopf",
+            slug: "bean-stew",
+            sections: [
+              {
+                id: post.gridId,
+                mostra_block_type: "card_grid",
+                title: "Hacken",
+                items: [
+                  {
+                    id: post.cardId,
+                    mostra_block_type: "card",
+                    title: "Scharf",
+                    block_type: null,
+                  },
+                ],
+              },
+              {
+                id: post.imageTextId,
+                mostra_block_type: "image_text",
+                body: buildRichText("Heiss"),
+                image: null,
+              },
+            ],
+          })
+        )
+        expect(bySlug.data).toEqual(byId.data)
+      })
+
+      it("answers a list and a related document in the locale asked", async () => {
+        const [tag] = await content.createTestPostTags([
+          {
+            name: "Soup",
+            mostra_status: "published",
+            mostra_published_at: new Date("2026-11-01T10:00:00.000Z"),
+          },
+        ])
+        const post = await publishPost({
+          title: "Bean stew",
+          tag_ids: [tag.id],
+        })
+
+        await writeTranslations([
+          {
+            id: post.id,
+            reference: "test_post",
+            translations: { title: "Bohneneintopf" },
+          },
+          {
+            id: tag.id,
+            reference: "test_post_tag",
+            translations: { name: "Suppe" },
+          },
+        ])
+        const list = await fetchStoreRoute("/store/cms/post?locale=de-DE")
+        const withTags = await fetchStoreRoute(
+          "/store/cms/post?fields=title,tags.name&locale=de-DE"
+        )
+
+        expect(list.status).toBe(200)
+        expect(list.data.documents).toEqual([
+          expect.objectContaining({ id: post.id, title: "Bohneneintopf" }),
+        ])
+        expect(withTags.data.documents).toEqual([
+          {
+            id: post.id,
+            title: "Bohneneintopf",
+            tags: [expect.objectContaining({ id: tag.id, name: "Suppe" })],
+          },
+        ])
+      })
+
+      it("reads the locale from x-medusa-locale as from the query", async () => {
+        const post = await publishPostWithBlocks()
+
+        await writePostTranslations(post)
+        const fromHeader = await fetchWithLocaleHeader(
+          `/store/cms/post/${post.id}`,
+          "de-DE"
+        )
+        const fromQuery = await fetchStoreRoute(
+          `/store/cms/post/${post.id}?locale=de-DE`
+        )
+
+        expect(fromHeader.status).toBe(200)
+        expect(fromHeader.data.document.title).toBe("Bohneneintopf")
+        expect(fromHeader.data).toEqual(fromQuery.data)
+      })
+
+      it("answers the base values for a locale nobody translated and for an empty translation", async () => {
+        const post = await publishPostWithBlocks()
+
+        await writeTranslations([
+          {
+            id: post.id,
+            reference: "test_post",
+            translations: { title: "" },
+          },
+          {
+            id: post.gridId,
+            reference: "test_card_grid",
+            translations: { title: "Hacken" },
+          },
+        ])
+        const base = await fetchStoreRoute(`/store/cms/post/${post.id}`)
+        const german = await fetchStoreRoute(
+          `/store/cms/post/${post.id}?locale=de-DE`
+        )
+        const french = await fetchStoreRoute(
+          `/store/cms/post/${post.id}?locale=fr-FR`
+        )
+
+        expect(german.data.document.title).toBe("Bean stew")
+        expect(german.data.document.sections[0].title).toBe("Hacken")
+        expect(french.status).toBe(200)
+        expect(french.data).toEqual(base.data)
+      })
+
+      it("answers a rich text translation that is no document as paragraphs of plain text", async () => {
+        const post = await publishPostWithBlocks()
+
+        await writeTranslations([
+          {
+            id: post.imageTextId,
+            reference: "test_image_text",
+            translations: { body: "Heiss\nund scharf" },
+          },
+        ])
+        const read = await fetchStoreRoute(
+          `/store/cms/post/${post.id}?locale=de-DE`
+        )
+        const paragraphs = read.data.document.sections[1].body.root.children
+
+        expect(read.status).toBe(200)
+        expect(
+          paragraphs.map(
+            ({ children }: { children: { text: string }[] }) => children[0].text
+          )
+        ).toEqual(["Heiss", "und scharf"])
+      })
+
+      it("keeps the cached reads of each language apart", async () => {
+        const post = await publishPostWithBlocks()
+
+        await writePostTranslations(post)
+        const url = `/store/cms/post/${post.id}`
+        const firstBase = await fetchStoreRoute(url)
+        const german = await fetchStoreRoute(`${url}?locale=de-DE`)
+        const secondBase = await fetchStoreRoute(url)
+        const secondGerman = await fetchStoreRoute(`${url}?locale=de-DE`)
+
+        expect(firstBase.data.document.title).toBe("Bean stew")
+        expect(german.data.document.title).toBe("Bohneneintopf")
+        expect(secondBase.data).toEqual(firstBase.data)
+        expect(secondGerman.data).toEqual(german.data)
+      })
+
+      it("answers a translation updated outside the plugin after a cached read in the locale", async () => {
+        const post = await publishPost({ title: "Bean stew" })
+        const [translation] = await writeTranslations([
+          {
+            id: post.id,
+            reference: "test_post",
+            translations: { title: "Bohneneintopf" },
+          },
+        ])
+        const url = `/store/cms/post/${post.id}?locale=de-DE`
+        const before = await fetchStoreRoute(url)
+
+        await batchTranslationsWorkflow(getContainer()).run({
+          input: {
+            create: [],
+            update: [
+              { id: translation.id, translations: { title: "Bohnensuppe" } },
+            ],
+            delete: [],
+          },
+        })
+        const after = await fetchStoreRoute(url)
+        const list = await fetchStoreRoute("/store/cms/post?locale=de-DE")
+
+        expect(before.data.document.title).toBe("Bohneneintopf")
+        expect(after.data.document.title).toBe("Bohnensuppe")
+        expect(list.data.documents[0].title).toBe("Bohnensuppe")
       })
     })
   },

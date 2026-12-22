@@ -4,7 +4,7 @@ import { TestPost } from "./test-post"
 export const TestPostTag = model
   .define("test_post_tag", {
     id: model.id({ prefix: "tptag" }).primaryKey(),
-    name: model.text().searchable(),
+    name: model.text().searchable().translatable(),
     slug: model.text().nullable(),
     description: model.text().nullable(),
     mostra_status: model.enum(["draft", "published"]).default("draft"),

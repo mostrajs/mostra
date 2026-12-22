@@ -21,7 +21,7 @@ import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { Registry } from "../../../lib/registry"
 import type { DocumentStatus, DocumentRow } from "../types/document"
-import { buildCacheOptions } from "../utils/build-cache-options"
+import { buildDocumentGraphOptions } from "../utils/build-document-graph-options"
 
 export type ListCmsDocumentsInput = {
   /** The collection's slug. */
@@ -38,6 +38,12 @@ export type ListCmsDocumentsInput = {
    * write read the database.
    */
   cache?: boolean
+  /**
+   * The language of a store's read, as Medusa normalizes it: Query lays the translations in it over the base
+   * values of the document, its blocks and its related documents. The Admin and a write leave it out and
+   * read the base values.
+   */
+  locale?: string
   /**
    * The store's selection, the fields Medusa resolved for the request: only the columns, areas, block
    * types and block fields they name are read. The Admin leaves it out and reads the columns.
@@ -138,7 +144,9 @@ const buildListFilters = (
  * each relation to a registered collection it names, which it answers under the relation's name. `q` reaches the model's
  * generated list method, Medusa's free-text search over the columns marked `.searchable()`; on a
  * model without any it filters nothing. Reads the database unless `cache` is set; a cached read is
- * tagged with the collection's list tag too, as an empty page gets no tag of its own.
+ * tagged with the collection's list tag too, as an empty page gets no tag of its own. With `locale`,
+ * Query answers the translations in that language, and a cached read also carries Medusa's translation
+ * list tag, which every write of a translation clears. Filters, search and order work on the base values.
  *
  * With `fields`, reads only what they select, through `buildStoreSelection` and `buildStoreReadFields`,
  * and builds each document's areas when they name one, as `get-cms-document` does. A path through a
@@ -181,7 +189,10 @@ export const listCmsDocumentsStep = createStep(
       take: input.limit,
       order: { [column]: direction },
     }
-    const cacheOptions = buildCacheOptions(collection, input.cache)
+    const graphOptions = buildDocumentGraphOptions(collection, {
+      cached: input.cache,
+      locale: input.locale,
+    })
     const context = selection && buildStoreReadContext(selection)
     const graphConfig: GraphConfig = { entity, fields, filters, pagination }
 
@@ -191,7 +202,7 @@ export const listCmsDocumentsStep = createStep(
 
     const { data, metadata } = await container
       .resolve(ContainerRegistrationKeys.QUERY)
-      .graph(graphConfig, cacheOptions)
+      .graph(graphConfig, graphOptions)
     const count = metadata?.count ?? data.length
     const rows = data.map((row) =>
       prepareManyToManyRead(collection.idsKeyRelations, row, selection)

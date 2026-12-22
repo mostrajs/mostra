@@ -5,7 +5,7 @@ import { TestArea } from "./test-area"
 export const TestCardGrid = model
   .define("test_card_grid", {
     id: model.id({ prefix: "tcgrid" }).primaryKey(),
-    title: model.text().nullable(),
+    title: model.text().translatable().nullable(),
     mostra_area: model.belongsTo(() => TestArea, { mappedBy: "card_grids" }),
     ...blockColumns(),
   })
