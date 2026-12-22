@@ -93,9 +93,9 @@ The two published reads return exactly what the Store API routes answer. So your
 
 The workflows are built from these steps, and you can use them in a workflow of your own:
 
-- **Reads:** `getCmsDocumentStep`, `listCmsDocumentsStep`, `listCmsVersionsStep`, `getCmsVersionStep`, `listCmsReferencesStep`, `listCmsRelatedDocumentsStep`, `listCmsTakenValuesStep`, `listCmsDocumentMediaStep`, `getCmsCollectionStep`, `listCmsCollectionsStep`, `listCmsMediaStep`, `getCmsMediaProviderStep`.
-- **Checks:** `validateCmsDocumentStep`, `validateCmsBaseVersionStep`, `validateCmsDraftsStep`, `validateCmsSingletonStep`, `validateCmsPublishStep`, `validateCmsUnpublishStep`, `validateCmsDiscardStep`.
-- **Decisions:** `prepareCmsDocumentInputStep`, `prepareCmsWriteStep`, `prepareCmsPublishStep`, `prepareCmsUnpublishStep`, `prepareCmsDeleteStep`, `prepareCmsOldVersionsStep`, `prepareCmsVersionSnapshotStep`, `prepareCmsStoreDocumentsStep`.
+- **Reads:** `getCmsDocumentStep`, `listCmsDocumentsStep`, `listCmsVersionsStep`, `getCmsVersionStep`, `listCmsReferencesStep`, `listCmsRelatedDocumentsStep`, `listCmsTakenValuesStep`, `listCmsDocumentMediaStep`, `getCmsCollectionStep`, `listCmsCollectionsStep`, `listCmsMediaStep`, `getCmsMediaProviderStep`, `getCmsVersionLimitStep`.
+- **Checks:** `validateCmsDocumentStep`, `validateCmsBaseVersionStep`, `validateCmsDraftsStep`, `validateCmsSingletonStep`, `validateCmsPublishStep`, `validateCmsUnpublishStep`, `validateCmsDiscardStep`, `validateCmsMediaSearchStep`.
+- **Decisions:** `prepareCmsDocumentInputStep`, `prepareCmsWriteStep`, `prepareCmsPublishStep`, `prepareCmsUnpublishStep`, `prepareCmsDeleteStep`, `prepareCmsOldVersionsStep`, `prepareCmsVersionSnapshotStep`, `prepareCmsStoreDocumentsStep`, `prepareCmsCacheTagsStep`.
 - **Writes:** `createCmsDocumentContentStep`, `updateCmsDocumentContentStep`, `deleteCmsDocumentContentStep`, `createCmsVersionStep`, `deleteCmsVersionsStep`, `updateCmsLatestVersionStep`, `createCmsMediaStep`, `clearCmsCacheStep`.
 
 Use the read steps freely. To change a document, run a write workflow rather than the write steps, because the workflow is what:
