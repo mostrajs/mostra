@@ -73,6 +73,7 @@ Continue with the guides under [Documentation](#documentation).
 
 - [Overview](./docs/index.md)
 - [Getting started](./docs/getting-started.md)
+- [AI agents](./docs/ai-agents.md)
 - [Models](./docs/models.md)
 - [Collections](./docs/collections.md)
 - [Blocks and areas](./docs/blocks.md)

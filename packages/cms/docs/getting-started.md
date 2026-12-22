@@ -145,4 +145,14 @@ it("accepts the CMS config", () => {
 })
 ```
 
+## AI agents
+
+A coding agent can take these steps for you. Mostra's agent skills teach it how to write your models, the CMS config, and your storefront code:
+
+```bash
+npx skills add mostrajs/skills
+```
+
+[AI agents](./ai-agents.md) explains what the skills do and how agents read these docs.
+
 Continue with [Models](./models.md) and [Collections](./collections.md).
