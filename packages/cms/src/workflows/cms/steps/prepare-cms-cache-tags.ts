@@ -9,7 +9,7 @@ import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { DocumentWrite, RowCalls } from "../../../lib/document"
 
-export type ClearCmsCacheInput = {
+export type PrepareCmsCacheTagsInput = {
   /** The collection's slug. */
   collection: string
   /** The write the workflow made, the document's own row among its rows. */
@@ -26,9 +26,8 @@ const listRowIds = (calls: RowCalls): unknown[] =>
   calls.flatMap(({ rows }) => rows.map(({ id }) => id))
 
 /**
- * Clears what the Caching Module holds of the rows a write touched and of the collection's lists, so the
- * store's next read answers the write. Module events clear the same tags, but only after the workflow
- * ends, too late for a read that follows at once.
+ * Decides the tags of what the Caching Module holds of the rows a write touched and of the collection's
+ * lists, which `clear-cms-cache` clears so the store's next read answers the write.
  *
  * The tags are the Caching Module's own, `computeTags` with the operation of each row: `created`,
  * `updated` or `deleted`. Every row has its id before the write, a new one included, and the
@@ -37,19 +36,18 @@ const listRowIds = (calls: RowCalls): unknown[] =>
  * collection with a relation to it, from `listRelatedCacheTags`: a cached read of a tag whose only post
  * was a draft holds no tag of the post, nor does a list filtered by a relation.
  *
- * Without the Caching Module it does nothing. It has no compensation: after a rollback the next read
- * fills the cache again from what is stored.
+ * Without the Caching Module it answers no tags.
  */
-export const clearCmsCacheStep = createStep(
-  "clear-cms-cache",
-  async (input: ClearCmsCacheInput, { container }) => {
+export const prepareCmsCacheTagsStep = createStep(
+  "prepare-cms-cache-tags",
+  async (input: PrepareCmsCacheTagsInput, { container }) => {
     const caching = container.resolve<ICachingModuleService | undefined>(
       Modules.CACHING,
       { allowUnregistered: true }
     )
 
     if (!caching) {
-      return new StepResponse(undefined)
+      return new StepResponse<string[]>([])
     }
 
     const cms = container.resolve<CmsModuleService>(CMS_MODULE)
@@ -78,8 +76,6 @@ export const clearCmsCacheStep = createStep(
     )
     const tags = new Set([...rowTags.flat(), collectionTag, ...relatedTags])
 
-    await caching.clear({ tags: [...tags] })
-
-    return new StepResponse(undefined)
+    return new StepResponse<string[]>([...tags])
   }
 )

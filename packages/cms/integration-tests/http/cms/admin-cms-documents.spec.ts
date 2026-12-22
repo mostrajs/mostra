@@ -40,8 +40,8 @@ const failStep = createStep("test-fail-after-delete", async () => {
 const deleteThenFailWorkflow = createWorkflow(
   "test-delete-cms-post-then-fail",
   (input: { id: string }) => {
-    const stored = getCmsDocumentStep({ collection: "post", id: input.id })
-    const write = prepareCmsDeleteStep({ collection: "post", stored })
+    getCmsDocumentStep({ collection: "post", id: input.id })
+    const write = prepareCmsDeleteStep({ collection: "post", id: input.id })
 
     deleteCmsDocumentContentStep({
       collection: "post",

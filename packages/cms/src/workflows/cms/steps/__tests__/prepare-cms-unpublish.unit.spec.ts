@@ -6,7 +6,6 @@ import {
   prepareCmsUnpublishStep,
 } from "../prepare-cms-unpublish"
 import type { DocumentWrite } from "../../../../lib/document/admin-shared/types/document-write"
-import type { DocumentRow } from "../../types/document"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -35,14 +34,8 @@ const runStep = async (): Promise<DocumentWrite> => {
     stepInput: PrepareCmsUnpublishInput,
     context: { container: typeof container }
   ) => Promise<{ output: DocumentWrite }>
-  const stored: DocumentRow = {
-    id: "tpost_1",
-    mostra_status: "published",
-    updated_at: "2026-11-09T10:00:00.000Z",
-    title: "Soup",
-  }
-
-  return (await invoke({ collection: "post", stored }, { container })).output
+  return (await invoke({ collection: "post", id: "tpost_1" }, { container }))
+    .output
 }
 
 describe("prepareCmsUnpublishStep", () => {

@@ -2,11 +2,13 @@ import { emitEventStep } from "@medusajs/medusa/core-flows"
 import {
   createHook,
   createWorkflow,
+  parallelize,
   transform,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import { validateCmsDraftsStep } from "../steps/validate-cms-drafts"
 import { clearCmsCacheStep } from "../steps/clear-cms-cache"
+import { prepareCmsCacheTagsStep } from "../steps/prepare-cms-cache-tags"
 import { createCmsDocumentContentStep } from "../steps/create-cms-document-content"
 import { deleteCmsDocumentContentStep } from "../steps/delete-cms-document-content"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
@@ -25,6 +27,7 @@ import {
   listAdminReadDocuments,
   completeAdminDocumentRead,
 } from "../utils/build-admin-document"
+import { pickVersionStamp } from "../utils/pick-version-stamp"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { DocumentEvents, buildEditedDocument } from "../../../lib/document"
 
@@ -52,12 +55,14 @@ export type PublishCmsDocumentInput = {
  * Step order:
  *   1. validateCmsDraftsStep - refuses a collection without drafts, which has no versions
  *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`
- *   3. listCmsVersionsStep - reads the latest version with its snapshot
+ *   3. listCmsVersionsStep - reads the latest version with its snapshot, in one parallelize() with
+ *      step 2
  *   4. validateCmsBaseVersionStep - refuses a publish from a version that is no longer the latest
  *   5. validateCmsPublishStep - refuses a published document with nothing new to publish
  *   6. prepareCmsVersionSnapshotStep - filters the latest snapshot through the current config
  *   7. listCmsTakenValuesStep - reads the unique values other live documents hold
- *   8. listCmsRelatedDocumentsStep - reads the live documents the latest content's relationships name
+ *   8. listCmsRelatedDocumentsStep - reads the live documents the latest content's relationships name,
+ *      in one parallelize() with step 7
  *   9. validateCmsDocumentStep - checks the latest content, its areas included, with the `publish` schema,
  *      and refuses a relationship naming no live document
  *   10. prepareCmsPublishStep - decides the write of the rows
@@ -66,7 +71,8 @@ export type PublishCmsDocumentInput = {
  *   12. createCmsDocumentContentStep - creates the area rows and blocks the draft added
  *   13. updateCmsDocumentContentStep - updates the row and the kept blocks
  *   14. deleteCmsDocumentContentStep - deletes the blocks the draft removed
- *   15. clearCmsCacheStep - clears the cached store reads the write changes, the collection's lists among them
+ *   15. prepareCmsCacheTagsStep -> clearCmsCacheStep, which clears the cached store reads the write
+ *       changes, the collection's lists among them
  *   16. getCmsDocumentStep - reads the published document back
  *   17. createCmsDocumentVersionWorkflow - records it as a published version, a `publish`
  *   18. emitEventStep - `cms.document.updated` with the collection, the id, `publish` and `published`
@@ -80,23 +86,33 @@ export const publishCmsDocumentWorkflow = createWorkflow(
   (input: PublishCmsDocumentInput) => {
     validateCmsDraftsStep({ collection: input.collection })
 
-    const stored = getCmsDocumentStep({
-      collection: input.collection,
-      id: input.id,
-    })
-    const latestList = listCmsVersionsStep({
-      collection: input.collection,
-      document_id: input.id,
-      latest: true,
-      with_snapshot: true,
-    })
+    const [stored, latestList] = parallelize(
+      getCmsDocumentStep({
+        collection: input.collection,
+        id: input.id,
+      }),
+      listCmsVersionsStep({
+        collection: input.collection,
+        document_id: input.id,
+        latest: true,
+        with_snapshot: true,
+      })
+    )
     const latest = transform(
       { latestList },
       ({ latestList }) => latestList.versions[0]
     )
 
-    validateCmsBaseVersionStep({ latest, base_version: input.base_version })
-    validateCmsPublishStep({ stored, latest })
+    // The checks read no snapshot, so they share one copy of the version without it.
+    const latestStamp = transform({ latest }, ({ latest }) =>
+      pickVersionStamp(latest)
+    )
+
+    validateCmsBaseVersionStep({
+      latest: latestStamp,
+      base_version: input.base_version,
+    })
+    validateCmsPublishStep({ stored, latest: latestStamp })
 
     const { snapshot: content } = prepareCmsVersionSnapshotStep({
       collection: input.collection,
@@ -105,16 +121,17 @@ export const publishCmsDocumentWorkflow = createWorkflow(
     const current = transform({ stored, content }, ({ stored, content }) =>
       buildEditedDocument(stored, content)
     )
-    const taken = listCmsTakenValuesStep({
-      collection: input.collection,
-      document: current,
-      id: input.id,
-    })
-
-    const related = listCmsRelatedDocumentsStep({
-      collection: input.collection,
-      document: content,
-    })
+    const [taken, related] = parallelize(
+      listCmsTakenValuesStep({
+        collection: input.collection,
+        document: current,
+        id: input.id,
+      }),
+      listCmsRelatedDocumentsStep({
+        collection: input.collection,
+        document: content,
+      })
+    )
 
     validateCmsDocumentStep({
       collection: input.collection,
@@ -151,7 +168,11 @@ export const publishCmsDocumentWorkflow = createWorkflow(
       id: input.id,
       delete: write.delete,
     })
-    clearCmsCacheStep({ collection: input.collection, write })
+    const cacheTags = prepareCmsCacheTagsStep({
+      collection: input.collection,
+      write,
+    })
+    clearCmsCacheStep({ tags: cacheTags })
 
     const published = getCmsDocumentStep({
       collection: input.collection,

@@ -2,11 +2,13 @@ import { emitEventStep } from "@medusajs/medusa/core-flows"
 import {
   createHook,
   createWorkflow,
+  parallelize,
   transform,
   when,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import { clearCmsCacheStep } from "../steps/clear-cms-cache"
+import { prepareCmsCacheTagsStep } from "../steps/prepare-cms-cache-tags"
 import { createCmsDocumentContentStep } from "../steps/create-cms-document-content"
 import { deleteCmsDocumentContentStep } from "../steps/delete-cms-document-content"
 import { getCmsCollectionStep } from "../steps/get-cms-collection"
@@ -76,12 +78,12 @@ export type UpdateCmsDocumentInput = {
  *      sees is not checked yet: a hook appears once in a workflow, and after the branches the rows are
  *      written
  *   6. when("save-cms-draft"), a draft, or any document without drafts: listCmsTakenValuesStep -> prepareCmsDocumentInputStep ->
- *      listCmsDocumentMediaStep -> listCmsRelatedDocumentsStep -> validateCmsDocumentStep -> prepareCmsWriteStep -> createCmsDocumentContentStep ->
- *      updateCmsDocumentContentStep -> deleteCmsDocumentContentStep -> clearCmsCacheStep, which clears the
+ *      listCmsDocumentMediaStep and listCmsRelatedDocumentsStep in one parallelize() -> validateCmsDocumentStep -> prepareCmsWriteStep -> createCmsDocumentContentStep ->
+ *      updateCmsDocumentContentStep -> deleteCmsDocumentContentStep -> prepareCmsCacheTagsStep -> clearCmsCacheStep, which clears the
  *      cached store reads the write changes -> getCmsDocumentStep, which reads the document back with
  *      its blocks' ids
  *   7. when("save-cms-published-draft"), a published document with drafts: prepareCmsDocumentInputStep ->
- *      listCmsDocumentMediaStep -> listCmsRelatedDocumentsStep -> validateCmsDocumentStep in `shape` mode, over the latest version, its areas included; the areas
+ *      listCmsDocumentMediaStep and listCmsRelatedDocumentsStep in one parallelize() -> validateCmsDocumentStep in `shape` mode, over the latest version, its areas included; the areas
  *      go to the draft version only, and the block rows wait for the publish
  *   8. when("record-cms-saved-version"), with drafts: createCmsDocumentVersionWorkflow - records the
  *      document as it is now, a `save`, or a `restore` when the restore workflow runs this one
@@ -97,10 +99,19 @@ export type UpdateCmsDocumentInput = {
 export const updateCmsDocumentWorkflow = createWorkflow(
   "update-cms-document",
   (input: UpdateCmsDocumentInput) => {
-    const options = getCmsCollectionStep({ collection: input.collection })
-    const stored = getCmsDocumentStep({
+    // Picked once, as each field read of the input in the composition copies the whole input with its body.
+    const request = transform({ input }, ({ input }) => ({
       collection: input.collection,
       id: input.id,
+      actor_id: input.actor_id,
+      base_version: input.base_version,
+      change_type: input.change_type ?? "save",
+      restored_from: input.restored_from ?? null,
+    }))
+    const options = getCmsCollectionStep({ collection: request.collection })
+    const stored = getCmsDocumentStep({
+      collection: request.collection,
+      id: request.id,
     })
     const latestList = when(
       "get-cms-saved-version",
@@ -108,8 +119,8 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       ({ options }) => options.drafts
     ).then(() =>
       listCmsVersionsStep({
-        collection: input.collection,
-        document_id: input.id,
+        collection: request.collection,
+        document_id: request.id,
         latest: true,
         with_snapshot: true,
       })
@@ -119,11 +130,11 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       ({ latestList }) => latestList?.versions[0]
     )
 
-    validateCmsBaseVersionStep({ latest, base_version: input.base_version })
+    validateCmsBaseVersionStep({ latest, base_version: request.base_version })
 
     const validate = createHook("validate", {
       input,
-      collection: input.collection,
+      collection: request.collection,
       document: stored,
     })
 
@@ -143,31 +154,33 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         ...input.document,
       }))
       const taken = listCmsTakenValuesStep({
-        collection: input.collection,
+        collection: request.collection,
         document: current,
-        id: input.id,
+        id: request.id,
       })
       const prepared = prepareCmsDocumentInputStep({
-        collection: input.collection,
-        actor_id: input.actor_id,
+        collection: request.collection,
+        actor_id: request.actor_id,
         document: input.document,
         taken,
         stored,
       })
 
-      const media = listCmsDocumentMediaStep({
-        collection: input.collection,
-        documents: transform({ prepared }, ({ prepared }) => [
-          buildPreparedContent(prepared),
-        ]),
-      }).config({ name: "list-cms-saved-media" })
-      const related = listCmsRelatedDocumentsStep({
-        collection: input.collection,
-        document: prepared.values,
-      }).config({ name: "list-cms-saved-related-documents" })
+      const [media, related] = parallelize(
+        listCmsDocumentMediaStep({
+          collection: request.collection,
+          documents: transform({ prepared }, ({ prepared }) => [
+            buildPreparedContent(prepared),
+          ]),
+        }).config({ name: "list-cms-saved-media" }),
+        listCmsRelatedDocumentsStep({
+          collection: request.collection,
+          document: prepared.values,
+        }).config({ name: "list-cms-saved-related-documents" })
+      )
 
       validateCmsDocumentStep({
-        collection: input.collection,
+        collection: request.collection,
         document: prepared.values,
         areas: prepared.areas,
         submitted,
@@ -179,29 +192,33 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       })
 
       const write = prepareCmsWriteStep({
-        collection: input.collection,
+        collection: request.collection,
         document: prepared,
         stored,
       })
       createCmsDocumentContentStep({
-        collection: input.collection,
+        collection: request.collection,
         create: write.create,
       })
       updateCmsDocumentContentStep({
-        collection: input.collection,
+        collection: request.collection,
         update: write.update,
         stored,
       })
       deleteCmsDocumentContentStep({
-        collection: input.collection,
-        id: input.id,
+        collection: request.collection,
+        id: request.id,
         delete: write.delete,
       })
-      clearCmsCacheStep({ collection: input.collection, write })
+      const cacheTags = prepareCmsCacheTagsStep({
+        collection: request.collection,
+        write,
+      })
+      clearCmsCacheStep({ tags: cacheTags })
 
       return getCmsDocumentStep({
-        collection: input.collection,
-        id: input.id,
+        collection: request.collection,
+        id: request.id,
       }).config({ name: "get-cms-saved-document" })
     })
 
@@ -216,26 +233,28 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         buildEditedDocument(stored, latest?.snapshot)
       )
       const prepared = prepareCmsDocumentInputStep({
-        collection: input.collection,
-        actor_id: input.actor_id,
+        collection: request.collection,
+        actor_id: request.actor_id,
         document: input.document,
         taken: {},
         stored: base,
       }).config({ name: "prepare-cms-draft-input" })
 
-      const media = listCmsDocumentMediaStep({
-        collection: input.collection,
-        documents: transform({ prepared }, ({ prepared }) => [
-          buildPreparedContent(prepared),
-        ]),
-      }).config({ name: "list-cms-draft-media" })
-      const related = listCmsRelatedDocumentsStep({
-        collection: input.collection,
-        document: prepared.values,
-      }).config({ name: "list-cms-draft-related-documents" })
+      const [media, related] = parallelize(
+        listCmsDocumentMediaStep({
+          collection: request.collection,
+          documents: transform({ prepared }, ({ prepared }) => [
+            buildPreparedContent(prepared),
+          ]),
+        }).config({ name: "list-cms-draft-media" }),
+        listCmsRelatedDocumentsStep({
+          collection: request.collection,
+          document: prepared.values,
+        }).config({ name: "list-cms-draft-related-documents" })
+      )
 
       validateCmsDocumentStep({
-        collection: input.collection,
+        collection: request.collection,
         document: prepared.values,
         areas: prepared.areas,
         submitted,
@@ -260,16 +279,16 @@ export const updateCmsDocumentWorkflow = createWorkflow(
     ).then(() =>
       createCmsDocumentVersionWorkflow.runAsStep({
         input: transform(
-          { input, stored, latest, savedRow, savedDraft },
-          ({ input, stored, latest, savedRow, savedDraft }) => ({
-            collection: input.collection,
-            document_id: input.id,
+          { request, stored, latest, savedRow, savedDraft },
+          ({ request, stored, latest, savedRow, savedDraft }) => ({
+            collection: request.collection,
+            document_id: request.id,
             document: (savedRow ?? savedDraft) as Record<string, unknown>,
             previous: latest?.snapshot ?? stored,
             status: "draft" as const,
-            change_type: input.change_type ?? "save",
-            restored_from: input.restored_from ?? null,
-            actor_id: input.actor_id,
+            change_type: request.change_type,
+            restored_from: request.restored_from,
+            actor_id: request.actor_id,
           })
         ),
       })
@@ -278,11 +297,11 @@ export const updateCmsDocumentWorkflow = createWorkflow(
     emitEventStep({
       eventName: DocumentEvents.DOCUMENT_UPDATED,
       data: transform(
-        { input, options, stored, savedRow },
-        ({ input, options, stored, savedRow }): DocumentUpdatedEventData => ({
-          collection: input.collection,
-          id: input.id,
-          action: options.drafts ? (input.change_type ?? "save") : "publish",
+        { request, options, stored, savedRow },
+        ({ request, options, stored, savedRow }): DocumentUpdatedEventData => ({
+          collection: request.collection,
+          id: request.id,
+          action: options.drafts ? request.change_type : "publish",
           status: (savedRow ?? stored).mostra_status,
         })
       ),
@@ -295,7 +314,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
     )
 
     const readMedia = listCmsDocumentMediaStep({
-      collection: input.collection,
+      collection: request.collection,
       documents: transform({ read }, ({ read }) =>
         listAdminReadDocuments(read)
       ),

@@ -1,13 +1,13 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { DocumentRow } from "../types/document"
-import type { CmsVersionRecord } from "../types/version-record"
+import type { CmsVersionStamp } from "../types/version-record"
 
 export type ValidateCmsPublishInput = {
-  /** The document as stored. */
-  stored: DocumentRow
-  /** Its latest version, if it has one. */
-  latest?: CmsVersionRecord
+  /** The document as stored; only its id and status are read. */
+  stored: Pick<DocumentRow, "id" | "mostra_status">
+  /** Its latest version, if it has one; its snapshot is not read. */
+  latest?: CmsVersionStamp
 }
 
 /**

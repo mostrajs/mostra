@@ -2,7 +2,10 @@ import { Modules } from "@medusajs/framework/utils"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { CMS_MODULE } from "../../../../modules/cms"
 import { buildTestCmsModule } from "./utils/build-test-cms-module"
-import { type ClearCmsCacheInput, clearCmsCacheStep } from "../clear-cms-cache"
+import {
+  type PrepareCmsCacheTagsInput,
+  prepareCmsCacheTagsStep,
+} from "../prepare-cms-cache-tags"
 import type { DocumentWrite } from "../../../../lib/document/admin-shared/types/document-write"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
@@ -17,8 +20,8 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 type TaggedRows = { rows: { id: string }[] }
 
 /**
- * Builds the Caching Module with the two methods the step calls. `computeTags` answers a tag per row,
- * named after its operation so a test can tell them apart, and the row's list tag, as Medusa's does.
+ * Builds the Caching Module with the method the step calls. `computeTags` answers a tag per row, named
+ * after its operation so a test can tell them apart, and the row's list tag, as Medusa's does.
  *
  * @returns The module.
  */
@@ -27,22 +30,21 @@ const createCaching = () => ({
     async ({ rows }: TaggedRows, { operation }: { operation: string }) =>
       rows.flatMap(({ id }) => [`${operation}:${id}`, "Row:list:*"])
   ),
-  clear: jest.fn(async (_input: { tags: string[] }) => undefined),
 })
 
 /**
  * Runs the step.
  *
- * @param write - The write the workflow made.
+ * @param write - The write the workflow makes.
  * @param caching - The Caching Module, or `undefined` for an app without one.
  * @param collection - The slug of the collection written.
- * @returns Nothing; the test reads the module's calls.
+ * @returns The tags the step decides.
  */
 const runStep = async (
   write: DocumentWrite,
   caching: ReturnType<typeof createCaching> | undefined,
   collection = "post"
-): Promise<void> => {
+): Promise<string[]> => {
   const container = {
     resolve: jest.fn(
       (registrationName: string, options?: { allowUnregistered?: boolean }) => {
@@ -59,19 +61,19 @@ const runStep = async (
       }
     ),
   }
-  const invoke = clearCmsCacheStep as unknown as (
-    stepInput: ClearCmsCacheInput,
+  const invoke = prepareCmsCacheTagsStep as unknown as (
+    stepInput: PrepareCmsCacheTagsInput,
     context: { container: typeof container }
-  ) => Promise<unknown>
+  ) => Promise<{ output: string[] }>
 
-  await invoke({ collection, write }, { container })
+  return (await invoke({ collection, write }, { container })).output
 }
 
-describe("clearCmsCacheStep", () => {
-  it("clears the tags of every row a write touched, by its operation, the collection's tag and the tags of the collections related to it", async () => {
+describe("prepareCmsCacheTagsStep", () => {
+  it("decides the tags of every row a write touched, by its operation, the collection's tag and the tags of the collections related to it", async () => {
     const caching = createCaching()
 
-    await runStep(
+    const tags = await runStep(
       {
         create: [{ key: "TestCardGrid", rows: [{ id: "tcgrid_new" }] }],
         update: [
@@ -95,8 +97,7 @@ describe("clearCmsCacheStep", () => {
       { rows: [{ id: "tcard_1" }] },
       { operation: "deleted" }
     )
-    expect(caching.clear).toHaveBeenCalledTimes(1)
-    expect(caching.clear.mock.calls[0][0].tags.sort()).toEqual(
+    expect(tags.sort()).toEqual(
       [
         "created:tcgrid_new",
         "updated:tpost_1",
@@ -111,10 +112,10 @@ describe("clearCmsCacheStep", () => {
     )
   })
 
-  it("clears the tag of a collection whose relation points at the one written", async () => {
+  it("adds the tag of a collection whose relation points at the one written", async () => {
     const caching = createCaching()
 
-    await runStep(
+    const tags = await runStep(
       {
         create: [],
         update: [{ key: "TestPostTag", rows: [{ id: "tptag_1" }] }],
@@ -124,7 +125,7 @@ describe("clearCmsCacheStep", () => {
       "post_tag"
     )
 
-    expect(caching.clear.mock.calls[0][0].tags.sort()).toEqual(
+    expect(tags.sort()).toEqual(
       [
         "updated:tptag_1",
         "Row:list:*",
@@ -134,10 +135,10 @@ describe("clearCmsCacheStep", () => {
     )
   })
 
-  it("clears no other collection's tag when no relation points at the one written", async () => {
+  it("adds no other collection's tag when no relation points at the one written", async () => {
     const caching = createCaching()
 
-    await runStep(
+    const tags = await runStep(
       {
         create: [],
         update: [{ key: "TestFooter", rows: [{ id: "tfoot_1" }] }],
@@ -147,7 +148,7 @@ describe("clearCmsCacheStep", () => {
       "footer"
     )
 
-    expect(caching.clear.mock.calls[0][0].tags.sort()).toEqual(
+    expect(tags.sort()).toEqual(
       ["updated:tfoot_1", "Row:list:*", "TestFooter:list:*"].sort()
     )
   })
@@ -170,7 +171,7 @@ describe("clearCmsCacheStep", () => {
     })
   })
 
-  it("does nothing in an app without the Caching Module", async () => {
+  it("answers no tags in an app without the Caching Module", async () => {
     await expect(
       runStep(
         {
@@ -180,6 +181,6 @@ describe("clearCmsCacheStep", () => {
         },
         undefined
       )
-    ).resolves.toBeUndefined()
+    ).resolves.toEqual([])
   })
 })

@@ -6,7 +6,6 @@ import {
   prepareCmsDeleteStep,
 } from "../prepare-cms-delete"
 import type { DocumentWrite } from "../../../../lib/document/admin-shared/types/document-write"
-import type { DocumentRow } from "../../types/document"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -31,10 +30,8 @@ describe("prepareCmsDeleteStep", () => {
       stepInput: PrepareCmsDeleteInput,
       context: { container: typeof container }
     ) => Promise<{ output: DocumentWrite }>
-    const stored = { id: "tpost_1", mostra_status: "published" } as DocumentRow
-
     const { output } = await invoke(
-      { collection: "post", stored },
+      { collection: "post", id: "tpost_1" },
       { container }
     )
 
