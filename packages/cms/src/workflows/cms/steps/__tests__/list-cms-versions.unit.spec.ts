@@ -36,7 +36,12 @@ const runStep = async (input: Partial<ListCmsVersionsInput> = {}) => {
   ) => Promise<{ output: ListCmsVersionsOutput }>
 
   await invoke(
-    { collection: "post", document_id: "tpost_1", ...input },
+    {
+      collection: "post",
+      document_id: "tpost_1",
+      locale: null,
+      ...input,
+    } as ListCmsVersionsInput,
     { container }
   )
 
@@ -47,10 +52,14 @@ const runStep = async (input: Partial<ListCmsVersionsInput> = {}) => {
 }
 
 describe("listCmsVersionsStep", () => {
-  it("reads every version of the document newest first, without snapshots", async () => {
+  it("reads every version of the base stream newest first, without snapshots", async () => {
     const [filters, config] = await runStep()
 
-    expect(filters).toEqual({ collection: "post", document_id: "tpost_1" })
+    expect(filters).toEqual({
+      collection: "post",
+      document_id: "tpost_1",
+      locale: null,
+    })
     expect(config).toMatchObject({ order: { version: "DESC" } })
     expect(config.select).not.toContain("snapshot")
     expect(config).not.toHaveProperty("take")
@@ -64,6 +73,25 @@ describe("listCmsVersionsStep", () => {
 
     expect(filters).toMatchObject({ latest: true })
     expect(config.select).toContain("snapshot")
+  })
+
+  it("reads the versions of a language's stream", async () => {
+    const [filters] = await runStep({ locale: "de-DE" })
+
+    expect(filters).toEqual({
+      collection: "post",
+      document_id: "tpost_1",
+      locale: "de-DE",
+    })
+  })
+
+  it("reads the versions of every stream when asked for", async () => {
+    const [filters] = await runStep({
+      locale: undefined,
+      every_locale: true,
+    } as Partial<ListCmsVersionsInput>)
+
+    expect(filters).toEqual({ collection: "post", document_id: "tpost_1" })
   })
 
   it("reads one page when a limit is given", async () => {

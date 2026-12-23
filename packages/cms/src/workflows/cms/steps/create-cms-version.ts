@@ -8,12 +8,12 @@ import type { CmsVersionRecord } from "../types/version-record"
 type CreatedVersion = { id: string; previous_latest_id: string | null }
 
 /**
- * Records a new version of a document as its latest, numbered after its highest one, through the `cms`
- * service's `createCmsVersion`, and returns it.
+ * Records a new version of a document as the latest of its stream, numbered after the stream's highest
+ * one, through the `cms` service's `createCmsVersion`, and returns it.
  *
- * Before writing it reads the version that is latest now, so the compensation can give the flag back:
- * it deletes the new version, then makes the previous one latest again, in that order, as the unique
- * index allows one latest version at a time.
+ * Before writing it reads the stream's version that is latest now, so the compensation can give the
+ * flag back: it deletes the new version, then makes the previous one latest again, in that order, as the
+ * unique index allows one latest version per stream at a time.
  */
 export const createCmsVersionStep = createStep(
   "create-cms-version",
@@ -23,6 +23,7 @@ export const createCmsVersionStep = createStep(
       {
         collection: input.collection,
         document_id: input.document_id,
+        locale: input.locale,
         latest: true,
       },
       { select: ["id"], take: 1 }

@@ -4,6 +4,8 @@ export type CmsVersionRecord = {
   id: string
   collection: string
   document_id: string
+  /** Its stream: `null` for the base values, or a language's code. */
+  locale: string | null
   version: number
   status: "draft" | "published"
   change_type: CmsVersionChangeType

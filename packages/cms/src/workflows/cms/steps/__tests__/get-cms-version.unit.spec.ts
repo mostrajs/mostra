@@ -40,8 +40,12 @@ const runStep = async (rows: Partial<CmsVersionRecord>[]) => {
 }
 
 describe("getCmsVersionStep", () => {
-  it("returns the version with its snapshot", async () => {
-    const version = { id: "cmsver_1", snapshot: { title: "Soup" } }
+  it("returns the version with its stream and its snapshot", async () => {
+    const version = {
+      id: "cmsver_1",
+      locale: "de-DE",
+      snapshot: { tpost_1: { title: "Suppe" } },
+    }
 
     expect(await runStep([version])).toEqual(version)
   })

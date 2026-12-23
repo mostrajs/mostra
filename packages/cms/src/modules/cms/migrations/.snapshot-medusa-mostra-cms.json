@@ -54,6 +54,22 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
         "version": {
           "name": "version",
           "type": "integer",
@@ -256,22 +272,40 @@
           "expression": "CREATE INDEX IF NOT EXISTS \"IDX_mostra_cms_version_document\" ON \"mostra_cms_version\" (\"collection\", \"document_id\", \"created_at\") WHERE deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_mostra_cms_version_latest",
+          "keyName": "IDX_mostra_cms_version_latest_base",
           "columnNames": [],
           "composite": false,
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_mostra_cms_version_latest\" ON \"mostra_cms_version\" (\"collection\", \"document_id\") WHERE latest = true AND deleted_at IS NULL"
+          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_mostra_cms_version_latest_base\" ON \"mostra_cms_version\" (\"collection\", \"document_id\") WHERE latest IS TRUE AND locale IS NULL AND deleted_at IS NULL"
         },
         {
-          "keyName": "IDX_mostra_cms_version_number",
+          "keyName": "IDX_mostra_cms_version_latest_locale",
           "columnNames": [],
           "composite": false,
           "constraint": false,
           "primary": false,
           "unique": false,
-          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_mostra_cms_version_number\" ON \"mostra_cms_version\" (\"collection\", \"document_id\", \"version\") WHERE deleted_at IS NULL"
+          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_mostra_cms_version_latest_locale\" ON \"mostra_cms_version\" (\"collection\", \"document_id\", \"locale\") WHERE latest IS TRUE AND locale IS NOT NULL AND deleted_at IS NULL"
+        },
+        {
+          "keyName": "IDX_mostra_cms_version_number_base",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_mostra_cms_version_number_base\" ON \"mostra_cms_version\" (\"collection\", \"document_id\", \"version\") WHERE locale IS NULL AND deleted_at IS NULL"
+        },
+        {
+          "keyName": "IDX_mostra_cms_version_number_locale",
+          "columnNames": [],
+          "composite": false,
+          "constraint": false,
+          "primary": false,
+          "unique": false,
+          "expression": "CREATE UNIQUE INDEX IF NOT EXISTS \"IDX_mostra_cms_version_number_locale\" ON \"mostra_cms_version\" (\"collection\", \"document_id\", \"locale\", \"version\") WHERE locale IS NOT NULL AND deleted_at IS NULL"
         },
         {
           "keyName": "mostra_cms_version_pkey",

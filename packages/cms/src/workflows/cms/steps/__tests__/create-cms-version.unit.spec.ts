@@ -67,6 +67,7 @@ const [invoke, compensate] = createCmsVersionStep as unknown as [
 const INPUT: CreateCmsVersionInput = {
   collection: "post",
   document_id: "tpost_1",
+  locale: "de-DE",
   snapshot: { title: "Soup" },
   status: "draft",
   changed_fields: ["title"],
@@ -83,6 +84,15 @@ describe("createCmsVersionStep", () => {
     })
 
     expect(service.createCmsVersion).toHaveBeenCalledWith(INPUT)
+    expect(service.listMostraCmsVersions).toHaveBeenCalledWith(
+      {
+        collection: "post",
+        document_id: "tpost_1",
+        locale: "de-DE",
+        latest: true,
+      },
+      { select: ["id"], take: 1 }
+    )
     expect(response.compensateInput).toEqual({
       id: "cmsver_new",
       previous_latest_id: "cmsver_old",

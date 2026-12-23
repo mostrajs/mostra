@@ -94,6 +94,7 @@ export const publishCmsDocumentWorkflow = createWorkflow(
       listCmsVersionsStep({
         collection: input.collection,
         document_id: input.id,
+        locale: null,
         latest: true,
         with_snapshot: true,
       })
@@ -184,6 +185,7 @@ export const publishCmsDocumentWorkflow = createWorkflow(
         ({ input, published, latest, stored }) => ({
           collection: input.collection,
           document_id: input.id,
+          locale: null,
           document: published,
           previous: latest?.snapshot ?? stored,
           status: "published" as const,

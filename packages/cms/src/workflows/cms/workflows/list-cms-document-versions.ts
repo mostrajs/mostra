@@ -41,6 +41,7 @@ export const listCmsDocumentVersionsWorkflow = createWorkflow(
       listCmsVersionsStep({
         collection: input.collection,
         document_id: input.id,
+        locale: null,
         limit: input.limit,
         offset: input.offset,
       })

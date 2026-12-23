@@ -86,6 +86,7 @@ export const validateCmsDocumentWorkflow = createWorkflow(
       listCmsVersionsStep({
         collection: request.collection,
         document_id: request.id as string,
+        locale: null,
         latest: true,
         with_snapshot: true,
       })

@@ -135,6 +135,7 @@ describe("completeAdminDocumentRead", () => {
       id: "cmsver_1",
       collection: "post",
       document_id: "tpost_1",
+      locale: null,
       version: 2,
       status: "draft",
       latest: true,

@@ -25,6 +25,8 @@ export type CreateCmsVersionInput = {
   /** The collection's slug. */
   collection: string
   document_id: string
+  /** The version's stream: `null` for the base values and the layout of blocks, or a language's code. */
+  locale: string | null
   /** The whole document as a write body. */
   snapshot: Record<string, unknown>
   status: "draft" | "published"
@@ -127,11 +129,11 @@ export default class CmsModuleService extends MedusaService({
   }
 
   /**
-   * Records a new version of a document as its latest, in one transaction of the module.
+   * Records a new version of a document as the latest of its stream, in one transaction of the module.
    *
-   * It takes `latest` from the document's current version and numbers the new one after the highest
-   * number the document has used, deleted versions included: a version made latest again moves the
-   * flag back, and a number is never given twice. Two calls at once for one document pass the same
+   * It takes `latest` from the stream's current version and numbers the new one after the highest
+   * number the stream has used, deleted versions included: a version made latest again moves the
+   * flag back, and a number is never given twice. Two calls at once for one stream pass the same
    * read, and the unique indexes on `latest` and on the number refuse the second.
    *
    * @param input - The version to record.
@@ -147,7 +149,7 @@ export default class CmsModuleService extends MedusaService({
   }
 
   /**
-   * Takes `latest` from the document's current version and records the new one, in one transaction.
+   * Takes `latest` from the stream's current version and records the new one, in one transaction.
    *
    * @param input - The version to record.
    * @param sharedContext - The transaction it runs in, opened here when the caller passes none.
@@ -158,12 +160,13 @@ export default class CmsModuleService extends MedusaService({
     input: CreateCmsVersionInput,
     @MedusaContext() sharedContext: Context = {}
   ) {
-    const document = {
+    const stream = {
       collection: input.collection,
       document_id: input.document_id,
+      locale: input.locale,
     }
     const [highest] = await this.listMostraCmsVersions(
-      document,
+      stream,
       {
         select: ["version"],
         order: { version: "DESC" },
@@ -174,7 +177,7 @@ export default class CmsModuleService extends MedusaService({
     )
 
     await this.updateMostraCmsVersions(
-      { selector: { ...document, latest: true }, data: { latest: false } },
+      { selector: { ...stream, latest: true }, data: { latest: false } },
       sharedContext
     )
     // MikroORM writes inserts before updates when the transaction flushes, which would put two latest

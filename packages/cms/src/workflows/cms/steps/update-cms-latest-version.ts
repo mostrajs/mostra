@@ -6,6 +6,8 @@ export type UpdateCmsLatestVersionInput = {
   /** The collection's slug. */
   collection: string
   document_id: string
+  /** The stream whose latest version moves: `null` for the base values and the layout of blocks, or a language's code. */
+  locale: string | null
   /** The version to make latest. */
   version_id: string
 }
@@ -14,9 +16,9 @@ export type UpdateCmsLatestVersionInput = {
 type MovedLatest = { from: string | null; to: string }
 
 /**
- * Makes another version of a document its latest, as a discard does.
+ * Makes another version of a document's stream its latest, as a discard does.
  *
- * It reads the version that is latest now, for the compensation, then takes the flag from it before it
+ * It reads the stream's version that is latest now, for the compensation, then takes the flag from it before it
  * gives the flag to the new one: two calls, as the unique index allows one latest version at a time and
  * one call's updates come in no set order. Moving the flag to the version that has it changes nothing.
  * The compensation moves it back the same way.
@@ -29,6 +31,7 @@ export const updateCmsLatestVersionStep = createStep(
       {
         collection: input.collection,
         document_id: input.document_id,
+        locale: input.locale,
         latest: true,
       },
       { select: ["id"], take: 1 }

@@ -20,6 +20,7 @@ Version 0.0.4 of the plugin (main spec D22). The store answers a document in the
 - **T3. Each language has its own versions (user, 2026-12-22).** A document has one stream of versions for its base language and the layout of its blocks, as today, and one stream per language for its translations. A language's stream has its own drafts, history, **Publish**, **Unpublish**, **Restore** and **Discard changes**, and its own `mostra_base_version`. **Publish** of a language writes its translations to the Translation module, and a draft keeps them off the storefront until then. Refused: one draft with every language. A save would send every language and could pass the 2 MB body limit. A translator's save would refuse the others' `mostra_base_version`, and **Publish** of one language would publish every other. Refused: live translations on save, as on a product, which no draft protects. Strapi 5 keeps drafts per locale, and Payload ties `_status` to locales, for the same reasons (Evidence).
 - **T4. The store's locales, and a base language in the config (user, 2026-12-23).** The languages are `store.supported_locales`, set in Medusa's **Settings → Store**. The base language is the config key `localization.defaultLocale`, because Medusa records no default locale. The key is required when a field of a collection or a block is on a `.translatable()` column, and without it the config check stops the start. A host without translatable fields sets nothing. The check runs once the fields are prepared, as only they say whether a column is translatable. Refused: the key always required, which makes every host without translations set it. Refused: the key optional, which lets an editor translate into the base language and gives the base language two streams of versions. Refused: a `locales` list in the config, a second list beside the one storefronts already use.
 - **T14. The base language is checked against a copy of Medusa's locales (user, 2026-12-23).** Medusa has two lists. Its catalogue is the `locale` table, which the Translation module's loader seeds on every start from a list it does not export, and to which `createLocales` may add. The store's locales are the part of the catalogue a merchant picks in **Settings → Store**. The plugin keeps a copy of the seeded list, `MEDUSA_LOCALES`, and the config check refuses a `localization.defaultLocale` outside it, so a wrong code stops the start. The copy is compared with Medusa's at every Medusa version bump. The store's locales change without a restart, so the projection reads them on every request (1b). Refused: a syntax check through `Intl.getCanonicalLocales`, which takes codes Medusa has no locale for, such as `en-PL`. Refused: reading the `locale` table in the module's loader, which reaches another module's table past its service. Refused: the Translation module in the module's `dependencies`, a step every host would have to add to its `medusa-config.ts`. Refused: checking the catalogue only when the Admin first reads the projection, which tells nobody at the start. A locale a host adds through `createLocales` cannot be the base language until the copy holds it.
+- **T15. The base stream's locale is always `null` (user, 2026-12-23).** As in Medusa, where a product's base values carry no locale and only translations name one, a version of the base stream has `locale` `null` and a version of a language has its code. This holds whether the config has translatable fields or not. `localization.defaultLocale` only names the base language in the Admin, so changing it changes no version. Every step that reads or writes versions takes `locale: string | null` as a required input, so the compiler finds a caller that names no stream. Refused: the base stream stored under the code of `localization.defaultLocale`, with the key always required. A migration cannot fill the code into existing versions, as it does not read the config. Changing the key would leave the base versions under the old code, where they read as that language's. And every host would set the key, which T4 refuses.
 - **T5. One slug for every language (user, 2026-12-22).** `/slug/:slug` filters the base column before Query applies translations, and a translated slug would need a filter on the JSON of the Translation module. Medusa leaves a product's `handle` untranslated too. Per-language slugs are a later sub-spec, `sub-localized-slugs` (main spec, Implementation Order). They go to a table of the plugin, one row per document and locale, unique per collection and locale. Refused there: a `.translatable()` slug, which no index finds and no constraint keeps unique per locale.
 - **T6. Text fields only (user, 2026-12-22).** A field of type `text`, `textarea`, `richtext` or `url` may be translatable. The config check refuses `.translatable()` on a column of any other field, and on a `mostra_` column. A `select`, `combobox` or `media` value is a key the plugin resolves, not text a reader sees, and a `slug` follows T5.
 - **T7. Medusa's screen edits live, and Publish wins (user, 2026-12-22).** An edit in **Settings → Translations** is live at once, as the plugin cannot hide the CMS's models there (Evidence). The document page shows it when a language's draft starts. **Publish** of a draft started earlier writes the draft's translations over it, by field (T8). The docs tell editors to translate in the plugin's Admin.
@@ -457,13 +458,72 @@ The document page gets a **Translations** card and the language mode of T9, and 
      - the projection answers `defaultLocale: "en-US"` from the test config, and `locales` without it
    - **Verified:** 2026-12-23, `yarn test:unit` passed. The HTTP cases wait for the run the agent asks for.
 
-Each of 1c to 1e gets its steps when it is next.
+### Phase 1c
+
+**Goal:** each language of a document has its own stream of versions, read and written through the document's routes.
+
+**Prerequisites:** 1b, and the user's migration of the version table in P1c.1.
+
+**Exit gate:** `yarn lint`, `yarn typecheck`, `yarn format:check`, `yarn test:unit`, the module test of the versions, and the HTTP and workflow tests of each group pass.
+
+#### Group 1 - reading and saving a language
+
+Ends with: the user reads a document in German through `GET ?locale=de-DE`, saves a German draft, and sees it in the German history, while the base stream behaves as before.
+
+1. **P1c.1 - A stream per version**
+   - **Outcome:** every version belongs to a stream, and every step that reads or writes versions names it. The base stream behaves as today.
+   - **Areas:** under `packages/cms/src/`: `modules/cms/models/mostra-cms-version.ts`, `modules/cms/service.ts`, the steps `list-cms-versions.ts`, `create-cms-version.ts`, `update-cms-latest-version.ts` and `get-cms-version.ts`, the workflow `create-cms-document-version.ts`, and every workflow that calls them: `get-cms-document`, `create-cms-document`, `update-cms-document`, `publish-cms-document`, `unpublish-cms-document`, `discard-cms-document-draft`, `validate-cms-document`, `list-cms-documents`, `list-cms-document-versions`, `get-cms-document-version`, `restore-cms-document-version` and `delete-cms-document`.
+   - **Changes:**
+     - The model gets `locale: model.text().nullable()`, and its two unique indexes split by `locale IS NULL` and `locale IS NOT NULL`, as "Data Model and Persistence" describes. The base stream's indexes take new names, `IDX_mostra_cms_version_latest_base` and `IDX_mostra_cms_version_number_base`, because `db:generate` misses a changed `WHERE` of an index that keeps its name ([lesson](../../lessons/db-generate-misses-a-changed-where-of-a-partial-index.md)). The user generates the migration in `modules/cms/migrations/`, and it drops the two old indexes.
+     - `createCmsVersion_` takes `latest` from the version of the same stream, and numbers the new one after the highest number of that stream.
+     - `listCmsVersionsStep` takes `locale: string | null`, required, so the compiler finds every caller (T15). `delete-cms-document` reads every stream with `every_locale: true` instead, the other member of one union type.
+     - `createCmsVersionStep`, `updateCmsLatestVersionStep` and `createCmsDocumentVersionWorkflow` take `locale: string | null`. The prune reads and limits the stream of the new version.
+     - `getCmsVersionStep` still reads by id, and its record answers `locale`.
+     - Every existing caller passes `locale: null`.
+   - **Verification:** step tests of the four steps assert `locale` in their filters and writes. `create-cms-version.integration.spec.ts` gets cases: a latest version in each of two streams, numbers counted per stream, and a second latest version in one stream refused by the index. Every existing HTTP and workflow test passes. The agent asks to run them.
+
+2. **P1c.2 - Reading a language**
+   - **Outcome:** `GET documents/:id?locale=de-DE` answers the language's state, and `GET versions/?locale=de-DE` its history.
+   - **Areas:** under `packages/cms/src/`: new steps `workflows/cms/steps/list-cms-translations.ts` and `validate-cms-locale.ts`, a new pure function `lib/document/translations/list-document-rows.ts`, a new workflow `workflows/cms/workflows/get-cms-document-locale.ts`, `list-cms-document-versions.ts`, and under `api/admin/cms/collections/[collection]/documents/[id]/`: `route.ts`, `middlewares.ts`, `validators.ts` and `versions/route.ts`.
+   - **Changes:**
+     - `listDocumentRows` lists the rows of a read document: the document and its blocks at any depth, each with its id and its `reference`, named by `formatTranslationReference`.
+     - `listCmsTranslationsStep` reads the live translations of a set of rows in one locale through Query, entity `translation`, filtered by `reference_id` and `locale_code`. It answers them keyed by row id.
+     - `validateCmsLocaleStep` refuses, as `INVALID_DATA`, a locale outside `store.supported_locales`, the base locale, and any locale in a collection with no translatable field, which covers a host that turned the Translation module off. It reads `getCmsLocalizationStep`'s output, and compares codes as `normalizeLocale` spells them.
+     - `getCmsDocumentLocaleWorkflow` runs `getCmsCollectionStep`, `getCmsDocumentStep` and `getCmsLocalizationStep` in one `parallelize`, then `validateCmsLocaleStep`, then the language's latest version, with drafts, and `listCmsTranslationsStep` in one `parallelize`. It answers `{ locale, translations, latest_version, published }`, as "Routes" describes. `published` is true when a row has a live translation.
+     - `GET route.ts` gets a query schema with an optional `locale`, and runs the language's workflow when it has one. `versions/` adds `locale` to its query, and `listCmsDocumentVersionsWorkflow` passes it to `listCmsVersionsStep`.
+   - **Verification:** unit tests of `listDocumentRows` and of the answer's builder, and step tests of both steps. A workflow test in `integration-tests/http/cms/workflows/document-locales.spec.ts`. Cases in a new `integration-tests/http/cms/admin-cms-document-locales.spec.ts`, which the agent asks to run:
+     - with no draft, the answer holds the live translations, one written through `batchTranslationsWorkflow` as Medusa's screen does included
+     - a locale outside the store and the base locale answer a 400
+     - an unknown document answers a 404
+     - the history of a language with no version is empty, and the base history leaves out a language's versions
+
+3. **P1c.3 - Saving a language's draft**
+   - **Outcome:** `POST documents/:id` with `mostra_locale` records a draft version of the language and writes nothing live.
+   - **Areas:** under `packages/cms/src/`: `api/middlewares/verify-document-body.ts`, a new step `workflows/cms/steps/validate-cms-translations.ts`, new pure functions in `lib/document/translations/` for the merge and the changed fields, `workflows/cms/steps/prepare-cms-version-snapshot.ts`, a new workflow `workflows/cms/workflows/update-cms-document-locale.ts`, and `route.ts`.
+   - **Changes:**
+     - The middleware checks a body with `mostra_locale` against the language's shape: `mostra_locale`, `mostra_translations` keyed by row id and then by field, and `mostra_base_version`.
+     - The body's entries are laid over the start of the draft by row and by field: the latest version's snapshot, or the live translations when the stream has no version or its latest is published. A row or a field left out stays as it was, as in a save of the base.
+     - `validateCmsTranslationsStep` refuses, with one message per field, the cases "Checks" lists: a row id that is not a row of the document, a field the projection does not mark translatable, a value that fails the field's save schema, and a translation of a field whose live base value is empty.
+     - The workflow checks `mostra_base_version` against the language's stream with `validateCmsBaseVersionStep`, and records the version through `createCmsDocumentVersionWorkflow` with the locale. Its `previous` is the latest snapshot, or the live translations when the version starts a draft (T8). `prepareCmsVersionSnapshotStep` names a language's changed fields as `<row id>.<field>`.
+     - In a collection without drafts, the save of a language answers `NOT_ALLOWED` until group 2, as it writes live through the steps of **Publish**.
+   - **Verification:** unit tests of the merge and of the changed fields, and a step test of `validateCmsTranslationsStep`. Workflow cases: saves of two languages at once both pass, a second save from the same version of one language is refused, and the first version of a draft compares with the live translations. HTTP cases: a save answers the new state, each check answers a 400, and a stale `mostra_base_version` answers a 400.
+
+#### Group 2 - Publish and Unpublish
+
+Steps written when group 1 is done: **Publish** and **Unpublish** of a language, the live save of a collection without drafts, and `Translation:list:*` cleared after each write.
+
+#### Group 3 - Discard changes, Restore, and the base stream's effect on languages
+
+Steps written when group 2 is done.
+
+Each of 1d and 1e gets its steps when it is next.
 
 ## Short Tracker
 
 - `done` - Phase 1a
 - `pending` - 1b / P1b.3: the run of `admin-cms-collections.spec.ts`, put off to the next full test run
-- `pending` - 1c to 1e: steps written when each is next
+- `in_progress` - 1c / P1c.1: code and migration done, the module test passed, the HTTP and workflow tests wait for the full run
+- `pending` - 1c groups 2 and 3, 1d and 1e: steps written when each is next
 
 ## Short Changelog
 
@@ -475,3 +535,4 @@ Each of 1c to 1e gets its steps when it is next.
 - 2026-12-22 - T9 changed to a language mode on the document page, in place of the translations table (user).
 - 2026-12-23 - T14 decided: the config checks the base language against a copy of Medusa's locales (user).
 - 2026-12-23 - T4 changed: `localization.defaultLocale` is required once a field is translatable (user).
+- 2026-12-23 - T15 decided: the base stream's locale is always `null`, and a language's stream has its code (user).

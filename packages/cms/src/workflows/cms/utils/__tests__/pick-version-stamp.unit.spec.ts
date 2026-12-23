@@ -7,6 +7,7 @@ describe("pickVersionStamp", () => {
       id: "cmsver_3",
       collection: "post",
       document_id: "tpost_1",
+      locale: null,
       version: 3,
       status: "draft",
       change_type: "save",

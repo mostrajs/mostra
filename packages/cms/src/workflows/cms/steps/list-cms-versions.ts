@@ -3,7 +3,20 @@ import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { CmsVersionRecord } from "../types/version-record"
 
-export type ListCmsVersionsInput = {
+/** Which stream the versions are read from: one, or every stream, as deleting a document reads them. */
+type VersionStream =
+  | {
+      /** The stream: `null` for the base values and the layout of blocks, or a language's code. */
+      locale: string | null
+      every_locale?: never
+    }
+  | {
+      /** Every stream of the document. */
+      every_locale: true
+      locale?: never
+    }
+
+export type ListCmsVersionsInput = VersionStream & {
   /** The collection's slug. */
   collection: string
   /** One document, or several, as a page of documents is. */
@@ -29,6 +42,7 @@ const VERSION_COLUMNS = [
   "id",
   "collection",
   "document_id",
+  "locale",
   "version",
   "status",
   "change_type",
@@ -40,18 +54,21 @@ const VERSION_COLUMNS = [
 ]
 
 /**
- * Builds the filters of the versions: their document or documents, and which of its versions.
+ * Builds the filters of the versions: their document or documents, their stream, and which of its
+ * versions.
  *
  * @param input - The step's input.
  * @returns The filters.
  */
-const buildVersionFilters = ({
-  collection,
-  document_id,
-  latest,
-  status,
-}: ListCmsVersionsInput): Record<string, unknown> => {
+const buildVersionFilters = (
+  input: ListCmsVersionsInput
+): Record<string, unknown> => {
+  const { collection, document_id, latest, status } = input
   const filters: Record<string, unknown> = { collection, document_id }
+
+  if (!input.every_locale) {
+    filters.locale = input.locale
+  }
 
   if (latest !== undefined) {
     filters.latest = latest
@@ -77,7 +94,8 @@ const buildVersionPage = ({
   limit === undefined ? {} : { take: limit, skip: offset }
 
 /**
- * Lists the live versions of a document, or of several, newest first, with the total count.
+ * Lists the live versions of a document, or of several, in one stream or in every stream, newest first,
+ * with the total count.
  *
  * Snapshots are read only when asked for, as a history page needs none. With `latest: true` it answers
  * the version the Admin edits, or none for a document saved before versions.

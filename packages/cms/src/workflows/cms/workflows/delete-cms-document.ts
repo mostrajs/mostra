@@ -29,7 +29,7 @@ export type DeleteCmsDocumentInput = {
  * Step order:
  *   1. validateCmsSingletonStep - refuses the delete in a singleton
  *   2. getCmsDocumentStep - reads the live document with its areas, or throws `NOT_FOUND`
- *   3. listCmsVersionsStep - reads its versions, in one parallelize() with step 2
+ *   3. listCmsVersionsStep - reads its versions of every stream, in one parallelize() with step 2
  *   4. prepareCmsDeleteStep - decides the soft delete of its row
  *   5. the `validate` hook - a host's handler, given the input, the collection and the stored document,
  *      refuses the delete by throwing; a no-op without one
@@ -55,6 +55,7 @@ export const deleteCmsDocumentWorkflow = createWorkflow(
       listCmsVersionsStep({
         collection: input.collection,
         document_id: input.id,
+        every_locale: true,
       })
     )
     const write = prepareCmsDeleteStep({

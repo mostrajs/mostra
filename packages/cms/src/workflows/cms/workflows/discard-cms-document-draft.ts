@@ -65,11 +65,13 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
       listCmsVersionsStep({
         collection: input.collection,
         document_id: input.id,
+        locale: null,
         latest: true,
       }),
       listCmsVersionsStep({
         collection: input.collection,
         document_id: input.id,
+        locale: null,
         status: "published",
         limit: 1,
         with_snapshot: true,
@@ -94,6 +96,7 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
     updateCmsLatestVersionStep({
       collection: input.collection,
       document_id: input.id,
+      locale: null,
       version_id: target.id,
     })
 

@@ -60,6 +60,7 @@ const [invoke, compensate] = updateCmsLatestVersionStep as unknown as [
 const INPUT: UpdateCmsLatestVersionInput = {
   collection: "post",
   document_id: "tpost_1",
+  locale: "de-DE",
   version_id: "cmsver_3",
 }
 
@@ -69,6 +70,15 @@ describe("updateCmsLatestVersionStep", () => {
 
     const response = await invoke(INPUT, { container: buildContainer(service) })
 
+    expect(service.listMostraCmsVersions).toHaveBeenCalledWith(
+      {
+        collection: "post",
+        document_id: "tpost_1",
+        locale: "de-DE",
+        latest: true,
+      },
+      { select: ["id"], take: 1 }
+    )
     expect(service.updateMostraCmsVersions.mock.calls).toEqual([
       [{ id: "cmsver_5", latest: false }],
       [{ id: "cmsver_3", latest: true }],

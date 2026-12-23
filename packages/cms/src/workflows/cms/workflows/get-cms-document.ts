@@ -49,6 +49,7 @@ export const getCmsDocumentWorkflow = createWorkflow(
       listCmsVersionsStep({
         collection: input.collection,
         document_id: input.id,
+        locale: null,
         latest: true,
         with_snapshot: true,
       })

@@ -17,6 +17,8 @@ export type CreateCmsDocumentVersionInput = {
   /** The collection's slug. */
   collection: string
   document_id: string
+  /** The version's stream: `null` for the base values and the layout of blocks, or a language's code. */
+  locale: string | null
   /** The document the version records, whole: its row, or a body over what was stored. */
   document: Record<string, unknown>
   /** What it is compared with for its changed fields: the latest snapshot, or the stored row. */
@@ -30,18 +32,20 @@ export type CreateCmsDocumentVersionInput = {
 }
 
 /**
- * Records a version of a document as its latest, then keeps the document within its version limit, and
- * returns the version with its snapshot. Other workflows run it as a step after their own writes.
+ * Records a version of a document as the latest of its stream, then keeps the stream within the version
+ * limit, and returns the version with its snapshot. Other workflows run it as a step after their own
+ * writes. The base stream and each language's stream have their own numbers and their own limit.
  *
- * A version's number counts the deleted versions too, so a document never holds more live versions than
- * the number of its newest. While that number is within the limit, nothing is read or deleted.
+ * A version's number counts the deleted versions of its stream too, so a stream never holds more live
+ * versions than the number of its newest. While that number is within the limit, nothing is read or
+ * deleted.
  *
  * Step order:
  *   1. prepareCmsVersionSnapshotStep - the snapshot of the document and the fields it changed
  *   2. getCmsVersionLimitStep - reads the version limit, in one parallelize() with step 1
- *   3. createCmsVersionStep - records it as the latest version
+ *   3. createCmsVersionStep - records it as the latest version of its stream
  *   4. when("prune-cms-old-versions"), with a version numbered over the limit: listCmsVersionsStep, which
- *      reads all of the document's versions -> prepareCmsOldVersionsStep, which picks those over the
+ *      reads every version of the stream -> prepareCmsOldVersionsStep, which picks those over the
  *      limit -> deleteCmsVersionsStep, which deletes them, the version standing if it fails
  *
  * createCmsVersionStep removes the version and gives `latest` back during compensation, and
@@ -54,6 +58,7 @@ export const createCmsDocumentVersionWorkflow = createWorkflow(
     const record = transform({ input }, ({ input }) => ({
       collection: input.collection,
       document_id: input.document_id,
+      locale: input.locale,
       status: input.status,
       change_type: input.change_type,
       restored_from: input.restored_from ?? null,
@@ -79,6 +84,7 @@ export const createCmsDocumentVersionWorkflow = createWorkflow(
       const all = listCmsVersionsStep({
         collection: record.collection,
         document_id: record.document_id,
+        locale: record.locale,
       })
       const old = prepareCmsOldVersionsStep({ versions: all.versions, limit })
 

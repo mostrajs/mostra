@@ -121,6 +121,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       listCmsVersionsStep({
         collection: request.collection,
         document_id: request.id,
+        locale: null,
         latest: true,
         with_snapshot: true,
       })
@@ -283,6 +284,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
           ({ request, stored, latest, savedRow, savedDraft }) => ({
             collection: request.collection,
             document_id: request.id,
+            locale: null,
             document: (savedRow ?? savedDraft) as Record<string, unknown>,
             previous: latest?.snapshot ?? stored,
             status: "draft" as const,

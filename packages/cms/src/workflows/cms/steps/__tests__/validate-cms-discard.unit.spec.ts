@@ -38,6 +38,7 @@ const buildVersion = (
   id: "ver_1",
   collection: "post",
   document_id: "tpost_1",
+  locale: null,
   version: 1,
   status: "published",
   change_type: "publish",

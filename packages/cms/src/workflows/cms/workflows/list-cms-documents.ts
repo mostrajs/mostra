@@ -45,11 +45,13 @@ export const listCmsDocumentsWorkflow = createWorkflow(
         listCmsVersionsStep({
           collection: input.collection,
           document_id: publishedIds,
+          locale: null,
           latest: true,
         }),
         listCmsVersionsStep({
           collection: input.collection,
           document_id: publishedIds,
+          locale: null,
           status: "published",
         }).config({ name: "list-cms-published-versions" })
       )

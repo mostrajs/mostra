@@ -4,7 +4,11 @@ import { model } from "@medusajs/framework/utils"
  * One saved state of a document of any collection: its whole content as a write body, its number, and
  * whether it is a draft or the state a publish made live.
  *
- * `latest` marks the version the Admin edits, at most one per document; `changed_fields` names what
+ * `locale` names the version's stream: `null` for the base values and the layout of blocks, or a
+ * language's code for that language's translations. Each stream has its own numbers and its own latest
+ * version, so each unique index is split in two: Postgres takes two `null` values as distinct.
+ *
+ * `latest` marks the version the Admin edits, at most one per stream; `changed_fields` names what
  * differs from the version before it; `change_type` tells the history what made the version, one of
  * `CmsVersionChangeType`, and `restored_from` the number of the version a restore brought back. As in
  * Medusa's `OrderChange`, the type is text, so a new one needs no migration.
@@ -14,6 +18,7 @@ export const MostraCmsVersion = model
     id: model.id({ prefix: "cmsver" }).primaryKey(),
     collection: model.text(),
     document_id: model.text(),
+    locale: model.text().nullable(),
     version: model.number(),
     snapshot: model.json(),
     status: model.enum(["draft", "published"]),
@@ -30,15 +35,27 @@ export const MostraCmsVersion = model
       where: { deleted_at: null },
     },
     {
-      name: "IDX_mostra_cms_version_latest",
+      name: "IDX_mostra_cms_version_latest_base",
       on: ["collection", "document_id"],
       unique: true,
-      where: "latest = true AND deleted_at IS NULL",
+      where: { latest: true, locale: null, deleted_at: null },
     },
     {
-      name: "IDX_mostra_cms_version_number",
+      name: "IDX_mostra_cms_version_latest_locale",
+      on: ["collection", "document_id", "locale"],
+      unique: true,
+      where: { latest: true, locale: { $ne: null }, deleted_at: null },
+    },
+    {
+      name: "IDX_mostra_cms_version_number_base",
       on: ["collection", "document_id", "version"],
       unique: true,
-      where: { deleted_at: null },
+      where: { locale: null, deleted_at: null },
+    },
+    {
+      name: "IDX_mostra_cms_version_number_locale",
+      on: ["collection", "document_id", "locale", "version"],
+      unique: true,
+      where: { locale: { $ne: null }, deleted_at: null },
     },
   ])

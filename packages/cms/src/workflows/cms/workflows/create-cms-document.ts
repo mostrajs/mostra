@@ -179,6 +179,7 @@ export const createCmsDocumentWorkflow = createWorkflow(
         input: transform({ request, document }, ({ request, document }) => ({
           collection: request.collection,
           document_id: document.id,
+          locale: null,
           document,
           previous: null,
           status: "draft" as const,
