@@ -4,7 +4,7 @@ import {
   listStoredBlocks,
   listAreaRows,
   prepareManyToManyWrite,
-  type DocumentWrite,
+  type RowCalls,
 } from "../../../lib/document"
 import { formatGeneratedMethodName } from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
@@ -15,7 +15,7 @@ export type UpdateCmsDocumentContentInput = {
   /** The collection's slug. */
   collection: string
   /** The update calls of the write. */
-  update: DocumentWrite["update"]
+  update: RowCalls
   /**
    * The document as `get-cms-document` read it before the save, with its areas, whose values the
    * compensation writes back.
@@ -24,7 +24,7 @@ export type UpdateCmsDocumentContentInput = {
 }
 
 /** What the compensation writes back: per model, each updated row with the stored values of its columns. */
-type StoredRows = DocumentWrite["update"]
+type StoredRows = RowCalls
 
 type Write = (data: unknown) => Promise<unknown>
 
@@ -84,7 +84,7 @@ const listStoredRows = (
   registry: Registry,
   collection: RegistryCollection,
   stored: Record<string, unknown>,
-  calls: DocumentWrite["update"]
+  calls: RowCalls
 ): StoredRows => {
   const storedRows = buildStoredRowMap(registry, collection, stored)
 

@@ -6,7 +6,7 @@ import {
   type CreateCmsDocumentContentInput,
   createCmsDocumentContentStep,
 } from "../create-cms-document-content"
-import type { DocumentWrite } from "../../../../lib/document/admin-shared/types/document-write"
+import type { RowCalls } from "../../../../lib/document/admin-shared/types/document-write"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -97,7 +97,7 @@ const catchFailure = async (call: Promise<unknown>) => {
   throw new Error("Expected the call to fail")
 }
 
-const CREATE: DocumentWrite["create"] = [
+const CREATE: RowCalls = [
   {
     key: "TestPost",
     rows: [{ id: "tpost_1", title: "Soup", notes: "Simmer" }],

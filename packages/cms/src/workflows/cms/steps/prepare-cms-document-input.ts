@@ -2,6 +2,7 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { addDefaultValues, splitDocumentAreas } from "../../../lib/document"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
+import type { RegistryCollection } from "../../../lib/collection"
 import type { RegistryField } from "../../../lib/field"
 import { buildSlug } from "../utils/build-slug"
 import { formatFreeValue } from "../utils/format-free-value"
@@ -52,22 +53,52 @@ const isSlugToFill = (
 }
 
 /**
- * Readies a document's values for validation and writing, for a new document or an edit.
+ * Fills each empty slug field from its source column, the body's or else the stored one, through the
+ * field's `serverTransform`, as `isSlugToFill` decides which. A slug gets the first free form of
+ * `formatFreeValue` and stays empty when the source gives none.
  *
- * A new document gets every field it leaves out: the config's `defaultValue`, `false` for a switch, or
- * `null`. So does each new block, in a stored document too. An edit adds nothing to the fields it leaves
- * out, and a value that is sent stays, `null` included.
+ * @param collection - The document's collection.
+ * @param values - The document's values, which it fills.
+ * @param stored - The document as stored, or nothing for a new one.
+ * @param taken - The unique values live documents hold.
+ * @returns The names of the slugs it filled.
+ */
+const fillSlugs = (
+  collection: RegistryCollection,
+  values: Record<string, unknown>,
+  stored: Record<string, unknown> | undefined,
+  taken: TakenValues
+): string[] => {
+  const filledSlugs: string[] = []
+
+  for (const field of collection.fields) {
+    if (!isSlugToFill(field, values, stored)) {
+      continue
+    }
+
+    const slug = buildSlug(collection, field, { ...stored, ...values })
+
+    if (slug) {
+      values[field.name] = formatFreeValue(slug, taken[field.name] ?? [])
+      filledSlugs.push(field.name)
+    }
+  }
+
+  return filledSlugs
+}
+
+/**
+ * Readies a document's values for validation and writing, for a new document or an edit, in this order:
  *
- * Then each empty slug field is filled from its source column through the field's `serverTransform`. It gets
- * the first of `<slug>`, `<slug>-2`, `<slug>-3` that `taken` does not hold. It stays empty when the source
- * gives no slug. The validation after this step checks a built slug against the slug format too. A submitted
- * slug is kept as it is. On an edit, a slug the body sends empty is filled from the body's source or else the
- * stored one. So is a slug it leaves out while it is stored empty. A stored slug the body leaves out stays as
- * stored. The names of the filled slugs are returned as `filled_slugs`.
- *
- * Authorship comes from the actor and is kept apart from the values, which hold only what the editor may
- * write. A new document gets `mostra_created_by` and `mostra_updated_by`, an edit `mostra_updated_by` alone.
- * The areas the body holds are kept apart too, as they are written to their own rows.
+ * 1. A new document gets every field it leaves out: the config's `defaultValue`, `false` for a switch, or
+ *    `null`. So does each new block, in a stored document too. An edit adds nothing to the fields it
+ *    leaves out, and a value that is sent stays, `null` included.
+ * 2. The areas the body holds are kept apart from the values, as they are written to their own rows.
+ * 3. `fillSlugs` fills the empty slugs, and their names are returned as `filled_slugs`. The validation
+ *    after this step checks a built slug against the slug format too.
+ * 4. Authorship comes from the actor and is kept apart from the values, which hold only what the editor
+ *    may write. A new document gets `mostra_created_by` and `mostra_updated_by`, an edit
+ *    `mostra_updated_by` alone.
  */
 export const prepareCmsDocumentInputStep = createStep(
   "prepare-cms-document-input",
@@ -81,23 +112,7 @@ export const prepareCmsDocumentInputStep = createStep(
       input.stored
     )
     const { values, areas } = splitDocumentAreas(collection, document)
-    const filledSlugs: string[] = []
-
-    for (const field of collection.fields) {
-      if (!isSlugToFill(field, values, input.stored)) {
-        continue
-      }
-
-      const slug = buildSlug(collection, field, { ...input.stored, ...values })
-
-      if (slug) {
-        values[field.name] = formatFreeValue(
-          slug,
-          input.taken[field.name] ?? []
-        )
-        filledSlugs.push(field.name)
-      }
-    }
+    const filledSlugs = fillSlugs(collection, values, input.stored, input.taken)
 
     const output: PrepareCmsDocumentInputOutput = {
       values,

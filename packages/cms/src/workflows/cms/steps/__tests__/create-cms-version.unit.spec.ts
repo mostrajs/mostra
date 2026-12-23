@@ -1,5 +1,7 @@
 import { CMS_MODULE } from "../../../../modules/cms"
-import type { CreateCmsVersionInput } from "../../../../modules/cms/service"
+import CmsModuleService, {
+  type CreateCmsVersionInput,
+} from "../../../../modules/cms/service"
 import { createCmsVersionStep } from "../create-cms-version"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
@@ -18,7 +20,8 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 type CreatedVersion = { id: string; previous_latest_id: string | null }
 
 /**
- * Builds the `cms` service, whose document has the given latest version.
+ * Builds the `cms` service, whose document has the given latest version. Its own methods run as they
+ * are, over the generated methods it mocks.
  *
  * @param latestId - The id of the version that is latest now, if any.
  * @returns The service.
@@ -35,6 +38,8 @@ const createCmsService = (latestId?: string) => ({
   })),
   deleteMostraCmsVersions: jest.fn(async () => undefined),
   updateMostraCmsVersions: jest.fn(async () => undefined),
+  findLatestVersionId: CmsModuleService.prototype.findLatestVersionId,
+  updateLatestVersion: CmsModuleService.prototype.updateLatestVersion,
 })
 
 /**

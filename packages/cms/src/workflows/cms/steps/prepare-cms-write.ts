@@ -54,11 +54,14 @@ export const prepareCmsWriteStep = createStep(
       values.mostra_published_at = now
     }
 
-    return new StepResponse<DocumentWrite>(
-      prepareDocumentWrite(registry, collection, documentId, input.stored, {
-        ...input.document,
-        values,
-      })
+    const write = prepareDocumentWrite(
+      registry,
+      collection,
+      documentId,
+      input.stored,
+      { ...input.document, values }
     )
+
+    return new StepResponse<DocumentWrite>(write)
   }
 )

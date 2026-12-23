@@ -23,6 +23,15 @@ type InjectedDependencies = {
 }
 
 /** A new version of a document; its number and `latest` are the service's to set. */
+/** One stream of a document's versions: the base, or one language. */
+export type CmsVersionStream = Pick<
+  CreateCmsVersionInput,
+  "collection" | "document_id" | "locale"
+>
+
+/** A move of a stream's `latest` flag: the version that loses it and the one that gets it. */
+export type CmsLatestVersionMove = { from: string | null; to: string | null }
+
 export type CreateCmsVersionInput = {
   /** The collection's slug. */
   collection: string
@@ -130,6 +139,43 @@ export default class CmsModuleService extends MedusaService({
     }
 
     return new media.resolve(container, media.options)
+  }
+
+  /**
+   * Finds the id of a stream's latest live version.
+   *
+   * @param stream - The document's stream.
+   * @returns The id, or `null` for a stream without versions.
+   */
+  async findLatestVersionId({
+    collection,
+    document_id,
+    locale,
+  }: CmsVersionStream): Promise<string | null> {
+    // The stream's keys alone, as a caller may pass a whole version input.
+    const [latest] = await this.listMostraCmsVersions(
+      { collection, document_id, locale, latest: true },
+      { select: ["id"], take: 1 }
+    )
+
+    return latest?.id ?? null
+  }
+
+  /**
+   * Moves a stream's `latest` flag: takes it from one version, then gives it to another. Two calls, as
+   * the unique index allows one latest version at a time and one call's updates come in no set order.
+   * Each call is its own transaction.
+   *
+   * @param move - The version that loses the flag and the one that gets it; `null` skips that side.
+   */
+  async updateLatestVersion({ from, to }: CmsLatestVersionMove): Promise<void> {
+    if (from) {
+      await this.updateMostraCmsVersions({ id: from, latest: false })
+    }
+
+    if (to) {
+      await this.updateMostraCmsVersions({ id: to, latest: true })
+    }
   }
 
   /**

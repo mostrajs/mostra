@@ -1,6 +1,9 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { CMS_MODULE } from "../../../modules/cms"
-import type CmsModuleService from "../../../modules/cms/service"
+import type {
+  CmsLatestVersionMove,
+  default as CmsModuleService,
+} from "../../../modules/cms/service"
 
 export type UpdateCmsLatestVersionInput = {
   /** The collection's slug. */
@@ -11,9 +14,6 @@ export type UpdateCmsLatestVersionInput = {
   /** The version to make latest. */
   version_id: string
 }
-
-/** What the compensation moves back: the version made latest, and the one that was. */
-type MovedLatest = { from: string | null; to: string }
 
 /**
  * Makes another version of a document's stream its latest, as a discard does.
@@ -27,45 +27,28 @@ export const updateCmsLatestVersionStep = createStep(
   "update-cms-latest-version",
   async (input: UpdateCmsLatestVersionInput, { container }) => {
     const service = container.resolve<CmsModuleService>(CMS_MODULE)
-    const [current] = await service.listMostraCmsVersions(
-      {
-        collection: input.collection,
-        document_id: input.document_id,
-        locale: input.locale,
-        latest: true,
-      },
-      { select: ["id"], take: 1 }
-    )
+    const currentId = await service.findLatestVersionId(input)
 
-    if (current?.id === input.version_id) {
-      return new StepResponse<void, MovedLatest | null>(undefined, null)
+    if (currentId === input.version_id) {
+      return new StepResponse<void, CmsLatestVersionMove | null>(
+        undefined,
+        null
+      )
     }
 
-    if (current) {
-      await service.updateMostraCmsVersions({ id: current.id, latest: false })
-    }
+    const move = { from: currentId, to: input.version_id }
 
-    await service.updateMostraCmsVersions({
-      id: input.version_id,
-      latest: true,
-    })
+    await service.updateLatestVersion(move)
 
-    return new StepResponse<void, MovedLatest | null>(undefined, {
-      from: current?.id ?? null,
-      to: input.version_id,
-    })
+    return new StepResponse<void, CmsLatestVersionMove | null>(undefined, move)
   },
-  async (moved: MovedLatest | null | undefined, { container }) => {
-    if (!moved) {
+  async (move: CmsLatestVersionMove | null | undefined, { container }) => {
+    if (!move) {
       return
     }
 
     const service = container.resolve<CmsModuleService>(CMS_MODULE)
 
-    await service.updateMostraCmsVersions({ id: moved.to, latest: false })
-
-    if (moved.from) {
-      await service.updateMostraCmsVersions({ id: moved.from, latest: true })
-    }
+    await service.updateLatestVersion({ from: move.to, to: move.from })
   }
 )

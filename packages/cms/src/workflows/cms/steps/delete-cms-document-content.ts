@@ -5,8 +5,8 @@ import {
   formatAreaBlockPath,
   listLiveRows,
   listRevivedRows,
-  type DocumentWrite,
   type RowIds,
+  listModelIds,
 } from "../../../lib/document"
 import { formatEntityName, formatGeneratedMethodName } from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
@@ -19,11 +19,14 @@ export type DeleteCmsDocumentContentInput = {
   /** The id of the document the rows belong to. */
   id: string
   /** The delete calls of the write. */
-  delete: DocumentWrite["delete"]
+  delete: RowIds
 }
 
 /** What the compensation restores: the ids this run deleted, and the rows live before it. */
 type DeletedRows = { deleted: RowIds; live: RowIds }
+
+/** What a write that deletes nothing hands its compensation: nothing to restore. */
+const NOTHING_DELETED: DeletedRows = { deleted: [], live: [] }
 
 type Write = (ids: string[]) => Promise<Record<string, string[]> | void>
 
@@ -72,10 +75,7 @@ export const deleteCmsDocumentContentStep = createStep(
   "delete-cms-document-content",
   async (input: DeleteCmsDocumentContentInput, { container }) => {
     if (!input.delete.length) {
-      return new StepResponse<string[], DeletedRows>([], {
-        deleted: [],
-        live: [],
-      })
+      return new StepResponse<string[], DeletedRows>([], NOTHING_DELETED)
     }
 
     const cms = container.resolve<CmsModuleService>(CMS_MODULE)
@@ -84,6 +84,7 @@ export const deleteCmsDocumentContentStep = createStep(
     const entity = formatEntityName(collection.key)
     const fields = listIdFields(registry, collection)
 
+    // The live rows are read before the delete, for the compensation and the translations.
     const { data } = await container
       .resolve(ContainerRegistrationKeys.QUERY)
       .graph({ entity, fields, filters: { id: input.id } })
@@ -104,7 +105,7 @@ export const deleteCmsDocumentContentStep = createStep(
       }
     }
 
-    const liveIds = live.flatMap(({ ids }) => ids)
+    const liveIds = listModelIds(live)
 
     return new StepResponse<string[], DeletedRows>(liveIds, {
       deleted: input.delete,

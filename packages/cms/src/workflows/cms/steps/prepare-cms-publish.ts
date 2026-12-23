@@ -42,14 +42,14 @@ export const prepareCmsPublishStep = createStep(
       mostra_published_at: new Date(),
     }
 
-    return new StepResponse<DocumentWrite>(
-      prepareDocumentWrite(
-        registry,
-        collection,
-        input.stored.id,
-        input.stored,
-        { values: publishedValues, areas }
-      )
+    const write = prepareDocumentWrite(
+      registry,
+      collection,
+      input.stored.id,
+      input.stored,
+      { values: publishedValues, areas }
     )
+
+    return new StepResponse<DocumentWrite>(write)
   }
 )

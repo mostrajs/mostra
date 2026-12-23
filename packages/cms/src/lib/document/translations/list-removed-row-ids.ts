@@ -19,9 +19,11 @@ export const listRemovedRowIds = (
   before: Record<string, unknown>,
   after: Record<string, unknown>
 ): string[] => {
-  const kept = new Set(listRowIds(registry, collection, after))
+  const kept = new Set(listDocumentRowIds(registry, collection, after))
 
-  return listRowIds(registry, collection, before).filter((id) => !kept.has(id))
+  return listDocumentRowIds(registry, collection, before).filter(
+    (id) => !kept.has(id)
+  )
 }
 
 /**
@@ -32,7 +34,7 @@ export const listRemovedRowIds = (
  * @param document - The document with its blocks.
  * @returns The ids.
  */
-const listRowIds = (
+const listDocumentRowIds = (
   registry: Registry,
   collection: RegistryCollection,
   document: Record<string, unknown>
