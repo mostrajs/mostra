@@ -37,6 +37,7 @@ import {
   type DocumentUpdatedEventData,
   isSavedToRow,
 } from "../../../lib/document"
+import { prepareSaveMode } from "../utils/prepare-save-mode"
 
 export type UpdateCmsDocumentInput = {
   /** The collection's slug. */
@@ -115,6 +116,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       change_type: input.change_type ?? "save",
       restored_from: input.restored_from ?? null,
     }))
+    const body = transform({ input }, ({ input }) => input.document)
     const options = getCmsCollectionStep({ collection: request.collection })
     const stored = getCmsDocumentStep({
       collection: request.collection,
@@ -141,9 +143,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       document: stored,
     })
 
-    const submitted = transform({ input }, ({ input }) =>
-      Object.keys(input.document)
-    )
+    const submitted = transform({ body }, ({ body }) => Object.keys(body))
 
     const savedRow = when(
       "save-cms-draft",
@@ -151,9 +151,9 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       ({ stored, options }) => isSavedToRow(options.drafts, stored)
     ).then(() => {
       // An empty slug is built from the source the document will have, sent or stored.
-      const current = transform({ input, stored }, ({ input, stored }) => ({
+      const current = transform({ body, stored }, ({ body, stored }) => ({
         ...stored,
-        ...input.document,
+        ...body,
       }))
       const taken = listCmsTakenValuesStep({
         collection: request.collection,
@@ -163,7 +163,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       const prepared = prepareCmsDocumentInputStep({
         collection: request.collection,
         actor_id: request.actor_id,
-        document: input.document,
+        document: body,
         taken,
         stored,
       })
@@ -189,6 +189,9 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         filled_slugs: prepared.filled_slugs,
         taken,
         stored,
+        mode: transform({ options }, ({ options }) =>
+          prepareSaveMode(options.drafts)
+        ),
         media,
         related,
       })
@@ -250,7 +253,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       const prepared = prepareCmsDocumentInputStep({
         collection: request.collection,
         actor_id: request.actor_id,
-        document: input.document,
+        document: body,
         taken: {},
         stored: base,
       }).config({ name: "prepare-cms-draft-input" })

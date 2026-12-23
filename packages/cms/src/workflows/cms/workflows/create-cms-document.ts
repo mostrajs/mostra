@@ -31,6 +31,7 @@ import {
   DocumentEvents,
   type DocumentCreatedEventData,
 } from "../../../lib/document"
+import { prepareSaveMode } from "../utils/prepare-save-mode"
 
 export type CreateCmsDocumentInput = {
   /** The collection's slug. */
@@ -85,6 +86,8 @@ export const createCmsDocumentWorkflow = createWorkflow(
       collection: input.collection,
       actor_id: input.actor_id,
     }))
+    const body = transform({ input }, ({ input }) => input.document)
+    const submitted = transform({ body }, ({ body }) => Object.keys(body))
     const options = getCmsCollectionStep({ collection: request.collection })
 
     when(
@@ -107,12 +110,12 @@ export const createCmsDocumentWorkflow = createWorkflow(
 
     const taken = listCmsTakenValuesStep({
       collection: request.collection,
-      document: input.document,
+      document: body,
     })
     const prepared = prepareCmsDocumentInputStep({
       collection: request.collection,
       actor_id: request.actor_id,
-      document: input.document,
+      document: body,
       taken,
     })
 
@@ -133,11 +136,12 @@ export const createCmsDocumentWorkflow = createWorkflow(
       collection: request.collection,
       document: prepared.values,
       areas: prepared.areas,
-      submitted: transform({ input }, ({ input }) =>
-        Object.keys(input.document)
-      ),
+      submitted,
       filled_slugs: prepared.filled_slugs,
       taken,
+      mode: transform({ options }, ({ options }) =>
+        prepareSaveMode(options.drafts)
+      ),
       media,
       related,
     })

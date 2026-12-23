@@ -16,6 +16,7 @@ import { validateCmsDocumentStep } from "../steps/validate-cms-document"
 import { buildPreparedContent } from "../utils/build-prepared-content"
 import type { TakenValues } from "../types/taken-values"
 import { buildEditedDocument, isSavedToRow } from "../../../lib/document"
+import { prepareSaveMode } from "../utils/prepare-save-mode"
 
 export type ValidateCmsDocumentWorkflowInput = {
   /** The collection's slug. */
@@ -69,6 +70,7 @@ export const validateCmsDocumentWorkflow = createWorkflow(
       actor_id: input.actor_id,
       id: input.id,
     }))
+    const body = transform({ input }, ({ input }) => input.document)
     const options = getCmsCollectionStep({ collection: request.collection })
     const row = when(
       "get-cms-edited-document",
@@ -102,9 +104,9 @@ export const validateCmsDocumentWorkflow = createWorkflow(
       ({ row, options }) => isSavedToRow(options.drafts, row)
     ).then(() => {
       // An empty slug is built from the source the document will have, sent or stored.
-      const current = transform({ input, stored }, ({ input, stored }) => ({
+      const current = transform({ body, stored }, ({ body, stored }) => ({
         ...stored,
-        ...input.document,
+        ...body,
       }))
 
       return listCmsTakenValuesStep({
@@ -120,7 +122,7 @@ export const validateCmsDocumentWorkflow = createWorkflow(
     const prepared = prepareCmsDocumentInputStep({
       collection: request.collection,
       actor_id: request.actor_id,
-      document: input.document,
+      document: body,
       taken,
       stored,
     })
@@ -140,14 +142,12 @@ export const validateCmsDocumentWorkflow = createWorkflow(
       collection: request.collection,
       document: prepared.values,
       areas: prepared.areas,
-      submitted: transform({ input }, ({ input }) =>
-        Object.keys(input.document)
-      ),
+      submitted: transform({ body }, ({ body }) => Object.keys(body)),
       filled_slugs: prepared.filled_slugs,
       taken,
       stored,
       mode: transform({ options }, ({ options }) =>
-        options.drafts ? ("shape" as const) : undefined
+        prepareSaveMode(options.drafts)
       ),
       report: true,
       media,

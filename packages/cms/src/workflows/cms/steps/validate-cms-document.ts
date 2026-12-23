@@ -13,7 +13,6 @@ import {
   listDocumentBlocks,
   pickKeys,
   isStoredBlock,
-  isPublishedRow,
   type DocumentShape,
   type PlacedBlock,
   type DocumentError,
@@ -53,11 +52,10 @@ export type ValidateCmsDocumentInput = {
   /** The document as stored, when an existing one is edited; the values are checked over it. */
   stored?: Record<string, unknown>
   /**
-   * `publish` for a publish, which requires the fields a publish needs; left out, `publish` for a
-   * published document or any document of a collection without drafts, and `shape` otherwise, so a
-   * live document keeps what a publish required.
+   * `publish` for a write that goes live, which requires the fields a publish needs, and `shape` for a
+   * draft. The caller decides it, as `prepareSaveMode` does for a save.
    */
-  mode?: DocumentSchemaMode
+  mode: DocumentSchemaMode
   /** Return the problems instead of throwing, for a workflow that only reports them. */
   report?: boolean
   /**
@@ -103,25 +101,6 @@ const buildCheckedDocument = (
     ...parseRichTextFields(pickKeys(stored, names), richTextFields),
     ...body,
   }
-}
-
-/**
- * Fills in the mode of the check when the caller gives none. A write that goes live is checked as a publish:
- * any write in a collection without drafts, a create included, and a save of a published document.
- *
- * @param collection - The document's collection.
- * @param input - The step's input.
- * @returns The mode.
- */
-const prepareMode = (
-  { drafts }: RegistryCollection,
-  { mode, stored }: ValidateCmsDocumentInput
-): DocumentSchemaMode => {
-  if (mode) {
-    return mode
-  }
-
-  return !drafts || isPublishedRow(stored) ? "publish" : "shape"
 }
 
 /**
@@ -356,10 +335,10 @@ const findUnsentAreaErrors = (
  *
  * On an edit the body may leave fields out, so the document is checked as it will be after the write:
  * the stored values of its editable fields, a rich text parsed into its document, with the submitted ones
- * over them. A published document is checked with the `publish` schema, and so is a publish and any write in
- * a collection without drafts. The areas the body holds are checked with the registry's blocks, and a block
- * of a type its area does not allow passes only as a stored block of that area. A block id the body holds
- * more than once, at any depth, is refused at each repeat.
+ * over them. It is checked with the schema of the `mode` the caller passes. The areas the body holds are
+ * checked with the registry's blocks, and a block of a type its area does not allow passes only as a
+ * stored block of that area. A block id the body holds more than once, at any depth, is refused at each
+ * repeat.
  *
  * A media value the body sends is refused when the provider found no record for it, and a
  * relationship's id when it names no live document of its target; one the body leaves out is not
@@ -379,7 +358,7 @@ export const validateCmsDocumentStep = createStep(
     const { stored } = input
     const body = { ...input.document, ...input.areas }
     const document = buildCheckedDocument(collection, body, stored)
-    const mode = prepareMode(collection, input)
+    const { mode } = input
     const names = listNamesToCheck(collection, input)
 
     const shapeErrors = findDocumentErrors(registry, collection, document, {

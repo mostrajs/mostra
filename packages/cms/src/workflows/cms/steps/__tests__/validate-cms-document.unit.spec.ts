@@ -13,6 +13,7 @@ import type { Config } from "../../../../lib/config/types/config"
 import type { LayoutTabConfig } from "../../../../lib/config/admin-shared/types/layout"
 import type { DocumentError } from "../../../../lib/document/admin-shared/types/document-errors"
 import type { TakenValues } from "../../types/taken-values"
+import { prepareSaveMode } from "../../utils/prepare-save-mode"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -71,7 +72,7 @@ const invokeStep = async (
  * @param config - The CMS config, or the test config when left out.
  * @param report - Whether the step returns the problems instead of throwing.
  * @param stored - The stored document, for an edit.
- * @param mode - The schema's mode, when the caller sets it.
+ * @param mode - The schema's mode; `shape` by default.
  * @param areas - The areas the body holds.
  * @param collection - The collection's slug; the posts by default.
  * @returns What the step resolves to.
@@ -82,7 +83,7 @@ const runStep = async (
   config?: Config,
   report?: boolean,
   stored?: Record<string, unknown>,
-  mode?: "shape" | "publish",
+  mode: "shape" | "publish" = "shape",
   areas?: ValidateCmsDocumentInput["areas"],
   collection = "post"
 ) =>
@@ -100,7 +101,7 @@ describe("validateCmsDocumentStep", () => {
         undefined,
         undefined,
         undefined,
-        undefined,
+        "publish",
         undefined,
         "post_tag"
       )
@@ -118,7 +119,7 @@ describe("validateCmsDocumentStep", () => {
         undefined,
         undefined,
         { id: "tptag_1", name: "Spicy", mostra_status: "draft" },
-        undefined,
+        "publish",
         undefined,
         "post_tag"
       )
@@ -297,7 +298,7 @@ describe("validateCmsDocumentStep", () => {
     })
   })
 
-  it("requires the fields a publish needs on a save of a published document", async () => {
+  it("requires the fields a publish needs in publish mode, and not in shape mode", async () => {
     const stored = {
       id: "tpost_1",
       mostra_status: "published",
@@ -306,13 +307,10 @@ describe("validateCmsDocumentStep", () => {
     }
 
     await expect(
-      runStep({ title: null }, {}, undefined, false, stored)
+      runStep({ title: null }, {}, undefined, false, stored, "publish")
     ).rejects.toMatchObject({ message: "title: Required" })
     await expect(
-      runStep({ title: null }, {}, undefined, false, {
-        ...stored,
-        mostra_status: "draft",
-      })
+      runStep({ title: null }, {}, undefined, false, stored, "shape")
     ).resolves.toMatchObject({ output: { errors: [] } })
   })
 
@@ -592,6 +590,7 @@ describe("validateCmsDocumentStep, on media", () => {
       {
         collection: "post",
         taken: {},
+        mode: "shape",
         ...input,
         media: {
           placement: buildReadPlacement(registry, registry.collections.post),
@@ -665,6 +664,7 @@ describe("validateCmsDocumentStep, on relationships", () => {
       {
         collection: "site_settings",
         taken: {},
+        mode: "publish",
         submitted: Object.keys(input.document),
         stored: { id: "tsset_1", announcement: "Free delivery" },
         ...input,
@@ -716,7 +716,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     Partial<ValidateCmsDocumentInput>
 
   /**
-   * Runs the step as a save does, with the names the body holds.
+   * Runs the step as a save does, with the names the body holds and the mode of a save in the collection.
    *
    * @param collection - The collection's slug.
    * @param config - The CMS config, its registry built for this run.
@@ -728,12 +728,14 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     config: Config,
     input: ScopeInput
   ): Promise<string[]> => {
+    const { drafts } = prepareRegistry(config).collections[collection]
     const { output } = await invokeStep(
       {
         collection,
         taken: {},
         submitted: Object.keys({ ...input.document, ...input.areas }),
         report: true,
+        mode: prepareSaveMode(drafts),
         ...input,
       },
       config
