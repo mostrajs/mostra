@@ -79,7 +79,7 @@ const NO_TAKEN_VALUES: TakenValues = {}
  *
  * Step order:
  *   1. getCmsCollectionStep - reads whether the collection has drafts
- *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`
+ *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`, in one parallelize() with step 1
  *   3. when("get-cms-base-version"), with drafts: findCmsLatestVersionStep - reads the latest version with
  *      its snapshot
  *   4. validateCmsBaseVersionStep - refuses a save from a version that is no longer the latest
@@ -129,11 +129,10 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       restored_from: input.restored_from ?? null,
     }))
     const body = transform({ input }, ({ input }) => input.document)
-    const options = getCmsCollectionStep({ collection: request.collection })
-    const stored = getCmsDocumentStep({
-      collection: request.collection,
-      id: request.id,
-    })
+    const [options, stored] = parallelize(
+      getCmsCollectionStep({ collection: request.collection }),
+      getCmsDocumentStep({ collection: request.collection, id: request.id })
+    )
     const latest = when(
       "get-cms-base-version",
       { options },

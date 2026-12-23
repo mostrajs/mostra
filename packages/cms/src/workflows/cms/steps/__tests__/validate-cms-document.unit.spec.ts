@@ -420,6 +420,29 @@ describe("validateCmsDocumentStep", () => {
       })
     })
 
+    it("refuses a stored block moved into a new block's area of the document area's name", async () => {
+      const config = buildTestConfig()
+      const cardGrid = config.blocks!.find(({ slug }) => slug === "card_grid")!
+
+      // The card grid's area takes the name of the document's, and allows no image with text.
+      cardGrid.areas = { sections: cardGrid.areas!.items }
+
+      await expect(
+        runStep({}, {}, config, false, stored, "shape", {
+          sections: [
+            {
+              mostra_block_type: "card_grid",
+              title: "New",
+              sections: [{ id: "timgtx_1", mostra_block_type: "image_text" }],
+            },
+          ],
+        })
+      ).rejects.toMatchObject({
+        type: "invalid_data",
+        message: "sections.0.sections.0: This block type is not allowed here",
+      })
+    })
+
     it("refuses a block id the body sends twice, at the repeat", async () => {
       await expect(
         runStep({}, {}, undefined, false, stored, undefined, {

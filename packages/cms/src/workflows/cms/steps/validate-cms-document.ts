@@ -106,17 +106,23 @@ const buildCheckedDocument = (
 
 /**
  * Tells whether two blocks have the same place: the area of the same name, in the document itself or in the
- * same block.
+ * same stored block. A new block's area is no stored place, though its parent has no id, as the document
+ * has none, and an area of the document and one of a block type may share a name.
  *
  * @param placed - A block with its place.
  * @param other - Another one.
  * @returns Whether the place is the same.
  */
 const hasSamePlace = (placed: PlacedBlock, other: PlacedBlock): boolean => {
-  const parentId = placed.parent?.id ?? null
-  const otherParentId = other.parent?.id ?? null
+  if (placed.area.name !== other.area.name) {
+    return false
+  }
 
-  return placed.area.name === other.area.name && parentId === otherParentId
+  if (placed.parent && placed.parent.id === undefined) {
+    return false
+  }
+
+  return (placed.parent?.id ?? null) === (other.parent?.id ?? null)
 }
 
 /**

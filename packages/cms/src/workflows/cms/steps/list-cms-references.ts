@@ -6,7 +6,7 @@ import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { RegistryCollection } from "../../../lib/collection"
 import type { Registry } from "../../../lib/registry"
-import type { Reference } from "../types/reference"
+import type { DocumentReference } from "../types/document-reference"
 
 export type ListCmsReferencesInput = {
   /** The slug of the collection the document belongs to. */
@@ -71,7 +71,7 @@ const listSourceReferences = async (
   query: Pick<RemoteQueryFunction, "graph">,
   source: ReferenceSource,
   input: ListCmsReferencesInput
-): Promise<Reference[]> => {
+): Promise<DocumentReference[]> => {
   const { collection, field } = source
   const { data } = await query.graph({
     entity: formatEntityName(collection.key),
@@ -102,6 +102,6 @@ export const listCmsReferencesStep = createStep(
       sources.map((source) => listSourceReferences(query, source, input))
     )
 
-    return new StepResponse<Reference[]>(references.flat())
+    return new StepResponse<DocumentReference[]>(references.flat())
   }
 )

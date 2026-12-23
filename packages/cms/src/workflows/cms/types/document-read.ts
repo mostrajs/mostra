@@ -6,9 +6,9 @@ export type CmsDocumentReadOptions = {
    */
   cache?: boolean
   /**
-   * The language of a store's read, as Medusa normalizes it: Query lays the translations in it over the base
-   * values of the document, its blocks and its related documents. The Admin and a write leave it out and
-   * read the base values.
+   * The language of a store's read, in any case: `buildDocumentGraphOptions` spells it as Medusa does. Query
+   * lays the translations in it over the base values of the document, its blocks and its related documents.
+   * The Admin and a write leave it out and read the base values.
    */
   locale?: string
   /**

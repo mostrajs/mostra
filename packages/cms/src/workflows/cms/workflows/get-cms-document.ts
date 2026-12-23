@@ -1,5 +1,6 @@
 import {
   createWorkflow,
+  parallelize,
   transform,
   when,
   WorkflowResponse,
@@ -28,7 +29,8 @@ export type GetCmsDocumentWorkflowInput = {
  *
  * Step order:
  *   1. getCmsCollectionStep - reads whether the collection has drafts
- *   2. getCmsDocumentStep - reads the live document, or throws `NOT_FOUND`
+ *   2. getCmsDocumentStep - reads the live document, or throws `NOT_FOUND`, in one parallelize() with
+ *      step 1
  *   3. when("get-cms-read-version"), with drafts: findCmsLatestVersionStep - reads its latest version with
  *      the snapshot, if it has one
  *   4. listCmsDocumentMediaStep - reads the media records the row and the snapshot name, which the read
@@ -39,8 +41,10 @@ export type GetCmsDocumentWorkflowInput = {
 export const getCmsDocumentWorkflow = createWorkflow(
   "get-cms-document",
   (input: GetCmsDocumentWorkflowInput) => {
-    const options = getCmsCollectionStep({ collection: input.collection })
-    const document = getCmsDocumentStep(input)
+    const [options, document] = parallelize(
+      getCmsCollectionStep({ collection: input.collection }),
+      getCmsDocumentStep(input)
+    )
     const latest = when(
       "get-cms-read-version",
       { options },
