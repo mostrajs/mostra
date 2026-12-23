@@ -30,6 +30,7 @@ import type {
   ManagerFormFieldConfig,
   ManagerFormFieldType,
 } from "../types/field-config"
+import { FieldRequired } from "../../../../shared/field/constants/field-required"
 
 export type ManagerFormFieldProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>
@@ -132,14 +133,14 @@ export const ManagerFormField = <TValues extends FieldValues>({
               // The toolkit's own mark, from its translations, in the slot of the dashboard's
               // "(Optional)"; a field required at every save has none.
               icon={
-                config.required !== "always" && (
+                config.required !== FieldRequired.ALWAYS && (
                   <Text
                     size="small"
                     leading="compact"
                     className="text-ui-fg-muted"
                   >
                     {t(
-                      config.required === "publish"
+                      config.required === FieldRequired.PUBLISH
                         ? "requiredToPublish"
                         : "optional"
                     )}

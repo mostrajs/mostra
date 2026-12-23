@@ -3,6 +3,7 @@ import {
   type ValidateCmsLocalePublishInput,
   validateCmsLocalePublishStep,
 } from "../validate-cms-locale-publish"
+import { DocumentStatus } from "../../../../lib/collection"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -22,7 +23,7 @@ describe("validateCmsLocalePublishStep", () => {
     await expect(
       invoke({
         locale: "de-DE",
-        latest: { version: 2, status: "draft", created_by: null },
+        latest: { version: 2, status: DocumentStatus.DRAFT, created_by: null },
       })
     ).resolves.toBeDefined()
   })
@@ -30,7 +31,7 @@ describe("validateCmsLocalePublishStep", () => {
   it.each([
     [
       "a published latest version",
-      { version: 2, status: "published" as const, created_by: null },
+      { version: 2, status: DocumentStatus.PUBLISHED, created_by: null },
     ],
     ["no version", undefined],
   ])("refuses %s", async (_case, latest) => {

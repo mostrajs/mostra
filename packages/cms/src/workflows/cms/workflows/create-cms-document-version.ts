@@ -13,7 +13,8 @@ import { prepareCmsOldVersionsStep } from "../steps/prepare-cms-old-versions"
 import { prepareCmsVersionSnapshotStep } from "../steps/prepare-cms-version-snapshot"
 import type { PrepareCmsVersionSnapshotOutput } from "../types/version-snapshot"
 import { buildTranslationSnapshot } from "../utils/build-translation-snapshot"
-import { buildDraftFields, type DocumentStatus } from "../../../lib/document"
+import type { DocumentStatus } from "../../../lib/collection"
+import { buildDraftFields } from "../../../lib/document"
 
 export type CreateCmsDocumentVersionWorkflowInput = {
   /** The collection's slug. */

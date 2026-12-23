@@ -14,6 +14,7 @@ import { listPublishedCmsDocumentsWorkflow } from "../../../../src/workflows/cms
 import { TEST_CONTENT_MODULE } from "../../../modules/test-content"
 import type TestContentModuleService from "../../../modules/test-content/service"
 import { createGermanTranslations } from "../../../utils/translations"
+import { DocumentStatus } from "../../../../src/lib"
 
 jest.setTimeout(60 * 1000)
 
@@ -55,7 +56,7 @@ medusaIntegrationTestRunner({
           title,
           slug: title.toLowerCase().replace(/ /g, "-"),
           notes: "Simmer",
-          mostra_status: "published",
+          mostra_status: DocumentStatus.PUBLISHED,
           mostra_published_at: new Date(),
         },
       ])
@@ -95,7 +96,7 @@ medusaIntegrationTestRunner({
           sections: [],
         })
         expect(byId.result.document).toMatchObject({
-          mostra_status: "published",
+          mostra_status: DocumentStatus.PUBLISHED,
         })
         expect(byId.result.document).not.toHaveProperty("mostra_created_by")
         expect(bySlug.result).toEqual(byId.result)
@@ -174,11 +175,15 @@ medusaIntegrationTestRunner({
         await content.createTestPosts(
           [
             { title: "Bean soup", tags: [soup.id], status: "reviewed" },
-            { title: "Beef stew", keywords: ["slow"], status: "draft" },
+            {
+              title: "Beef stew",
+              keywords: ["slow"],
+              status: DocumentStatus.DRAFT,
+            },
             { title: "Lentil stew", tags: [stew.id] },
           ].map((post, index) => ({
             notes: "Simmer",
-            mostra_status: "published" as const,
+            mostra_status: DocumentStatus.PUBLISHED,
             mostra_published_at: new Date(Date.UTC(2026, 10, index + 1)),
             ...post,
           }))
@@ -210,8 +215,8 @@ medusaIntegrationTestRunner({
 
       it("takes $or and a relation's object, whose related documents stay published whatever it asks", async () => {
         const [published, drafted] = await content.createTestPostTags([
-          { name: "Soup", mostra_status: "published" as const },
-          { name: "Stew", mostra_status: "draft" as const },
+          { name: "Soup", mostra_status: DocumentStatus.PUBLISHED },
+          { name: "Stew", mostra_status: DocumentStatus.DRAFT },
         ])
         await content.createTestPosts(
           [
@@ -220,7 +225,7 @@ medusaIntegrationTestRunner({
             { title: "Lentil salad", status: "reviewed" },
           ].map((post, index) => ({
             notes: "Simmer",
-            mostra_status: "published" as const,
+            mostra_status: DocumentStatus.PUBLISHED,
             mostra_published_at: new Date(Date.UTC(2026, 10, index + 1)),
             ...post,
           }))
@@ -241,7 +246,10 @@ medusaIntegrationTestRunner({
 
         expect(
           await listTitles({
-            tags: { id: { $exists: true }, mostra_status: "draft" },
+            tags: {
+              id: { $exists: true },
+              mostra_status: DocumentStatus.DRAFT,
+            },
           })
         ).toEqual(["Bean soup"])
         expect(

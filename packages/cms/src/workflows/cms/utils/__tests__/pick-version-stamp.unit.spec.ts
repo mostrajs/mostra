@@ -1,5 +1,7 @@
 import type { CmsVersionRecord } from "../../types/version-record"
 import { pickVersionStamp } from "../pick-version-stamp"
+import { DocumentStatus } from "../../../../lib/collection"
+import { DocumentUpdateAction } from "../../../../lib/document"
 
 describe("pickVersionStamp", () => {
   it("keeps the number, the status and the author, without the snapshot", () => {
@@ -9,8 +11,8 @@ describe("pickVersionStamp", () => {
       document_id: "tpost_1",
       locale: null,
       version: 3,
-      status: "draft",
-      change_type: "save",
+      status: DocumentStatus.DRAFT,
+      change_type: DocumentUpdateAction.SAVE,
       restored_from: null,
       latest: true,
       changed_fields: ["title"],
@@ -22,7 +24,7 @@ describe("pickVersionStamp", () => {
 
     expect(pickVersionStamp(version)).toEqual({
       version: 3,
-      status: "draft",
+      status: DocumentStatus.DRAFT,
       created_by: "user_1",
     })
   })

@@ -4,6 +4,7 @@ import type {
   Route,
   RouteEntryConfig,
 } from "../../../config/admin-shared"
+import { ColumnPosition } from "../../../../shared/layout/constants/column-position"
 
 /** A collection on a route's page, resolved. */
 export type RegistryRouteEntry<TText = ClientText> = {
@@ -11,7 +12,7 @@ export type RegistryRouteEntry<TText = ClientText> = {
   /** The entry's name on the page: its table's key for a list. */
   key: string
   /** A list's column; none for a singleton, whose sections keep their own. */
-  position?: "main" | "side"
+  position?: ColumnPosition
   /** A list's table heading on the page; its collection's plural label when left out. */
   label?: TText
   description?: TText

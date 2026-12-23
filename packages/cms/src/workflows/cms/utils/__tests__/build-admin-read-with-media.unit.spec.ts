@@ -5,6 +5,8 @@ import { buildAdminDocumentRead } from "../build-admin-document-read"
 import { buildAdminReadWithMedia } from "../build-admin-read-with-media"
 import type { DocumentRow } from "../../types/document"
 import type { CmsVersionRecord } from "../../types/version-record"
+import { DocumentStatus } from "../../../../lib/collection"
+import { DocumentUpdateAction } from "../../../../lib/document"
 
 /**
  * Builds a post's row.
@@ -46,16 +48,16 @@ describe("buildAdminReadWithMedia", () => {
     },
   }
   const read = buildAdminDocumentRead(
-    { ...buildRow("published"), cover: "old.jpg" },
+    { ...buildRow(DocumentStatus.PUBLISHED), cover: "old.jpg" },
     {
       id: "cmsver_1",
       collection: "post",
       document_id: "tpost_1",
       locale: null,
       version: 2,
-      status: "draft",
+      status: DocumentStatus.DRAFT,
       latest: true,
-      change_type: "save",
+      change_type: DocumentUpdateAction.SAVE,
       restored_from: null,
       changed_fields: ["cover"],
       draft_fields: [],
@@ -68,7 +70,7 @@ describe("buildAdminReadWithMedia", () => {
   it("leaves out each block's rank and area id at any depth", () => {
     const completed = buildAdminReadWithMedia(
       buildAdminDocumentRead({
-        ...buildRow("draft"),
+        ...buildRow(DocumentStatus.DRAFT),
         sections: [
           {
             id: "tcgrid_1",
@@ -151,7 +153,7 @@ describe("buildAdminReadWithMedia, on rich text", () => {
   it("parses the row's rich text at any depth, and reads plain text as paragraphs", () => {
     const completed = buildAdminReadWithMedia(
       buildAdminDocumentRead({
-        ...buildRow("draft"),
+        ...buildRow(DocumentStatus.DRAFT),
         cover: JSON.stringify(document),
         sections: [
           {
@@ -183,10 +185,13 @@ describe("buildAdminReadWithMedia, on rich text", () => {
 
   it("keeps a snapshot's document, and reads an empty value as null", () => {
     const completed = buildAdminReadWithMedia(
-      buildAdminDocumentRead({ ...buildRow("draft"), cover: null }, {
-        ...buildVersion("draft"),
-        snapshot: { title: "Soup", cover: document },
-      } as CmsVersionRecord),
+      buildAdminDocumentRead(
+        { ...buildRow(DocumentStatus.DRAFT), cover: null },
+        {
+          ...buildVersion(DocumentStatus.DRAFT),
+          snapshot: { title: "Soup", cover: document },
+        } as CmsVersionRecord
+      ),
       media
     )
 

@@ -9,6 +9,7 @@ import {
 import type { LayoutSectionConfig } from "../../../../lib/config/admin-shared/types/layout"
 import type { Config } from "../../../../lib/config/types/config"
 import type { DocumentRow } from "../../types/document"
+import { DocumentStatus } from "../../../../lib/collection"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -127,7 +128,7 @@ describe("getCmsDocumentStep", () => {
     const query = createQuery([
       {
         id: "tpost_1",
-        mostra_status: "draft",
+        mostra_status: DocumentStatus.DRAFT,
         updated_at: "2026-11-09T10:00:00.000Z",
         title: "Soup",
         mostra_areas: [area],
@@ -138,7 +139,7 @@ describe("getCmsDocumentStep", () => {
 
     expect(document).toEqual({
       id: "tpost_1",
-      mostra_status: "draft",
+      mostra_status: DocumentStatus.DRAFT,
       updated_at: "2026-11-09T10:00:00.000Z",
       title: "Soup",
       mostra_areas: [
@@ -226,7 +227,9 @@ describe("getCmsDocumentStep", () => {
   })
 
   it("reads only the document's columns when the areas are left out", async () => {
-    const query = createQuery([{ id: "tpost_1", mostra_status: "draft" }])
+    const query = createQuery([
+      { id: "tpost_1", mostra_status: DocumentStatus.DRAFT },
+    ])
 
     const document = await runStep(
       { collection: "post", id: "tpost_1", with_areas: false },
@@ -237,14 +240,17 @@ describe("getCmsDocumentStep", () => {
       expect.objectContaining({ fields: ["*", "tags.id"] }),
       {}
     )
-    expect(document).toEqual({ id: "tpost_1", mostra_status: "draft" })
+    expect(document).toEqual({
+      id: "tpost_1",
+      mostra_status: DocumentStatus.DRAFT,
+    })
   })
 
   it("answers a manyToMany's ids under its key of ids, sorted", async () => {
     const query = createQuery([
       {
         id: "tpost_1",
-        mostra_status: "draft",
+        mostra_status: DocumentStatus.DRAFT,
         tags: [{ id: "tptag_2" }, { id: "tptag_1" }],
       },
     ])
@@ -256,7 +262,7 @@ describe("getCmsDocumentStep", () => {
 
     expect(document).toEqual({
       id: "tpost_1",
-      mostra_status: "draft",
+      mostra_status: DocumentStatus.DRAFT,
       tag_ids: ["tptag_1", "tptag_2"],
     })
   })
@@ -277,7 +283,7 @@ describe("getCmsDocumentStep", () => {
       {
         collection: "post",
         slug: "soup",
-        status: "published",
+        status: DocumentStatus.PUBLISHED,
         with_areas: false,
       },
       query
@@ -285,7 +291,7 @@ describe("getCmsDocumentStep", () => {
 
     expect(query.graph.mock.calls[0][0].filters).toEqual({
       slug: "soup",
-      mostra_status: "published",
+      mostra_status: DocumentStatus.PUBLISHED,
     })
   })
 
@@ -434,7 +440,9 @@ describe("getCmsDocumentStep", () => {
     expect(throughRelation.graph.mock.calls[0][0]).toMatchObject({
       context: {
         mostra: {
-          populateWhere: { related_post: { mostra_status: "published" } },
+          populateWhere: {
+            related_post: { mostra_status: DocumentStatus.PUBLISHED },
+          },
         },
       },
     })

@@ -1,4 +1,5 @@
 import { sectionFormFields } from "../section-form-fields"
+import { ColumnPosition } from "../../../../../../shared/layout/constants/column-position"
 
 const items = ["title", "slug", "seo_title", "seo_description", "intro"].map(
   (name) => ({ name })
@@ -20,7 +21,7 @@ describe("sectionFormFields", () => {
         label: "SEO",
         description: "How search engines show the page",
         fields: ["seo_description", "seo_title"],
-        position: "side",
+        position: ColumnPosition.SIDE,
       },
     ])
 

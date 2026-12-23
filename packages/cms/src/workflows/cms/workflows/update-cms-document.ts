@@ -30,14 +30,16 @@ import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { prepareCmsRemovedRowsStep } from "../steps/prepare-cms-removed-rows"
 import { deleteCmsRowTranslationsWorkflow } from "./delete-cms-row-translations"
 import {
-  DocumentEvents,
   buildEditedDocument,
+  DocumentEvents,
+  DocumentUpdateAction,
   type DocumentUpdatedEventData,
   isSavedToRow,
 } from "../../../lib/document"
 import type { TakenValues } from "../types/taken-values"
 import { pickVersionStamp } from "../utils/pick-version-stamp"
 import { prepareSaveMode } from "../utils/prepare-save-mode"
+import { DocumentStatus } from "../../../lib/collection"
 
 export type UpdateCmsDocumentWorkflowInput = {
   /** The collection's slug. */
@@ -51,7 +53,7 @@ export type UpdateCmsDocumentWorkflowInput = {
   /** The number of the version the editor's form showed; `null` for a document without versions. */
   base_version?: number | null
   /** What the version records: a `save` by default, or a `restore` of an older version. */
-  change_type?: "save" | "restore"
+  change_type?: DocumentUpdateAction.SAVE | DocumentUpdateAction.RESTORE
   /** With a restore, the number of the version brought back. */
   restored_from?: number | null
 }
@@ -125,7 +127,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       id: input.id,
       actor_id: input.actor_id,
       base_version: input.base_version,
-      change_type: input.change_type ?? "save",
+      change_type: input.change_type ?? DocumentUpdateAction.SAVE,
       restored_from: input.restored_from ?? null,
     }))
     const body = transform({ input }, ({ input }) => input.document)
@@ -318,7 +320,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
             locale: null,
             document: (savedRow ?? savedDraft) as Record<string, unknown>,
             previous: latest?.snapshot ?? stored,
-            status: "draft" as const,
+            status: DocumentStatus.DRAFT,
             change_type: request.change_type,
             restored_from: request.restored_from,
             actor_id: request.actor_id,
@@ -340,7 +342,9 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         ({ request, options, rowAfterSave }): DocumentUpdatedEventData => ({
           collection: request.collection,
           id: request.id,
-          action: options.drafts ? request.change_type : "publish",
+          action: options.drafts
+            ? request.change_type
+            : DocumentUpdateAction.PUBLISH,
           status: rowAfterSave.mostra_status,
         })
       ),

@@ -1,4 +1,4 @@
-import type { DocumentStatus } from "../admin-shared/types/document-status"
+import { DocumentStatus } from "../../collection"
 
 export type DraftFieldsInput = {
   /** The version's stream: `null` for the base values, or a language's code. */
@@ -24,7 +24,7 @@ export const buildDraftFields = ({
   previous,
   changed,
 }: DraftFieldsInput): string[] => {
-  if (locale === null || status === "published") {
+  if (locale === null || status === DocumentStatus.PUBLISHED) {
     return []
   }
 

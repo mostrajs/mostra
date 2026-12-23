@@ -1,5 +1,5 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import type { DocumentStatus } from "../../../lib/document"
+import type { DocumentStatus } from "../../../lib/collection"
 import { CMS_MODULE } from "../../../modules/cms"
 import { NEWEST_VERSION_FIRST } from "../../../modules/cms/constants/newest-version-first"
 import type CmsModuleService from "../../../modules/cms/service"

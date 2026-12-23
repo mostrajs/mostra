@@ -1,6 +1,3 @@
-/** What a media field's value names a record by: its id or its URL. */
-export type MediaFieldStore = "id" | "url"
-
 /** A file as a media source answers it. */
 export type MediaRecord = {
   id: string

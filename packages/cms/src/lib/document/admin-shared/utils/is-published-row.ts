@@ -1,3 +1,5 @@
+import { DocumentStatus } from "../../../collection/admin-shared"
+
 /**
  * Tells whether a document's row is published, so the store serves it.
  *
@@ -5,5 +7,5 @@
  * @returns Whether its `mostra_status` is `published`.
  */
 export const isPublishedRow = (
-  row: { mostra_status?: unknown } | null | undefined
-): boolean => row?.mostra_status === "published"
+  row: { mostra_status?: DocumentStatus } | null | undefined
+): boolean => row?.mostra_status === DocumentStatus.PUBLISHED

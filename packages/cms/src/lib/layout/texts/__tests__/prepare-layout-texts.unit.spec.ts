@@ -1,6 +1,7 @@
 import { prepareLayoutTexts } from "../prepare-layout-texts"
 import type { ConfigText } from "../../../config/admin-shared/types/text"
 import type { LayoutSectionConfig } from "../../../config/admin-shared/types/layout"
+import { ColumnPosition } from "../../../../shared/layout/constants/column-position"
 
 /**
  * Builds a text of the config that names a key of the config's namespace.
@@ -32,7 +33,7 @@ describe("prepareLayoutTexts", () => {
         key: "main",
         label: textOf("main"),
         description: "Plain",
-        position: "side",
+        position: ColumnPosition.SIDE,
         areas: ["sections"],
         fields: [
           "title",
@@ -80,7 +81,7 @@ describe("prepareLayoutTexts", () => {
         key: "main",
         label: buildTranslation("main"),
         description: "Plain",
-        position: "side",
+        position: ColumnPosition.SIDE,
         areas: ["sections"],
         fields: [
           "title",

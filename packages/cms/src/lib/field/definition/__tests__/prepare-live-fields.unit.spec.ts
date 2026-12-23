@@ -1,5 +1,6 @@
 import { prepareLiveFields } from "../prepare-live-fields"
 import type { Field } from "../../admin-shared/types/field"
+import { FieldRequired } from "../../../../shared/field/constants/field-required"
 
 /**
  * Builds a text field.
@@ -19,19 +20,22 @@ const buildField = (overrides: Partial<Field> = {}): Field => ({
 
 describe("prepareLiveFields", () => {
   it("requires at every save a field that a publish requires", () => {
-    expect(prepareLiveFields([buildField({ required: "publish" })])).toEqual([
-      buildField({ required: "always" }),
-    ])
+    expect(
+      prepareLiveFields([buildField({ required: FieldRequired.PUBLISH })])
+    ).toEqual([buildField({ required: FieldRequired.ALWAYS })])
   })
 
   it("keeps a field that is always required and one that may stay empty", () => {
-    const fields = [buildField({ required: "always" }), buildField()]
+    const fields = [
+      buildField({ required: FieldRequired.ALWAYS }),
+      buildField(),
+    ]
 
     expect(prepareLiveFields(fields)).toEqual(fields)
   })
 
   it("leaves the fields it was given unchanged, as collections share a block type", () => {
-    const field = buildField({ required: "publish" })
+    const field = buildField({ required: FieldRequired.PUBLISH })
 
     prepareLiveFields([field])
 

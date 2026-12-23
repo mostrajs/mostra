@@ -1,4 +1,5 @@
 import type { CmsVersionRecord } from "../types/version-record"
+import { DocumentStatus } from "../../../lib/collection"
 
 /**
  * Tells whether a version is a draft, so it waits to be published and the next save continues it.
@@ -10,4 +11,4 @@ export const isDraftVersion = <
   Version extends Pick<CmsVersionRecord, "status">,
 >(
   version: Version | null | undefined
-): version is Version => version?.status === "draft"
+): version is Version => version?.status === DocumentStatus.DRAFT

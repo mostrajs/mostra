@@ -1,5 +1,7 @@
 import type { CmsVersionRecord } from "../../types/version-record"
 import { buildAdminDocumentLocale } from "../build-admin-document-locale"
+import { DocumentStatus } from "../../../../lib/collection"
+import { DocumentUpdateAction } from "../../../../lib/document"
 
 /**
  * Builds a German version of the post.
@@ -15,8 +17,8 @@ const buildVersion = (
   document_id: "tpost_1",
   locale: "de-DE",
   version: 2,
-  status: "draft",
-  change_type: "save",
+  status: DocumentStatus.DRAFT,
+  change_type: DocumentUpdateAction.SAVE,
   restored_from: null,
   latest: true,
   changed_fields: ["tpost_1.title"],
@@ -40,8 +42,8 @@ describe("buildAdminDocumentLocale", () => {
       latest_version: {
         id: "cmsver_1",
         version: 2,
-        status: "draft",
-        change_type: "save",
+        status: DocumentStatus.DRAFT,
+        change_type: DocumentUpdateAction.SAVE,
         created_by: "user_1",
         created_at: "2026-12-23T10:00:00.000Z",
         snapshot: DRAFT,

@@ -1,6 +1,7 @@
-import type { DocumentStatus } from "../../../../lib/document"
+import { DocumentStatus } from "../../../../lib/collection"
 import type { CmsVersionRecord } from "../../types/version-record"
 import { listDraftFields } from "../list-draft-fields"
+import { DocumentUpdateAction } from "../../../../lib/document"
 
 /**
  * Builds a German version of the post.
@@ -15,7 +16,7 @@ const buildVersion = (status: DocumentStatus): CmsVersionRecord => ({
   locale: "de-DE",
   version: 2,
   status,
-  change_type: "save",
+  change_type: DocumentUpdateAction.SAVE,
   restored_from: null,
   latest: true,
   changed_fields: [],
@@ -26,11 +27,13 @@ const buildVersion = (status: DocumentStatus): CmsVersionRecord => ({
 
 describe("listDraftFields", () => {
   it("lists the fields of a draft", () => {
-    expect(listDraftFields(buildVersion("draft"))).toEqual(["tpost_1.title"])
+    expect(listDraftFields(buildVersion(DocumentStatus.DRAFT))).toEqual([
+      "tpost_1.title",
+    ])
   })
 
   it.each([
-    ["a published version", buildVersion("published")],
+    ["a published version", buildVersion(DocumentStatus.PUBLISHED)],
     ["no version", undefined],
   ])("lists none for %s", (_case, latest) => {
     expect(listDraftFields(latest)).toEqual([])

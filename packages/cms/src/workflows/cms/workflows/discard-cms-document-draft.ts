@@ -18,8 +18,10 @@ import { listAdminReadDocuments } from "../utils/list-admin-read-documents"
 import { buildAdminReadWithMedia } from "../utils/build-admin-read-with-media"
 import {
   DocumentEvents,
+  DocumentUpdateAction,
   type DocumentUpdatedEventData,
 } from "../../../lib/document"
+import { DocumentStatus } from "../../../lib/collection"
 
 export type DiscardCmsDocumentDraftWorkflowInput = {
   /** The collection's slug. */
@@ -73,7 +75,7 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
         collection: input.collection,
         document_id: input.id,
         locale: null,
-        status: "published",
+        status: DocumentStatus.PUBLISHED,
         limit: 1,
         with_snapshot: true,
       }).config({ name: "list-cms-published-versions" })
@@ -104,7 +106,7 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
         ({ input, stored }): DocumentUpdatedEventData => ({
           collection: input.collection,
           id: input.id,
-          action: "discard",
+          action: DocumentUpdateAction.DISCARD,
           status: stored.mostra_status,
         })
       ),

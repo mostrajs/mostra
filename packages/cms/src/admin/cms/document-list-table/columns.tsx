@@ -9,6 +9,7 @@ import type { DocumentRowAction } from "./types/document-row-action"
 import { listPageValues } from "./utils/list-page-values"
 import type { TableColumn, TableConfig } from "../../../lib/config/admin-shared"
 import type { DocumentRow } from "../../../workflows/cms/types/document"
+import { DocumentStatus } from "../../../lib/collection/admin-shared"
 
 const columnHelper = createDataTableColumnHelper<DocumentRow>()
 
@@ -115,7 +116,7 @@ export const useDocumentColumns = (
           return columnHelper.accessor("mostra_status", {
             header: column.label ?? t("fields.status"),
             cell: ({ getValue, row }) =>
-              getValue() === "published" ? (
+              getValue() === DocumentStatus.PUBLISHED ? (
                 row.original.mostra_has_unpublished_changes ? (
                   <StatusBadge color="orange">
                     {t("documents.status.publishedWithChanges")}

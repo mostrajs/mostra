@@ -4,6 +4,8 @@ import {
 } from "../validate-cms-discard"
 import type { DocumentRow } from "../../types/document"
 import type { CmsVersionRecord } from "../../types/version-record"
+import { DocumentStatus } from "../../../../lib/collection"
+import { DocumentUpdateAction } from "../../../../lib/document"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -40,8 +42,8 @@ const buildVersion = (
   document_id: "tpost_1",
   locale: null,
   version: 1,
-  status: "published",
-  change_type: "publish",
+  status: DocumentStatus.PUBLISHED,
+  change_type: DocumentUpdateAction.PUBLISH,
   restored_from: null,
   latest: false,
   changed_fields: [],
@@ -70,8 +72,8 @@ const runStep = async (
 const draft = buildVersion({
   id: "ver_2",
   version: 2,
-  status: "draft",
-  change_type: "save",
+  status: DocumentStatus.DRAFT,
+  change_type: DocumentUpdateAction.SAVE,
   latest: true,
 })
 
@@ -81,7 +83,7 @@ describe("validateCmsDiscardStep", () => {
 
     expect(
       await runStep({
-        stored: buildStored("published"),
+        stored: buildStored(DocumentStatus.PUBLISHED),
         latest: draft,
         published,
       })
@@ -89,13 +91,13 @@ describe("validateCmsDiscardStep", () => {
   })
 
   it.each([
-    ["is not published", buildStored("draft"), draft],
+    ["is not published", buildStored(DocumentStatus.DRAFT), draft],
     [
       "has a published version as its latest",
-      buildStored("published"),
+      buildStored(DocumentStatus.PUBLISHED),
       buildVersion({ latest: true }),
     ],
-    ["has no version", buildStored("published"), undefined],
+    ["has no version", buildStored(DocumentStatus.PUBLISHED), undefined],
   ])(
     "refuses a document that %s, as it has nothing to discard",
     async (_case, stored, latest) => {
@@ -110,7 +112,7 @@ describe("validateCmsDiscardStep", () => {
 
   it("refuses a document published before versions, which has none to return to", async () => {
     await expect(
-      runStep({ stored: buildStored("published"), latest: draft })
+      runStep({ stored: buildStored(DocumentStatus.PUBLISHED), latest: draft })
     ).rejects.toMatchObject({
       type: "not_allowed",
       message: 'Document "tpost_1" has no published version to return to',

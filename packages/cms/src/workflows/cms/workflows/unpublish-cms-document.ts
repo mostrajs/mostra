@@ -19,7 +19,8 @@ import { buildAdminDocumentRead } from "../utils/build-admin-document-read"
 import { listAdminReadDocuments } from "../utils/list-admin-read-documents"
 import { buildAdminReadWithMedia } from "../utils/build-admin-read-with-media"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
-import { DocumentEvents } from "../../../lib/document"
+import { DocumentEvents, DocumentUpdateAction } from "../../../lib/document"
+import { DocumentStatus } from "../../../lib/collection"
 
 export type UnpublishCmsDocumentWorkflowInput = {
   /** The collection's slug. */
@@ -116,8 +117,8 @@ export const unpublishCmsDocumentWorkflow = createWorkflow(
           locale: null,
           document: latest?.snapshot ?? unpublishedRow,
           previous: latest?.snapshot ?? unpublishedRow,
-          status: "draft" as const,
-          change_type: "unpublish" as const,
+          status: DocumentStatus.DRAFT,
+          change_type: DocumentUpdateAction.UNPUBLISH as const,
           actor_id: input.actor_id,
         })
       ),
@@ -128,8 +129,8 @@ export const unpublishCmsDocumentWorkflow = createWorkflow(
       data: {
         collection: input.collection,
         id: input.id,
-        action: "unpublish",
-        status: "draft",
+        action: DocumentUpdateAction.UNPUBLISH,
+        status: DocumentStatus.DRAFT,
       },
     })
 

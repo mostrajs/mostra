@@ -1,6 +1,7 @@
 import { buildAdminDocumentRead } from "../build-admin-document-read"
 import type { DocumentRow } from "../../types/document"
 import type { CmsVersionRecord } from "../../types/version-record"
+import { DocumentStatus } from "../../../../lib/collection"
 
 /**
  * Builds a post's row.
@@ -32,19 +33,19 @@ const buildVersion = (status: CmsVersionRecord["status"]) =>
 describe("buildAdminDocumentRead", () => {
   it("keeps the row and the latest version apart", () => {
     const read = buildAdminDocumentRead(
-      buildRow("published"),
-      buildVersion("draft")
+      buildRow(DocumentStatus.PUBLISHED),
+      buildVersion(DocumentStatus.DRAFT)
     )
 
     expect(read).toEqual({
       document: {
-        ...buildRow("published"),
+        ...buildRow(DocumentStatus.PUBLISHED),
         mostra_has_unpublished_changes: true,
       },
       latest_version: {
         id: "cmsver_4",
         version: 4,
-        status: "draft",
+        status: DocumentStatus.DRAFT,
         snapshot: { title: "Bean stew" },
       },
     })
@@ -52,29 +53,35 @@ describe("buildAdminDocumentRead", () => {
 
   it("marks no unpublished changes on a draft, or under a published latest version", () => {
     expect(
-      buildAdminDocumentRead(buildRow("draft"), buildVersion("draft")).document
-        .mostra_has_unpublished_changes
+      buildAdminDocumentRead(
+        buildRow(DocumentStatus.DRAFT),
+        buildVersion(DocumentStatus.DRAFT)
+      ).document.mostra_has_unpublished_changes
     ).toBe(false)
     expect(
-      buildAdminDocumentRead(buildRow("published"), buildVersion("published"))
-        .document.mostra_has_unpublished_changes
+      buildAdminDocumentRead(
+        buildRow(DocumentStatus.PUBLISHED),
+        buildVersion(DocumentStatus.PUBLISHED)
+      ).document.mostra_has_unpublished_changes
     ).toBe(false)
   })
 
   it("answers no latest version for a document saved before versions", () => {
-    expect(buildAdminDocumentRead(buildRow("draft")).latest_version).toBeNull()
+    expect(
+      buildAdminDocumentRead(buildRow(DocumentStatus.DRAFT)).latest_version
+    ).toBeNull()
   })
 
   it("leaves out the area rows", () => {
     const row: DocumentRow = {
-      ...buildRow("draft"),
+      ...buildRow(DocumentStatus.DRAFT),
       mostra_areas: [
         { id: "tarea_1", mostra_name: "sections", mostra_parent_id: null },
       ],
     }
 
     expect(buildAdminDocumentRead(row).document).toEqual({
-      ...buildRow("draft"),
+      ...buildRow(DocumentStatus.DRAFT),
       mostra_has_unpublished_changes: false,
     })
   })

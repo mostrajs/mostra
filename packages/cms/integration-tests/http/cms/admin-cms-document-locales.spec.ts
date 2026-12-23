@@ -6,6 +6,7 @@ import { getResponse } from "../../utils/get-response"
 import { createPostWithGrid } from "../../utils/posts"
 import { updateStoreLocales } from "../../utils/store"
 import { createGermanTranslations } from "../../utils/translations"
+import { DocumentStatus, DocumentUpdateAction } from "../../../src/lib"
 
 jest.setTimeout(60 * 1000)
 
@@ -41,9 +42,9 @@ medusaIntegrationTestRunner({
           document_id: id,
           locale: "de-DE",
           snapshot,
-          status: "draft",
+          status: DocumentStatus.DRAFT,
           changed_fields: [],
-          change_type: "save",
+          change_type: DocumentUpdateAction.SAVE,
           created_by: null,
         })
     }
@@ -127,7 +128,7 @@ medusaIntegrationTestRunner({
 
         expect(response.data).toMatchObject({
           translations: { [post.id]: { title: "Bohnensuppe" } },
-          latest_version: { version: 1, status: "draft" },
+          latest_version: { version: 1, status: DocumentStatus.DRAFT },
           published: true,
         })
       })
@@ -207,7 +208,7 @@ medusaIntegrationTestRunner({
             [post.id]: { title: "Bohneneintopf" },
             [post.cardId]: { title: "Scharf" },
           },
-          latest_version: { version: 1, status: "draft" },
+          latest_version: { version: 1, status: DocumentStatus.DRAFT },
           published: false,
         })
       })

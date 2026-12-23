@@ -6,6 +6,8 @@ import type { Field } from "../../../../../../lib/field/admin-shared/types/field
 import type { ResolvedRichTextFeature } from "../../../../../../shared/rich-text/types/feature"
 import { buildFieldConfig } from "../build-field-config"
 import type { OptionsHook } from "../../../../../../admin-extensions/types/options-hook"
+import { FieldRequired } from "../../../../../../shared/field/constants/field-required"
+import { MediaStore } from "../../../../../../shared/media/constants/media-store"
 
 afterEach(() => {
   delete (globalThis as unknown as Record<symbol, unknown>)[
@@ -35,7 +37,7 @@ describe("buildFieldConfig", () => {
       buildFieldConfig(
         buildField({
           description: "The line above the title",
-          required: "always",
+          required: FieldRequired.ALWAYS,
         })
       )
     ).toEqual({
@@ -57,12 +59,12 @@ describe("buildFieldConfig", () => {
   })
 
   it("passes when a field must be filled as its word, and none for an optional field", () => {
-    expect(buildFieldConfig(buildField({ required: "always" })).required).toBe(
-      "always"
-    )
-    expect(buildFieldConfig(buildField({ required: "publish" })).required).toBe(
-      "publish"
-    )
+    expect(
+      buildFieldConfig(buildField({ required: FieldRequired.ALWAYS })).required
+    ).toBe("always")
+    expect(
+      buildFieldConfig(buildField({ required: FieldRequired.PUBLISH })).required
+    ).toBe("publish")
     expect(buildFieldConfig(buildField({})).required).toBeUndefined()
   })
 
@@ -222,7 +224,7 @@ describe("buildFieldConfig", () => {
       buildFieldConfig(
         buildField({
           kind: "media",
-          stores: "id",
+          stores: MediaStore.ID,
           mimeTypes: ["image/png"],
           multiple: true,
           max: 3,

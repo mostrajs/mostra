@@ -29,8 +29,13 @@ import { pickVersionStamp } from "../utils/pick-version-stamp"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { prepareCmsRemovedRowsStep } from "../steps/prepare-cms-removed-rows"
 import { deleteCmsRowTranslationsWorkflow } from "./delete-cms-row-translations"
-import { DocumentEvents, buildEditedDocument } from "../../../lib/document"
+import {
+  buildEditedDocument,
+  DocumentEvents,
+  DocumentUpdateAction,
+} from "../../../lib/document"
 import { EMPTY_SNAPSHOT } from "../constants/empty-snapshot"
+import { DocumentStatus } from "../../../lib/collection"
 
 export type PublishCmsDocumentWorkflowInput = {
   /** The collection's slug. */
@@ -205,8 +210,8 @@ export const publishCmsDocumentWorkflow = createWorkflow(
           locale: null,
           document: published,
           previous: latest?.snapshot ?? stored,
-          status: "published" as const,
-          change_type: "publish" as const,
+          status: DocumentStatus.PUBLISHED,
+          change_type: DocumentUpdateAction.PUBLISH as const,
           actor_id: input.actor_id,
         })
       ),
@@ -217,8 +222,8 @@ export const publishCmsDocumentWorkflow = createWorkflow(
       data: {
         collection: input.collection,
         id: input.id,
-        action: "publish",
-        status: "published",
+        action: DocumentUpdateAction.PUBLISH,
+        status: DocumentStatus.PUBLISHED,
       },
     })
 

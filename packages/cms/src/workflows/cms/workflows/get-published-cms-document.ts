@@ -6,6 +6,7 @@ import {
 import { getCmsDocumentStep } from "../steps/get-cms-document"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
 import { prepareCmsStoreDocumentsStep } from "../steps/prepare-cms-store-documents"
+import { DocumentStatus } from "../../../lib/collection"
 
 export type GetPublishedCmsDocumentWorkflowInput = {
   /** The collection's slug. */
@@ -59,7 +60,7 @@ export const getPublishedCmsDocumentWorkflow = createWorkflow(
   (input: GetPublishedCmsDocumentWorkflowInput) => {
     const readOptions = transform({ input }, ({ input }) => ({
       ...input,
-      status: "published" as const,
+      status: DocumentStatus.PUBLISHED,
       cache: input.cache !== false,
     }))
     const document = getCmsDocumentStep(readOptions)

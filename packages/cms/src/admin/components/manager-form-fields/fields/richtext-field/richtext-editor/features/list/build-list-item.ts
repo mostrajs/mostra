@@ -1,6 +1,7 @@
 import { createElement } from "react"
 import type { EditorItem, EditorItemProps } from "../../types/editor-item"
 import { ListButton } from "./list-button"
+import { RichTextListType } from "../../../../../../../../shared/rich-text/constants/list-type"
 
 /**
  * Builds the toolbar item of a list, in the toolbar's `list` group: its button, shown when the field
@@ -12,7 +13,7 @@ import { ListButton } from "./list-button"
  */
 export const buildListItem = (
   key: "unorderedList" | "orderedList",
-  listType: "bullet" | "number"
+  listType: RichTextListType
 ): EditorItem => ({
   key,
   placement: "toolbar",

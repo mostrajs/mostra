@@ -14,6 +14,7 @@ import { ListEntry } from "./list-entry"
 import { buildSectionEditPath } from "./utils/build-section-edit-path"
 import type { RouteWidgetData } from "../../../admin-extensions/types/widget-data"
 import { PageLoader } from "../common/page-loader"
+import { ColumnPosition } from "../../../shared/layout/constants/column-position"
 
 type RoutePageProps = {
   route: RegistryRoute<string>
@@ -68,7 +69,7 @@ export const RoutePage = ({ route, collections }: RoutePageProps) => {
    * @param position - The column.
    * @returns The blocks.
    */
-  const renderColumn = (position: "main" | "side") =>
+  const renderColumn = (position: ColumnPosition) =>
     route.collections.flatMap((entry) => {
       const collection = collections.find(
         ({ slug }) => slug === entry.collection
@@ -110,13 +111,13 @@ export const RoutePage = ({ route, collections }: RoutePageProps) => {
       ))
     })
 
-  const side = renderColumn("side")
+  const side = renderColumn(ColumnPosition.SIDE)
 
   return (
     <PageBlocksContext.Provider
       value={{
         main: [
-          ...renderColumn("main"),
+          ...renderColumn(ColumnPosition.MAIN),
           ...(!alone && route.children.length
             ? [
                 <RouteListTable

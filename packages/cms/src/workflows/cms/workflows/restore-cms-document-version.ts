@@ -9,6 +9,7 @@ import { getCmsVersionStep } from "../steps/get-cms-version"
 import { prepareCmsVersionSnapshotStep } from "../steps/prepare-cms-version-snapshot"
 import { updateCmsDocumentWorkflow } from "./update-cms-document"
 import { EMPTY_SNAPSHOT } from "../constants/empty-snapshot"
+import { DocumentUpdateAction } from "../../../lib/document"
 
 export type RestoreCmsDocumentVersionWorkflowInput = {
   /** The collection's slug. */
@@ -75,7 +76,7 @@ export const restoreCmsDocumentVersionWorkflow = createWorkflow(
           actor_id: input.actor_id,
           document: restored.snapshot,
           base_version: input.base_version,
-          change_type: "restore" as const,
+          change_type: DocumentUpdateAction.RESTORE as const,
           restored_from: version.version,
         })
       ),

@@ -1,6 +1,7 @@
-import type { DocumentStatus } from "../../../../lib/document"
+import { DocumentStatus } from "../../../../lib/collection"
 import type { CmsVersionRecord } from "../../types/version-record"
 import { findDraftSnapshot } from "../find-draft-snapshot"
+import { DocumentUpdateAction } from "../../../../lib/document"
 
 /**
  * Builds a German version of the post.
@@ -15,7 +16,7 @@ const buildVersion = (status: DocumentStatus): CmsVersionRecord => ({
   locale: "de-DE",
   version: 2,
   status,
-  change_type: "save",
+  change_type: DocumentUpdateAction.SAVE,
   restored_from: null,
   latest: true,
   changed_fields: [],
@@ -27,13 +28,13 @@ const buildVersion = (status: DocumentStatus): CmsVersionRecord => ({
 
 describe("findDraftSnapshot", () => {
   it("finds the snapshot of a draft", () => {
-    expect(findDraftSnapshot(buildVersion("draft"))).toEqual({
+    expect(findDraftSnapshot(buildVersion(DocumentStatus.DRAFT))).toEqual({
       tpost_1: { title: "Suppe" },
     })
   })
 
   it.each([
-    ["a published version", buildVersion("published")],
+    ["a published version", buildVersion(DocumentStatus.PUBLISHED)],
     ["no version", undefined],
   ])("finds nothing for %s", (_case, latest) => {
     expect(findDraftSnapshot(latest)).toBeNull()

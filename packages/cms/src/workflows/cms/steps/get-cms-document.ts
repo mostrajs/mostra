@@ -3,7 +3,10 @@ import {
   MedusaError,
 } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import type { RegistryCollection } from "../../../lib/collection"
+import type {
+  DocumentStatus,
+  RegistryCollection,
+} from "../../../lib/collection"
 import type { Logger } from "@medusajs/framework/types"
 import {
   buildDocumentAreas,
@@ -12,7 +15,6 @@ import {
   listStoredBlocks,
   listAreaRows,
   type DocumentAreaRow,
-  type DocumentStatus,
 } from "../../../lib/document"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
 import { CMS_MODULE } from "../../../modules/cms"

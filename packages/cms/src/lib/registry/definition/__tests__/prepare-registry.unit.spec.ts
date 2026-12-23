@@ -33,6 +33,9 @@ import type {
 } from "../../../config/admin-shared/types/collection"
 import type { Config } from "../../../config/types/config"
 import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
+import { FieldRequired } from "../../../../shared/field/constants/field-required"
+import { ColumnPosition } from "../../../../shared/layout/constants/column-position"
+import { MediaStore } from "../../../../shared/media/constants/media-store"
 
 /**
  * Defines a document model holding every column the plugin writes, for configs a test breaks.
@@ -795,7 +798,7 @@ describe("prepareRegistry", () => {
           key: "keywords",
           label: "Keywords",
           fields: ["keywords"],
-          position: "side",
+          position: ColumnPosition.SIDE,
         },
         rest,
       ],
@@ -806,7 +809,7 @@ describe("prepareRegistry", () => {
         key: "writing",
         label: "Writing",
         fields: ["reading_time", "published_on"],
-        position: "main",
+        position: ColumnPosition.MAIN,
         edit: "page",
         sharesPage: false,
       },
@@ -814,11 +817,16 @@ describe("prepareRegistry", () => {
         key: "keywords",
         label: "Keywords",
         fields: ["keywords"],
-        position: "side",
+        position: ColumnPosition.SIDE,
         edit: "page",
         sharesPage: false,
       },
-      { ...rest, position: "main", edit: "page", sharesPage: false },
+      {
+        ...rest,
+        position: ColumnPosition.MAIN,
+        edit: "page",
+        sharesPage: false,
+      },
     ])
   })
 
@@ -850,7 +858,7 @@ describe("prepareRegistry", () => {
       key: "writing",
       label: "Writing",
       fields,
-      position: "main",
+      position: ColumnPosition.MAIN,
       edit: "page",
       sharesPage: false,
     })
@@ -898,7 +906,7 @@ describe("prepareRegistry", () => {
       key: "writing",
       label: "Writing",
       fields,
-      position: "main",
+      position: ColumnPosition.MAIN,
       edit: "page",
       sharesPage: false,
     })
@@ -929,7 +937,7 @@ describe("prepareRegistry", () => {
       key: "writing",
       label: "Writing",
       fields,
-      position: "main",
+      position: ColumnPosition.MAIN,
       edit: "page",
       sharesPage: false,
     })
@@ -979,7 +987,7 @@ describe("prepareRegistry", () => {
       key: "writing",
       label: "Writing",
       fields,
-      position: "main",
+      position: ColumnPosition.MAIN,
       edit: "page",
       sharesPage: false,
     })
@@ -2021,7 +2029,7 @@ describe("prepareRegistry", () => {
         config.collections[0].fields!.reading_time = {
           type: "number",
           label: "Reading time",
-          required: "always",
+          required: FieldRequired.ALWAYS,
         } as never
       },
       'field "reading_time" takes no "required": its "serverValidation" or "serverPublishValidation" says whether it must be filled',
@@ -2076,7 +2084,7 @@ describe("prepareRegistry", () => {
         config.collections[0].fields!.gallery = {
           type: "media",
           label: "Gallery",
-          stores: "id",
+          stores: MediaStore.ID,
           multiple: true,
           serverPublishValidation: z.string(),
         }
@@ -2598,7 +2606,7 @@ describe("prepareRegistry, on blocks and areas", () => {
       label: "Card grids",
       fields: [],
       areas: ["sections"],
-      position: "main",
+      position: ColumnPosition.MAIN,
       edit: "page",
       sharesPage: false,
     })
@@ -2759,7 +2767,7 @@ describe("prepareRegistry, on blocks and areas", () => {
       (config) => {
         config.blocks![0].admin = {
           sections: [
-            { label: "Text", fields: ["title"], position: "side" },
+            { label: "Text", fields: ["title"], position: ColumnPosition.SIDE },
           ] as unknown as LayoutBlockSectionConfig[],
         }
       },
@@ -3103,7 +3111,7 @@ describe("prepareRegistry, on media", () => {
     config.collections[0].fields!.cover = {
       type: "media",
       label: "Cover",
-      stores: "id",
+      stores: MediaStore.ID,
       admin: { mimeTypes: ["image/*"] },
     }
 

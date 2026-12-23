@@ -1,7 +1,8 @@
 import type { RichTextSettings } from "../../../../shared/rich-text/types/settings"
 import type { FieldOptionsHook } from "./options-hook"
 import type { CustomFieldComponent, CustomFieldLoader } from "./custom-field"
-import type { MediaFieldStore } from "../../media/types/media-record"
+import type { FieldRequired } from "../../../../shared/field/constants/field-required"
+import type { MediaStore } from "../../../../shared/media/constants/media-store"
 
 export type ManagerFormFieldType =
   | "text"
@@ -48,7 +49,7 @@ export type ManagerFormFieldConfig = {
    * When the field must be filled, which its label shows: nothing for `always`, "(Required to publish)"
    * for `publish`, "(Optional)" when left out. The form's schema decides whether a value is required.
    */
-  required?: "always" | "publish"
+  required?: FieldRequired
   disabled?: boolean
   /** With `select`, and with `combobox` when no source is named: the options, or groups of them. */
   options?: SelectOption[] | SelectGroupOption[]
@@ -80,7 +81,7 @@ export type ManagerFormFieldConfig = {
   step?: number
   /** With `media`: what the value names a record by, the MIME types, and how many files it holds. */
   media?: {
-    store: MediaFieldStore
+    store: MediaStore
     accept?: string[]
     multiple?: boolean
     /** With `multiple`, the most files the field holds. */

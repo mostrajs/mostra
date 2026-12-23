@@ -1,17 +1,18 @@
 import { buildAdminDocumentRead } from "../build-admin-document-read"
 import { listAdminReadDocuments } from "../list-admin-read-documents"
 import type { CmsVersionRecord } from "../../types/version-record"
+import { DocumentStatus } from "../../../../lib/collection"
 
 describe("listAdminReadDocuments", () => {
   const read = buildAdminDocumentRead(
     {
       id: "tpost_1",
-      mostra_status: "published",
+      mostra_status: DocumentStatus.PUBLISHED,
       updated_at: "2026-11-09T10:00:00.000Z",
     },
     {
       id: "cmsver_1",
-      status: "draft",
+      status: DocumentStatus.DRAFT,
       snapshot: { title: "Soup" },
     } as unknown as CmsVersionRecord
   )
@@ -26,7 +27,7 @@ describe("listAdminReadDocuments", () => {
   it("lists the row alone for a document without versions", () => {
     const rowRead = buildAdminDocumentRead({
       id: "tpost_1",
-      mostra_status: "draft",
+      mostra_status: DocumentStatus.DRAFT,
       updated_at: "2026-11-09T10:00:00.000Z",
     })
 

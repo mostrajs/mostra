@@ -1,6 +1,5 @@
 import { FORMAT_BITS } from "../../constants/format-bits"
-import { NUMBER_LIST_TYPE } from "../../features/ordered-list-feature"
-import { BULLET_LIST_TYPE } from "../../features/unordered-list-feature"
+import { RichTextListType } from "../../constants/list-type"
 import type { RenderKey } from "../types/render-tree"
 
 /**
@@ -56,9 +55,9 @@ export const FIXED_ELEMENTS = new Map<string, { key: RenderKey; tag: string }>([
 ])
 
 /** The element of each list type the list features own. */
-export const LIST_TAGS = new Map([
-  [BULLET_LIST_TYPE, "ul"],
-  [NUMBER_LIST_TYPE, "ol"],
+export const LIST_TAGS = new Map<string, string>([
+  [RichTextListType.BULLET, "ul"],
+  [RichTextListType.NUMBER, "ol"],
 ])
 
 /**

@@ -7,6 +7,8 @@ import {
 } from "../prepare-cms-draft-changes"
 import { buildTestCmsContainer } from "./utils/build-test-cms-container"
 import { buildTestCmsModule } from "./utils/build-test-cms-module"
+import { DocumentStatus } from "../../../../lib/collection"
+import { DocumentUpdateAction } from "../../../../lib/document"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -31,8 +33,8 @@ const buildVersion = (
   document_id: "tpost_1",
   locale: "de-DE",
   version: 2,
-  status: "draft",
-  change_type: "save",
+  status: DocumentStatus.DRAFT,
+  change_type: DocumentUpdateAction.SAVE,
   restored_from: null,
   latest: true,
   changed_fields: [],
@@ -83,7 +85,10 @@ describe("prepareCmsDraftChangesStep", () => {
   })
 
   it.each([
-    ["a published latest version", buildVersion({ status: "published" })],
+    [
+      "a published latest version",
+      buildVersion({ status: DocumentStatus.PUBLISHED }),
+    ],
     ["no version", undefined],
   ])("picks no change for %s", async (_case, latest) => {
     expect(await runStep(latest)).toEqual({})

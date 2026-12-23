@@ -3,6 +3,7 @@ import {
   buildComponentProps,
   type ComponentFieldBinding,
 } from "../build-component-props"
+import { FieldRequired } from "../../../../../shared/field/constants/field-required"
 
 /**
  * Binds a field of the given name to mock handlers.
@@ -44,7 +45,7 @@ describe("buildComponentProps", () => {
         name: "cta_href",
         label: "Link",
         type: "custom",
-        required: "publish",
+        required: FieldRequired.PUBLISH,
         options: [{ value: "/offer", name: "Offer" }],
         multiple: true,
         maxItems: 3,

@@ -1,4 +1,4 @@
-import type { DocumentStatus } from "../../../lib/document"
+import type { DocumentStatus } from "../../../lib/collection"
 
 /**
  * A document's row: its columns, and whatever else the read that returns it holds, such as its areas

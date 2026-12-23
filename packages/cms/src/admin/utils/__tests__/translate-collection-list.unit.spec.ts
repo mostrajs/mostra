@@ -10,6 +10,7 @@ import type {
 } from "../../../lib/config/admin-shared/types/text"
 import type { RegistryLayoutSection } from "../../../lib/layout/admin-shared/types/layout-section"
 import type { CollectionWithCount } from "../../../workflows/cms/types/collection"
+import { ColumnPosition } from "../../../shared/layout/constants/column-position"
 
 /**
  * Stands in for i18next's `t`, showing the namespace, the key and the options it was given.
@@ -114,7 +115,7 @@ const buildCollection = (): CollectionWithCount<ClientText> => ({
       {
         key: "main",
         label: "Main",
-        position: "main",
+        position: ColumnPosition.MAIN,
         edit: "page",
         sharesPage: false,
         fields: [

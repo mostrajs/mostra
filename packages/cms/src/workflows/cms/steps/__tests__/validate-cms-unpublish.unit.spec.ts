@@ -3,6 +3,7 @@ import {
   validateCmsUnpublishStep,
 } from "../validate-cms-unpublish"
 import type { DocumentRow } from "../../types/document"
+import { DocumentStatus } from "../../../../lib/collection"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -34,11 +35,11 @@ const runStep = async (status: DocumentRow["mostra_status"]): Promise<void> => {
 
 describe("validateCmsUnpublishStep", () => {
   it("lets a published document through", async () => {
-    await expect(runStep("published")).resolves.toBeUndefined()
+    await expect(runStep(DocumentStatus.PUBLISHED)).resolves.toBeUndefined()
   })
 
   it("refuses a document that is not published", async () => {
-    await expect(runStep("draft")).rejects.toMatchObject({
+    await expect(runStep(DocumentStatus.DRAFT)).rejects.toMatchObject({
       type: "not_allowed",
       message: 'Document "tpost_1" is not published',
     })

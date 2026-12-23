@@ -3,6 +3,7 @@ import type { ModelColumn } from "../../model"
 import { DEFAULT_VALUE_TYPES } from "../constants/field-types"
 import { isRequiredByModel } from "./utils/is-required-by-model"
 import type { RegistryField } from "../admin-shared/types/field"
+import { FieldRequired } from "../../../shared/field/constants/field-required"
 
 /**
  * Checks that a field whose column is not nullable gets a value from the config. The value comes from its
@@ -21,7 +22,10 @@ export const validateRequiredField = (
   required: RegistryField["required"],
   path: string
 ): void => {
-  if (!isRequiredByModel(column, override) || required === "always") {
+  if (
+    !isRequiredByModel(column, override) ||
+    required === FieldRequired.ALWAYS
+  ) {
     return
   }
 

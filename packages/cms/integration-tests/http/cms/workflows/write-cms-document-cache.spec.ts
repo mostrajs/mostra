@@ -28,13 +28,14 @@ import {
   type UpdateCmsDocumentWorkflowInput,
   updateCmsDocumentWorkflow,
 } from "../../../../src/workflows/cms/workflows/update-cms-document"
+import { DocumentStatus } from "../../../../src/lib"
 
 jest.setTimeout(60 * 1000)
 
 /** The posts the store would list, read through the cache. */
 const LIST_PUBLISHED = {
   collection: "post",
-  status: "published" as const,
+  status: DocumentStatus.PUBLISHED,
   limit: 50,
   offset: 0,
   cache: true,

@@ -1,11 +1,12 @@
 import { buildDraftFields } from "../build-draft-fields"
+import { DocumentStatus } from "../../../collection"
 
 describe("buildDraftFields", () => {
   it("adds a language draft's changed fields to those of the version it continues, once each", () => {
     expect(
       buildDraftFields({
         locale: "de-DE",
-        status: "draft",
+        status: DocumentStatus.DRAFT,
         previous: ["tpost_1.title", "tcard_1.title"],
         changed: ["tpost_1.title", "tpost_1.excerpt"],
       })
@@ -16,7 +17,7 @@ describe("buildDraftFields", () => {
     expect(
       buildDraftFields({
         locale: "de-DE",
-        status: "draft",
+        status: DocumentStatus.DRAFT,
         previous: [],
         changed: ["tpost_1.title"],
       })
@@ -24,8 +25,8 @@ describe("buildDraftFields", () => {
   })
 
   it.each([
-    ["a published version of a language", "de-DE", "published"],
-    ["a version of the base stream", null, "draft"],
+    ["a published version of a language", "de-DE", DocumentStatus.PUBLISHED],
+    ["a version of the base stream", null, DocumentStatus.DRAFT],
   ] as const)("names none for %s", (_case, locale, status) => {
     expect(
       buildDraftFields({

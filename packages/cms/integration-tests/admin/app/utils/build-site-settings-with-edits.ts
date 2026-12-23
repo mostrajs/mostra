@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "../../../../src/lib/config/admin-shared/types/collection"
+import { ColumnPosition } from "../../../../src/lib"
 
 /**
  * Edits each field of the site settings in a section of its own, each in its own way. The title is in a
@@ -25,7 +26,7 @@ export const buildSiteSettingsWithEdits = (
         key: "announcement",
         label: "Announcement",
         fields: ["announcement"],
-        position: "side",
+        position: ColumnPosition.SIDE,
         edit: "page",
       },
       { key: "post", label: "Post", fields: ["featured_post_id"] },

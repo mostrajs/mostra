@@ -1,4 +1,5 @@
 import type { AnyField } from "../admin-shared/types/field"
+import { FieldRequired } from "../../../shared/field/constants/field-required"
 
 /**
  * Readies the fields of a document without drafts, its blocks' included. Every save of it is live, so a field
@@ -11,5 +12,7 @@ export const prepareLiveFields = <Field extends AnyField>(
   fields: Field[]
 ): Field[] =>
   fields.map((field) =>
-    field.required === "publish" ? { ...field, required: "always" } : field
+    field.required === FieldRequired.PUBLISH
+      ? { ...field, required: FieldRequired.ALWAYS }
+      : field
   )

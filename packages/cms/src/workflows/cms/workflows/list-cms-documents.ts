@@ -12,6 +12,7 @@ import {
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { buildAdminListedDocument } from "../utils/build-admin-listed-document"
 import { listPublishedDocumentIds } from "../utils/list-published-document-ids"
+import { DocumentStatus } from "../../../lib/collection"
 
 /**
  * Lists one page of a collection's documents for the Admin, with the total count, each marked when a
@@ -54,7 +55,7 @@ export const listCmsDocumentsWorkflow = createWorkflow(
           collection: input.collection,
           document_id: publishedIds,
           locale: null,
-          status: "published",
+          status: DocumentStatus.PUBLISHED,
         }).config({ name: "list-cms-published-versions" })
       )
 

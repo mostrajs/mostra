@@ -8,6 +8,7 @@ import {
   listCmsDocumentsStep,
 } from "../list-cms-documents"
 import type { DocumentRow } from "../../types/document"
+import { DocumentStatus } from "../../../../lib/collection"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -33,7 +34,7 @@ type GraphInput = {
  */
 const buildDocument = (overrides: Partial<DocumentRow> = {}): DocumentRow => ({
   id: "tpost_1",
-  mostra_status: "draft",
+  mostra_status: DocumentStatus.DRAFT,
   updated_at: "2026-11-09T10:00:00.000Z",
   title: "Soup",
   ...overrides,
@@ -124,15 +125,15 @@ describe("listCmsDocumentsStep", () => {
 
     await runStep(
       {
-        filters: { featured: true, mostra_status: "draft" },
-        status: "published",
+        filters: { featured: true, mostra_status: DocumentStatus.DRAFT },
+        status: DocumentStatus.PUBLISHED,
       },
       query
     )
 
     expect(query.graph.mock.calls[0][0].filters).toEqual({
       featured: true,
-      mostra_status: "published",
+      mostra_status: DocumentStatus.PUBLISHED,
     })
   })
 
@@ -166,7 +167,12 @@ describe("listCmsDocumentsStep", () => {
       {
         filters: {
           $or: [
-            { related_post: { featured: true, mostra_status: "draft" } },
+            {
+              related_post: {
+                featured: true,
+                mostra_status: DocumentStatus.DRAFT,
+              },
+            },
             { tags: { id: { $exists: true } } },
           ],
         },
@@ -179,14 +185,14 @@ describe("listCmsDocumentsStep", () => {
         {
           related_post: {
             featured: true,
-            mostra_status: "published",
+            mostra_status: DocumentStatus.PUBLISHED,
             deleted_at: null,
           },
         },
         {
           tags: {
             id: { $exists: true },
-            mostra_status: "published",
+            mostra_status: DocumentStatus.PUBLISHED,
             deleted_at: null,
           },
         },
@@ -197,11 +203,11 @@ describe("listCmsDocumentsStep", () => {
   it("passes q and status as filters", async () => {
     const query = createQuery()
 
-    await runStep({ q: "soup", status: "published" }, query)
+    await runStep({ q: "soup", status: DocumentStatus.PUBLISHED }, query)
 
     expect(query.graph.mock.calls[0][0].filters).toEqual({
       q: "soup",
-      mostra_status: "published",
+      mostra_status: DocumentStatus.PUBLISHED,
     })
   })
 
@@ -323,7 +329,9 @@ describe("listCmsDocumentsStep", () => {
 
     expect(throughRelation.graph.mock.calls[0][0]).toMatchObject({
       context: {
-        mostra: { populateWhere: { tags: { mostra_status: "published" } } },
+        mostra: {
+          populateWhere: { tags: { mostra_status: DocumentStatus.PUBLISHED } },
+        },
       },
     })
     expect(idsOnly.graph.mock.calls[0][0]).not.toHaveProperty("context")

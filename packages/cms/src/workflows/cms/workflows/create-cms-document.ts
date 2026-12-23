@@ -26,11 +26,13 @@ import { buildAdminReadWithMedia } from "../utils/build-admin-read-with-media"
 import { buildPreparedContent } from "../utils/build-prepared-content"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import {
-  DocumentEvents,
   type DocumentCreatedEventData,
+  DocumentEvents,
+  DocumentUpdateAction,
 } from "../../../lib/document"
 import { prepareSaveMode } from "../utils/prepare-save-mode"
 import { pickCreatedDocumentId } from "../utils/pick-created-document-id"
+import { DocumentStatus } from "../../../lib/collection"
 
 export type CreateCmsDocumentWorkflowInput = {
   /** The collection's slug. */
@@ -180,8 +182,8 @@ export const createCmsDocumentWorkflow = createWorkflow(
           locale: null,
           document,
           previous: null,
-          status: "draft" as const,
-          change_type: "save" as const,
+          status: DocumentStatus.DRAFT,
+          change_type: DocumentUpdateAction.SAVE as const,
           actor_id: request.actor_id,
         })),
       })

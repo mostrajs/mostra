@@ -1,4 +1,5 @@
 import { model } from "@medusajs/framework/utils"
+import { DocumentStatus } from "../../../lib/collection"
 
 /**
  * One saved state of a document of any collection: its whole content as a write body, its number, and
@@ -23,7 +24,7 @@ export const MostraCmsVersion = model
     locale: model.text().nullable(),
     version: model.number(),
     snapshot: model.json(),
-    status: model.enum(["draft", "published"]),
+    status: model.enum(DocumentStatus),
     latest: model.boolean().default(false),
     changed_fields: model.array(),
     draft_fields: model.array().default([]),

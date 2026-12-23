@@ -3,6 +3,8 @@ import CmsModuleService, {
   type CreateCmsVersionInput,
 } from "../../../../modules/cms/service"
 import { createCmsVersionStep } from "../create-cms-version"
+import { DocumentStatus } from "../../../../lib/collection"
+import { DocumentUpdateAction } from "../../../../lib/document"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -74,9 +76,9 @@ const INPUT: CreateCmsVersionInput = {
   document_id: "tpost_1",
   locale: "de-DE",
   snapshot: { title: "Soup" },
-  status: "draft",
+  status: DocumentStatus.DRAFT,
   changed_fields: ["title"],
-  change_type: "save",
+  change_type: DocumentUpdateAction.SAVE,
   created_by: "user_1",
 }
 

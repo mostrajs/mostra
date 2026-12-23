@@ -5,12 +5,12 @@ import {
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import {
   buildStoreFilters,
+  type DocumentStatus,
   type RegistryCollection,
 } from "../../../lib/collection"
 import {
   buildDocumentAreas,
   prepareManyToManyRead,
-  type DocumentStatus,
 } from "../../../lib/document"
 import { isRichTextField } from "../../../lib/field"
 import { CMS_MODULE } from "../../../modules/cms"

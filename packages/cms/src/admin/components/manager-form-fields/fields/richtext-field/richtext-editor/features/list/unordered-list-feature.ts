@@ -2,6 +2,7 @@ import { INSERT_UNORDERED_LIST_COMMAND } from "@lexical/list"
 import { UNORDERED_LIST } from "@lexical/markdown"
 import type { EditorFeature } from "../types/editor-feature"
 import { buildListItem } from "./build-list-item"
+import { RichTextListType } from "../../../../../../../../shared/rich-text/constants/list-type"
 
 /**
  * Bulleted lists, which `ListExtension` registers in any field. The dashboard's base styles take every
@@ -17,7 +18,7 @@ export const UNORDERED_LIST_EDITOR_FEATURE: EditorFeature<"unorderedList"> = {
     },
   },
   styles: [".cms-rich-text-bullet-list { list-style-type: disc; }"],
-  items: [buildListItem("unorderedList", "bullet")],
+  items: [buildListItem("unorderedList", RichTextListType.BULLET)],
   refusedCommands: [INSERT_UNORDERED_LIST_COMMAND],
   markdownTransformers: () => [UNORDERED_LIST],
 }

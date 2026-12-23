@@ -37,4 +37,4 @@ export const DEFAULT_VALUE_TYPES: FieldConfig["type"][] = [
 ]
 
 /** The field types that hold free text and take a recommended length and a placeholder source. */
-export const TEXT_TYPES = ["text", "textarea"]
+export const TEXT_TYPES: FieldConfig["type"][] = ["text", "textarea"]

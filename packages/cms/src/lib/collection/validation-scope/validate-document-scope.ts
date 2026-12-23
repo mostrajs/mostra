@@ -1,6 +1,7 @@
 import type { RegistryArea } from "../../area"
 import { buildConfigError } from "../../config"
 import type { RegistryField } from "../../field"
+import { FieldRequired } from "../../../shared/field/constants/field-required"
 
 /**
  * Checks that a singleton checked whole at every save has what a save needs in one place. With a required
@@ -19,7 +20,7 @@ export const validateDocumentScope = (
   path: string
 ): void => {
   const needed = [
-    ...fields.filter(({ required }) => required === "always"),
+    ...fields.filter(({ required }) => required === FieldRequired.ALWAYS),
     ...areas.filter(({ minRows }) => minRows),
   ].map(({ name }) => name)
   const neededPlaces = places.filter((names) =>

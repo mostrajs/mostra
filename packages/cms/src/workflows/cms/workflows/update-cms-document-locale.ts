@@ -25,6 +25,8 @@ import { listDraftFields } from "../utils/list-draft-fields"
 import { pickVersionStamp } from "../utils/pick-version-stamp"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { writeCmsTranslationsWorkflow } from "./write-cms-translations"
+import { DocumentStatus } from "../../../lib/collection"
+import { DocumentUpdateAction } from "../../../lib/document"
 
 export type UpdateCmsDocumentLocaleWorkflowInput = {
   /** The collection's slug. */
@@ -167,8 +169,8 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
             document: draft.translations,
             previous: draft.start,
             previous_draft_fields: listDraftFields(latest),
-            status: "draft" as const,
-            change_type: "save" as const,
+            status: DocumentStatus.DRAFT,
+            change_type: DocumentUpdateAction.SAVE as const,
             actor_id: request.actor_id,
           })
         ),

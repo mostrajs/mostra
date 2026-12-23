@@ -1,4 +1,4 @@
-import type { DocumentStatus } from "../../../lib/document"
+import type { DocumentStatus } from "../../../lib/collection"
 import type { CmsVersionChangeType } from "../../../modules/cms/types/version-change-type"
 /** A version as the workflows read it; `snapshot` only when asked for. */
 export type CmsVersionRecord = {

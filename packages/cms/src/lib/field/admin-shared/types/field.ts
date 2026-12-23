@@ -6,6 +6,7 @@ import type {
   ClientText,
 } from "../../../config/admin-shared"
 import type { MediaStore } from "../../../media-provider/admin-shared"
+import type { FieldRequired } from "../../../../shared/field/constants/field-required"
 import type { LinkPolicy } from "../../../../shared/sanitize/types/link-policy"
 
 export type FieldKind =
@@ -37,7 +38,7 @@ export type Field<TText = string> = {
    * When the field must be filled, as its schemas say: `always` at every save, `publish` at a publish;
    * left out when it may stay empty.
    */
-  required?: "always" | "publish"
+  required?: FieldRequired
   searchable: boolean
   /**
    * Whether an editor may translate it: its column is marked `.translatable()`, and in the Admin's

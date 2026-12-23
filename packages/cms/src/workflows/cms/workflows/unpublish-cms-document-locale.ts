@@ -24,6 +24,8 @@ import { buildAdminDocumentLocale } from "../utils/build-admin-document-locale"
 import { pickVersionStamp } from "../utils/pick-version-stamp"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { writeCmsTranslationsWorkflow } from "./write-cms-translations"
+import { DocumentStatus } from "../../../lib/collection"
+import { DocumentUpdateAction } from "../../../lib/document"
 
 export type UnpublishCmsDocumentLocaleWorkflowInput = {
   /** The collection's slug. */
@@ -173,8 +175,8 @@ export const unpublishCmsDocumentLocaleWorkflow = createWorkflow(
           locale: request.locale,
           document: draftTranslations.translations,
           previous: NO_LIVE_VALUES,
-          status: "draft" as const,
-          change_type: "unpublish" as const,
+          status: DocumentStatus.DRAFT,
+          change_type: DocumentUpdateAction.UNPUBLISH as const,
           actor_id: request.actor_id,
         })
       ),

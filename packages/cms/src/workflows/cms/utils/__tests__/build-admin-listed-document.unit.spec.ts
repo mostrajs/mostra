@@ -1,6 +1,7 @@
 import { buildAdminListedDocument } from "../build-admin-listed-document"
 import type { DocumentRow } from "../../types/document"
 import type { CmsVersionRecord } from "../../types/version-record"
+import { DocumentStatus } from "../../../../lib/collection"
 
 /**
  * Builds a post's row.
@@ -31,14 +32,14 @@ const buildVersion = (status: CmsVersionRecord["status"]) =>
 
 describe("buildAdminListedDocument", () => {
   const versions = [
-    { document_id: "tpost_1", version: 5, status: "draft" },
-    { document_id: "tpost_1", version: 4, status: "published" },
+    { document_id: "tpost_1", version: 5, status: DocumentStatus.DRAFT },
+    { document_id: "tpost_1", version: 4, status: DocumentStatus.PUBLISHED },
   ] as unknown as CmsVersionRecord[]
 
   it("gives a published document the version the store serves, and its waiting draft", () => {
     expect(
       buildAdminListedDocument(
-        buildRow("published"),
+        buildRow(DocumentStatus.PUBLISHED),
         [versions[0]],
         [versions[1]]
       )
@@ -50,7 +51,11 @@ describe("buildAdminListedDocument", () => {
 
   it("gives a draft no published version, an unpublished one included", () => {
     expect(
-      buildAdminListedDocument(buildRow("draft"), [versions[0]], [versions[1]])
+      buildAdminListedDocument(
+        buildRow(DocumentStatus.DRAFT),
+        [versions[0]],
+        [versions[1]]
+      )
     ).toMatchObject({
       mostra_published_version: null,
       mostra_has_unpublished_changes: false,

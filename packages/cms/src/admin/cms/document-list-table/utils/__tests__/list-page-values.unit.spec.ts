@@ -1,5 +1,6 @@
 import { listPageValues } from "../list-page-values"
 import type { DocumentRow } from "../../../../../workflows/cms/types/document"
+import { DocumentStatus } from "../../../../../lib/collection/admin-shared"
 
 /**
  * Builds a page's document with one field.
@@ -10,7 +11,7 @@ import type { DocumentRow } from "../../../../../workflows/cms/types/document"
  */
 const buildDocument = (id: string, value: unknown): DocumentRow => ({
   id,
-  mostra_status: "published",
+  mostra_status: DocumentStatus.PUBLISHED,
   updated_at: "2026-11-23",
   target_id: value,
 })

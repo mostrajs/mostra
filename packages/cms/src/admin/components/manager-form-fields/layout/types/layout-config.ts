@@ -1,3 +1,4 @@
+import { ColumnPosition } from "../../../../../shared/layout/constants/column-position"
 /** Items side by side in a form. */
 export type LayoutRowConfig = {
   type: "row"
@@ -72,5 +73,5 @@ export type LayoutSectionConfig = {
   /** The names of the items the section shows and the nodes that hold them, in the order shown. */
   fields: LayoutItemConfig[]
   /** The column the section sits in; `main` when left out. */
-  position?: "main" | "side"
+  position?: ColumnPosition
 }

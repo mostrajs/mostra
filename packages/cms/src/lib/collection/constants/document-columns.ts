@@ -1,6 +1,3 @@
-/** The choices of a document's `mostra_status`. */
-export const STATUSES = ["draft", "published"] as const
-
 /** The columns the plugin writes on every document, with the DML type each must have. */
 export const DOCUMENT_COLUMN_TYPES: Record<string, string> = {
   mostra_status: "enum",

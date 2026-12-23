@@ -1,5 +1,6 @@
 import type { EditMode } from "./edit-mode"
 import type { ConfigText } from "./text"
+import { ColumnPosition } from "../../../../shared/layout/constants/column-position"
 
 /** Fields side by side in the Admin's form; it stores nothing. */
 export type LayoutRowConfig = {
@@ -118,7 +119,7 @@ export type LayoutSectionConfig<TText = ConfigText> = {
   /** The areas shown in the section after its fields; a section needs a field or an area. */
   areas?: string[]
   /** `main`, the form's main column, or `side`, the column beside it; `main` when left out. */
-  position?: "main" | "side"
+  position?: ColumnPosition
   /**
    * Where a singleton's section is edited, in place of the singleton's `admin.edit`: `"drawer"`, or
    * `"page"`, a page of its own with its own **Save**. Left out, the section takes `admin.edit`: its

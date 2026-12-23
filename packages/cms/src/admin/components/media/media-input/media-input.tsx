@@ -2,7 +2,8 @@ import { useMediaFields } from "../media-fields-provider"
 import { MediaListField } from "../media-list-field"
 import { MediaPickerField } from "../media-picker-field"
 import { isPendingMediaValue } from "../utils/pending-media-value"
-import type { MediaRecord, MediaFieldStore } from "../types/media-record"
+import { MediaStore } from "../../../../shared/media/constants/media-store"
+import type { MediaRecord } from "../types/media-record"
 
 type MediaInputProps = {
   /** The field's form path, which also names its stacked library. */
@@ -12,7 +13,7 @@ type MediaInputProps = {
   /** Called with the field's new value: a stored value, `""` when removed, or a list with `multiple`. */
   onChange: (value: string | string[]) => void
   /** What the value names a record by. */
-  store: MediaFieldStore
+  store: MediaStore
   /** The MIME types the field takes. */
   accept: string[]
   /** Several files, in order. */
@@ -32,13 +33,13 @@ type MediaInputProps = {
  * @returns The record.
  */
 const recordOf = (
-  get: (store: MediaFieldStore, value: string) => MediaRecord | undefined,
-  store: MediaFieldStore,
+  get: (store: MediaStore, value: string) => MediaRecord | undefined,
+  store: MediaStore,
   value: string
 ): MediaRecord =>
   get(store, value) ?? {
     id: value,
-    url: store === "url" ? value : "",
+    url: store === MediaStore.URL ? value : "",
     filename: value,
   }
 
@@ -50,7 +51,7 @@ const recordOf = (
  * @param store - What the field stores.
  * @returns The value.
  */
-const valueOf = (media: MediaRecord, store: MediaFieldStore): string =>
+const valueOf = (media: MediaRecord, store: MediaStore): string =>
   isPendingMediaValue(media.id) ? media.id : media[store]
 
 /**

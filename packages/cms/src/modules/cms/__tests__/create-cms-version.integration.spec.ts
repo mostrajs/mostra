@@ -4,6 +4,8 @@ import { buildTestConfig } from "../../../lib/__tests__/fixtures"
 import { MostraCmsVersion } from "../models"
 import type CmsModuleService from "../service"
 import type { CreateCmsVersionInput } from "../service"
+import { DocumentStatus } from "../../../lib/collection"
+import { DocumentUpdateAction } from "../../../lib/document"
 
 jest.setTimeout(60 * 1000)
 
@@ -20,9 +22,9 @@ const buildVersion = (
   document_id: "tpost_1",
   locale: null,
   snapshot: { title: "Soup" },
-  status: "draft",
+  status: DocumentStatus.DRAFT,
   changed_fields: [],
-  change_type: "save",
+  change_type: DocumentUpdateAction.SAVE,
   created_by: "user_1",
   ...overrides,
 })

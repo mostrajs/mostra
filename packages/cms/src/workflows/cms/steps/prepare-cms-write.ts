@@ -8,6 +8,7 @@ import {
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { PreparedDocument } from "../types/prepared-document"
+import { DocumentStatus } from "../../../lib/collection"
 
 export type PrepareCmsWriteInput = {
   /** The collection's slug. */
@@ -50,7 +51,7 @@ export const prepareCmsWriteStep = createStep(
     }
 
     if (publishes) {
-      values.mostra_status = "published"
+      values.mostra_status = DocumentStatus.PUBLISHED
       values.mostra_published_at = now
     }
 

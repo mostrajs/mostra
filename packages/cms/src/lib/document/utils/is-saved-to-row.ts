@@ -1,3 +1,4 @@
+import type { DocumentStatus } from "../../collection"
 import { isPublishedRow } from "../admin-shared/utils/is-published-row"
 
 /**
@@ -11,5 +12,5 @@ import { isPublishedRow } from "../admin-shared/utils/is-published-row"
  */
 export const isSavedToRow = (
   drafts: boolean,
-  row: { mostra_status?: unknown } | undefined
+  row: { mostra_status?: DocumentStatus } | undefined
 ): boolean => !drafts || !isPublishedRow(row)

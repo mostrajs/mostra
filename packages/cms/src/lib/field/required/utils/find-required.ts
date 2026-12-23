@@ -1,5 +1,6 @@
 import type { RegistryField } from "../../admin-shared/types/field"
 import type { FieldSchemas } from "../../admin-shared/types/field-schemas"
+import { FieldRequired } from "../../../../shared/field/constants/field-required"
 
 /**
  * Works out when a field must be filled from its schemas, by asking each whether an empty value, which
@@ -14,11 +15,11 @@ export const findRequired = ({
   publish,
 }: FieldSchemas): RegistryField["required"] => {
   if (save && !save.safeParse(null).success) {
-    return "always"
+    return FieldRequired.ALWAYS
   }
 
   if (publish && !publish.safeParse(null).success) {
-    return "publish"
+    return FieldRequired.PUBLISH
   }
 
   return undefined
