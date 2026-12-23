@@ -1,7 +1,7 @@
-import type {
-  DocumentTranslations,
-  LiveTranslation,
-  LiveTranslations,
+import {
+  type DocumentTranslations,
+  hasLiveTranslation,
+  type LiveTranslations,
 } from "../../../lib/document"
 import type { AdminDocumentLocale } from "../types/admin-document"
 import type { CmsVersionRecord } from "../types/version-record"
@@ -26,15 +26,5 @@ export const buildAdminDocumentLocale = (
   locale,
   translations,
   latest_version: buildAdminLatestVersion(latest),
-  published: Object.values(live).some(hasFilledField),
+  published: hasLiveTranslation(live),
 })
-
-/**
- * Tells whether a row's live translation holds a field that is not empty, as the store answers the base
- * value for an empty one.
- *
- * @param translation - The row's live translation.
- * @returns Whether one field is filled.
- */
-const hasFilledField = ({ translations }: LiveTranslation): boolean =>
-  Object.values(translations).some((value) => value !== "" && value != null)

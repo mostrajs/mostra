@@ -29,6 +29,7 @@ import {
 } from "../utils/build-admin-document"
 import { pickVersionStamp } from "../utils/pick-version-stamp"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
+import { deleteCmsRowTranslationsWorkflow } from "./delete-cms-row-translations"
 import { DocumentEvents, buildEditedDocument } from "../../../lib/document"
 
 export type PublishCmsDocumentInput = {
@@ -74,12 +75,15 @@ export type PublishCmsDocumentInput = {
  *   15. prepareCmsCacheTagsStep -> clearCmsCacheStep, which clears the cached store reads the write
  *       changes, the collection's lists among them
  *   16. getCmsDocumentStep - reads the published document back
- *   17. createCmsDocumentVersionWorkflow - records it as a published version, a `publish`
- *   18. emitEventStep - `cms.document.updated` with the collection, the id, `publish` and `published`
- *   19. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
+ *   17. deleteCmsRowTranslationsWorkflow - deletes the translations of the blocks the publish removed, in
+ *       every language
+ *   18. createCmsDocumentVersionWorkflow - records it as a published version, a `publish`
+ *   19. emitEventStep - `cms.document.updated` with the collection, the id, `publish` and `published`
+ *   20. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
  *
  * The version is built from the rows as read, so a block added in a draft carries the id the write gave
- * it. On a failure, the write steps undo their calls and the version workflow removes its version.
+ * it. On a failure, the write steps undo their calls, the translations' workflow restores the translations
+ * it deleted, and the version workflow removes its version.
  */
 export const publishCmsDocumentWorkflow = createWorkflow(
   "publish-cms-document",
@@ -179,6 +183,17 @@ export const publishCmsDocumentWorkflow = createWorkflow(
       collection: input.collection,
       id: input.id,
     }).config({ name: "get-cms-published-document" })
+
+    deleteCmsRowTranslationsWorkflow.runAsStep({
+      input: transform(
+        { input, stored, published },
+        ({ input, stored, published }) => ({
+          collection: input.collection,
+          before: stored,
+          after: published,
+        })
+      ),
+    })
     const version = createCmsDocumentVersionWorkflow.runAsStep({
       input: transform(
         { input, published, latest, stored },

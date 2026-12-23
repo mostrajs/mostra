@@ -8,6 +8,7 @@ import { verifyDocumentBody } from "../../../../../../middlewares/verify-documen
 import { verifyTranslationBody } from "../../../../../../middlewares/verify-translation-body"
 import {
   AdminCmsDocumentBaseVersion,
+  AdminCmsDocumentStreamAction,
   AdminGetCmsDocumentParams,
   AdminGetCmsDocumentVersionsParams,
 } from "./validators"
@@ -38,13 +39,16 @@ export const adminCmsDocumentMiddlewares: MiddlewareRoute[] = [
     methods: ["POST"],
     middlewares: [
       ensureCollection,
-      validateAndTransformBody(AdminCmsDocumentBaseVersion),
+      validateAndTransformBody(AdminCmsDocumentStreamAction),
     ],
   },
   {
     matcher: "/admin/cms/collections/:collection/documents/:id/unpublish",
     methods: ["POST"],
-    middlewares: [ensureCollection],
+    middlewares: [
+      ensureCollection,
+      validateAndTransformBody(AdminCmsDocumentStreamAction),
+    ],
   },
   {
     matcher: "/admin/cms/collections/:collection/documents/:id/discard",

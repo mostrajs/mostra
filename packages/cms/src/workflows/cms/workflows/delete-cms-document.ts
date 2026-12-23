@@ -15,6 +15,7 @@ import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsDeleteStep } from "../steps/prepare-cms-delete"
 import { validateCmsSingletonStep } from "../steps/validate-cms-singleton"
 import { DocumentEvents } from "../../../lib/document"
+import { deleteCmsRowTranslationsWorkflow } from "./delete-cms-row-translations"
 
 export type DeleteCmsDocumentInput = {
   /** The collection's slug. */
@@ -36,11 +37,13 @@ export type DeleteCmsDocumentInput = {
  *   6. deleteCmsDocumentContentStep - soft-deletes it, its areas and blocks with it
  *   7. prepareCmsCacheTagsStep -> clearCmsCacheStep, which clears the cached store reads the write
  *      changes, the collection's lists among them
- *   8. deleteCmsVersionsStep - soft-deletes its versions
- *   9. emitEventStep - `cms.document.deleted` with the collection and the id
+ *   8. deleteCmsRowTranslationsWorkflow - deletes the translations of every row of the document, in every
+ *      language
+ *   9. deleteCmsVersionsStep - soft-deletes its versions
+ *   10. emitEventStep - `cms.document.deleted` with the collection and the id
  *
  * deleteCmsDocumentContentStep restores the document during compensation, keeping deleted what was not
- * live before, and deleteCmsVersionsStep its versions.
+ * live before, the translations' workflow the translations, and deleteCmsVersionsStep its versions.
  */
 export const deleteCmsDocumentWorkflow = createWorkflow(
   "delete-cms-document",
@@ -79,6 +82,13 @@ export const deleteCmsDocumentWorkflow = createWorkflow(
       write,
     })
     clearCmsCacheStep({ tags: cacheTags })
+    deleteCmsRowTranslationsWorkflow.runAsStep({
+      input: transform({ input, stored }, ({ input, stored }) => ({
+        collection: input.collection,
+        before: stored,
+        after: null,
+      })),
+    })
     deleteCmsVersionsStep({
       ids: transform({ versions }, ({ versions }) =>
         versions.versions.map(({ id }) => id)

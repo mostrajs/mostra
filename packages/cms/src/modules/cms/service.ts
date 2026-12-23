@@ -188,8 +188,14 @@ export default class CmsModuleService extends MedusaService({
       sharedContext.transactionManager as { flush: () => Promise<void> }
     ).flush()
 
+    // Set here, as the model's default fills the row at the flush, after the record is answered.
     return await this.createMostraCmsVersions(
-      { ...input, version: (highest?.version ?? 0) + 1, latest: true },
+      {
+        ...input,
+        draft_fields: input.draft_fields ?? [],
+        version: (highest?.version ?? 0) + 1,
+        latest: true,
+      },
       sharedContext
     )
   }

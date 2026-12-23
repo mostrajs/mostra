@@ -29,6 +29,7 @@ import {
 } from "../utils/build-admin-document"
 import { buildPreparedContent } from "../utils/build-prepared-content"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
+import { deleteCmsRowTranslationsWorkflow } from "./delete-cms-row-translations"
 import {
   DocumentEvents,
   buildEditedDocument,
@@ -81,7 +82,8 @@ export type UpdateCmsDocumentInput = {
  *      listCmsDocumentMediaStep and listCmsRelatedDocumentsStep in one parallelize() -> validateCmsDocumentStep -> prepareCmsWriteStep -> createCmsDocumentContentStep ->
  *      updateCmsDocumentContentStep -> deleteCmsDocumentContentStep -> prepareCmsCacheTagsStep -> clearCmsCacheStep, which clears the
  *      cached store reads the write changes -> getCmsDocumentStep, which reads the document back with
- *      its blocks' ids
+ *      its blocks' ids -> deleteCmsRowTranslationsWorkflow, which deletes the translations of the rows
+ *      the write removed, in every language
  *   7. when("save-cms-published-draft"), a published document with drafts: prepareCmsDocumentInputStep ->
  *      listCmsDocumentMediaStep and listCmsRelatedDocumentsStep in one parallelize() -> validateCmsDocumentStep in `shape` mode, over the latest version, its areas included; the areas
  *      go to the draft version only, and the block rows wait for the publish
@@ -93,8 +95,8 @@ export type UpdateCmsDocumentInput = {
  *   10. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
  *
  * During compensation createCmsDocumentContentStep deletes what it created, updateCmsDocumentContentStep
- * writes the stored values back, deleteCmsDocumentContentStep restores what it deleted, and the version
- * workflow removes its version.
+ * writes the stored values back, deleteCmsDocumentContentStep restores what it deleted, the translations'
+ * workflow restores the translations it deleted, and the version workflow removes its version.
  */
 export const updateCmsDocumentWorkflow = createWorkflow(
   "update-cms-document",
@@ -217,10 +219,23 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       })
       clearCmsCacheStep({ tags: cacheTags })
 
-      return getCmsDocumentStep({
+      const saved = getCmsDocumentStep({
         collection: request.collection,
         id: request.id,
       }).config({ name: "get-cms-saved-document" })
+
+      deleteCmsRowTranslationsWorkflow.runAsStep({
+        input: transform(
+          { request, stored, saved },
+          ({ request, stored, saved }) => ({
+            collection: request.collection,
+            before: stored,
+            after: saved,
+          })
+        ),
+      })
+
+      return saved
     })
 
     const savedDraft = when(

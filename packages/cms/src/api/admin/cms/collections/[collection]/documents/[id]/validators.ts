@@ -9,6 +9,18 @@ export type AdminCmsDocumentBaseVersionType = z.infer<
   typeof AdminCmsDocumentBaseVersion
 >
 
+/**
+ * The body of a publish or an unpublish: the version the editor's form showed and, for a language's
+ * stream, the language.
+ */
+export const AdminCmsDocumentStreamAction = AdminCmsDocumentBaseVersion.extend({
+  mostra_locale: z.string().min(1).optional(),
+})
+
+export type AdminCmsDocumentStreamActionType = z.infer<
+  typeof AdminCmsDocumentStreamAction
+>
+
 /** The body of a language's save: the language, its translations by row id and field, and its version. */
 export const AdminCmsDocumentTranslations = z.strictObject({
   mostra_locale: z.string().min(1),

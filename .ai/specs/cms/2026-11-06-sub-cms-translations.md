@@ -519,11 +519,42 @@ Ends with: the user reads a document in German through `GET ?locale=de-DE`, save
      - The workflow answers the language's state, as the read of P1c.2 does.
    - **Verification:** unit tests of the pure functions, and step tests of the three steps. Workflow cases: saves of two languages at once both pass, a second save from the same version of one language is refused, the first version of a draft compares with the live translations, and a save without drafts writes live. HTTP cases: a save answers the new state, each check answers a 400, and a stale `mostra_base_version` answers a 400.
 
-#### Group 2 - Publish and Unpublish
+#### Group 2 - Publish and Unpublish, and the base kept apart from languages
 
-Steps written when group 1 is done: **Publish** and **Unpublish** of a language, each with `Translation:list:*` cleared after its write.
+Ends with: the user publishes a German draft through the API, the store answers the document in German, and **Unpublish** of German takes the translations off the store while the draft stays. A block the base removes takes its translations with it, and a language's version cannot be restored as the base. Group 3 is left with **Discard changes** and **Restore** of a language (user, 2026-12-23).
 
-#### Group 3 - Discard changes, Restore, and the base stream's effect on languages
+Both refuse a collection without drafts, as **Publish** and **Unpublish** of the base do: a save there writes live, and clearing a field removes its translation (user, 2026-12-23).
+
+5. **P1c.5 - Publish of a language**
+   - **Outcome:** `POST documents/:id/publish` with `mostra_locale` writes the language's draft to the Translation module by field (T8) and records a published version.
+   - **Areas:** under `packages/cms/src/`: `validators.ts`, `middlewares.ts` and `publish/route.ts` of the document, a new pure function `lib/document/translations/pick-draft-writes.ts`, new steps `workflows/cms/steps/prepare-cms-draft-writes.ts` and `validate-cms-locale-publish.ts`, and a new workflow `workflows/cms/workflows/publish-cms-document-locale.ts`.
+   - **Changes:**
+     - `publish/` and `unpublish/` take `AdminCmsDocumentStreamAction`: `mostra_base_version` and an optional `mostra_locale`. The route runs the language's workflow when the body has a locale.
+     - `validateCmsLocalePublishStep` refuses a language whose latest version is not a draft, as `NOT_ALLOWED`.
+     - `prepareCmsDraftWritesStep` runs `pickDraftWrites`, which picks from the latest snapshot the fields its `draft_fields` name, a field the snapshot no longer holds as empty, so its live translation is cleared. A row that is no longer the document's and a field that can no longer be translated are left out, as **Publish** of the base leaves out a field the config no longer has, so neither blocks the publish.
+     - The workflow runs `validateCmsDraftsStep`, reads the document, the localization and the language's latest version, then `validateCmsLocaleStep`, `validateCmsBaseVersionStep` and `validateCmsLocalePublishStep`. It checks the writes again with `validateCmsTranslationsStep`, as a field's schema or an original may have changed since the save (user, 2026-12-23). It builds them over the live translations with `prepareCmsTranslationWritesStep`, writes them through `batchTranslationsWorkflow`, and clears `Translation:list:*`. It reads the translations back, and records them as a published version, a `publish`, with no `draft_fields`.
+   - **Verification:** unit tests of `pickDraftWrites` and a step test of `validateCmsLocalePublishStep`. Workflow cases: a field the draft did not change keeps an edit made in Medusa's screen, and a later save starts a new draft. HTTP cases: a publish answers the language as published, the store answers it in German, a language with no draft and a stale `mostra_base_version` answer a 400, and a collection without drafts answers a 400.
+
+6. **P1c.6 - Unpublish of a language**
+   - **Outcome:** `POST documents/:id/unpublish` with `mostra_locale` deletes the language's live translations and records a draft version that keeps them, with a waiting draft's fields laid over them (T13).
+   - **Areas:** under `packages/cms/src/`: `unpublish/route.ts`, a new pure function `lib/document/translations/has-live-translation.ts`, a new step `workflows/cms/steps/validate-cms-locale-unpublish.ts`, and a new workflow `workflows/cms/workflows/unpublish-cms-document-locale.ts`.
+   - **Changes:**
+     - `hasLiveTranslation` tells whether the store answers a translation of a row in the language. The read's `published` uses it, and `validateCmsLocaleUnpublishStep` refuses a language with none, as `NOT_ALLOWED`.
+     - The workflow checks `mostra_base_version` against the language's stream, as **Unpublish** records a version. A colleague may have saved a draft meanwhile (user, 2026-12-23).
+     - `prepareCmsTranslationDraftStep` builds the version from the live translations, with the writes `prepareCmsDraftWritesStep` picks from a waiting draft laid over them. `batchTranslationsWorkflow` deletes every live translation of the rows, and `Translation:list:*` is cleared. The version is a draft, an `unpublish`, compared with nothing live, so its `changed_fields` and `draft_fields` name every field it holds.
+   - **Verification:** unit tests of `hasLiveTranslation` and a step test of `validateCmsLocaleUnpublishStep`. Workflow cases: a waiting draft's field wins over the live one and an untouched field keeps the live value, and the next **Publish** writes them back. HTTP cases: an unpublish answers the language as not published, the store answers the base values, and a language with nothing live answers a 400.
+
+7. **P1c.7 - The base kept apart from languages**
+   - **Outcome:** a write of the base that removes rows deletes their translations in every language, and **Restore** refuses a language's version.
+   - **Areas:** under `packages/cms/src/`: a new pure function `lib/document/translations/list-removed-row-ids.ts`, new steps `workflows/cms/steps/prepare-cms-removed-rows.ts`, `list-cms-row-translations.ts` and `validate-cms-restore.ts`, a new workflow `workflows/cms/workflows/delete-cms-row-translations.ts`, and the workflows `update-cms-document`, `publish-cms-document`, `delete-cms-document` and `restore-cms-document-version`.
+   - **Changes:**
+     - `listRemovedRowIds` lists the rows of a document before a write that it no longer has after it, the document and its blocks at any depth. A block's cascade removes the blocks under it, which the write's delete calls do not name, so the rows are compared and not read from the calls.
+     - `deleteCmsRowTranslationsWorkflow` takes the document before and after the write, `null` after a delete. `prepareCmsRemovedRowsStep` runs `listRemovedRowIds`, and `listCmsRowTranslationsStep` reads the ids of their translations in every language through Query. Without Medusa's Translation module it reads nothing, so a host that turned it off sees no change. A `when()` with translations deletes them through `batchTranslationsWorkflow` (T10) and clears `Translation:list:*`.
+     - The save of a draft or of a collection without drafts, **Publish** of the base and the delete of a document run it after their writes. **Restore** of the base runs the save, so it is covered.
+     - `validateCmsRestoreStep` refuses a version with a locale, as `NOT_ALLOWED`, until group 3 restores a language. Without it the base would save a language's translations as its own fields.
+   - **Verification:** unit tests of `listRemovedRowIds`, and step tests of the three steps. HTTP cases: a block removed at **Publish** loses its translations and its kept siblings keep theirs, a deleted document loses the translations of every row, a save in a collection without drafts that removes a block deletes its translations, and a restore of a German version answers a 400.
+
+#### Group 3 - Discard changes and Restore of a language
 
 Steps written when group 2 is done.
 
@@ -532,10 +563,9 @@ Each of 1d and 1e gets its steps when it is next.
 ## Short Tracker
 
 - `done` - Phase 1a
-- `pending` - 1b / P1b.3: the run of `admin-cms-collections.spec.ts`, put off to the next full test run
-- `in_progress` - 1c / P1c.3: the user's migration of `draft_fields`; P1c.4's code and unit tests are written
-- `pending` - 1c: the HTTP and workflow tests of P1c.1, P1c.2 and P1c.4, put off to the full run at the end of 1c
-- `pending` - 1c groups 2 and 3, 1d and 1e: steps written when each is next
+- `done` - Phase 1b, and 1c groups 1 and 2 (P1c.1 to P1c.7)
+- `in_progress` - 1c: the review of groups 1 and 2
+- `pending` - 1c group 3, 1d and 1e: steps written when each is next
 
 ## Short Changelog
 
@@ -550,3 +580,5 @@ Each of 1d and 1e gets its steps when it is next.
 - 2026-12-23 - T15 decided: the base stream's locale is always `null`, and a language's stream has its code (user).
 - 2026-12-23 - T16 decided: a language's version records the fields its draft changed, and a save without drafts writes live in group 1 (user).
 - 2026-12-23 - T13 keeps a waiting draft: Unpublish of a language lays the draft's fields over the translations it deleted (user).
+- 2026-12-23 - Group 2 decided: Publish and Unpublish of a language refuse a collection without drafts, Publish checks its writes again, and Unpublish checks `mostra_base_version` (user).
+- 2026-12-23 - Group 2 takes the deletion of a removed row's translations and a guard on Restore of a language's version; group 3 keeps Discard changes and Restore of a language (user).
