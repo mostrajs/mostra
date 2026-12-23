@@ -13,11 +13,9 @@ import { validateCmsDiscardStep } from "../steps/validate-cms-discard"
 import { updateCmsLatestVersionStep } from "../steps/update-cms-latest-version"
 import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
-import {
-  buildAdminDocumentRead,
-  listAdminReadDocuments,
-  completeAdminDocumentRead,
-} from "../utils/build-admin-document-read"
+import { buildAdminDocumentRead } from "../utils/build-admin-document-read"
+import { listAdminReadDocuments } from "../utils/list-admin-read-documents"
+import { buildAdminReadWithMedia } from "../utils/build-admin-read-with-media"
 import {
   DocumentEvents,
   type DocumentUpdatedEventData,
@@ -128,7 +126,7 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
       ),
     }).config({ name: "list-cms-read-media" })
     const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
-      completeAdminDocumentRead(read, readMedia)
+      buildAdminReadWithMedia(read, readMedia)
     )
 
     return new WorkflowResponse(answer)

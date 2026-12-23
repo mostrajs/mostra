@@ -14,6 +14,7 @@ import type { RegistryCollection } from "../../lib/collection"
 import type { DocumentStatus } from "../../lib/document"
 import type { AbstractMediaProvider } from "../../lib/media-provider"
 import type { Registry } from "../../lib/registry"
+import { NEWEST_VERSION_FIRST } from "./constants/newest-version-first"
 
 /** What the module's container gives the service. */
 type InjectedDependencies = {
@@ -172,7 +173,7 @@ export default class CmsModuleService extends MedusaService({
       stream,
       {
         select: ["version"],
-        order: { version: "DESC" },
+        order: NEWEST_VERSION_FIRST,
         take: 1,
         withDeleted: true,
       },

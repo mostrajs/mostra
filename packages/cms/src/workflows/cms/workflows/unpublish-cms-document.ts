@@ -15,11 +15,9 @@ import { prepareCmsUnpublishStep } from "../steps/prepare-cms-unpublish"
 import { updateCmsDocumentContentStep } from "../steps/update-cms-document-content"
 import { validateCmsUnpublishStep } from "../steps/validate-cms-unpublish"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
-import {
-  buildAdminDocumentRead,
-  listAdminReadDocuments,
-  completeAdminDocumentRead,
-} from "../utils/build-admin-document-read"
+import { buildAdminDocumentRead } from "../utils/build-admin-document-read"
+import { listAdminReadDocuments } from "../utils/list-admin-read-documents"
+import { buildAdminReadWithMedia } from "../utils/build-admin-read-with-media"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { DocumentEvents } from "../../../lib/document"
 
@@ -148,7 +146,7 @@ export const unpublishCmsDocumentWorkflow = createWorkflow(
       ),
     }).config({ name: "list-cms-read-media" })
     const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
-      completeAdminDocumentRead(read, readMedia)
+      buildAdminReadWithMedia(read, readMedia)
     )
 
     return new WorkflowResponse(answer, { hooks: [validate] })

@@ -4,9 +4,10 @@ import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { RegistryField } from "../../../lib/field"
 import { buildSlug } from "../utils/build-slug"
-import { findFreeValue } from "../utils/find-free-value"
+import { formatFreeValue } from "../utils/format-free-value"
 import type { TakenValues } from "../types/taken-values"
 import type { PreparedDocument } from "../types/prepared-document"
+import { isFilledText } from "../utils/is-filled-text"
 
 export type PrepareCmsDocumentInputInput = {
   /** The collection's slug. */
@@ -44,7 +45,7 @@ const isSlugToFill = (
   }
 
   if (name in values) {
-    return typeof values[name] !== "string" || !values[name]
+    return !isFilledText(values[name])
   }
 
   return !stored?.[name]
@@ -90,7 +91,10 @@ export const prepareCmsDocumentInputStep = createStep(
       const slug = buildSlug(collection, field, { ...input.stored, ...values })
 
       if (slug) {
-        values[field.name] = findFreeValue(slug, input.taken[field.name] ?? [])
+        values[field.name] = formatFreeValue(
+          slug,
+          input.taken[field.name] ?? []
+        )
         filledSlugs.push(field.name)
       }
     }

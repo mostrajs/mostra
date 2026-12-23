@@ -8,11 +8,9 @@ import { getCmsDocumentStep } from "../steps/get-cms-document"
 import { getCmsCollectionStep } from "../steps/get-cms-collection"
 import { findCmsLatestVersionStep } from "../steps/find-cms-latest-version"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
-import {
-  buildAdminDocumentRead,
-  listAdminReadDocuments,
-  completeAdminDocumentRead,
-} from "../utils/build-admin-document-read"
+import { buildAdminDocumentRead } from "../utils/build-admin-document-read"
+import { listAdminReadDocuments } from "../utils/list-admin-read-documents"
+import { buildAdminReadWithMedia } from "../utils/build-admin-read-with-media"
 
 export type GetCmsDocumentWorkflowInput = {
   /** The collection's slug. */
@@ -66,7 +64,7 @@ export const getCmsDocumentWorkflow = createWorkflow(
       ),
     }).config({ name: "list-cms-read-media" })
     const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
-      completeAdminDocumentRead(read, readMedia)
+      buildAdminReadWithMedia(read, readMedia)
     )
 
     return new WorkflowResponse(answer)

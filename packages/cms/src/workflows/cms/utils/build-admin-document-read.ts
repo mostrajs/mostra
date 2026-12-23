@@ -1,75 +1,8 @@
-import {
-  buildReadDocument,
-  isPublishedRow,
-  mapDocumentBlocks,
-  type ReadPlacement,
-  type MediaRead,
-} from "../../../lib/document"
 import type { DocumentRow } from "../types/document"
 import type { CmsVersionRecord } from "../types/version-record"
-import type {
-  AdminDocument,
-  AdminListedDocument,
-  AdminDocumentRead,
-} from "../types/admin-document"
+import type { AdminDocumentRead } from "../types/admin-document"
 import { buildAdminLatestVersion } from "./build-admin-latest-version"
-import { isDraftVersion } from "./is-draft-version"
-
-/**
- * Tells whether a document's latest version is a draft its published row does not show yet.
- *
- * @param row - The document's row.
- * @param latest - Its latest version, if it has one.
- * @returns Whether the document is published with changes.
- */
-export const hasUnpublishedChanges = (
-  row: DocumentRow,
-  latest?: Pick<CmsVersionRecord, "status"> | null
-): boolean => isPublishedRow(row) && isDraftVersion(latest)
-
-/**
- * Finds the version of one document among the versions of a page.
- *
- * @param versions - The versions of the page's documents.
- * @param documentId - The document's id.
- * @returns The first version of the document, or `undefined` when it has none.
- */
-const findDocumentVersion = (
-  versions: CmsVersionRecord[],
-  documentId: string
-): CmsVersionRecord | undefined =>
-  versions.find(({ document_id }) => document_id === documentId)
-
-/**
- * Describes a document for the Admin's table: its row, whether a draft waits to be published, and the
- * number of the published version the store serves.
- *
- * Only a published document has a live version, so a draft - an unpublished one included - has none.
- *
- * @param document - The document's row.
- * @param latestVersions - The latest versions of the page's documents.
- * @param publishedVersions - The published versions of the page's documents, newest first, so the
- * first one found for a document is the one its row holds.
- * @returns The document as the table lists it.
- */
-export const buildAdminListedDocument = (
-  document: DocumentRow,
-  latestVersions: CmsVersionRecord[],
-  publishedVersions: CmsVersionRecord[]
-): AdminListedDocument => {
-  const latest = findDocumentVersion(latestVersions, document.id)
-  const published = findDocumentVersion(publishedVersions, document.id)
-  const hasChanges = hasUnpublishedChanges(document, latest)
-  const publishedVersion = isPublishedRow(document)
-    ? (published?.version ?? null)
-    : null
-
-  return {
-    ...document,
-    mostra_has_unpublished_changes: hasChanges,
-    mostra_published_version: publishedVersion,
-  }
-}
+import { hasUnpublishedChanges } from "./has-unpublished-changes"
 
 /**
  * Leaves out of a document its area rows under `mostra_areas`, which only a save needs.
@@ -81,24 +14,6 @@ const omitAreaRows = ({
   mostra_areas: _areas,
   ...document
 }: DocumentRow): DocumentRow => document
-
-/**
- * Leaves out of each block of a document, at any depth, what only a save needs: its `mostra_rank` and
- * `mostra_area_id`, as the Admin reads a block's position from its place in its area.
- *
- * @param document - The document, with its areas under their names.
- * @param placement - Where the document holds its blocks.
- * @returns The copy.
- */
-const omitBlockPlaces = (
-  document: Record<string, unknown>,
-  placement: ReadPlacement
-): Record<string, unknown> =>
-  mapDocumentBlocks(
-    placement,
-    document,
-    ({ mostra_rank: _rank, mostra_area_id: _areaId, ...block }) => block
-  )
 
 /**
  * Puts a document's row and its latest version side by side for the Admin. The row is what the store
@@ -119,44 +34,3 @@ export const buildAdminDocumentRead = (
   },
   latest_version: buildAdminLatestVersion(latest),
 })
-
-/**
- * Finishes what the Admin reads, once the media are read: the row without each block's `mostra_rank` and
- * `mostra_area_id`, at any depth, and, in the row and in the latest version's snapshot, which the form edits,
- * the media records in place of their values and each `richtext` value as its document. The media read
- * carries where the document holds its blocks and those fields, which the read before it did not know.
- *
- * @param read - The document's row and latest version.
- * @param media - Where the documents hold media, rich text and blocks, and the records
- * `list-cms-document-media` found.
- * @returns The read the Admin is answered.
- */
-export const completeAdminDocumentRead = (
-  read: AdminDocumentRead,
-  media: MediaRead
-): AdminDocumentRead => ({
-  document: buildReadDocument(
-    omitBlockPlaces(read.document, media.placement),
-    media
-  ) as AdminDocument,
-  latest_version: read.latest_version && {
-    ...read.latest_version,
-    snapshot:
-      read.latest_version.snapshot &&
-      buildReadDocument(read.latest_version.snapshot, media),
-  },
-})
-
-/**
- * Lists the documents of a read whose media fields the Admin is shown: the row and the latest
- * version's snapshot.
- *
- * @param read - The document's row and latest version.
- * @returns The documents to read media for.
- */
-export const listAdminReadDocuments = (
-  read: AdminDocumentRead
-): Record<string, unknown>[] =>
-  read.latest_version?.snapshot
-    ? [read.document, read.latest_version.snapshot]
-    : [read.document]

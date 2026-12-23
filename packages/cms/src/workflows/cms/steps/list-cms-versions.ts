@@ -1,6 +1,7 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { DocumentStatus } from "../../../lib/document"
 import { CMS_MODULE } from "../../../modules/cms"
+import { NEWEST_VERSION_FIRST } from "../../../modules/cms/constants/newest-version-first"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { CmsVersionRecord } from "../types/version-record"
 import { listVersionColumns } from "../utils/list-version-columns"
@@ -67,17 +68,28 @@ const buildVersionFilters = (
   return filters
 }
 
+/** The versions a read takes and skips; neither for every version. */
+type VersionPage = { take?: number; skip?: number }
+
 /**
  * Builds the page read, every version when the input has no limit.
  *
  * @param input - The step's input.
- * @returns The number of versions to take and to skip, or nothing.
+ * @returns The number of versions to take and to skip, or neither.
  */
 const buildVersionPage = ({
   limit,
   offset = 0,
-}: ListCmsVersionsInput): { take?: number; skip?: number } =>
-  limit === undefined ? {} : { take: limit, skip: offset }
+}: ListCmsVersionsInput): VersionPage => {
+  const page: VersionPage = {}
+
+  if (limit !== undefined) {
+    page.take = limit
+    page.skip = offset
+  }
+
+  return page
+}
 
 /**
  * Lists the live versions of a document, or of several, in one stream or in every stream, newest first,
@@ -97,7 +109,7 @@ export const listCmsVersionsStep = createStep(
       .resolve<CmsModuleService>(CMS_MODULE)
       .listAndCountMostraCmsVersions(filters, {
         select,
-        order: { version: "DESC" },
+        order: NEWEST_VERSION_FIRST,
         ...page,
       })
 
