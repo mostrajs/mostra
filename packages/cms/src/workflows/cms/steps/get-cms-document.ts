@@ -253,10 +253,7 @@ export const getCmsDocumentStep = createStep(
       ? buildStoreReadFields(registry, collection, selection)
       : listAllFields(registry, collection, withAreas)
     const filters = buildDocumentFilters(collection, input)
-    const graphOptions = buildDocumentGraphOptions(collection, {
-      cached: input.cache,
-      locale: input.locale,
-    })
+    const graphOptions = buildDocumentGraphOptions(collection, input)
     const context = selection && buildStoreReadContext(selection)
     const graphConfig: GraphConfig = { entity, fields, filters }
 

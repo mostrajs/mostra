@@ -34,7 +34,7 @@ export const prepareCmsTranslationBatchStep = createStep(
       .resolve<CmsModuleService>(CMS_MODULE)
       .getCollection(input.collection)
     const rowModels = buildRowModels(registry, collection, input.rows)
-    const batch = buildTranslationBatch({
+    const translationBatch = buildTranslationBatch({
       rows: input.rows,
       rowModels,
       live: input.live,
@@ -42,6 +42,6 @@ export const prepareCmsTranslationBatchStep = createStep(
       locale: input.locale,
     })
 
-    return new StepResponse<TranslationBatch>(batch)
+    return new StepResponse<TranslationBatch>(translationBatch)
   }
 )

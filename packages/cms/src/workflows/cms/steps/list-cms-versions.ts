@@ -3,6 +3,7 @@ import type { DocumentStatus } from "../../../lib/document"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { CmsVersionRecord } from "../types/version-record"
+import { listVersionColumns } from "../utils/list-version-columns"
 
 /** Which stream the versions are read from: one, or every stream, as deleting a document reads them. */
 type VersionStream =
@@ -37,23 +38,6 @@ export type ListCmsVersionsOutput = {
   versions: CmsVersionRecord[]
   count: number
 }
-
-/** The columns a version is read with, its snapshot apart. */
-const VERSION_COLUMNS = [
-  "id",
-  "collection",
-  "document_id",
-  "locale",
-  "version",
-  "status",
-  "change_type",
-  "restored_from",
-  "latest",
-  "changed_fields",
-  "draft_fields",
-  "created_by",
-  "created_at",
-]
 
 /**
  * Builds the filters of the versions: their document or documents, their stream, and which of its
@@ -106,9 +90,7 @@ export const listCmsVersionsStep = createStep(
   "list-cms-versions",
   async (input: ListCmsVersionsInput, { container }) => {
     const filters = buildVersionFilters(input)
-    const select = input.with_snapshot
-      ? [...VERSION_COLUMNS, "snapshot"]
-      : VERSION_COLUMNS
+    const select = listVersionColumns(input.with_snapshot)
     const page = buildVersionPage(input)
 
     const [versions, count] = await container

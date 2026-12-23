@@ -9,6 +9,7 @@ import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { CmsLocalization } from "../types/localization"
 import type { CmsVersionRecord } from "../types/version-record"
+import { isDraftVersion } from "../utils/is-draft-version"
 import { listTranslatableFields } from "../utils/list-translatable-fields"
 
 export type PrepareCmsDraftChangesInput = {
@@ -30,7 +31,7 @@ export type PrepareCmsDraftChangesInput = {
 export const prepareCmsDraftChangesStep = createStep(
   "prepare-cms-draft-changes",
   async (input: PrepareCmsDraftChangesInput, { container }) => {
-    if (input.latest?.status !== "draft") {
+    if (!isDraftVersion(input.latest)) {
       return new StepResponse<DocumentTranslations>({})
     }
 

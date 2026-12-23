@@ -1,5 +1,6 @@
 import type { DocumentTranslations } from "../../../lib/document"
 import type { CmsVersionRecord } from "../types/version-record"
+import { isDraftVersion } from "./is-draft-version"
 
 /**
  * Finds the translations of a language's draft: the latest version's snapshot while it is a draft.
@@ -11,6 +12,6 @@ import type { CmsVersionRecord } from "../types/version-record"
 export const findDraftSnapshot = (
   latest: CmsVersionRecord | undefined
 ): DocumentTranslations | null =>
-  latest?.status === "draft"
+  isDraftVersion(latest)
     ? ((latest.snapshot ?? {}) as DocumentTranslations)
     : null

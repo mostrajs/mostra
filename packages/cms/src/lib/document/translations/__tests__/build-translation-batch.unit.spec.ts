@@ -21,7 +21,7 @@ describe("buildTranslationBatch", () => {
   const rowModels = buildRowModels(registry, registry.collections.post, rows)
 
   it("creates a translation for a row with none, a rich text stored as its JSON", () => {
-    const batch = buildTranslationBatch({
+    const translationBatch = buildTranslationBatch({
       rows,
       rowModels,
       live: {},
@@ -29,7 +29,7 @@ describe("buildTranslationBatch", () => {
       locale: "de-DE",
     })
 
-    expect(batch).toEqual({
+    expect(translationBatch).toEqual({
       create: [
         {
           reference_id: "timgtx_1",
@@ -44,7 +44,7 @@ describe("buildTranslationBatch", () => {
   })
 
   it("updates a live translation by field, keeping the fields the translations leave out", () => {
-    const batch = buildTranslationBatch({
+    const translationBatch = buildTranslationBatch({
       rows,
       rowModels,
       live: {
@@ -57,7 +57,7 @@ describe("buildTranslationBatch", () => {
       locale: "de-DE",
     })
 
-    expect(batch.update).toEqual([
+    expect(translationBatch.update).toEqual([
       {
         id: "trans_1",
         translations: { title: "Eintopf", excerpt: "Aus Medusa" },
@@ -66,7 +66,7 @@ describe("buildTranslationBatch", () => {
   })
 
   it("deletes a translation left with no field, and writes nothing that would not change", () => {
-    const batch = buildTranslationBatch({
+    const translationBatch = buildTranslationBatch({
       rows,
       rowModels,
       live: {
@@ -80,7 +80,11 @@ describe("buildTranslationBatch", () => {
       locale: "de-DE",
     })
 
-    expect(batch).toEqual({ create: [], update: [], delete: ["trans_1"] })
+    expect(translationBatch).toEqual({
+      create: [],
+      update: [],
+      delete: ["trans_1"],
+    })
   })
 
   it("writes no rich text whose stored JSON holds the same document with its keys in another order", () => {
@@ -92,7 +96,7 @@ describe("buildTranslationBatch", () => {
         type: "root",
       },
     }
-    const batch = buildTranslationBatch({
+    const translationBatch = buildTranslationBatch({
       rows,
       rowModels,
       live: {
@@ -105,11 +109,11 @@ describe("buildTranslationBatch", () => {
       locale: "de-DE",
     })
 
-    expect(batch).toEqual({ create: [], update: [], delete: [] })
+    expect(translationBatch).toEqual({ create: [], update: [], delete: [] })
   })
 
   it("drops a row that is not the document's", () => {
-    const batch = buildTranslationBatch({
+    const translationBatch = buildTranslationBatch({
       rows,
       rowModels,
       live: {},
@@ -117,6 +121,6 @@ describe("buildTranslationBatch", () => {
       locale: "de-DE",
     })
 
-    expect(batch).toEqual({ create: [], update: [], delete: [] })
+    expect(translationBatch).toEqual({ create: [], update: [], delete: [] })
   })
 })

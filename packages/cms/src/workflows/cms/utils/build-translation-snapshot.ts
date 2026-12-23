@@ -8,16 +8,16 @@ import type { PrepareCmsVersionSnapshotOutput } from "../types/version-snapshot"
  * Builds what a language's version stores: its translations as they come, already normalized, and the
  * fields they changed, as `<row id>.<field>`.
  *
- * @param document - The language's translations, keyed by row id.
+ * @param translations - The language's translations, keyed by row id.
  * @param previous - What they are compared with: the version before, or the live translations when the
  * version starts a draft; with none, nothing counts as changed.
  * @returns The snapshot and its changed fields.
  */
 export const buildTranslationSnapshot = (
-  document: Record<string, unknown>,
+  translations: Record<string, unknown>,
   previous: Record<string, unknown> | null
 ): PrepareCmsVersionSnapshotOutput => {
-  const snapshot = document as DocumentTranslations
+  const snapshot = translations as DocumentTranslations
 
   return {
     snapshot,

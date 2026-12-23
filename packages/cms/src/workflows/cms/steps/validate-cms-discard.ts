@@ -3,6 +3,7 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { isPublishedRow } from "../../../lib/document"
 import type { DocumentRow } from "../types/document"
 import type { CmsVersionRecord } from "../types/version-record"
+import { isDraftVersion } from "../utils/is-draft-version"
 
 export type ValidateCmsDiscardInput = {
   /** The document as stored. */
@@ -24,7 +25,7 @@ export type ValidateCmsDiscardInput = {
 export const validateCmsDiscardStep = createStep(
   "validate-cms-discard",
   async (input: ValidateCmsDiscardInput) => {
-    if (!isPublishedRow(input.stored) || input.latest?.status !== "draft") {
+    if (!isPublishedRow(input.stored) || !isDraftVersion(input.latest)) {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
         `Document "${input.stored.id}" has no unpublished changes to discard`

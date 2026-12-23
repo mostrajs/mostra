@@ -3,7 +3,7 @@ import { buildDocumentGraphOptions } from "../build-document-graph-options"
 describe("buildDocumentGraphOptions", () => {
   it("tags a cached read with the collection's list tag", () => {
     expect(
-      buildDocumentGraphOptions({ key: "TestPost" }, { cached: true })
+      buildDocumentGraphOptions({ key: "TestPost" }, { cache: true })
     ).toEqual({
       cache: {
         enable: true,
@@ -13,8 +13,8 @@ describe("buildDocumentGraphOptions", () => {
     })
   })
 
-  it.each([false, undefined])("gives no option when cached is %s", (cached) => {
-    expect(buildDocumentGraphOptions({ key: "TestPost" }, { cached })).toEqual(
+  it.each([false, undefined])("gives no option when cache is %s", (cache) => {
+    expect(buildDocumentGraphOptions({ key: "TestPost" }, { cache })).toEqual(
       {}
     )
   })
@@ -23,7 +23,7 @@ describe("buildDocumentGraphOptions", () => {
     expect(
       buildDocumentGraphOptions(
         { key: "TestPost" },
-        { cached: true, locale: "de-DE" }
+        { cache: true, locale: "de-DE" }
       )
     ).toEqual({
       locale: "de-DE",
@@ -55,7 +55,7 @@ describe("buildDocumentGraphOptions", () => {
     expect(
       buildDocumentGraphOptions(
         { key: "TestPost" },
-        { cached: true, locale: "" }
+        { cache: true, locale: "" }
       )
     ).toEqual({
       cache: {

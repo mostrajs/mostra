@@ -190,10 +190,7 @@ export const listCmsDocumentsStep = createStep(
       take: input.limit,
       order: { [column]: direction },
     }
-    const graphOptions = buildDocumentGraphOptions(collection, {
-      cached: input.cache,
-      locale: input.locale,
-    })
+    const graphOptions = buildDocumentGraphOptions(collection, input)
     const context = selection && buildStoreReadContext(selection)
     const graphConfig: GraphConfig = { entity, fields, filters, pagination }
 

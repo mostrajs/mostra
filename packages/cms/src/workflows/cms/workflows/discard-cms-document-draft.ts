@@ -7,6 +7,7 @@ import {
 } from "@medusajs/framework/workflows-sdk"
 import { validateCmsDraftsStep } from "../steps/validate-cms-drafts"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
+import { findCmsLatestVersionStep } from "../steps/find-cms-latest-version"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { validateCmsDiscardStep } from "../steps/validate-cms-discard"
 import { updateCmsLatestVersionStep } from "../steps/update-cms-latest-version"
@@ -45,7 +46,7 @@ export type DiscardCmsDocumentDraftInput = {
  * Step order:
  *   1. validateCmsDraftsStep - refuses a collection without drafts, which has no versions
  *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`
- *   3. listCmsVersionsStep - reads the latest version, in one parallelize() with steps 2 and 4
+ *   3. findCmsLatestVersionStep - reads the latest version, in one parallelize() with steps 2 and 4
  *   4. listCmsVersionsStep - reads the newest published version with its snapshot
  *   5. validateCmsBaseVersionStep - refuses a discard from a version that is no longer the latest
  *   6. validateCmsDiscardStep - refuses a document with nothing to discard, and returns that version
@@ -60,16 +61,15 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
   (input: DiscardCmsDocumentDraftInput) => {
     validateCmsDraftsStep({ collection: input.collection })
 
-    const [stored, latestList, publishedList] = parallelize(
+    const [stored, latest, publishedList] = parallelize(
       getCmsDocumentStep({
         collection: input.collection,
         id: input.id,
       }),
-      listCmsVersionsStep({
+      findCmsLatestVersionStep({
         collection: input.collection,
         document_id: input.id,
         locale: null,
-        latest: true,
       }),
       listCmsVersionsStep({
         collection: input.collection,
@@ -79,10 +79,6 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
         limit: 1,
         with_snapshot: true,
       }).config({ name: "list-cms-published-versions" })
-    )
-    const latest = transform(
-      { latestList },
-      ({ latestList }) => latestList.versions[0]
     )
 
     validateCmsBaseVersionStep({ latest, base_version: input.base_version })

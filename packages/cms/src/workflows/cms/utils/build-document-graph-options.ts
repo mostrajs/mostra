@@ -9,7 +9,7 @@ type GraphOptions = {
 
 type GraphOptionsInput = {
   /** Whether to read through the Caching Module. */
-  cached?: boolean
+  cache?: boolean
   /** The language whose translations Query lays over the base values. */
   locale?: string
 }
@@ -25,7 +25,7 @@ type GraphOptionsInput = {
  */
 export const buildDocumentGraphOptions = (
   collection: Pick<RegistryCollection, "key">,
-  { cached, locale }: GraphOptionsInput
+  { cache, locale }: GraphOptionsInput
 ): GraphOptions => {
   const options: GraphOptions = {}
   const normalizedLocale = locale ? normalizeLocale(locale) : undefined
@@ -34,7 +34,7 @@ export const buildDocumentGraphOptions = (
     options.locale = normalizedLocale
   }
 
-  if (cached) {
+  if (cache) {
     const tags = listDocumentCacheTags(collection, normalizedLocale)
 
     options.cache = { enable: true, tags, computeAutomaticTags: true }

@@ -1,6 +1,7 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { CmsVersionStamp } from "../types/version-record"
+import { isDraftVersion } from "../utils/is-draft-version"
 
 export type ValidateCmsLocalePublishInput = {
   /** The language, as Medusa spells it. */
@@ -18,7 +19,7 @@ export type ValidateCmsLocalePublishInput = {
 export const validateCmsLocalePublishStep = createStep(
   "validate-cms-locale-publish",
   async (input: ValidateCmsLocalePublishInput) => {
-    if (input.latest?.status !== "draft") {
+    if (!isDraftVersion(input.latest)) {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
         `"${input.locale}" has no draft to publish.`

@@ -13,7 +13,7 @@ export type ValidateCmsHiddenTranslationsInput = {
   /** The live translations of the rows in the language. */
   live: LiveTranslations
   /** The batch of `batchTranslationsWorkflow` about to run. */
-  batch: TranslationBatch
+  translation_batch: TranslationBatch
   /** The `.translatable()` columns Medusa's translation settings leave out, per model reference. */
   hidden_fields: ReferenceFields
 }
@@ -31,7 +31,7 @@ export type ValidateCmsHiddenTranslationsInput = {
 export const validateCmsHiddenTranslationsStep = createStep(
   "validate-cms-hidden-translations",
   async (input: ValidateCmsHiddenTranslationsInput) => {
-    const written = listWrittenRecordIds(input.batch)
+    const written = listWrittenRecordIds(input.translation_batch)
     const references = new Set(
       input.rows
         .filter((row) => isErasingWrite(row, input, written))
@@ -56,11 +56,16 @@ export const validateCmsHiddenTranslationsStep = createStep(
 /**
  * Lists the ids of the translation records the batch updates or deletes.
  *
- * @param batch - The batch.
+ * @param translationBatch - The batch.
  * @returns The ids.
  */
-const listWrittenRecordIds = (batch: TranslationBatch): Set<string> =>
-  new Set([...batch.update.map(({ id }) => id), ...batch.delete])
+const listWrittenRecordIds = (
+  translationBatch: TranslationBatch
+): Set<string> =>
+  new Set([
+    ...translationBatch.update.map(({ id }) => id),
+    ...translationBatch.delete,
+  ])
 
 /**
  * Tells whether the batch updates or deletes a row's record while its model hides a field.

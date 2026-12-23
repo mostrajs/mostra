@@ -36,7 +36,7 @@ export type TranslationBatch = {
 }
 
 /**
- * Builds the batch of `batchTranslationsWorkflow` that puts translations into a language's live ones, by
+ * Builds the translationBatch of `batchTranslationsWorkflow` that puts translations into a language's live ones, by
  * field. A field the translations leave out keeps its live value, an edit made in Medusa's screen included.
  * A `richtext` value is stored as its document's JSON, as Medusa stores a translation as text. A row that
  * is not the document's is dropped, a translation left with no field is deleted, and one that would not
@@ -49,25 +49,29 @@ export type TranslationBatch = {
 export const buildTranslationBatch = (
   input: TranslationBatchInput
 ): TranslationBatch => {
-  const batch: TranslationBatch = { create: [], update: [], delete: [] }
-
-  for (const row of input.rows) {
-    pushRowWrite(batch, row, input)
+  const translationBatch: TranslationBatch = {
+    create: [],
+    update: [],
+    delete: [],
   }
 
-  return batch
+  for (const row of input.rows) {
+    pushRowWrite(translationBatch, row, input)
+  }
+
+  return translationBatch
 }
 
 /**
  * Pushes the write of one row: a create for a row with no live translation, a delete for one left with no
  * field, an update for one whose values change, and nothing otherwise.
  *
- * @param batch - The batch being built.
+ * @param translationBatch - The batch being built.
  * @param row - The row.
  * @param input - The rows' models, the live translations, the translations to put live and the language.
  */
 const pushRowWrite = (
-  batch: TranslationBatch,
+  translationBatch: TranslationBatch,
   row: RowReference,
   { rowModels, live, translations, locale }: TranslationBatchInput
 ): void => {
@@ -88,7 +92,7 @@ const pushRowWrite = (
   const filled = Object.keys(nextValues).length > 0
 
   if (!current && filled) {
-    batch.create.push({
+    translationBatch.create.push({
       reference_id: row.id,
       reference: row.reference,
       locale_code: locale,
@@ -98,12 +102,12 @@ const pushRowWrite = (
   }
 
   if (current && !filled) {
-    batch.delete.push(current.id)
+    translationBatch.delete.push(current.id)
     return
   }
 
   if (current && !isSameTranslation(nextValues, current, fields)) {
-    batch.update.push({ id: current.id, translations: nextValues })
+    translationBatch.update.push({ id: current.id, translations: nextValues })
   }
 }
 

@@ -1,8 +1,4 @@
-import { batchTranslationsWorkflow } from "@medusajs/medusa/core-flows"
-import {
-  normalizeLocale,
-  TRANSLATION_LIST_CACHE_TAG,
-} from "@medusajs/framework/utils"
+import { normalizeLocale } from "@medusajs/framework/utils"
 import {
   createWorkflow,
   parallelize,
@@ -11,17 +7,15 @@ import {
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import type { DocumentTranslations } from "../../../lib/document"
-import { clearCmsCacheStep } from "../steps/clear-cms-cache"
+import { findCmsLatestVersionStep } from "../steps/find-cms-latest-version"
 import { getCmsCollectionStep } from "../steps/get-cms-collection"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
 import { getCmsLocalizationStep } from "../steps/get-cms-localization"
 import { listCmsTranslationsStep } from "../steps/list-cms-translations"
-import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsDocumentRowsStep } from "../steps/prepare-cms-document-rows"
 import { prepareCmsTranslationsStep } from "../steps/prepare-cms-translations"
 import { prepareCmsTranslationBatchStep } from "../steps/prepare-cms-translation-batch"
 import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
-import { validateCmsHiddenTranslationsStep } from "../steps/validate-cms-hidden-translations"
 import { validateCmsLocaleStep } from "../steps/validate-cms-locale"
 import { validateCmsTranslationsStep } from "../steps/validate-cms-translations"
 import type { AdminDocumentLocale } from "../types/admin-document"
@@ -30,6 +24,7 @@ import { findDraftSnapshot } from "../utils/find-draft-snapshot"
 import { listDraftFields } from "../utils/list-draft-fields"
 import { pickVersionStamp } from "../utils/pick-version-stamp"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
+import { writeCmsTranslationsWorkflow } from "./write-cms-translations"
 
 export type UpdateCmsDocumentLocaleInput = {
   /** The collection's slug. */
@@ -64,7 +59,7 @@ export type UpdateCmsDocumentLocaleInput = {
  *      with no translatable field
  *   5. prepareCmsDocumentRowsStep - lists the document's rows, the document and its blocks at any depth
  *   6. listCmsTranslationsStep - reads the live translations of the rows in the language
- *   7. when("get-cms-locale-saved-version"), with drafts: listCmsVersionsStep - reads the language's
+ *   7. when("get-cms-locale-saved-version"), with drafts: findCmsLatestVersionStep - reads the language's
  *      latest version with its snapshot
  *   8. validateCmsBaseVersionStep - refuses a save from a version of the language that is no longer the
  *      latest
@@ -75,17 +70,17 @@ export type UpdateCmsDocumentLocaleInput = {
  *       over the draft's start -> createCmsDocumentVersionWorkflow, which records the draft version. The
  *       answer shows the draft as recorded
  *   11. when("write-cms-locale-live"), without drafts: prepareCmsTranslationBatchStep, which decides the
- *       batch over the live translations -> validateCmsHiddenTranslationsStep, which refuses a batch
- *       that would erase values Medusa's settings hide -> batchTranslationsWorkflow, which writes it
- *       -> clearCmsCacheStep, which clears the cached reads in every language -> listCmsTranslationsStep,
- *       which reads them back -> prepareCmsTranslationsStep, which normalizes them for the answer
+ *       batch over the live translations -> writeCmsTranslationsWorkflow, which refuses a batch that
+ *       would erase values Medusa's settings hide, writes it and clears the cached reads in every
+ *       language -> listCmsTranslationsStep, which reads them back -> prepareCmsTranslationsStep, which
+ *       normalizes them for the answer
  *
  * Steps 1 to 3 run at once in one parallelize(). The rest run one after another: each check runs before
  * the reads and the writes it guards, so a refused save reads nothing more, and the version is read in a
  * when(), which a parallelize() does not take.
  *
- * During compensation the version workflow removes its version, and `batchTranslationsWorkflow` undoes
- * its writes.
+ * During compensation the version workflow removes its version, and `writeCmsTranslationsWorkflow`
+ * undoes its writes.
  */
 export const updateCmsDocumentLocaleWorkflow = createWorkflow(
   "update-cms-document-locale",
@@ -122,22 +117,17 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
       reference_ids: referenceIds,
       locale: request.locale,
     })
-    const latestList = when(
+    const latest = when(
       "get-cms-locale-saved-version",
       { options },
       ({ options }) => options.drafts
     ).then(() =>
-      listCmsVersionsStep({
+      findCmsLatestVersionStep({
         collection: request.collection,
         document_id: request.id,
         locale: request.locale,
-        latest: true,
         with_snapshot: true,
       })
-    )
-    const latest = transform(
-      { latestList },
-      ({ latestList }) => latestList?.versions[0]
     )
 
     validateCmsBaseVersionStep({
@@ -153,7 +143,7 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
       mode: "shape",
     })
 
-    const drafted = when(
+    const draftAnswer = when(
       "record-cms-locale-draft",
       { options },
       ({ options }) => options.drafts
@@ -162,7 +152,9 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
         collection: request.collection,
         rows,
         live,
-        draft: transform({ latest }, ({ latest }) => findDraftSnapshot(latest)),
+        draft_snapshot: transform({ latest }, ({ latest }) =>
+          findDraftSnapshot(latest)
+        ),
         submitted: translations,
       })
       const version = createCmsDocumentVersionWorkflow.runAsStep({
@@ -194,12 +186,12 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
       )
     })
 
-    const written = when(
+    const liveAnswer = when(
       "write-cms-locale-live",
       { options },
       ({ options }) => !options.drafts
     ).then(() => {
-      const batch = prepareCmsTranslationBatchStep({
+      const translationBatch = prepareCmsTranslationBatchStep({
         collection: request.collection,
         rows,
         live,
@@ -207,45 +199,46 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
         locale: request.locale,
       })
 
-      validateCmsHiddenTranslationsStep({
-        rows,
-        live,
-        batch,
-        hidden_fields: transform(
-          { localization },
-          ({ localization }) => localization.hidden_fields
+      writeCmsTranslationsWorkflow.runAsStep({
+        input: transform(
+          { rows, live, translationBatch, localization },
+          ({ rows, live, translationBatch, localization }) => ({
+            rows,
+            live,
+            translation_batch: translationBatch,
+            hidden_fields: localization.hidden_fields,
+          })
         ),
       })
-      batchTranslationsWorkflow.runAsStep({ input: batch })
-      clearCmsCacheStep({ tags: [TRANSLATION_LIST_CACHE_TAG] })
 
-      const current = listCmsTranslationsStep({
+      const liveAfterWrite = listCmsTranslationsStep({
         reference_ids: referenceIds,
         locale: request.locale,
       }).config({ name: "list-cms-written-translations" })
-      const shown = prepareCmsTranslationsStep({
+      const writtenTranslations = prepareCmsTranslationsStep({
         collection: request.collection,
         rows,
-        live: current,
-        draft: null,
+        live: liveAfterWrite,
+        draft_snapshot: null,
       }).config({ name: "prepare-cms-written-translations" })
 
       return transform(
-        { request, shown, current },
-        ({ request, shown, current }) =>
+        { request, writtenTranslations, liveAfterWrite },
+        ({ request, writtenTranslations, liveAfterWrite }) =>
           buildAdminDocumentLocale(
             request.locale,
-            shown.start,
+            writtenTranslations.translations,
             undefined,
-            current
+            liveAfterWrite
           )
       )
     })
 
     // One of the two branches always runs, as a collection has drafts or has none.
     const answer = transform(
-      { drafted, written },
-      ({ drafted, written }) => (drafted ?? written) as AdminDocumentLocale
+      { draftAnswer, liveAnswer },
+      ({ draftAnswer, liveAnswer }) =>
+        (draftAnswer ?? liveAnswer) as AdminDocumentLocale
     )
 
     return new WorkflowResponse(answer)

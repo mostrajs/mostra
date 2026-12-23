@@ -6,11 +6,11 @@ import {
   when,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
+import { findCmsLatestVersionStep } from "../steps/find-cms-latest-version"
 import { getCmsCollectionStep } from "../steps/get-cms-collection"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
 import { getCmsLocalizationStep } from "../steps/get-cms-localization"
 import { listCmsTranslationsStep } from "../steps/list-cms-translations"
-import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsDocumentRowsStep } from "../steps/prepare-cms-document-rows"
 import { prepareCmsTranslationsStep } from "../steps/prepare-cms-translations"
 import { validateCmsLocaleStep } from "../steps/validate-cms-locale"
@@ -40,8 +40,8 @@ export type GetCmsDocumentLocaleWorkflowInput = {
  *      with no translatable field
  *   5. prepareCmsDocumentRowsStep - lists the document's rows, the document and its blocks at any depth
  *   6. listCmsTranslationsStep - reads the live translations of the rows in the language
- *   7. when("get-cms-locale-version"), with drafts: listCmsVersionsStep - reads the language's latest
- *      version with its snapshot
+ *   7. when("get-cms-locale-version"), with drafts: findCmsLatestVersionStep - reads the language's
+ *      latest version with its snapshot
  *   8. prepareCmsTranslationsStep - picks what the form edits, the latest draft or the live
  *      translations, a `richtext` value as its document
  *
@@ -81,33 +81,35 @@ export const getCmsDocumentLocaleWorkflow = createWorkflow(
       reference_ids: referenceIds,
       locale: request.locale,
     })
-    const latestList = when(
+    const latest = when(
       "get-cms-locale-version",
       { options },
       ({ options }) => options.drafts
     ).then(() =>
-      listCmsVersionsStep({
+      findCmsLatestVersionStep({
         collection: request.collection,
         document_id: request.id,
         locale: request.locale,
-        latest: true,
         with_snapshot: true,
       })
-    )
-    const latest = transform(
-      { latestList },
-      ({ latestList }) => latestList?.versions[0]
     )
     const draft = prepareCmsTranslationsStep({
       collection: request.collection,
       rows,
       live,
-      draft: transform({ latest }, ({ latest }) => findDraftSnapshot(latest)),
+      draft_snapshot: transform({ latest }, ({ latest }) =>
+        findDraftSnapshot(latest)
+      ),
     })
     const answer = transform(
       { request, draft, latest, live },
       ({ request, draft, latest, live }) =>
-        buildAdminDocumentLocale(request.locale, draft.start, latest, live)
+        buildAdminDocumentLocale(
+          request.locale,
+          draft.translations,
+          latest,
+          live
+        )
     )
 
     return new WorkflowResponse(answer)

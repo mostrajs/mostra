@@ -5,10 +5,10 @@ import {
   when,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
+import { findCmsLatestVersionStep } from "../steps/find-cms-latest-version"
 import { getCmsCollectionStep } from "../steps/get-cms-collection"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
 import { listCmsTakenValuesStep } from "../steps/list-cms-taken-values"
-import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsDocumentInputStep } from "../steps/prepare-cms-document-input"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
 import { listCmsRelatedDocumentsStep } from "../steps/list-cms-related-documents"
@@ -46,7 +46,7 @@ export type ValidateCmsDocumentWorkflowInput = {
  *   1. getCmsCollectionStep - reads whether the collection has drafts
  *   2. when("get-cms-edited-document"), with an `id`: getCmsDocumentStep - reads the stored row with its
  *      areas, or throws `NOT_FOUND`
- *   3. when("get-cms-edited-version"), with an `id` and drafts: listCmsVersionsStep - reads the latest
+ *   3. when("get-cms-edited-version"), with an `id` and drafts: findCmsLatestVersionStep - reads the latest
  *      version with its snapshot
  *   4. when("check-cms-taken-values"), unless the `id` names a published document with drafts:
  *      listCmsTakenValuesStep - reads the unique values live documents already hold. The save of a published
@@ -80,23 +80,21 @@ export const validateCmsDocumentWorkflow = createWorkflow(
         id: request.id as string,
       })
     )
-    const latestList = when(
+    const latest = when(
       "get-cms-edited-version",
       { request, options },
       ({ request, options }) => request.id !== undefined && options.drafts
     ).then(() =>
-      listCmsVersionsStep({
+      findCmsLatestVersionStep({
         collection: request.collection,
         document_id: request.id as string,
         locale: null,
-        latest: true,
         with_snapshot: true,
       })
     )
     const stored = transform(
-      { row, latestList },
-      ({ row, latestList }) =>
-        row && buildEditedDocument(row, latestList?.versions[0]?.snapshot)
+      { row, latest },
+      ({ row, latest }) => row && buildEditedDocument(row, latest?.snapshot)
     )
     const listedTaken = when(
       "check-cms-taken-values",

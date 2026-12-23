@@ -1,4 +1,5 @@
 import type { CmsVersionRecord } from "../types/version-record"
+import { isDraftVersion } from "./is-draft-version"
 
 /**
  * Lists the fields a language's draft changed since it began, which the next version of the draft
@@ -9,4 +10,4 @@ import type { CmsVersionRecord } from "../types/version-record"
  */
 export const listDraftFields = (
   latest: CmsVersionRecord | undefined
-): string[] => (latest?.status === "draft" ? latest.draft_fields : [])
+): string[] => (isDraftVersion(latest) ? latest.draft_fields : [])

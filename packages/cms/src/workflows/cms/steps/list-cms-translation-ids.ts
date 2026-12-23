@@ -1,7 +1,7 @@
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 
-export type ListCmsRowTranslationsInput = {
+export type ListCmsTranslationIdsInput = {
   /** The ids of the rows. */
   reference_ids: string[]
 }
@@ -11,9 +11,9 @@ export type ListCmsRowTranslationsInput = {
  * without Medusa's Translation module, it reads nothing, so a host that turned the module off sees no
  * change.
  */
-export const listCmsRowTranslationsStep = createStep(
-  "list-cms-row-translations",
-  async (input: ListCmsRowTranslationsInput, { container }) => {
+export const listCmsTranslationIdsStep = createStep(
+  "list-cms-translation-ids",
+  async (input: ListCmsTranslationIdsInput, { container }) => {
     const translation = container.resolve(Modules.TRANSLATION, {
       allowUnregistered: true,
     })

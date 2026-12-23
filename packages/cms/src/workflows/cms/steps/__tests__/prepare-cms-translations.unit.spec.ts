@@ -67,7 +67,7 @@ describe("prepareCmsTranslationsStep", () => {
           translations: { body: JSON.stringify(DOCUMENT) },
         },
       },
-      draft: null,
+      draft_snapshot: null,
       submitted: { tpost_1: { title: "Suppe" } },
     })
 
@@ -83,7 +83,7 @@ describe("prepareCmsTranslationsStep", () => {
   it("starts from the waiting draft, not from what is live", async () => {
     const draft = await runStep({
       live: { tpost_1: { id: "trans_1", translations: { title: "Live" } } },
-      draft: { tpost_1: { title: "Entwurf" } },
+      draft_snapshot: { tpost_1: { title: "Entwurf" } },
     })
 
     expect(draft).toEqual({
@@ -95,7 +95,7 @@ describe("prepareCmsTranslationsStep", () => {
   it("leaves out a field the save clears", async () => {
     const draft = await runStep({
       live: {},
-      draft: { tpost_1: { title: "Entwurf" } },
+      draft_snapshot: { tpost_1: { title: "Entwurf" } },
       submitted: { tpost_1: { title: "" } },
     })
 

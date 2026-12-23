@@ -13,6 +13,7 @@ import type {
   AdminDocumentRead,
 } from "../types/admin-document"
 import { buildAdminLatestVersion } from "./build-admin-latest-version"
+import { isDraftVersion } from "./is-draft-version"
 
 /**
  * Tells whether a document's latest version is a draft its published row does not show yet.
@@ -24,7 +25,7 @@ import { buildAdminLatestVersion } from "./build-admin-latest-version"
 export const hasUnpublishedChanges = (
   row: DocumentRow,
   latest?: Pick<CmsVersionRecord, "status"> | null
-): boolean => isPublishedRow(row) && latest?.status === "draft"
+): boolean => isPublishedRow(row) && isDraftVersion(latest)
 
 /**
  * Describes a document for the Admin's table: its row, whether a draft waits to be published, and the

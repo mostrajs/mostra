@@ -10,7 +10,7 @@ import { validateCmsDraftsStep } from "../steps/validate-cms-drafts"
 import { clearCmsCacheStep } from "../steps/clear-cms-cache"
 import { prepareCmsCacheTagsStep } from "../steps/prepare-cms-cache-tags"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
-import { listCmsVersionsStep } from "../steps/list-cms-versions"
+import { findCmsLatestVersionStep } from "../steps/find-cms-latest-version"
 import { prepareCmsUnpublishStep } from "../steps/prepare-cms-unpublish"
 import { updateCmsDocumentContentStep } from "../steps/update-cms-document-content"
 import { validateCmsUnpublishStep } from "../steps/validate-cms-unpublish"
@@ -45,7 +45,7 @@ export type UnpublishCmsDocumentInput = {
  * Step order:
  *   1. validateCmsDraftsStep - refuses a collection without drafts, which has no versions
  *   2. getCmsDocumentStep - reads the stored row without its areas, or throws `NOT_FOUND`
- *   3. listCmsVersionsStep - reads the latest version with its snapshot, in one parallelize() with
+ *   3. findCmsLatestVersionStep - reads the latest version with its snapshot, in one parallelize() with
  *      step 2
  *   4. validateCmsUnpublishStep - refuses a document that is not published
  *   5. prepareCmsUnpublishStep - decides the update of its status, `mostra_published_at` cleared
@@ -67,27 +67,22 @@ export const unpublishCmsDocumentWorkflow = createWorkflow(
   (input: UnpublishCmsDocumentInput) => {
     validateCmsDraftsStep({ collection: input.collection })
 
-    const [stored, latestList] = parallelize(
+    const [stored, latest] = parallelize(
       getCmsDocumentStep({
         collection: input.collection,
         id: input.id,
         with_areas: false,
       }),
-      listCmsVersionsStep({
+      findCmsLatestVersionStep({
         collection: input.collection,
         document_id: input.id,
         locale: null,
-        latest: true,
         with_snapshot: true,
       })
     )
 
     validateCmsUnpublishStep({ stored })
 
-    const latest = transform(
-      { latestList },
-      ({ latestList }) => latestList.versions[0]
-    )
     const write = prepareCmsUnpublishStep({
       collection: input.collection,
       id: input.id,

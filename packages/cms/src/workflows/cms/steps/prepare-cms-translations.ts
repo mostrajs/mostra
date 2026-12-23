@@ -18,7 +18,7 @@ export type PrepareCmsTranslationsInput = {
   /** The live translations of the rows in the language. */
   live: LiveTranslations
   /** The snapshot of the language's latest version when it is a draft; `null` when a draft starts. */
-  draft: DocumentTranslations | null
+  draft_snapshot: DocumentTranslations | null
   /** The translations a save sends; none for a read. */
   submitted?: DocumentTranslations
 }
@@ -26,16 +26,17 @@ export type PrepareCmsTranslationsInput = {
 export type CmsPreparedTranslations = {
   /** What a draft starts from: the latest draft, or the live translations. */
   start: DocumentTranslations
-  /** The start with the save's translations laid over it. */
+  /** The start with the save's translations laid over it; the start itself without a save. */
   translations: DocumentTranslations
 }
 
 /**
  * Normalizes a language's translations for the Admin and for a version: the latest draft, or the live
  * translations when the language has none, edits made in Medusa's screen included, with a save's
- * translations laid over them by row and by field. A read, a publish and an unpublish pass no draft, and
- * take the live translations normalized. Both results are normalized, a `richtext` value as its document
- * and an empty value left out, so a version compares them as equals.
+ * translations laid over them by row and by field. A publish and an unpublish pass no draft snapshot,
+ * and take the live translations normalized. A caller without a save reads `translations`, which then
+ * equal the start. Both results are normalized, a `richtext` value as its document and an empty value
+ * left out, so a version compares them as equals.
  */
 export const prepareCmsTranslationsStep = createStep(
   "prepare-cms-translations",
@@ -45,7 +46,7 @@ export const prepareCmsTranslationsStep = createStep(
       .getCollection(input.collection)
     const rowModels = buildRowModels(registry, collection, input.rows)
     const start = normalizeTranslations(
-      input.draft ?? buildLiveValues(input.live),
+      input.draft_snapshot ?? buildLiveValues(input.live),
       rowModels
     )
     const translations = normalizeTranslations(

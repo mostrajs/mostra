@@ -1,8 +1,8 @@
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import {
-  type ListCmsRowTranslationsInput,
-  listCmsRowTranslationsStep,
-} from "../list-cms-row-translations"
+  type ListCmsTranslationIdsInput,
+  listCmsTranslationIdsStep,
+} from "../list-cms-translation-ids"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -21,7 +21,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
  * @returns The step's output, and Query's mock.
  */
 const runStep = async (
-  input: ListCmsRowTranslationsInput,
+  input: ListCmsTranslationIdsInput,
   withModule = true
 ) => {
   const query = {
@@ -40,15 +40,15 @@ const runStep = async (
       throw new Error(`Unexpected dependency: ${name}`)
     }),
   }
-  const invoke = listCmsRowTranslationsStep as unknown as (
-    stepInput: ListCmsRowTranslationsInput,
+  const invoke = listCmsTranslationIdsStep as unknown as (
+    stepInput: ListCmsTranslationIdsInput,
     context: { container: typeof container }
   ) => Promise<{ output: string[] }>
 
   return { output: (await invoke(input, { container })).output, query }
 }
 
-describe("listCmsRowTranslationsStep", () => {
+describe("listCmsTranslationIdsStep", () => {
   it("reads the ids of the rows' translations in every language", async () => {
     const { output, query } = await runStep({
       reference_ids: ["tcgrid_1", "tcard_1"],

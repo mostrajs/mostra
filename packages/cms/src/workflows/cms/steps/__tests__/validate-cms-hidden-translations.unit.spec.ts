@@ -15,7 +15,10 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 })
 
 /** A post with two card blocks, the post and the first card translated. */
-const BASE_INPUT: Omit<ValidateCmsHiddenTranslationsInput, "batch"> = {
+const BASE_INPUT: Omit<
+  ValidateCmsHiddenTranslationsInput,
+  "translation_batch"
+> = {
   rows: [
     { id: "tpost_1", reference: "test_post" },
     { id: "tcard_1", reference: "test_card" },
@@ -31,12 +34,12 @@ const BASE_INPUT: Omit<ValidateCmsHiddenTranslationsInput, "batch"> = {
 /**
  * Runs the step on the post with the given batch.
  *
- * @param batch - What differs from a batch that touches nothing.
+ * @param translationBatch - What differs from a batch that touches nothing.
  * @param hiddenFields - The hidden fields, the card's subtitle by default.
  * @returns The step's promise.
  */
 const runStep = (
-  batch: Partial<TranslationBatch>,
+  translationBatch: Partial<TranslationBatch>,
   hiddenFields = BASE_INPUT.hidden_fields
 ) => {
   const invoke = validateCmsHiddenTranslationsStep as unknown as (
@@ -46,7 +49,12 @@ const runStep = (
   return invoke({
     ...BASE_INPUT,
     hidden_fields: hiddenFields,
-    batch: { create: [], update: [], delete: [], ...batch },
+    translation_batch: {
+      create: [],
+      update: [],
+      delete: [],
+      ...translationBatch,
+    },
   })
 }
 
@@ -75,13 +83,16 @@ describe("validateCmsHiddenTranslationsStep", () => {
   it.each([
     ["an update", { update: [{ id: "trans_card", translations: {} }] }],
     ["a delete", { delete: ["trans_card"] }],
-  ])("refuses %s of a row whose model hides a field", async (_case, batch) => {
-    await expect(runStep(batch)).rejects.toMatchObject({
-      type: MedusaError.Types.NOT_ALLOWED,
-      message:
-        "Settings > Translations hides fields this change would erase: test_card (subtitle). Show them there first.",
-    })
-  })
+  ])(
+    "refuses %s of a row whose model hides a field",
+    async (_case, translationBatch) => {
+      await expect(runStep(translationBatch)).rejects.toMatchObject({
+        type: MedusaError.Types.NOT_ALLOWED,
+        message:
+          "Settings > Translations hides fields this change would erase: test_card (subtitle). Show them there first.",
+      })
+    }
+  )
 
   it("names each model once, with every field it hides", async () => {
     await expect(

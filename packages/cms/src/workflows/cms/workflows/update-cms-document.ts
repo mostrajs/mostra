@@ -13,8 +13,8 @@ import { createCmsDocumentContentStep } from "../steps/create-cms-document-conte
 import { deleteCmsDocumentContentStep } from "../steps/delete-cms-document-content"
 import { getCmsCollectionStep } from "../steps/get-cms-collection"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
+import { findCmsLatestVersionStep } from "../steps/find-cms-latest-version"
 import { listCmsTakenValuesStep } from "../steps/list-cms-taken-values"
-import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsDocumentInputStep } from "../steps/prepare-cms-document-input"
 import { prepareCmsWriteStep } from "../steps/prepare-cms-write"
 import { updateCmsDocumentContentStep } from "../steps/update-cms-document-content"
@@ -76,7 +76,7 @@ export type UpdateCmsDocumentInput = {
  * Step order:
  *   1. getCmsCollectionStep - reads whether the collection has drafts
  *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`
- *   3. when("get-cms-saved-version"), with drafts: listCmsVersionsStep - reads the latest version with
+ *   3. when("get-cms-saved-version"), with drafts: findCmsLatestVersionStep - reads the latest version with
  *      its snapshot
  *   4. validateCmsBaseVersionStep - refuses a save from a version that is no longer the latest
  *   5. the `validate` hook - a host's handler, given the input, the collection and the stored row,
@@ -120,22 +120,17 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       collection: request.collection,
       id: request.id,
     })
-    const latestList = when(
+    const latest = when(
       "get-cms-saved-version",
       { options },
       ({ options }) => options.drafts
     ).then(() =>
-      listCmsVersionsStep({
+      findCmsLatestVersionStep({
         collection: request.collection,
         document_id: request.id,
         locale: null,
-        latest: true,
         with_snapshot: true,
       })
-    )
-    const latest = transform(
-      { latestList },
-      ({ latestList }) => latestList?.versions[0]
     )
 
     validateCmsBaseVersionStep({ latest, base_version: request.base_version })

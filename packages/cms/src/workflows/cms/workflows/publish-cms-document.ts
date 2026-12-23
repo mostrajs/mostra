@@ -12,8 +12,8 @@ import { prepareCmsCacheTagsStep } from "../steps/prepare-cms-cache-tags"
 import { createCmsDocumentContentStep } from "../steps/create-cms-document-content"
 import { deleteCmsDocumentContentStep } from "../steps/delete-cms-document-content"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
+import { findCmsLatestVersionStep } from "../steps/find-cms-latest-version"
 import { listCmsTakenValuesStep } from "../steps/list-cms-taken-values"
-import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsPublishStep } from "../steps/prepare-cms-publish"
 import { prepareCmsVersionSnapshotStep } from "../steps/prepare-cms-version-snapshot"
 import { updateCmsDocumentContentStep } from "../steps/update-cms-document-content"
@@ -60,7 +60,7 @@ export type PublishCmsDocumentInput = {
  * Step order:
  *   1. validateCmsDraftsStep - refuses a collection without drafts, which has no versions
  *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`
- *   3. listCmsVersionsStep - reads the latest version with its snapshot, in one parallelize() with
+ *   3. findCmsLatestVersionStep - reads the latest version with its snapshot, in one parallelize() with
  *      step 2
  *   4. validateCmsBaseVersionStep - refuses a publish from a version that is no longer the latest
  *   5. validateCmsPublishStep - refuses a published document with nothing new to publish
@@ -94,22 +94,17 @@ export const publishCmsDocumentWorkflow = createWorkflow(
   (input: PublishCmsDocumentInput) => {
     validateCmsDraftsStep({ collection: input.collection })
 
-    const [stored, latestList] = parallelize(
+    const [stored, latest] = parallelize(
       getCmsDocumentStep({
         collection: input.collection,
         id: input.id,
       }),
-      listCmsVersionsStep({
+      findCmsLatestVersionStep({
         collection: input.collection,
         document_id: input.id,
         locale: null,
-        latest: true,
         with_snapshot: true,
       })
-    )
-    const latest = transform(
-      { latestList },
-      ({ latestList }) => latestList.versions[0]
     )
 
     // The checks read no snapshot, so they share one copy of the version without it.
