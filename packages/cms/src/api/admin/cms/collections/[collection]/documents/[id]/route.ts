@@ -7,6 +7,7 @@ import { getCmsDocumentWorkflow } from "../../../../../../../workflows/cms/workf
 import { getCmsDocumentLocaleWorkflow } from "../../../../../../../workflows/cms/workflows/get-cms-document-locale"
 import { updateCmsDocumentWorkflow } from "../../../../../../../workflows/cms/workflows/update-cms-document"
 import { updateCmsDocumentLocaleWorkflow } from "../../../../../../../workflows/cms/workflows/update-cms-document-locale"
+import { isTranslationBody } from "../../../../../../middlewares/utils/is-translation-body"
 import type {
   AdminCmsDocumentTranslationsType,
   AdminGetCmsDocumentParamsType,
@@ -67,7 +68,8 @@ export const POST = async (
   req: AuthenticatedMedusaRequest<Record<string, unknown>>,
   res: MedusaResponse
 ) => {
-  if ("mostra_locale" in req.body) {
+  if (isTranslationBody(req)) {
+    // The route takes two bodies, and the middleware checked this one as a language's save.
     const body = req.validatedBody as AdminCmsDocumentTranslationsType
     const { result } = await updateCmsDocumentLocaleWorkflow(req.scope).run({
       input: {

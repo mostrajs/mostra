@@ -40,6 +40,8 @@ export type ValidateCmsDocumentWorkflowInput = {
  * scopes the columns touch are checked, each whole, and no other. A new document of a list and a collection
  * with `validationScope: "document"` are checked whole.
  *
+ * It reads only the versions of the base stream, whose `locale` is `null`.
+ *
  * Step order:
  *   1. getCmsCollectionStep - reads whether the collection has drafts
  *   2. when("get-cms-edited-document"), with an `id`: getCmsDocumentStep - reads the stored row with its

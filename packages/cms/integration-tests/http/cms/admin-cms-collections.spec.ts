@@ -1,14 +1,10 @@
-import type { ITranslationModuleService } from "@medusajs/framework/types"
-import { Modules } from "@medusajs/framework/utils"
-import {
-  batchTranslationSettingsWorkflow,
-  updateStoresWorkflow,
-} from "@medusajs/medusa/core-flows"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { listCmsCollectionsWorkflow } from "../../../src/workflows/cms/workflows/list-cms-collections"
 import { TEST_CONTENT_MODULE } from "../../modules/test-content"
 import type TestContentModuleService from "../../modules/test-content/service"
 import { createAdminHeaders } from "../../utils/admin"
+import { updateStoreLocales } from "../../utils/store"
+import { updateTranslationSettings } from "../../utils/translations"
 
 jest.setTimeout(60 * 1000)
 
@@ -361,54 +357,11 @@ medusaIntegrationTestRunner({
 
     describe("translatable fields and the store's locales", () => {
       /**
-       * Changes the translation settings of a model through Medusa's workflow, as its Admin screen does.
-       *
-       * @param entityType - The model's reference, such as `test_post`.
-       * @param update - The fields the settings list, or whether they are on.
-       */
-      const updateSettings = async (
-        entityType: string,
-        update: { fields?: string[]; is_active?: boolean }
-      ) => {
-        const [settings] = await getContainer()
-          .resolve<ITranslationModuleService>(Modules.TRANSLATION)
-          .listTranslationSettings({ entity_type: entityType })
-
-        await batchTranslationSettingsWorkflow(getContainer()).run({
-          input: {
-            create: [],
-            update: [{ id: settings.id, ...update }],
-            delete: [],
-          },
-        })
-      }
-
-      /**
-       * Sets the store's locales.
-       *
-       * @param codes - The locale codes.
-       */
-      const setStoreLocales = async (codes: string[]) => {
-        const [store] = await getContainer()
-          .resolve(Modules.STORE)
-          .listStores({}, { select: ["id"] })
-
-        await updateStoresWorkflow(getContainer()).run({
-          input: {
-            selector: { id: store.id },
-            update: {
-              supported_locales: codes.map((locale_code) => ({ locale_code })),
-            },
-          },
-        })
-      }
-
-      /**
        * Reads the post's field and the card's field of the list, and its localization.
        *
        * @returns Whether the post's title and the card's title are translatable, and the localization.
        */
-      const readTranslatable = async () => {
+      const describeTranslatable = async () => {
         const { result } =
           await listCmsCollectionsWorkflow(getContainer()).run()
         const post = result.collections.find(({ slug }) => slug === "post")!
@@ -426,7 +379,7 @@ medusaIntegrationTestRunner({
       }
 
       it("marks a field translatable when its column is and Medusa's settings list it", async () => {
-        const read = await readTranslatable()
+        const read = await describeTranslatable()
 
         expect(read.postTitle).toBe(true)
         expect(read.postSlug).toBe(false)
@@ -434,32 +387,36 @@ medusaIntegrationTestRunner({
       })
 
       it("leaves a field out that the settings no longer list, as one marked after the first start", async () => {
-        await updateSettings("test_post", { fields: [] })
+        await updateTranslationSettings(getContainer(), "test_post", {
+          fields: [],
+        })
 
-        const read = await readTranslatable()
+        const read = await describeTranslatable()
 
         expect(read.postTitle).toBe(false)
         expect(read.cardTitle).toBe(true)
       })
 
       it("marks no field of a model turned off in the settings", async () => {
-        await updateSettings("test_card", { is_active: false })
+        await updateTranslationSettings(getContainer(), "test_card", {
+          is_active: false,
+        })
 
-        const read = await readTranslatable()
+        const read = await describeTranslatable()
 
         expect(read.cardTitle).toBe(false)
         expect(read.postTitle).toBe(true)
       })
 
       it("answers every locale of the store, the base language included", async () => {
-        await setStoreLocales([])
-        const none = await readTranslatable()
+        await updateStoreLocales(getContainer(), [])
+        const none = await describeTranslatable()
 
-        await setStoreLocales(["en-US"])
-        const base = await readTranslatable()
+        await updateStoreLocales(getContainer(), ["en-US"])
+        const base = await describeTranslatable()
 
-        await setStoreLocales(["en-US", "de-DE", "pl-PL"])
-        const two = await readTranslatable()
+        await updateStoreLocales(getContainer(), ["en-US", "de-DE", "pl-PL"])
+        const two = await describeTranslatable()
 
         expect(none.localization).toEqual({
           defaultLocale: "en-US",
@@ -476,9 +433,9 @@ medusaIntegrationTestRunner({
       })
 
       it("answers the base language even when the store does not list it", async () => {
-        await setStoreLocales(["de-DE"])
+        await updateStoreLocales(getContainer(), ["de-DE"])
 
-        const read = await readTranslatable()
+        const read = await describeTranslatable()
 
         expect(read.localization).toEqual({
           defaultLocale: "en-US",
@@ -487,7 +444,7 @@ medusaIntegrationTestRunner({
       })
 
       it("answers the localization on the route", async () => {
-        await setStoreLocales(["en-US", "de-DE"])
+        await updateStoreLocales(getContainer(), ["en-US", "de-DE"])
         const headers = await createAdminHeaders(getContainer())
 
         const response = await api.get("/admin/cms/collections", headers)

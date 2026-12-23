@@ -9,9 +9,9 @@ describe("prepareTranslatableFields", () => {
 
   it("keeps a field translatable only when the settings list it", () => {
     expect(
-      prepareTranslatableFields(fields, ["title", "slug"]).map(
-        ({ name, translatable }) => [name, translatable]
-      )
+      prepareTranslatableFields("post", fields, {
+        post: ["title", "slug"],
+      }).map(({ name, translatable }) => [name, translatable])
     ).toEqual([
       ["title", true],
       ["subtitle", false],
@@ -21,7 +21,7 @@ describe("prepareTranslatableFields", () => {
 
   it("marks no field of a model without settings", () => {
     expect(
-      prepareTranslatableFields(fields, undefined).some(
+      prepareTranslatableFields("post", fields, {}).some(
         ({ translatable }) => translatable
       )
     ).toBe(false)

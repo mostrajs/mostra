@@ -17,8 +17,9 @@ type TranslationRow = {
 
 /**
  * Reads the live translations of a set of rows in one language through Query, keyed by row id, each with
- * its record's id, which a write updates and deletes by. The values are as the store serves them, text. Medusa leaves out a field its translation settings do not list, and every field of a
- * model turned off there. A row with no translation has no key.
+ * its record's id, which a write updates and deletes by. The values are text, as the store serves them.
+ * Medusa leaves out a field its translation settings do not list, and every field of a model turned off
+ * there. A row with no translation has no key.
  */
 export const listCmsTranslationsStep = createStep(
   "list-cms-translations",

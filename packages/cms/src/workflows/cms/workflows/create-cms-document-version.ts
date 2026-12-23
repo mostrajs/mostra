@@ -11,6 +11,7 @@ import { getCmsVersionLimitStep } from "../steps/get-cms-version-limit"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsOldVersionsStep } from "../steps/prepare-cms-old-versions"
 import { prepareCmsVersionSnapshotStep } from "../steps/prepare-cms-version-snapshot"
+import type { CmsVersionSnapshot } from "../types/version-snapshot"
 import { buildTranslationSnapshot } from "../utils/build-translation-snapshot"
 import { buildDraftFields } from "../../../lib/document"
 
@@ -48,16 +49,20 @@ export type CreateCmsDocumentVersionInput = {
  *
  * A language's version records its translations as they come, normalized by the caller, and names its
  * changed fields as `<row id>.<field>`. Its `draft_fields` add them to those of the version it continues,
- * and a published one has none, as has every version of the base stream (T16).
+ * and a published one has none, as has every version of the base stream.
  *
  * Step order:
  *   1. getCmsVersionLimitStep - reads the version limit
  *   2. when("prepare-cms-base-snapshot"), in the base stream: prepareCmsVersionSnapshotStep - the snapshot
- *      of the document and the fields it changed
+ *      of the document and the fields it changed. In a language's stream, when("prepare-cms-locale-snapshot")
+ *      builds them from the translations instead
  *   3. createCmsVersionStep - records it as the latest version of its stream
  *   4. when("prune-cms-old-versions"), with a version numbered over the limit: listCmsVersionsStep, which
  *      reads every version of the stream -> prepareCmsOldVersionsStep, which picks those over the
  *      limit -> deleteCmsVersionsStep, which deletes them, the version standing if it fails
+ *
+ * The limit is read before the snapshot, as the snapshot's step runs in a when(), which a parallelize()
+ * does not take.
  *
  * createCmsVersionStep removes the version and gives `latest` back during compensation, and
  * deleteCmsVersionsStep restores what it deleted.
@@ -82,21 +87,31 @@ export const createCmsDocumentVersionWorkflow = createWorkflow(
       { record },
       ({ record }) => record.locale === null
     ).then(() => prepareCmsVersionSnapshotStep(input))
+    const localeSnapshot = when(
+      "prepare-cms-locale-snapshot",
+      { record },
+      ({ record }) => record.locale !== null
+    ).then(() =>
+      transform({ input }, ({ input }) =>
+        buildTranslationSnapshot(input.document, input.previous)
+      )
+    )
+    // One of the two branches always runs, as a stream is the base or a language.
     const prepared = transform(
-      { input, baseSnapshot },
-      ({ input, baseSnapshot }) =>
-        baseSnapshot ?? buildTranslationSnapshot(input.document, input.previous)
+      { baseSnapshot, localeSnapshot },
+      ({ baseSnapshot, localeSnapshot }) =>
+        (baseSnapshot ?? localeSnapshot) as CmsVersionSnapshot
     )
     const version = createCmsVersionStep(
       transform(
         { record, prepared },
-        ({ record: { previous_draft_fields, ...record }, prepared }) => ({
-          ...record,
+        ({ record: { previous_draft_fields, ...fields }, prepared }) => ({
+          ...fields,
           snapshot: prepared.snapshot,
           changed_fields: prepared.changed_fields,
           draft_fields: buildDraftFields({
-            locale: record.locale,
-            status: record.status,
+            locale: fields.locale,
+            status: fields.status,
             previous: previous_draft_fields,
             changed: prepared.changed_fields,
           }),

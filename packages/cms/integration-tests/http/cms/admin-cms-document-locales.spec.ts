@@ -1,25 +1,16 @@
-import { Modules } from "@medusajs/framework/utils"
-import {
-  batchTranslationsWorkflow,
-  updateStoresWorkflow,
-} from "@medusajs/medusa/core-flows"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { CMS_MODULE } from "../../../src/modules/cms"
 import type CmsModuleService from "../../../src/modules/cms/service"
 import { createAdminHeaders } from "../../utils/admin"
 import { getResponse } from "../../utils/get-response"
+import { createPostWithGrid } from "../../utils/posts"
+import { updateStoreLocales } from "../../utils/store"
+import { createGermanTranslations } from "../../utils/translations"
 
 jest.setTimeout(60 * 1000)
 
 /** The options of an admin's request: its auth header. */
 type AdminHeaders = Awaited<ReturnType<typeof createAdminHeaders>>
-
-/** A translation's fields, keyed by the id of the row translated. */
-type TranslationInput = {
-  id: string
-  reference: string
-  translations: Record<string, string>
-}
 
 /**
  * `GET /admin/cms/collections/:collection/documents/:id?locale=`, the history of a language, and
@@ -34,50 +25,12 @@ medusaIntegrationTestRunner({
     let admin: AdminHeaders
 
     /**
-     * Sets the store's locales.
-     *
-     * @param codes - The locale codes.
-     */
-    const setStoreLocales = async (codes: string[]) => {
-      const [store] = await getContainer()
-        .resolve(Modules.STORE)
-        .listStores({}, { select: ["id"] })
-
-      await updateStoresWorkflow(getContainer()).run({
-        input: {
-          selector: { id: store.id },
-          update: {
-            supported_locales: codes.map((locale_code) => ({ locale_code })),
-          },
-        },
-      })
-    }
-
-    /**
-     * Writes German translations through Medusa's workflow, as its Admin screen does.
-     *
-     * @param inputs - Each row's id, its entity in snake case and its translated fields.
-     */
-    const writeTranslations = async (inputs: TranslationInput[]) => {
-      const create = inputs.map(({ id, reference, translations }) => ({
-        reference_id: id,
-        reference,
-        locale_code: "de-DE",
-        translations,
-      }))
-
-      await batchTranslationsWorkflow(getContainer()).run({
-        input: { create, update: [], delete: [] },
-      })
-    }
-
-    /**
      * Records a German draft version of a post, as a save of the language will.
      *
      * @param id - The post's id.
      * @param snapshot - The German translations, keyed by row id.
      */
-    const recordGermanDraft = async (
+    const createGermanDraft = async (
       id: string,
       snapshot: Record<string, Record<string, string>>
     ) => {
@@ -96,45 +49,13 @@ medusaIntegrationTestRunner({
     }
 
     /**
-     * Creates a post with a card grid holding a card, as its version 1.
-     *
-     * @returns The post's id and the ids of its blocks.
-     */
-    const createPost = async () => {
-      const { document } = (
-        await api.post(
-          "/admin/cms/collections/post/documents",
-          {
-            title: "Bean stew",
-            notes: "Simmer",
-            sections: [
-              {
-                mostra_block_type: "card_grid",
-                title: "Chop",
-                items: [{ mostra_block_type: "card", title: "Sharp" }],
-              },
-            ],
-          },
-          admin
-        )
-      ).data
-      const [grid] = document.sections
-
-      return {
-        id: document.id as string,
-        gridId: grid.id as string,
-        cardId: grid.items[0].id as string,
-      }
-    }
-
-    /**
      * Reads a post in a language, answering a refused read's response too.
      *
      * @param id - The post's id.
      * @param locale - The language.
      * @returns The response.
      */
-    const readLocale = (id: string, locale: string) =>
+    const fetchLocale = (id: string, locale: string) =>
       getResponse(
         api.get(
           `/admin/cms/collections/post/documents/${id}?locale=${locale}`,
@@ -144,13 +65,13 @@ medusaIntegrationTestRunner({
 
     beforeEach(async () => {
       admin = await createAdminHeaders(getContainer())
-      await setStoreLocales(["en-US", "de-DE"])
+      await updateStoreLocales(getContainer(), ["en-US", "de-DE"])
     })
 
     describe("GET a document in a language", () => {
       it("answers the live translations of the document and its blocks when the language has no draft", async () => {
-        const post = await createPost()
-        await writeTranslations([
+        const post = await createPostWithGrid(api, admin)
+        await createGermanTranslations(getContainer(), [
           {
             id: post.id,
             reference: "test_post",
@@ -163,7 +84,7 @@ medusaIntegrationTestRunner({
           },
         ])
 
-        const response = await readLocale(post.id, "de-de")
+        const response = await fetchLocale(post.id, "de-de")
 
         expect(response.status).toBe(200)
         expect(response.data).toEqual({
@@ -178,9 +99,9 @@ medusaIntegrationTestRunner({
       })
 
       it("answers no translation for a language nobody translated", async () => {
-        const post = await createPost()
+        const post = await createPostWithGrid(api, admin)
 
-        const response = await readLocale(post.id, "de-DE")
+        const response = await fetchLocale(post.id, "de-DE")
 
         expect(response.data).toMatchObject({
           translations: {},
@@ -190,19 +111,19 @@ medusaIntegrationTestRunner({
       })
 
       it("answers the language's latest draft and its version", async () => {
-        const post = await createPost()
-        await writeTranslations([
+        const post = await createPostWithGrid(api, admin)
+        await createGermanTranslations(getContainer(), [
           {
             id: post.id,
             reference: "test_post",
             translations: { title: "Bohneneintopf" },
           },
         ])
-        await recordGermanDraft(post.id, {
+        await createGermanDraft(post.id, {
           [post.id]: { title: "Bohnensuppe" },
         })
 
-        const response = await readLocale(post.id, "de-DE")
+        const response = await fetchLocale(post.id, "de-DE")
 
         expect(response.data).toMatchObject({
           translations: { [post.id]: { title: "Bohnensuppe" } },
@@ -220,25 +141,25 @@ medusaIntegrationTestRunner({
         [
           "a locale outside the store",
           "fr-FR",
-          '"fr-FR" is not one of the store\'s locales. Add it in Settings → Store to translate into it.',
+          '"fr-FR" is not one of the store\'s locales. Add it in Settings > Store to translate into it.',
         ],
       ])("refuses %s", async (_case, locale, message) => {
-        const post = await createPost()
+        const post = await createPostWithGrid(api, admin)
 
-        const response = await readLocale(post.id, locale)
+        const response = await fetchLocale(post.id, locale)
 
         expect(response.status).toBe(400)
         expect(response.data.message).toBe(message)
       })
 
       it("answers 404 for an unknown document", async () => {
-        const response = await readLocale("tpost_unknown", "de-DE")
+        const response = await fetchLocale("tpost_unknown", "de-DE")
 
         expect(response.status).toBe(404)
       })
 
       it("answers the document as before without a locale", async () => {
-        const post = await createPost()
+        const post = await createPostWithGrid(api, admin)
 
         const response = await getResponse(
           api.get(`/admin/cms/collections/post/documents/${post.id}`, admin)
@@ -260,7 +181,7 @@ medusaIntegrationTestRunner({
        * @param body - What the save sends besides the language.
        * @returns The response.
        */
-      const saveGerman = (id: string, body: Record<string, unknown>) =>
+      const updateGerman = (id: string, body: Record<string, unknown>) =>
         getResponse(
           api.post(
             `/admin/cms/collections/post/documents/${id}`,
@@ -270,9 +191,9 @@ medusaIntegrationTestRunner({
         )
 
       it("records a German draft, answers the new state and writes nothing live", async () => {
-        const post = await createPost()
+        const post = await createPostWithGrid(api, admin)
 
-        const response = await saveGerman(post.id, {
+        const response = await updateGerman(post.id, {
           mostra_translations: {
             [post.id]: { title: "Bohneneintopf" },
             [post.cardId]: { title: "Scharf" },
@@ -292,12 +213,12 @@ medusaIntegrationTestRunner({
       })
 
       it("keeps what a later save leaves out", async () => {
-        const post = await createPost()
-        await saveGerman(post.id, {
+        const post = await createPostWithGrid(api, admin)
+        await updateGerman(post.id, {
           mostra_translations: { [post.id]: { title: "Bohneneintopf" } },
         })
 
-        const response = await saveGerman(post.id, {
+        const response = await updateGerman(post.id, {
           mostra_base_version: 1,
           mostra_translations: { [post.cardId]: { title: "Scharf" } },
         })
@@ -331,9 +252,9 @@ medusaIntegrationTestRunner({
           `mostra_translations.{id}.title: Use at least 3 characters`,
         ],
       ])("refuses %s", async (_case, buildTranslations, path) => {
-        const post = await createPost()
+        const post = await createPostWithGrid(api, admin)
 
-        const response = await saveGerman(post.id, {
+        const response = await updateGerman(post.id, {
           mostra_translations: buildTranslations(post.id),
         })
 
@@ -342,42 +263,119 @@ medusaIntegrationTestRunner({
       })
 
       it("refuses a save from a German version that is no longer the latest", async () => {
-        const post = await createPost()
-        await saveGerman(post.id, {
+        const post = await createPostWithGrid(api, admin)
+        await updateGerman(post.id, {
           mostra_translations: { [post.id]: { title: "Bohneneintopf" } },
         })
 
-        const response = await saveGerman(post.id, {
+        const response = await updateGerman(post.id, {
           mostra_translations: { [post.id]: { title: "Bohnensuppe" } },
         })
 
         expect(response.status).toBe(400)
+        expect(response.data.message).toContain("Reload to see it.")
       })
 
       it("refuses the base language", async () => {
-        const post = await createPost()
+        const post = await createPostWithGrid(api, admin)
 
-        const response = await saveGerman(post.id, {
+        const response = await updateGerman(post.id, {
           mostra_locale: "en-US",
           mostra_translations: { [post.id]: { title: "Bean soup" } },
         })
 
         expect(response.status).toBe(400)
+        expect(response.data.message).toBe(
+          '"en-US" is the base language. Its values are the document\'s own, so they have no translation.'
+        )
       })
 
       it("refuses a body without its translations", async () => {
-        const post = await createPost()
+        const post = await createPostWithGrid(api, admin)
 
-        const response = await saveGerman(post.id, {})
+        const response = await updateGerman(post.id, {})
 
         expect(response.status).toBe(400)
+        expect(response.data.message).toContain("mostra_translations")
+      })
+
+      it.each([
+        ["a key besides the language's", { title: "Bean soup" }, "title"],
+        [
+          "translations that are not keyed by row and field",
+          { mostra_translations: { tpost_1: "Weg" } },
+          "mostra_translations",
+        ],
+      ])("refuses a body with %s", async (_case, body, key) => {
+        const post = await createPostWithGrid(api, admin)
+
+        const response = await updateGerman(post.id, {
+          mostra_translations: {},
+          ...body,
+        })
+
+        expect(response.status).toBe(400)
+        expect(response.data.message).toContain(key)
+      })
+
+      it("refuses a translation of a field whose value in the base language is empty", async () => {
+        const { document } = (
+          await api.post(
+            "/admin/cms/collections/post/documents",
+            {
+              title: "Bean stew",
+              notes: "Simmer",
+              sections: [
+                { mostra_block_type: "card_grid", title: null, items: [] },
+              ],
+            },
+            admin
+          )
+        ).data
+        const gridId = document.sections[0].id as string
+
+        const response = await updateGerman(document.id, {
+          mostra_translations: { [gridId]: { title: "Hacken" } },
+        })
+
+        expect(response.status).toBe(400)
+        expect(response.data.message).toContain(
+          `mostra_translations.${gridId}.title: Fill it in the base language first`
+        )
+      })
+
+      it("refuses a collection with no field to translate", async () => {
+        const { document } = (
+          await api.post(
+            "/admin/cms/collections/post_author/documents",
+            { name: "Ann" },
+            admin
+          )
+        ).data
+
+        const response = await getResponse(
+          api.post(
+            `/admin/cms/collections/post_author/documents/${document.id}`,
+            {
+              mostra_locale: "de-DE",
+              mostra_translations: {},
+              mostra_base_version: null,
+            },
+            admin
+          )
+        )
+
+        expect(response.status).toBe(400)
+        expect(response.data.message).toBe(
+          "This collection has no field to translate."
+        )
       })
     })
 
     describe("GET the history of a language", () => {
       it("lists a language's versions apart from the base's", async () => {
-        const post = await createPost()
-        await recordGermanDraft(post.id, {
+        const post = await createPostWithGrid(api, admin)
+        await createGermanDraft(post.id, {
           [post.id]: { title: "Bohnensuppe" },
         })
         const versionsUrl = `/admin/cms/collections/post/documents/${post.id}/versions`
@@ -396,7 +394,7 @@ medusaIntegrationTestRunner({
       })
 
       it("lists nothing for a language with no version", async () => {
-        const post = await createPost()
+        const post = await createPostWithGrid(api, admin)
 
         const german = (
           await api.get(
@@ -409,7 +407,7 @@ medusaIntegrationTestRunner({
       })
 
       it("refuses the base language", async () => {
-        const post = await createPost()
+        const post = await createPostWithGrid(api, admin)
 
         const response = await getResponse(
           api.get(

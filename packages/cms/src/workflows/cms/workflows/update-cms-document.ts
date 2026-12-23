@@ -29,6 +29,7 @@ import {
 } from "../utils/build-admin-document"
 import { buildPreparedContent } from "../utils/build-prepared-content"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
+import { prepareCmsRemovedRowsStep } from "../steps/prepare-cms-removed-rows"
 import { deleteCmsRowTranslationsWorkflow } from "./delete-cms-row-translations"
 import {
   DocumentEvents,
@@ -68,6 +69,9 @@ export type UpdateCmsDocumentInput = {
  * required field of another scope does not refuse it. With `validationScope: "document"` every save checks
  * the whole document. The config's defaults go to new blocks alone.
  *
+ * It reads and records only the versions of the base stream, whose `locale` is `null`. A language's
+ * versions stay as they are.
+ *
  * Step order:
  *   1. getCmsCollectionStep - reads whether the collection has drafts
  *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`
@@ -82,8 +86,8 @@ export type UpdateCmsDocumentInput = {
  *      listCmsDocumentMediaStep and listCmsRelatedDocumentsStep in one parallelize() -> validateCmsDocumentStep -> prepareCmsWriteStep -> createCmsDocumentContentStep ->
  *      updateCmsDocumentContentStep -> deleteCmsDocumentContentStep -> prepareCmsCacheTagsStep -> clearCmsCacheStep, which clears the
  *      cached store reads the write changes -> getCmsDocumentStep, which reads the document back with
- *      its blocks' ids -> deleteCmsRowTranslationsWorkflow, which deletes the translations of the rows
- *      the write removed, in every language
+ *      its blocks' ids -> prepareCmsRemovedRowsStep, which lists the blocks the write removed ->
+ *      deleteCmsRowTranslationsWorkflow, which deletes their translations in every language
  *   7. when("save-cms-published-draft"), a published document with drafts: prepareCmsDocumentInputStep ->
  *      listCmsDocumentMediaStep and listCmsRelatedDocumentsStep in one parallelize() -> validateCmsDocumentStep in `shape` mode, over the latest version, its areas included; the areas
  *      go to the draft version only, and the block rows wait for the publish
@@ -224,15 +228,16 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         id: request.id,
       }).config({ name: "get-cms-saved-document" })
 
+      const removed = prepareCmsRemovedRowsStep({
+        collection: request.collection,
+        before: stored,
+        after: saved,
+      })
+
       deleteCmsRowTranslationsWorkflow.runAsStep({
-        input: transform(
-          { request, stored, saved },
-          ({ request, stored, saved }) => ({
-            collection: request.collection,
-            before: stored,
-            after: saved,
-          })
-        ),
+        input: transform({ removed }, ({ removed }) => ({
+          reference_ids: removed,
+        })),
       })
 
       return saved

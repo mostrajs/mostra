@@ -4,7 +4,6 @@ import {
   Modules,
   TRANSLATION_LIST_CACHE_TAG,
 } from "@medusajs/framework/utils"
-import { batchTranslationsWorkflow } from "@medusajs/medusa/core-flows"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import type { Knex } from "knex"
 import { buildCollectionCacheTag } from "../../../../src/lib/cache/build-collection-cache-tag"
@@ -14,6 +13,7 @@ import { getPublishedCmsDocumentWorkflow } from "../../../../src/workflows/cms/w
 import { listPublishedCmsDocumentsWorkflow } from "../../../../src/workflows/cms/workflows/list-published-cms-documents"
 import { TEST_CONTENT_MODULE } from "../../../modules/test-content"
 import type TestContentModuleService from "../../../modules/test-content/service"
+import { createGermanTranslations } from "../../../utils/translations"
 
 jest.setTimeout(60 * 1000)
 
@@ -261,20 +261,13 @@ medusaIntegrationTestRunner({
       const publishTranslatedPost = async () => {
         const post = await publishPost("Bean stew")
 
-        await batchTranslationsWorkflow(getContainer()).run({
-          input: {
-            create: [
-              {
-                reference_id: post.id,
-                reference: "test_post",
-                locale_code: "de-DE",
-                translations: { title: "Bohneneintopf" },
-              },
-            ],
-            update: [],
-            delete: [],
+        await createGermanTranslations(getContainer(), [
+          {
+            id: post.id,
+            reference: "test_post",
+            translations: { title: "Bohneneintopf" },
           },
-        })
+        ])
 
         return post
       }

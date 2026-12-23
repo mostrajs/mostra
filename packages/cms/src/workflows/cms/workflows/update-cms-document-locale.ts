@@ -18,14 +18,16 @@ import { getCmsLocalizationStep } from "../steps/get-cms-localization"
 import { listCmsTranslationsStep } from "../steps/list-cms-translations"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsDocumentRowsStep } from "../steps/prepare-cms-document-rows"
-import { prepareCmsTranslationDraftStep } from "../steps/prepare-cms-translation-draft"
+import { prepareCmsTranslationsStep } from "../steps/prepare-cms-translations"
 import { prepareCmsTranslationWritesStep } from "../steps/prepare-cms-translation-writes"
 import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
 import { validateCmsHiddenTranslationsStep } from "../steps/validate-cms-hidden-translations"
 import { validateCmsLocaleStep } from "../steps/validate-cms-locale"
 import { validateCmsTranslationsStep } from "../steps/validate-cms-translations"
+import type { AdminDocumentLocale } from "../types/admin-document"
 import { buildAdminDocumentLocale } from "../utils/build-admin-document-locale"
-import { pickDraftSnapshot } from "../utils/pick-draft-snapshot"
+import { findDraftSnapshot } from "../utils/find-draft-snapshot"
+import { listDraftFields } from "../utils/list-draft-fields"
 import { pickVersionStamp } from "../utils/pick-version-stamp"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 
@@ -50,7 +52,7 @@ export type UpdateCmsDocumentLocaleInput = {
  * With drafts, the save records a draft version of the language's stream and writes nothing live: the
  * translations go to the store at **Publish** of the language. The version starts from the latest draft,
  * or from the live translations when a draft starts, and the save's translations are laid over it by row
- * and by field (T8). Without drafts, the fields the save sends go live at once, over the live
+ * and by field. Without drafts, the fields the save sends go live at once, over the live
  * translations, and no version is recorded.
  *
  * Step order:
@@ -69,16 +71,18 @@ export type UpdateCmsDocumentLocaleInput = {
  *   9. validateCmsTranslationsStep - refuses a row that is not the document's, a field that cannot be
  *      translated, a value its field or the host's rules of a save refuse, and a translation of an empty
  *      original
- *   10. when("record-cms-locale-draft"), with drafts: prepareCmsTranslationDraftStep, which lays the
- *       save over the draft's start -> createCmsDocumentVersionWorkflow, which records the draft version
+ *   10. when("record-cms-locale-draft"), with drafts: prepareCmsTranslationsStep, which lays the save
+ *       over the draft's start -> createCmsDocumentVersionWorkflow, which records the draft version. The
+ *       answer shows the draft as recorded
  *   11. when("write-cms-locale-live"), without drafts: prepareCmsTranslationWritesStep, which decides the
  *       writes over the live translations -> validateCmsHiddenTranslationsStep, which refuses writes
  *       that would erase values Medusa's settings hide -> batchTranslationsWorkflow, which writes them
- *       (T10) -> clearCmsCacheStep, which clears the cached reads in every language ->
- *       listCmsTranslationsStep, which reads them back
- *   12. prepareCmsTranslationDraftStep - picks what the form edits now, a `richtext` value as its document
+ *       -> clearCmsCacheStep, which clears the cached reads in every language -> listCmsTranslationsStep,
+ *       which reads them back -> prepareCmsTranslationsStep, which normalizes them for the answer
  *
- * Steps 1 to 3 run at once in one parallelize().
+ * Steps 1 to 3 run at once in one parallelize(). The rest run one after another: each check runs before
+ * the reads and the writes it guards, so a refused save reads nothing more, and the version is read in a
+ * when(), which a parallelize() does not take.
  *
  * During compensation the version workflow removes its version, and `batchTranslationsWorkflow` undoes
  * its writes.
@@ -94,6 +98,7 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
       locale: normalizeLocale(input.locale),
       base_version: input.base_version,
     }))
+    const translations = transform({ input }, ({ input }) => input.translations)
     const [options, document, localization] = parallelize(
       getCmsCollectionStep({ collection: request.collection }),
       getCmsDocumentStep({ collection: request.collection, id: request.id }),
@@ -143,25 +148,24 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
       collection: request.collection,
       document,
       rows,
-      translations: input.translations,
+      translations,
       localization,
       mode: "shape",
     })
 
-    const version = when(
+    const drafted = when(
       "record-cms-locale-draft",
       { options },
       ({ options }) => options.drafts
     ).then(() => {
-      const draft = prepareCmsTranslationDraftStep({
+      const draft = prepareCmsTranslationsStep({
         collection: request.collection,
         rows,
         live,
-        draft: transform({ latest }, ({ latest }) => pickDraftSnapshot(latest)),
-        submitted: input.translations,
+        draft: transform({ latest }, ({ latest }) => findDraftSnapshot(latest)),
+        submitted: translations,
       })
-
-      return createCmsDocumentVersionWorkflow.runAsStep({
+      const version = createCmsDocumentVersionWorkflow.runAsStep({
         input: transform(
           { request, latest, draft },
           ({ request, latest, draft }) => ({
@@ -170,14 +174,24 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
             locale: request.locale,
             document: draft.translations,
             previous: draft.start,
-            previous_draft_fields:
-              latest?.status === "draft" ? latest.draft_fields : [],
+            previous_draft_fields: listDraftFields(latest),
             status: "draft" as const,
             change_type: "save" as const,
             actor_id: request.actor_id,
           })
         ),
       })
+
+      return transform(
+        { request, draft, version, live },
+        ({ request, draft, version, live }) =>
+          buildAdminDocumentLocale(
+            request.locale,
+            draft.translations,
+            version,
+            live
+          )
+      )
     })
 
     const written = when(
@@ -189,7 +203,7 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
         collection: request.collection,
         rows,
         live,
-        writes: input.translations,
+        writes: translations,
         locale: request.locale,
       })
 
@@ -205,28 +219,33 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
       batchTranslationsWorkflow.runAsStep({ input: writes })
       clearCmsCacheStep({ tags: [TRANSLATION_LIST_CACHE_TAG] })
 
-      return listCmsTranslationsStep({
+      const current = listCmsTranslationsStep({
         reference_ids: referenceIds,
         locale: request.locale,
       }).config({ name: "list-cms-written-translations" })
+      const shown = prepareCmsTranslationsStep({
+        collection: request.collection,
+        rows,
+        live: current,
+        draft: null,
+      }).config({ name: "prepare-cms-written-translations" })
+
+      return transform(
+        { request, shown, current },
+        ({ request, shown, current }) =>
+          buildAdminDocumentLocale(
+            request.locale,
+            shown.start,
+            undefined,
+            current
+          )
+      )
     })
 
-    const current = transform(
-      { written, live },
-      ({ written, live }) => written ?? live
-    )
-    const shown = prepareCmsTranslationDraftStep({
-      collection: request.collection,
-      rows,
-      live: current,
-      draft: transform({ version }, ({ version }) =>
-        pickDraftSnapshot(version)
-      ),
-    }).config({ name: "prepare-cms-shown-translations" })
+    // One of the two branches always runs, as a collection has drafts or has none.
     const answer = transform(
-      { request, shown, version, current },
-      ({ request, shown, version, current }) =>
-        buildAdminDocumentLocale(request.locale, shown.start, version, current)
+      { drafted, written },
+      ({ drafted, written }) => (drafted ?? written) as AdminDocumentLocale
     )
 
     return new WorkflowResponse(answer)

@@ -3885,7 +3885,7 @@ describe("prepareRegistry, on rich text", () => {
     }
 
     expect(findRegistryError(config)).toContain(
-      `field "kind" of type "${type}" cannot sit on a translatable column. Only a text, textarea, richtext or url field can be translated`
+      `field "kind" of type "${type}" cannot be stored in a translatable column. Only a text, textarea, richtext or url field can be translated`
     )
   })
 
@@ -3958,7 +3958,7 @@ describe("prepareRegistry, on rich text", () => {
     config.localization = { defaultLocale: "en-PL" }
 
     expect(findRegistryError(config)).toContain(
-      `localization.defaultLocale: "en-PL" is not one of Medusa's locales, such as "en-US". Settings → Store lists them`
+      `localization.defaultLocale: "en-PL" is not one of Medusa's locales, such as "en-US". Settings > Store lists them`
     )
   })
 

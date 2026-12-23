@@ -1,3 +1,4 @@
+import { formatWordList } from "../../../shared/message/format-word-list"
 import { buildConfigError, type FieldConfig } from "../../config"
 import type { ModelColumn } from "../../model"
 import { FIELD_TYPES } from "../constants/field-types"
@@ -94,8 +95,10 @@ export const validateFieldColumn = (
     column.translatable &&
     !TRANSLATABLE_FIELD_TYPES.includes(override.type)
   ) {
+    const translatableTypes = formatWordList(TRANSLATABLE_FIELD_TYPES, "or")
+
     throw buildConfigError(
-      `${path}: field "${name}" of type "${override.type}" cannot sit on a translatable column. Only a text, textarea, richtext or url field can be translated`
+      `${path}: field "${name}" of type "${override.type}" cannot be stored in a translatable column. Only a ${translatableTypes} field can be translated`
     )
   }
 }

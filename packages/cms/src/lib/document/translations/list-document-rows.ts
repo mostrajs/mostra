@@ -2,14 +2,13 @@ import type { RegistryBlock } from "../../block"
 import type { RegistryCollection } from "../../collection"
 import { formatTranslationReference } from "../../model"
 import type { Registry } from "../../registry"
-import { listDocumentBlocks } from "../admin-shared/blocks/list-document-blocks"
-import { buildDocumentShape } from "../blocks/build-document-shape"
+import { listStoredBlocks } from "../blocks/list-stored-blocks"
 import type { RowReference } from "../types/row-reference"
 
 /**
  * Lists the rows of a stored document that a translation can name: the document, then each of its blocks at
- * any depth, in the document's order. A block whose type the registry no longer has is left out, as the
- * projection offers none of its fields.
+ * any depth, in the document's order. A stored document holds only blocks of the registry's types, as a
+ * read reaches no other, so a block without a type is left out.
  *
  * @param registry - The resolved registry.
  * @param collection - The document's collection.
@@ -21,8 +20,7 @@ export const listDocumentRows = (
   collection: RegistryCollection,
   document: Record<string, unknown>
 ): RowReference[] => {
-  const shape = buildDocumentShape(registry, collection)
-  const blockRows = listDocumentBlocks(shape, document).flatMap(
+  const blockRows = listStoredBlocks(registry, collection, document).flatMap(
     ({ block, type }) => (type ? [buildBlockRow(block, type)] : [])
   )
   const documentRow = {

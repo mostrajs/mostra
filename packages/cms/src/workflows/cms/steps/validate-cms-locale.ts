@@ -34,7 +34,7 @@ export const validateCmsLocaleStep = createStep(
     if (!localization.store_locales.includes(locale)) {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,
-        `"${locale}" is not one of the store's locales. Add it in Settings → Store to translate into it.`
+        `"${locale}" is not one of the store's locales. Add it in Settings > Store to translate into it.`
       )
     }
 

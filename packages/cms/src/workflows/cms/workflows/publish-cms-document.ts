@@ -29,6 +29,7 @@ import {
 } from "../utils/build-admin-document"
 import { pickVersionStamp } from "../utils/pick-version-stamp"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
+import { prepareCmsRemovedRowsStep } from "../steps/prepare-cms-removed-rows"
 import { deleteCmsRowTranslationsWorkflow } from "./delete-cms-row-translations"
 import { DocumentEvents, buildEditedDocument } from "../../../lib/document"
 
@@ -53,6 +54,9 @@ export type PublishCmsDocumentInput = {
  * The content goes through the current config first. So a draft recorded before a field or an area left the
  * config is published without it. A block whose type its area no longer allows passes only where it is stored.
  *
+ * It reads and records only the versions of the base stream, whose `locale` is `null`. A language's
+ * versions stay as they are.
+ *
  * Step order:
  *   1. validateCmsDraftsStep - refuses a collection without drafts, which has no versions
  *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`
@@ -75,11 +79,11 @@ export type PublishCmsDocumentInput = {
  *   15. prepareCmsCacheTagsStep -> clearCmsCacheStep, which clears the cached store reads the write
  *       changes, the collection's lists among them
  *   16. getCmsDocumentStep - reads the published document back
- *   17. deleteCmsRowTranslationsWorkflow - deletes the translations of the blocks the publish removed, in
- *       every language
- *   18. createCmsDocumentVersionWorkflow - records it as a published version, a `publish`
- *   19. emitEventStep - `cms.document.updated` with the collection, the id, `publish` and `published`
- *   20. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
+ *   17. prepareCmsRemovedRowsStep - lists the blocks the publish removed
+ *   18. deleteCmsRowTranslationsWorkflow - deletes their translations in every language
+ *   19. createCmsDocumentVersionWorkflow - records it as a published version, a `publish`
+ *   20. emitEventStep - `cms.document.updated` with the collection, the id, `publish` and `published`
+ *   21. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
  *
  * The version is built from the rows as read, so a block added in a draft carries the id the write gave
  * it. On a failure, the write steps undo their calls, the translations' workflow restores the translations
@@ -184,15 +188,16 @@ export const publishCmsDocumentWorkflow = createWorkflow(
       id: input.id,
     }).config({ name: "get-cms-published-document" })
 
+    const removed = prepareCmsRemovedRowsStep({
+      collection: input.collection,
+      before: stored,
+      after: published,
+    })
+
     deleteCmsRowTranslationsWorkflow.runAsStep({
-      input: transform(
-        { input, stored, published },
-        ({ input, stored, published }) => ({
-          collection: input.collection,
-          before: stored,
-          after: published,
-        })
-      ),
+      input: transform({ removed }, ({ removed }) => ({
+        reference_ids: removed,
+      })),
     })
     const version = createCmsDocumentVersionWorkflow.runAsStep({
       input: transform(

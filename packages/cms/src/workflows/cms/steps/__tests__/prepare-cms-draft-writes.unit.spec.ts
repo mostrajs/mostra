@@ -5,6 +5,7 @@ import {
   type PrepareCmsDraftWritesInput,
   prepareCmsDraftWritesStep,
 } from "../prepare-cms-draft-writes"
+import { buildTestCmsContainer } from "./utils/build-test-cms-container"
 import { buildTestCmsModule } from "./utils/build-test-cms-module"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
@@ -50,7 +51,7 @@ const buildVersion = (
  */
 const runStep = async (latest: CmsVersionRecord | undefined) => {
   const cms = buildTestCmsModule(buildTestConfig())
-  const container = { resolve: jest.fn(() => cms) }
+  const container = buildTestCmsContainer(cms)
   const invoke = prepareCmsDraftWritesStep as unknown as (
     stepInput: PrepareCmsDraftWritesInput,
     context: { container: typeof container }

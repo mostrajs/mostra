@@ -1,6 +1,6 @@
-import { mergeTranslations } from "../merge-translations"
+import { buildDraftTranslations } from "../build-draft-translations"
 
-describe("mergeTranslations", () => {
+describe("buildDraftTranslations", () => {
   it("lays the save over the start by row and by field, keeping what it leaves out", () => {
     const start = {
       tpost_1: { title: "Suppe", excerpt: "Heiß" },
@@ -11,7 +11,7 @@ describe("mergeTranslations", () => {
       tcard_2: { title: "Neue Karte" },
     }
 
-    expect(mergeTranslations(start, submitted)).toEqual({
+    expect(buildDraftTranslations(start, submitted)).toEqual({
       tpost_1: { title: "Eintopf", excerpt: "Heiß" },
       tcard_1: { title: "Karte" },
       tcard_2: { title: "Neue Karte" },
@@ -21,7 +21,7 @@ describe("mergeTranslations", () => {
   it("leaves the start untouched", () => {
     const start = { tpost_1: { title: "Suppe" } }
 
-    mergeTranslations(start, { tpost_1: { title: "Eintopf" } })
+    buildDraftTranslations(start, { tpost_1: { title: "Eintopf" } })
 
     expect(start).toEqual({ tpost_1: { title: "Suppe" } })
   })

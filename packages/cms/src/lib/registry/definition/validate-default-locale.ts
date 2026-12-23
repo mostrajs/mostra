@@ -11,7 +11,7 @@ import { MEDUSA_LOCALES } from "../constants/medusa-locales"
 export const validateDefaultLocale = (defaultLocale: unknown): void => {
   if (typeof defaultLocale !== "string" || !isMedusaLocale(defaultLocale)) {
     throw buildConfigError(
-      `localization.defaultLocale: "${String(defaultLocale)}" is not one of Medusa's locales, such as "en-US". Settings → Store lists them`
+      `localization.defaultLocale: "${String(defaultLocale)}" is not one of Medusa's locales, such as "en-US". Settings > Store lists them`
     )
   }
 }

@@ -55,7 +55,9 @@ const listIdFields = (
  * under them. A write that removes nothing reads nothing, makes no call and keeps nothing to undo.
  *
  * Before the first call it reads the ids of the document's live rows from the database, as a document built
- * from the config leaves out the blocks the config no longer reaches.
+ * from the config leaves out the blocks the config no longer reaches. It returns them, every model's in one
+ * list, so a delete of the document can delete the translations of every row it removed. A write that
+ * removes nothing returns none.
  *
  * Each call is its own transaction. A call that fails after others were made answers a permanent failure
  * holding them, so the compensation restores them; a first call that fails is thrown as it is.
@@ -69,7 +71,10 @@ export const deleteCmsDocumentContentStep = createStep(
   "delete-cms-document-content",
   async (input: DeleteCmsDocumentContentInput, { container }) => {
     if (!input.delete.length) {
-      return new StepResponse<void, DeletedRows>(undefined)
+      return new StepResponse<string[], DeletedRows>([], {
+        deleted: [],
+        live: [],
+      })
     }
 
     const cms = container.resolve<CmsModuleService>(CMS_MODULE)
@@ -98,13 +103,15 @@ export const deleteCmsDocumentContentStep = createStep(
       }
     }
 
-    return new StepResponse<void, DeletedRows>(undefined, {
+    const liveIds = live.flatMap(({ ids }) => ids)
+
+    return new StepResponse<string[], DeletedRows>(liveIds, {
       deleted: input.delete,
       live,
     })
   },
   async (deletedRows: DeletedRows | undefined, { container }) => {
-    if (!deletedRows) {
+    if (!deletedRows?.deleted.length) {
       return
     }
 

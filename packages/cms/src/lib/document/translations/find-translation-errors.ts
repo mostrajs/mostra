@@ -8,18 +8,23 @@ import type { RegistryCollection } from "../../collection"
 import type { Registry } from "../../registry"
 import { isDocument } from "../../../shared/rich-text/utils/is-document"
 import { isDocumentEmpty } from "../../../shared/rich-text/utils/is-document-empty"
-import { listDocumentBlocks } from "../admin-shared/blocks/list-document-blocks"
 import { findRuleIssues } from "../admin-shared/schema/find-rule-issues"
 import { findSchemaMessage } from "../admin-shared/schema/utils/find-schema-message"
 import { listModeSchemas } from "../admin-shared/schema/utils/list-mode-schemas"
 import { normalizeRuleValue } from "../admin-shared/schema/utils/normalize-rule-value"
 import type { DocumentError } from "../admin-shared/types/document-errors"
 import type { DocumentSchemaMode } from "../admin-shared/types/document-schema"
-import { buildDocumentShape } from "../blocks/build-document-shape"
+import { listStoredBlocks } from "../blocks/list-stored-blocks"
+import {
+  EMPTY_ORIGINAL_MESSAGE,
+  FOREIGN_ROW_MESSAGE,
+  UNTRANSLATABLE_FIELD_MESSAGE,
+} from "../constants/translation-messages"
 import { normalizeRichText } from "../rich-text/normalize-rich-text"
-import type { DocumentTranslations } from "../types/document-translations"
+import type { DocumentTranslations } from "../admin-shared/types/document-translations"
+import type { RowModel } from "../types/row-model"
 import type { RowReference } from "../types/row-reference"
-import { mapRowModels, type RowModel } from "./map-row-models"
+import { buildRowModels } from "./build-row-models"
 import { isEmptyTranslation } from "./utils/is-empty-translation"
 
 export type TranslationErrorsInput = {
@@ -77,22 +82,20 @@ export const findTranslationErrors = ({
   translations,
   mode,
 }: TranslationErrorsInput): DocumentError[] => {
-  const references = new Map(rows.map(({ id, reference }) => [id, reference]))
-  const models = mapRowModels(registry, collection, rows)
-  const originals = mapRowOriginals(registry, collection, document)
+  const models = buildRowModels(registry, collection, rows)
+  const rowTranslatable = buildRowTranslatable(rows, translatable)
+  const originals = buildRowOriginals(registry, collection, document)
 
-  return Object.entries(translations).flatMap(([rowId, values]) => {
-    const reference = references.get(rowId)
-
-    return findRowErrors({
+  return Object.entries(translations).flatMap(([rowId, values]) =>
+    findRowErrors({
       rowId,
-      model: reference ? models[rowId] : undefined,
-      translatable: reference ? (translatable[reference] ?? []) : [],
+      model: models[rowId],
+      translatable: rowTranslatable[rowId] ?? [],
       values,
       original: originals[rowId] ?? {},
       mode,
     })
-  })
+  )
 }
 
 /**
@@ -108,7 +111,7 @@ const findRowErrors = (check: RowCheck): DocumentError[] => {
     return [
       {
         path: `mostra_translations.${rowId}`,
-        message: "This is not a row of this document.",
+        message: FOREIGN_ROW_MESSAGE,
       },
     ]
   }
@@ -125,26 +128,45 @@ const findRowErrors = (check: RowCheck): DocumentError[] => {
  * @param model - The row's model.
  * @returns One error per field that breaks a rule.
  */
-const findFieldErrors = (
-  { rowId, translatable, values, original, mode }: RowCheck,
-  model: RowModel
-): DocumentError[] => {
+const findFieldErrors = (check: RowCheck, model: RowModel): DocumentError[] => {
   const errors: DocumentError[] = []
 
-  for (const [name, value] of Object.entries(values)) {
-    const field = translatable.includes(name)
-      ? model.fields.find((candidate) => candidate.name === name)
-      : undefined
-    const message = field
-      ? findValueError(field, value, original[name], model, mode)
-      : "This field cannot be translated."
+  for (const [name, value] of Object.entries(check.values)) {
+    const message = findFieldError(check, model, name, value)
 
     if (message) {
-      errors.push({ path: `mostra_translations.${rowId}.${name}`, message })
+      errors.push({
+        path: `mostra_translations.${check.rowId}.${name}`,
+        message,
+      })
     }
   }
 
   return errors
+}
+
+/**
+ * Checks one translated field of a row: whether an editor may translate it, then its value.
+ *
+ * @param check - The row's translatable fields, its original and the mode.
+ * @param model - The row's model.
+ * @param name - The field's name.
+ * @param value - The translated value.
+ * @returns The message of the first problem, or `undefined` when the field fits.
+ */
+const findFieldError = (
+  { translatable, original, mode }: RowCheck,
+  model: RowModel,
+  name: string,
+  value: unknown
+): string | undefined => {
+  const field = model.fields.find((candidate) => candidate.name === name)
+
+  if (!field || !translatable.includes(name)) {
+    return UNTRANSLATABLE_FIELD_MESSAGE
+  }
+
+  return findValueError(field, value, original[name], model, mode)
 }
 
 /**
@@ -175,7 +197,7 @@ const findValueError = (
   }
 
   if (isEmptyOriginal(field, original)) {
-    return "Fill it in the base language first."
+    return EMPTY_ORIGINAL_MESSAGE
   }
 
   const fieldRules = listModeSchemas(mode, model.schemas.fields[field.name])
@@ -197,7 +219,8 @@ const findModelErrors = (
   model: RowModel
 ): DocumentError[] => {
   const rules = listModeSchemas(mode, model.schemas.model)
-  const rowValues = { ...original, ...listFilledValues(model.fields, values) }
+  const filledValues = pickFilledValues(model.fields, values)
+  const rowValues = { ...original, ...filledValues }
   /**
    * Tells whether an issue is at a field the save does not translate.
    *
@@ -214,9 +237,7 @@ const findModelErrors = (
 
     if (issues.length) {
       return issues.map(({ path: [key], message }) => ({
-        path: isFieldName(model.fields, key)
-          ? `mostra_translations.${rowId}.${String(key)}`
-          : `mostra_translations.${rowId}`,
+        path: formatIssuePath(rowId, model.fields, key),
         message,
       }))
     }
@@ -226,13 +247,30 @@ const findModelErrors = (
 }
 
 /**
+ * Formats where an issue of the model's rules is reported: at the translated field it names, or at the row.
+ *
+ * @param rowId - The row's id.
+ * @param fields - The fields of the row's model.
+ * @param key - The issue's first path key.
+ * @returns The error's path.
+ */
+const formatIssuePath = (
+  rowId: string,
+  fields: RegistryField[],
+  key: PropertyKey | undefined
+): string =>
+  isFieldName(fields, key)
+    ? `mostra_translations.${rowId}.${String(key)}`
+    : `mostra_translations.${rowId}`
+
+/**
  * Keeps the translated values that are filled, as the store answers the base value for an empty one.
  *
  * @param fields - The fields of the row's model.
  * @param values - The row's translated values.
  * @returns The filled values, by field.
  */
-const listFilledValues = (
+const pickFilledValues = (
   fields: RegistryField[],
   values: Record<string, unknown>
 ): Record<string, unknown> =>
@@ -282,6 +320,21 @@ const isEmptyOriginal = (field: RegistryField, value: unknown): boolean =>
     : isEmptyTranslation(value)
 
 /**
+ * Keys the names of the translatable fields of each row's model by row id.
+ *
+ * @param rows - The document's rows.
+ * @param translatable - The names of the translatable fields per model reference.
+ * @returns The names per row id.
+ */
+const buildRowTranslatable = (
+  rows: RowReference[],
+  translatable: Record<string, string[]>
+): Record<string, string[]> =>
+  Object.fromEntries(
+    rows.map(({ id, reference }) => [id, translatable[reference] ?? []])
+  )
+
+/**
  * Keys the stored document and each of its blocks at any depth by row id.
  *
  * @param registry - The resolved registry.
@@ -289,16 +342,14 @@ const isEmptyOriginal = (field: RegistryField, value: unknown): boolean =>
  * @param document - The stored document with its blocks.
  * @returns The live values of each row.
  */
-const mapRowOriginals = (
+const buildRowOriginals = (
   registry: Registry,
   collection: RegistryCollection,
   document: Record<string, unknown>
 ): Record<string, Record<string, unknown>> => {
-  const shape = buildDocumentShape(registry, collection)
-  const blocks = listDocumentBlocks(shape, document).map(({ block }) => [
-    block.id as string,
-    block,
-  ])
+  const blocks = listStoredBlocks(registry, collection, document).map(
+    ({ block }) => [block.id as string, block]
+  )
 
   return Object.fromEntries([[document.id as string, document], ...blocks])
 }

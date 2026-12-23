@@ -5,7 +5,7 @@ import {
 } from "../../../lib/document"
 import type { AdminDocumentLocale } from "../types/admin-document"
 import type { CmsVersionRecord } from "../types/version-record"
-import { buildAdminLatestVersion } from "./build-admin-document"
+import { buildAdminLatestVersion } from "./build-admin-latest-version"
 
 /**
  * Builds what the Admin reads of one language of a document.

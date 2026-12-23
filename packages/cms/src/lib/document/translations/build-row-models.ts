@@ -1,27 +1,25 @@
-import { listReachableBlocks, type RegistryBlock } from "../../block"
 import type { RegistryCollection } from "../../collection"
 import { formatTranslationReference } from "../../model"
 import type { Registry } from "../../registry"
+import type { RowModel } from "../types/row-model"
 import type { RowReference } from "../types/row-reference"
-
-/** The model of a document's row: its collection's, or its block type's. */
-export type RowModel = RegistryCollection | RegistryBlock
+import { listDocumentModels } from "./list-document-models"
 
 /**
- * Maps each row of a document to its model: the collection for the document, the block type for a block.
- * A row whose model the collection no longer reaches is left out.
+ * Keys each row of a document by id to its model: the collection for the document, the block type for a
+ * block. A row whose model the collection no longer reaches is left out.
  *
  * @param registry - The resolved registry.
  * @param collection - The document's collection.
  * @param rows - The document's rows.
  * @returns The model of each row, keyed by row id.
  */
-export const mapRowModels = (
+export const buildRowModels = (
   registry: Registry,
   collection: RegistryCollection,
   rows: RowReference[]
 ): Record<string, RowModel> => {
-  const models = mapModelsByReference(registry, collection)
+  const models = buildModelsByReference(registry, collection)
 
   return Object.fromEntries(
     rows
@@ -37,16 +35,13 @@ export const mapRowModels = (
  * @param collection - The collection.
  * @returns The models, keyed by reference.
  */
-const mapModelsByReference = (
+const buildModelsByReference = (
   registry: Registry,
   collection: RegistryCollection
-): Record<string, RowModel> => {
-  const models = [
-    collection,
-    ...listReachableBlocks(collection.areas, registry.blocks),
-  ]
-
-  return Object.fromEntries(
-    models.map((model) => [formatTranslationReference(model.key), model])
+): Record<string, RowModel> =>
+  Object.fromEntries(
+    listDocumentModels(registry, collection).map((model) => [
+      formatTranslationReference(model.key),
+      model,
+    ])
   )
-}

@@ -20,7 +20,7 @@ describe("prepareDefaultLocale", () => {
       expect(() =>
         prepareDefaultLocale({ defaultLocale: code as string })
       ).toThrow(
-        `localization.defaultLocale: "${String(code)}" is not one of Medusa's locales, such as "en-US". Settings → Store lists them`
+        `localization.defaultLocale: "${String(code)}" is not one of Medusa's locales, such as "en-US". Settings > Store lists them`
       )
     }
   )

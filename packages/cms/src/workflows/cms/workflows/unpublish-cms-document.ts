@@ -39,6 +39,9 @@ export type UnpublishCmsDocumentInput = {
  * The new version takes the latest version's content, so a draft waiting to be published stays what
  * the Admin edits; a document without versions takes the document as read after the write.
  *
+ * It reads and records only the versions of the base stream, whose `locale` is `null`. A language's
+ * versions stay as they are.
+ *
  * Step order:
  *   1. validateCmsDraftsStep - refuses a collection without drafts, which has no versions
  *   2. getCmsDocumentStep - reads the stored row without its areas, or throws `NOT_FOUND`

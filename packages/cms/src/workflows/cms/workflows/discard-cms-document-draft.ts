@@ -39,6 +39,9 @@ export type DiscardCmsDocumentDraftInput = {
  * history, and the next save is numbered after them. The row is untouched, as it already holds the
  * published content.
  *
+ * It reads and moves only the versions of the base stream, whose `locale` is `null`. A language's drafts
+ * stay as they are.
+ *
  * Step order:
  *   1. validateCmsDraftsStep - refuses a collection without drafts, which has no versions
  *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`

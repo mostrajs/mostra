@@ -65,7 +65,7 @@ describe("findTranslationErrors", () => {
     expect(findErrors({ tgone_1: { title: "Weg" } })).toEqual([
       {
         path: "mostra_translations.tgone_1",
-        message: "This is not a row of this document.",
+        message: "Not part of this document",
       },
     ])
   })
@@ -74,7 +74,7 @@ describe("findTranslationErrors", () => {
     expect(findErrors({ tpost_1: { slug: "suppe" } })).toEqual([
       {
         path: "mostra_translations.tpost_1.slug",
-        message: "This field cannot be translated.",
+        message: "This field cannot be translated",
       },
     ])
   })
@@ -98,7 +98,7 @@ describe("findTranslationErrors", () => {
     expect(findErrors({ timgtx_1: { body: filled } })).toEqual([
       {
         path: "mostra_translations.timgtx_1.body",
-        message: "Fill it in the base language first.",
+        message: "Fill it in the base language first",
       },
     ])
     expect(findErrors({ timgtx_1: { body: null } })).toEqual([])
@@ -117,6 +117,27 @@ describe("findTranslationErrors", () => {
       expect(error.path).toBe("mostra_translations.timgtx_1.body")
     }
   )
+
+  it("refuses a rich text document with a node its field's features do not allow", () => {
+    const body = {
+      root: {
+        type: "root",
+        children: [
+          {
+            type: "youtube",
+            children: [{ type: "text", text: "Hallo" }],
+          },
+        ],
+      },
+    }
+
+    const [error] = findErrors({ timgtx_1: { body } })
+
+    expect(error.path).toBe("mostra_translations.timgtx_1.body")
+    expect(error.message).toBe(
+      'Remove the "youtube" element: this field does not allow it'
+    )
+  })
 
   it("lets a rich text document without text clear the field", () => {
     const empty = { root: { type: "root", children: [] } }

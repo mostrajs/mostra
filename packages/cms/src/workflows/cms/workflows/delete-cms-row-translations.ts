@@ -8,35 +8,30 @@ import {
 } from "@medusajs/framework/workflows-sdk"
 import { clearCmsCacheStep } from "../steps/clear-cms-cache"
 import { listCmsRowTranslationsStep } from "../steps/list-cms-row-translations"
-import { prepareCmsRemovedRowsStep } from "../steps/prepare-cms-removed-rows"
 
 export type DeleteCmsRowTranslationsInput = {
-  /** The collection's slug. */
-  collection: string
-  /** The stored document with its blocks, before the write. */
-  before: Record<string, unknown>
-  /** The document as read after the write, or `null` when the write deleted it. */
-  after: Record<string, unknown> | null
+  /** The ids of the rows a write of the base removed. */
+  reference_ids: string[]
 }
 
 /**
  * Deletes the translations, in every language, of the rows a write of the base removed: a block a save or
  * a publish dropped, the blocks under it, or every row of a deleted document. Other workflows run it as a
- * step after their writes, so no translation outlives its row.
+ * step after their writes, so no translation outlives its row. The caller names the rows:
+ * `prepareCmsRemovedRowsStep` lists those of a save or a publish, and `deleteCmsDocumentContentStep` returns
+ * those of a deleted document.
  *
  * Step order:
- *   1. prepareCmsRemovedRowsStep - lists the rows the write removed
- *   2. listCmsRowTranslationsStep - reads the ids of their translations in every language
- *   3. when("delete-cms-removed-translations"), with translations: batchTranslationsWorkflow, which
- *      deletes them (T10) -> clearCmsCacheStep, which clears the cached reads in every language
+ *   1. listCmsRowTranslationsStep - reads the ids of the rows' translations in every language
+ *   2. when("delete-cms-removed-translations"), with translations: batchTranslationsWorkflow, which
+ *      deletes them -> clearCmsCacheStep, which clears the cached reads in every language
  *
  * During compensation `batchTranslationsWorkflow` restores what it deleted.
  */
 export const deleteCmsRowTranslationsWorkflow = createWorkflow(
   "delete-cms-row-translations",
   (input: DeleteCmsRowTranslationsInput) => {
-    const removed = prepareCmsRemovedRowsStep(input)
-    const ids = listCmsRowTranslationsStep({ reference_ids: removed })
+    const ids = listCmsRowTranslationsStep(input)
 
     when(
       "delete-cms-removed-translations",

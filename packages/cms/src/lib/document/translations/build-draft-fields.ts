@@ -11,7 +11,7 @@ export type DraftFieldsInput = {
 /**
  * Names the fields a language's draft changed since it began, once each: those of the version it
  * continues, then the new version's own. A published version and every version of the base stream name
- * none, as only **Publish** of a language reads them.
+ * none, as they have no draft to publish.
  *
  * @param input - The version's stream and status, and the fields to join.
  * @returns The draft's fields.

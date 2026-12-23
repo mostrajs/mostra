@@ -1,5 +1,5 @@
 import { deepEqualObj } from "@medusajs/framework/utils"
-import type { DocumentTranslations } from "../types/document-translations"
+import type { DocumentTranslations } from "../admin-shared/types/document-translations"
 
 /**
  * Names the fields whose translation differs between two states of a language, as `<row id>.<field>`.

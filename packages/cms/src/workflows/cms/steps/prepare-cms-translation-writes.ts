@@ -3,7 +3,7 @@ import {
   buildTranslationWrites,
   type DocumentTranslations,
   type LiveTranslations,
-  mapRowFields,
+  buildRowFields,
   type RowReference,
   type TranslationWrites,
 } from "../../../lib/document"
@@ -35,7 +35,7 @@ export const prepareCmsTranslationWritesStep = createStep(
       .getCollection(input.collection)
     const writes = buildTranslationWrites({
       rows: input.rows,
-      rowFields: mapRowFields(registry, collection, input.rows),
+      rowFields: buildRowFields(registry, collection, input.rows),
       live: input.live,
       writes: input.writes,
       locale: input.locale,

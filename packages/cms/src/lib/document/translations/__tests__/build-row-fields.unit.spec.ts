@@ -1,13 +1,13 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
-import { mapRowFields } from "../map-row-fields"
+import { buildRowFields } from "../build-row-fields"
 
-describe("mapRowFields", () => {
+describe("buildRowFields", () => {
   const registry = prepareRegistry(buildTestConfig())
   const post = registry.collections.post
 
   it("maps the document to the collection's fields and a block to its type's", () => {
-    const fields = mapRowFields(registry, post, [
+    const fields = buildRowFields(registry, post, [
       { id: "tpost_1", reference: "test_post" },
       { id: "timgtx_1", reference: "test_image_text" },
     ])
@@ -17,7 +17,7 @@ describe("mapRowFields", () => {
   })
 
   it("leaves out a row whose model the collection does not reach", () => {
-    const fields = mapRowFields(registry, post, [
+    const fields = buildRowFields(registry, post, [
       { id: "tgone_1", reference: "test_gone" },
     ])
 

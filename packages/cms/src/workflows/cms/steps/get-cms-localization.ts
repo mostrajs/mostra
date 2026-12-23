@@ -1,5 +1,9 @@
 import type { ITranslationModuleService } from "@medusajs/framework/types"
-import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import {
+  ContainerRegistrationKeys,
+  Modules,
+  normalizeLocale,
+} from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
@@ -12,6 +16,9 @@ type StoreLocales = { supported_locales?: { locale_code: string }[] | null }
  * codes of the store's `supported_locales`, the fields Medusa's translation settings list per model, and
  * the `.translatable()` columns they leave out. A host that turns Medusa's Translation module off has no
  * translatable field and no hidden one.
+ *
+ * The store's codes are spelled as `normalizeLocale` spells them, as the Store module keeps a code as it
+ * was sent, and the Translation module and the CMS's workflows normalize theirs.
  */
 export const getCmsLocalizationStep = createStep(
   "get-cms-localization",
@@ -34,7 +41,7 @@ export const getCmsLocalizationStep = createStep(
       ])
     const [store] = data as StoreLocales[]
     const storeLocales = (store?.supported_locales ?? []).map(
-      ({ locale_code }) => locale_code
+      ({ locale_code }) => normalizeLocale(locale_code)
     )
 
     return new StepResponse<CmsLocalization>({

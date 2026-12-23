@@ -1,5 +1,5 @@
 import type { CmsVersionRecord } from "../../types/version-record"
-import { pickDraftSnapshot } from "../pick-draft-snapshot"
+import { findDraftSnapshot } from "../find-draft-snapshot"
 
 /**
  * Builds a German version of the post.
@@ -24,9 +24,9 @@ const buildVersion = (status: "draft" | "published"): CmsVersionRecord => ({
   snapshot: { tpost_1: { title: "Suppe" } },
 })
 
-describe("pickDraftSnapshot", () => {
-  it("picks the snapshot of a draft", () => {
-    expect(pickDraftSnapshot(buildVersion("draft"))).toEqual({
+describe("findDraftSnapshot", () => {
+  it("finds the snapshot of a draft", () => {
+    expect(findDraftSnapshot(buildVersion("draft"))).toEqual({
       tpost_1: { title: "Suppe" },
     })
   })
@@ -34,7 +34,7 @@ describe("pickDraftSnapshot", () => {
   it.each([
     ["a published version", buildVersion("published")],
     ["no version", undefined],
-  ])("picks nothing for %s", (_case, latest) => {
-    expect(pickDraftSnapshot(latest)).toBeNull()
+  ])("finds nothing for %s", (_case, latest) => {
+    expect(findDraftSnapshot(latest)).toBeNull()
   })
 })

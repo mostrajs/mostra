@@ -1,14 +1,13 @@
-import type { ITranslationModuleService } from "@medusajs/framework/types"
-import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
-import {
-  batchTranslationSettingsWorkflow,
-  batchTranslationsWorkflow,
-  updateStoresWorkflow,
-} from "@medusajs/medusa/core-flows"
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { createAdminHeaders } from "../../utils/admin"
 import { getResponse } from "../../utils/get-response"
-import { createStoreHeaders } from "../../utils/store"
+import { createPostWithGrid } from "../../utils/posts"
+import { createStoreHeaders, updateStoreLocales } from "../../utils/store"
+import {
+  createGermanTranslations,
+  updateTranslationSettings,
+} from "../../utils/translations"
 
 jest.setTimeout(60 * 1000)
 
@@ -32,38 +31,12 @@ medusaIntegrationTestRunner({
     let store: StoreHeaders
 
     /**
-     * Writes German translations through Medusa's workflow, as its Admin screen does.
-     *
-     * @param inputs - Each row's id, its entity in snake case and its translated fields.
-     */
-    const writeTranslations = async (
-      inputs: {
-        id: string
-        reference: string
-        translations: Record<string, string>
-      }[]
-    ) => {
-      await batchTranslationsWorkflow(getContainer()).run({
-        input: {
-          create: inputs.map(({ id, reference, translations }) => ({
-            reference_id: id,
-            reference,
-            locale_code: "de-DE",
-            translations,
-          })),
-          update: [],
-          delete: [],
-        },
-      })
-    }
-
-    /**
      * Lists the ids of the rows that have a translation in any language.
      *
      * @param ids - The rows' ids.
      * @returns The ids of the rows still translated.
      */
-    const listTranslatedRows = async (ids: string[]) => {
+    const listTranslatedRowIds = async (ids: string[]) => {
       const { data } = await getContainer()
         .resolve(ContainerRegistrationKeys.QUERY)
         .graph({
@@ -83,36 +56,15 @@ medusaIntegrationTestRunner({
      * @returns The post's id and the ids of its blocks.
      */
     const createPublishedPost = async () => {
-      const { document } = (
-        await api.post(
-          "/admin/cms/collections/post/documents",
-          {
-            title: "Bean stew",
-            notes: "Simmer",
-            sections: [
-              {
-                mostra_block_type: "card_grid",
-                title: "Chop",
-                items: [{ mostra_block_type: "card", title: "Sharp" }],
-              },
-            ],
-          },
-          admin
-        )
-      ).data
-      const [grid] = document.sections
+      const post = await createPostWithGrid(api, admin)
 
       await api.post(
-        `/admin/cms/collections/post/documents/${document.id}/publish`,
+        `/admin/cms/collections/post/documents/${post.id}/publish`,
         { mostra_base_version: 1 },
         admin
       )
 
-      return {
-        id: document.id as string,
-        gridId: grid.id as string,
-        cardId: grid.items[0].id as string,
-      }
+      return post
     }
 
     /**
@@ -123,7 +75,7 @@ medusaIntegrationTestRunner({
      * @param body - What the call sends besides the language.
      * @returns The response.
      */
-    const postGerman = (
+    const updateGerman = (
       id: string,
       action: "" | "publish" | "unpublish",
       body: Record<string, unknown>
@@ -142,69 +94,50 @@ medusaIntegrationTestRunner({
      * @param id - The post's id.
      * @returns The title the store answers.
      */
-    const readGermanTitle = async (id: string) =>
+    const fetchGermanTitle = async (id: string) =>
       (await api.get(`/store/cms/post/${id}?locale=de-DE`, store)).data.document
         .title
 
     /**
-     * Sets the store's locales.
+     * Creates a tag, whose collection has no drafts, and calls a route of its German stream.
      *
-     * @param codes - The locale codes.
+     * @param action - The route under the document.
+     * @returns The response.
      */
-    const setStoreLocales = async (codes: string[]) => {
-      const [row] = await getContainer()
-        .resolve(Modules.STORE)
-        .listStores({}, { select: ["id"] })
+    const updateGermanTag = async (action: "publish" | "unpublish") => {
+      const { document } = (
+        await api.post(
+          "/admin/cms/collections/post_tag/documents",
+          { name: "Soup", description: "Hot" },
+          admin
+        )
+      ).data
 
-      await updateStoresWorkflow(getContainer()).run({
-        input: {
-          selector: { id: row.id },
-          update: {
-            supported_locales: codes.map((locale_code) => ({ locale_code })),
-          },
-        },
-      })
-    }
-
-    /**
-     * Turns a model on or off in Medusa's translation settings, as its Admin screen does.
-     *
-     * @param entityType - The model's reference, such as `test_card_grid`.
-     * @param isActive - Whether its fields are translated.
-     */
-    const setModelTranslated = async (
-      entityType: string,
-      isActive: boolean
-    ) => {
-      const [settings] = await getContainer()
-        .resolve<ITranslationModuleService>(Modules.TRANSLATION)
-        .listTranslationSettings({ entity_type: entityType })
-
-      await batchTranslationSettingsWorkflow(getContainer()).run({
-        input: {
-          create: [],
-          update: [{ id: settings.id, is_active: isActive }],
-          delete: [],
-        },
-      })
+      return getResponse(
+        api.post(
+          `/admin/cms/collections/post_tag/documents/${document.id}/${action}`,
+          { mostra_locale: "de-DE", mostra_base_version: null },
+          admin
+        )
+      )
     }
 
     beforeEach(async () => {
       admin = await createAdminHeaders(getContainer())
       store = await createStoreHeaders(getContainer())
 
-      await setStoreLocales(["en-US", "de-DE"])
+      await updateStoreLocales(getContainer(), ["en-US", "de-DE"])
     })
 
     describe("POST publish of a language", () => {
       it("publishes a German draft, which the store then answers", async () => {
         const post = await createPublishedPost()
-        await postGerman(post.id, "", {
+        await updateGerman(post.id, "", {
           mostra_base_version: null,
           mostra_translations: { [post.id]: { title: "Bohneneintopf" } },
         })
 
-        const response = await postGerman(post.id, "publish", {
+        const response = await updateGerman(post.id, "publish", {
           mostra_base_version: 1,
         })
 
@@ -214,27 +147,27 @@ medusaIntegrationTestRunner({
           latest_version: { version: 2, status: "published" },
           published: true,
         })
-        expect(await readGermanTitle(post.id)).toBe("Bohneneintopf")
+        expect(await fetchGermanTitle(post.id)).toBe("Bohneneintopf")
       })
 
       it("answers the published value after the store cached the live one", async () => {
         const post = await createPublishedPost()
-        await writeTranslations([
+        await createGermanTranslations(getContainer(), [
           {
             id: post.id,
             reference: "test_post",
             translations: { title: "Alt" },
           },
         ])
-        expect(await readGermanTitle(post.id)).toBe("Alt")
-        await postGerman(post.id, "", {
+        expect(await fetchGermanTitle(post.id)).toBe("Alt")
+        await updateGerman(post.id, "", {
           mostra_base_version: null,
           mostra_translations: { [post.id]: { title: "Neu" } },
         })
 
-        await postGerman(post.id, "publish", { mostra_base_version: 1 })
+        await updateGerman(post.id, "publish", { mostra_base_version: 1 })
 
-        expect(await readGermanTitle(post.id)).toBe("Neu")
+        expect(await fetchGermanTitle(post.id)).toBe("Neu")
       })
 
       it("publishes a language before the base, which the store shows once the base is published", async () => {
@@ -245,12 +178,12 @@ medusaIntegrationTestRunner({
             admin
           )
         ).data
-        await postGerman(document.id, "", {
+        await updateGerman(document.id, "", {
           mostra_base_version: null,
           mostra_translations: { [document.id]: { title: "Eintopf" } },
         })
 
-        const response = await postGerman(document.id, "publish", {
+        const response = await updateGerman(document.id, "publish", {
           mostra_base_version: 1,
         })
         const before = await getResponse(
@@ -264,13 +197,13 @@ medusaIntegrationTestRunner({
 
         expect(response.status).toBe(200)
         expect(before.status).toBe(404)
-        expect(await readGermanTitle(document.id)).toBe("Eintopf")
+        expect(await fetchGermanTitle(document.id)).toBe("Eintopf")
       })
 
       it("refuses a language with no draft", async () => {
         const post = await createPublishedPost()
 
-        const response = await postGerman(post.id, "publish", {
+        const response = await updateGerman(post.id, "publish", {
           mostra_base_version: null,
         })
 
@@ -279,12 +212,12 @@ medusaIntegrationTestRunner({
 
       it("refuses a stale mostra_base_version", async () => {
         const post = await createPublishedPost()
-        await postGerman(post.id, "", {
+        await updateGerman(post.id, "", {
           mostra_base_version: null,
           mostra_translations: { [post.id]: { title: "Bohneneintopf" } },
         })
 
-        const response = await postGerman(post.id, "publish", {
+        const response = await updateGerman(post.id, "publish", {
           mostra_base_version: null,
         })
 
@@ -292,30 +225,17 @@ medusaIntegrationTestRunner({
       })
 
       it("refuses a collection without drafts", async () => {
-        const { document } = (
-          await api.post(
-            "/admin/cms/collections/post_tag/documents",
-            { name: "Soup", description: "Hot" },
-            admin
-          )
-        ).data
-
-        const response = await getResponse(
-          api.post(
-            `/admin/cms/collections/post_tag/documents/${document.id}/publish`,
-            { mostra_locale: "de-DE", mostra_base_version: null },
-            admin
-          )
-        )
+        const response = await updateGermanTag("publish")
 
         expect(response.status).toBe(400)
+        expect(response.data.message).toMatch(/Drafts and versions are off/)
       })
     })
 
     describe("POST unpublish of a language", () => {
       it("takes German off the store and keeps the translations in a draft", async () => {
         const post = await createPublishedPost()
-        await writeTranslations([
+        await createGermanTranslations(getContainer(), [
           {
             id: post.id,
             reference: "test_post",
@@ -323,9 +243,9 @@ medusaIntegrationTestRunner({
           },
         ])
         // The store caches the German read, which Unpublish must clear.
-        expect(await readGermanTitle(post.id)).toBe("Bohneneintopf")
+        expect(await fetchGermanTitle(post.id)).toBe("Bohneneintopf")
 
-        const response = await postGerman(post.id, "unpublish", {
+        const response = await updateGerman(post.id, "unpublish", {
           mostra_base_version: null,
         })
 
@@ -339,14 +259,14 @@ medusaIntegrationTestRunner({
           },
           published: false,
         })
-        expect(await readGermanTitle(post.id)).toBe("Bean stew")
-        expect(await listTranslatedRows([post.id])).toEqual([])
+        expect(await fetchGermanTitle(post.id)).toBe("Bean stew")
+        expect(await listTranslatedRowIds([post.id])).toEqual([])
       })
 
       it("refuses a language with nothing live", async () => {
         const post = await createPublishedPost()
 
-        const response = await postGerman(post.id, "unpublish", {
+        const response = await updateGerman(post.id, "unpublish", {
           mostra_base_version: null,
         })
 
@@ -355,7 +275,7 @@ medusaIntegrationTestRunner({
 
       it("refuses to erase the translation of a model turned off in Medusa's settings", async () => {
         const post = await createPublishedPost()
-        await writeTranslations([
+        await createGermanTranslations(getContainer(), [
           {
             id: post.id,
             reference: "test_post",
@@ -367,10 +287,12 @@ medusaIntegrationTestRunner({
             translations: { title: "Hacken" },
           },
         ])
-        await setModelTranslated("test_card_grid", false)
+        await updateTranslationSettings(getContainer(), "test_card_grid", {
+          is_active: false,
+        })
 
         try {
-          const response = await postGerman(post.id, "unpublish", {
+          const response = await updateGerman(post.id, "unpublish", {
             mostra_base_version: null,
           })
 
@@ -378,25 +300,34 @@ medusaIntegrationTestRunner({
           expect(response.data.message).toBe(
             "Settings > Translations hides fields this change would erase: test_card_grid (title). Show them there first."
           )
-          expect(await listTranslatedRows([post.id, post.gridId])).toEqual(
+          expect(await listTranslatedRowIds([post.id, post.gridId])).toEqual(
             expect.arrayContaining([post.id, post.gridId])
           )
         } finally {
-          await setModelTranslated("test_card_grid", true)
+          await updateTranslationSettings(getContainer(), "test_card_grid", {
+            is_active: true,
+          })
         }
+      })
+
+      it("refuses a collection without drafts", async () => {
+        const response = await updateGermanTag("unpublish")
+
+        expect(response.status).toBe(400)
+        expect(response.data.message).toMatch(/Drafts and versions are off/)
       })
     })
 
     describe("a language the store no longer lists", () => {
       it("keeps its translations in the store and no longer offers it in the Admin", async () => {
         const post = await createPublishedPost()
-        await postGerman(post.id, "", {
+        await updateGerman(post.id, "", {
           mostra_base_version: null,
           mostra_translations: { [post.id]: { title: "Eintopf" } },
         })
-        await postGerman(post.id, "publish", { mostra_base_version: 1 })
+        await updateGerman(post.id, "publish", { mostra_base_version: 1 })
 
-        await setStoreLocales(["en-US"])
+        await updateStoreLocales(getContainer(), ["en-US"])
         const adminRead = await getResponse(
           api.get(
             `/admin/cms/collections/post/documents/${post.id}?locale=de-DE`,
@@ -404,8 +335,8 @@ medusaIntegrationTestRunner({
           )
         )
 
-        expect(await readGermanTitle(post.id)).toBe("Eintopf")
-        expect(await listTranslatedRows([post.id])).toEqual([post.id])
+        expect(await fetchGermanTitle(post.id)).toBe("Eintopf")
+        expect(await listTranslatedRowIds([post.id])).toEqual([post.id])
         expect(adminRead.status).toBe(400)
       })
     })
@@ -413,7 +344,7 @@ medusaIntegrationTestRunner({
     describe("the base kept apart from languages", () => {
       it("deletes the translations of a block removed at Publish, its blocks' with it, and keeps the rest", async () => {
         const post = await createPublishedPost()
-        await writeTranslations([
+        await createGermanTranslations(getContainer(), [
           {
             id: post.id,
             reference: "test_post",
@@ -443,7 +374,7 @@ medusaIntegrationTestRunner({
         )
 
         expect(
-          await listTranslatedRows([post.id, post.gridId, post.cardId])
+          await listTranslatedRowIds([post.id, post.gridId, post.cardId])
         ).toEqual([post.id])
       })
 
@@ -462,7 +393,7 @@ medusaIntegrationTestRunner({
           )
         ).data
         const gridId = document.sections[0].id as string
-        await writeTranslations([
+        await createGermanTranslations(getContainer(), [
           {
             id: gridId,
             reference: "test_card_grid",
@@ -476,12 +407,12 @@ medusaIntegrationTestRunner({
           admin
         )
 
-        expect(await listTranslatedRows([gridId])).toEqual([])
+        expect(await listTranslatedRowIds([gridId])).toEqual([])
       })
 
       it("deletes the translations of every row of a deleted document", async () => {
         const post = await createPublishedPost()
-        await writeTranslations([
+        await createGermanTranslations(getContainer(), [
           {
             id: post.id,
             reference: "test_post",
@@ -499,7 +430,7 @@ medusaIntegrationTestRunner({
           admin
         )
 
-        expect(await listTranslatedRows([post.id, post.cardId])).toEqual([])
+        expect(await listTranslatedRowIds([post.id, post.cardId])).toEqual([])
       })
 
       it("deletes the translations of a block a save removes in a collection without drafts", async () => {
@@ -514,7 +445,7 @@ medusaIntegrationTestRunner({
           )
         ).data
         const cardId = document.columns[0].id as string
-        await writeTranslations([
+        await createGermanTranslations(getContainer(), [
           {
             id: cardId,
             reference: "test_card",
@@ -528,12 +459,12 @@ medusaIntegrationTestRunner({
           admin
         )
 
-        expect(await listTranslatedRows([cardId])).toEqual([])
+        expect(await listTranslatedRowIds([cardId])).toEqual([])
       })
 
       it("refuses to restore a German version as the base", async () => {
         const post = await createPublishedPost()
-        await postGerman(post.id, "", {
+        await updateGerman(post.id, "", {
           mostra_base_version: null,
           mostra_translations: { [post.id]: { title: "Bohneneintopf" } },
         })

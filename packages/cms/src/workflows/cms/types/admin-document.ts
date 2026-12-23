@@ -1,5 +1,5 @@
 import type { DocumentRow } from "./document"
-import type { DocumentTranslations } from "../../../lib/document"
+import type { DocumentTranslations } from "../../../lib/document/admin-shared"
 import type { CmsVersionRecord } from "./version-record"
 /** A document's row as the Admin reads it, with whether a draft waits to be published. */
 export type AdminDocument = DocumentRow & {

@@ -12,10 +12,10 @@ import { getCmsLocalizationStep } from "../steps/get-cms-localization"
 import { listCmsTranslationsStep } from "../steps/list-cms-translations"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsDocumentRowsStep } from "../steps/prepare-cms-document-rows"
-import { prepareCmsTranslationDraftStep } from "../steps/prepare-cms-translation-draft"
+import { prepareCmsTranslationsStep } from "../steps/prepare-cms-translations"
 import { validateCmsLocaleStep } from "../steps/validate-cms-locale"
 import { buildAdminDocumentLocale } from "../utils/build-admin-document-locale"
-import { pickDraftSnapshot } from "../utils/pick-draft-snapshot"
+import { findDraftSnapshot } from "../utils/find-draft-snapshot"
 
 export type GetCmsDocumentLocaleWorkflowInput = {
   /** The collection's slug. */
@@ -42,10 +42,11 @@ export type GetCmsDocumentLocaleWorkflowInput = {
  *   6. listCmsTranslationsStep - reads the live translations of the rows in the language
  *   7. when("get-cms-locale-version"), with drafts: listCmsVersionsStep - reads the language's latest
  *      version with its snapshot
- *   8. prepareCmsTranslationDraftStep - picks what the form edits, the latest draft or the live
+ *   8. prepareCmsTranslationsStep - picks what the form edits, the latest draft or the live
  *      translations, a `richtext` value as its document
  *
- * Steps 1 to 3 run at once in one parallelize().
+ * Steps 1 to 3 run at once in one parallelize(). The check runs before the reads it guards, so a refused
+ * language reads nothing more, and the version is read in a when(), which a parallelize() does not take.
  *
  * The workflow only reads, so it has nothing to compensate.
  */
@@ -97,11 +98,11 @@ export const getCmsDocumentLocaleWorkflow = createWorkflow(
       { latestList },
       ({ latestList }) => latestList?.versions[0]
     )
-    const draft = prepareCmsTranslationDraftStep({
+    const draft = prepareCmsTranslationsStep({
       collection: request.collection,
       rows,
       live,
-      draft: transform({ latest }, ({ latest }) => pickDraftSnapshot(latest)),
+      draft: transform({ latest }, ({ latest }) => findDraftSnapshot(latest)),
     })
     const answer = transform(
       { request, draft, latest, live },

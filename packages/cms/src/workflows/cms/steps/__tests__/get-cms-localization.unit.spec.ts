@@ -114,6 +114,16 @@ describe("getCmsLocalizationStep", () => {
     })
   })
 
+  it("spells the store's locales as normalizeLocale does", async () => {
+    const { output } = await runStep({
+      stores: [
+        { id: "store_1", supported_locales: [{ locale_code: "de-de" }] },
+      ],
+    })
+
+    expect(output.store_locales).toEqual(["de-DE"])
+  })
+
   it("names no base language and no locale for a config and a store without them", async () => {
     const { output } = await runStep({
       config: buildConfigWithoutTranslations(),

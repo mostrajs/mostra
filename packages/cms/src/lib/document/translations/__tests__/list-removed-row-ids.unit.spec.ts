@@ -29,15 +29,6 @@ describe("listRemovedRowIds", () => {
     ])
   })
 
-  it("lists every row of a deleted document", () => {
-    expect(listRemovedRowIds(registry, post, before, null)).toEqual([
-      "tpost_1",
-      "tcgrid_1",
-      "tcard_1",
-      "tcgrid_2",
-    ])
-  })
-
   it("lists nothing when the write kept every row", () => {
     expect(listRemovedRowIds(registry, post, before, before)).toEqual([])
   })

@@ -4,9 +4,13 @@ import type {
 } from "@medusajs/framework/types"
 import { deepEqualObj } from "@medusajs/framework/utils"
 import { isRichTextField, type RegistryField } from "../../field"
+import { parseRichTextFields } from "../rich-text/parse-rich-text-fields"
 import { formatStoredRichText } from "../rows/utils/format-stored-rich-text"
-import type { DocumentTranslations } from "../types/document-translations"
-import type { LiveTranslations } from "../types/live-translation"
+import type { DocumentTranslations } from "../admin-shared/types/document-translations"
+import type {
+  LiveTranslation,
+  LiveTranslations,
+} from "../types/live-translation"
 import type { RowReference } from "../types/row-reference"
 import { isEmptyTranslation } from "./utils/is-empty-translation"
 
@@ -39,48 +43,76 @@ export type TranslationWrites = {
  * @param input - The rows, their fields, the live translations, the values and the language.
  * @returns The creates, the updates by id and the ids to delete.
  */
-export const buildTranslationWrites = ({
-  rows,
-  rowFields,
-  live,
-  writes,
-  locale,
-}: TranslationWritesInput): TranslationWrites => {
+export const buildTranslationWrites = (
+  input: TranslationWritesInput
+): TranslationWrites => {
   const result: TranslationWrites = { create: [], update: [], delete: [] }
 
-  for (const row of rows) {
-    if (!writes[row.id] || !rowFields[row.id]) {
-      continue
-    }
-
-    const current = live[row.id]
-    const values = formatStoredValues(writes[row.id], rowFields[row.id])
-    const translations = dropEmptyValues({
-      ...current?.translations,
-      ...values,
-    })
-    const filled = Object.keys(translations).length > 0
-
-    if (!current) {
-      if (filled) {
-        result.create.push({
-          reference_id: row.id,
-          reference: row.reference,
-          locale_code: locale,
-          translations,
-        })
-      }
-      continue
-    }
-
-    if (!filled) {
-      result.delete.push(current.id)
-    } else if (!deepEqualObj(translations, current.translations)) {
-      result.update.push({ id: current.id, translations })
-    }
+  for (const row of input.rows) {
+    pushRowWrite(result, row, input)
   }
 
   return result
+}
+
+/**
+ * Pushes the write of one row: a create for a row with no live translation, a delete for one left with no
+ * field, an update for one whose values change, and nothing otherwise.
+ *
+ * @param result - The writes being built.
+ * @param row - The row.
+ * @param input - The rows' fields, the live translations, the values and the language.
+ */
+const pushRowWrite = (
+  result: TranslationWrites,
+  row: RowReference,
+  { rowFields, live, writes, locale }: TranslationWritesInput
+): void => {
+  const fields = rowFields[row.id]
+  const values = writes[row.id]
+
+  if (!values || !fields) {
+    return
+  }
+
+  const current: LiveTranslation | undefined = live[row.id]
+  const stored = formatStoredValues(values, fields)
+  const translations = pickFilledValues({ ...current?.translations, ...stored })
+  const filled = Object.keys(translations).length > 0
+
+  if (!current && filled) {
+    result.create.push({
+      reference_id: row.id,
+      reference: row.reference,
+      locale_code: locale,
+      translations,
+    })
+  } else if (current && !filled) {
+    result.delete.push(current.id)
+  } else if (current && !isSameTranslation(translations, current, fields)) {
+    result.update.push({ id: current.id, translations })
+  }
+}
+
+/**
+ * Tells whether a row's new values equal its live translation. A `richtext` value is compared as its
+ * document, as a draft read back from `jsonb` holds its keys in another order than the text Medusa stores.
+ *
+ * @param translations - The row's new values, as the Translation module stores them.
+ * @param current - The row's live translation.
+ * @param fields - The fields of the row's model.
+ * @returns Whether nothing would change.
+ */
+const isSameTranslation = (
+  translations: Record<string, unknown>,
+  current: LiveTranslation,
+  fields: RegistryField[]
+): boolean => {
+  const richTextFields = fields.filter(isRichTextField)
+  const next = parseRichTextFields(translations, richTextFields)
+  const previous = parseRichTextFields(current.translations, richTextFields)
+
+  return deepEqualObj(next, previous)
 }
 
 /**
@@ -115,12 +147,13 @@ const formatStoredValue = (field: RegistryField, value: unknown): unknown =>
   isRichTextField(field) ? formatStoredRichText(value) : value
 
 /**
- * Leaves out the empty values of a translation, as the store answers the base value for them.
+ * Keeps the values of a translation that are not empty, as the store answers the base value for an empty
+ * one.
  *
  * @param translations - The translation's values.
  * @returns The values that are not empty.
  */
-const dropEmptyValues = (
+const pickFilledValues = (
   translations: Record<string, unknown>
 ): Record<string, unknown> =>
   Object.fromEntries(

@@ -8,13 +8,14 @@ export type PrepareCmsRemovedRowsInput = {
   collection: string
   /** The stored document with its blocks, before the write. */
   before: Record<string, unknown>
-  /** The document as read after the write, or `null` when the write deleted it. */
-  after: Record<string, unknown> | null
+  /** The document as read after the write. */
+  after: Record<string, unknown>
 }
 
 /**
- * Lists the rows a write of the base removed, the document and its blocks at any depth, as
- * `listRemovedRowIds` describes.
+ * Lists the blocks at any depth a save or a publish of the base removed, as `listRemovedRowIds` describes.
+ * A delete of the document takes its rows from `deleteCmsDocumentContentStep` instead, which reads every
+ * live row, a block of an area the config no longer has included.
  */
 export const prepareCmsRemovedRowsStep = createStep(
   "prepare-cms-removed-rows",

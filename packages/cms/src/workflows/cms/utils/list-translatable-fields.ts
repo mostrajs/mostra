@@ -1,5 +1,5 @@
-import { listReachableBlocks, type RegistryBlock } from "../../../lib/block"
 import type { RegistryCollection } from "../../../lib/collection"
+import { listDocumentModels, type RowModel } from "../../../lib/document"
 import { formatTranslationReference } from "../../../lib/model"
 import type { Registry } from "../../../lib/registry"
 import { prepareTranslatableFields } from "./prepare-translatable-fields"
@@ -19,10 +19,7 @@ export const listTranslatableFields = (
   collection: RegistryCollection,
   settings: Record<string, string[]>
 ): Record<string, string[]> => {
-  const models = [
-    collection,
-    ...listReachableBlocks(collection.areas, registry.blocks),
-  ]
+  const models = listDocumentModels(registry, collection)
 
   return Object.fromEntries(
     models.map((model) => listModelFields(model, settings))
@@ -37,11 +34,11 @@ export const listTranslatableFields = (
  * @returns The model's reference and the names of its translatable fields.
  */
 const listModelFields = (
-  model: RegistryCollection | RegistryBlock,
+  model: RowModel,
   settings: Record<string, string[]>
 ): [string, string[]] => {
   const reference = formatTranslationReference(model.key)
-  const names = prepareTranslatableFields(model.fields, settings[reference])
+  const names = prepareTranslatableFields(model.key, model.fields, settings)
     .filter(({ translatable }) => translatable)
     .map(({ name }) => name)
 

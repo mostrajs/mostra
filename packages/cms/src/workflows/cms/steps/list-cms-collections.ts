@@ -10,7 +10,6 @@ import type {
   RegistryCollection,
 } from "../../../lib/collection"
 import { prepareLiveFields } from "../../../lib/field"
-import { formatTranslationReference } from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { ClientText } from "../../../lib/config"
@@ -43,14 +42,17 @@ const buildClientBlock = (
   drafts: boolean,
   translatableFields: Record<string, string[]>
 ): ClientBlock<ClientText> => {
-  const activeFields = translatableFields[formatTranslationReference(key)]
-  const translated = prepareTranslatableFields(fields, activeFields)
+  const markedFields = prepareTranslatableFields(
+    key,
+    fields,
+    translatableFields
+  )
 
   return {
     slug,
     idPrefix,
     labels,
-    fields: drafts ? translated : prepareLiveFields(translated),
+    fields: drafts ? markedFields : prepareLiveFields(markedFields),
     areas,
     admin,
   }
@@ -85,7 +87,11 @@ const buildClientCollection = (
   { blocks, maxDepth }: Registry,
   translatableFields: Record<string, string[]>
 ): ClientCollection<ClientText> => {
-  const activeFields = translatableFields[formatTranslationReference(key)]
+  const markedFields = prepareTranslatableFields(
+    key,
+    fields,
+    translatableFields
+  )
   const clientBlocks = listReachableBlocks(areas, blocks).map((block) =>
     buildClientBlock(block, drafts, translatableFields)
   )
@@ -100,7 +106,7 @@ const buildClientCollection = (
     admin,
     columns,
     unique,
-    fields: prepareTranslatableFields(fields, activeFields),
+    fields: markedFields,
     areas,
     validationScopes,
     blocks: clientBlocks,

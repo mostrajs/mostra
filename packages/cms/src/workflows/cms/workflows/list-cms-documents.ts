@@ -21,6 +21,8 @@ import { listPublishedDocumentIds } from "../utils/list-published-document-ids"
  * The published read takes every published version of them and keeps the newest of each, as the
  * module has no read of one version per document.
  *
+ * It reads only the versions of the base stream, whose `locale` is `null`.
+ *
  * Step order:
  *   1. listCmsDocumentsStep - filters by `q` and `status`, orders and pages the documents
  *   2. when("list-cms-listed-versions"), with a published document on the page: listCmsVersionsStep -

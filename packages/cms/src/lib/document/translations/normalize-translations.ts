@@ -1,6 +1,6 @@
 import { isRichTextField, type RegistryField } from "../../field"
 import { normalizeRichText } from "../rich-text/normalize-rich-text"
-import type { DocumentTranslations } from "../types/document-translations"
+import type { DocumentTranslations } from "../admin-shared/types/document-translations"
 import { isEmptyTranslation } from "./utils/is-empty-translation"
 
 /**

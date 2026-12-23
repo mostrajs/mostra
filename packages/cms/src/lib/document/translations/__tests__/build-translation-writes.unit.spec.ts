@@ -1,7 +1,7 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { buildTranslationWrites } from "../build-translation-writes"
-import { mapRowFields } from "../map-row-fields"
+import { buildRowFields } from "../build-row-fields"
 
 const DOCUMENT = {
   root: {
@@ -18,7 +18,7 @@ describe("buildTranslationWrites", () => {
     { id: "tpost_1", reference: "test_post" },
     { id: "timgtx_1", reference: "test_image_text" },
   ]
-  const rowFields = mapRowFields(registry, registry.collections.post, rows)
+  const rowFields = buildRowFields(registry, registry.collections.post, rows)
 
   it("creates a translation for a row with none, a rich text stored as its JSON", () => {
     const writes = buildTranslationWrites({
@@ -81,6 +81,31 @@ describe("buildTranslationWrites", () => {
     })
 
     expect(writes).toEqual({ create: [], update: [], delete: ["trans_1"] })
+  })
+
+  it("writes no rich text whose stored JSON holds the same document with its keys in another order", () => {
+    const reordered = {
+      root: {
+        children: [
+          { children: [{ text: "Hallo", type: "text" }], type: "paragraph" },
+        ],
+        type: "root",
+      },
+    }
+    const writes = buildTranslationWrites({
+      rows,
+      rowFields,
+      live: {
+        timgtx_1: {
+          id: "trans_2",
+          translations: { body: JSON.stringify(reordered) },
+        },
+      },
+      writes: { timgtx_1: { body: DOCUMENT } },
+      locale: "de-DE",
+    })
+
+    expect(writes).toEqual({ create: [], update: [], delete: [] })
   })
 
   it("drops a row that is not the document's", () => {

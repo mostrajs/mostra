@@ -1,8 +1,14 @@
 import { z } from "@medusajs/framework/zod"
 
+/** A language's code, as the store lists it, in any case. */
+const LOCALE = z.string().min(1)
+
+/** The number of the version the editor's form showed, `null` for a stream without versions. */
+const BASE_VERSION = z.number().int().nullable().optional()
+
 /** The body of a publish, a restore or a discard: the version the editor's form showed. */
 export const AdminCmsDocumentBaseVersion = z.object({
-  mostra_base_version: z.number().int().nullable().optional(),
+  mostra_base_version: BASE_VERSION,
 })
 
 export type AdminCmsDocumentBaseVersionType = z.infer<
@@ -14,7 +20,7 @@ export type AdminCmsDocumentBaseVersionType = z.infer<
  * stream, the language.
  */
 export const AdminCmsDocumentStreamAction = AdminCmsDocumentBaseVersion.extend({
-  mostra_locale: z.string().min(1).optional(),
+  mostra_locale: LOCALE.optional(),
 })
 
 export type AdminCmsDocumentStreamActionType = z.infer<
@@ -23,9 +29,9 @@ export type AdminCmsDocumentStreamActionType = z.infer<
 
 /** The body of a language's save: the language, its translations by row id and field, and its version. */
 export const AdminCmsDocumentTranslations = z.strictObject({
-  mostra_locale: z.string().min(1),
+  mostra_locale: LOCALE,
   mostra_translations: z.record(z.string(), z.record(z.string(), z.unknown())),
-  mostra_base_version: z.number().int().nullable().optional(),
+  mostra_base_version: BASE_VERSION,
 })
 
 export type AdminCmsDocumentTranslationsType = z.infer<
@@ -34,7 +40,7 @@ export type AdminCmsDocumentTranslationsType = z.infer<
 
 /** The query of a document's read: a language, which reads that language's state instead of the document. */
 export const AdminGetCmsDocumentParams = z.object({
-  locale: z.string().min(1).optional(),
+  locale: LOCALE.optional(),
 })
 
 export type AdminGetCmsDocumentParamsType = z.infer<
@@ -44,7 +50,7 @@ export type AdminGetCmsDocumentParamsType = z.infer<
 export const AdminGetCmsDocumentVersionsParams = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
   offset: z.coerce.number().int().min(0).default(0),
-  locale: z.string().min(1).optional(),
+  locale: LOCALE.optional(),
 })
 
 export type AdminGetCmsDocumentVersionsParamsType = z.infer<

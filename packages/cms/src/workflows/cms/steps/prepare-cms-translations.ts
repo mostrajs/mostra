@@ -2,15 +2,15 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import {
   type DocumentTranslations,
   type LiveTranslations,
-  mapRowFields,
-  mergeTranslations,
+  buildRowFields,
+  buildDraftTranslations,
   normalizeTranslations,
   type RowReference,
 } from "../../../lib/document"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 
-export type PrepareCmsTranslationDraftInput = {
+export type PrepareCmsTranslationsInput = {
   /** The collection's slug. */
   collection: string
   /** The document's rows. */
@@ -23,46 +23,47 @@ export type PrepareCmsTranslationDraftInput = {
   submitted?: DocumentTranslations
 }
 
-export type CmsTranslationDraft = {
-  /** What the draft starts from: its latest draft, or the live translations. */
+export type CmsPreparedTranslations = {
+  /** What a draft starts from: the latest draft, or the live translations. */
   start: DocumentTranslations
   /** The start with the save's translations laid over it. */
   translations: DocumentTranslations
 }
 
 /**
- * Builds a language's draft for the Admin and for its next version. It starts from the latest draft, or
- * from the live translations when the language has none, edits made in Medusa's screen included (T8).
- * A save's translations are laid over it by row and by field. Both are normalized, a `richtext` value as
- * its document and an empty value left out, so the version compares them as equals.
+ * Normalizes a language's translations for the Admin and for a version: the latest draft, or the live
+ * translations when the language has none, edits made in Medusa's screen included, with a save's
+ * translations laid over them by row and by field. A read, a publish and an unpublish pass no draft, and
+ * take the live translations normalized. Both results are normalized, a `richtext` value as its document
+ * and an empty value left out, so a version compares them as equals.
  */
-export const prepareCmsTranslationDraftStep = createStep(
-  "prepare-cms-translation-draft",
-  async (input: PrepareCmsTranslationDraftInput, { container }) => {
+export const prepareCmsTranslationsStep = createStep(
+  "prepare-cms-translations",
+  async (input: PrepareCmsTranslationsInput, { container }) => {
     const { registry, collection } = await container
       .resolve<CmsModuleService>(CMS_MODULE)
       .getCollection(input.collection)
-    const rowFields = mapRowFields(registry, collection, input.rows)
+    const rowFields = buildRowFields(registry, collection, input.rows)
     const start = normalizeTranslations(
-      input.draft ?? listLiveValues(input.live),
+      input.draft ?? buildLiveValues(input.live),
       rowFields
     )
     const translations = normalizeTranslations(
-      mergeTranslations(start, input.submitted ?? {}),
+      buildDraftTranslations(start, input.submitted ?? {}),
       rowFields
     )
 
-    return new StepResponse<CmsTranslationDraft>({ start, translations })
+    return new StepResponse<CmsPreparedTranslations>({ start, translations })
   }
 )
 
 /**
- * Picks the values of the live translations, keyed by row id.
+ * Builds the values of the live translations, keyed by row id.
  *
  * @param live - The live translations, each with its record's id.
  * @returns The values alone.
  */
-const listLiveValues = (live: LiveTranslations): DocumentTranslations =>
+const buildLiveValues = (live: LiveTranslations): DocumentTranslations =>
   Object.fromEntries(
     Object.entries(live).map(([rowId, { translations }]) => [
       rowId,

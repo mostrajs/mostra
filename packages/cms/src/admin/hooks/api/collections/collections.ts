@@ -1,11 +1,13 @@
 import { queryOptions, useQuery } from "@tanstack/react-query"
 import type { ClientMediaProvider } from "../../../../lib/media/admin-shared"
-import type { RegistryRoute } from "../../../../lib/registry/admin-shared"
+import type {
+  ClientLocalization,
+  RegistryRoute,
+} from "../../../../lib/registry/admin-shared"
 import { sdk } from "../../../lib/client"
 import { queryKeysFactory } from "../../../lib/query-key-factory"
 import type { ClientText } from "../../../../lib/config/admin-shared"
 import type { CollectionWithCount } from "../../../../workflows/cms/types/collection"
-import type { ClientLocalization } from "../../../../workflows/cms/types/localization"
 
 /**
  * The answer of `GET /admin/cms/collections`. Its texts are `ClientText` as the server sends them, and

@@ -82,7 +82,7 @@ describe("validateCmsLocaleStep", () => {
     await expect(runStep({ locale: "fr-FR" })).rejects.toMatchObject({
       type: "invalid_data",
       message:
-        '"fr-FR" is not one of the store\'s locales. Add it in Settings → Store to translate into it.',
+        '"fr-FR" is not one of the store\'s locales. Add it in Settings > Store to translate into it.',
     })
   })
 

@@ -11,6 +11,7 @@ import type TestContentModuleService from "../../modules/test-content/service"
 import { createAdminHeaders } from "../../utils/admin"
 import { getResponse } from "../../utils/get-response"
 import { createStoreHeaders } from "../../utils/store"
+import { createGermanTranslations } from "../../utils/translations"
 
 jest.setTimeout(60 * 1000)
 
@@ -1464,33 +1465,6 @@ medusaIntegrationTestRunner({
     })
 
     describe("reads in a language", () => {
-      /** A translation's fields, keyed by the id of the row translated. */
-      type TranslationInput = {
-        id: string
-        reference: string
-        translations: Record<string, string>
-      }
-
-      /**
-       * Writes German translations through Medusa's workflow, as its Admin screen does.
-       *
-       * @param inputs - Each row's id, its entity in snake case and its translated fields.
-       * @returns The translations created, with their ids.
-       */
-      const writeTranslations = async (inputs: TranslationInput[]) => {
-        const create = inputs.map(({ id, reference, translations }) => ({
-          reference_id: id,
-          reference,
-          locale_code: "de-DE",
-          translations,
-        }))
-        const { result } = await batchTranslationsWorkflow(getContainer()).run({
-          input: { create, update: [], delete: [] },
-        })
-
-        return result.created
-      }
-
       /**
        * Publishes a post with a card grid holding a card, and an image with text.
        *
@@ -1524,10 +1498,10 @@ medusaIntegrationTestRunner({
        *
        * @param post - The post's id and the ids of its blocks.
        */
-      const writePostTranslations = async (
+      const createPostTranslations = async (
         post: Awaited<ReturnType<typeof publishPostWithBlocks>>
       ) => {
-        await writeTranslations([
+        await createGermanTranslations(getContainer(), [
           {
             id: post.id,
             reference: "test_post",
@@ -1566,7 +1540,7 @@ medusaIntegrationTestRunner({
       it("answers a post, its block and a nested block in the locale asked, by id and by slug", async () => {
         const post = await publishPostWithBlocks()
 
-        await writePostTranslations(post)
+        await createPostTranslations(post)
         const byId = await fetchStoreRoute(
           `/store/cms/post/${post.id}?locale=de-DE`
         )
@@ -1619,7 +1593,7 @@ medusaIntegrationTestRunner({
           tag_ids: [tag.id],
         })
 
-        await writeTranslations([
+        await createGermanTranslations(getContainer(), [
           {
             id: post.id,
             reference: "test_post",
@@ -1652,7 +1626,7 @@ medusaIntegrationTestRunner({
       it("reads the locale from x-medusa-locale as from the query", async () => {
         const post = await publishPostWithBlocks()
 
-        await writePostTranslations(post)
+        await createPostTranslations(post)
         const fromHeader = await fetchWithLocaleHeader(
           `/store/cms/post/${post.id}`,
           "de-DE"
@@ -1669,7 +1643,7 @@ medusaIntegrationTestRunner({
       it("answers the base values for a locale nobody translated and for an empty translation", async () => {
         const post = await publishPostWithBlocks()
 
-        await writeTranslations([
+        await createGermanTranslations(getContainer(), [
           {
             id: post.id,
             reference: "test_post",
@@ -1698,7 +1672,7 @@ medusaIntegrationTestRunner({
       it("answers a rich text translation that is no document as paragraphs of plain text", async () => {
         const post = await publishPostWithBlocks()
 
-        await writeTranslations([
+        await createGermanTranslations(getContainer(), [
           {
             id: post.imageTextId,
             reference: "test_image_text",
@@ -1721,7 +1695,7 @@ medusaIntegrationTestRunner({
       it("keeps the cached reads of each language apart", async () => {
         const post = await publishPostWithBlocks()
 
-        await writePostTranslations(post)
+        await createPostTranslations(post)
         const url = `/store/cms/post/${post.id}`
         const firstBase = await fetchStoreRoute(url)
         const german = await fetchStoreRoute(`${url}?locale=de-DE`)
@@ -1736,7 +1710,7 @@ medusaIntegrationTestRunner({
 
       it("answers a translation updated outside the plugin after a cached read in the locale", async () => {
         const post = await publishPost({ title: "Bean stew" })
-        const [translation] = await writeTranslations([
+        const [translation] = await createGermanTranslations(getContainer(), [
           {
             id: post.id,
             reference: "test_post",

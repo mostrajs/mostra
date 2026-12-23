@@ -3,6 +3,7 @@ import {
   type PrepareCmsRemovedRowsInput,
   prepareCmsRemovedRowsStep,
 } from "../prepare-cms-removed-rows"
+import { buildTestCmsContainer } from "./utils/build-test-cms-container"
 import { buildTestCmsModule } from "./utils/build-test-cms-module"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
@@ -17,7 +18,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 describe("prepareCmsRemovedRowsStep", () => {
   it("lists the rows the write removed by the collection's registry", async () => {
     const cms = buildTestCmsModule(buildTestConfig())
-    const container = { resolve: jest.fn(() => cms) }
+    const container = buildTestCmsContainer(cms)
     const invoke = prepareCmsRemovedRowsStep as unknown as (
       stepInput: PrepareCmsRemovedRowsInput,
       context: { container: typeof container }

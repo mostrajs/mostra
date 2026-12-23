@@ -16,7 +16,7 @@ import { listCmsTranslationsStep } from "../steps/list-cms-translations"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsDocumentRowsStep } from "../steps/prepare-cms-document-rows"
 import { prepareCmsDraftWritesStep } from "../steps/prepare-cms-draft-writes"
-import { prepareCmsTranslationDraftStep } from "../steps/prepare-cms-translation-draft"
+import { prepareCmsTranslationsStep } from "../steps/prepare-cms-translations"
 import { prepareCmsTranslationWritesStep } from "../steps/prepare-cms-translation-writes"
 import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
 import { validateCmsHiddenTranslationsStep } from "../steps/validate-cms-hidden-translations"
@@ -45,7 +45,7 @@ export type PublishCmsDocumentLocaleInput = {
  * Publishes a language's draft of a document, and returns the language's state.
  *
  * The fields the draft changed since it began go to the Translation module, each with the draft's value
- * (T8). Every other field keeps its live value, an edit made in Medusa's screen included. A row that is
+ * Every other field keeps its live value, an edit made in Medusa's screen included. A row that is
  * no longer the document's and a field that can no longer be translated are left out. The translations as
  * written become the language's published version, and the next save starts a new draft.
  *
@@ -61,18 +61,21 @@ export type PublishCmsDocumentLocaleInput = {
  *   7. validateCmsLocalePublishStep - refuses a language with no draft
  *   8. prepareCmsDocumentRowsStep - lists the document's rows, the document and its blocks at any depth
  *   9. listCmsTranslationsStep - reads the live translations of the rows in the language
- *   10. prepareCmsDraftWritesStep - picks the fields the draft changed, for rows and fields that remain
+ *   10. prepareCmsDraftWritesStep - picks the fields the draft changed, for rows and fields that remain, in
+ *       one parallelize() with step 9
  *   11. validateCmsTranslationsStep - refuses a value its field or the host's rules of a publish refuse,
  *       and a translation of an empty original
  *   12. prepareCmsTranslationWritesStep - decides the writes over the live translations
  *   13. validateCmsHiddenTranslationsStep - refuses writes that would erase values Medusa's settings hide
- *   14. batchTranslationsWorkflow - writes them (T10)
+ *   14. batchTranslationsWorkflow - writes them
  *   15. clearCmsCacheStep - clears the cached reads in every language
  *   16. listCmsTranslationsStep - reads the translations back
- *   17. prepareCmsTranslationDraftStep - normalizes them, a `richtext` value as its document
+ *   17. prepareCmsTranslationsStep - normalizes them, a `richtext` value as its document
  *   18. createCmsDocumentVersionWorkflow - records them as a published version, a `publish`
  *
- * Steps 2 to 4 run at once in one parallelize().
+ * Steps 2 to 4 run at once in one parallelize(), and so do steps 9 and 10. The checks run one after
+ * another, before the reads and the writes they guard, so a refused publish reads nothing more and always
+ * gets the same answer.
  *
  * During compensation `batchTranslationsWorkflow` undoes its writes and the version workflow removes its
  * version.
@@ -133,16 +136,18 @@ export const publishCmsDocumentLocaleWorkflow = createWorkflow(
     const referenceIds = transform({ rows }, ({ rows }) =>
       rows.map(({ id }) => id)
     )
-    const live = listCmsTranslationsStep({
-      reference_ids: referenceIds,
-      locale: request.locale,
-    })
-    const draftWrites = prepareCmsDraftWritesStep({
-      collection: request.collection,
-      rows,
-      latest,
-      localization,
-    })
+    const [live, draftWrites] = parallelize(
+      listCmsTranslationsStep({
+        reference_ids: referenceIds,
+        locale: request.locale,
+      }),
+      prepareCmsDraftWritesStep({
+        collection: request.collection,
+        rows,
+        latest,
+        localization,
+      })
+    )
 
     validateCmsTranslationsStep({
       collection: request.collection,
@@ -177,7 +182,7 @@ export const publishCmsDocumentLocaleWorkflow = createWorkflow(
       reference_ids: referenceIds,
       locale: request.locale,
     }).config({ name: "list-cms-published-translations" })
-    const published = prepareCmsTranslationDraftStep({
+    const published = prepareCmsTranslationsStep({
       collection: request.collection,
       rows,
       live: written,

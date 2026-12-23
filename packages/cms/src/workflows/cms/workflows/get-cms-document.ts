@@ -26,6 +26,8 @@ export type GetCmsDocumentWorkflowInput = {
  * without drafts has no version to show: versions left from before drafts were turned off are not read
  * into the answer.
  *
+ * It reads only the versions of the base stream, whose `locale` is `null`.
+ *
  * Step order:
  *   1. getCmsCollectionStep - reads whether the collection has drafts
  *   2. getCmsDocumentStep - reads the live document, or throws `NOT_FOUND`

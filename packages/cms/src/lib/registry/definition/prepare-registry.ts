@@ -1,4 +1,5 @@
 import { formatContentTypePath, type Config } from "../../config"
+import type { RegistryField } from "../../field"
 import { findAreaModel, prepareAreaModel } from "../../area"
 import { prepareBlock, type RegistryBlock } from "../../block"
 import {
@@ -11,6 +12,7 @@ import { prepareRoutes } from "../routes/prepare-routes"
 import { validateContentTypeSlug } from "../slug/validate-content-type-slug"
 import { prepareConfigContext } from "./prepare-config-context"
 import { validateTableNames } from "./validate-table-names"
+import type { ContentTypeFields } from "../types/content-type-fields"
 import type { Registry } from "../types/registry"
 import { validateIdPrefixes } from "./validate-id-prefixes"
 import { validateMediaProviderFields } from "./validate-media-provider-fields"
@@ -73,16 +75,7 @@ export const prepareRegistry = (config: Config): Registry => {
   validateTableNames(config)
 
   const media = prepareMedia(config.media)
-  const contentTypes = [
-    ...Object.values(collections).map(({ slug, fields }) => ({
-      path: formatContentTypePath("collection", slug),
-      fields,
-    })),
-    ...Object.values(blocks).map(({ slug, fields }) => ({
-      path: formatContentTypePath("block", slug),
-      fields,
-    })),
-  ]
+  const contentTypes = listContentTypeFields(collections, blocks)
 
   validateMediaProviderFields(contentTypes, media)
   validateTranslatableFields(contentTypes, context.defaultLocale)
@@ -98,4 +91,29 @@ export const prepareRegistry = (config: Config): Registry => {
     media,
     translationNs: context.translationNs,
   })
+}
+
+/**
+ * Lists the fields of every collection, then of every block type, each with the path of its config.
+ *
+ * @param collections - The collections, keyed by slug.
+ * @param blocks - The block types, keyed by slug.
+ * @returns The fields of each content type.
+ */
+const listContentTypeFields = (
+  collections: Record<string, { slug: string; fields: RegistryField[] }>,
+  blocks: Record<string, { slug: string; fields: RegistryField[] }>
+): ContentTypeFields[] => {
+  const collectionFields = Object.values(collections).map(
+    ({ slug, fields }) => ({
+      path: formatContentTypePath("collection", slug),
+      fields,
+    })
+  )
+  const blockFields = Object.values(blocks).map(({ slug, fields }) => ({
+    path: formatContentTypePath("block", slug),
+    fields,
+  }))
+
+  return [...collectionFields, ...blockFields]
 }

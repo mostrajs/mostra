@@ -16,7 +16,7 @@ import { listCmsTranslationsStep } from "../steps/list-cms-translations"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsDocumentRowsStep } from "../steps/prepare-cms-document-rows"
 import { prepareCmsDraftWritesStep } from "../steps/prepare-cms-draft-writes"
-import { prepareCmsTranslationDraftStep } from "../steps/prepare-cms-translation-draft"
+import { prepareCmsTranslationsStep } from "../steps/prepare-cms-translations"
 import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
 import { validateCmsHiddenTranslationsStep } from "../steps/validate-cms-hidden-translations"
 import { validateCmsDraftsStep } from "../steps/validate-cms-drafts"
@@ -40,7 +40,7 @@ export type UnpublishCmsDocumentLocaleInput = {
 }
 
 /**
- * Takes a language of a document off the store, and returns the language's state (T13).
+ * Takes a language of a document off the store, and returns the language's state.
  *
  * Every live translation of the document's rows in the language is deleted, so the store answers the base
  * values. Nothing is lost: a draft version keeps the translations as read just before, edits made in
@@ -61,14 +61,16 @@ export type UnpublishCmsDocumentLocaleInput = {
  *   8. listCmsTranslationsStep - reads the live translations of the rows in the language
  *   9. validateCmsLocaleUnpublishStep - refuses a language with nothing live
  *   10. prepareCmsDraftWritesStep - picks the fields a waiting draft changed
- *   11. prepareCmsTranslationDraftStep - lays them over the live translations
+ *   11. prepareCmsTranslationsStep - lays them over the live translations
  *   12. validateCmsHiddenTranslationsStep - refuses the deletes when they would erase values Medusa's
  *       settings hide
- *   13. batchTranslationsWorkflow - deletes the live translations (T10)
+ *   13. batchTranslationsWorkflow - deletes the live translations
  *   14. clearCmsCacheStep - clears the cached reads in every language
  *   15. createCmsDocumentVersionWorkflow - records a draft version, an `unpublish`
  *
- * Steps 2 to 4 run at once in one parallelize().
+ * Steps 2 to 4 run at once in one parallelize(), and so do steps 8 and 9. The checks run one after
+ * another, before the reads and the writes they guard, so a refused unpublish reads nothing more and
+ * always gets the same answer.
  *
  * During compensation `batchTranslationsWorkflow` restores what it deleted and the version workflow
  * removes its version.
@@ -118,22 +120,24 @@ export const unpublishCmsDocumentLocaleWorkflow = createWorkflow(
       collection: request.collection,
       document,
     })
-    const live = listCmsTranslationsStep({
-      reference_ids: transform({ rows }, ({ rows }) =>
-        rows.map(({ id }) => id)
-      ),
-      locale: request.locale,
-    })
+    const [live, draftWrites] = parallelize(
+      listCmsTranslationsStep({
+        reference_ids: transform({ rows }, ({ rows }) =>
+          rows.map(({ id }) => id)
+        ),
+        locale: request.locale,
+      }),
+      prepareCmsDraftWritesStep({
+        collection: request.collection,
+        rows,
+        latest,
+        localization,
+      })
+    )
 
     validateCmsLocaleUnpublishStep({ locale: request.locale, live })
 
-    const draftWrites = prepareCmsDraftWritesStep({
-      collection: request.collection,
-      rows,
-      latest,
-      localization,
-    })
-    const kept = prepareCmsTranslationDraftStep({
+    const kept = prepareCmsTranslationsStep({
       collection: request.collection,
       rows,
       live,

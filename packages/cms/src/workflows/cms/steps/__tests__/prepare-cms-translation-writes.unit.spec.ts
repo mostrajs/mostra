@@ -5,6 +5,7 @@ import {
   type PrepareCmsTranslationWritesInput,
   prepareCmsTranslationWritesStep,
 } from "../prepare-cms-translation-writes"
+import { buildTestCmsContainer } from "./utils/build-test-cms-container"
 import { buildTestCmsModule } from "./utils/build-test-cms-module"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
@@ -19,7 +20,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 describe("prepareCmsTranslationWritesStep", () => {
   it("decides the writes over the live translations by the models of the collection's registry", async () => {
     const cms = buildTestCmsModule(buildTestConfig())
-    const container = { resolve: jest.fn(() => cms) }
+    const container = buildTestCmsContainer(cms)
     const invoke = prepareCmsTranslationWritesStep as unknown as (
       stepInput: PrepareCmsTranslationWritesInput,
       context: { container: typeof container }

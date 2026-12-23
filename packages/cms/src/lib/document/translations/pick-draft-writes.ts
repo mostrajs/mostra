@@ -1,8 +1,8 @@
-import type { DocumentTranslations } from "../types/document-translations"
+import type { DocumentTranslations } from "../admin-shared/types/document-translations"
 
 /**
  * Picks the values a draft writes over the live translations: the fields its `draft_fields` name, each
- * from its snapshot (T8, T16). A field the snapshot does not hold is empty, so its live translation is
+ * from its snapshot. A field the snapshot does not hold is empty, so its live translation is
  * cleared. A row the allowed fields do not list, no longer the document's, and a field they do not list,
  * no longer translatable, are left out.
  *

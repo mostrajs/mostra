@@ -10,8 +10,8 @@ import type {
   AdminDocument,
   AdminListedDocument,
   AdminDocumentRead,
-  AdminLatestVersion,
 } from "../types/admin-document"
+import { buildAdminLatestVersion } from "./build-admin-latest-version"
 
 /**
  * Tells whether a document's latest version is a draft its published row does not show yet.
@@ -87,28 +87,6 @@ const omitBlockPlaces = (
     document,
     ({ mostra_rank: _rank, mostra_area_id: _areaId, ...block }) => block
   )
-
-/**
- * Copies what the Admin reads of a stream's latest version, which a save or publish sends back as
- * `mostra_base_version`.
- *
- * @param latest - The latest version, with its snapshot, if the stream has one.
- * @returns The version, `null` without one.
- */
-export const buildAdminLatestVersion = (
-  latest?: CmsVersionRecord | null
-): AdminLatestVersion | null =>
-  latest
-    ? {
-        id: latest.id,
-        version: latest.version,
-        status: latest.status,
-        change_type: latest.change_type,
-        created_by: latest.created_by,
-        created_at: latest.created_at,
-        snapshot: latest.snapshot,
-      }
-    : null
 
 /**
  * Puts a document's row and its latest version side by side for the Admin. The row is what the store

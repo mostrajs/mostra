@@ -108,7 +108,7 @@ const getInvokeAndCompensate = () => {
     (
       input: DeleteCmsDocumentContentInput,
       context: { container: Container }
-    ) => Promise<{ compensateInput: DeletedRows }>,
+    ) => Promise<{ output: string[]; compensateInput: DeletedRows }>,
     (
       deletedRows: DeletedRows | undefined,
       context: { container: Container }
@@ -151,6 +151,38 @@ describe("deleteCmsDocumentContentStep", () => {
 
     expect(service.softDeleteTestCardGrids).toHaveBeenCalledWith(["tcgrid_2"])
     expect(service.softDeleteTestImageTexts).toHaveBeenCalledWith(["timgtx_1"])
+  })
+
+  it("returns the ids of every row live before the delete, a block of an area the config no longer has included", async () => {
+    const service = createTestModuleService()
+    const query = createQuery([
+      {
+        id: "tpost_1",
+        mostra_areas: [
+          ...LIVE_POST.mostra_areas,
+          { id: "tarea_aside", card_grids: [{ id: "tcgrid_aside" }] },
+        ],
+      },
+    ])
+    const { invoke } = getInvokeAndCompensate()
+
+    const response = await invoke(
+      {
+        collection: "post",
+        delete: [{ key: "TestPost", ids: ["tpost_1"] }],
+        id: "tpost_1",
+      },
+      { container: buildContainer(service, query) }
+    )
+
+    expect(response.output).toEqual(
+      expect.arrayContaining([
+        "tpost_1",
+        "tcgrid_1",
+        "tcgrid_aside",
+        "timgtx_1",
+      ])
+    )
   })
 
   it("restores what the run deleted during compensation, keeping what was live", async () => {
@@ -221,7 +253,8 @@ describe("deleteCmsDocumentContentStep", () => {
       { container: buildContainer(service, query) }
     )
 
-    expect(response.compensateInput).toBeUndefined()
+    expect(response.output).toEqual([])
+    expect(response.compensateInput).toEqual({ deleted: [], live: [] })
     expect(service.softDeleteTestCardGrids).not.toHaveBeenCalled()
     expect(query.graph).not.toHaveBeenCalled()
   })

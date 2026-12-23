@@ -34,11 +34,11 @@ export type DeleteCmsDocumentInput = {
  *   4. prepareCmsDeleteStep - decides the soft delete of its row
  *   5. the `validate` hook - a host's handler, given the input, the collection and the stored document,
  *      refuses the delete by throwing; a no-op without one
- *   6. deleteCmsDocumentContentStep - soft-deletes it, its areas and blocks with it
+ *   6. deleteCmsDocumentContentStep - soft-deletes it, its areas and blocks with it, and returns the ids of
+ *      every row it read live before, a block of an area the config no longer has included
  *   7. prepareCmsCacheTagsStep -> clearCmsCacheStep, which clears the cached store reads the write
  *      changes, the collection's lists among them
- *   8. deleteCmsRowTranslationsWorkflow - deletes the translations of every row of the document, in every
- *      language
+ *   8. deleteCmsRowTranslationsWorkflow - deletes the translations of those rows, in every language
  *   9. deleteCmsVersionsStep - soft-deletes its versions
  *   10. emitEventStep - `cms.document.deleted` with the collection and the id
  *
@@ -72,7 +72,7 @@ export const deleteCmsDocumentWorkflow = createWorkflow(
       document: stored,
     })
 
-    deleteCmsDocumentContentStep({
+    const deletedRows = deleteCmsDocumentContentStep({
       collection: input.collection,
       id: input.id,
       delete: write.delete,
@@ -83,10 +83,8 @@ export const deleteCmsDocumentWorkflow = createWorkflow(
     })
     clearCmsCacheStep({ tags: cacheTags })
     deleteCmsRowTranslationsWorkflow.runAsStep({
-      input: transform({ input, stored }, ({ input, stored }) => ({
-        collection: input.collection,
-        before: stored,
-        after: null,
+      input: transform({ deletedRows }, ({ deletedRows }) => ({
+        reference_ids: deletedRows,
       })),
     })
     deleteCmsVersionsStep({

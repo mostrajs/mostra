@@ -1,9 +1,5 @@
 import type { ITranslationModuleService } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
-import {
-  batchTranslationsWorkflow,
-  updateStoresWorkflow,
-} from "@medusajs/medusa/core-flows"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { CMS_MODULE } from "../../../../src/modules/cms"
 import type CmsModuleService from "../../../../src/modules/cms/service"
@@ -12,6 +8,9 @@ import { publishCmsDocumentLocaleWorkflow } from "../../../../src/workflows/cms/
 import { unpublishCmsDocumentLocaleWorkflow } from "../../../../src/workflows/cms/workflows/unpublish-cms-document-locale"
 import { updateCmsDocumentLocaleWorkflow } from "../../../../src/workflows/cms/workflows/update-cms-document-locale"
 import { createAdminHeaders } from "../../../utils/admin"
+import { createPostWithGrid } from "../../../utils/posts"
+import { updateStoreLocales } from "../../../utils/store"
+import { createGermanTranslations } from "../../../utils/translations"
 
 jest.setTimeout(60 * 1000)
 
@@ -34,21 +33,7 @@ medusaIntegrationTestRunner({
     beforeEach(async () => {
       admin = await createAdminHeaders(getContainer())
 
-      const [store] = await getContainer()
-        .resolve(Modules.STORE)
-        .listStores({}, { select: ["id"] })
-
-      await updateStoresWorkflow(getContainer()).run({
-        input: {
-          selector: { id: store.id },
-          update: {
-            supported_locales: [
-              { locale_code: "de-DE" },
-              { locale_code: "fr-FR" },
-            ],
-          },
-        },
-      })
+      await updateStoreLocales(getContainer(), ["de-DE", "fr-FR"])
     })
 
     it("reads a tag's live translation in a collection without drafts, the locale in any case", async () => {
@@ -59,20 +44,13 @@ medusaIntegrationTestRunner({
           admin
         )
       ).data
-      await batchTranslationsWorkflow(getContainer()).run({
-        input: {
-          create: [
-            {
-              reference_id: document.id,
-              reference: "test_post_tag",
-              locale_code: "de-DE",
-              translations: { name: "Suppe" },
-            },
-          ],
-          update: [],
-          delete: [],
+      await createGermanTranslations(getContainer(), [
+        {
+          id: document.id,
+          reference: "test_post_tag",
+          translations: { name: "Suppe" },
         },
-      })
+      ])
 
       const { result } = await getCmsDocumentLocaleWorkflow(getContainer()).run(
         {
@@ -89,32 +67,6 @@ medusaIntegrationTestRunner({
     })
 
     /**
-     * Creates a post with one card grid, as its version 1.
-     *
-     * @returns The post's id and the grid's.
-     */
-    const createPost = async () => {
-      const { document } = (
-        await api.post(
-          "/admin/cms/collections/post/documents",
-          {
-            title: "Bean stew",
-            notes: "Simmer",
-            sections: [
-              { mostra_block_type: "card_grid", title: "Chop", items: [] },
-            ],
-          },
-          admin
-        )
-      ).data
-
-      return {
-        id: document.id as string,
-        gridId: document.sections[0].id as string,
-      }
-    }
-
-    /**
      * Saves a language's translations of a post through the workflow.
      *
      * @param id - The post's id.
@@ -123,7 +75,7 @@ medusaIntegrationTestRunner({
      * @param baseVersion - The language's version the save starts from.
      * @returns The workflow's run.
      */
-    const saveLocale = (
+    const updateLocale = (
       id: string,
       locale: string,
       translations: Record<string, Record<string, unknown>>,
@@ -156,11 +108,11 @@ medusaIntegrationTestRunner({
         )
 
     it("saves two languages at once, each in its own stream", async () => {
-      const post = await createPost()
+      const post = await createPostWithGrid(api, admin)
 
       await Promise.all([
-        saveLocale(post.id, "de-DE", { [post.id]: { title: "Eintopf" } }),
-        saveLocale(post.id, "fr-FR", { [post.id]: { title: "Ragoût" } }),
+        updateLocale(post.id, "de-DE", { [post.id]: { title: "Eintopf" } }),
+        updateLocale(post.id, "fr-FR", { [post.id]: { title: "Ragoût" } }),
       ])
 
       expect(await listVersions(post.id, "de-DE")).toMatchObject([
@@ -172,36 +124,29 @@ medusaIntegrationTestRunner({
     })
 
     it("refuses a second save from the same version of one language", async () => {
-      const post = await createPost()
-      await saveLocale(post.id, "de-DE", { [post.id]: { title: "Eintopf" } })
+      const post = await createPostWithGrid(api, admin)
+      await updateLocale(post.id, "de-DE", { [post.id]: { title: "Eintopf" } })
 
       await expect(
-        saveLocale(post.id, "de-DE", { [post.id]: { title: "Suppe" } })
+        updateLocale(post.id, "de-DE", { [post.id]: { title: "Suppe" } })
       ).rejects.toMatchObject({ type: "not_allowed" })
     })
 
     it("compares a draft's first version with the live translations, and its next one with it", async () => {
-      const post = await createPost()
-      await batchTranslationsWorkflow(getContainer()).run({
-        input: {
-          create: [
-            {
-              reference_id: post.id,
-              reference: "test_post",
-              locale_code: "de-DE",
-              translations: { title: "Eintopf" },
-            },
-          ],
-          update: [],
-          delete: [],
+      const post = await createPostWithGrid(api, admin)
+      await createGermanTranslations(getContainer(), [
+        {
+          id: post.id,
+          reference: "test_post",
+          translations: { title: "Eintopf" },
         },
-      })
+      ])
 
-      await saveLocale(post.id, "de-DE", {
+      await updateLocale(post.id, "de-DE", {
         [post.id]: { title: "Eintopf" },
         [post.gridId]: { title: "Hacken" },
       })
-      await saveLocale(post.id, "de-DE", { [post.id]: { title: "Suppe" } }, 1)
+      await updateLocale(post.id, "de-DE", { [post.id]: { title: "Suppe" } }, 1)
 
       expect(await listVersions(post.id, "de-DE")).toMatchObject([
         {
@@ -247,35 +192,12 @@ medusaIntegrationTestRunner({
     })
 
     /**
-     * Writes a German translation of a row through Medusa's workflow, as its Admin screen does.
-     *
-     * @param id - The row's id.
-     * @param reference - Its entity in snake case.
-     * @param translations - Its translated fields.
-     */
-    const writeGerman = async (
-      id: string,
-      reference: string,
-      translations: Record<string, string>
-    ) => {
-      await batchTranslationsWorkflow(getContainer()).run({
-        input: {
-          create: [
-            { reference_id: id, reference, locale_code: "de-DE", translations },
-          ],
-          update: [],
-          delete: [],
-        },
-      })
-    }
-
-    /**
      * Reads the German translation of a row.
      *
      * @param id - The row's id.
      * @returns Its translated fields, or `undefined` without a translation.
      */
-    const readGerman = async (id: string) => {
+    const findGermanTranslation = async (id: string) => {
       const { result } = await getCmsDocumentLocaleWorkflow(getContainer()).run(
         {
           input: { collection: "post", id, locale: "de-DE" },
@@ -286,9 +208,15 @@ medusaIntegrationTestRunner({
     }
 
     it("publishes the fields the draft changed and keeps an edit made in Medusa's screen in the others", async () => {
-      const post = await createPost()
-      await saveLocale(post.id, "de-DE", { [post.id]: { title: "Eintopf" } })
-      await writeGerman(post.gridId, "test_card_grid", { title: "Aus Medusa" })
+      const post = await createPostWithGrid(api, admin)
+      await updateLocale(post.id, "de-DE", { [post.id]: { title: "Eintopf" } })
+      await createGermanTranslations(getContainer(), [
+        {
+          id: post.gridId,
+          reference: "test_card_grid",
+          translations: { title: "Aus Medusa" },
+        },
+      ])
 
       await publishCmsDocumentLocaleWorkflow(getContainer()).run({
         input: {
@@ -316,8 +244,8 @@ medusaIntegrationTestRunner({
     })
 
     it("starts a new draft with the save after a publish", async () => {
-      const post = await createPost()
-      await saveLocale(post.id, "de-DE", { [post.id]: { title: "Eintopf" } })
+      const post = await createPostWithGrid(api, admin)
+      await updateLocale(post.id, "de-DE", { [post.id]: { title: "Eintopf" } })
       await publishCmsDocumentLocaleWorkflow(getContainer()).run({
         input: {
           collection: "post",
@@ -328,7 +256,7 @@ medusaIntegrationTestRunner({
         },
       })
 
-      await saveLocale(
+      await updateLocale(
         post.id,
         "de-DE",
         { [post.gridId]: { title: "Hacken" } },
@@ -342,10 +270,22 @@ medusaIntegrationTestRunner({
     })
 
     it("keeps a waiting draft's fields over the live ones at Unpublish, and publishes them all again", async () => {
-      const post = await createPost()
-      await writeGerman(post.id, "test_post", { title: "Live" })
-      await writeGerman(post.gridId, "test_card_grid", { title: "Aus Medusa" })
-      await saveLocale(post.id, "de-DE", { [post.id]: { title: "Entwurf" } })
+      const post = await createPostWithGrid(api, admin)
+      await createGermanTranslations(getContainer(), [
+        {
+          id: post.id,
+          reference: "test_post",
+          translations: { title: "Live" },
+        },
+      ])
+      await createGermanTranslations(getContainer(), [
+        {
+          id: post.gridId,
+          reference: "test_card_grid",
+          translations: { title: "Aus Medusa" },
+        },
+      ])
+      await updateLocale(post.id, "de-DE", { [post.id]: { title: "Entwurf" } })
 
       const { result } = await unpublishCmsDocumentLocaleWorkflow(
         getContainer()
@@ -366,7 +306,7 @@ medusaIntegrationTestRunner({
         },
         published: false,
       })
-      expect(await readGerman(post.id)).toEqual({ title: "Entwurf" })
+      expect(await findGermanTranslation(post.id)).toEqual({ title: "Entwurf" })
 
       await publishCmsDocumentLocaleWorkflow(getContainer()).run({
         input: {
@@ -391,8 +331,8 @@ medusaIntegrationTestRunner({
     })
 
     it("records no version when the write of the translations fails at Publish", async () => {
-      const post = await createPost()
-      await saveLocale(post.id, "de-DE", { [post.id]: { title: "Eintopf" } })
+      const post = await createPostWithGrid(api, admin)
+      await updateLocale(post.id, "de-DE", { [post.id]: { title: "Eintopf" } })
       const translation = getContainer().resolve<ITranslationModuleService>(
         Modules.TRANSLATION
       )

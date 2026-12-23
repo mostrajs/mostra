@@ -1,10 +1,10 @@
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import { CMS_MODULE } from "../../../../modules/cms"
 import {
-  type CmsTranslationDraft,
-  type PrepareCmsTranslationDraftInput,
-  prepareCmsTranslationDraftStep,
-} from "../prepare-cms-translation-draft"
+  type CmsPreparedTranslations,
+  type PrepareCmsTranslationsInput,
+  prepareCmsTranslationsStep,
+} from "../prepare-cms-translations"
 import { buildTestCmsModule } from "./utils/build-test-cms-module"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
@@ -37,7 +37,7 @@ const ROWS = [
  * @returns The draft.
  */
 const runStep = async (
-  input: Omit<PrepareCmsTranslationDraftInput, "collection" | "rows">
+  input: Omit<PrepareCmsTranslationsInput, "collection" | "rows">
 ) => {
   const cms = buildTestCmsModule(buildTestConfig())
   const container = {
@@ -48,17 +48,17 @@ const runStep = async (
       throw new Error(`Unexpected dependency: ${name}`)
     }),
   }
-  const invoke = prepareCmsTranslationDraftStep as unknown as (
-    stepInput: PrepareCmsTranslationDraftInput,
+  const invoke = prepareCmsTranslationsStep as unknown as (
+    stepInput: PrepareCmsTranslationsInput,
     context: { container: typeof container }
-  ) => Promise<{ output: CmsTranslationDraft }>
+  ) => Promise<{ output: CmsPreparedTranslations }>
 
   return (
     await invoke({ collection: "post", rows: ROWS, ...input }, { container })
   ).output
 }
 
-describe("prepareCmsTranslationDraftStep", () => {
+describe("prepareCmsTranslationsStep", () => {
   it("starts from the live translations when no draft waits, a rich text as its document", async () => {
     const draft = await runStep({
       live: {

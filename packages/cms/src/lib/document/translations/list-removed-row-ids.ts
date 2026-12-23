@@ -3,29 +3,38 @@ import type { Registry } from "../../registry"
 import { listDocumentRows } from "./list-document-rows"
 
 /**
- * Lists the rows of a document that a write removed: the document and its blocks at any depth it had
+ * Lists the rows of a document that a write of its base values removed: its blocks at any depth it had
  * before the write and no longer has after it. A removed block takes the blocks under it with it, which
  * the write's delete calls do not name, so the rows are compared.
  *
  * @param registry - The resolved registry.
  * @param collection - The document's collection.
  * @param before - The stored document with its blocks, before the write.
- * @param after - The document as read after the write, or `null` when the write deleted it.
+ * @param after - The document as read after the write.
  * @returns The ids of the removed rows.
  */
 export const listRemovedRowIds = (
   registry: Registry,
   collection: RegistryCollection,
   before: Record<string, unknown>,
-  after: Record<string, unknown> | null
+  after: Record<string, unknown>
 ): string[] => {
-  const kept = new Set(
-    after
-      ? listDocumentRows(registry, collection, after).map(({ id }) => id)
-      : []
-  )
+  const kept = new Set(listRowIds(registry, collection, after))
 
-  return listDocumentRows(registry, collection, before)
-    .map(({ id }) => id)
-    .filter((id) => !kept.has(id))
+  return listRowIds(registry, collection, before).filter((id) => !kept.has(id))
 }
+
+/**
+ * Lists the ids of a document's rows, the document's own first.
+ *
+ * @param registry - The resolved registry.
+ * @param collection - The document's collection.
+ * @param document - The document with its blocks.
+ * @returns The ids.
+ */
+const listRowIds = (
+  registry: Registry,
+  collection: RegistryCollection,
+  document: Record<string, unknown>
+): string[] =>
+  listDocumentRows(registry, collection, document).map(({ id }) => id)

@@ -1,6 +1,6 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
-import { mapRowFields } from "../map-row-fields"
+import { buildRowFields } from "../build-row-fields"
 import { normalizeTranslations } from "../normalize-translations"
 
 const DOCUMENT = {
@@ -14,7 +14,7 @@ const DOCUMENT = {
 
 describe("normalizeTranslations", () => {
   const registry = prepareRegistry(buildTestConfig())
-  const rowFields = mapRowFields(registry, registry.collections.post, [
+  const rowFields = buildRowFields(registry, registry.collections.post, [
     { id: "tpost_1", reference: "test_post" },
     { id: "timgtx_1", reference: "test_image_text" },
   ])
