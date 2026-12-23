@@ -39,6 +39,11 @@ export type Field<TText = string> = {
    */
   required?: "always" | "publish"
   searchable: boolean
+  /**
+   * Whether an editor may translate it: its column is marked `.translatable()`, and in the Admin's
+   * projection Medusa's translation settings of its model list it too.
+   */
+  translatable: boolean
   /** Whether its column takes `null`, so a save may leave the field empty when its schemas allow it. */
   nullable: boolean
   /** The config's `defaultValue`, which a new document or a new block gets when it leaves the field out. */

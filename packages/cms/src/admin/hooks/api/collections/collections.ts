@@ -5,6 +5,7 @@ import { sdk } from "../../../lib/client"
 import { queryKeysFactory } from "../../../lib/query-key-factory"
 import type { ClientText } from "../../../../lib/config/admin-shared"
 import type { CollectionWithCount } from "../../../../workflows/cms/types/collection"
+import type { ClientLocalization } from "../../../../workflows/cms/types/localization"
 
 /**
  * The answer of `GET /admin/cms/collections`. Its texts are `ClientText` as the server sends them, and
@@ -16,6 +17,8 @@ export type AdminCollectionsResponse<TText = ClientText> = {
   routes: RegistryRoute<TText>[]
   /** What the media picker needs of the media provider; `null` without one. */
   media_provider: ClientMediaProvider
+  /** The documents' base language, and the store's other locales a document can be translated into. */
+  localization: ClientLocalization
 }
 
 export const collectionsQueryKeys = queryKeysFactory("cms_collections")

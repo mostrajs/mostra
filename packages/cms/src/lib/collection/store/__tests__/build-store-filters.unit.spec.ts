@@ -14,6 +14,7 @@ const buildField = (name: string, kind: FieldKind, multiple?: true): Field => ({
   kind,
   label: name,
   searchable: false,
+  translatable: false,
   nullable: true,
   multiple,
   store: { filterable: true },

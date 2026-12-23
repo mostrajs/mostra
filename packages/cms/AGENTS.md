@@ -25,6 +25,11 @@ and the Admin **Content** screens. It owns no content table.
 - **MUST give a check a `validate-` step of its own,** as `validate-cms-publish` is. Two steps check their own
   input instead: `list-cms-documents` its `order` and page size, and `create-cms-media` the file. So no workflow
   can read or store past these checks (user, 2026-12-17).
+- **MUST, on a Medusa version bump, compare `MEDUSA_LOCALES`** in
+  `src/lib/registry/constants/medusa-locales.ts` with `defaultLocales` of the new `@medusajs/translation`,
+  in `src/loaders/defaults.ts` of Medusa's repository, and copy what Medusa added or removed. The config
+  check refuses a base language outside the copy. Why: T14 of
+  [sub-cms-translations](../../.ai/specs/cms/2026-11-06-sub-cms-translations.md).
 - **MUST log through one prefix constant**, `LOG_PREFIX`, never a bracketed literal repeated across
   files.
 - **MUST add an Admin text in English and Polish at once.** A key goes to `en.json` and `pl.json` of its

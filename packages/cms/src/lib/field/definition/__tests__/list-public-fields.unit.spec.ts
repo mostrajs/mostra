@@ -13,6 +13,7 @@ const buildField = (name: string, store?: Field["store"]): Field => ({
   kind: "text",
   label: name,
   searchable: false,
+  translatable: false,
   nullable: true,
   ...(store && { store }),
 })

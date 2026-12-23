@@ -1,0 +1,43 @@
+import type { ITranslationModuleService } from "@medusajs/framework/types"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
+import { CMS_MODULE } from "../../../modules/cms"
+import type CmsModuleService from "../../../modules/cms/service"
+import type { CmsLocalization } from "../types/localization"
+
+type StoreLocales = { supported_locales?: { locale_code: string }[] | null }
+
+/**
+ * Reads what the Admin needs of Medusa's languages: the documents' base language from the registry, the
+ * codes of the store's `supported_locales`, and the fields Medusa's translation settings list per model.
+ * A host that turns Medusa's Translation module off has no translatable field.
+ */
+export const getCmsLocalizationStep = createStep(
+  "get-cms-localization",
+  async (_input: void, { container }) => {
+    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const query = container.resolve(ContainerRegistrationKeys.QUERY)
+    const translation = container.resolve<
+      ITranslationModuleService | undefined
+    >(Modules.TRANSLATION, { allowUnregistered: true })
+    const [registry, { data }, translatableFields] = await Promise.all([
+      cms.getRegistry(),
+      query.graph({
+        entity: "store",
+        fields: ["id", "supported_locales.locale_code"],
+        pagination: { take: 1 },
+      }),
+      translation?.getTranslatableFields() ?? {},
+    ])
+    const [store] = data as StoreLocales[]
+    const storeLocales = (store?.supported_locales ?? []).map(
+      ({ locale_code }) => locale_code
+    )
+
+    return new StepResponse<CmsLocalization>({
+      default_locale: registry.defaultLocale,
+      store_locales: storeLocales,
+      translatable_fields: translatableFields,
+    })
+  }
+)

@@ -80,6 +80,8 @@ const placeRoute = (route: Route): Route => {
  */
 export const buildTestConfig = (): Config => ({
   module: TEST_CONTENT_MODULE,
+  // The post, its tags and three blocks have translatable columns, which need a base language.
+  localization: { defaultLocale: "en-US" },
   admin: {
     // Two of the post's labels are translations, one in this namespace and one in Medusa's own.
     translationNs: "cms-test",

@@ -14,6 +14,7 @@ import { validateTableNames } from "./validate-table-names"
 import type { Registry } from "../types/registry"
 import { validateIdPrefixes } from "./validate-id-prefixes"
 import { validateMediaProviderFields } from "./validate-media-provider-fields"
+import { validateTranslatableFields } from "./validate-translatable-fields"
 
 /**
  * Checks a config against its models and resolves it into the registry.
@@ -72,20 +73,19 @@ export const prepareRegistry = (config: Config): Registry => {
   validateTableNames(config)
 
   const media = prepareMedia(config.media)
+  const contentTypes = [
+    ...Object.values(collections).map(({ slug, fields }) => ({
+      path: formatContentTypePath("collection", slug),
+      fields,
+    })),
+    ...Object.values(blocks).map(({ slug, fields }) => ({
+      path: formatContentTypePath("block", slug),
+      fields,
+    })),
+  ]
 
-  validateMediaProviderFields(
-    [
-      ...Object.values(collections).map(({ slug, fields }) => ({
-        path: formatContentTypePath("collection", slug),
-        fields,
-      })),
-      ...Object.values(blocks).map(({ slug, fields }) => ({
-        path: formatContentTypePath("block", slug),
-        fields,
-      })),
-    ],
-    media
-  )
+  validateMediaProviderFields(contentTypes, media)
+  validateTranslatableFields(contentTypes, context.defaultLocale)
 
   return Object.freeze({
     module: config.module,
@@ -94,6 +94,7 @@ export const prepareRegistry = (config: Config): Registry => {
     routes,
     blocks,
     maxDepth: context.maxDepth,
+    defaultLocale: context.defaultLocale,
     media,
     translationNs: context.translationNs,
   })

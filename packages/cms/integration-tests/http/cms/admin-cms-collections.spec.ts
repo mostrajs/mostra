@@ -1,3 +1,9 @@
+import type { ITranslationModuleService } from "@medusajs/framework/types"
+import { Modules } from "@medusajs/framework/utils"
+import {
+  batchTranslationSettingsWorkflow,
+  updateStoresWorkflow,
+} from "@medusajs/medusa/core-flows"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { listCmsCollectionsWorkflow } from "../../../src/workflows/cms/workflows/list-cms-collections"
 import { TEST_CONTENT_MODULE } from "../../modules/test-content"
@@ -37,7 +43,8 @@ const pickExpectedLabels = (fields: { name: string; label: unknown }[]) =>
 
 /**
  * `GET /admin/cms/collections` and `listCmsCollectionsWorkflow`: the post collection with its fields,
- * its count of live documents, and the admin session the route needs.
+ * its count of live documents, the fields an editor may translate by Medusa's translation settings, the
+ * store's locales, and the admin session the route needs.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
  */
@@ -349,6 +356,146 @@ medusaIntegrationTestRunner({
           .catch((error: { response: unknown }) => error)
 
         expect(response.status).toBe(401)
+      })
+    })
+
+    describe("translatable fields and the store's locales", () => {
+      /**
+       * Changes the translation settings of a model through Medusa's workflow, as its Admin screen does.
+       *
+       * @param entityType - The model's reference, such as `test_post`.
+       * @param update - The fields the settings list, or whether they are on.
+       */
+      const updateSettings = async (
+        entityType: string,
+        update: { fields?: string[]; is_active?: boolean }
+      ) => {
+        const [settings] = await getContainer()
+          .resolve<ITranslationModuleService>(Modules.TRANSLATION)
+          .listTranslationSettings({ entity_type: entityType })
+
+        await batchTranslationSettingsWorkflow(getContainer()).run({
+          input: {
+            create: [],
+            update: [{ id: settings.id, ...update }],
+            delete: [],
+          },
+        })
+      }
+
+      /**
+       * Sets the store's locales.
+       *
+       * @param codes - The locale codes.
+       */
+      const setStoreLocales = async (codes: string[]) => {
+        const [store] = await getContainer()
+          .resolve(Modules.STORE)
+          .listStores({}, { select: ["id"] })
+
+        await updateStoresWorkflow(getContainer()).run({
+          input: {
+            selector: { id: store.id },
+            update: {
+              supported_locales: codes.map((locale_code) => ({ locale_code })),
+            },
+          },
+        })
+      }
+
+      /**
+       * Reads the post's field and the card's field of the list, and its localization.
+       *
+       * @returns Whether the post's title and the card's title are translatable, and the localization.
+       */
+      const readTranslatable = async () => {
+        const { result } =
+          await listCmsCollectionsWorkflow(getContainer()).run()
+        const post = result.collections.find(({ slug }) => slug === "post")!
+        const card = post.blocks.find(({ slug }) => slug === "card")!
+
+        return {
+          postTitle: post.fields.find(({ name }) => name === "title")!
+            .translatable,
+          postSlug: post.fields.find(({ name }) => name === "slug")!
+            .translatable,
+          cardTitle: card.fields.find(({ name }) => name === "title")!
+            .translatable,
+          localization: result.localization,
+        }
+      }
+
+      it("marks a field translatable when its column is and Medusa's settings list it", async () => {
+        const read = await readTranslatable()
+
+        expect(read.postTitle).toBe(true)
+        expect(read.postSlug).toBe(false)
+        expect(read.cardTitle).toBe(true)
+      })
+
+      it("leaves a field out that the settings no longer list, as one marked after the first start", async () => {
+        await updateSettings("test_post", { fields: [] })
+
+        const read = await readTranslatable()
+
+        expect(read.postTitle).toBe(false)
+        expect(read.cardTitle).toBe(true)
+      })
+
+      it("marks no field of a model turned off in the settings", async () => {
+        await updateSettings("test_card", { is_active: false })
+
+        const read = await readTranslatable()
+
+        expect(read.cardTitle).toBe(false)
+        expect(read.postTitle).toBe(true)
+      })
+
+      it("answers the store's locales without the base language, and none for a store without another", async () => {
+        await setStoreLocales([])
+        const none = await readTranslatable()
+
+        await setStoreLocales(["en-US"])
+        const base = await readTranslatable()
+
+        await setStoreLocales(["en-US", "de-DE", "pl-PL"])
+        const two = await readTranslatable()
+
+        expect(none.localization).toEqual({
+          defaultLocale: "en-US",
+          locales: [],
+        })
+        expect(base.localization).toEqual({
+          defaultLocale: "en-US",
+          locales: [],
+        })
+        expect(two.localization).toEqual({
+          defaultLocale: "en-US",
+          locales: ["de-DE", "pl-PL"],
+        })
+      })
+
+      it("answers the base language even when the store does not list it", async () => {
+        await setStoreLocales(["de-DE"])
+
+        const read = await readTranslatable()
+
+        expect(read.localization).toEqual({
+          defaultLocale: "en-US",
+          locales: ["de-DE"],
+        })
+      })
+
+      it("answers the localization on the route", async () => {
+        await setStoreLocales(["en-US", "de-DE"])
+        const headers = await createAdminHeaders(getContainer())
+
+        const response = await api.get("/admin/cms/collections", headers)
+
+        expect(response.data.localization).toEqual({
+          defaultLocale: "en-US",
+          locales: ["de-DE"],
+        })
       })
     })
   },

@@ -53,6 +53,7 @@ const buildField = (
   kind: "text",
   label: buildTranslation("fields.title"),
   searchable: false,
+  translatable: false,
   nullable: true,
   ...overrides,
 })
@@ -172,7 +173,12 @@ const buildCollection = (): CollectionWithCount<ClientText> => ({
  */
 const translatePost = () =>
   translateCollectionList(
-    { collections: [buildCollection()], routes: [], media_provider: null },
+    {
+      collections: [buildCollection()],
+      routes: [],
+      media_provider: null,
+      localization: { defaultLocale: null, locales: [] },
+    },
     fakeT
   ).collections[0]
 
@@ -269,6 +275,7 @@ describe("translateCollectionList", () => {
           },
         ],
         media_provider: { searchable: true, maxFileSize: 10 },
+        localization: { defaultLocale: null, locales: [] },
       },
       fakeT
     )

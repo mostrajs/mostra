@@ -15,6 +15,8 @@ export type ConfigContext = {
   fieldDefaults: FieldDefaults
   /** How deep a document's areas can nest. */
   maxDepth: number
+  /** The base language as Medusa spells it, `null` when the config names none. */
+  defaultLocale: string | null
   /** The config's `admin.translationNs`, which a text's `t` takes. */
   translationNs?: string
 }

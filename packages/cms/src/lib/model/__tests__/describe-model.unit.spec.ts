@@ -31,6 +31,34 @@ describe("describeModel", () => {
     })
   })
 
+  it("marks a column translatable only when the model does", () => {
+    const Translated = model.define("test_translated", {
+      id: model.id({ prefix: "ttr" }).primaryKey(),
+      title: model.text().translatable().nullable(),
+      subtitle: model.text().nullable(),
+    })
+    const translatable = describeModel(Translated).columns.map(
+      ({ name, translatable }) => [name, translatable]
+    )
+
+    expect(translatable).toEqual(
+      expect.arrayContaining([
+        ["title", true],
+        ["subtitle", false],
+        ["created_at", false],
+      ])
+    )
+  })
+
+  it("marks no foreign key translatable", () => {
+    const { foreignKeyColumns } = describeModel(TestArea)
+
+    expect(foreignKeyColumns.length).toBeGreaterThan(0)
+    expect(foreignKeyColumns.every(({ translatable }) => !translatable)).toBe(
+      true
+    )
+  })
+
   it("reads the id prefix", () => {
     expect(describeModel(TestPost).idPrefix).toBe("tpost")
   })

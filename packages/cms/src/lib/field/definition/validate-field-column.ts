@@ -1,6 +1,7 @@
 import { buildConfigError, type FieldConfig } from "../../config"
 import type { ModelColumn } from "../../model"
 import { FIELD_TYPES } from "../constants/field-types"
+import { TRANSLATABLE_FIELD_TYPES } from "../constants/translatable-field-types"
 import { validateFieldOptions } from "../options/validate-field-options"
 import { validateMediaField } from "./validate-media-field"
 import { validateMultipleValues } from "./validate-multiple-values"
@@ -10,7 +11,8 @@ import { validateOptionsHook } from "../options/validate-options-hook"
  * Checks that a config field fits its column: not one Medusa or the plugin manages, with a label, of a
  * type that may sit on its data type, without the `required` its schemas replaced; for a select, a
  * combobox or a media field, options and values the column can hold; for a relationship drawn by a
- * hook, the hook's name; and for a `richtext` field, a column that is not searchable.
+ * hook, the hook's name; for a `richtext` field, a column that is not searchable; and for a translatable
+ * column, a field whose value is text a reader sees.
  *
  * @param column - The field's column.
  * @param name - The field's name.
@@ -85,6 +87,15 @@ export const validateFieldColumn = (
   if (override.type === "richtext" && column.searchable) {
     throw buildConfigError(
       `${path}: richtext "${name}" cannot sit on a searchable column, as a search would match the JSON of its document`
+    )
+  }
+
+  if (
+    column.translatable &&
+    !TRANSLATABLE_FIELD_TYPES.includes(override.type)
+  ) {
+    throw buildConfigError(
+      `${path}: field "${name}" of type "${override.type}" cannot sit on a translatable column. Only a text, textarea, richtext or url field can be translated`
     )
   }
 }

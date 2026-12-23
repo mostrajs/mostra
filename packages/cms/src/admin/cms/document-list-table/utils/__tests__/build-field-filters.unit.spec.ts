@@ -11,6 +11,7 @@ const FIELDS: Field[] = [
     kind: "select",
     label: "Market",
     searchable: false,
+    translatable: false,
     nullable: true,
     options: [
       { value: "pl", label: "Poland" },
@@ -23,6 +24,7 @@ const FIELDS: Field[] = [
     kind: "boolean",
     label: "Vegan",
     searchable: false,
+    translatable: false,
     nullable: true,
   },
   {
@@ -30,6 +32,7 @@ const FIELDS: Field[] = [
     kind: "text",
     label: "Title",
     searchable: true,
+    translatable: false,
     nullable: true,
   },
 ]

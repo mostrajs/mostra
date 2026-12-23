@@ -82,7 +82,8 @@ rules are in [CODE_REVIEW.md](CODE_REVIEW.md).
   user weigh the upgrade.
 - **MUST, on a Medusa version bump,** read the GitHub release page of every release in the range, move every
   `@medusajs/*` dev and peer dependency of every package to the new version together, run the gate and
-  the linked project's tests, and prune the lessons per `codee-lessons`, "Pruning".
+  the linked project's tests, prune the lessons per `codee-lessons`, "Pruning", and take the bump steps
+  each package's `AGENTS.md` lists.
 - **MUST keep shared rules in the repository.** A working rule belongs in this file or a `.ai/lessons/`
   record, never in an agent's private memory.
 - **MUST report a proposed skill change** at the end of the task whenever a skill stood in the way of the

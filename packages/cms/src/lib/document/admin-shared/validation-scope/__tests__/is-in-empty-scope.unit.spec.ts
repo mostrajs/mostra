@@ -7,6 +7,7 @@ const fields: AnyField[] = [
     label: "Title",
     kind: "text",
     searchable: false,
+    translatable: false,
     nullable: true,
   },
   {
@@ -14,6 +15,7 @@ const fields: AnyField[] = [
     label: "Note",
     kind: "text",
     searchable: false,
+    translatable: false,
     nullable: true,
   },
   {
@@ -21,6 +23,7 @@ const fields: AnyField[] = [
     label: "Express",
     kind: "boolean",
     searchable: false,
+    translatable: false,
     nullable: true,
   },
 ]
@@ -48,6 +51,7 @@ describe("isInEmptyScope", () => {
       label: "Level",
       kind: "select",
       searchable: false,
+      translatable: false,
       nullable: false,
       defaultValue: "easy",
     }

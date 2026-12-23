@@ -14,6 +14,8 @@ export type Registry = {
   blocks: Record<string, RegistryBlock>
   /** How many levels of areas a document can nest: its own areas are level 1. */
   maxDepth: number
+  /** The base language of the documents as Medusa spells it, `null` when the config names none. */
+  defaultLocale: string | null
   /** The media provider; none for a config without media fields. */
   media?: RegistryMedia
   /** The i18next namespace whose keys the config's Admin texts are; none when they are plain text. */

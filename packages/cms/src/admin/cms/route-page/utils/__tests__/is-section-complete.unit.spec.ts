@@ -7,6 +7,7 @@ const title: Field = {
   label: "Title",
   kind: "text",
   searchable: false,
+  translatable: false,
   nullable: true,
   required: "always",
 }
@@ -15,6 +16,7 @@ const note: Field = {
   label: "Note",
   kind: "text",
   searchable: false,
+  translatable: false,
   nullable: true,
 }
 const days: Field = {
@@ -22,6 +24,7 @@ const days: Field = {
   label: "Days",
   kind: "number",
   searchable: false,
+  translatable: false,
   nullable: true,
   required: "always",
 }
@@ -30,6 +33,7 @@ const featured: Field = {
   label: "Featured",
   kind: "boolean",
   searchable: false,
+  translatable: false,
   nullable: true,
   required: "always",
 }
