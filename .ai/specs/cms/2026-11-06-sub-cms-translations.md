@@ -115,7 +115,7 @@ Medusa does the storing and the applying. The plugin:
 
 1. passes the request's locale to the `query.graph` of its store reads (1a)
 2. reads `translatable` from the model and the active translation settings, checks it in the config, and adds it to the projection (1b)
-3. keeps a stream of versions per language, with routes and workflows to read, save, publish, unpublish, discard and restore it (1c)
+3. keeps a stream of versions per language, with routes and workflows to read, save, publish, unpublish, discard and restore it (1c to 1e)
 4. gives the document page a language mode, and the list a languages column (1f, 1g)
 
 ### Store read (1a)
@@ -135,7 +135,7 @@ Medusa does the storing and the applying. The plugin:
 - `list-cms-collections` reads the active fields of each model through `translationModuleService.getTranslatableFields()` in a step, keyed by the model's reference that `formatTranslationReference` names as Medusa does. A field is `translatable` in the projection only when the model marks it and its settings row lists it. A host that turns Medusa's Translation module off has no translatable field. Medusa does not add a field marked later to an existing settings row. Such a field is not translatable until a merchant adds it in **Settings > Translations**, and the docs say so.
 - The projection adds `localization: { defaultLocale, locales }`, with every code of `store.supported_locales` in `locales`, the base language included when the store lists it. So the Admin sees a store that lacks the base language, for the card of "UI/UX". A document can be translated into each locale but the base language. `defaultLocale` is `null` only in a config without translatable fields, which needs no key. The Admin shows no translation control when the store has no locale but the base language.
 
-### A stream of versions per language (1c)
+### A stream of versions per language (1c to 1e)
 
 **The streams.** A version with `locale` `null` belongs to the base stream: the base values and the layout of blocks, as every version today. A version with a `locale`, such as `de-DE`, belongs to that language's stream. Each stream has its own numbers, `latest`, `status`, `changed_fields`, history and `versions.max`. Every step that reads or writes versions names its stream, with `locale` `null` for the base stream. Today's steps name none (Current State, "Versions"). The step that adds the column changes them in the same change, so the base stream never sees a language's versions.
 
@@ -174,7 +174,7 @@ A row is the document or one of its blocks at any depth. A key is a row that exi
 
 **The base stream's effect on languages:**
 
-- **Every write that soft-deletes rows** deletes their translations in every language, in the same workflow, through `batchTranslationsWorkflow`. These writes are **Publish** of the base, a save of a document never published, **Restore** included, a save in a collection without drafts, and deleting the document.
+- **Every write that soft-deletes rows** deletes their translations in every language, in the same workflow, through `batchTranslationsWorkflow`. These writes are **Publish** of the base, a save of a document never published, **Restore** included, a save in a collection without drafts, and deleting the document. Deleting the document takes the rows read live before the delete, so the blocks the config no longer reaches lose their translations too. A block type the config no longer has keeps its rows and their translations (T19).
 - **Publish of the base** creates the rows of blocks added in the draft. They have no translation and become translatable (T11).
 - **Restore of the base** brings a removed block back as a new row, as today, with no translation. Translations of its old row stay in older versions of each language, and their restore drops them.
 - **Discard changes** and **Unpublish** of the base change no translation.
@@ -186,7 +186,7 @@ A row is the document or one of its blocks at any depth. A key is a row that exi
 
 **Checks.** A `validate-` step refuses, with one message per field:
 
-- a locale outside `store.supported_locales`, or the base locale
+- a locale outside `store.supported_locales`, or the base locale, with both codes spelled as `normalizeLocale` spells them
 - a row id that is not a row of this document
 - a field the projection does not mark translatable
 - a value that fails the field's value schema, built as for the base value (D14), such as `validateRichText` for a `richtext` and the link policy for a `url`
@@ -334,8 +334,8 @@ The document page gets a **Translations** card and the language mode of T9, and 
 | A wrong `reference` makes Medusa filter out every translation | medium | 1c | built from the DML name by one function, with a unit test and the HTTP test that reads it back | none known |
 | Translating many documents makes list reads slower | low | 1a | measured in P1a.5 | Medusa's batching |
 | Medusa seeds a new locale that the plugin's copy lacks | low | 1b | the copy is compared with Medusa's list at every Medusa version bump (T14) | a host waits for a plugin release to make the new locale its base language |
-| Editors use Medusa's screen and lose edits at the next publish | medium | 1c | T8, docs, and the editor shows live translations when a draft starts | an edit of a field the draft also changed |
-| A restored base block loses its translations | low | 1c | the history of each language keeps the old entries | the editor translates the block again |
+| Editors use Medusa's screen and lose edits at the next publish | medium | 1d | T8, docs, and the editor shows live translations when a draft starts | an edit of a field the draft also changed |
+| A restored base block loses its translations | low | 1d | the history of each language keeps the old entries | the editor translates the block again |
 
 **Rollout:** one release, 0.0.4, once 1a to 1g are done (T2). A host runs `db:migrate` for the version table, marks columns `.translatable()`, adds locales to the store, and sets `localization.defaultLocale`, which a translatable column requires.
 
@@ -351,18 +351,18 @@ The document page gets a **Translations** card and the language mode of T9, and 
 
 ## Acceptance Criteria
 
-- [ ] A store read with `?locale=` or `x-medusa-locale` answers translated document, block and related document values, single and list. (1a)
-- [ ] Without a locale, every existing store test passes unchanged. (1a)
-- [ ] Cached reads in two languages never answer each other's values. (1a)
-- [ ] A translation written in Medusa's screen after a cached read in a language shows on the next read. (1a)
-- [ ] The projection marks exactly the fields the model and the active settings allow, and the config refuses a field T6 excludes, and a translatable field without a base language. (1b)
+- [x] A store read with `?locale=` or `x-medusa-locale` answers translated document, block and related document values, single and list. (1a)
+- [x] Without a locale, every existing store test passes unchanged. (1a)
+- [x] Cached reads in two languages never answer each other's values. (1a)
+- [x] A translation written in Medusa's screen after a cached read in a language shows on the next read. (1a)
+- [x] The projection marks exactly the fields the model and the active settings allow, and the config refuses a field T6 excludes, and a translatable field without a base language. (1b)
 - [ ] Each language has its own drafts, history, **Publish**, **Unpublish**, **Discard changes** and **Restore**, and its translations go live only at its **Publish**. (1c to 1e)
-- [ ] Saves of two languages never refuse each other. (1c)
-- [ ] A translation the plugin publishes after a cached read shows on the next read. (1d)
-- [ ] **Publish** of a language writes only the fields its draft changed, and keeps an edit made in Medusa's screen in every other field (T8). (1d)
-- [ ] **Unpublish** of a language deletes its live translations and keeps them in a draft version (T13). (1d)
-- [ ] A write that soft-deletes rows deletes their translations in every language. (1d)
-- [ ] In a collection without drafts, a save in a language writes its translations live. (1c)
+- [x] Saves of two languages never refuse each other. (1c)
+- [x] A translation the plugin publishes after a cached read shows on the next read. (1d)
+- [x] **Publish** of a language writes only the fields its draft changed, and keeps an edit made in Medusa's screen in every other field (T8). (1d)
+- [x] **Unpublish** of a language deletes its live translations and keeps them in a draft version (T13). (1d)
+- [x] A write that soft-deletes rows deletes their translations in every language. (1d)
+- [x] In a collection without drafts, a save in a language writes its translations live. (1c)
 - [ ] An editor translates a document and its blocks in the language mode of the document page, and publishes a language from it. (1f)
 - [ ] The list shows the state of each language. (1g)
 - [ ] The docs cover `.translatable()`, the store's locales, `localization.defaultLocale`, the streams of versions, and Medusa's screen. (the docs PR after 0.0.4)
