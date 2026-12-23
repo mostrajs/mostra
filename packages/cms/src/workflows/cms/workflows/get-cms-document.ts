@@ -12,7 +12,7 @@ import {
   buildAdminDocumentRead,
   listAdminReadDocuments,
   completeAdminDocumentRead,
-} from "../utils/build-admin-document"
+} from "../utils/build-admin-document-read"
 
 export type GetCmsDocumentWorkflowInput = {
   /** The collection's slug. */

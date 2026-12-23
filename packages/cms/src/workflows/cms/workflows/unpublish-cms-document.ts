@@ -19,7 +19,7 @@ import {
   buildAdminDocumentRead,
   listAdminReadDocuments,
   completeAdminDocumentRead,
-} from "../utils/build-admin-document"
+} from "../utils/build-admin-document-read"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { DocumentEvents } from "../../../lib/document"
 

@@ -6,7 +6,7 @@ import {
   buildAdminListedDocument,
   listAdminReadDocuments,
   completeAdminDocumentRead,
-} from "../build-admin-document"
+} from "../build-admin-document-read"
 import type { DocumentRow } from "../../types/document"
 import type { CmsVersionRecord } from "../../types/version-record"
 

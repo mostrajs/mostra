@@ -10,7 +10,7 @@ import {
   listCmsDocumentsStep,
 } from "../steps/list-cms-documents"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
-import { buildAdminListedDocument } from "../utils/build-admin-document"
+import { buildAdminListedDocument } from "../utils/build-admin-document-read"
 import { listPublishedDocumentIds } from "../utils/list-published-document-ids"
 
 /**

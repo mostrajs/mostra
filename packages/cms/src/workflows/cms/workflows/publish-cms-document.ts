@@ -26,7 +26,7 @@ import {
   buildAdminDocumentRead,
   listAdminReadDocuments,
   completeAdminDocumentRead,
-} from "../utils/build-admin-document"
+} from "../utils/build-admin-document-read"
 import { pickVersionStamp } from "../utils/pick-version-stamp"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { prepareCmsRemovedRowsStep } from "../steps/prepare-cms-removed-rows"

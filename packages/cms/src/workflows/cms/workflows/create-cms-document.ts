@@ -24,7 +24,7 @@ import {
   buildAdminDocumentRead,
   listAdminReadDocuments,
   completeAdminDocumentRead,
-} from "../utils/build-admin-document"
+} from "../utils/build-admin-document-read"
 import { buildPreparedContent } from "../utils/build-prepared-content"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import {
