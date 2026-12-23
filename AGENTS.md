@@ -232,7 +232,9 @@ waiting to be asked. `SKILL.md` specifies which references to load for a given s
 ## Specification Repository Rules
 
 - Working notes never live in `.ai/specs/`: they go to `.ai/notes/{topic}/`, and a spec never depends on
-  one. `codee-spec-notes` owns the rule.
+  one. `codee-spec-notes` owns the rule. A review's note goes to `.ai/notes/reviews/`, as
+  [CODE_REVIEW.md](CODE_REVIEW.md#keeping-the-findings) says. An idea for later is no note: it goes to
+  taskforce, or to the follow-ups of the main spec of its module.
 - Create or update a spec for a new module, significant feature, architecture change, or change to APIs,
   data models, workflows, or cross-module behavior. Skip typo-only edits, small bug fixes, and isolated
   refactors with no behavior change.

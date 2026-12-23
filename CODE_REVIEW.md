@@ -198,9 +198,9 @@ is reported apart, as pre-existing.
 
 ## Keeping the findings
 
-A review keeps its findings in `.ai/notes/review-<branch>/review-<branch>.md`, so the next session knows
-them. `<branch>` is the reviewed branch without its type: `feat/rich-text` gives `review-rich-text`. A
-request for a review is also the order to write this note.
+A review keeps its findings in `.ai/notes/reviews/<branch>/<branch>.md`, so the next session knows
+them. `<branch>` is the reviewed branch without its type: `feat/rich-text` gives
+`reviews/rich-text/rich-text.md`. A request for a review is also the order to write this note.
 
 - **Read the note first**, when it exists. Do not report a rejected finding again.
 - **Update the note last.** It has only:
