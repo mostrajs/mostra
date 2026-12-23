@@ -64,7 +64,7 @@ collections: [
 
 - **`collection`** (string) - The collection's slug.
 - **`key`** (string, optional) - The entry's name on the page and in the table's address. Default: the collection's slug.
-- **`position`** ("main" | "side", optional) - The page column a list stands in.
+- **`position`** (`ColumnPosition`, optional) - The page column a list stands in: `ColumnPosition.MAIN` or `ColumnPosition.SIDE`.
 - **`label`** (ConfigText, optional) - The heading of a list's table on that page. Default: the collection's plural label.
 - **`description`** (ConfigText, optional) - The description of a list's table on that page. Default: the collection's `admin.description`.
 - **`columns`**, **`defaultSort`**, **`pageSize`**, **`filters`** (as in the table options, optional) - The settings of a list's table, for that page alone, as [Table options](#table-options) describes them. Default: the collection's `admin.table` keys.

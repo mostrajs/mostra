@@ -47,7 +47,7 @@ The plugin creates the provider in each workflow step that needs it, and passes 
 
 ### `FileMediaProvider`
 
-`FileMediaProvider` stores files through Medusa's File Module and has no table of its own. A field that uses it holds the file key from the File Module, so the field takes `stores: "id"` only.
+`FileMediaProvider` stores files through Medusa's File Module and has no table of its own. A field that uses it holds the file key from the File Module, so the field takes `stores: MediaStore.ID` only.
 
 Before it stores a file, the plugin cleans the file's name, so the key holds no space, `#` or `?`. `Café photo #1.JPG` is stored as `cafe-photo-1.jpg`, with the suffix the file provider adds. [Provider members](#provider-members) explains `normalizeFilename`, which does it.
 
@@ -133,7 +133,7 @@ Extend `AbstractMediaProvider` and name your class in the config.
 | Member | What it does |
 |---|---|
 | `static identifier` | A name for logs and errors, such as `"my-media"`. Required. |
-| `static stores` | The values a field may store for this provider, the ones `retrieve` can read by: `["id"]`, `["url"]`, or both. Required and not empty. |
+| `static stores` | The values a field may store for this provider, the ones `retrieve` can read by: `[MediaStore.ID]`, `[MediaStore.URL]`, or both. Required and not empty. |
 | `static validateOptions(options)` | Runs when the plugin reads the config, and throws when `media.provider.options` are wrong. When you leave it out, the provider accepts any options. |
 | `constructor(container, options)` | Inherited. Keeps the step's container as `this.container` and the options as `this.options`. Resolve the modules you need from `this.container`. |
 | `get maxFileSize()` | The largest upload, in bytes. Required. The upload route and the Admin's drop zone use it. |
@@ -181,11 +181,11 @@ Changing the provider does not move stored values. Values the new provider canno
 
 ### Registering a provider
 
-`resolve` takes the class. `options` reach the class's `validateOptions` method and `this.options`. A field may store a URL when the class's `stores` lists `"url"`:
+`resolve` takes the class. `options` reach the class's `validateOptions` method and `this.options`. A field may store a URL when the class's `stores` lists `MediaStore.URL`:
 
 ```ts
 // src/cms/config.ts
-import { defineConfig } from "@mostrajs/cms"
+import { defineConfig, MediaStore } from "@mostrajs/cms"
 import { MyMediaProvider } from "./my-media-provider"
 
 export const cmsConfig = defineConfig({
@@ -194,7 +194,7 @@ export const cmsConfig = defineConfig({
     {
       // ...
       fields: {
-        cover: { type: "media", label: "Cover", stores: "url" },
+        cover: { type: "media", label: "Cover", stores: MediaStore.URL },
       },
     },
   ],
@@ -213,7 +213,7 @@ When it reads the config, the plugin checks the shape of the class. It refuses a
 
 - **without `retrieve`, `upload`, `delete`, or `validateOptions`**
 - **without a static `identifier`**
-- **without a static `stores`** of `"id"`, `"url"`, or both
+- **without a static `stores`** of `MediaStore.ID`, `MediaStore.URL`, or both
 - **whose `validateOptions` does not accept the options**
 
 > [!NOTE]

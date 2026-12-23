@@ -153,7 +153,7 @@ Each entry of `fields` holds:
 ```ts
 {
   label: string
-  required?: "always" | "publish" // absent for an optional field
+  required?: FieldRequired // ALWAYS or PUBLISH, absent for an optional field
   options?: { value: string; label: string }[]
   multiple?: boolean
   max?: number

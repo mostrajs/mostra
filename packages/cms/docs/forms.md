@@ -7,7 +7,7 @@ This page explains how a collection's form and a block's card lay out their fiel
 `admin.sections` lays out a collection's form. Every field and every area sits in exactly one section.
 
 ```ts
-// src/cms/config.ts, in a collection
+// src/cms/config.ts, in a collection, with ColumnPosition from "@mostrajs/cms"
 admin: {
   sections: [
     { key: "page", label: "Page", fields: ["title", "slug"] },
@@ -21,7 +21,7 @@ admin: {
       key: "seo",
       label: "SEO",
       fields: ["seo_title", "og_image"],
-      position: "side",
+      position: ColumnPosition.SIDE,
     },
   ],
 },
@@ -34,7 +34,7 @@ A section is a `LayoutSectionConfig`:
 - **`description`** (ConfigText, optional) - A text under the section's heading.
 - **`fields`** (LayoutItemConfig[]) - The section's fields and [nodes](#nodes), in the order shown.
 - **`areas`** (string[], optional) - The areas drawn after the section's fields.
-- **`position`** ("main" | "side", optional) - The column the section stands in: `main`, or `side` beside it. Default: `"main"`.
+- **`position`** (`ColumnPosition`, optional) - The column the section stands in: `ColumnPosition.MAIN`, or `ColumnPosition.SIDE` beside it. Default: `ColumnPosition.MAIN`.
 - **`edit`** ("page" | "drawer", optional) - Where a section of a singleton is edited, as [Section editing](./collections.md#section-editing) explains. A list's section takes none. Default: the singleton's `admin.edit`.
 
 A section without a `label` draws its fields with no heading, which suits the one section of a small form. Each section of a singleton needs a `label`, because the label titles the section's card and form.

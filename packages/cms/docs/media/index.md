@@ -18,7 +18,7 @@ Media has two layers, and you set up each one in its own place:
 A media field has `type: "media"` and a `stores` option. A field for one file sits on a text column. A field for several files has `multiple: true` and sits on an array column. The column keeps the files in the order the editor puts them.
 
 - **`type`** ("media") - Makes the field a media field.
-- **`stores`** ("id" or "url") - What the column holds for a file, one that the provider can read.
+- **`stores`** (`MediaStore.ID` or `MediaStore.URL`) - What the column holds for a file, one that the provider can read. `MediaStore` is exported from `@mostrajs/cms`.
 - **`multiple`** (boolean, optional) - Holds several files, on an array column, in the order the editor puts them.
 - **`max`** (number, optional) - The most files a `multiple` field holds. Default: no limit.
 - **`admin.mimeTypes`** (string[], optional) - The MIME types the picker of the field offers. Default: the types in [File types](#file-types).
@@ -34,15 +34,15 @@ export const ContentPage = model.define("content_page", {
 ```
 
 ```ts
-// src/cms/config.ts, the collection's fields
+// src/cms/config.ts, the collection's fields, with MediaStore from "@mostrajs/cms"
 fields: {
   // one file, on a text column
-  cover: { type: "media", label: "Cover", stores: "id" },
+  cover: { type: "media", label: "Cover", stores: MediaStore.ID },
   // several files, on an array column, at most 6
   gallery: {
     type: "media",
     label: "Gallery",
-    stores: "id",
+    stores: MediaStore.ID,
     multiple: true,
     max: 6,
   },
@@ -50,7 +50,7 @@ fields: {
   brochure: {
     type: "media",
     label: "Brochure",
-    stores: "id",
+    stores: MediaStore.ID,
     admin: { mimeTypes: ["application/pdf"] },
   },
 },
@@ -72,7 +72,7 @@ Store ids rather than URLs when you can. An id survives a change of domain or CD
 
 ### Media field errors
 
-- **`stores`** is `"id"` or `"url"`, and one that the provider can read.
+- **`stores`** is `MediaStore.ID` or `MediaStore.URL`, and one that the provider can read.
 - **A field for one file** sits on a text column, and a `multiple` field sits on an array column.
 - **`admin.mimeTypes`**, when given, is a list of MIME types.
 

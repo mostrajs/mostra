@@ -117,7 +117,8 @@ type CollectionStoreConfig = {
       label: "Internal note",
       store: { hidden: true },
     },
-    cover: { type: "media", label: "Cover", stores: "id" },
+    // MediaStore is exported from "@mostrajs/cms"
+    cover: { type: "media", label: "Cover", stores: MediaStore.ID },
   },
 }
 ```

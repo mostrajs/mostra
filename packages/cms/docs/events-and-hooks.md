@@ -17,7 +17,7 @@ Every write workflow emits one event after its last write. This way, your subscr
 
 ### Event data
 
-The package root exports the event names as `DocumentEvents`, and the data types as `DocumentCreatedEventData`, `DocumentUpdatedEventData`, and `DocumentDeletedEventData`:
+The package root exports the event names as `DocumentEvents`, the values of `status` and `action` as the enums `DocumentStatus` and `DocumentUpdateAction`, and the data types as `DocumentCreatedEventData`, `DocumentUpdatedEventData`, and `DocumentDeletedEventData`:
 
 ```ts
 // Exported from "@mostrajs/cms"
@@ -27,17 +27,30 @@ const DocumentEvents = {
   DOCUMENT_DELETED: "cms.document.deleted",
 } as const
 
+enum DocumentStatus {
+  DRAFT = "draft",
+  PUBLISHED = "published",
+}
+
+enum DocumentUpdateAction {
+  SAVE = "save",
+  PUBLISH = "publish",
+  UNPUBLISH = "unpublish",
+  RESTORE = "restore",
+  DISCARD = "discard",
+}
+
 type DocumentCreatedEventData = {
   collection: string
   id: string
-  status: "draft" | "published"
+  status: DocumentStatus
 }
 
 type DocumentUpdatedEventData = {
   collection: string
   id: string
-  action: "save" | "publish" | "unpublish" | "restore" | "discard"
-  status: "draft" | "published"
+  action: DocumentUpdateAction
+  status: DocumentStatus
 }
 
 type DocumentDeletedEventData = {
@@ -67,6 +80,7 @@ import type {
 } from "@medusajs/framework"
 import {
   DocumentEvents,
+  DocumentUpdateAction,
   type DocumentUpdatedEventData,
 } from "@mostrajs/cms"
 
@@ -78,7 +92,10 @@ export default async function cmsPageChanged({
     return
   }
 
-  if (data.action !== "publish" && data.action !== "unpublish") {
+  if (
+    data.action !== DocumentUpdateAction.PUBLISH &&
+    data.action !== DocumentUpdateAction.UNPUBLISH
+  ) {
     return
   }
 

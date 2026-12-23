@@ -310,8 +310,9 @@ type CmsVersionRecord = {
   collection: string
   document_id: string
   version: number
-  status: "draft" | "published"
-  change_type: "save" | "publish" | "unpublish" | "restore"
+  status: DocumentStatus
+  // every DocumentUpdateAction but DISCARD
+  change_type: DocumentUpdateAction
   restored_from: number | null
   latest: boolean
   changed_fields: string[]
