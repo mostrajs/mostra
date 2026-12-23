@@ -1,6 +1,5 @@
 import {
   createWorkflow,
-  parallelize,
   transform,
   when,
   WorkflowResponse,
@@ -12,6 +11,8 @@ import { getCmsVersionLimitStep } from "../steps/get-cms-version-limit"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsOldVersionsStep } from "../steps/prepare-cms-old-versions"
 import { prepareCmsVersionSnapshotStep } from "../steps/prepare-cms-version-snapshot"
+import { buildTranslationSnapshot } from "../utils/build-translation-snapshot"
+import { buildDraftFields } from "../../../lib/document"
 
 export type CreateCmsDocumentVersionInput = {
   /** The collection's slug. */
@@ -29,6 +30,11 @@ export type CreateCmsDocumentVersionInput = {
   actor_id: string
   /** With a restore, the number of the version brought back. */
   restored_from?: number | null
+  /**
+   * In a language's stream, the `draft_fields` of the version the new one continues: left out, or empty,
+   * when it starts a draft.
+   */
+  previous_draft_fields?: string[]
 }
 
 /**
@@ -40,9 +46,14 @@ export type CreateCmsDocumentVersionInput = {
  * versions than the number of its newest. While that number is within the limit, nothing is read or
  * deleted.
  *
+ * A language's version records its translations as they come, normalized by the caller, and names its
+ * changed fields as `<row id>.<field>`. Its `draft_fields` add them to those of the version it continues,
+ * and a published one has none, as has every version of the base stream (T16).
+ *
  * Step order:
- *   1. prepareCmsVersionSnapshotStep - the snapshot of the document and the fields it changed
- *   2. getCmsVersionLimitStep - reads the version limit, in one parallelize() with step 1
+ *   1. getCmsVersionLimitStep - reads the version limit
+ *   2. when("prepare-cms-base-snapshot"), in the base stream: prepareCmsVersionSnapshotStep - the snapshot
+ *      of the document and the fields it changed
  *   3. createCmsVersionStep - records it as the latest version of its stream
  *   4. when("prune-cms-old-versions"), with a version numbered over the limit: listCmsVersionsStep, which
  *      reads every version of the stream -> prepareCmsOldVersionsStep, which picks those over the
@@ -63,17 +74,34 @@ export const createCmsDocumentVersionWorkflow = createWorkflow(
       change_type: input.change_type,
       restored_from: input.restored_from ?? null,
       created_by: input.actor_id,
+      previous_draft_fields: input.previous_draft_fields ?? [],
     }))
-    const [prepared, limit] = parallelize(
-      prepareCmsVersionSnapshotStep(input),
-      getCmsVersionLimitStep()
+    const limit = getCmsVersionLimitStep()
+    const baseSnapshot = when(
+      "prepare-cms-base-snapshot",
+      { record },
+      ({ record }) => record.locale === null
+    ).then(() => prepareCmsVersionSnapshotStep(input))
+    const prepared = transform(
+      { input, baseSnapshot },
+      ({ input, baseSnapshot }) =>
+        baseSnapshot ?? buildTranslationSnapshot(input.document, input.previous)
     )
     const version = createCmsVersionStep(
-      transform({ record, prepared }, ({ record, prepared }) => ({
-        ...record,
-        snapshot: prepared.snapshot,
-        changed_fields: prepared.changed_fields,
-      }))
+      transform(
+        { record, prepared },
+        ({ record: { previous_draft_fields, ...record }, prepared }) => ({
+          ...record,
+          snapshot: prepared.snapshot,
+          changed_fields: prepared.changed_fields,
+          draft_fields: buildDraftFields({
+            locale: record.locale,
+            status: record.status,
+            previous: previous_draft_fields,
+            changed: prepared.changed_fields,
+          }),
+        })
+      )
     )
 
     when(

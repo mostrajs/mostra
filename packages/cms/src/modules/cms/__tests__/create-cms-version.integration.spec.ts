@@ -69,6 +69,7 @@ moduleIntegrationTestRunner<CmsModuleService>({
           version: 2,
           latest: true,
           changed_fields: ["title"],
+          draft_fields: [],
         })
         expect(await listVersions()).toEqual([
           { version: 1, latest: false },

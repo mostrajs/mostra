@@ -9,9 +9,30 @@ export type AdminCmsDocumentBaseVersionType = z.infer<
   typeof AdminCmsDocumentBaseVersion
 >
 
+/** The body of a language's save: the language, its translations by row id and field, and its version. */
+export const AdminCmsDocumentTranslations = z.strictObject({
+  mostra_locale: z.string().min(1),
+  mostra_translations: z.record(z.string(), z.record(z.string(), z.unknown())),
+  mostra_base_version: z.number().int().nullable().optional(),
+})
+
+export type AdminCmsDocumentTranslationsType = z.infer<
+  typeof AdminCmsDocumentTranslations
+>
+
+/** The query of a document's read: a language, which reads that language's state instead of the document. */
+export const AdminGetCmsDocumentParams = z.object({
+  locale: z.string().min(1).optional(),
+})
+
+export type AdminGetCmsDocumentParamsType = z.infer<
+  typeof AdminGetCmsDocumentParams
+>
+
 export const AdminGetCmsDocumentVersionsParams = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
   offset: z.coerce.number().int().min(0).default(0),
+  locale: z.string().min(1).optional(),
 })
 
 export type AdminGetCmsDocumentVersionsParamsType = z.infer<

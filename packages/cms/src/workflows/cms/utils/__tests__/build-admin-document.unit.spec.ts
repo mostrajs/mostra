@@ -142,6 +142,7 @@ describe("completeAdminDocumentRead", () => {
       change_type: "save",
       restored_from: null,
       changed_fields: ["cover"],
+      draft_fields: [],
       created_by: "user_1",
       created_at: "2026-11-09T10:00:00.000Z",
       snapshot: { title: "Soup", cover: "new.jpg" },

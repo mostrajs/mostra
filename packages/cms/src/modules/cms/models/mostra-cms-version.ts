@@ -9,7 +9,9 @@ import { model } from "@medusajs/framework/utils"
  * version, so each unique index is split in two: Postgres takes two `null` values as distinct.
  *
  * `latest` marks the version the Admin edits, at most one per stream; `changed_fields` names what
- * differs from the version before it; `change_type` tells the history what made the version, one of
+ * differs from the version before it; `draft_fields` names, in a language's stream, what its draft changed
+ * since the draft began, which **Publish** of the language writes, and stays empty in the base stream;
+ * `change_type` tells the history what made the version, one of
  * `CmsVersionChangeType`, and `restored_from` the number of the version a restore brought back. As in
  * Medusa's `OrderChange`, the type is text, so a new one needs no migration.
  */
@@ -24,6 +26,7 @@ export const MostraCmsVersion = model
     status: model.enum(["draft", "published"]),
     latest: model.boolean().default(false),
     changed_fields: model.array(),
+    draft_fields: model.array().default([]),
     change_type: model.text(),
     restored_from: model.number().nullable(),
     created_by: model.text().nullable(),

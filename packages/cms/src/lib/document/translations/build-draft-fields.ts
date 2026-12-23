@@ -1,0 +1,30 @@
+export type DraftFieldsInput = {
+  /** The version's stream: `null` for the base values, or a language's code. */
+  locale: string | null
+  status: "draft" | "published"
+  /** The `draft_fields` of the version the new one continues, empty when it starts a draft. */
+  previous: string[]
+  /** The fields the new version changed. */
+  changed: string[]
+}
+
+/**
+ * Names the fields a language's draft changed since it began, once each: those of the version it
+ * continues, then the new version's own. A published version and every version of the base stream name
+ * none, as only **Publish** of a language reads them.
+ *
+ * @param input - The version's stream and status, and the fields to join.
+ * @returns The draft's fields.
+ */
+export const buildDraftFields = ({
+  locale,
+  status,
+  previous,
+  changed,
+}: DraftFieldsInput): string[] => {
+  if (locale === null || status === "published") {
+    return []
+  }
+
+  return [...new Set([...previous, ...changed])]
+}

@@ -12,6 +12,8 @@ export type CmsVersionRecord = {
   restored_from: number | null
   latest: boolean
   changed_fields: string[]
+  /** In a language's draft, the fields the draft changed since it began; empty otherwise. */
+  draft_fields: string[]
   created_by: string | null
   created_at: string | Date
   snapshot?: Record<string, unknown>

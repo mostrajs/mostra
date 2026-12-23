@@ -32,6 +32,8 @@ export type CreateCmsVersionInput = {
   status: "draft" | "published"
   /** The fields whose value differs from the previous version. */
   changed_fields: string[]
+  /** In a language's draft, the fields the draft changed since it began; empty when left out. */
+  draft_fields?: string[]
   /** What made the version, for the history. */
   change_type: CmsVersionChangeType
   /** With a `restore`, the number of the version brought back. */

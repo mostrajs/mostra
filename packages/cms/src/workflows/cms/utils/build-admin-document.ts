@@ -10,6 +10,7 @@ import type {
   AdminDocument,
   AdminListedDocument,
   AdminDocumentRead,
+  AdminLatestVersion,
 } from "../types/admin-document"
 
 /**
@@ -88,6 +89,28 @@ const omitBlockPlaces = (
   )
 
 /**
+ * Copies what the Admin reads of a stream's latest version, which a save or publish sends back as
+ * `mostra_base_version`.
+ *
+ * @param latest - The latest version, with its snapshot, if the stream has one.
+ * @returns The version, `null` without one.
+ */
+export const buildAdminLatestVersion = (
+  latest?: CmsVersionRecord | null
+): AdminLatestVersion | null =>
+  latest
+    ? {
+        id: latest.id,
+        version: latest.version,
+        status: latest.status,
+        change_type: latest.change_type,
+        created_by: latest.created_by,
+        created_at: latest.created_at,
+        snapshot: latest.snapshot,
+      }
+    : null
+
+/**
  * Puts a document's row and its latest version side by side for the Admin. The row is what the store
  * serves; the version is what the editor edits, so the form takes its fields from the snapshot.
  *
@@ -104,17 +127,7 @@ export const buildAdminDocumentRead = (
     ...omitAreaRows(row),
     mostra_has_unpublished_changes: hasUnpublishedChanges(row, latest),
   },
-  latest_version: latest
-    ? {
-        id: latest.id,
-        version: latest.version,
-        status: latest.status,
-        change_type: latest.change_type,
-        created_by: latest.created_by,
-        created_at: latest.created_at,
-        snapshot: latest.snapshot,
-      }
-    : null,
+  latest_version: buildAdminLatestVersion(latest),
 })
 
 /**

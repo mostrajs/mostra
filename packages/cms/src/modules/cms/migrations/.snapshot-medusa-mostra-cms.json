@@ -153,6 +153,22 @@
           "enumItems": [],
           "mappedType": "array"
         },
+        "draft_fields": {
+          "name": "draft_fields",
+          "type": "text[]",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "'{}'",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "array"
+        },
         "change_type": {
           "name": "change_type",
           "type": "text",

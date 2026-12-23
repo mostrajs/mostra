@@ -5,15 +5,25 @@ import {
 } from "@medusajs/framework/http"
 import { ensureCollection } from "../../../../../../middlewares/ensure-collection"
 import { verifyDocumentBody } from "../../../../../../middlewares/verify-document-body"
+import { verifyTranslationBody } from "../../../../../../middlewares/verify-translation-body"
 import {
   AdminCmsDocumentBaseVersion,
+  AdminGetCmsDocumentParams,
   AdminGetCmsDocumentVersionsParams,
 } from "./validators"
 
 export const adminCmsDocumentMiddlewares: MiddlewareRoute[] = [
   {
     matcher: "/admin/cms/collections/:collection/documents/:id",
-    methods: ["GET", "DELETE"],
+    methods: ["GET"],
+    middlewares: [
+      ensureCollection,
+      validateAndTransformQuery(AdminGetCmsDocumentParams, {}),
+    ],
+  },
+  {
+    matcher: "/admin/cms/collections/:collection/documents/:id",
+    methods: ["DELETE"],
     middlewares: [ensureCollection],
   },
   {
@@ -21,7 +31,7 @@ export const adminCmsDocumentMiddlewares: MiddlewareRoute[] = [
     methods: ["POST"],
     // A save sends the whole document, past body-parser's default of 100 KB.
     bodyParser: { sizeLimit: "2mb" },
-    middlewares: [ensureCollection, verifyDocumentBody],
+    middlewares: [ensureCollection, verifyTranslationBody, verifyDocumentBody],
   },
   {
     matcher: "/admin/cms/collections/:collection/documents/:id/publish",

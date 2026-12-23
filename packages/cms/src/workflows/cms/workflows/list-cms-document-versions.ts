@@ -1,6 +1,8 @@
+import { normalizeLocale } from "@medusajs/framework/utils"
 import {
   createWorkflow,
   parallelize,
+  transform,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import { validateCmsDraftsStep } from "../steps/validate-cms-drafts"
@@ -12,12 +14,15 @@ export type ListCmsDocumentVersionsInput = {
   collection: string
   /** The document's id. */
   id: string
+  /** A language's history, in any case; the base stream's when left out. */
+  locale?: string
   limit: number
   offset: number
 }
 
 /**
- * Lists one page of a document's history, newest first, without the snapshots.
+ * Lists one page of a document's history, newest first, without the snapshots: the base stream's, or a
+ * language's. A language the store no longer lists keeps its history.
  *
  * Step order:
  *   1. validateCmsDraftsStep - refuses a collection without drafts, which has no versions
@@ -32,6 +37,10 @@ export const listCmsDocumentVersionsWorkflow = createWorkflow(
   (input: ListCmsDocumentVersionsInput) => {
     validateCmsDraftsStep({ collection: input.collection })
 
+    const locale = transform({ input }, ({ input }) =>
+      input.locale ? normalizeLocale(input.locale) : null
+    )
+
     const [, page] = parallelize(
       getCmsDocumentStep({
         collection: input.collection,
@@ -41,7 +50,7 @@ export const listCmsDocumentVersionsWorkflow = createWorkflow(
       listCmsVersionsStep({
         collection: input.collection,
         document_id: input.id,
-        locale: null,
+        locale,
         limit: input.limit,
         offset: input.offset,
       })

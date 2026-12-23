@@ -45,6 +45,7 @@ const buildVersion = (
   restored_from: null,
   latest: false,
   changed_fields: [],
+  draft_fields: [],
   created_by: "user_1",
   created_at: "2026-11-09T10:00:00.000Z",
   ...overrides,

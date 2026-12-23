@@ -49,6 +49,7 @@ const VERSION_COLUMNS = [
   "restored_from",
   "latest",
   "changed_fields",
+  "draft_fields",
   "created_by",
   "created_at",
 ]
