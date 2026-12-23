@@ -1,5 +1,9 @@
 import type { RegistryCollection } from "../../../lib/collection"
-import { listDocumentModels, type RowModel } from "../../../lib/document"
+import {
+  listDocumentModels,
+  type ReferenceFields,
+  type RowModel,
+} from "../../../lib/document"
 import { formatTranslationReference } from "../../../lib/model"
 import type { Registry } from "../../../lib/registry"
 import { prepareTranslatableFields } from "./prepare-translatable-fields"
@@ -17,8 +21,8 @@ import { prepareTranslatableFields } from "./prepare-translatable-fields"
 export const listTranslatableFields = (
   registry: Registry,
   collection: RegistryCollection,
-  settings: Record<string, string[]>
-): Record<string, string[]> => {
+  settings: ReferenceFields
+): ReferenceFields => {
   const models = listDocumentModels(registry, collection)
 
   return Object.fromEntries(
@@ -35,7 +39,7 @@ export const listTranslatableFields = (
  */
 const listModelFields = (
   model: RowModel,
-  settings: Record<string, string[]>
+  settings: ReferenceFields
 ): [string, string[]] => {
   const reference = formatTranslationReference(model.key)
   const names = prepareTranslatableFields(model.key, model.fields, settings)

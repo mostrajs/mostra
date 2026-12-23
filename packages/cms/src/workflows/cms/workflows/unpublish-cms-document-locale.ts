@@ -15,7 +15,7 @@ import { getCmsLocalizationStep } from "../steps/get-cms-localization"
 import { listCmsTranslationsStep } from "../steps/list-cms-translations"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsDocumentRowsStep } from "../steps/prepare-cms-document-rows"
-import { prepareCmsDraftWritesStep } from "../steps/prepare-cms-draft-writes"
+import { prepareCmsDraftChangesStep } from "../steps/prepare-cms-draft-changes"
 import { prepareCmsTranslationsStep } from "../steps/prepare-cms-translations"
 import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
 import { validateCmsHiddenTranslationsStep } from "../steps/validate-cms-hidden-translations"
@@ -60,7 +60,7 @@ export type UnpublishCmsDocumentLocaleInput = {
  *   7. prepareCmsDocumentRowsStep - lists the document's rows, the document and its blocks at any depth
  *   8. listCmsTranslationsStep - reads the live translations of the rows in the language
  *   9. validateCmsLocaleUnpublishStep - refuses a language with nothing live
- *   10. prepareCmsDraftWritesStep - picks the fields a waiting draft changed
+ *   10. prepareCmsDraftChangesStep - picks the fields a waiting draft changed
  *   11. prepareCmsTranslationsStep - lays them over the live translations
  *   12. validateCmsHiddenTranslationsStep - refuses the deletes when they would erase values Medusa's
  *       settings hide
@@ -120,14 +120,14 @@ export const unpublishCmsDocumentLocaleWorkflow = createWorkflow(
       collection: request.collection,
       document,
     })
-    const [live, draftWrites] = parallelize(
+    const [live, draftChanges] = parallelize(
       listCmsTranslationsStep({
         reference_ids: transform({ rows }, ({ rows }) =>
           rows.map(({ id }) => id)
         ),
         locale: request.locale,
       }),
-      prepareCmsDraftWritesStep({
+      prepareCmsDraftChangesStep({
         collection: request.collection,
         rows,
         latest,
@@ -142,7 +142,7 @@ export const unpublishCmsDocumentLocaleWorkflow = createWorkflow(
       rows,
       live,
       draft: null,
-      submitted: draftWrites,
+      submitted: draftChanges,
     })
 
     const deletes = transform({ live }, ({ live }) => ({
@@ -154,7 +154,7 @@ export const unpublishCmsDocumentLocaleWorkflow = createWorkflow(
     validateCmsHiddenTranslationsStep({
       rows,
       live,
-      writes: deletes,
+      batch: deletes,
       hidden_fields: transform(
         { localization },
         ({ localization }) => localization.hidden_fields

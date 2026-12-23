@@ -2,9 +2,9 @@ import type { DocumentTranslations } from "../../../../lib/document"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import type { CmsVersionRecord } from "../../types/version-record"
 import {
-  type PrepareCmsDraftWritesInput,
-  prepareCmsDraftWritesStep,
-} from "../prepare-cms-draft-writes"
+  type PrepareCmsDraftChangesInput,
+  prepareCmsDraftChangesStep,
+} from "../prepare-cms-draft-changes"
 import { buildTestCmsContainer } from "./utils/build-test-cms-container"
 import { buildTestCmsModule } from "./utils/build-test-cms-module"
 
@@ -47,13 +47,13 @@ const buildVersion = (
  * Runs the step on the post's row with the given latest version.
  *
  * @param latest - The language's latest version.
- * @returns The writes.
+ * @returns The draft's changes.
  */
 const runStep = async (latest: CmsVersionRecord | undefined) => {
   const cms = buildTestCmsModule(buildTestConfig())
   const container = buildTestCmsContainer(cms)
-  const invoke = prepareCmsDraftWritesStep as unknown as (
-    stepInput: PrepareCmsDraftWritesInput,
+  const invoke = prepareCmsDraftChangesStep as unknown as (
+    stepInput: PrepareCmsDraftChangesInput,
     context: { container: typeof container }
   ) => Promise<{ output: DocumentTranslations }>
 
@@ -75,7 +75,7 @@ const runStep = async (latest: CmsVersionRecord | undefined) => {
   ).output
 }
 
-describe("prepareCmsDraftWritesStep", () => {
+describe("prepareCmsDraftChangesStep", () => {
   it("picks the draft's fields that can still be translated", async () => {
     expect(await runStep(buildVersion())).toEqual({
       tpost_1: { title: "Eintopf" },
@@ -85,7 +85,7 @@ describe("prepareCmsDraftWritesStep", () => {
   it.each([
     ["a published latest version", buildVersion({ status: "published" })],
     ["no version", undefined],
-  ])("writes nothing for %s", async (_case, latest) => {
+  ])("picks no change for %s", async (_case, latest) => {
     expect(await runStep(latest)).toEqual({})
   })
 })

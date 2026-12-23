@@ -1,6 +1,7 @@
-import { isRichTextField, type RegistryField } from "../../field"
-import { normalizeRichText } from "../rich-text/normalize-rich-text"
+import type { RegistryField } from "../../field"
+import { normalizeFieldValue } from "../rich-text/normalize-field-value"
 import type { DocumentTranslations } from "../admin-shared/types/document-translations"
+import type { RowModel } from "../types/row-model"
 import { isEmptyTranslation } from "./utils/is-empty-translation"
 
 /**
@@ -10,19 +11,19 @@ import { isEmptyTranslation } from "./utils/is-empty-translation"
  * compare equal.
  *
  * @param translations - The translations, keyed by row id.
- * @param rowFields - The fields of each row's model, keyed by row id.
+ * @param rowModels - The model of each row, keyed by row id.
  * @returns The translations, each row with at least one value.
  */
 export const normalizeTranslations = (
   translations: DocumentTranslations,
-  rowFields: Record<string, RegistryField[]>
+  rowModels: Record<string, RowModel>
 ): DocumentTranslations =>
   Object.fromEntries(
     Object.entries(translations)
-      .filter(([rowId]) => rowFields[rowId])
+      .filter(([rowId]) => rowModels[rowId])
       .map(([rowId, values]) => [
         rowId,
-        normalizeRowValues(values, rowFields[rowId]),
+        normalizeRowValues(values, rowModels[rowId].fields),
       ])
       .filter(([, values]) => Object.keys(values).length)
   )
@@ -41,16 +42,9 @@ const normalizeRowValues = (
   Object.fromEntries(
     fields
       .filter(({ name }) => name in values)
-      .map((field) => [field.name, normalizeValue(field, values[field.name])])
+      .map((field) => [
+        field.name,
+        normalizeFieldValue(field, values[field.name]),
+      ])
       .filter(([, value]) => !isEmptyTranslation(value))
   )
-
-/**
- * Normalizes one translated value.
- *
- * @param field - The field.
- * @param value - The value.
- * @returns A `richtext` value as its document, or `null` without text; any other value as it was.
- */
-const normalizeValue = (field: RegistryField, value: unknown): unknown =>
-  isRichTextField(field) ? normalizeRichText(value) : value

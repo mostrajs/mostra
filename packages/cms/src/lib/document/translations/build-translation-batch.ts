@@ -11,86 +11,99 @@ import type {
   LiveTranslation,
   LiveTranslations,
 } from "../types/live-translation"
+import type { RowModel } from "../types/row-model"
 import type { RowReference } from "../types/row-reference"
 import { isEmptyTranslation } from "./utils/is-empty-translation"
 
-export type TranslationWritesInput = {
+export type TranslationBatchInput = {
   /** The document's rows. */
   rows: RowReference[]
-  /** The fields of each row's model, keyed by row id. */
-  rowFields: Record<string, RegistryField[]>
+  /** The model of each row, keyed by row id. */
+  rowModels: Record<string, RowModel>
   /** The live translations of the rows in the language. */
   live: LiveTranslations
-  /** The values to write, keyed by row id, then by field; an empty value clears the field. */
-  writes: DocumentTranslations
+  /** The translations to put live, keyed by row id, then by field; an empty value clears the field. */
+  translations: DocumentTranslations
   /** The language, as Medusa spells it. */
   locale: string
 }
 
-export type TranslationWrites = {
+/** The input of `batchTranslationsWorkflow`: the translations to create, to update by id and to delete. */
+export type TranslationBatch = {
   create: CreateTranslationDTO[]
   update: UpdateTranslationDTO[]
   delete: string[]
 }
 
 /**
- * Builds the writes of `batchTranslationsWorkflow` that put values into a language's live translations,
- * by field. A field the writes leave out keeps its live value, an edit made in Medusa's screen included.
+ * Builds the batch of `batchTranslationsWorkflow` that puts translations into a language's live ones, by
+ * field. A field the translations leave out keeps its live value, an edit made in Medusa's screen included.
  * A `richtext` value is stored as its document's JSON, as Medusa stores a translation as text. A row that
  * is not the document's is dropped, a translation left with no field is deleted, and one that would not
  * change is not written.
  *
- * @param input - The rows, their fields, the live translations, the values and the language.
+ * @param input - The rows, their models, the live translations, the translations to put live and the
+ * language.
  * @returns The creates, the updates by id and the ids to delete.
  */
-export const buildTranslationWrites = (
-  input: TranslationWritesInput
-): TranslationWrites => {
-  const result: TranslationWrites = { create: [], update: [], delete: [] }
+export const buildTranslationBatch = (
+  input: TranslationBatchInput
+): TranslationBatch => {
+  const batch: TranslationBatch = { create: [], update: [], delete: [] }
 
   for (const row of input.rows) {
-    pushRowWrite(result, row, input)
+    pushRowWrite(batch, row, input)
   }
 
-  return result
+  return batch
 }
 
 /**
  * Pushes the write of one row: a create for a row with no live translation, a delete for one left with no
  * field, an update for one whose values change, and nothing otherwise.
  *
- * @param result - The writes being built.
+ * @param batch - The batch being built.
  * @param row - The row.
- * @param input - The rows' fields, the live translations, the values and the language.
+ * @param input - The rows' models, the live translations, the translations to put live and the language.
  */
 const pushRowWrite = (
-  result: TranslationWrites,
+  batch: TranslationBatch,
   row: RowReference,
-  { rowFields, live, writes, locale }: TranslationWritesInput
+  { rowModels, live, translations, locale }: TranslationBatchInput
 ): void => {
-  const fields = rowFields[row.id]
-  const values = writes[row.id]
+  const model = rowModels[row.id]
+  const values = translations[row.id]
 
-  if (!values || !fields) {
+  if (!values || !model) {
     return
   }
 
+  const { fields } = model
   const current: LiveTranslation | undefined = live[row.id]
   const stored = formatStoredValues(values, fields)
-  const translations = pickFilledValues({ ...current?.translations, ...stored })
-  const filled = Object.keys(translations).length > 0
+  const nextValues = pickFilledTranslations({
+    ...current?.translations,
+    ...stored,
+  })
+  const filled = Object.keys(nextValues).length > 0
 
   if (!current && filled) {
-    result.create.push({
+    batch.create.push({
       reference_id: row.id,
       reference: row.reference,
       locale_code: locale,
-      translations,
+      translations: nextValues,
     })
-  } else if (current && !filled) {
-    result.delete.push(current.id)
-  } else if (current && !isSameTranslation(translations, current, fields)) {
-    result.update.push({ id: current.id, translations })
+    return
+  }
+
+  if (current && !filled) {
+    batch.delete.push(current.id)
+    return
+  }
+
+  if (current && !isSameTranslation(nextValues, current, fields)) {
+    batch.update.push({ id: current.id, translations: nextValues })
   }
 }
 
@@ -148,12 +161,12 @@ const formatStoredValue = (field: RegistryField, value: unknown): unknown =>
 
 /**
  * Keeps the values of a translation that are not empty, as the store answers the base value for an empty
- * one.
+ * one. A `richtext` value is already its document's JSON, or `null` without text.
  *
  * @param translations - The translation's values.
  * @returns The values that are not empty.
  */
-const pickFilledValues = (
+const pickFilledTranslations = (
   translations: Record<string, unknown>
 ): Record<string, unknown> =>
   Object.fromEntries(

@@ -27,9 +27,7 @@ export const addModelRules = (
   fields: AnyField[],
   { mode, beforeFill, partial, checked, skipUnchecked, schemas }: FieldRules
 ): ObjectSchema => {
-  const modelRules = listModeSchemas(mode, schemas?.model).filter(
-    (rule) => rule !== undefined
-  )
+  const modelRules = listModeSchemas(mode, schemas?.model)
   /**
    * Tells whether an issue's first path key names one of the fields, so the issue goes to that field.
    *

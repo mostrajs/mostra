@@ -1,5 +1,5 @@
-import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
+import { formatGeneratedMethodName } from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { DocumentWrite, RowIds } from "../../../lib/document"
@@ -46,7 +46,7 @@ export const createCmsDocumentContentStep = createStep(
 
     for (const [index, { key, rows }] of input.create.entries()) {
       try {
-        await service[`create${pluralize(key)}`](rows)
+        await service[formatGeneratedMethodName("create", key)](rows)
       } catch (error) {
         if (index === 0) {
           throw error
@@ -74,7 +74,7 @@ export const createCmsDocumentContentStep = createStep(
     const service = container.resolve<Record<string, Write>>(module)
 
     for (const { key, ids } of [...createdIds].reverse()) {
-      await service[`delete${pluralize(key)}`](ids)
+      await service[formatGeneratedMethodName("delete", key)](ids)
     }
   }
 )

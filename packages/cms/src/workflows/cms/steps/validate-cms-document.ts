@@ -13,18 +13,20 @@ import {
   listDocumentBlocks,
   pickKeys,
   isStoredBlock,
+  isPublishedRow,
   type DocumentShape,
   type PlacedBlock,
   type DocumentError,
   type DocumentSchemaMode,
   type SubmittedBlock,
   type MediaRead,
+  type RelatedDocuments,
 } from "../../../lib/document"
+import { isAllowedInArea } from "../../../lib/area"
 import { isRichTextField } from "../../../lib/field"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { RegistryCollection } from "../../../lib/collection"
-import type { RelatedDocuments } from "../types/related-documents"
 import type { TakenValues } from "../types/taken-values"
 
 export type ValidateCmsDocumentInput = {
@@ -119,17 +121,8 @@ const prepareMode = (
     return mode
   }
 
-  return !drafts || stored?.mostra_status === "published" ? "publish" : "shape"
+  return !drafts || isPublishedRow(stored) ? "publish" : "shape"
 }
-
-/**
- * Tells whether a block's area allows its type.
- *
- * @param placed - The block with its place.
- * @returns Whether it does.
- */
-const isAllowedInArea = ({ block, area }: PlacedBlock): boolean =>
-  area.blocks.includes(block.mostra_block_type as string)
 
 /**
  * Tells whether two blocks have the same place: the area of the same name, in the document itself or in the
@@ -181,7 +174,8 @@ const findStaleBlockErrors = (
 
   const staleBlocks = listDocumentBlocks(shape, document).filter(
     (placed) =>
-      !isAllowedInArea(placed) && !isStoredInPlace(placed, storedBlocks)
+      !isAllowedInArea(placed.area, placed.block.mostra_block_type as string) &&
+      !isStoredInPlace(placed, storedBlocks)
   )
 
   return staleBlocks.map(({ path }) => ({

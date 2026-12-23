@@ -1,4 +1,5 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
+import type { DocumentStatus } from "../../../lib/document"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { CmsVersionRecord } from "../types/version-record"
@@ -24,7 +25,7 @@ export type ListCmsVersionsInput = VersionStream & {
   /** Only the latest version, or only the others. */
   latest?: boolean
   /** Only the drafts, or only the published versions. */
-  status?: "draft" | "published"
+  status?: DocumentStatus
   /** Read the snapshots too; left out, a list stays light. */
   with_snapshot?: boolean
   /** A page of versions; every version when left out. */

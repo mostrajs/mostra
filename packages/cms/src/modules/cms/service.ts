@@ -11,6 +11,7 @@ import type { CmsModuleOptions } from "./types/module-options"
 import type { CmsVersionChangeType } from "./types/version-change-type"
 import type { Config } from "../../lib/config"
 import type { RegistryCollection } from "../../lib/collection"
+import type { DocumentStatus } from "../../lib/document"
 import type { AbstractMediaProvider } from "../../lib/media-provider"
 import type { Registry } from "../../lib/registry"
 
@@ -29,7 +30,7 @@ export type CreateCmsVersionInput = {
   locale: string | null
   /** The whole document as a write body. */
   snapshot: Record<string, unknown>
-  status: "draft" | "published"
+  status: DocumentStatus
   /** The fields whose value differs from the previous version. */
   changed_fields: string[]
   /** In a language's draft, the fields the draft changed since it began; empty when left out. */

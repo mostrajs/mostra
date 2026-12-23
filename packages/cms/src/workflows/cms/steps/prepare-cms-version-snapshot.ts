@@ -4,20 +4,20 @@ import {
 } from "@medusajs/framework/utils"
 import type { Logger } from "@medusajs/framework/types"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import type { RegistryArea } from "../../../lib/area"
+import { isAllowedInArea, type RegistryArea } from "../../../lib/area"
 import {
   buildDocumentShape,
   mapDocumentBlocks,
-  normalizeRichText,
+  normalizeFieldValue,
   type SubmittedBlock,
 } from "../../../lib/document"
 import type { RegistryCollection } from "../../../lib/collection"
-import { type RegistryField, isRichTextField } from "../../../lib/field"
+import type { RegistryField } from "../../../lib/field"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
 import type { Registry } from "../../../lib/registry"
-import type { CmsVersionSnapshot } from "../types/version-snapshot"
+import type { PrepareCmsVersionSnapshotOutput } from "../types/version-snapshot"
 
 export type PrepareCmsVersionSnapshotInput = {
   /** The collection's slug. */
@@ -57,10 +57,7 @@ const normalizeStoredValue = (value: unknown): unknown =>
 const normalizeSnapshotValue = (
   field: RegistryField,
   value: unknown
-): unknown =>
-  normalizeStoredValue(
-    isRichTextField(field) ? normalizeRichText(value) : value
-  )
+): unknown => normalizeStoredValue(normalizeFieldValue(field, value))
 
 /**
  * Picks the values of the fields a document or a block has, each as a version stores it.
@@ -102,7 +99,7 @@ const buildBlockSnapshot = (
     id === undefined ? { mostra_block_type } : { id, mostra_block_type }
   const type = registry.blocks[mostra_block_type]
 
-  if (!type || !area.blocks.includes(mostra_block_type)) {
+  if (!type || !isAllowedInArea(area, mostra_block_type)) {
     return identity
   }
 
@@ -212,7 +209,7 @@ export const prepareCmsVersionSnapshotStep = createStep(
       (block, { path, area }) => {
         if (
           input.restored &&
-          !area.blocks.includes(block.mostra_block_type as string)
+          !isAllowedInArea(area, block.mostra_block_type as string)
         ) {
           leftOutBlocks.push(`${path} (${block.mostra_block_type})`)
           return null
@@ -238,7 +235,7 @@ export const prepareCmsVersionSnapshotStep = createStep(
       )
     }
 
-    return new StepResponse<CmsVersionSnapshot>({
+    return new StepResponse<PrepareCmsVersionSnapshotOutput>({
       snapshot,
       changed_fields: input.previous
         ? listChangedNames(registry, collection, snapshot, input.previous)

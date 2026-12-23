@@ -1,5 +1,6 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
+import { isPublishedRow } from "../../../lib/document"
 import type { DocumentRow } from "../types/document"
 import type { CmsVersionStamp } from "../types/version-record"
 
@@ -19,7 +20,7 @@ export type ValidateCmsPublishInput = {
 export const validateCmsPublishStep = createStep(
   "validate-cms-publish",
   async (input: ValidateCmsPublishInput) => {
-    const isPublished = input.stored.mostra_status === "published"
+    const isPublished = isPublishedRow(input.stored)
     const hasDraft = input.latest?.status === "draft"
 
     if (isPublished && !hasDraft) {

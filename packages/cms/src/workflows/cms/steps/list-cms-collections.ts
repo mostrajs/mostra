@@ -1,4 +1,3 @@
-import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import {
   listReachableBlocks,
@@ -9,7 +8,9 @@ import type {
   ClientCollection,
   RegistryCollection,
 } from "../../../lib/collection"
+import type { ReferenceFields } from "../../../lib/document"
 import { prepareLiveFields } from "../../../lib/field"
+import { formatGeneratedMethodName } from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { ClientText } from "../../../lib/config"
@@ -19,7 +20,7 @@ import { prepareTranslatableFields } from "../utils/prepare-translatable-fields"
 
 export type ListCmsCollectionsInput = {
   /** The fields Medusa's translation settings list per model reference. */
-  translatable_fields: Record<string, string[]>
+  translatable_fields: ReferenceFields
 }
 
 type ListAndCount = (
@@ -40,7 +41,7 @@ type ListAndCount = (
 const buildClientBlock = (
   { key, slug, idPrefix, labels, fields, areas, admin }: RegistryBlock,
   drafts: boolean,
-  translatableFields: Record<string, string[]>
+  translatableFields: ReferenceFields
 ): ClientBlock<ClientText> => {
   const markedFields = prepareTranslatableFields(
     key,
@@ -85,7 +86,7 @@ const buildClientCollection = (
     validationScopes,
   }: RegistryCollection,
   { blocks, maxDepth }: Registry,
-  translatableFields: Record<string, string[]>
+  translatableFields: ReferenceFields
 ): ClientCollection<ClientText> => {
   const markedFields = prepareTranslatableFields(
     key,
@@ -126,10 +127,9 @@ const countDocuments = async (
   service: Record<string, ListAndCount>,
   key: string
 ): Promise<number> => {
-  const [, count] = await service[`listAndCount${pluralize(key)}`](
-    {},
-    { take: 1, select: ["id"] }
-  )
+  const [, count] = await service[
+    formatGeneratedMethodName("listAndCount", key)
+  ]({}, { take: 1, select: ["id"] })
 
   return count
 }

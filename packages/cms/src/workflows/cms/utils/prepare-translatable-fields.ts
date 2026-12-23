@@ -1,3 +1,4 @@
+import type { ReferenceFields } from "../../../lib/document"
 import { formatTranslationReference } from "../../../lib/model"
 
 /**
@@ -15,7 +16,7 @@ export const prepareTranslatableFields = <
 >(
   key: string,
   fields: TField[],
-  settings: Record<string, string[]>
+  settings: ReferenceFields
 ): TField[] => {
   const activeFields = settings[formatTranslationReference(key)] ?? []
 

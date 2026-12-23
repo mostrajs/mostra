@@ -11,9 +11,9 @@ import { getCmsVersionLimitStep } from "../steps/get-cms-version-limit"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsOldVersionsStep } from "../steps/prepare-cms-old-versions"
 import { prepareCmsVersionSnapshotStep } from "../steps/prepare-cms-version-snapshot"
-import type { CmsVersionSnapshot } from "../types/version-snapshot"
+import type { PrepareCmsVersionSnapshotOutput } from "../types/version-snapshot"
 import { buildTranslationSnapshot } from "../utils/build-translation-snapshot"
-import { buildDraftFields } from "../../../lib/document"
+import { buildDraftFields, type DocumentStatus } from "../../../lib/document"
 
 export type CreateCmsDocumentVersionInput = {
   /** The collection's slug. */
@@ -25,7 +25,7 @@ export type CreateCmsDocumentVersionInput = {
   document: Record<string, unknown>
   /** What it is compared with for its changed fields: the latest snapshot, or the stored row. */
   previous: Record<string, unknown> | null
-  status: "draft" | "published"
+  status: DocumentStatus
   change_type: CmsVersionChangeType
   /** The admin user who made the change. */
   actor_id: string
@@ -100,7 +100,7 @@ export const createCmsDocumentVersionWorkflow = createWorkflow(
     const prepared = transform(
       { baseSnapshot, localeSnapshot },
       ({ baseSnapshot, localeSnapshot }) =>
-        (baseSnapshot ?? localeSnapshot) as CmsVersionSnapshot
+        (baseSnapshot ?? localeSnapshot) as PrepareCmsVersionSnapshotOutput
     )
     const version = createCmsVersionStep(
       transform(

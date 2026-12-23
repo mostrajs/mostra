@@ -1,6 +1,6 @@
-import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { addFieldDefaults } from "../../../lib/field"
+import { formatGeneratedMethodName } from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { RegistryCollection } from "../../../lib/collection"
@@ -102,7 +102,9 @@ export const listCmsTakenValuesStep = createStep(
       filters.id = { $ne: input.id }
     }
 
-    const rows = await service[`list${pluralize(collection.key)}`](filters, {
+    const rows = await service[
+      formatGeneratedMethodName("list", collection.key)
+    ](filters, {
       select: collection.unique,
     })
 

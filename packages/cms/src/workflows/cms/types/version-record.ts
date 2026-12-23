@@ -1,3 +1,4 @@
+import type { DocumentStatus } from "../../../lib/document"
 import type { CmsVersionChangeType } from "../../../modules/cms/types/version-change-type"
 /** A version as the workflows read it; `snapshot` only when asked for. */
 export type CmsVersionRecord = {
@@ -7,7 +8,7 @@ export type CmsVersionRecord = {
   /** Its stream: `null` for the base values, or a language's code. */
   locale: string | null
   version: number
-  status: "draft" | "published"
+  status: DocumentStatus
   change_type: CmsVersionChangeType
   restored_from: number | null
   latest: boolean

@@ -2,6 +2,7 @@ export { DocumentEvents } from "./document"
 export type {
   DocumentCreatedEventData,
   DocumentDeletedEventData,
+  DocumentStatus,
   DocumentUpdateAction,
   DocumentUpdatedEventData,
 } from "./document"

@@ -1,6 +1,10 @@
 import { generateEntityId } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { prepareDocumentWrite, type DocumentWrite } from "../../../lib/document"
+import {
+  isPublishedRow,
+  prepareDocumentWrite,
+  type DocumentWrite,
+} from "../../../lib/document"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { PreparedDocument } from "../types/prepared-document"
@@ -37,8 +41,7 @@ export const prepareCmsWriteStep = createStep(
     const documentId = input.stored
       ? (input.stored.id as string)
       : generateEntityId(undefined, collection.idPrefix)
-    const publishes =
-      !collection.drafts && input.stored?.mostra_status !== "published"
+    const publishes = !collection.drafts && !isPublishedRow(input.stored)
     const now = new Date()
     const values = { ...input.document.values }
 

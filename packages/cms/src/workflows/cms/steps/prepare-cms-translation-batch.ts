@@ -1,46 +1,47 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import {
-  buildTranslationWrites,
+  buildTranslationBatch,
   type DocumentTranslations,
   type LiveTranslations,
-  buildRowFields,
+  buildRowModels,
   type RowReference,
-  type TranslationWrites,
+  type TranslationBatch,
 } from "../../../lib/document"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 
-export type PrepareCmsTranslationWritesInput = {
+export type PrepareCmsTranslationBatchInput = {
   /** The collection's slug. */
   collection: string
   /** The document's rows. */
   rows: RowReference[]
   /** The live translations of the rows in the language. */
   live: LiveTranslations
-  /** The values to write, keyed by row id, then by field; an empty value clears the field. */
-  writes: DocumentTranslations
+  /** The translations to put live, keyed by row id, then by field; an empty value clears the field. */
+  translations: DocumentTranslations
   /** The language, as Medusa spells it. */
   locale: string
 }
 
 /**
- * Decides the writes of `batchTranslationsWorkflow` that put values into a language's live translations,
- * by field over what is live, as `buildTranslationWrites` describes.
+ * Decides the batch of `batchTranslationsWorkflow` that puts translations into a language's live ones,
+ * by field over what is live, as `buildTranslationBatch` describes.
  */
-export const prepareCmsTranslationWritesStep = createStep(
-  "prepare-cms-translation-writes",
-  async (input: PrepareCmsTranslationWritesInput, { container }) => {
+export const prepareCmsTranslationBatchStep = createStep(
+  "prepare-cms-translation-batch",
+  async (input: PrepareCmsTranslationBatchInput, { container }) => {
     const { registry, collection } = await container
       .resolve<CmsModuleService>(CMS_MODULE)
       .getCollection(input.collection)
-    const writes = buildTranslationWrites({
+    const rowModels = buildRowModels(registry, collection, input.rows)
+    const batch = buildTranslationBatch({
       rows: input.rows,
-      rowFields: buildRowFields(registry, collection, input.rows),
+      rowModels,
       live: input.live,
-      writes: input.writes,
+      translations: input.translations,
       locale: input.locale,
     })
 
-    return new StepResponse<TranslationWrites>(writes)
+    return new StepResponse<TranslationBatch>(batch)
   }
 )

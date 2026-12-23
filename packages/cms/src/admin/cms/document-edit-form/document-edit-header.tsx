@@ -2,6 +2,7 @@ import { Button, Heading, Text } from "@medusajs/ui"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import { useIsDocumentBusy } from "../../hooks/use-is-document-busy"
 import type { ClientCollection } from "../../../lib/collection/admin-shared"
+import { isPublishedRow } from "../../../lib/document/admin-shared"
 import { DocumentActionMenu } from "../document-action-menu"
 import type { AdminDocument } from "../../../workflows/cms/types/admin-document"
 
@@ -45,7 +46,7 @@ export const DocumentEditHeader = ({
 }: DocumentEditHeaderProps) => {
   const { t } = useAdminTranslation()
   const isBusy = useIsDocumentBusy()
-  const published = document?.mostra_status === "published"
+  const published = isPublishedRow(document)
   const savesDraft = collection.drafts && published
   const title = collection.admin.useAsTitle
     ? content[collection.admin.useAsTitle]

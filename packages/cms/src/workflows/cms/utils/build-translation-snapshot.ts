@@ -2,7 +2,7 @@ import {
   type DocumentTranslations,
   listChangedTranslations,
 } from "../../../lib/document"
-import type { CmsVersionSnapshot } from "../types/version-snapshot"
+import type { PrepareCmsVersionSnapshotOutput } from "../types/version-snapshot"
 
 /**
  * Builds what a language's version stores: its translations as they come, already normalized, and the
@@ -16,7 +16,7 @@ import type { CmsVersionSnapshot } from "../types/version-snapshot"
 export const buildTranslationSnapshot = (
   document: Record<string, unknown>,
   previous: Record<string, unknown> | null
-): CmsVersionSnapshot => {
+): PrepareCmsVersionSnapshotOutput => {
   const snapshot = document as DocumentTranslations
 
   return {

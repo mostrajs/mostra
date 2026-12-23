@@ -1,10 +1,9 @@
-import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryField } from "../../../lib/field"
+import { formatGeneratedMethodName } from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import { listHeldIds } from "../../../lib/document"
-import type { RelatedDocuments } from "../types/related-documents"
+import { listHeldIds, type RelatedDocuments } from "../../../lib/document"
 
 export type ListCmsRelatedDocumentsInput = {
   /** The collection's slug. */
@@ -72,10 +71,9 @@ export const listCmsRelatedDocumentsStep = createStep(
       targets.map(async (target) => {
         const { collection: targetCollection } = await cms.getCollection(target)
         const ids = listTargetIds(relations, target)
-        const rows = await service[`list${pluralize(targetCollection.key)}`](
-          { id: ids },
-          { select: ["id"] }
-        )
+        const rows = await service[
+          formatGeneratedMethodName("list", targetCollection.key)
+        ]({ id: ids }, { select: ["id"] })
 
         const rowIds = rows.map(({ id }) => id)
 

@@ -19,7 +19,7 @@ import { listCmsTranslationsStep } from "../steps/list-cms-translations"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsDocumentRowsStep } from "../steps/prepare-cms-document-rows"
 import { prepareCmsTranslationsStep } from "../steps/prepare-cms-translations"
-import { prepareCmsTranslationWritesStep } from "../steps/prepare-cms-translation-writes"
+import { prepareCmsTranslationBatchStep } from "../steps/prepare-cms-translation-batch"
 import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
 import { validateCmsHiddenTranslationsStep } from "../steps/validate-cms-hidden-translations"
 import { validateCmsLocaleStep } from "../steps/validate-cms-locale"
@@ -74,9 +74,9 @@ export type UpdateCmsDocumentLocaleInput = {
  *   10. when("record-cms-locale-draft"), with drafts: prepareCmsTranslationsStep, which lays the save
  *       over the draft's start -> createCmsDocumentVersionWorkflow, which records the draft version. The
  *       answer shows the draft as recorded
- *   11. when("write-cms-locale-live"), without drafts: prepareCmsTranslationWritesStep, which decides the
- *       writes over the live translations -> validateCmsHiddenTranslationsStep, which refuses writes
- *       that would erase values Medusa's settings hide -> batchTranslationsWorkflow, which writes them
+ *   11. when("write-cms-locale-live"), without drafts: prepareCmsTranslationBatchStep, which decides the
+ *       batch over the live translations -> validateCmsHiddenTranslationsStep, which refuses a batch
+ *       that would erase values Medusa's settings hide -> batchTranslationsWorkflow, which writes it
  *       -> clearCmsCacheStep, which clears the cached reads in every language -> listCmsTranslationsStep,
  *       which reads them back -> prepareCmsTranslationsStep, which normalizes them for the answer
  *
@@ -199,24 +199,24 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
       { options },
       ({ options }) => !options.drafts
     ).then(() => {
-      const writes = prepareCmsTranslationWritesStep({
+      const batch = prepareCmsTranslationBatchStep({
         collection: request.collection,
         rows,
         live,
-        writes: translations,
+        translations,
         locale: request.locale,
       })
 
       validateCmsHiddenTranslationsStep({
         rows,
         live,
-        writes,
+        batch,
         hidden_fields: transform(
           { localization },
           ({ localization }) => localization.hidden_fields
         ),
       })
-      batchTranslationsWorkflow.runAsStep({ input: writes })
+      batchTranslationsWorkflow.runAsStep({ input: batch })
       clearCmsCacheStep({ tags: [TRANSLATION_LIST_CACHE_TAG] })
 
       const current = listCmsTranslationsStep({

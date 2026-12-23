@@ -1,3 +1,4 @@
+import type { DocumentStatus } from "../../../../lib/document"
 import type { CmsVersionRecord } from "../../types/version-record"
 import { listDraftFields } from "../list-draft-fields"
 
@@ -7,7 +8,7 @@ import { listDraftFields } from "../list-draft-fields"
  * @param status - Its status.
  * @returns The version.
  */
-const buildVersion = (status: "draft" | "published"): CmsVersionRecord => ({
+const buildVersion = (status: DocumentStatus): CmsVersionRecord => ({
   id: "cmsver_1",
   collection: "post",
   document_id: "tpost_1",

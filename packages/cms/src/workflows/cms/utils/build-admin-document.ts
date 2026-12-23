@@ -1,5 +1,6 @@
 import {
   buildReadDocument,
+  isPublishedRow,
   mapDocumentBlocks,
   type ReadPlacement,
   type MediaRead,
@@ -23,7 +24,7 @@ import { buildAdminLatestVersion } from "./build-admin-latest-version"
 export const hasUnpublishedChanges = (
   row: DocumentRow,
   latest?: Pick<CmsVersionRecord, "status"> | null
-): boolean => row.mostra_status === "published" && latest?.status === "draft"
+): boolean => isPublishedRow(row) && latest?.status === "draft"
 
 /**
  * Describes a document for the Admin's table: its row, whether a draft waits to be published, and the
@@ -52,10 +53,9 @@ export const buildAdminListedDocument = (
   return {
     ...document,
     mostra_has_unpublished_changes: hasUnpublishedChanges(document, latest),
-    mostra_published_version:
-      document.mostra_status === "published"
-        ? (published?.version ?? null)
-        : null,
+    mostra_published_version: isPublishedRow(document)
+      ? (published?.version ?? null)
+      : null,
   }
 }
 

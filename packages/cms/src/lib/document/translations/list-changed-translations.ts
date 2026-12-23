@@ -1,5 +1,6 @@
 import { deepEqualObj } from "@medusajs/framework/utils"
 import type { DocumentTranslations } from "../admin-shared/types/document-translations"
+import { formatDraftField } from "./utils/draft-field"
 
 /**
  * Names the fields whose translation differs between two states of a language, as `<row id>.<field>`.
@@ -13,18 +14,18 @@ export const listChangedTranslations = (
   snapshot: DocumentTranslations,
   previous: DocumentTranslations
 ): string[] =>
-  listRowIds(snapshot, previous).flatMap((rowId) =>
+  listTranslatedRowIds(snapshot, previous).flatMap((rowId) =>
     listChangedRowFields(rowId, snapshot[rowId] ?? {}, previous[rowId] ?? {})
   )
 
 /**
- * Lists the ids of the rows either state holds, once each.
+ * Lists the ids of the rows either state of a language translates, once each.
  *
  * @param snapshot - The new state.
  * @param previous - The state it is compared with.
  * @returns The row ids.
  */
-const listRowIds = (
+const listTranslatedRowIds = (
   snapshot: DocumentTranslations,
   previous: DocumentTranslations
 ): string[] => [
@@ -54,5 +55,5 @@ const listChangedRowFields = (
       (name) =>
         !deepEqualObj(values[name] ?? null, previousValues[name] ?? null)
     )
-    .map((name) => `${rowId}.${name}`)
+    .map((name) => formatDraftField(rowId, name))
 }

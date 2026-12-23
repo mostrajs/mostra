@@ -14,13 +14,14 @@ import {
   buildStoreReadFields,
   buildStoreSelection,
   hasSelectedAreas,
+  type DocumentStatus,
 } from "../../../lib/document"
 import { formatEntityName } from "../../../lib/model"
 import { isRichTextField } from "../../../lib/field"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { Registry } from "../../../lib/registry"
-import type { DocumentStatus, DocumentRow } from "../types/document"
+import type { DocumentRow } from "../types/document"
 import { buildDocumentGraphOptions } from "../utils/build-document-graph-options"
 
 export type ListCmsDocumentsInput = {

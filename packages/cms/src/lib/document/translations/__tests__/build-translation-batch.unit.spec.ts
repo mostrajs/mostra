@@ -1,7 +1,7 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
-import { buildTranslationWrites } from "../build-translation-writes"
-import { buildRowFields } from "../build-row-fields"
+import { buildTranslationBatch } from "../build-translation-batch"
+import { buildRowModels } from "../build-row-models"
 
 const DOCUMENT = {
   root: {
@@ -12,24 +12,24 @@ const DOCUMENT = {
   },
 }
 
-describe("buildTranslationWrites", () => {
+describe("buildTranslationBatch", () => {
   const registry = prepareRegistry(buildTestConfig())
   const rows = [
     { id: "tpost_1", reference: "test_post" },
     { id: "timgtx_1", reference: "test_image_text" },
   ]
-  const rowFields = buildRowFields(registry, registry.collections.post, rows)
+  const rowModels = buildRowModels(registry, registry.collections.post, rows)
 
   it("creates a translation for a row with none, a rich text stored as its JSON", () => {
-    const writes = buildTranslationWrites({
+    const batch = buildTranslationBatch({
       rows,
-      rowFields,
+      rowModels,
       live: {},
-      writes: { timgtx_1: { body: DOCUMENT } },
+      translations: { timgtx_1: { body: DOCUMENT } },
       locale: "de-DE",
     })
 
-    expect(writes).toEqual({
+    expect(batch).toEqual({
       create: [
         {
           reference_id: "timgtx_1",
@@ -43,21 +43,21 @@ describe("buildTranslationWrites", () => {
     })
   })
 
-  it("updates a live translation by field, keeping the fields the writes leave out", () => {
-    const writes = buildTranslationWrites({
+  it("updates a live translation by field, keeping the fields the translations leave out", () => {
+    const batch = buildTranslationBatch({
       rows,
-      rowFields,
+      rowModels,
       live: {
         tpost_1: {
           id: "trans_1",
           translations: { title: "Suppe", excerpt: "Aus Medusa" },
         },
       },
-      writes: { tpost_1: { title: "Eintopf" } },
+      translations: { tpost_1: { title: "Eintopf" } },
       locale: "de-DE",
     })
 
-    expect(writes.update).toEqual([
+    expect(batch.update).toEqual([
       {
         id: "trans_1",
         translations: { title: "Eintopf", excerpt: "Aus Medusa" },
@@ -66,9 +66,9 @@ describe("buildTranslationWrites", () => {
   })
 
   it("deletes a translation left with no field, and writes nothing that would not change", () => {
-    const writes = buildTranslationWrites({
+    const batch = buildTranslationBatch({
       rows,
-      rowFields,
+      rowModels,
       live: {
         tpost_1: { id: "trans_1", translations: { title: "Suppe" } },
         timgtx_1: {
@@ -76,11 +76,11 @@ describe("buildTranslationWrites", () => {
           translations: { body: JSON.stringify(DOCUMENT) },
         },
       },
-      writes: { tpost_1: { title: "" }, timgtx_1: { body: DOCUMENT } },
+      translations: { tpost_1: { title: "" }, timgtx_1: { body: DOCUMENT } },
       locale: "de-DE",
     })
 
-    expect(writes).toEqual({ create: [], update: [], delete: ["trans_1"] })
+    expect(batch).toEqual({ create: [], update: [], delete: ["trans_1"] })
   })
 
   it("writes no rich text whose stored JSON holds the same document with its keys in another order", () => {
@@ -92,31 +92,31 @@ describe("buildTranslationWrites", () => {
         type: "root",
       },
     }
-    const writes = buildTranslationWrites({
+    const batch = buildTranslationBatch({
       rows,
-      rowFields,
+      rowModels,
       live: {
         timgtx_1: {
           id: "trans_2",
           translations: { body: JSON.stringify(reordered) },
         },
       },
-      writes: { timgtx_1: { body: DOCUMENT } },
+      translations: { timgtx_1: { body: DOCUMENT } },
       locale: "de-DE",
     })
 
-    expect(writes).toEqual({ create: [], update: [], delete: [] })
+    expect(batch).toEqual({ create: [], update: [], delete: [] })
   })
 
   it("drops a row that is not the document's", () => {
-    const writes = buildTranslationWrites({
+    const batch = buildTranslationBatch({
       rows,
-      rowFields,
+      rowModels,
       live: {},
-      writes: { tgone_1: { title: "Weg" } },
+      translations: { tgone_1: { title: "Weg" } },
       locale: "de-DE",
     })
 
-    expect(writes).toEqual({ create: [], update: [], delete: [] })
+    expect(batch).toEqual({ create: [], update: [], delete: [] })
   })
 })

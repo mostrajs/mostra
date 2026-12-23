@@ -2,7 +2,7 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import {
   type DocumentTranslations,
   type LiveTranslations,
-  buildRowFields,
+  buildRowModels,
   buildDraftTranslations,
   normalizeTranslations,
   type RowReference,
@@ -43,14 +43,14 @@ export const prepareCmsTranslationsStep = createStep(
     const { registry, collection } = await container
       .resolve<CmsModuleService>(CMS_MODULE)
       .getCollection(input.collection)
-    const rowFields = buildRowFields(registry, collection, input.rows)
+    const rowModels = buildRowModels(registry, collection, input.rows)
     const start = normalizeTranslations(
       input.draft ?? buildLiveValues(input.live),
-      rowFields
+      rowModels
     )
     const translations = normalizeTranslations(
       buildDraftTranslations(start, input.submitted ?? {}),
-      rowFields
+      rowModels
     )
 
     return new StepResponse<CmsPreparedTranslations>({ start, translations })

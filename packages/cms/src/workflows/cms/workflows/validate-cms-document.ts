@@ -15,7 +15,7 @@ import { listCmsRelatedDocumentsStep } from "../steps/list-cms-related-documents
 import { validateCmsDocumentStep } from "../steps/validate-cms-document"
 import { buildPreparedContent } from "../utils/build-prepared-content"
 import type { TakenValues } from "../types/taken-values"
-import { buildEditedDocument } from "../../../lib/document"
+import { buildEditedDocument, isSavedToRow } from "../../../lib/document"
 
 export type ValidateCmsDocumentWorkflowInput = {
   /** The collection's slug. */
@@ -101,8 +101,7 @@ export const validateCmsDocumentWorkflow = createWorkflow(
     const listedTaken = when(
       "check-cms-taken-values",
       { row, options },
-      ({ row, options }) =>
-        !options.drafts || row?.mostra_status !== "published"
+      ({ row, options }) => isSavedToRow(options.drafts, row)
     ).then(() => {
       // An empty slug is built from the source the document will have, sent or stored.
       const current = transform({ input, stored }, ({ input, stored }) => ({

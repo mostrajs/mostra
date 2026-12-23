@@ -1,6 +1,7 @@
 export * from "./admin-shared"
 export * from "./describe-model"
 export * from "./format-entity-name"
+export * from "./format-generated-method-name"
 export * from "./format-translation-reference"
 export * from "./validate-column-names"
 export * from "./validate-column-types"

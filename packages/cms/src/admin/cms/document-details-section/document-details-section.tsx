@@ -2,6 +2,7 @@ import { SectionRow } from "@medusajs/dashboard/components"
 import { useDate, useUser } from "@medusajs/dashboard/hooks"
 import { Container, Heading } from "@medusajs/ui"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
+import { isPublishedRow } from "../../../lib/document/admin-shared"
 import type { DocumentRow } from "../../../workflows/cms/types/document"
 import type { AdminLatestVersion } from "../../../workflows/cms/types/admin-document"
 
@@ -79,8 +80,7 @@ export const DocumentDetailsSection = ({
           />
         }
       />
-      {document.mostra_status === "published" &&
-      document.mostra_published_at ? (
+      {isPublishedRow(document) && document.mostra_published_at ? (
         <SectionRow
           title={t("documents.details.published")}
           value={getFullDate({

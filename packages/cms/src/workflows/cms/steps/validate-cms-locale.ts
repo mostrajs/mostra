@@ -1,5 +1,6 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
+import type { ReferenceFields } from "../../../lib/document"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { CmsLocalization } from "../types/localization"
@@ -64,5 +65,5 @@ export const validateCmsLocaleStep = createStep(
  * @param fields - The names of the translatable fields per model reference.
  * @returns Whether one model has one.
  */
-const hasTranslatableField = (fields: Record<string, string[]>): boolean =>
+const hasTranslatableField = (fields: ReferenceFields): boolean =>
   Object.values(fields).some((names) => names.length > 0)

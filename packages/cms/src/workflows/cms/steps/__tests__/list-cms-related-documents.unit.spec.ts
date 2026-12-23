@@ -6,7 +6,7 @@ import {
   type ListCmsRelatedDocumentsInput,
   listCmsRelatedDocumentsStep,
 } from "../list-cms-related-documents"
-import type { RelatedDocuments } from "../../types/related-documents"
+import type { RelatedDocuments } from "../../../../lib/document"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")

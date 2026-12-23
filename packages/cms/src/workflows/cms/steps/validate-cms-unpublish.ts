@@ -1,5 +1,6 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
+import { isPublishedRow } from "../../../lib/document"
 import type { DocumentRow } from "../types/document"
 
 export type ValidateCmsUnpublishInput = {
@@ -15,7 +16,7 @@ export type ValidateCmsUnpublishInput = {
 export const validateCmsUnpublishStep = createStep(
   "validate-cms-unpublish",
   async (input: ValidateCmsUnpublishInput) => {
-    if (input.stored.mostra_status !== "published") {
+    if (!isPublishedRow(input.stored)) {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
         `Document "${input.stored.id}" is not published`

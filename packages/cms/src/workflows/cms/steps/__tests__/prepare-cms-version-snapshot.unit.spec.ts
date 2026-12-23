@@ -7,7 +7,7 @@ import {
   prepareCmsVersionSnapshotStep,
 } from "../prepare-cms-version-snapshot"
 import type { Config } from "../../../../lib/config/types/config"
-import type { CmsVersionSnapshot } from "../../types/version-snapshot"
+import type { PrepareCmsVersionSnapshotOutput } from "../../types/version-snapshot"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -59,7 +59,7 @@ const runStep = async (
   const invoke = prepareCmsVersionSnapshotStep as unknown as (
     stepInput: PrepareCmsVersionSnapshotInput,
     context: { container: typeof container }
-  ) => Promise<{ output: CmsVersionSnapshot }>
+  ) => Promise<{ output: PrepareCmsVersionSnapshotOutput }>
 
   const { output } = await invoke(
     { collection: "post", ...input },

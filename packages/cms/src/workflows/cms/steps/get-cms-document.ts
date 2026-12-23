@@ -6,6 +6,7 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryCollection } from "../../../lib/collection"
 import {
   buildDocumentAreas,
+  formatAreaBlockPath,
   prepareManyToManyRead,
   buildStoreReadContext,
   buildStoreReadFields,
@@ -14,13 +15,14 @@ import {
   listStoredBlocks,
   listAreaRows,
   type DocumentAreaRow,
+  type DocumentStatus,
 } from "../../../lib/document"
 import { formatEntityName } from "../../../lib/model"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { Registry } from "../../../lib/registry"
-import type { DocumentRow, DocumentStatus } from "../types/document"
+import type { DocumentRow } from "../types/document"
 import { buildDocumentGraphOptions } from "../utils/build-document-graph-options"
 
 export type GetCmsDocumentInput = {
@@ -145,8 +147,8 @@ const listAllFields = (
     "*",
     ...relationFields,
     "mostra_areas.*",
-    ...Object.values(registry.blocks).map(
-      ({ relation }) => `mostra_areas.${relation}.*`
+    ...Object.values(registry.blocks).map(({ relation }) =>
+      formatAreaBlockPath(relation, "*")
     ),
   ]
 }

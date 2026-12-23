@@ -1,6 +1,6 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
-import { buildRowFields } from "../build-row-fields"
+import { buildRowModels } from "../build-row-models"
 import { normalizeTranslations } from "../normalize-translations"
 
 const DOCUMENT = {
@@ -14,7 +14,7 @@ const DOCUMENT = {
 
 describe("normalizeTranslations", () => {
   const registry = prepareRegistry(buildTestConfig())
-  const rowFields = buildRowFields(registry, registry.collections.post, [
+  const rowModels = buildRowModels(registry, registry.collections.post, [
     { id: "tpost_1", reference: "test_post" },
     { id: "timgtx_1", reference: "test_image_text" },
   ])
@@ -25,7 +25,7 @@ describe("normalizeTranslations", () => {
       timgtx_1: { body: JSON.stringify(DOCUMENT) },
     }
 
-    expect(normalizeTranslations(translations, rowFields)).toEqual({
+    expect(normalizeTranslations(translations, rowModels)).toEqual({
       tpost_1: { title: "Suppe" },
       timgtx_1: { body: DOCUMENT },
     })
@@ -38,6 +38,6 @@ describe("normalizeTranslations", () => {
       tgone_1: { title: "Weg" },
     }
 
-    expect(normalizeTranslations(translations, rowFields)).toEqual({})
+    expect(normalizeTranslations(translations, rowModels)).toEqual({})
   })
 })

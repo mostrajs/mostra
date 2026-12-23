@@ -15,9 +15,9 @@ import { getCmsLocalizationStep } from "../steps/get-cms-localization"
 import { listCmsTranslationsStep } from "../steps/list-cms-translations"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsDocumentRowsStep } from "../steps/prepare-cms-document-rows"
-import { prepareCmsDraftWritesStep } from "../steps/prepare-cms-draft-writes"
+import { prepareCmsDraftChangesStep } from "../steps/prepare-cms-draft-changes"
 import { prepareCmsTranslationsStep } from "../steps/prepare-cms-translations"
-import { prepareCmsTranslationWritesStep } from "../steps/prepare-cms-translation-writes"
+import { prepareCmsTranslationBatchStep } from "../steps/prepare-cms-translation-batch"
 import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
 import { validateCmsHiddenTranslationsStep } from "../steps/validate-cms-hidden-translations"
 import { validateCmsDraftsStep } from "../steps/validate-cms-drafts"
@@ -61,12 +61,12 @@ export type PublishCmsDocumentLocaleInput = {
  *   7. validateCmsLocalePublishStep - refuses a language with no draft
  *   8. prepareCmsDocumentRowsStep - lists the document's rows, the document and its blocks at any depth
  *   9. listCmsTranslationsStep - reads the live translations of the rows in the language
- *   10. prepareCmsDraftWritesStep - picks the fields the draft changed, for rows and fields that remain, in
+ *   10. prepareCmsDraftChangesStep - picks the fields the draft changed, for rows and fields that remain, in
  *       one parallelize() with step 9
  *   11. validateCmsTranslationsStep - refuses a value its field or the host's rules of a publish refuse,
  *       and a translation of an empty original
- *   12. prepareCmsTranslationWritesStep - decides the writes over the live translations
- *   13. validateCmsHiddenTranslationsStep - refuses writes that would erase values Medusa's settings hide
+ *   12. prepareCmsTranslationBatchStep - decides the batch over the live translations
+ *   13. validateCmsHiddenTranslationsStep - refuses a batch that would erase values Medusa's settings hide
  *   14. batchTranslationsWorkflow - writes them
  *   15. clearCmsCacheStep - clears the cached reads in every language
  *   16. listCmsTranslationsStep - reads the translations back
@@ -136,12 +136,12 @@ export const publishCmsDocumentLocaleWorkflow = createWorkflow(
     const referenceIds = transform({ rows }, ({ rows }) =>
       rows.map(({ id }) => id)
     )
-    const [live, draftWrites] = parallelize(
+    const [live, draftChanges] = parallelize(
       listCmsTranslationsStep({
         reference_ids: referenceIds,
         locale: request.locale,
       }),
-      prepareCmsDraftWritesStep({
+      prepareCmsDraftChangesStep({
         collection: request.collection,
         rows,
         latest,
@@ -153,29 +153,29 @@ export const publishCmsDocumentLocaleWorkflow = createWorkflow(
       collection: request.collection,
       document,
       rows,
-      translations: draftWrites,
+      translations: draftChanges,
       localization,
       mode: "publish",
     })
 
-    const writes = prepareCmsTranslationWritesStep({
+    const batch = prepareCmsTranslationBatchStep({
       collection: request.collection,
       rows,
       live,
-      writes: draftWrites,
+      translations: draftChanges,
       locale: request.locale,
     })
 
     validateCmsHiddenTranslationsStep({
       rows,
       live,
-      writes,
+      batch,
       hidden_fields: transform(
         { localization },
         ({ localization }) => localization.hidden_fields
       ),
     })
-    batchTranslationsWorkflow.runAsStep({ input: writes })
+    batchTranslationsWorkflow.runAsStep({ input: batch })
     clearCmsCacheStep({ tags: [TRANSLATION_LIST_CACHE_TAG] })
 
     const written = listCmsTranslationsStep({

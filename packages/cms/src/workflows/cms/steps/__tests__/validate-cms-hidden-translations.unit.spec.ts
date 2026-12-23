@@ -1,5 +1,5 @@
 import { MedusaError } from "@medusajs/framework/utils"
-import type { TranslationWrites } from "../../../../lib/document"
+import type { TranslationBatch } from "../../../../lib/document"
 import {
   type ValidateCmsHiddenTranslationsInput,
   validateCmsHiddenTranslationsStep,
@@ -15,7 +15,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 })
 
 /** A post with two card blocks, the post and the first card translated. */
-const BASE_INPUT: Omit<ValidateCmsHiddenTranslationsInput, "writes"> = {
+const BASE_INPUT: Omit<ValidateCmsHiddenTranslationsInput, "batch"> = {
   rows: [
     { id: "tpost_1", reference: "test_post" },
     { id: "tcard_1", reference: "test_card" },
@@ -29,14 +29,14 @@ const BASE_INPUT: Omit<ValidateCmsHiddenTranslationsInput, "writes"> = {
 }
 
 /**
- * Runs the step on the post with the given writes.
+ * Runs the step on the post with the given batch.
  *
- * @param writes - What differs from writes that touch nothing.
+ * @param batch - What differs from a batch that touches nothing.
  * @param hiddenFields - The hidden fields, the card's subtitle by default.
  * @returns The step's promise.
  */
 const runStep = (
-  writes: Partial<TranslationWrites>,
+  batch: Partial<TranslationBatch>,
   hiddenFields = BASE_INPUT.hidden_fields
 ) => {
   const invoke = validateCmsHiddenTranslationsStep as unknown as (
@@ -46,7 +46,7 @@ const runStep = (
   return invoke({
     ...BASE_INPUT,
     hidden_fields: hiddenFields,
-    writes: { create: [], update: [], delete: [], ...writes },
+    batch: { create: [], update: [], delete: [], ...batch },
   })
 }
 
@@ -75,8 +75,8 @@ describe("validateCmsHiddenTranslationsStep", () => {
   it.each([
     ["an update", { update: [{ id: "trans_card", translations: {} }] }],
     ["a delete", { delete: ["trans_card"] }],
-  ])("refuses %s of a row whose model hides a field", async (_case, writes) => {
-    await expect(runStep(writes)).rejects.toMatchObject({
+  ])("refuses %s of a row whose model hides a field", async (_case, batch) => {
+    await expect(runStep(batch)).rejects.toMatchObject({
       type: MedusaError.Types.NOT_ALLOWED,
       message:
         "Settings > Translations hides fields this change would erase: test_card (subtitle). Show them there first.",

@@ -23,8 +23,10 @@ import {
 import { normalizeRichText } from "../rich-text/normalize-rich-text"
 import type { DocumentTranslations } from "../admin-shared/types/document-translations"
 import type { RowModel } from "../types/row-model"
+import type { ReferenceFields } from "../types/reference-fields"
 import type { RowReference } from "../types/row-reference"
 import { buildRowModels } from "./build-row-models"
+import { buildRowTranslatableFields } from "./build-row-translatable-fields"
 import { isEmptyTranslation } from "./utils/is-empty-translation"
 
 export type TranslationErrorsInput = {
@@ -37,7 +39,7 @@ export type TranslationErrorsInput = {
   /** The document's rows. */
   rows: RowReference[]
   /** The names of the translatable fields per model reference. */
-  translatable: Record<string, string[]>
+  translatable: ReferenceFields
   /** The translations a save sends, keyed by row id, then by field. */
   translations: DocumentTranslations
   /** `shape` runs the host's rules of every save, and `publish` those of a publish after them. */
@@ -83,7 +85,7 @@ export const findTranslationErrors = ({
   mode,
 }: TranslationErrorsInput): DocumentError[] => {
   const models = buildRowModels(registry, collection, rows)
-  const rowTranslatable = buildRowTranslatable(rows, translatable)
+  const rowTranslatable = buildRowTranslatableFields(rows, translatable)
   const originals = buildRowOriginals(registry, collection, document)
 
   return Object.entries(translations).flatMap(([rowId, values]) =>
@@ -186,7 +188,7 @@ const findValueError = (
   model: RowModel,
   mode: DocumentSchemaMode
 ): string | undefined => {
-  if (isEmptyValue(field, value)) {
+  if (isEmptySentValue(field, value)) {
     return undefined
   }
 
@@ -196,7 +198,7 @@ const findValueError = (
     return result.error.issues[0]?.message
   }
 
-  if (isEmptyOriginal(field, original)) {
+  if (isEmptyStoredValue(field, original)) {
     return EMPTY_ORIGINAL_MESSAGE
   }
 
@@ -219,21 +221,13 @@ const findModelErrors = (
   model: RowModel
 ): DocumentError[] => {
   const rules = listModeSchemas(mode, model.schemas.model)
-  const filledValues = pickFilledValues(model.fields, values)
+  const filledValues = pickFilledSentValues(model.fields, values)
   const rowValues = { ...original, ...filledValues }
-  /**
-   * Tells whether an issue is at a field the save does not translate.
-   *
-   * @param key - The issue's first path key.
-   * @returns Whether the issue is left out.
-   */
-  const isSkipped = (key: PropertyKey | undefined) =>
-    isFieldName(model.fields, key) && !(String(key) in values)
 
   for (const rule of rules) {
-    const issues = rule
-      ? findRuleIssues(z, rule, model.fields, rowValues, isSkipped)
-      : []
+    const issues = findRuleIssues(z, rule, model.fields, rowValues, (key) =>
+      isUntranslatedField(model.fields, values, key)
+    )
 
     if (issues.length) {
       return issues.map(({ path: [key], message }) => ({
@@ -245,6 +239,21 @@ const findModelErrors = (
 
   return []
 }
+
+/**
+ * Tells whether an issue of the model's rules is at a field the save does not translate, so it is the base
+ * values' own and left out.
+ *
+ * @param fields - The fields of the row's model.
+ * @param values - The row's translated values.
+ * @param key - The issue's first path key.
+ * @returns Whether the key names a field the values leave out.
+ */
+const isUntranslatedField = (
+  fields: RegistryField[],
+  values: Record<string, unknown>,
+  key: PropertyKey | undefined
+): boolean => isFieldName(fields, key) && !(String(key) in values)
 
 /**
  * Formats where an issue of the model's rules is reported: at the translated field it names, or at the row.
@@ -264,20 +273,21 @@ const formatIssuePath = (
     : `mostra_translations.${rowId}`
 
 /**
- * Keeps the translated values that are filled, as the store answers the base value for an empty one.
+ * Keeps the translated values a save sends that are filled, as the store answers the base value for an
+ * empty one. A `richtext` document without text counts as empty, as `isEmptySentValue` says.
  *
  * @param fields - The fields of the row's model.
- * @param values - The row's translated values.
+ * @param values - The row's translated values, as the save sends them.
  * @returns The filled values, by field.
  */
-const pickFilledValues = (
+const pickFilledSentValues = (
   fields: RegistryField[],
   values: Record<string, unknown>
 ): Record<string, unknown> =>
   Object.fromEntries(
     fields
       .filter(({ name }) => name in values)
-      .filter((field) => !isEmptyValue(field, values[field.name]))
+      .filter((field) => !isEmptySentValue(field, values[field.name]))
       .map(({ name }) => [name, values[name]])
   )
 
@@ -294,45 +304,30 @@ const isFieldName = (
 ): boolean => fields.some(({ name }) => name === key)
 
 /**
- * Tells whether a translated value clears its field: `null`, left out, an empty text, or for a `richtext`
- * field a document without text. Any other value goes to the field's schema, which refuses what is not a
+ * Tells whether a translated value a save sends clears its field: `null`, left out, an empty text, or for
+ * a `richtext` field a document without text. Any other value goes to the field's schema, which refuses what is not a
  * value of the field.
  *
  * @param field - The field.
  * @param value - The translated value.
  * @returns Whether it is empty.
  */
-const isEmptyValue = (field: RegistryField, value: unknown): boolean =>
+const isEmptySentValue = (field: RegistryField, value: unknown): boolean =>
   isEmptyTranslation(value) ||
   (isRichTextField(field) && isDocument(value) && isDocumentEmpty(value))
 
 /**
- * Tells whether a live original holds nothing: a `richtext` one without text, stored as a document, as
- * its JSON or as text, or any other one empty.
+ * Tells whether a stored value holds nothing, such as a live original: a `richtext` one without text,
+ * stored as a document, as its JSON or as text, or any other one empty.
  *
  * @param field - The field.
  * @param value - The live value.
  * @returns Whether it is empty.
  */
-const isEmptyOriginal = (field: RegistryField, value: unknown): boolean =>
+const isEmptyStoredValue = (field: RegistryField, value: unknown): boolean =>
   isRichTextField(field)
     ? normalizeRichText(value) === null
     : isEmptyTranslation(value)
-
-/**
- * Keys the names of the translatable fields of each row's model by row id.
- *
- * @param rows - The document's rows.
- * @param translatable - The names of the translatable fields per model reference.
- * @returns The names per row id.
- */
-const buildRowTranslatable = (
-  rows: RowReference[],
-  translatable: Record<string, string[]>
-): Record<string, string[]> =>
-  Object.fromEntries(
-    rows.map(({ id, reference }) => [id, translatable[reference] ?? []])
-  )
 
 /**
  * Keys the stored document and each of its blocks at any depth by row id.

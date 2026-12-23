@@ -1,7 +1,9 @@
+import type { DocumentStatus } from "../admin-shared/types/document-status"
+
 export type DraftFieldsInput = {
   /** The version's stream: `null` for the base values, or a language's code. */
   locale: string | null
-  status: "draft" | "published"
+  status: DocumentStatus
   /** The `draft_fields` of the version the new one continues, empty when it starts a draft. */
   previous: string[]
   /** The fields the new version changed. */

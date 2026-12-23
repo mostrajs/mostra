@@ -1,13 +1,14 @@
-import { ContainerRegistrationKeys, pluralize } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryCollection } from "../../../lib/collection"
 import {
+  formatAreaBlockPath,
   listLiveRows,
   listRevivedRows,
   type DocumentWrite,
   type RowIds,
 } from "../../../lib/document"
-import { formatEntityName } from "../../../lib/model"
+import { formatEntityName, formatGeneratedMethodName } from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { Registry } from "../../../lib/registry"
@@ -42,8 +43,8 @@ const listIdFields = (
     return ["id"]
   }
 
-  const blockFields = Object.values(registry.blocks).map(
-    ({ relation }) => `mostra_areas.${relation}.id`
+  const blockFields = Object.values(registry.blocks).map(({ relation }) =>
+    formatAreaBlockPath(relation, "id")
   )
 
   return ["id", "mostra_areas.id", ...blockFields]
@@ -90,7 +91,7 @@ export const deleteCmsDocumentContentStep = createStep(
 
     for (const [index, { key, ids }] of input.delete.entries()) {
       try {
-        await service[`softDelete${pluralize(key)}`](ids)
+        await service[formatGeneratedMethodName("softDelete", key)](ids)
       } catch (error) {
         if (index === 0) {
           throw error
@@ -120,10 +121,13 @@ export const deleteCmsDocumentContentStep = createStep(
     const service = container.resolve<Record<string, Write>>(module)
 
     for (const { key, ids } of deletedRows.deleted) {
-      const restored = (await service[`restore${pluralize(key)}`](ids)) ?? {}
+      const restored =
+        (await service[formatGeneratedMethodName("restore", key)](ids)) ?? {}
 
       for (const revived of listRevivedRows(restored, deletedRows.live)) {
-        await service[`softDelete${pluralize(revived.key)}`](revived.ids)
+        await service[formatGeneratedMethodName("softDelete", revived.key)](
+          revived.ids
+        )
       }
     }
   }

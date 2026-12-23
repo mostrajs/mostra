@@ -2,8 +2,9 @@ import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type {
   LiveTranslations,
+  ReferenceFields,
   RowReference,
-  TranslationWrites,
+  TranslationBatch,
 } from "../../../lib/document"
 
 export type ValidateCmsHiddenTranslationsInput = {
@@ -11,26 +12,26 @@ export type ValidateCmsHiddenTranslationsInput = {
   rows: RowReference[]
   /** The live translations of the rows in the language. */
   live: LiveTranslations
-  /** The writes of `batchTranslationsWorkflow` about to run. */
-  writes: TranslationWrites
+  /** The batch of `batchTranslationsWorkflow` about to run. */
+  batch: TranslationBatch
   /** The `.translatable()` columns Medusa's translation settings leave out, per model reference. */
-  hidden_fields: Record<string, string[]>
+  hidden_fields: ReferenceFields
 }
 
 /**
- * Refuses writes over a language's live translations that would erase values Medusa's translation settings
- * hide. Medusa drops a hidden field from every read, so an update writes a record back without its value,
- * and a delete removes it. A record the writes leave alone and a row whose model hides nothing pass. A
- * create has nothing to erase.
+ * Refuses a batch over a language's live translations that would erase values Medusa's translation
+ * settings hide. Medusa drops a hidden field from every read, so an update writes a record back without
+ * its value, and a delete removes it. A record the batch leaves alone and a row whose model hides nothing
+ * pass. A create has nothing to erase.
  *
  * The message names each model by the reference Medusa's settings list it under, with its hidden fields.
  *
- * @throws `NOT_ALLOWED` when a write updates or deletes the record of a row whose model hides a field.
+ * @throws `NOT_ALLOWED` when the batch updates or deletes the record of a row whose model hides a field.
  */
 export const validateCmsHiddenTranslationsStep = createStep(
   "validate-cms-hidden-translations",
   async (input: ValidateCmsHiddenTranslationsInput) => {
-    const written = listWrittenRecordIds(input.writes)
+    const written = listWrittenRecordIds(input.batch)
     const references = new Set(
       input.rows
         .filter((row) => isErasingWrite(row, input, written))
@@ -53,20 +54,20 @@ export const validateCmsHiddenTranslationsStep = createStep(
 )
 
 /**
- * Lists the ids of the translation records the writes update or delete.
+ * Lists the ids of the translation records the batch updates or deletes.
  *
- * @param writes - The writes.
+ * @param batch - The batch.
  * @returns The ids.
  */
-const listWrittenRecordIds = (writes: TranslationWrites): Set<string> =>
-  new Set([...writes.update.map(({ id }) => id), ...writes.delete])
+const listWrittenRecordIds = (batch: TranslationBatch): Set<string> =>
+  new Set([...batch.update.map(({ id }) => id), ...batch.delete])
 
 /**
- * Tells whether the writes update or delete a row's record while its model hides a field.
+ * Tells whether the batch updates or deletes a row's record while its model hides a field.
  *
  * @param row - The row.
  * @param input - The live translations and the hidden fields.
- * @param written - The ids of the records the writes update or delete.
+ * @param written - The ids of the records the batch updates or deletes.
  * @returns Whether the write would erase a hidden value.
  */
 const isErasingWrite = (
@@ -90,5 +91,5 @@ const isErasingWrite = (
  */
 const formatHiddenModel = (
   reference: string,
-  hiddenFields: Record<string, string[]>
+  hiddenFields: ReferenceFields
 ): string => `${reference} (${hiddenFields[reference].join(", ")})`

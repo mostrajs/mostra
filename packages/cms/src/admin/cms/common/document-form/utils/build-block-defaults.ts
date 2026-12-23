@@ -1,4 +1,5 @@
 import type { ClientBlock } from "../../../../../lib/block/admin-shared"
+import { isAllowedInArea } from "../../../../../lib/area/admin-shared"
 import type { BlockPlace } from "../../../../../lib/document/admin-shared"
 import { buildFieldDefaults } from "../../field/utils/build-field-defaults"
 
@@ -17,7 +18,7 @@ export const buildBlockDefaults = (
 ): Record<string, unknown> => {
   const kept = { id: block.id, mostra_block_type: block.mostra_block_type }
 
-  if (!type || !area.blocks.includes(type.slug)) {
+  if (!type || !isAllowedInArea(area, type.slug)) {
     return kept
   }
 
