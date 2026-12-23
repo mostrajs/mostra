@@ -28,6 +28,19 @@ export const hasUnpublishedChanges = (
 ): boolean => isPublishedRow(row) && isDraftVersion(latest)
 
 /**
+ * Finds the version of one document among the versions of a page.
+ *
+ * @param versions - The versions of the page's documents.
+ * @param documentId - The document's id.
+ * @returns The first version of the document, or `undefined` when it has none.
+ */
+const findDocumentVersion = (
+  versions: CmsVersionRecord[],
+  documentId: string
+): CmsVersionRecord | undefined =>
+  versions.find(({ document_id }) => document_id === documentId)
+
+/**
  * Describes a document for the Admin's table: its row, whether a draft waits to be published, and the
  * number of the published version the store serves.
  *
@@ -44,19 +57,17 @@ export const buildAdminListedDocument = (
   latestVersions: CmsVersionRecord[],
   publishedVersions: CmsVersionRecord[]
 ): AdminListedDocument => {
-  const latest = latestVersions.find(
-    ({ document_id }) => document_id === document.id
-  )
-  const published = publishedVersions.find(
-    ({ document_id }) => document_id === document.id
-  )
+  const latest = findDocumentVersion(latestVersions, document.id)
+  const published = findDocumentVersion(publishedVersions, document.id)
+  const hasChanges = hasUnpublishedChanges(document, latest)
+  const publishedVersion = isPublishedRow(document)
+    ? (published?.version ?? null)
+    : null
 
   return {
     ...document,
-    mostra_has_unpublished_changes: hasUnpublishedChanges(document, latest),
-    mostra_published_version: isPublishedRow(document)
-      ? (published?.version ?? null)
-      : null,
+    mostra_has_unpublished_changes: hasChanges,
+    mostra_published_version: publishedVersion,
   }
 }
 

@@ -4,28 +4,28 @@ import {
 } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryCollection } from "../../../lib/collection"
+import type { Logger } from "@medusajs/framework/types"
 import {
   buildDocumentAreas,
   formatAreaBlockPath,
   prepareManyToManyRead,
-  buildStoreReadContext,
-  buildStoreReadFields,
-  buildStoreSelection,
-  hasSelectedAreas,
   listStoredBlocks,
   listAreaRows,
   type DocumentAreaRow,
   type DocumentStatus,
 } from "../../../lib/document"
-import { formatEntityName } from "../../../lib/model"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { Registry } from "../../../lib/registry"
 import type { DocumentRow } from "../types/document"
+import type { DocumentRead } from "../types/document-graph"
+import type { CmsDocumentReadOptions } from "../types/document-read"
+import { buildDocumentGraphConfig } from "../utils/build-document-graph-config"
 import { buildDocumentGraphOptions } from "../utils/build-document-graph-options"
+import { buildSelectedRead } from "../utils/build-selected-read"
 
-export type GetCmsDocumentInput = {
+export type GetCmsDocumentInput = CmsDocumentReadOptions & {
   /** The collection's slug. */
   collection: string
   /**
@@ -35,42 +35,18 @@ export type GetCmsDocumentInput = {
   with_areas?: boolean
   /** Only a document in this status is found, as the store reads published ones only. */
   status?: DocumentStatus
-  /**
-   * Read through the Caching Module; `false` by default. Only the store's reads set it: the Admin and a
-   * write read the database.
-   */
-  cache?: boolean
-  /**
-   * The language of a store's read, as Medusa normalizes it: Query lays the translations in it over the base
-   * values of the document, its blocks and its related documents. The Admin and a write leave it out and
-   * read the base values.
-   */
-  locale?: string
-  /**
-   * The store's selection, the fields Medusa resolved for the request: only the columns, areas, block
-   * types and block fields they name are read. The Admin and a write leave it out and read everything.
-   */
-  fields?: string[]
 } & (
-  | {
-      /** The document's id. */
-      id: string
-      slug?: never
-    }
-  | {
-      /** The value of the collection's slug field. */
-      slug: string
-      id?: never
-    }
-)
-
-/** What the step hands `query.graph`. */
-type GraphConfig = {
-  entity: string
-  fields: string[]
-  filters: Record<string, unknown>
-  context?: Record<string, unknown>
-}
+    | {
+        /** The document's id. */
+        id: string
+        slug?: never
+      }
+    | {
+        /** The value of the collection's slug field. */
+        slug: string
+        id?: never
+      }
+  )
 
 /**
  * Takes the column of a collection's slug field.
@@ -154,6 +130,26 @@ const listAllFields = (
 }
 
 /**
+ * Builds the read of a whole document: its own columns, the ids of each `manyToMany` and, unless the
+ * caller leaves them out or the collection has none, its areas.
+ *
+ * @param registry - The resolved registry.
+ * @param collection - The document's collection.
+ * @param withAreas - The step's `with_areas`.
+ * @returns The read.
+ */
+const buildWholeRead = (
+  registry: Registry,
+  collection: RegistryCollection,
+  withAreas: boolean | undefined
+): DocumentRead => {
+  const readsAreas = withAreas !== false && collection.areas.length > 0
+  const fields = listAllFields(registry, collection, readsAreas)
+
+  return { fields, withAreas: readsAreas }
+}
+
+/**
  * Builds the error for a document that was not found, which names what it was searched by.
  *
  * @param input - The step's input.
@@ -164,23 +160,23 @@ const buildNotFoundError = ({
   id,
   slug,
 }: GetCmsDocumentInput): MedusaError => {
-  const document =
+  const label =
     slug === undefined ? `Document "${id}"` : `Document with slug "${slug}"`
 
   return new MedusaError(
     MedusaError.Types.NOT_FOUND,
-    `${document} was not found in collection "${collection}"`
+    `${label} was not found in collection "${collection}"`
   )
 }
 
 /**
- * Lists the area rows of a document with what places them alone. A save needs no more of them, and their
+ * Picks of each area row of a document the columns that place it. A save needs no more of them, and their
  * blocks are in the document's areas already.
  *
  * @param row - The document as Query reads it.
  * @returns The rows, without their blocks and other columns.
  */
-const listAreaPlaces = (row: Record<string, unknown>): DocumentAreaRow[] =>
+const pickAreaRowColumns = (row: Record<string, unknown>): DocumentAreaRow[] =>
   listAreaRows(row).map(({ id, mostra_name, mostra_parent_id }) => ({
     id,
     mostra_name,
@@ -210,30 +206,62 @@ const listStrayAreaRows = (
 }
 
 /**
- * Reads one document of a collection by its id or its slug, with its own columns, the ids of each
- * `manyToMany` under its key of ids, sorted, its area rows under
- * `mostra_areas` with their `id`, `mostra_name` and `mostra_parent_id` only, which a save needs, and its
- * areas under their names, as `buildDocumentAreas` builds them, so each block is held once.
+ * Builds a document with its areas: its area rows under `mostra_areas`, with the columns that place them,
+ * and its areas under their names, as `buildDocumentAreas` builds them, so each block is held once.
  *
- * Reads the database unless `cache` is set. A cached read is tagged with the collection's list tag
- * beside the tags of what it found, so a document not found yet is cleared once one is written. With
- * `locale`, Query answers the translations in that language, and a cached read also carries Medusa's
- * translation list tag, which every write of a translation clears.
+ * @param registry - The resolved registry.
+ * @param collection - The document's collection.
+ * @param row - The document as read, with the ids of its `manyToMany`.
+ * @returns The document.
+ */
+const buildDocumentWithAreas = (
+  registry: Registry,
+  collection: RegistryCollection,
+  row: DocumentRow
+): DocumentRow => {
+  const areaRows = pickAreaRowColumns(row)
+  const areas = buildDocumentAreas(registry, collection, row)
+
+  return { ...row, mostra_areas: areaRows, ...areas }
+}
+
+/**
+ * Logs once at `warn` the area rows of a document whose `mostra_parent_id` names no block it holds.
  *
- * Reads through `query.graph`, which leaves out soft-deleted rows, so a deleted document is not found
- * either; the area rows, a block's areas included, as every area points at its document, are
- * followed through every configured block type's relation. With `with_areas` set to `false`, only the
- * document's own columns are read. With `fields`, only what they select is read, through
- * `buildStoreSelection` and `buildStoreReadFields`, and `with_areas` is theirs to say. A path through a
- * relation to a registered collection reads its published documents only, through the Query context of
- * `buildStoreReadContext`, which the host's module service reads as it extends `MostraService`, and keeps
- * them under the relation's name. A key of ids read with its relation's path so holds the ids of the
- * published documents only.
+ * @param logger - Medusa's logger.
+ * @param registry - The resolved registry.
+ * @param collection - The document's collection.
+ * @param document - The document with its areas.
+ */
+const reportStrayAreaRows = (
+  logger: Logger,
+  registry: Registry,
+  collection: RegistryCollection,
+  document: DocumentRow
+): void => {
+  const strayRows = listStrayAreaRows(registry, collection, document)
+
+  if (!strayRows.length) {
+    return
+  }
+
+  const ids = strayRows.map(({ id }) => id).join(", ")
+
+  logger.warn(
+    `${LOG_PREFIX} Document "${document.id}" of "${collection.slug}" has area rows no block it reads holds: ${ids}`
+  )
+}
+
+/**
+ * Reads one document of a collection by its id or its slug through `query.graph`, which leaves out
+ * soft-deleted rows, so a deleted document is not found either. It answers the document's own columns, the
+ * ids of each `manyToMany` under its key of ids, sorted, and its areas as `buildDocumentWithAreas` builds
+ * them. With `with_areas` set to `false` it reads the own columns only, and with `fields` only what
+ * `buildSelectedRead` selects. `buildDocumentGraphOptions` says how `cache` and `locale` change the read.
  *
- * An area row whose `mostra_parent_id` names no block the read holds - one left behind by a row deleted
- * outside the plugin, of a block type no longer configured, or past `maxDepth` - is left out, and logged
- * once at `warn`; a read of selected fields leaves such rows out without a word, as the block types it
- * does not read hold some.
+ * An area row whose `mostra_parent_id` names no block the read holds, such as one left behind by a row
+ * deleted outside the plugin, is left out and logged by `reportStrayAreaRows`. A read of selected fields
+ * leaves such rows out without a word, as the block types it does not read hold some.
  *
  * @throws `NOT_FOUND` for an unknown collection, a slug read of a collection without a slug field, and
  * an unknown or deleted document, or one not in the `status` asked for.
@@ -243,23 +271,12 @@ export const getCmsDocumentStep = createStep(
   async (input: GetCmsDocumentInput, { container }) => {
     const cms = container.resolve<CmsModuleService>(CMS_MODULE)
     const { registry, collection } = await cms.getCollection(input.collection)
-    const selection =
-      input.fields && buildStoreSelection(registry, collection, input.fields)
-    const withAreas = selection
-      ? hasSelectedAreas(selection)
-      : input.with_areas !== false && collection.areas.length > 0
-    const entity = formatEntityName(collection.key)
-    const fields = selection
-      ? buildStoreReadFields(registry, collection, selection)
-      : listAllFields(registry, collection, withAreas)
     const filters = buildDocumentFilters(collection, input)
+    const read = input.fields
+      ? buildSelectedRead(registry, collection, input.fields)
+      : buildWholeRead(registry, collection, input.with_areas)
+    const graphConfig = buildDocumentGraphConfig(collection, read, filters)
     const graphOptions = buildDocumentGraphOptions(collection, input)
-    const context = selection && buildStoreReadContext(selection)
-    const graphConfig: GraphConfig = { entity, fields, filters }
-
-    if (context) {
-      graphConfig.context = context
-    }
 
     const { data } = await container
       .resolve(ContainerRegistrationKeys.QUERY)
@@ -273,29 +290,20 @@ export const getCmsDocumentStep = createStep(
     const row = prepareManyToManyRead(
       collection.idsKeyRelations,
       found,
-      selection
+      read.selection
     )
 
-    if (!withAreas) {
+    if (!read.withAreas) {
       return new StepResponse<DocumentRow>(row)
     }
 
-    const areaRows = listAreaPlaces(row)
-    const areas = buildDocumentAreas(registry, collection, row)
-    const document: DocumentRow = { ...row, mostra_areas: areaRows, ...areas }
+    const document = buildDocumentWithAreas(registry, collection, row)
+
     // Selected fields leave block types out, so the areas of their blocks are no stray rows.
-    const strayRows = selection
-      ? []
-      : listStrayAreaRows(registry, collection, document)
+    if (!read.selection) {
+      const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
 
-    if (strayRows.length) {
-      const ids = strayRows.map(({ id }) => id).join(", ")
-
-      container
-        .resolve(ContainerRegistrationKeys.LOGGER)
-        .warn(
-          `${LOG_PREFIX} Document "${document.id}" of "${input.collection}" has area rows no block it reads holds: ${ids}`
-        )
+      reportStrayAreaRows(logger, registry, collection, document)
     }
 
     return new StepResponse<DocumentRow>(document)

@@ -12,7 +12,8 @@ export const listCmsMediaStep = createStep(
   async (input: MediaListQuery, { container }) => {
     const cms = container.resolve<CmsModuleService>(CMS_MODULE)
     const provider = await cms.buildMediaProvider(container)
+    const media = await provider.list!(input)
 
-    return new StepResponse<MediaList>(await provider.list!(input))
+    return new StepResponse<MediaList>(media)
   }
 )

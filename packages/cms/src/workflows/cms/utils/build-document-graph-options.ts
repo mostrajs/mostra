@@ -28,14 +28,13 @@ export const buildDocumentGraphOptions = (
   { cache, locale }: GraphOptionsInput
 ): GraphOptions => {
   const options: GraphOptions = {}
-  const normalizedLocale = locale ? normalizeLocale(locale) : undefined
 
-  if (normalizedLocale) {
-    options.locale = normalizedLocale
+  if (locale) {
+    options.locale = normalizeLocale(locale)
   }
 
   if (cache) {
-    const tags = listDocumentCacheTags(collection, normalizedLocale)
+    const tags = listDocumentCacheTags(collection, options.locale)
 
     options.cache = { enable: true, tags, computeAutomaticTags: true }
   }

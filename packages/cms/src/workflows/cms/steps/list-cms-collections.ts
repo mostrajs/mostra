@@ -48,12 +48,13 @@ const buildClientBlock = (
     fields,
     translatableFields
   )
+  const clientFields = drafts ? markedFields : prepareLiveFields(markedFields)
 
   return {
     slug,
     idPrefix,
     labels,
-    fields: drafts ? markedFields : prepareLiveFields(markedFields),
+    fields: clientFields,
     areas,
     admin,
   }
