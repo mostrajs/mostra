@@ -325,6 +325,11 @@ medusaIntegrationTestRunner({
           (id: string) => ({ [id]: { title: 42 } }),
           `mostra_translations.{id}.title`,
         ],
+        [
+          "a value the host's rule of a save refuses",
+          (id: string) => ({ [id]: { title: "Ab" } }),
+          `mostra_translations.{id}.title: Use at least 3 characters`,
+        ],
       ])("refuses %s", async (_case, buildTranslations, path) => {
         const post = await createPost()
 
@@ -401,6 +406,22 @@ medusaIntegrationTestRunner({
         ).data
 
         expect(german).toMatchObject({ versions: [], count: 0 })
+      })
+
+      it("refuses the base language", async () => {
+        const post = await createPost()
+
+        const response = await getResponse(
+          api.get(
+            `/admin/cms/collections/post/documents/${post.id}/versions?locale=en-us`,
+            admin
+          )
+        )
+
+        expect(response.status).toBe(400)
+        expect(response.data.message).toBe(
+          '"en-US" is the base language. Its values are the document\'s own, so they have no translation.'
+        )
       })
     })
   },

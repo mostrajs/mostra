@@ -21,6 +21,7 @@ const LOCALIZATION: CmsLocalization = {
   default_locale: "en-US",
   store_locales: ["en-US", "de-DE", "pl-PL"],
   translatable_fields: { test_post: ["title"] },
+  hidden_fields: {},
 }
 
 /**

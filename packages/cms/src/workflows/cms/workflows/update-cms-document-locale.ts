@@ -21,6 +21,7 @@ import { prepareCmsDocumentRowsStep } from "../steps/prepare-cms-document-rows"
 import { prepareCmsTranslationDraftStep } from "../steps/prepare-cms-translation-draft"
 import { prepareCmsTranslationWritesStep } from "../steps/prepare-cms-translation-writes"
 import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
+import { validateCmsHiddenTranslationsStep } from "../steps/validate-cms-hidden-translations"
 import { validateCmsLocaleStep } from "../steps/validate-cms-locale"
 import { validateCmsTranslationsStep } from "../steps/validate-cms-translations"
 import { buildAdminDocumentLocale } from "../utils/build-admin-document-locale"
@@ -66,13 +67,15 @@ export type UpdateCmsDocumentLocaleInput = {
  *   8. validateCmsBaseVersionStep - refuses a save from a version of the language that is no longer the
  *      latest
  *   9. validateCmsTranslationsStep - refuses a row that is not the document's, a field that cannot be
- *      translated, a value its field refuses, and a translation of an empty original
+ *      translated, a value its field or the host's rules of a save refuse, and a translation of an empty
+ *      original
  *   10. when("record-cms-locale-draft"), with drafts: prepareCmsTranslationDraftStep, which lays the
  *       save over the draft's start -> createCmsDocumentVersionWorkflow, which records the draft version
  *   11. when("write-cms-locale-live"), without drafts: prepareCmsTranslationWritesStep, which decides the
- *       writes over the live translations -> batchTranslationsWorkflow, which writes them (T10) ->
- *       clearCmsCacheStep, which clears the cached reads in every language -> listCmsTranslationsStep,
- *       which reads them back
+ *       writes over the live translations -> validateCmsHiddenTranslationsStep, which refuses writes
+ *       that would erase values Medusa's settings hide -> batchTranslationsWorkflow, which writes them
+ *       (T10) -> clearCmsCacheStep, which clears the cached reads in every language ->
+ *       listCmsTranslationsStep, which reads them back
  *   12. prepareCmsTranslationDraftStep - picks what the form edits now, a `richtext` value as its document
  *
  * Steps 1 to 3 run at once in one parallelize().
@@ -142,6 +145,7 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
       rows,
       translations: input.translations,
       localization,
+      mode: "shape",
     })
 
     const version = when(
@@ -189,6 +193,15 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
         locale: request.locale,
       })
 
+      validateCmsHiddenTranslationsStep({
+        rows,
+        live,
+        writes,
+        hidden_fields: transform(
+          { localization },
+          ({ localization }) => localization.hidden_fields
+        ),
+      })
       batchTranslationsWorkflow.runAsStep({ input: writes })
       clearCmsCacheStep({ tags: [TRANSLATION_LIST_CACHE_TAG] })
 

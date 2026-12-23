@@ -34,6 +34,7 @@ durable rule.
 - [A cascading restore brings back rows deleted earlier](lessons/a-cascading-restore-brings-back-rows-deleted-earlier.md) - area:backend; topic:dml,orm,workflows
 - [A generated list method searches with q](lessons/a-generated-list-method-searches-with-q.md) - area:backend; topic:dml,orm
 - [A generated list method puts Query's context into the where](lessons/a-generated-list-method-puts-query-context-into-the-where.md) - area:backend; topic:orm,dml
+- [A translation read drops the fields Medusa's settings hide](lessons/a-translation-read-drops-the-fields-medusa-settings-hide.md) - module:cms; area:backend; topic:workflows,i18n
 - [A unique index violation answers 400, not 422](lessons/a-unique-index-violation-answers-400-not-422.md) - area:backend; topic:orm,validation
 - [A cycle of cascades makes every soft delete throw](lessons/a-cycle-of-cascades-makes-every-soft-delete-throw.md) - area:backend; topic:dml,orm
 - [applyAndAndOrOperators drops strict from the schema it merges](lessons/applyandandoroperators-drops-strict-from-the-schema-it-merges.md) - area:backend; topic:validation,api-routes

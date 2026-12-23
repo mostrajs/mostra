@@ -18,6 +18,7 @@ import { prepareCmsDocumentRowsStep } from "../steps/prepare-cms-document-rows"
 import { prepareCmsDraftWritesStep } from "../steps/prepare-cms-draft-writes"
 import { prepareCmsTranslationDraftStep } from "../steps/prepare-cms-translation-draft"
 import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
+import { validateCmsHiddenTranslationsStep } from "../steps/validate-cms-hidden-translations"
 import { validateCmsDraftsStep } from "../steps/validate-cms-drafts"
 import { validateCmsLocaleStep } from "../steps/validate-cms-locale"
 import { validateCmsLocaleUnpublishStep } from "../steps/validate-cms-locale-unpublish"
@@ -61,9 +62,11 @@ export type UnpublishCmsDocumentLocaleInput = {
  *   9. validateCmsLocaleUnpublishStep - refuses a language with nothing live
  *   10. prepareCmsDraftWritesStep - picks the fields a waiting draft changed
  *   11. prepareCmsTranslationDraftStep - lays them over the live translations
- *   12. batchTranslationsWorkflow - deletes the live translations (T10)
- *   13. clearCmsCacheStep - clears the cached reads in every language
- *   14. createCmsDocumentVersionWorkflow - records a draft version, an `unpublish`
+ *   12. validateCmsHiddenTranslationsStep - refuses the deletes when they would erase values Medusa's
+ *       settings hide
+ *   13. batchTranslationsWorkflow - deletes the live translations (T10)
+ *   14. clearCmsCacheStep - clears the cached reads in every language
+ *   15. createCmsDocumentVersionWorkflow - records a draft version, an `unpublish`
  *
  * Steps 2 to 4 run at once in one parallelize().
  *
@@ -138,13 +141,22 @@ export const unpublishCmsDocumentLocaleWorkflow = createWorkflow(
       submitted: draftWrites,
     })
 
-    batchTranslationsWorkflow.runAsStep({
-      input: transform({ live }, ({ live }) => ({
-        create: [],
-        update: [],
-        delete: Object.values(live).map(({ id }) => id),
-      })),
+    const deletes = transform({ live }, ({ live }) => ({
+      create: [],
+      update: [],
+      delete: Object.values(live).map(({ id }) => id),
+    }))
+
+    validateCmsHiddenTranslationsStep({
+      rows,
+      live,
+      writes: deletes,
+      hidden_fields: transform(
+        { localization },
+        ({ localization }) => localization.hidden_fields
+      ),
     })
+    batchTranslationsWorkflow.runAsStep({ input: deletes })
     clearCmsCacheStep({ tags: [TRANSLATION_LIST_CACHE_TAG] })
 
     const version = createCmsDocumentVersionWorkflow.runAsStep({

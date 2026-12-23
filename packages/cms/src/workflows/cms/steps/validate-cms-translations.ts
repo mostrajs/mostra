@@ -1,6 +1,7 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import {
+  type DocumentSchemaMode,
   type DocumentTranslations,
   findTranslationErrors,
   formatDocumentErrors,
@@ -22,12 +23,16 @@ export type ValidateCmsTranslationsInput = {
   translations: DocumentTranslations
   /** Medusa's translation settings, which name the translatable fields. */
   localization: CmsLocalization
+  /** `shape` at a save runs the host's rules of every save, and `publish` those of a publish after them. */
+  mode: DocumentSchemaMode
 }
 
 /**
- * Refuses a save of a language whose translations do not fit the document: a row that is not the
- * document's, a field the projection does not mark translatable, a value its field's schema refuses, and a
- * translation of a field whose live original is empty, which Medusa would ignore.
+ * Refuses a save or a publish of a language whose translations do not fit the document: a row that is not
+ * the document's, a field the projection does not mark translatable, a value its field's schema or the
+ * host's rules refuse, and a translation of a field whose live original is empty, which Medusa would
+ * ignore. The host's rules are the field's and the model's `serverValidation`, and at a publish their
+ * `serverPublishValidation` after them.
  *
  * @throws `INVALID_DATA` with one `<path>: <message>` line per field.
  */
@@ -49,6 +54,7 @@ export const validateCmsTranslationsStep = createStep(
       rows: input.rows,
       translatable,
       translations: input.translations,
+      mode: input.mode,
     })
 
     if (errors.length) {

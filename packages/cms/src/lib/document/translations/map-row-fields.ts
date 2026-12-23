@@ -1,9 +1,8 @@
-import { listReachableBlocks, type RegistryBlock } from "../../block"
 import type { RegistryCollection } from "../../collection"
 import type { RegistryField } from "../../field"
-import { formatTranslationReference } from "../../model"
 import type { Registry } from "../../registry"
 import type { RowReference } from "../types/row-reference"
+import { mapRowModels } from "./map-row-models"
 
 /**
  * Maps each row of a document to the fields of its model: the collection's for the document, the block
@@ -19,32 +18,9 @@ export const mapRowFields = (
   collection: RegistryCollection,
   rows: RowReference[]
 ): Record<string, RegistryField[]> => {
-  const models = mapModelsByReference(registry, collection)
+  const models = mapRowModels(registry, collection, rows)
 
   return Object.fromEntries(
-    rows
-      .filter(({ reference }) => models[reference])
-      .map(({ id, reference }) => [id, models[reference].fields])
-  )
-}
-
-/**
- * Keys the collection and every block type it reaches by the reference Medusa gives its model.
- *
- * @param registry - The resolved registry.
- * @param collection - The collection.
- * @returns The models, keyed by reference.
- */
-const mapModelsByReference = (
-  registry: Registry,
-  collection: RegistryCollection
-): Record<string, RegistryCollection | RegistryBlock> => {
-  const models = [
-    collection,
-    ...listReachableBlocks(collection.areas, registry.blocks),
-  ]
-
-  return Object.fromEntries(
-    models.map((model) => [formatTranslationReference(model.key), model])
+    Object.entries(models).map(([id, model]) => [id, model.fields])
   )
 }

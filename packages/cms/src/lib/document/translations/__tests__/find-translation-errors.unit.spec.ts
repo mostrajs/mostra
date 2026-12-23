@@ -1,10 +1,13 @@
+import { z } from "@medusajs/framework/zod"
 import { buildTestConfig } from "../../../__tests__/fixtures"
+import type { CollectionConfig } from "../../../config/admin-shared"
+import type { Registry } from "../../../registry"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
+import type { DocumentSchemaMode } from "../../admin-shared/types/document-schema"
 import { findTranslationErrors } from "../find-translation-errors"
 
 describe("findTranslationErrors", () => {
   const registry = prepareRegistry(buildTestConfig())
-  const post = registry.collections.post
   const document = {
     id: "tpost_1",
     title: "Soup",
@@ -20,17 +23,39 @@ describe("findTranslationErrors", () => {
    * Finds the errors of the given translations of the document.
    *
    * @param translations - The translations a save sends.
+   * @param mode - Which of the host's rules run, those of a save by default.
+   * @param postRegistry - The registry whose post collection is checked.
    * @returns The errors.
    */
-  const findErrors = (translations: Record<string, Record<string, unknown>>) =>
+  const findErrors = (
+    translations: Record<string, Record<string, unknown>>,
+    mode: DocumentSchemaMode = "shape",
+    postRegistry: Registry = registry
+  ) =>
     findTranslationErrors({
-      registry,
-      collection: post,
+      registry: postRegistry,
+      collection: postRegistry.collections.post,
       document,
       rows,
       translatable,
       translations,
+      mode,
     })
+
+  /**
+   * Builds the registry of the test config with the post collection changed.
+   *
+   * @param change - Changes the post collection's config in place.
+   * @returns The registry.
+   */
+  const buildPostRegistry = (change: (post: CollectionConfig) => void) => {
+    const config = buildTestConfig()
+    const postConfig = config.collections.find(({ slug }) => slug === "post")!
+
+    change(postConfig)
+
+    return prepareRegistry(config)
+  }
 
   it("lets a translation of a translatable field with a filled original through", () => {
     expect(findErrors({ tpost_1: { title: "Suppe" } })).toEqual([])
@@ -77,5 +102,92 @@ describe("findTranslationErrors", () => {
       },
     ])
     expect(findErrors({ timgtx_1: { body: null } })).toEqual([])
+  })
+
+  it.each([
+    ["a number", 42],
+    ["an object that is not a document", {}],
+    ["true", true],
+    ["an empty list", []],
+  ])(
+    "refuses %s as a rich text value instead of clearing it",
+    (_case, body) => {
+      const [error] = findErrors({ timgtx_1: { body } })
+
+      expect(error.path).toBe("mostra_translations.timgtx_1.body")
+    }
+  )
+
+  it("lets a rich text document without text clear the field", () => {
+    const empty = { root: { type: "root", children: [] } }
+
+    expect(findErrors({ timgtx_1: { body: empty } })).toEqual([])
+  })
+
+  it("refuses a value the host's rule of a save refuses", () => {
+    expect(findErrors({ tpost_1: { title: "Ab" } })).toEqual([
+      {
+        path: "mostra_translations.tpost_1.title",
+        message: "Use at least 3 characters",
+      },
+    ])
+  })
+
+  it("runs the host's rule of a publish at a publish only", () => {
+    const strict = buildPostRegistry((postConfig) => {
+      postConfig.fields!.title.serverPublishValidation = z
+        .string()
+        .max(5, "Use at most 5 characters")
+    })
+
+    expect(
+      findErrors({ tpost_1: { title: "Bohnensuppe" } }, "shape", strict)
+    ).toEqual([])
+    expect(
+      findErrors({ tpost_1: { title: "Bohnensuppe" } }, "publish", strict)
+    ).toEqual([
+      {
+        path: "mostra_translations.tpost_1.title",
+        message: "Use at most 5 characters",
+      },
+    ])
+  })
+
+  it("runs the model's rule over the base values with the translated values in their place", () => {
+    const ruled = buildPostRegistry((postConfig) => {
+      postConfig.serverValidation = z
+        .object({ title: z.string().nullable() })
+        .refine(({ title }) => title !== "Verboten", {
+          path: ["title"],
+          message: "Pick another title",
+        })
+    })
+
+    expect(findErrors({ tpost_1: { title: "Suppe" } }, "shape", ruled)).toEqual(
+      []
+    )
+    expect(
+      findErrors({ tpost_1: { title: "Verboten" } }, "shape", ruled)
+    ).toEqual([
+      {
+        path: "mostra_translations.tpost_1.title",
+        message: "Pick another title",
+      },
+    ])
+  })
+
+  it("leaves out an issue of the model's rule at a field the save does not translate", () => {
+    const ruled = buildPostRegistry((postConfig) => {
+      postConfig.serverValidation = z
+        .object({ excerpt: z.string().nullable() })
+        .refine(({ excerpt }) => excerpt !== null, {
+          path: ["excerpt"],
+          message: "Write the excerpt",
+        })
+    })
+
+    expect(findErrors({ tpost_1: { title: "Suppe" } }, "shape", ruled)).toEqual(
+      []
+    )
   })
 })

@@ -66,6 +66,7 @@ const runStep = async (latest: CmsVersionRecord | undefined) => {
           default_locale: "en-US",
           store_locales: ["en-US", "de-DE"],
           translatable_fields: { test_post: ["title"] },
+          hidden_fields: {},
         },
       },
       { container }

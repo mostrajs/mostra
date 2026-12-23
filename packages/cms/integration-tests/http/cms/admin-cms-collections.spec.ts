@@ -451,7 +451,7 @@ medusaIntegrationTestRunner({
         expect(read.postTitle).toBe(true)
       })
 
-      it("answers the store's locales without the base language, and none for a store without another", async () => {
+      it("answers every locale of the store, the base language included", async () => {
         await setStoreLocales([])
         const none = await readTranslatable()
 
@@ -467,11 +467,11 @@ medusaIntegrationTestRunner({
         })
         expect(base.localization).toEqual({
           defaultLocale: "en-US",
-          locales: [],
+          locales: ["en-US"],
         })
         expect(two.localization).toEqual({
           defaultLocale: "en-US",
-          locales: ["de-DE", "pl-PL"],
+          locales: ["en-US", "de-DE", "pl-PL"],
         })
       })
 
@@ -494,7 +494,7 @@ medusaIntegrationTestRunner({
 
         expect(response.data.localization).toEqual({
           defaultLocale: "en-US",
-          locales: ["de-DE"],
+          locales: ["en-US", "de-DE"],
         })
       })
     })

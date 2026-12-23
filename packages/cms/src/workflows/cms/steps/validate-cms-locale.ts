@@ -4,6 +4,7 @@ import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { CmsLocalization } from "../types/localization"
 import { listTranslatableFields } from "../utils/list-translatable-fields"
+import { validateNotBaseLocale } from "../utils/validate-not-base-locale"
 
 export type ValidateCmsLocaleInput = {
   /** The collection's slug. */
@@ -28,12 +29,7 @@ export const validateCmsLocaleStep = createStep(
   async (input: ValidateCmsLocaleInput, { container }) => {
     const { locale, localization } = input
 
-    if (locale === localization.default_locale) {
-      throw new MedusaError(
-        MedusaError.Types.INVALID_DATA,
-        `"${locale}" is the base language. Its values are the document's own, so they have no translation.`
-      )
-    }
+    validateNotBaseLocale(locale, localization.default_locale)
 
     if (!localization.store_locales.includes(locale)) {
       throw new MedusaError(

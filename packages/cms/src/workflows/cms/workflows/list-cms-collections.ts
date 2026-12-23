@@ -11,9 +11,9 @@ import { listCmsRoutesStep } from "../steps/list-cms-routes"
 
 /**
  * Lists the registered collections for the Admin, each with its number of documents and the fields an
- * editor may translate, the Admin's routes, what the media picker needs of the media provider, and the
- * languages a document can be translated into. A collection's texts are strings or translations, which
- * the Admin resolves in the editor's language.
+ * editor may translate, the Admin's routes, what the media picker needs of the media provider, the
+ * documents' base language and the store's locales. A collection's texts are strings or translations,
+ * which the Admin resolves in the editor's language.
  *
  * Step order:
  *   1. getCmsLocalizationStep - reads the base language, the store's locales and Medusa's translation
@@ -42,14 +42,11 @@ export const listCmsCollectionsWorkflow = createWorkflow(
     const collections = listCmsCollectionsStep({
       translatable_fields: translatableFields,
     })
-    // The base language is no language to translate into.
     const clientLocalization = transform(
       { localization },
       ({ localization }) => ({
         defaultLocale: localization.default_locale,
-        locales: localization.store_locales.filter(
-          (code) => code !== localization.default_locale
-        ),
+        locales: localization.store_locales,
       })
     )
 

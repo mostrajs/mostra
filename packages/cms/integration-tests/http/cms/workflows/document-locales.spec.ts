@@ -1,3 +1,4 @@
+import type { ITranslationModuleService } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import {
   batchTranslationsWorkflow,
@@ -21,7 +22,8 @@ type AdminHeaders = Awaited<ReturnType<typeof createAdminHeaders>>
  * The workflows of a language against the real app: the language's code as Medusa spells it, each
  * language's stream apart, a draft's first version compared with the live translations, a collection
  * without drafts, which reads and writes the live translations and records no version, **Publish** by
- * field over an edit made in Medusa's screen, and **Unpublish** keeping a waiting draft.
+ * field over an edit made in Medusa's screen, **Unpublish** keeping a waiting draft, and a failed write of
+ * translations recording no version.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
  */
@@ -386,6 +388,40 @@ medusaIntegrationTestRunner({
         },
         published: true,
       })
+    })
+
+    it("records no version when the write of the translations fails at Publish", async () => {
+      const post = await createPost()
+      await saveLocale(post.id, "de-DE", { [post.id]: { title: "Eintopf" } })
+      const translation = getContainer().resolve<ITranslationModuleService>(
+        Modules.TRANSLATION
+      )
+      const failedCreate = jest
+        .spyOn(translation, "createTranslations")
+        .mockRejectedValueOnce(new Error("The database is down"))
+
+      try {
+        await expect(
+          publishCmsDocumentLocaleWorkflow(getContainer()).run({
+            input: {
+              collection: "post",
+              id: post.id,
+              actor_id: "user_1",
+              locale: "de-DE",
+              base_version: 1,
+            },
+          })
+        ).rejects.toMatchObject({ message: "The database is down" })
+      } finally {
+        failedCreate.mockRestore()
+      }
+
+      expect(await listVersions(post.id, "de-DE")).toMatchObject([
+        { version: 1, status: "draft", latest: true },
+      ])
+      expect(
+        await translation.listTranslations({ reference_id: post.id })
+      ).toEqual([])
     })
   },
 })

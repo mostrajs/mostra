@@ -8,9 +8,10 @@ import type { CmsLocalization } from "../types/localization"
 type StoreLocales = { supported_locales?: { locale_code: string }[] | null }
 
 /**
- * Reads what the Admin needs of Medusa's languages: the documents' base language from the registry, the
- * codes of the store's `supported_locales`, and the fields Medusa's translation settings list per model.
- * A host that turns Medusa's Translation module off has no translatable field.
+ * Reads what the CMS needs of Medusa's languages: the documents' base language from the registry, the
+ * codes of the store's `supported_locales`, the fields Medusa's translation settings list per model, and
+ * the `.translatable()` columns they leave out. A host that turns Medusa's Translation module off has no
+ * translatable field and no hidden one.
  */
 export const getCmsLocalizationStep = createStep(
   "get-cms-localization",
@@ -20,15 +21,17 @@ export const getCmsLocalizationStep = createStep(
     const translation = container.resolve<
       ITranslationModuleService | undefined
     >(Modules.TRANSLATION, { allowUnregistered: true })
-    const [registry, { data }, translatableFields] = await Promise.all([
-      cms.getRegistry(),
-      query.graph({
-        entity: "store",
-        fields: ["id", "supported_locales.locale_code"],
-        pagination: { take: 1 },
-      }),
-      translation?.getTranslatableFields() ?? {},
-    ])
+    const [registry, { data }, translatableFields, hiddenFields] =
+      await Promise.all([
+        cms.getRegistry(),
+        query.graph({
+          entity: "store",
+          fields: ["id", "supported_locales.locale_code"],
+          pagination: { take: 1 },
+        }),
+        translation?.getTranslatableFields() ?? {},
+        translation?.getInactiveTranslatableFields() ?? {},
+      ])
     const [store] = data as StoreLocales[]
     const storeLocales = (store?.supported_locales ?? []).map(
       ({ locale_code }) => locale_code
@@ -38,6 +41,7 @@ export const getCmsLocalizationStep = createStep(
       default_locale: registry.defaultLocale,
       store_locales: storeLocales,
       translatable_fields: translatableFields,
+      hidden_fields: hiddenFields,
     })
   }
 )

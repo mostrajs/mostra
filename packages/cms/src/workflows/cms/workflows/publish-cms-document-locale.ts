@@ -19,6 +19,7 @@ import { prepareCmsDraftWritesStep } from "../steps/prepare-cms-draft-writes"
 import { prepareCmsTranslationDraftStep } from "../steps/prepare-cms-translation-draft"
 import { prepareCmsTranslationWritesStep } from "../steps/prepare-cms-translation-writes"
 import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
+import { validateCmsHiddenTranslationsStep } from "../steps/validate-cms-hidden-translations"
 import { validateCmsDraftsStep } from "../steps/validate-cms-drafts"
 import { validateCmsLocalePublishStep } from "../steps/validate-cms-locale-publish"
 import { validateCmsLocaleStep } from "../steps/validate-cms-locale"
@@ -61,14 +62,15 @@ export type PublishCmsDocumentLocaleInput = {
  *   8. prepareCmsDocumentRowsStep - lists the document's rows, the document and its blocks at any depth
  *   9. listCmsTranslationsStep - reads the live translations of the rows in the language
  *   10. prepareCmsDraftWritesStep - picks the fields the draft changed, for rows and fields that remain
- *   11. validateCmsTranslationsStep - refuses a value its field refuses and a translation of an empty
- *       original
+ *   11. validateCmsTranslationsStep - refuses a value its field or the host's rules of a publish refuse,
+ *       and a translation of an empty original
  *   12. prepareCmsTranslationWritesStep - decides the writes over the live translations
- *   13. batchTranslationsWorkflow - writes them (T10)
- *   14. clearCmsCacheStep - clears the cached reads in every language
- *   15. listCmsTranslationsStep - reads the translations back
- *   16. prepareCmsTranslationDraftStep - normalizes them, a `richtext` value as its document
- *   17. createCmsDocumentVersionWorkflow - records them as a published version, a `publish`
+ *   13. validateCmsHiddenTranslationsStep - refuses writes that would erase values Medusa's settings hide
+ *   14. batchTranslationsWorkflow - writes them (T10)
+ *   15. clearCmsCacheStep - clears the cached reads in every language
+ *   16. listCmsTranslationsStep - reads the translations back
+ *   17. prepareCmsTranslationDraftStep - normalizes them, a `richtext` value as its document
+ *   18. createCmsDocumentVersionWorkflow - records them as a published version, a `publish`
  *
  * Steps 2 to 4 run at once in one parallelize().
  *
@@ -148,6 +150,7 @@ export const publishCmsDocumentLocaleWorkflow = createWorkflow(
       rows,
       translations: draftWrites,
       localization,
+      mode: "publish",
     })
 
     const writes = prepareCmsTranslationWritesStep({
@@ -158,6 +161,15 @@ export const publishCmsDocumentLocaleWorkflow = createWorkflow(
       locale: request.locale,
     })
 
+    validateCmsHiddenTranslationsStep({
+      rows,
+      live,
+      writes,
+      hidden_fields: transform(
+        { localization },
+        ({ localization }) => localization.hidden_fields
+      ),
+    })
     batchTranslationsWorkflow.runAsStep({ input: writes })
     clearCmsCacheStep({ tags: [TRANSLATION_LIST_CACHE_TAG] })
 

@@ -22,18 +22,21 @@ type RunOptions = {
   stores?: unknown[]
   /** What the Translation module's settings answer; no module when `null`. */
   translatableFields?: Record<string, string[]> | null
+  /** The columns the Translation module's settings leave out. */
+  hiddenFields?: Record<string, string[]>
 }
 
 /**
  * Runs the step with a container holding the CMS module, Query and the Translation module.
  *
- * @param options - The config, the stores and the translation settings.
+ * @param options - The config, the stores, the translation settings and the fields they leave out.
  * @returns The step's output, and Query's mock.
  */
 const runStep = async ({
   config = buildTestConfig(),
   stores = [{ id: "store_1", supported_locales: [] }],
   translatableFields = {},
+  hiddenFields = {},
 }: RunOptions = {}) => {
   const query = { graph: jest.fn(async () => ({ data: stores })) }
   const dependencies: Record<string, unknown> = {
@@ -44,6 +47,7 @@ const runStep = async ({
   if (translatableFields) {
     dependencies[Modules.TRANSLATION] = {
       getTranslatableFields: jest.fn(async () => translatableFields),
+      getInactiveTranslatableFields: jest.fn(async () => hiddenFields),
     }
   }
 
@@ -94,12 +98,14 @@ describe("getCmsLocalizationStep", () => {
         },
       ],
       translatableFields: { test_post: ["title"] },
+      hiddenFields: { test_card: ["title"] },
     })
 
     expect(output).toEqual({
       default_locale: "en-US",
       store_locales: ["en-US", "de-DE"],
       translatable_fields: { test_post: ["title"] },
+      hidden_fields: { test_card: ["title"] },
     })
     expect(query.graph).toHaveBeenCalledWith({
       entity: "store",
@@ -117,12 +123,14 @@ describe("getCmsLocalizationStep", () => {
       default_locale: null,
       store_locales: [],
       translatable_fields: {},
+      hidden_fields: {},
     })
   })
 
-  it("reads no translatable field when the Translation module is off", async () => {
+  it("reads no translatable field and no hidden one when the Translation module is off", async () => {
     const { output } = await runStep({ translatableFields: null })
 
     expect(output.translatable_fields).toEqual({})
+    expect(output.hidden_fields).toEqual({})
   })
 })
