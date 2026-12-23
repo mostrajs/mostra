@@ -34,9 +34,9 @@ import { listPublishedDocumentIds } from "../utils/list-published-document-ids"
 export const listCmsDocumentsWorkflow = createWorkflow(
   "list-cms-documents",
   (input: ListCmsDocumentsInput) => {
-    const result = listCmsDocumentsStep(input)
-    const publishedIds = transform({ result }, ({ result }) =>
-      listPublishedDocumentIds(result.documents)
+    const page = listCmsDocumentsStep(input)
+    const publishedIds = transform({ page }, ({ page }) =>
+      listPublishedDocumentIds(page.documents)
     )
     const versions = when(
       "list-cms-listed-versions",
@@ -60,18 +60,18 @@ export const listCmsDocumentsWorkflow = createWorkflow(
 
       return { latest, published }
     })
-    const page = transform({ result, versions }, ({ result, versions }) => {
+    const answer = transform({ page, versions }, ({ page, versions }) => {
       const latestVersions = versions?.latest.versions ?? []
       const publishedVersions = versions?.published.versions ?? []
 
       return {
-        ...result,
-        documents: result.documents.map((document) =>
+        ...page,
+        documents: page.documents.map((document) =>
           buildAdminListedDocument(document, latestVersions, publishedVersions)
         ),
       }
     })
 
-    return new WorkflowResponse(page)
+    return new WorkflowResponse(answer)
   }
 )

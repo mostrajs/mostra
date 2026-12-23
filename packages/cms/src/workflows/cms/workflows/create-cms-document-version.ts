@@ -15,7 +15,7 @@ import type { PrepareCmsVersionSnapshotOutput } from "../types/version-snapshot"
 import { buildTranslationSnapshot } from "../utils/build-translation-snapshot"
 import { buildDraftFields, type DocumentStatus } from "../../../lib/document"
 
-export type CreateCmsDocumentVersionInput = {
+export type CreateCmsDocumentVersionWorkflowInput = {
   /** The collection's slug. */
   collection: string
   document_id: string
@@ -69,7 +69,7 @@ export type CreateCmsDocumentVersionInput = {
  */
 export const createCmsDocumentVersionWorkflow = createWorkflow(
   "create-cms-document-version",
-  (input: CreateCmsDocumentVersionInput) => {
+  (input: CreateCmsDocumentVersionWorkflowInput) => {
     // Picked once, as each field read of the input in the composition copies the whole input with its documents.
     const record = transform({ input }, ({ input }) => ({
       collection: input.collection,

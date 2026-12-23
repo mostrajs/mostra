@@ -32,8 +32,9 @@ import {
   type DocumentCreatedEventData,
 } from "../../../lib/document"
 import { prepareSaveMode } from "../utils/prepare-save-mode"
+import { pickCreatedDocumentId } from "../utils/pick-created-document-id"
 
-export type CreateCmsDocumentInput = {
+export type CreateCmsDocumentWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The admin user who creates the document. */
@@ -58,10 +59,8 @@ export type CreateCmsDocumentInput = {
  *   5. listCmsDocumentMediaStep - reads the media records the submitted values name
  *   6. listCmsRelatedDocumentsStep - reads the live documents the submitted relationships name, in one
  *      parallelize() with step 5
- *   7. validateCmsDocumentStep - checks the shape, the areas included, as a publish without drafts. It
- *      refuses a taken unique value, a media value without a record and a relationship naming no live
- *      document. A list's document is checked whole, a singleton's by the validation scopes `document`
- *      touches, the filled slugs and the columns that need a value
+ *   7. validateCmsDocumentStep - checks the body, its areas included, in the mode of `prepareSaveMode`,
+ *      as the step's JSDoc describes
  *   8. prepareCmsWriteStep - generates the ids and decides the create calls, `published` without drafts
  *   9. the `validate` hook - a host's handler, given the input, the collection and `document: null`,
  *      refuses the create by throwing; a no-op without one
@@ -80,7 +79,7 @@ export type CreateCmsDocumentInput = {
  */
 export const createCmsDocumentWorkflow = createWorkflow(
   "create-cms-document",
-  (input: CreateCmsDocumentInput) => {
+  (input: CreateCmsDocumentWorkflowInput) => {
     // Picked once, as each field read of the input in the composition copies the whole input with its body.
     const request = transform({ input }, ({ input }) => ({
       collection: input.collection,
@@ -169,10 +168,7 @@ export const createCmsDocumentWorkflow = createWorkflow(
 
     const document = getCmsDocumentStep({
       collection: request.collection,
-      id: transform(
-        { write },
-        ({ write }) => write.create[0].rows[0].id as string
-      ),
+      id: transform({ write }, ({ write }) => pickCreatedDocumentId(write)),
     }).config({ name: "get-cms-created-document" })
     const version = when(
       "record-cms-first-version",

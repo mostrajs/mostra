@@ -9,7 +9,7 @@ import {
 import { clearCmsCacheStep } from "../steps/clear-cms-cache"
 import { listCmsTranslationIdsStep } from "../steps/list-cms-translation-ids"
 
-export type DeleteCmsRowTranslationsInput = {
+export type DeleteCmsRowTranslationsWorkflowInput = {
   /** The ids of the rows a write of the base removed. */
   reference_ids: string[]
 }
@@ -30,7 +30,7 @@ export type DeleteCmsRowTranslationsInput = {
  */
 export const deleteCmsRowTranslationsWorkflow = createWorkflow(
   "delete-cms-row-translations",
-  (input: DeleteCmsRowTranslationsInput) => {
+  (input: DeleteCmsRowTranslationsWorkflowInput) => {
     const ids = listCmsTranslationIdsStep(input)
 
     when(

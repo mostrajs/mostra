@@ -71,8 +71,13 @@ export const validateCmsDocumentWorkflow = createWorkflow(
       id: input.id,
     }))
     const body = transform({ input }, ({ input }) => input.document)
+    const submitted = transform({ body }, ({ body }) => Object.keys(body))
+
     const options = getCmsCollectionStep({ collection: request.collection })
-    const row = when(
+    const mode = transform({ options }, ({ options }) =>
+      prepareSaveMode(options.drafts)
+    )
+    const stored = when(
       "get-cms-edited-document",
       { request },
       ({ request }) => request.id !== undefined
@@ -94,18 +99,21 @@ export const validateCmsDocumentWorkflow = createWorkflow(
         with_snapshot: true,
       })
     )
-    const stored = transform(
-      { row, latest },
-      ({ row, latest }) => row && buildEditedDocument(row, latest?.snapshot)
+
+    // The form edits the latest version over the row, so the check starts from it.
+    const base = transform(
+      { stored, latest },
+      ({ stored, latest }) =>
+        stored && buildEditedDocument(stored, latest?.snapshot)
     )
     const listedTaken = when(
       "check-cms-taken-values",
-      { row, options },
-      ({ row, options }) => isSavedToRow(options.drafts, row)
+      { stored, options },
+      ({ stored, options }) => isSavedToRow(options.drafts, stored)
     ).then(() => {
       // An empty slug is built from the source the document will have, sent or stored.
-      const current = transform({ body, stored }, ({ body, stored }) => ({
-        ...stored,
+      const current = transform({ body, base }, ({ body, base }) => ({
+        ...base,
         ...body,
       }))
 
@@ -119,13 +127,15 @@ export const validateCmsDocumentWorkflow = createWorkflow(
       { listedTaken },
       ({ listedTaken }): TakenValues => listedTaken ?? {}
     )
+
     const prepared = prepareCmsDocumentInputStep({
       collection: request.collection,
       actor_id: request.actor_id,
       document: body,
       taken,
-      stored,
+      stored: base,
     })
+
     const [media, related] = parallelize(
       listCmsDocumentMediaStep({
         collection: request.collection,
@@ -138,17 +148,16 @@ export const validateCmsDocumentWorkflow = createWorkflow(
         document: prepared.values,
       })
     )
+
     const result = validateCmsDocumentStep({
       collection: request.collection,
       document: prepared.values,
       areas: prepared.areas,
-      submitted: transform({ body }, ({ body }) => Object.keys(body)),
+      submitted,
       filled_slugs: prepared.filled_slugs,
       taken,
-      stored,
-      mode: transform({ options }, ({ options }) =>
-        prepareSaveMode(options.drafts)
-      ),
+      stored: base,
+      mode,
       report: true,
       media,
       related,

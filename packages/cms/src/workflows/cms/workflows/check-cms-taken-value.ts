@@ -8,7 +8,7 @@ import { buildTakenValueCheck } from "../utils/build-taken-value-check"
 
 export type { CheckCmsTakenValueOutput } from "../types/taken-values"
 
-export type CheckCmsTakenValueInput = {
+export type CheckCmsTakenValueWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The unique column the value is meant for. */
@@ -30,17 +30,17 @@ export type CheckCmsTakenValueInput = {
  */
 export const checkCmsTakenValueWorkflow = createWorkflow(
   "check-cms-taken-value",
-  (input: CheckCmsTakenValueInput) => {
+  (input: CheckCmsTakenValueWorkflowInput) => {
     const document = transform({ input }, ({ input }) => ({
       [input.column]: input.value,
     }))
-    const takenValues = listCmsTakenValuesStep({
+    const taken = listCmsTakenValuesStep({
       collection: input.collection,
       document,
       id: input.id,
     })
-    const result = transform({ input, takenValues }, ({ input, takenValues }) =>
-      buildTakenValueCheck(takenValues, input.column, input.value)
+    const result = transform({ input, taken }, ({ input, taken }) =>
+      buildTakenValueCheck(taken, input.column, input.value)
     )
 
     return new WorkflowResponse(result)

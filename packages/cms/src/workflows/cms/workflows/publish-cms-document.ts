@@ -32,8 +32,9 @@ import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { prepareCmsRemovedRowsStep } from "../steps/prepare-cms-removed-rows"
 import { deleteCmsRowTranslationsWorkflow } from "./delete-cms-row-translations"
 import { DocumentEvents, buildEditedDocument } from "../../../lib/document"
+import { EMPTY_SNAPSHOT } from "../constants/empty-snapshot"
 
-export type PublishCmsDocumentInput = {
+export type PublishCmsDocumentWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The document's id. */
@@ -91,7 +92,7 @@ export type PublishCmsDocumentInput = {
  */
 export const publishCmsDocumentWorkflow = createWorkflow(
   "publish-cms-document",
-  (input: PublishCmsDocumentInput) => {
+  (input: PublishCmsDocumentWorkflowInput) => {
     validateCmsDraftsStep({ collection: input.collection })
 
     const [stored, latest] = parallelize(
@@ -120,7 +121,10 @@ export const publishCmsDocumentWorkflow = createWorkflow(
 
     const { snapshot: content } = prepareCmsVersionSnapshotStep({
       collection: input.collection,
-      document: transform({ latest }, ({ latest }) => latest?.snapshot ?? {}),
+      document: transform(
+        { latest },
+        ({ latest }) => latest?.snapshot ?? EMPTY_SNAPSHOT
+      ),
     })
     const current = transform({ stored, content }, ({ stored, content }) =>
       buildEditedDocument(stored, content)

@@ -25,7 +25,7 @@ import { pickVersionStamp } from "../utils/pick-version-stamp"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { writeCmsTranslationsWorkflow } from "./write-cms-translations"
 
-export type UnpublishCmsDocumentLocaleInput = {
+export type UnpublishCmsDocumentLocaleWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The document's id. */
@@ -83,7 +83,7 @@ const NO_LIVE_TRANSLATIONS: LiveTranslations = {}
  */
 export const unpublishCmsDocumentLocaleWorkflow = createWorkflow(
   "unpublish-cms-document-locale",
-  (input: UnpublishCmsDocumentLocaleInput) => {
+  (input: UnpublishCmsDocumentLocaleWorkflowInput) => {
     const request = transform({ input }, ({ input }) => ({
       collection: input.collection,
       id: input.id,

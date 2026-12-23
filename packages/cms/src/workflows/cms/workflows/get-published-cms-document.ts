@@ -7,7 +7,7 @@ import { getCmsDocumentStep } from "../steps/get-cms-document"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
 import { prepareCmsStoreDocumentsStep } from "../steps/prepare-cms-store-documents"
 
-export type GetPublishedCmsDocumentInput = {
+export type GetPublishedCmsDocumentWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /**
@@ -56,13 +56,13 @@ export type GetPublishedCmsDocumentInput = {
  */
 export const getPublishedCmsDocumentWorkflow = createWorkflow(
   "get-published-cms-document",
-  (input: GetPublishedCmsDocumentInput) => {
-    const read = transform({ input }, ({ input }) => ({
+  (input: GetPublishedCmsDocumentWorkflowInput) => {
+    const readOptions = transform({ input }, ({ input }) => ({
       ...input,
       status: "published" as const,
       cache: input.cache !== false,
     }))
-    const document = getCmsDocumentStep(read)
+    const document = getCmsDocumentStep(readOptions)
     const documents = transform({ document }, ({ document }) => [document])
     const media = listCmsDocumentMediaStep({
       collection: input.collection,

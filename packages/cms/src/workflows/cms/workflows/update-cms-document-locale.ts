@@ -26,7 +26,7 @@ import { pickVersionStamp } from "../utils/pick-version-stamp"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { writeCmsTranslationsWorkflow } from "./write-cms-translations"
 
-export type UpdateCmsDocumentLocaleInput = {
+export type UpdateCmsDocumentLocaleWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The document's id. */
@@ -84,7 +84,7 @@ export type UpdateCmsDocumentLocaleInput = {
  */
 export const updateCmsDocumentLocaleWorkflow = createWorkflow(
   "update-cms-document-locale",
-  (input: UpdateCmsDocumentLocaleInput) => {
+  (input: UpdateCmsDocumentLocaleWorkflowInput) => {
     // Picked once, as each field read of the input in the composition copies the whole input with its body.
     const request = transform({ input }, ({ input }) => ({
       collection: input.collection,

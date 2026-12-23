@@ -17,7 +17,7 @@ import { validateCmsSingletonStep } from "../steps/validate-cms-singleton"
 import { DocumentEvents } from "../../../lib/document"
 import { deleteCmsRowTranslationsWorkflow } from "./delete-cms-row-translations"
 
-export type DeleteCmsDocumentInput = {
+export type DeleteCmsDocumentWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The document's id. */
@@ -47,7 +47,7 @@ export type DeleteCmsDocumentInput = {
  */
 export const deleteCmsDocumentWorkflow = createWorkflow(
   "delete-cms-document",
-  (input: DeleteCmsDocumentInput) => {
+  (input: DeleteCmsDocumentWorkflowInput) => {
     validateCmsSingletonStep({
       collection: input.collection,
       operation: "delete",

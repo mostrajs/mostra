@@ -23,7 +23,7 @@ import {
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { DocumentEvents } from "../../../lib/document"
 
-export type UnpublishCmsDocumentInput = {
+export type UnpublishCmsDocumentWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The document's id. */
@@ -64,7 +64,7 @@ export type UnpublishCmsDocumentInput = {
  */
 export const unpublishCmsDocumentWorkflow = createWorkflow(
   "unpublish-cms-document",
-  (input: UnpublishCmsDocumentInput) => {
+  (input: UnpublishCmsDocumentWorkflowInput) => {
     validateCmsDraftsStep({ collection: input.collection })
 
     const [stored, latest] = parallelize(
@@ -105,21 +105,24 @@ export const unpublishCmsDocumentWorkflow = createWorkflow(
     })
     clearCmsCacheStep({ tags: cacheTags })
 
-    const row = getCmsDocumentStep({
+    const unpublishedRow = getCmsDocumentStep({
       collection: input.collection,
       id: input.id,
     }).config({ name: "get-cms-unpublished-document" })
     const version = createCmsDocumentVersionWorkflow.runAsStep({
-      input: transform({ input, row, latest }, ({ input, row, latest }) => ({
-        collection: input.collection,
-        document_id: input.id,
-        locale: null,
-        document: latest?.snapshot ?? row,
-        previous: latest?.snapshot ?? row,
-        status: "draft" as const,
-        change_type: "unpublish" as const,
-        actor_id: input.actor_id,
-      })),
+      input: transform(
+        { input, unpublishedRow, latest },
+        ({ input, unpublishedRow, latest }) => ({
+          collection: input.collection,
+          document_id: input.id,
+          locale: null,
+          document: latest?.snapshot ?? unpublishedRow,
+          previous: latest?.snapshot ?? unpublishedRow,
+          status: "draft" as const,
+          change_type: "unpublish" as const,
+          actor_id: input.actor_id,
+        })
+      ),
     })
 
     emitEventStep({
@@ -132,8 +135,10 @@ export const unpublishCmsDocumentWorkflow = createWorkflow(
       },
     })
 
-    const read = transform({ row, version }, ({ row, version }) =>
-      buildAdminDocumentRead(row, version)
+    const read = transform(
+      { unpublishedRow, version },
+      ({ unpublishedRow, version }) =>
+        buildAdminDocumentRead(unpublishedRow, version)
     )
 
     const readMedia = listCmsDocumentMediaStep({

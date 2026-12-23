@@ -23,7 +23,7 @@ import {
   type DocumentUpdatedEventData,
 } from "../../../lib/document"
 
-export type DiscardCmsDocumentDraftInput = {
+export type DiscardCmsDocumentDraftWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The document's id. */
@@ -33,8 +33,8 @@ export type DiscardCmsDocumentDraftInput = {
 }
 
 /**
- * Returns a published document with unpublished changes to its published content, and returns its row
- * and the version it now edits.
+ * Brings a published document with unpublished changes back to its published content, and returns its
+ * row and the version it now edits.
  *
  * Nothing is deleted: `latest` moves back to the newest published version, the drafts stay in the
  * history, and the next save is numbered after them. The row is untouched, as it already holds the
@@ -58,7 +58,7 @@ export type DiscardCmsDocumentDraftInput = {
  */
 export const discardCmsDocumentDraftWorkflow = createWorkflow(
   "discard-cms-document-draft",
-  (input: DiscardCmsDocumentDraftInput) => {
+  (input: DiscardCmsDocumentDraftWorkflowInput) => {
     validateCmsDraftsStep({ collection: input.collection })
 
     const [stored, latest, publishedList] = parallelize(
@@ -112,8 +112,13 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
       ),
     })
 
-    const read = transform({ stored, target }, ({ stored, target }) =>
-      buildAdminDocumentRead(stored, { ...target, latest: true })
+    // The published version as read before the move, once it is the latest again.
+    const newLatest = transform({ target }, ({ target }) => ({
+      ...target,
+      latest: true,
+    }))
+    const read = transform({ stored, newLatest }, ({ stored, newLatest }) =>
+      buildAdminDocumentRead(stored, newLatest)
     )
 
     const readMedia = listCmsDocumentMediaStep({

@@ -23,7 +23,7 @@ import { pickVersionStamp } from "../utils/pick-version-stamp"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { writeCmsTranslationsWorkflow } from "./write-cms-translations"
 
-export type PublishCmsDocumentLocaleInput = {
+export type PublishCmsDocumentLocaleWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The document's id. */
@@ -76,7 +76,7 @@ export type PublishCmsDocumentLocaleInput = {
  */
 export const publishCmsDocumentLocaleWorkflow = createWorkflow(
   "publish-cms-document-locale",
-  (input: PublishCmsDocumentLocaleInput) => {
+  (input: PublishCmsDocumentLocaleWorkflowInput) => {
     const request = transform({ input }, ({ input }) => ({
       collection: input.collection,
       id: input.id,

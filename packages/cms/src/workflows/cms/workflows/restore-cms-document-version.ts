@@ -8,8 +8,9 @@ import { validateCmsDraftsStep } from "../steps/validate-cms-drafts"
 import { getCmsVersionStep } from "../steps/get-cms-version"
 import { prepareCmsVersionSnapshotStep } from "../steps/prepare-cms-version-snapshot"
 import { updateCmsDocumentWorkflow } from "./update-cms-document"
+import { EMPTY_SNAPSHOT } from "../constants/empty-snapshot"
 
-export type RestoreCmsDocumentVersionInput = {
+export type RestoreCmsDocumentVersionWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The document's id. */
@@ -43,7 +44,7 @@ export type RestoreCmsDocumentVersionInput = {
  */
 export const restoreCmsDocumentVersionWorkflow = createWorkflow(
   "restore-cms-document-version",
-  (input: RestoreCmsDocumentVersionInput) => {
+  (input: RestoreCmsDocumentVersionWorkflowInput) => {
     validateCmsDraftsStep({ collection: input.collection })
 
     const version = getCmsVersionStep({
@@ -59,7 +60,10 @@ export const restoreCmsDocumentVersionWorkflow = createWorkflow(
     })
     const restored = prepareCmsVersionSnapshotStep({
       collection: input.collection,
-      document: transform({ version }, ({ version }) => version.snapshot ?? {}),
+      document: transform(
+        { version },
+        ({ version }) => version.snapshot ?? EMPTY_SNAPSHOT
+      ),
       restored: true,
     })
     const read = updateCmsDocumentWorkflow.runAsStep({

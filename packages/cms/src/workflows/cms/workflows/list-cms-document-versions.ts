@@ -11,7 +11,7 @@ import { getCmsDocumentStep } from "../steps/get-cms-document"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { validateCmsVersionLocaleStep } from "../steps/validate-cms-version-locale"
 
-export type ListCmsDocumentVersionsInput = {
+export type ListCmsDocumentVersionsWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The document's id. */
@@ -38,7 +38,7 @@ export type ListCmsDocumentVersionsInput = {
  */
 export const listCmsDocumentVersionsWorkflow = createWorkflow(
   "list-cms-document-versions",
-  (input: ListCmsDocumentVersionsInput) => {
+  (input: ListCmsDocumentVersionsWorkflowInput) => {
     validateCmsDraftsStep({ collection: input.collection })
 
     const locale = transform({ input }, ({ input }) =>
