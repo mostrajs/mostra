@@ -4,8 +4,8 @@ import { isPublishedRow } from "../../../lib/document"
 import type { DocumentRow } from "../types/document"
 
 export type ValidateCmsUnpublishInput = {
-  /** The document as stored. */
-  stored: DocumentRow
+  /** The document as stored; only its id and status are read. */
+  stored: Pick<DocumentRow, "id" | "mostra_status">
 }
 
 /**

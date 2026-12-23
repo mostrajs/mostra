@@ -5,8 +5,8 @@ import type { CmsVersionRecord } from "../types/version-record"
 import { hasUnpublishedChanges } from "../utils/has-unpublished-changes"
 
 export type ValidateCmsDiscardInput = {
-  /** The document as stored. */
-  stored: DocumentRow
+  /** The document as stored; only its id and status are read. */
+  stored: Pick<DocumentRow, "id" | "mostra_status">
   /** Its latest version, if it has one. */
   latest?: CmsVersionRecord
   /** Its newest published version, if it has one. */

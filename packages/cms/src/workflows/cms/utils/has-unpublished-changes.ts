@@ -11,6 +11,6 @@ import { isDraftVersion } from "./is-draft-version"
  * @returns Whether the document is published with changes.
  */
 export const hasUnpublishedChanges = (
-  row: DocumentRow,
+  row: Pick<DocumentRow, "mostra_status">,
   latest?: Pick<CmsVersionRecord, "status"> | null
 ): boolean => isPublishedRow(row) && isDraftVersion(latest)

@@ -26,6 +26,7 @@ import { isRichTextField } from "../../../lib/field"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { RegistryCollection } from "../../../lib/collection"
+import type { Registry } from "../../../lib/registry"
 import type { TakenValues } from "../types/taken-values"
 
 export type ValidateCmsDocumentInput = {
@@ -140,24 +141,23 @@ const isStoredInPlace = (
  * longer allowed.
  *
  * @param shape - Where the document holds its blocks.
- * @param document - The document as checked, with the areas it holds under their names.
+ * @param checkedDocument - The document as checked, with the areas it holds under their names.
  * @param stored - The document as stored, with its areas under their names, or nothing for a new one.
  * @returns One error per such block, at the block's path.
  */
-const findStaleBlockErrors = (
+const findDisallowedBlockErrors = (
   shape: DocumentShape,
-  document: Record<string, unknown>,
+  checkedDocument: Record<string, unknown>,
   stored: Record<string, unknown> | undefined
 ): DocumentError[] => {
   const storedBlocks = stored ? listDocumentBlocks(shape, stored) : []
-
-  const staleBlocks = listDocumentBlocks(shape, document).filter(
+  const disallowedBlocks = listDocumentBlocks(shape, checkedDocument).filter(
     (placed) =>
       !isAllowedInArea(placed.area, placed.block.mostra_block_type as string) &&
       !isStoredInPlace(placed, storedBlocks)
   )
 
-  return staleBlocks.map(({ path }) => ({
+  return disallowedBlocks.map(({ path }) => ({
     path,
     message: "This block type is not allowed here",
   }))
@@ -169,17 +169,17 @@ const findStaleBlockErrors = (
  * the body must hold each id once. A new block, sent without an id, is never a repeat.
  *
  * @param shape - Where the document holds its blocks.
- * @param document - The document as checked, with the areas it holds under their names.
+ * @param checkedDocument - The document as checked, with the areas it holds under their names.
  * @returns One error per repeat, at the repeating block's path.
  */
 const findRepeatedBlockErrors = (
   shape: DocumentShape,
-  document: Record<string, unknown>
+  checkedDocument: Record<string, unknown>
 ): DocumentError[] => {
   const errors: DocumentError[] = []
   const seenIds = new Set<unknown>()
 
-  for (const { block, path } of listDocumentBlocks(shape, document)) {
+  for (const { block, path } of listDocumentBlocks(shape, checkedDocument)) {
     if (block.id === undefined) {
       continue
     }
@@ -192,27 +192,6 @@ const findRepeatedBlockErrors = (
   }
 
   return errors
-}
-
-/**
- * Finds the blocks that are sent more than once and those whose type is not allowed where they are. A report
- * leaves the second check to the save.
- *
- * @param shape - Where the document holds its blocks.
- * @param document - The document as checked, with the areas it holds under their names.
- * @param input - The step's input.
- * @returns One error per such block, at its path.
- */
-const findBlockErrors = (
-  shape: DocumentShape,
-  document: Record<string, unknown>,
-  { report, stored }: ValidateCmsDocumentInput
-): DocumentError[] => {
-  const repeatedErrors = findRepeatedBlockErrors(shape, document)
-
-  return report
-    ? repeatedErrors
-    : [...repeatedErrors, ...findStaleBlockErrors(shape, document, stored)]
 }
 
 /**
@@ -243,6 +222,32 @@ const findTakenValueErrors = (
 }
 
 /**
+ * Tells whether a save checks the whole document: without `submitted`, in a collection that checks the
+ * whole document at every save, and for a new document of a list.
+ *
+ * @param collection - The document's collection.
+ * @param input - The step's input.
+ * @returns Whether the whole document is checked.
+ */
+const isCheckedWhole = (
+  { validationScopeMode, singleton }: RegistryCollection,
+  { submitted, stored }: ValidateCmsDocumentInput
+): boolean =>
+  !submitted || validationScopeMode === "document" || (!stored && !singleton)
+
+/**
+ * Tells whether a save creates a singleton's document.
+ *
+ * @param collection - The document's collection.
+ * @param stored - The document as stored, or nothing for a new one.
+ * @returns Whether it is a singleton with nothing stored.
+ */
+const isSingletonCreate = (
+  { singleton }: RegistryCollection,
+  stored: Record<string, unknown> | undefined
+): boolean => singleton && !stored
+
+/**
  * Lists the fields and areas a save checks:
  * - Those of every validation scope the body touches.
  * - The slugs filled in by the server, whose scope the body may not touch.
@@ -252,52 +257,45 @@ const findTakenValueErrors = (
  *
  * @param collection - The document's collection.
  * @param input - The step's input.
- * @returns The names, or `undefined` for the whole document. It is checked whole without `submitted`, for a
- * new document of a list, and in a collection that checks the whole document at every save.
+ * @returns The names, or `undefined` when `isCheckedWhole` checks the whole document.
  */
 const listNamesToCheck = (
   collection: RegistryCollection,
-  { submitted, filled_slugs = [], stored }: ValidateCmsDocumentInput
+  input: ValidateCmsDocumentInput
 ): string[] | undefined => {
-  if (
-    !submitted ||
-    collection.validationScopeMode === "document" ||
-    (!stored && !collection.singleton)
-  ) {
+  if (isCheckedWhole(collection, input)) {
     return undefined
   }
 
+  const { submitted = [], filled_slugs = [], stored } = input
   const scopeNames = listCheckedNames(collection.validationScopes, submitted)
   const names = [...scopeNames, ...filled_slugs]
 
-  return stored ? names : [...names, ...collection.requiredColumns]
+  return isSingletonCreate(collection, stored)
+    ? [...names, ...collection.requiredColumns]
+    : names
 }
 
 /**
- * Finds each area with too few or too many blocks, by the blocks stored in it. It looks at the areas a
- * singleton's save checks and its body leaves out. The blocks themselves were checked when they were saved. A
- * list's create form shows no areas, so an area its documents never had is no error.
+ * Finds each area with too few or too many blocks, by the blocks stored in it, among the areas the save
+ * checks and its body leaves out. The blocks themselves were checked when they were saved.
  *
  * @param collection - The document's collection.
  * @param names - The names the save checks, or `undefined` for every one.
- * @param document - The document as checked, with the areas the body holds under their names.
+ * @param checkedDocument - The document as checked, with the areas the body holds under their names.
  * @param stored - The document as stored, with its areas under their names, or nothing for a new one.
  * @returns One error per such area, at its name.
  */
 const findUnsentAreaErrors = (
-  { areas, singleton }: RegistryCollection,
+  { areas }: RegistryCollection,
   names: string[] | undefined,
-  document: Record<string, unknown>,
+  checkedDocument: Record<string, unknown>,
   stored: Record<string, unknown> | undefined
 ): DocumentError[] => {
-  if (!singleton) {
-    return []
-  }
-
   const errors: DocumentError[] = []
 
   for (const { name, minRows, maxRows } of areas) {
-    if (name in document || !isChecked(names, name)) {
+    if (name in checkedDocument || !isChecked(names, name)) {
       continue
     }
 
@@ -317,35 +315,86 @@ const findUnsentAreaErrors = (
   return errors
 }
 
+/** What a write breaks: the problems of the document, and the unique values others hold. */
+type WriteErrors = { errors: DocumentError[]; takenErrors: DocumentError[] }
+
 /**
- * Checks a document before it is written.
+ * Finds what a write breaks, in this order: the schema of the `mode` over the checked document, the
+ * blocks a singleton's publish leaves out of its areas, the repeated and the disallowed blocks, the
+ * media and the relationships without a record, and the taken unique values.
  *
- * Runs the `shape` schema again, the fields' `serverValidation` schemas included, so a filled-in slug is
- * checked too and a caller of the workflow that skips the route's middleware is still refused. Then
- * finds each unique column's value the body sends, or a slug filled in, that a live document already
- * holds.
+ * @param registry - The resolved registry.
+ * @param collection - The document's collection.
+ * @param input - The step's input.
+ * @returns The problems, the taken values apart.
+ */
+const findWriteErrors = (
+  registry: Registry,
+  collection: RegistryCollection,
+  input: ValidateCmsDocumentInput
+): WriteErrors => {
+  const { mode, stored } = input
+  const body = { ...input.document, ...input.areas }
+  const checkedDocument = buildCheckedDocument(collection, body, stored)
+  const names = listNamesToCheck(collection, input)
+  const shapeErrors = findDocumentErrors(
+    registry,
+    collection,
+    checkedDocument,
+    {
+      mode,
+      checked: names,
+      scopes: names && collection.validationScopes,
+    }
+  )
+  const errors = [...shapeErrors]
+
+  // A list's create form shows no areas, so an area its documents never had is no error.
+  if (mode === "publish" && collection.singleton) {
+    errors.push(
+      ...findUnsentAreaErrors(collection, names, checkedDocument, stored)
+    )
+  }
+
+  // Only a document that fits its shape has its areas as lists of blocks.
+  if (!shapeErrors.length) {
+    const shape = buildDocumentShape(registry, collection)
+
+    errors.push(...findRepeatedBlockErrors(shape, checkedDocument))
+
+    // A report leaves the stored-block check to the save.
+    if (!input.report) {
+      errors.push(...findDisallowedBlockErrors(shape, checkedDocument, stored))
+    }
+  }
+
+  if (input.media) {
+    errors.push(...findMissingMedia(body, input.media))
+  }
+
+  if (input.related) {
+    errors.push(
+      ...findMissingRelations(collection.fields, input.document, input.related)
+    )
+  }
+
+  const takenErrors = findTakenValueErrors(collection, input)
+
+  return { errors, takenErrors }
+}
+
+/**
+ * Checks a document before it is written, through `findWriteErrors`, and returns or throws what it finds:
  *
- * With `submitted`, a save checks only the validation scopes the body touches, each whole: its fields and its
- * areas. In a singleton, that includes the number of blocks stored in an area the body leaves out. An
- * optional scope, such as a tab with `validationScope`, passes when the save leaves all of it empty. A slug
- * the server filled in is checked alone, and a singleton's create needs the columns that are not nullable and
- * have no default. A field outside them blocks nothing, whatever it holds, though the collection's rules read
- * it. The whole document is checked without `submitted`, for a new document of a list, and in a collection
- * whose `validationScope` is `"document"`.
+ * 1. The document is checked as it will be after the write, with the schema of the `mode` the caller
+ *    passes: on an edit, the stored values of its editable fields, a rich text parsed into its document,
+ *    with the submitted ones over them.
+ * 2. With `submitted`, only the validation scopes the body touches are checked, each whole, as
+ *    `listNamesToCheck` lists them. A field outside them blocks nothing.
+ * 3. The blocks, the media, the relationships and the unique values are checked as `findWriteErrors`
+ *    lists them. A media value or a relationship the body leaves out is not checked.
  *
- * On an edit the body may leave fields out, so the document is checked as it will be after the write:
- * the stored values of its editable fields, a rich text parsed into its document, with the submitted ones
- * over them. It is checked with the schema of the `mode` the caller passes. The areas the body holds are
- * checked with the registry's blocks, and a block of a type its area does not allow passes only as a
- * stored block of that area. A block id the body holds more than once, at any depth, is refused at each
- * repeat.
- *
- * A media value the body sends is refused when the provider found no record for it, and a
- * relationship's id when it names no live document of its target; one the body leaves out is not
- * checked.
- *
- * In `report` mode it returns every problem. Otherwise it returns no errors or throws. The report leaves the
- * stored-block check to the save.
+ * In `report` mode it returns every problem. Otherwise it returns no errors or throws.
  *
  * @throws `INVALID_DATA` with a line per problem of the shape, or `DUPLICATE_ERROR` with a line per
  * taken value, unless in `report` mode.
@@ -355,41 +404,7 @@ export const validateCmsDocumentStep = createStep(
   async (input: ValidateCmsDocumentInput, { container }) => {
     const cms = container.resolve<CmsModuleService>(CMS_MODULE)
     const { registry, collection } = await cms.getCollection(input.collection)
-    const { stored } = input
-    const body = { ...input.document, ...input.areas }
-    const document = buildCheckedDocument(collection, body, stored)
-    const { mode } = input
-    const names = listNamesToCheck(collection, input)
-
-    const shapeErrors = findDocumentErrors(registry, collection, document, {
-      mode,
-      checked: names,
-      scopes: names && collection.validationScopes,
-    })
-    const unsentAreaErrors =
-      mode === "publish"
-        ? findUnsentAreaErrors(collection, names, document, stored)
-        : []
-    // Only a document that fits its shape has its areas as lists of blocks.
-    const blockErrors = shapeErrors.length
-      ? []
-      : findBlockErrors(
-          buildDocumentShape(registry, collection),
-          document,
-          input
-        )
-    const mediaErrors = input.media ? findMissingMedia(body, input.media) : []
-    const relationErrors = input.related
-      ? findMissingRelations(collection.fields, input.document, input.related)
-      : []
-    const errors = [
-      ...shapeErrors,
-      ...unsentAreaErrors,
-      ...blockErrors,
-      ...mediaErrors,
-      ...relationErrors,
-    ]
-    const takenErrors = findTakenValueErrors(collection, input)
+    const { errors, takenErrors } = findWriteErrors(registry, collection, input)
 
     if (input.report) {
       return new StepResponse<ValidateCmsDocumentOutput>({
