@@ -1,5 +1,5 @@
 import { type ElementTransformer, HEADING } from "@lexical/markdown"
-import type { RichTextHeading } from "../../../../../../../../shared/rich-text/types/feature"
+import type { RichTextHeadingLevel } from "../../../../../../../../shared/rich-text/types/feature"
 import type { EditorFeature } from "../types/editor-feature"
 
 /**
@@ -10,12 +10,12 @@ import type { EditorFeature } from "../types/editor-feature"
  * @returns The transformer.
  */
 const buildHeadingTransformer = (
-  levels: readonly RichTextHeading[]
+  levels: readonly RichTextHeadingLevel[]
 ): ElementTransformer => ({
   ...HEADING,
   // `false` leaves the typed text as it is.
   replace: (parentNode, children, match, isImport) =>
-    levels.includes(`h${match[1].length}` as RichTextHeading) &&
+    levels.includes(`h${match[1].length}` as RichTextHeadingLevel) &&
     HEADING.replace(parentNode, children, match, isImport),
 })
 

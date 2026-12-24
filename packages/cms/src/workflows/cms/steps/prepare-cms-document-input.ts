@@ -17,7 +17,7 @@ export type PrepareCmsDocumentInputInput = {
   actor_id: string
   /** The submitted values. */
   document: Record<string, unknown>
-  taken: TakenValues
+  taken_values: TakenValues
   /** The document as stored, when an existing one is edited. */
   stored?: Record<string, unknown>
 }
@@ -32,21 +32,21 @@ export type PrepareCmsDocumentInputOutput = PreparedDocument & {
  * stored.
  *
  * @param field - The field.
- * @param values - The values the body holds.
+ * @param fieldValues - The values the body holds.
  * @param stored - The document as stored, or nothing for a new one.
  * @returns Whether it is a slug to fill.
  */
 const isSlugToFill = (
   { name, kind }: RegistryField,
-  values: Record<string, unknown>,
+  fieldValues: Record<string, unknown>,
   stored: Record<string, unknown> | undefined
 ): boolean => {
   if (kind !== "slug") {
     return false
   }
 
-  if (name in values) {
-    return !isFilledText(values[name])
+  if (name in fieldValues) {
+    return !isFilledText(fieldValues[name])
   }
 
   return !stored?.[name]
@@ -58,28 +58,31 @@ const isSlugToFill = (
  * `formatFreeValue` and stays empty when the source gives none.
  *
  * @param collection - The document's collection.
- * @param values - The document's values, which it fills.
+ * @param fieldValues - The document's values, which it fills.
  * @param stored - The document as stored, or nothing for a new one.
- * @param taken - The unique values live documents hold.
+ * @param takenValues - The unique values live documents hold.
  * @returns The names of the slugs it filled.
  */
 const fillSlugs = (
   collection: RegistryCollection,
-  values: Record<string, unknown>,
+  fieldValues: Record<string, unknown>,
   stored: Record<string, unknown> | undefined,
-  taken: TakenValues
+  takenValues: TakenValues
 ): string[] => {
   const filledSlugs: string[] = []
 
   for (const field of collection.fields) {
-    if (!isSlugToFill(field, values, stored)) {
+    if (!isSlugToFill(field, fieldValues, stored)) {
       continue
     }
 
-    const slug = buildSlug(collection, field, { ...stored, ...values })
+    const slug = buildSlug(collection, field, { ...stored, ...fieldValues })
 
     if (slug) {
-      values[field.name] = formatFreeValue(slug, taken[field.name] ?? [])
+      fieldValues[field.name] = formatFreeValue(
+        slug,
+        takenValues[field.name] ?? []
+      )
       filledSlugs.push(field.name)
     }
   }
@@ -111,11 +114,19 @@ export const prepareCmsDocumentInputStep = createStep(
       input.document,
       input.stored
     )
-    const { values, areas } = splitDocumentAreas(collection, document)
-    const filledSlugs = fillSlugs(collection, values, input.stored, input.taken)
+    const { values: fieldValues, areas } = splitDocumentAreas(
+      collection,
+      document
+    )
+    const filledSlugs = fillSlugs(
+      collection,
+      fieldValues,
+      input.stored,
+      input.taken_values
+    )
 
     const output: PrepareCmsDocumentInputOutput = {
-      values,
+      field_values: fieldValues,
       areas,
       filled_slugs: filledSlugs,
       mostra_updated_by: input.actor_id,

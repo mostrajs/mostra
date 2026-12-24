@@ -8,9 +8,9 @@ export type ValidateCmsDiscardInput = {
   /** The document as stored; only its id and status are read. */
   stored: Pick<DocumentRow, "id" | "mostra_status">
   /** Its latest version, if it has one. */
-  latest?: CmsVersionRecord
+  latest_version?: CmsVersionRecord
   /** Its newest published version, if it has one. */
-  published?: CmsVersionRecord
+  published_version?: CmsVersionRecord
 }
 
 /**
@@ -24,20 +24,20 @@ export type ValidateCmsDiscardInput = {
 export const validateCmsDiscardStep = createStep(
   "validate-cms-discard",
   async (input: ValidateCmsDiscardInput) => {
-    if (!hasUnpublishedChanges(input.stored, input.latest)) {
+    if (!hasUnpublishedChanges(input.stored, input.latest_version)) {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
         `Document "${input.stored.id}" has no unpublished changes to discard`
       )
     }
 
-    if (!input.published) {
+    if (!input.published_version) {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
         `Document "${input.stored.id}" has no published version to return to`
       )
     }
 
-    return new StepResponse<CmsVersionRecord>(input.published)
+    return new StepResponse<CmsVersionRecord>(input.published_version)
   }
 )

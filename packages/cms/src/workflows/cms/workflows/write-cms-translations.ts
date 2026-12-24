@@ -11,7 +11,7 @@ import type {
   RowReference,
   TranslationBatch,
 } from "../../../lib/document"
-import { clearCmsCacheStep } from "../steps/clear-cms-cache"
+import { deleteCmsCacheStep } from "../steps/delete-cms-cache"
 import { validateCmsHiddenTranslationsStep } from "../steps/validate-cms-hidden-translations"
 
 export type WriteCmsTranslationsWorkflowInput = {
@@ -32,7 +32,7 @@ export type WriteCmsTranslationsWorkflowInput = {
  * Step order:
  *   1. validateCmsHiddenTranslationsStep - refuses a batch that would erase values Medusa's settings hide
  *   2. batchTranslationsWorkflow - writes the batch
- *   3. clearCmsCacheStep - clears the cached reads in every language
+ *   3. deleteCmsCacheStep - clears the cached reads in every language
  *
  * During compensation `batchTranslationsWorkflow` undoes its writes.
  */
@@ -44,7 +44,7 @@ export const writeCmsTranslationsWorkflow = createWorkflow(
     batchTranslationsWorkflow.runAsStep({
       input: transform({ input }, ({ input }) => input.translation_batch),
     })
-    clearCmsCacheStep({ tags: [TRANSLATION_LIST_CACHE_TAG] })
+    deleteCmsCacheStep({ tags: [TRANSLATION_LIST_CACHE_TAG] })
 
     return new WorkflowResponse(undefined)
   }

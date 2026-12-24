@@ -112,7 +112,7 @@ export const prepareCollection = (
     translationNs,
     path
   )
-  const unique = rowColumns
+  const uniqueColumns = rowColumns
     .filter((column) => column.unique)
     .map(({ name }) => name)
   const areaLink =
@@ -122,7 +122,7 @@ export const prepareCollection = (
   const sections = prepareFieldSections(
     fields,
     areas.map(({ name }) => name),
-    unique,
+    uniqueColumns,
     admin.sections,
     validationScopeMode,
     { edit, singleton: config.singleton === true },
@@ -169,7 +169,7 @@ export const prepareCollection = (
     labels: prepareLabels(config.labels, translationNs, path),
     drafts: config.drafts === true,
     singleton: config.singleton === true,
-    store: config.store !== false,
+    inStore: config.store !== false,
     admin: {
       useAsTitle: admin.useAsTitle,
       table: prepareCollectionTable(config, translationNs, path),
@@ -185,7 +185,7 @@ export const prepareCollection = (
       sections,
     },
     columns,
-    unique,
+    uniqueColumns,
     fields,
     schemas,
     slugTransforms,

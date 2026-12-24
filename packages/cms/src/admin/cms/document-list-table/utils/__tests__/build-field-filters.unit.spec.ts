@@ -13,6 +13,7 @@ const FIELDS: Field[] = [
     searchable: false,
     translatable: false,
     nullable: true,
+    multiline: false,
     options: [
       { value: "pl", label: "Poland" },
       { value: "cz", label: "Czechia" },
@@ -26,6 +27,7 @@ const FIELDS: Field[] = [
     searchable: false,
     translatable: false,
     nullable: true,
+    multiline: false,
   },
   {
     name: "title",
@@ -34,6 +36,7 @@ const FIELDS: Field[] = [
     searchable: true,
     translatable: false,
     nullable: true,
+    multiline: false,
   },
 ]
 

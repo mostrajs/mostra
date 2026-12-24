@@ -1,4 +1,4 @@
-import type { RichTextHeading } from "../../../shared/rich-text/types/feature"
+import type { RichTextHeadingLevel } from "../../../shared/rich-text/types/feature"
 import { HEADINGS } from "../../../shared/rich-text/features/heading-feature"
 import { buildConfigError } from "../../config"
 
@@ -13,7 +13,7 @@ import { buildConfigError } from "../../config"
 export const validateHeadingSizes = (
   sizes: unknown,
   path: string
-): RichTextHeading[] => {
+): RichTextHeadingLevel[] => {
   if (
     !Array.isArray(sizes) ||
     !sizes.every((size) => HEADINGS.includes(size))

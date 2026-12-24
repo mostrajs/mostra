@@ -4,7 +4,7 @@ import type { PreparedCollection } from "../admin-shared/types/collection"
 /** What `listRelationFilters` reads of each collection. */
 type FilteredTarget = Pick<
   PreparedCollection,
-  "store" | "fields" | "idsKeyRelations"
+  "inStore" | "fields" | "idsKeyRelations"
 >
 
 /**
@@ -37,7 +37,7 @@ export const listRelationFilters = (
   for (const [name, { target }] of Object.entries(relations)) {
     const collection = collections[target]
 
-    if (collection.store) {
+    if (collection.inStore) {
       filters[name] = listTargetFilters(collection)
     }
   }

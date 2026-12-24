@@ -49,7 +49,8 @@ export type Field<TText = string> = {
   nullable: boolean
   /** The config's `defaultValue`, which a new document or a new block gets when it leaves the field out. */
   defaultValue?: string | number | boolean | string[]
-  input?: "textarea"
+  /** Whether a text field takes several lines: true for a `textarea` field. */
+  multiline: boolean
   /** The length past which a text field's counter warns. */
   recommendedLength?: number
   /** The text field whose value a text field shows as its placeholder while it is empty. */
@@ -69,7 +70,7 @@ export type Field<TText = string> = {
    * How a slug is built from its source: `default` is `normalizeSlug`, which the Admin can run too;
    * `custom` is the config's own `serverTransform`, which runs on the server only.
    */
-  transform?: "default" | "custom"
+  transformSource?: "default" | "custom"
   /** Whether the document page shows a slug locked until the editor unlocks it. */
   lockOnEdit?: boolean
   /** What a media field's column holds for a record: its id or its URL. */

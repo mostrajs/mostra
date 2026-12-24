@@ -19,5 +19,6 @@ export const UNORDERED_LIST_FEATURE_DEFINITION: RichTextFeatureDefinition<"unord
     nodeTypes: ["list", "listitem"],
     ownsNode: (node) =>
       node.type !== "list" || node.listType === RichTextListType.BULLET,
-    missingMessage: "Remove the bulleted lists: this field does not allow them",
+    notAllowedMessage:
+      "Remove the bulleted lists: this field does not allow them",
   }

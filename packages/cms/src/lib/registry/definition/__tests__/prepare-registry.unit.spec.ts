@@ -177,7 +177,7 @@ describe("prepareRegistry", () => {
     expect(registry.module).toBe("testContent")
     expect(registry.collections.post).toMatchObject({
       key: "TestPost",
-      store: true,
+      inStore: true,
     })
   })
 
@@ -505,7 +505,7 @@ describe("prepareRegistry", () => {
     const findSlugTransform = () =>
       prepareRegistry(config).collections.post.fields.find(
         ({ name }) => name === "slug"
-      )?.transform
+      )?.transformSource
 
     expect(findSlugTransform()).toBe("default")
 
@@ -583,7 +583,7 @@ describe("prepareRegistry", () => {
     })
     expect(findField("notes")).toMatchObject({
       kind: "text",
-      input: "textarea",
+      multiline: true,
     })
     expect(findField("layout")).toMatchObject({
       kind: "select",
@@ -2329,7 +2329,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
     const { post } = prepareRegistry(buildTestConfig()).collections
 
     expect(post.idPrefix).toBe("tpost")
-    expect(post.unique).toEqual(["slug"])
+    expect(post.uniqueColumns).toEqual(["slug"])
   })
 
   it("refuses a component node owning a unique field", () => {

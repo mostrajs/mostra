@@ -27,6 +27,7 @@ const buildField = (name: string, hidden?: true): Field => ({
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
   ...(hidden && { store: { hidden } }),
 })
 
@@ -505,7 +506,7 @@ describe("prepareStoreQuery", () => {
   it("still builds the query of a collection kept out of the store", () => {
     const registry = prepareRegistry(buildConfigWithStore(false))
 
-    expect(registry.collections.post.store).toBe(false)
+    expect(registry.collections.post.inStore).toBe(false)
     expect(registry.collections.post.storeQuery.list.config.isList).toBe(true)
   })
 })

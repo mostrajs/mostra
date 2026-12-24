@@ -29,7 +29,7 @@ const listPathColumns = (
   target: RegistryCollection,
   segments: string[]
 ): string[] => {
-  if (!target.store) {
+  if (!target.inStore) {
     return []
   }
 

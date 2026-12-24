@@ -18,7 +18,7 @@ export type PrepareCmsDraftChangesInput = {
   /** The document's rows. */
   rows: RowReference[]
   /** The language's latest version with its snapshot; none, or one that is not a draft, changes nothing. */
-  latest: CmsVersionRecord | undefined
+  latest_version: CmsVersionRecord | undefined
   /** Medusa's translation settings, which name the translatable fields. */
   localization: CmsLocalization
 }
@@ -31,7 +31,7 @@ export type PrepareCmsDraftChangesInput = {
 export const prepareCmsDraftChangesStep = createStep(
   "prepare-cms-draft-changes",
   async (input: PrepareCmsDraftChangesInput, { container }) => {
-    if (!isDraftVersion(input.latest)) {
+    if (!isDraftVersion(input.latest_version)) {
       return new StepResponse<DocumentTranslations>({})
     }
 
@@ -45,8 +45,8 @@ export const prepareCmsDraftChangesStep = createStep(
     )
     const allowed = buildRowTranslatableFields(input.rows, translatable)
     const draftChanges = pickDraftChanges(
-      (input.latest.snapshot ?? {}) as DocumentTranslations,
-      input.latest.draft_fields,
+      (input.latest_version.snapshot ?? {}) as DocumentTranslations,
+      input.latest_version.draft_fields,
       allowed
     )
 

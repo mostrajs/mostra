@@ -18,6 +18,6 @@ export const HORIZONTAL_RULE_FEATURE_DEFINITION: RichTextFeatureDefinition<"hori
   {
     key: "horizontalRule",
     nodeTypes: ["horizontalrule"],
-    missingMessage:
+    notAllowedMessage:
       "Remove the horizontal rules: this field does not allow them",
   }

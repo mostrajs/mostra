@@ -85,7 +85,7 @@ export const listCmsTakenValuesStep = createStep(
     const document = input.id
       ? input.document
       : addFieldDefaults(collection.fields, input.document)
-    const conditions = collection.unique.flatMap((column) => {
+    const conditions = collection.uniqueColumns.flatMap((column) => {
       const wanted = findWantedValue(collection, column, document)
 
       return wanted
@@ -110,12 +110,12 @@ export const listCmsTakenValuesStep = createStep(
     const rows = await service[
       formatGeneratedMethodName("list", collection.key)
     ](filters, {
-      select: collection.unique,
+      select: collection.uniqueColumns,
     })
 
     const taken: TakenValues = {}
 
-    for (const column of collection.unique) {
+    for (const column of collection.uniqueColumns) {
       taken[column] = listTextValues(rows, column)
     }
 

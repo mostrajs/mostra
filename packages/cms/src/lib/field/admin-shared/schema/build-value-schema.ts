@@ -23,7 +23,7 @@ export const buildValueSchema = (
 ): zod.ZodType => {
   switch (field.kind) {
     case "text":
-      return buildTextSchema(z, { multiline: field.input === "textarea" })
+      return buildTextSchema(z, { multiline: field.multiline })
     case "slug":
       return z
         .string()

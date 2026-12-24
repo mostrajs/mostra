@@ -2,12 +2,19 @@ import { formatWordList } from "../../message/format-word-list"
 import type {
   RichTextFeatureOf,
   RichTextFeatureProps,
-  RichTextHeading,
+  RichTextHeadingLevel,
 } from "../types/feature"
 import type { RichTextFeatureDefinition } from "../types/feature-definition"
 
 /** Every heading level there is, in order. */
-export const HEADINGS: RichTextHeading[] = ["h1", "h2", "h3", "h4", "h5", "h6"]
+export const HEADINGS: RichTextHeadingLevel[] = [
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+]
 
 /** The message of a heading in a field without the feature, or with no level. */
 const MISSING_MESSAGE = "Remove the headings: this field does not allow them"
@@ -27,13 +34,13 @@ export const HEADING_FEATURE_DEFINITION: RichTextFeatureDefinition<"heading"> =
   {
     key: "heading",
     nodeTypes: ["heading"],
-    missingMessage: MISSING_MESSAGE,
+    notAllowedMessage: MISSING_MESSAGE,
     findNodeErrors: (node, { enabledHeadingSizes }) => {
       if (!enabledHeadingSizes.length) {
         return [MISSING_MESSAGE]
       }
 
-      return enabledHeadingSizes.includes(node.tag as RichTextHeading)
+      return enabledHeadingSizes.includes(node.tag as RichTextHeadingLevel)
         ? []
         : [
             `Use a heading level of ${formatWordList(enabledHeadingSizes, "or")}`,

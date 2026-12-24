@@ -16,6 +16,7 @@ const buildField = (name: string, overrides: Partial<Field> = {}): Field => ({
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
   ...overrides,
 })
 

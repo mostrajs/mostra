@@ -21,14 +21,14 @@ type UseSlugFillInput = {
  *
  * The slug counts as changed by the editor when it differs from the value the form wrote last; an
  * emptied slug follows the source again, and so a stored slug counts as the editor's. Only for a slug
- * built by `normalizeSlug`: the config's own `transform` runs on the server, which the browser cannot
+ * built by `normalizeSlug`: the config's own `serverTransform` runs on the server, which the browser cannot
  * reach.
  *
  * @param input - The form, the field, and the values the form wrote.
  */
 export const useSlugFill = ({ form, field, autoFilled }: UseSlugFillInput) => {
   const from =
-    field.kind === "slug" && field.transform === "default"
+    field.kind === "slug" && field.transformSource === "default"
       ? field.from
       : undefined
   const source = useWatch({

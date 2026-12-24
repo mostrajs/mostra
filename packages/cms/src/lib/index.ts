@@ -94,6 +94,6 @@ export type {
   ResolvedRichTextFeature,
   RichTextFeature,
   RichTextFeatureKey,
-  RichTextHeading,
+  RichTextHeadingLevel,
 } from "../shared/rich-text/types/feature"
 export type { RichTextDocument } from "../shared/rich-text/types/document"

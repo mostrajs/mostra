@@ -9,6 +9,7 @@ const fields: AnyField[] = [
     searchable: false,
     translatable: false,
     nullable: true,
+    multiline: false,
   },
   {
     name: "note",
@@ -17,6 +18,7 @@ const fields: AnyField[] = [
     searchable: false,
     translatable: false,
     nullable: true,
+    multiline: false,
   },
   {
     name: "express",
@@ -25,6 +27,7 @@ const fields: AnyField[] = [
     searchable: false,
     translatable: false,
     nullable: true,
+    multiline: false,
   },
 ]
 const scopes = [
@@ -53,6 +56,7 @@ describe("isInEmptyScope", () => {
       searchable: false,
       translatable: false,
       nullable: false,
+      multiline: false,
       defaultValue: "easy",
     }
     const withLevel = [{ names: ["note", "level"], optional: true as const }]

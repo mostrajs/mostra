@@ -96,7 +96,7 @@ export const unpublishCmsDocumentLocaleWorkflow = createWorkflow(
 
     validateCmsDraftsStep({ collection: request.collection })
 
-    const [document, localization, latest] = parallelize(
+    const [document, localization, latestVersion] = parallelize(
       getCmsDocumentStep({ collection: request.collection, id: request.id }),
       getCmsLocalizationStep(),
       findCmsLatestVersionStep({
@@ -114,7 +114,9 @@ export const unpublishCmsDocumentLocaleWorkflow = createWorkflow(
     })
 
     validateCmsBaseVersionStep({
-      latest: transform({ latest }, ({ latest }) => pickVersionStamp(latest)),
+      latest_version: transform({ latestVersion }, ({ latestVersion }) =>
+        pickVersionStamp(latestVersion)
+      ),
       base_version: request.base_version,
     })
 
@@ -133,7 +135,7 @@ export const unpublishCmsDocumentLocaleWorkflow = createWorkflow(
       prepareCmsDraftChangesStep({
         collection: request.collection,
         rows,
-        latest,
+        latest_version: latestVersion,
         localization,
       })
     )
@@ -145,7 +147,7 @@ export const unpublishCmsDocumentLocaleWorkflow = createWorkflow(
       rows,
       live,
       draft_snapshot: null,
-      submitted: draftChanges,
+      submitted_translations: draftChanges,
     })
 
     const translationBatch = transform({ live }, ({ live }) => ({

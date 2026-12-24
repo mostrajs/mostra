@@ -28,6 +28,7 @@ const buildField = (overrides: Partial<Field>): Field => ({
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
   ...overrides,
 })
 
@@ -69,7 +70,7 @@ describe("buildFieldConfig", () => {
   })
 
   it("renders a textarea input as a textarea and each kind as its type", () => {
-    expect(buildFieldConfig(buildField({ input: "textarea" })).type).toBe(
+    expect(buildFieldConfig(buildField({ multiline: true })).type).toBe(
       "textarea"
     )
     expect(buildFieldConfig(buildField({ kind: "slug" })).type).toBe("text")

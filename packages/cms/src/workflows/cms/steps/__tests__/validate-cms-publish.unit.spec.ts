@@ -36,7 +36,7 @@ const runStep = async (
   }
   const latest = latestStatus && ({ status: latestStatus } as CmsVersionRecord)
 
-  return (await invoke({ stored, latest })).output
+  return (await invoke({ stored, latest_version: latest })).output
 }
 
 describe("validateCmsPublishStep", () => {

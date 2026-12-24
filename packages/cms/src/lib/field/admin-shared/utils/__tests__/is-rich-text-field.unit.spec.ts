@@ -14,6 +14,7 @@ const buildField = (kind: FieldKind): AnyField => ({
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
 })
 
 describe("isRichTextField", () => {

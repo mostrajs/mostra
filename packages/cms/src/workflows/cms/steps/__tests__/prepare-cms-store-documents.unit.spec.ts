@@ -61,7 +61,7 @@ const runStep = async (
 
   return (
     await invoke(
-      { collection: "post", documents, media, ...input },
+      { collection: "post", documents, media_read: media, ...input },
       { container }
     )
   ).output

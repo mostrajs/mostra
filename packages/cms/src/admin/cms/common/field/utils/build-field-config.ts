@@ -73,12 +73,11 @@ export const buildFieldConfig = (field: Field): ManagerFormFieldConfig => {
 
   return {
     ...common,
-    type:
-      field.input === "textarea"
-        ? "textarea"
-        : hookSource
-          ? "combobox"
-          : describeInputType(field),
+    type: field.multiline
+      ? "textarea"
+      : hookSource
+        ? "combobox"
+        : describeInputType(field),
     placeholderFrom: field.placeholderFrom,
     recommendedLength: field.recommendedLength,
     ...(hookSource && {

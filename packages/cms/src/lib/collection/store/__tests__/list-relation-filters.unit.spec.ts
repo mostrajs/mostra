@@ -44,7 +44,7 @@ describe("listRelationFilters", () => {
   it("leaves out a relation to a collection kept out of the store", () => {
     const keptOut = {
       ...collections,
-      post_tag: { ...collections.post_tag, store: false },
+      post_tag: { ...collections.post_tag, inStore: false },
     }
 
     expect(

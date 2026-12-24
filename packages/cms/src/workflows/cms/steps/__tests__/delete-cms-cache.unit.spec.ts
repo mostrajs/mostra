@@ -1,5 +1,8 @@
 import { Modules } from "@medusajs/framework/utils"
-import { type ClearCmsCacheInput, clearCmsCacheStep } from "../clear-cms-cache"
+import {
+  type DeleteCmsCacheInput,
+  deleteCmsCacheStep,
+} from "../delete-cms-cache"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -43,15 +46,15 @@ const runStep = async (
       }
     ),
   }
-  const invoke = clearCmsCacheStep as unknown as (
-    stepInput: ClearCmsCacheInput,
+  const invoke = deleteCmsCacheStep as unknown as (
+    stepInput: DeleteCmsCacheInput,
     context: { container: typeof container }
   ) => Promise<unknown>
 
   await invoke({ tags }, { container })
 }
 
-describe("clearCmsCacheStep", () => {
+describe("deleteCmsCacheStep", () => {
   it("clears the tags it is given, in one call", async () => {
     const caching = createCaching()
 

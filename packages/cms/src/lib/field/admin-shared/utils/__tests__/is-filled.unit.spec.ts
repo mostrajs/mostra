@@ -8,6 +8,7 @@ const text: AnyField = {
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
 }
 const richText: AnyField = {
   name: "body",
@@ -16,6 +17,7 @@ const richText: AnyField = {
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
 }
 
 /**

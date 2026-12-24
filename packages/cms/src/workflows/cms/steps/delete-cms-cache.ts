@@ -2,7 +2,7 @@ import type { ICachingModuleService } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 
-export type ClearCmsCacheInput = {
+export type DeleteCmsCacheInput = {
   /** The tags to clear, as `prepare-cms-cache-tags` decides them. */
   tags: string[]
 }
@@ -15,9 +15,9 @@ export type ClearCmsCacheInput = {
  * Without the Caching Module, or without tags, it does nothing. It has no compensation: after a rollback
  * the next read fills the cache again from what is stored.
  */
-export const clearCmsCacheStep = createStep(
-  "clear-cms-cache",
-  async (input: ClearCmsCacheInput, { container }) => {
+export const deleteCmsCacheStep = createStep(
+  "delete-cms-cache",
+  async (input: DeleteCmsCacheInput, { container }) => {
     const caching = container.resolve<ICachingModuleService | undefined>(
       Modules.CACHING,
       { allowUnregistered: true }

@@ -45,7 +45,7 @@ export const getCmsDocumentWorkflow = createWorkflow(
       getCmsCollectionStep({ collection: input.collection }),
       getCmsDocumentStep(input)
     )
-    const latest = when(
+    const latestVersion = when(
       "get-cms-read-version",
       { options },
       ({ options }) => options.drafts
@@ -57,8 +57,10 @@ export const getCmsDocumentWorkflow = createWorkflow(
         with_snapshot: true,
       })
     )
-    const read = transform({ document, latest }, ({ document, latest }) =>
-      buildAdminDocumentRead(document, latest)
+    const read = transform(
+      { document, latestVersion },
+      ({ document, latestVersion }) =>
+        buildAdminDocumentRead(document, latestVersion)
     )
 
     const readMedia = listCmsDocumentMediaStep({

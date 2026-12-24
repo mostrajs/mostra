@@ -31,22 +31,22 @@ const omitBlockPlaces = (
  * carries where the document holds its blocks and those fields, which the read before it did not know.
  *
  * @param read - The document's row and latest version.
- * @param media - Where the documents hold media, rich text and blocks, and the records
+ * @param mediaRead - Where the documents hold media, rich text and blocks, and the records
  * `list-cms-document-media` found.
  * @returns The read the Admin is answered.
  */
 export const buildAdminReadWithMedia = (
   read: AdminDocumentRead,
-  media: MediaRead
+  mediaRead: MediaRead
 ): AdminDocumentRead => ({
   document: buildReadDocument(
-    omitBlockPlaces(read.document, media.placement),
-    media
+    omitBlockPlaces(read.document, mediaRead.placement),
+    mediaRead
   ) as AdminDocument,
   latest_version: read.latest_version && {
     ...read.latest_version,
     snapshot:
       read.latest_version.snapshot &&
-      buildReadDocument(read.latest_version.snapshot, media),
+      buildReadDocument(read.latest_version.snapshot, mediaRead),
   },
 })

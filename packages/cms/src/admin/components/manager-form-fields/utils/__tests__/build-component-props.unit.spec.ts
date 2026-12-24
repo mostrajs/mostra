@@ -58,7 +58,7 @@ describe("buildComponentProps", () => {
     const props = buildComponentProps([href])
 
     expect(props.values).toEqual({ href: "/offer" })
-    expect(props.fields.href).toEqual({
+    expect(props.fieldConfigs.href).toEqual({
       label: "Link",
       required: "publish",
       options: [{ value: "/offer", label: "Offer" }],

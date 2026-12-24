@@ -14,6 +14,7 @@ const buildField = (nullable: boolean): AnyField => ({
   searchable: false,
   translatable: false,
   nullable,
+  multiline: false,
 })
 
 describe("isRefusedByColumn", () => {

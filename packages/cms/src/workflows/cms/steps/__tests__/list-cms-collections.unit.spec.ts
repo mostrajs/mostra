@@ -79,7 +79,7 @@ describe("listCmsCollectionsStep", () => {
       labels: { singular: "Post", plural: "Posts" },
       drafts: true,
       singleton: false,
-      store: true,
+      inStore: true,
       admin: {
         useAsTitle: "title",
         edit: "page",

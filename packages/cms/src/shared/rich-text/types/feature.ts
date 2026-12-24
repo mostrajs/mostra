@@ -1,7 +1,7 @@
 import type { LinkPolicy } from "../../sanitize/types/link-policy"
 
 /** A heading level a rich text field may offer. */
-export type RichTextHeading = "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
+export type RichTextHeadingLevel = "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
 
 /** The props of a feature that takes no option. */
 type NoProps = Record<string, never>
@@ -17,7 +17,7 @@ export type RichTextFeatureProps = {
   superscript: NoProps
   heading: {
     /** The heading levels the field offers; `h1` to `h6` when left out. */
-    enabledHeadingSizes?: RichTextHeading[]
+    enabledHeadingSizes?: RichTextHeadingLevel[]
   }
   unorderedList: NoProps
   orderedList: NoProps
@@ -45,7 +45,7 @@ export type ResolvedRichTextFeatureProps = {
   inlineCode: NoProps
   subscript: NoProps
   superscript: NoProps
-  heading: { enabledHeadingSizes: RichTextHeading[] }
+  heading: { enabledHeadingSizes: RichTextHeadingLevel[] }
   unorderedList: NoProps
   orderedList: NoProps
   blockquote: NoProps

@@ -56,6 +56,7 @@ const buildField = (
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
   ...overrides,
 })
 
@@ -97,7 +98,7 @@ const buildCollection = (): CollectionWithCount<ClientText> => ({
   labels: { singular: buildTranslation("post.singular"), plural: "Posts" },
   drafts: true,
   singleton: false,
-  store: true,
+  inStore: true,
   count: 2,
   admin: {
     table: {
@@ -143,7 +144,7 @@ const buildCollection = (): CollectionWithCount<ClientText> => ({
     ],
   },
   columns: ["title"],
-  unique: [],
+  uniqueColumns: [],
   fields: [
     buildField({ description: buildTranslation("fields.titleHint") }),
     buildField({

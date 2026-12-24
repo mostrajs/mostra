@@ -19,7 +19,7 @@ export type PrepareCmsStoreDocumentsInput = {
   /** The published documents, as `get-cms-document` or `list-cms-documents` reads them. */
   documents: Record<string, unknown>[]
   /** Where the documents hold media, rich text and blocks, and the records `list-cms-document-media` found. */
-  media: MediaRead
+  media_read: MediaRead
   /** The store route whose default fields apply when `fields` is left out: a list or one document. */
   route: keyof StoreQuery
   /** The fields Medusa resolved for the request; the route's defaults when left out. */
@@ -47,7 +47,7 @@ export const prepareCmsStoreDocumentsStep = createStep(
 
     for (const document of input.documents) {
       const disallowedBlocks = listDocumentBlocks(
-        input.media.placement,
+        input.media_read.placement,
         document
       ).filter(({ block }) => block.mostra_allowed === false)
 
@@ -61,7 +61,7 @@ export const prepareCmsStoreDocumentsStep = createStep(
     }
 
     const storeDocuments = input.documents.map((document) => {
-      const readDocument = buildReadDocument(document, input.media)
+      const readDocument = buildReadDocument(document, input.media_read)
 
       return buildStoreDocument(readDocument, selection) as StoreDocument
     })

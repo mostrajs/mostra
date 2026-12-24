@@ -6,7 +6,7 @@ import {
   when,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
-import { clearCmsCacheStep } from "../steps/clear-cms-cache"
+import { deleteCmsCacheStep } from "../steps/delete-cms-cache"
 import { listCmsTranslationIdsStep } from "../steps/list-cms-translation-ids"
 
 export type DeleteCmsRowTranslationsWorkflowInput = {
@@ -24,7 +24,7 @@ export type DeleteCmsRowTranslationsWorkflowInput = {
  * Step order:
  *   1. listCmsTranslationIdsStep - reads the ids of the rows' translations in every language
  *   2. when("delete-cms-removed-translations"), with translations: batchTranslationsWorkflow, which
- *      deletes them -> clearCmsCacheStep, which clears the cached reads in every language
+ *      deletes them -> deleteCmsCacheStep, which clears the cached reads in every language
  *
  * During compensation `batchTranslationsWorkflow` restores what it deleted.
  */
@@ -45,7 +45,7 @@ export const deleteCmsRowTranslationsWorkflow = createWorkflow(
           delete: ids,
         })),
       })
-      clearCmsCacheStep({ tags: [TRANSLATION_LIST_CACHE_TAG] })
+      deleteCmsCacheStep({ tags: [TRANSLATION_LIST_CACHE_TAG] })
     })
 
     return new WorkflowResponse(ids)

@@ -3,7 +3,7 @@ import type { RegistryField } from "../../../lib/field"
 import { formatGeneratedMethodName } from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import { listHeldIds, type RelatedDocuments } from "../../../lib/document"
+import { listHeldIds, type LiveRelatedIds } from "../../../lib/document"
 
 export type ListCmsRelatedDocumentsInput = {
   /** The collection's slug. */
@@ -82,21 +82,21 @@ const listLiveTargetIds = async (
  * @param liveIds - The live ids of each target collection, by its slug.
  * @returns The live ids by field, a field with none included.
  */
-const buildRelatedDocuments = (
+const buildLiveRelatedIds = (
   relations: HeldRelation[],
   liveIds: Record<string, string[]>
-): RelatedDocuments => {
-  const related: RelatedDocuments = {}
+): LiveRelatedIds => {
+  const liveRelatedIds: LiveRelatedIds = {}
 
   for (const { field, target, id } of relations) {
-    related[field] ??= []
+    liveRelatedIds[field] ??= []
 
     if (liveIds[target].includes(id)) {
-      related[field].push(id)
+      liveRelatedIds[field].push(id)
     }
   }
 
-  return related
+  return liveRelatedIds
 }
 
 /**
@@ -120,8 +120,8 @@ export const listCmsRelatedDocumentsStep = createStep(
     const liveIds = Object.fromEntries(
       targets.map((target, index) => [target, targetIds[index]])
     )
-    const related = buildRelatedDocuments(relations, liveIds)
+    const liveRelatedIds = buildLiveRelatedIds(relations, liveIds)
 
-    return new StepResponse<RelatedDocuments>(related)
+    return new StepResponse<LiveRelatedIds>(liveRelatedIds)
   }
 )

@@ -7,7 +7,7 @@ export type ValidateCmsLocalePublishInput = {
   /** The language, as Medusa spells it. */
   locale: string
   /** The language's latest version, or none for a language never saved. */
-  latest: CmsVersionStamp | undefined
+  latest_version: CmsVersionStamp | undefined
 }
 
 /**
@@ -19,7 +19,7 @@ export type ValidateCmsLocalePublishInput = {
 export const validateCmsLocalePublishStep = createStep(
   "validate-cms-locale-publish",
   async (input: ValidateCmsLocalePublishInput) => {
-    if (!isDraftVersion(input.latest)) {
+    if (!isDraftVersion(input.latest_version)) {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
         `"${input.locale}" has no draft to publish.`

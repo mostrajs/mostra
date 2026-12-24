@@ -17,7 +17,7 @@ export type CustomFieldProps<TKey extends string = string> = {
   onChange: (key: TKey, value: unknown) => void
   onBlur: (key: TKey) => void
   /** Each field's config. */
-  fields: Record<TKey, ComponentFieldConfig>
+  fieldConfigs: Record<TKey, ComponentFieldConfig>
   /** Each field's error message. */
   errors: Record<TKey, string | undefined>
   /** Spread on each field's main input, so that the label, the hint and the error point at it. */

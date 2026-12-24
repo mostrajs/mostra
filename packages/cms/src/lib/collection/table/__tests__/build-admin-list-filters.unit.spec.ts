@@ -15,6 +15,7 @@ const buildField = (name: string, kind: FieldKind): Field => ({
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
 })
 
 /** A collection's fields, one of each kind the schema reads and one it leaves out. */

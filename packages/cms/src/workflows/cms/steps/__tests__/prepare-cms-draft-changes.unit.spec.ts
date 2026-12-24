@@ -64,7 +64,7 @@ const runStep = async (latest: CmsVersionRecord | undefined) => {
       {
         collection: "post",
         rows: [{ id: "tpost_1", reference: "test_post" }],
-        latest,
+        latest_version: latest,
         localization: {
           default_locale: "en-US",
           store_locales: ["en-US", "de-DE"],

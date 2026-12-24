@@ -6,7 +6,7 @@ import {
   transform,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
-import { clearCmsCacheStep } from "../steps/clear-cms-cache"
+import { deleteCmsCacheStep } from "../steps/delete-cms-cache"
 import { prepareCmsCacheTagsStep } from "../steps/prepare-cms-cache-tags"
 import { deleteCmsDocumentContentStep } from "../steps/delete-cms-document-content"
 import { deleteCmsVersionsStep } from "../steps/delete-cms-versions"
@@ -36,7 +36,7 @@ export type DeleteCmsDocumentWorkflowInput = {
  *      refuses the delete by throwing; a no-op without one
  *   6. deleteCmsDocumentContentStep - soft-deletes it, its areas and blocks with it, and returns the ids of
  *      every row it read live before, a block of an area the config no longer has included
- *   7. prepareCmsCacheTagsStep -> clearCmsCacheStep, which clears the cached store reads the write
+ *   7. prepareCmsCacheTagsStep -> deleteCmsCacheStep, which clears the cached store reads the write
  *      changes, the collection's lists among them
  *   8. deleteCmsRowTranslationsWorkflow - deletes the translations of those rows, in every language
  *   9. deleteCmsVersionsStep - soft-deletes its versions
@@ -81,7 +81,7 @@ export const deleteCmsDocumentWorkflow = createWorkflow(
       collection: input.collection,
       write,
     })
-    clearCmsCacheStep({ tags: cacheTags })
+    deleteCmsCacheStep({ tags: cacheTags })
     deleteCmsRowTranslationsWorkflow.runAsStep({
       input: transform({ deletedRows }, ({ deletedRows }) => ({
         reference_ids: deletedRows,

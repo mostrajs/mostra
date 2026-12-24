@@ -53,7 +53,7 @@ export const buildComponentProps = (
     bindings.find((binding) => binding.key === key)?.field.onChange(value),
   onBlur: (key) =>
     bindings.find((binding) => binding.key === key)?.field.onBlur(),
-  fields: Object.fromEntries(
+  fieldConfigs: Object.fromEntries(
     bindings.map(({ key, config }) => [key, toComponentField(config)])
   ),
   errors: Object.fromEntries(bindings.map(({ key, error }) => [key, error])),

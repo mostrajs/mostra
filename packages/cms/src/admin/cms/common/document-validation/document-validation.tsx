@@ -86,7 +86,7 @@ export const DocumentValidation = () => {
     const shown = (checked && data ? data.errors : []).filter(
       ({ path }) =>
         path &&
-        !collection.unique.includes(path) &&
+        !collection.uniqueColumns.includes(path) &&
         !isEmptyValue(checked![path])
     )
 
@@ -104,7 +104,14 @@ export const DocumentValidation = () => {
 
     marked.current = shown.map(({ path }) => path)
     onServerErrorsChange(shown)
-  }, [data, isError, checked, collection.unique, form, onServerErrorsChange])
+  }, [
+    data,
+    isError,
+    checked,
+    collection.uniqueColumns,
+    form,
+    onServerErrorsChange,
+  ])
 
   return null
 }

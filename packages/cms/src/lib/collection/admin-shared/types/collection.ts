@@ -29,10 +29,10 @@ export type ClientCollection<TText = string> = Pick<
   | "labels"
   | "drafts"
   | "singleton"
-  | "store"
+  | "inStore"
   | "admin"
   | "columns"
-  | "unique"
+  | "uniqueColumns"
   | "fields"
   | "areas"
   | "validationScopes"
@@ -77,7 +77,8 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
   drafts: boolean
   /** Whether the collection holds at most one document, which cannot be deleted. */
   singleton: boolean
-  store: boolean
+  /** Whether the store API serves the documents: true unless the config sets `store: false`. */
+  inStore: boolean
   admin: {
     useAsTitle?: string
     /** The documents table, the default filled in; none for a singleton. */
@@ -94,7 +95,7 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
   /** The model's scalar columns, system and CMS ones included: what a list shows and orders by. */
   columns: string[]
   /** The columns a unique index covers alone, which a write must keep free among live documents. */
-  unique: string[]
+  uniqueColumns: string[]
   areas: RegistryArea<TText>[]
   /** What the config's `validationScope` says a save checks together, the default filled in. */
   validationScopeMode: ValidationScopeMode

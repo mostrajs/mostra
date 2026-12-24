@@ -62,7 +62,7 @@ const updateThenFailWorkflow = createWorkflow(
   (input: { id: string; body: Record<string, unknown> }) => {
     const stored = getCmsDocumentStep({ collection: "post", id: input.id })
     const document = transform({ input }, (data) => ({
-      values: { body: data.input.body },
+      field_values: { body: data.input.body },
       areas: {},
       mostra_updated_by: "user_test",
     }))

@@ -81,7 +81,7 @@ export const getCmsDocumentLocaleWorkflow = createWorkflow(
       reference_ids: referenceIds,
       locale: request.locale,
     })
-    const latest = when(
+    const latestVersion = when(
       "get-cms-locale-version",
       { options },
       ({ options }) => options.drafts
@@ -97,17 +97,17 @@ export const getCmsDocumentLocaleWorkflow = createWorkflow(
       collection: request.collection,
       rows,
       live,
-      draft_snapshot: transform({ latest }, ({ latest }) =>
-        findDraftSnapshot(latest)
+      draft_snapshot: transform({ latestVersion }, ({ latestVersion }) =>
+        findDraftSnapshot(latestVersion)
       ),
     })
     const answer = transform(
-      { request, draft, latest, live },
-      ({ request, draft, latest, live }) =>
+      { request, draft, latestVersion, live },
+      ({ request, draft, latestVersion, live }) =>
         buildAdminDocumentLocale(
           request.locale,
           draft.translations,
-          latest,
+          latestVersion,
           live
         )
     )

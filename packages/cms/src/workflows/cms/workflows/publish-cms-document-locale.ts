@@ -89,7 +89,7 @@ export const publishCmsDocumentLocaleWorkflow = createWorkflow(
 
     validateCmsDraftsStep({ collection: request.collection })
 
-    const [document, localization, latest] = parallelize(
+    const [document, localization, latestVersion] = parallelize(
       getCmsDocumentStep({ collection: request.collection, id: request.id }),
       getCmsLocalizationStep(),
       findCmsLatestVersionStep({
@@ -107,17 +107,17 @@ export const publishCmsDocumentLocaleWorkflow = createWorkflow(
     })
 
     // The checks read no snapshot, so they share one copy of the version without it.
-    const latestStamp = transform({ latest }, ({ latest }) =>
-      pickVersionStamp(latest)
+    const latestStamp = transform({ latestVersion }, ({ latestVersion }) =>
+      pickVersionStamp(latestVersion)
     )
 
     validateCmsBaseVersionStep({
-      latest: latestStamp,
+      latest_version: latestStamp,
       base_version: request.base_version,
     })
     validateCmsLocalePublishStep({
       locale: request.locale,
-      latest: latestStamp,
+      latest_version: latestStamp,
     })
 
     const rows = prepareCmsDocumentRowsStep({
@@ -135,7 +135,7 @@ export const publishCmsDocumentLocaleWorkflow = createWorkflow(
       prepareCmsDraftChangesStep({
         collection: request.collection,
         rows,
-        latest,
+        latest_version: latestVersion,
         localization,
       })
     )
@@ -181,13 +181,13 @@ export const publishCmsDocumentLocaleWorkflow = createWorkflow(
     })
     const version = createCmsDocumentVersionWorkflow.runAsStep({
       input: transform(
-        { request, latest, publishedTranslations },
-        ({ request, latest, publishedTranslations }) => ({
+        { request, latestVersion, publishedTranslations },
+        ({ request, latestVersion, publishedTranslations }) => ({
           collection: request.collection,
           document_id: request.id,
           locale: request.locale,
           document: publishedTranslations.translations,
-          previous: latest?.snapshot ?? null,
+          previous: latestVersion?.snapshot ?? null,
           status: DocumentStatus.PUBLISHED,
           change_type: DocumentUpdateAction.PUBLISH as const,
           actor_id: request.actor_id,

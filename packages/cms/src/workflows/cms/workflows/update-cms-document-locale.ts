@@ -119,7 +119,7 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
       reference_ids: referenceIds,
       locale: request.locale,
     })
-    const latest = when(
+    const latestVersion = when(
       "get-cms-locale-saved-version",
       { options },
       ({ options }) => options.drafts
@@ -133,7 +133,9 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
     )
 
     validateCmsBaseVersionStep({
-      latest: transform({ latest }, ({ latest }) => pickVersionStamp(latest)),
+      latest_version: transform({ latestVersion }, ({ latestVersion }) =>
+        pickVersionStamp(latestVersion)
+      ),
       base_version: request.base_version,
     })
     validateCmsTranslationsStep({
@@ -154,21 +156,21 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
         collection: request.collection,
         rows,
         live,
-        draft_snapshot: transform({ latest }, ({ latest }) =>
-          findDraftSnapshot(latest)
+        draft_snapshot: transform({ latestVersion }, ({ latestVersion }) =>
+          findDraftSnapshot(latestVersion)
         ),
-        submitted: translations,
+        submitted_translations: translations,
       })
       const version = createCmsDocumentVersionWorkflow.runAsStep({
         input: transform(
-          { request, latest, draft },
-          ({ request, latest, draft }) => ({
+          { request, latestVersion, draft },
+          ({ request, latestVersion, draft }) => ({
             collection: request.collection,
             document_id: request.id,
             locale: request.locale,
             document: draft.translations,
-            previous: draft.start,
-            previous_draft_fields: listDraftFields(latest),
+            previous: draft.start_translations,
+            previous_draft_fields: listDraftFields(latestVersion),
             status: DocumentStatus.DRAFT,
             change_type: DocumentUpdateAction.SAVE as const,
             actor_id: request.actor_id,

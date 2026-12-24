@@ -15,6 +15,7 @@ const buildField = (kind: FieldKind, multiple?: true): AnyField => ({
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
   multiple,
 })
 

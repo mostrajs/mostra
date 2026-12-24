@@ -29,7 +29,7 @@ export type RichTextFeatureDefinition<
     ? RichTextTextFormatByKey[TKey]
     : never
   /** The message of a node of its own in a field without the feature. */
-  missingMessage?: string
+  notAllowedMessage?: string
   /**
    * Finds why the feature's options refuse a node of its own.
    *

@@ -49,5 +49,5 @@ export const findNodeFeatures = (
     .map((definition) => findFeature(context.settings.features, definition.key))
     .filter((feature): feature is ResolvedRichTextFeature => !!feature)
 
-  return features.length ? features : owning[0].missingMessage!
+  return features.length ? features : owning[0].notAllowedMessage!
 }

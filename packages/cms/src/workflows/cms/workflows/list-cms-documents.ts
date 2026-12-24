@@ -44,7 +44,7 @@ export const listCmsDocumentsWorkflow = createWorkflow(
       { publishedIds },
       ({ publishedIds }) => publishedIds.length > 0
     ).then(() => {
-      const [latest, published] = parallelize(
+      const [latestPage, publishedPage] = parallelize(
         listCmsVersionsStep({
           collection: input.collection,
           document_id: publishedIds,
@@ -59,11 +59,11 @@ export const listCmsDocumentsWorkflow = createWorkflow(
         }).config({ name: "list-cms-published-versions" })
       )
 
-      return { latest, published }
+      return { latestPage, publishedPage }
     })
     const answer = transform({ page, versions }, ({ page, versions }) => {
-      const latestVersions = versions?.latest.versions ?? []
-      const publishedVersions = versions?.published.versions ?? []
+      const latestVersions = versions?.latestPage.versions ?? []
+      const publishedVersions = versions?.publishedPage.versions ?? []
 
       return {
         ...page,

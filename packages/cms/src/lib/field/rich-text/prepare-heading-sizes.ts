@@ -1,4 +1,4 @@
-import type { RichTextHeading } from "../../../shared/rich-text/types/feature"
+import type { RichTextHeadingLevel } from "../../../shared/rich-text/types/feature"
 import { HEADINGS } from "../../../shared/rich-text/features/heading-feature"
 import { validateHeadingSizes } from "./validate-heading-sizes"
 
@@ -13,7 +13,7 @@ import { validateHeadingSizes } from "./validate-heading-sizes"
 export const prepareHeadingSizes = (
   sizes: unknown,
   path: string
-): RichTextHeading[] => {
+): RichTextHeadingLevel[] => {
   if (sizes === undefined) {
     return [...HEADINGS]
   }

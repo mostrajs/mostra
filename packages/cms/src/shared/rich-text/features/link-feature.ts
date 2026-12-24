@@ -19,7 +19,7 @@ export const LinkFeature = (
 export const LINK_FEATURE_DEFINITION: RichTextFeatureDefinition<"link"> = {
   key: "link",
   nodeTypes: ["link", "autolink"],
-  missingMessage: "Remove the links: this field does not allow them",
+  notAllowedMessage: "Remove the links: this field does not allow them",
   findNodeErrors: (node, { linkPolicy }) => {
     const messages: string[] = []
     const result =

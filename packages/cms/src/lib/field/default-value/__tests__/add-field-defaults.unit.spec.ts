@@ -18,6 +18,7 @@ const buildField = (
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
   ...overrides,
 })
 

@@ -68,11 +68,11 @@ describe("prepareCmsTranslationsStep", () => {
         },
       },
       draft_snapshot: null,
-      submitted: { tpost_1: { title: "Suppe" } },
+      submitted_translations: { tpost_1: { title: "Suppe" } },
     })
 
     expect(draft).toEqual({
-      start: { timgtx_1: { body: DOCUMENT } },
+      start_translations: { timgtx_1: { body: DOCUMENT } },
       translations: {
         tpost_1: { title: "Suppe" },
         timgtx_1: { body: DOCUMENT },
@@ -87,7 +87,7 @@ describe("prepareCmsTranslationsStep", () => {
     })
 
     expect(draft).toEqual({
-      start: { tpost_1: { title: "Entwurf" } },
+      start_translations: { tpost_1: { title: "Entwurf" } },
       translations: { tpost_1: { title: "Entwurf" } },
     })
   })
@@ -96,7 +96,7 @@ describe("prepareCmsTranslationsStep", () => {
     const draft = await runStep({
       live: {},
       draft_snapshot: { tpost_1: { title: "Entwurf" } },
-      submitted: { tpost_1: { title: "" } },
+      submitted_translations: { tpost_1: { title: "" } },
     })
 
     expect(draft.translations).toEqual({})

@@ -51,7 +51,7 @@ export const prepareField = (
   translatable: column.translatable,
   nullable: column.nullable,
   ...("defaultValue" in override && { defaultValue: override.defaultValue }),
-  input: override.type === "textarea" ? "textarea" : undefined,
+  multiline: override.type === "textarea",
   ...((override.type === "text" || override.type === "textarea") && {
     recommendedLength: override.admin?.recommendedLength,
     placeholderFrom: override.admin?.placeholderFrom,
@@ -75,7 +75,7 @@ export const prepareField = (
     multiple: column.dataType === "array",
   }),
   from: override.type === "slug" ? override.from : undefined,
-  transform:
+  transformSource:
     override.type === "slug"
       ? override.serverTransform
         ? "custom"

@@ -13,7 +13,7 @@ export type FieldComponentProps<TKey extends string = string> = {
   onChange: (key: TKey, value: unknown) => void
   onBlur: (key: TKey) => void
   /** Each field's config. */
-  fields: Record<
+  fieldConfigs: Record<
     TKey,
     {
       label: string

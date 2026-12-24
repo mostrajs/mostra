@@ -86,7 +86,7 @@ medusaIntegrationTestRunner({
         expect(response.status).toBe(200)
         expect(post).toMatchObject({
           labels: { singular: "Post", plural: "Posts" },
-          store: true,
+          inStore: true,
           count: 0,
         })
         expect(post.fields.map(({ name }: { name: string }) => name)).toEqual(

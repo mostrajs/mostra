@@ -102,8 +102,8 @@ const buildBlockSnapshot = (
     return identity
   }
 
-  const values = pickFieldValues(type.fields, block)
-  const snapshot: Record<string, unknown> = { ...identity, ...values }
+  const fieldValues = pickFieldValues(type.fields, block)
+  const snapshot: Record<string, unknown> = { ...identity, ...fieldValues }
 
   for (const { name } of type.areas) {
     if (Array.isArray(block[name])) {

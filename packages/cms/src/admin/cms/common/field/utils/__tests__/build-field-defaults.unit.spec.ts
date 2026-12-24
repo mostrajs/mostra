@@ -15,6 +15,7 @@ describe("buildFieldDefaults, on a field with a default", () => {
     searchable: false,
     translatable: false,
     nullable: true,
+    multiline: false,
   }
   const fields: Field[] = [
     { ...base, name: "title", kind: "text", defaultValue: "Our shop" },
@@ -96,6 +97,7 @@ describe("buildFieldDefaults, on a number", () => {
       searchable: false,
       translatable: false,
       nullable: true,
+      multiline: false,
     },
   ]
 

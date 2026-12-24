@@ -23,7 +23,8 @@ export const DocumentField = memo((props: DocumentFieldProps) => {
   const { form, collection } = useDocumentForm()
   const [field] = useScopedFields([props.field])
 
-  return field.kind === "slug" || collection.unique.includes(field.name) ? (
+  return field.kind === "slug" ||
+    collection.uniqueColumns.includes(field.name) ? (
     <CheckedDocumentField field={field} />
   ) : (
     <ManagerFormField

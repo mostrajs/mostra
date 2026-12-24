@@ -15,6 +15,7 @@ const buildField = (name: string, store?: Field["store"]): Field => ({
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
   ...(store && { store }),
 })
 

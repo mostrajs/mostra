@@ -44,15 +44,16 @@ export const prepareCmsWriteStep = createStep(
       : generateEntityId(undefined, collection.idPrefix)
     const publishes = !collection.drafts && !isPublishedRow(input.stored)
     const now = new Date()
-    const values = { ...input.document.values }
+    const { field_values, ...submission } = input.document
+    const fieldValues = { ...field_values }
 
     if (input.stored) {
-      values.updated_at = now
+      fieldValues.updated_at = now
     }
 
     if (publishes) {
-      values.mostra_status = DocumentStatus.PUBLISHED
-      values.mostra_published_at = now
+      fieldValues.mostra_status = DocumentStatus.PUBLISHED
+      fieldValues.mostra_published_at = now
     }
 
     const write = prepareDocumentWrite(
@@ -60,7 +61,7 @@ export const prepareCmsWriteStep = createStep(
       collection,
       documentId,
       input.stored,
-      { ...input.document, values }
+      { ...submission, values: fieldValues }
     )
 
     return new StepResponse<DocumentWrite>(write)

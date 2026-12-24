@@ -9,7 +9,7 @@ export type ValidateCmsPublishInput = {
   /** The document as stored; only its id and status are read. */
   stored: Pick<DocumentRow, "id" | "mostra_status">
   /** Its latest version, if it has one; its snapshot is not read. */
-  latest?: CmsVersionStamp
+  latest_version?: CmsVersionStamp
 }
 
 /**
@@ -22,7 +22,7 @@ export const validateCmsPublishStep = createStep(
   "validate-cms-publish",
   async (input: ValidateCmsPublishInput) => {
     const isPublished = isPublishedRow(input.stored)
-    const hasDraft = isDraftVersion(input.latest)
+    const hasDraft = isDraftVersion(input.latest_version)
 
     if (isPublished && !hasDraft) {
       throw new MedusaError(

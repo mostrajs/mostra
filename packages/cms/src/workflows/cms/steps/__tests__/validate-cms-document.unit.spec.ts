@@ -88,7 +88,15 @@ const runStep = async (
   collection = "post"
 ) =>
   invokeStep(
-    { collection, document, taken, report, stored, mode, areas },
+    {
+      collection,
+      document,
+      taken_values: taken,
+      report,
+      stored,
+      mode,
+      areas,
+    },
     config
   )
 
@@ -612,10 +620,10 @@ describe("validateCmsDocumentStep, on media", () => {
     return invoke(
       {
         collection: "post",
-        taken: {},
+        taken_values: {},
         mode: "shape",
         ...input,
-        media: {
+        media_read: {
           placement: buildReadPlacement(registry, registry.collections.post),
           records: {
             id: [{ id: "cover.jpg", url: "http://localhost/static/cover.jpg" }],
@@ -686,9 +694,9 @@ describe("validateCmsDocumentStep, on relationships", () => {
     return invoke(
       {
         collection: "site_settings",
-        taken: {},
+        taken_values: {},
         mode: "publish",
-        submitted: Object.keys(input.document),
+        submitted_fields: Object.keys(input.document),
         stored: { id: "tsset_1", announcement: "Free delivery" },
         ...input,
       },
@@ -755,8 +763,8 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     const { output } = await invokeStep(
       {
         collection,
-        taken: {},
-        submitted: Object.keys({ ...input.document, ...input.areas }),
+        taken_values: {},
+        submitted_fields: Object.keys({ ...input.document, ...input.areas }),
         report: true,
         mode: prepareSaveMode(drafts),
         ...input,
@@ -964,7 +972,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
       await listSaveErrors("post", config, {
         document: { slug: "soup", status: null },
         stored: { ...stored, slug: "soup" },
-        submitted: ["slug", "status"],
+        submitted_fields: ["slug", "status"],
         filled_slugs: ["slug"],
       })
     ).toEqual([])
@@ -1015,7 +1023,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
       await listSaveErrors("post", buildPostConfig(), {
         document: {},
         stored: incomplete,
-        submitted: undefined,
+        submitted_fields: undefined,
       })
     ).toEqual(["status: Required"])
   })
@@ -1112,7 +1120,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     expect(
       await listSaveErrors("post", config, {
         document: { title: "Soup", slug: "soup" },
-        submitted,
+        submitted_fields: submitted,
         filled_slugs,
         stored,
       })
@@ -1120,7 +1128,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     expect(
       await listSaveErrors("post", config, {
         document: { title: "Soup", slug: "Not a slug" },
-        submitted,
+        submitted_fields: submitted,
         filled_slugs,
         stored,
       })
@@ -1146,19 +1154,19 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     expect(
       await listSaveErrors("post", config, {
         document,
-        submitted: ["title"],
+        submitted_fields: ["title"],
       })
     ).toEqual([])
     expect(
       await listSaveErrors("post", config, {
         document,
-        submitted: ["title", "status", "reading_time"],
+        submitted_fields: ["title", "status", "reading_time"],
       })
     ).toEqual([])
     expect(
       await listSaveErrors("post", config, {
         document: { ...document, reading_time: 2 },
-        submitted: ["reading_time"],
+        submitted_fields: ["reading_time"],
       })
     ).toEqual(["status: Required"])
   })
@@ -1180,7 +1188,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
           announcement: "Free delivery",
           featured_post_id: null,
         },
-        submitted: ["announcement"],
+        submitted_fields: ["announcement"],
       })
     ).toEqual(["announcement: Name the shop first"])
   })
@@ -1204,7 +1212,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
       expect(
         await listSaveErrors("post", config, {
           document: { ...document, notes: "Simmer" },
-          submitted: ["layout"],
+          submitted_fields: ["layout"],
         })
       ).toEqual(["sections: Add at least 1 block"])
       expect(

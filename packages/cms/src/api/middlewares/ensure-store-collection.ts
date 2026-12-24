@@ -27,7 +27,7 @@ export const ensureStoreCollection = async (
     const cms = req.scope.resolve<CmsModuleService>(CMS_MODULE)
     const { collection } = await cms.getCollection(req.params.collection)
 
-    if (!collection.store) {
+    if (!collection.inStore) {
       throw new MedusaError(
         MedusaError.Types.NOT_FOUND,
         `Collection "${req.params.collection}" was not found`

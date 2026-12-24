@@ -15,6 +15,7 @@ const buildField = (name: string, hidden?: true): Field => ({
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
   ...(hidden && { store: { hidden } }),
 })
 

@@ -14,6 +14,7 @@ const buildField = (overrides: Partial<AnyField>): AnyField => ({
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
   ...overrides,
 })
 

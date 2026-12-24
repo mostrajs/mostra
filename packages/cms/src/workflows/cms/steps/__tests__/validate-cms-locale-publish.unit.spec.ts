@@ -23,7 +23,11 @@ describe("validateCmsLocalePublishStep", () => {
     await expect(
       invoke({
         locale: "de-DE",
-        latest: { version: 2, status: DocumentStatus.DRAFT, created_by: null },
+        latest_version: {
+          version: 2,
+          status: DocumentStatus.DRAFT,
+          created_by: null,
+        },
       })
     ).resolves.toBeDefined()
   })
@@ -35,7 +39,9 @@ describe("validateCmsLocalePublishStep", () => {
     ],
     ["no version", undefined],
   ])("refuses %s", async (_case, latest) => {
-    await expect(invoke({ locale: "de-DE", latest })).rejects.toMatchObject({
+    await expect(
+      invoke({ locale: "de-DE", latest_version: latest })
+    ).rejects.toMatchObject({
       type: MedusaError.Types.NOT_ALLOWED,
       message: '"de-DE" has no draft to publish.',
     })

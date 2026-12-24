@@ -7,9 +7,12 @@ import type { PreparedDocument } from "../types/prepared-document"
  * @returns The content, without the authorship.
  */
 export const buildPreparedContent = ({
-  values,
+  field_values,
   areas,
-}: Pick<PreparedDocument, "values" | "areas">): Record<string, unknown> => ({
-  ...values,
+}: Pick<PreparedDocument, "field_values" | "areas">): Record<
+  string,
+  unknown
+> => ({
+  ...field_values,
   ...areas,
 })

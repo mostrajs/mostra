@@ -19,7 +19,7 @@ import {
   type DocumentSchemaMode,
   type SubmittedBlock,
   type MediaRead,
-  type RelatedDocuments,
+  type LiveRelatedIds,
 } from "../../../lib/document"
 import { isAllowedInArea } from "../../../lib/area"
 import { isRichTextField } from "../../../lib/field"
@@ -43,13 +43,13 @@ export type ValidateCmsDocumentInput = {
    * The names of the fields and areas in the body, before the server adds any. Only their validation
    * scopes are checked, each whole. Left out, as a publish leaves it, the whole document is checked.
    */
-  submitted?: string[]
+  submitted_fields?: string[]
   /**
    * The names of the slugs the server filled, from `prepare-cms-document-input`, each checked whatever
    * scope the body touches. The other values the server adds are not checked outside those scopes.
    */
   filled_slugs?: string[]
-  taken: TakenValues
+  taken_values: TakenValues
   /** The document as stored, when an existing one is edited; the values are checked over it. */
   stored?: Record<string, unknown>
   /**
@@ -63,12 +63,12 @@ export type ValidateCmsDocumentInput = {
    * The media records the submitted values name, as `list-cms-document-media` read them; a submitted value
    * without a record is refused. Left out, media values are not checked.
    */
-  media?: MediaRead
+  media_read?: MediaRead
   /**
    * The live documents the submitted relationship fields name, as `list-cms-related-documents` read
    * them; an id that names none is refused. Left out, relationship values are not checked.
    */
-  related?: RelatedDocuments
+  related?: LiveRelatedIds
 }
 
 export type ValidateCmsDocumentOutput = {
@@ -208,15 +208,15 @@ const findRepeatedBlockErrors = (
  * @returns One error per such column, at its name.
  */
 const findTakenValueErrors = (
-  { unique }: RegistryCollection,
-  { document, taken }: ValidateCmsDocumentInput
+  { uniqueColumns }: RegistryCollection,
+  { document, taken_values }: ValidateCmsDocumentInput
 ): DocumentError[] => {
   const errors: DocumentError[] = []
 
-  for (const column of unique) {
+  for (const column of uniqueColumns) {
     const value = document[column]
 
-    if (typeof value === "string" && taken[column]?.includes(value)) {
+    if (typeof value === "string" && taken_values[column]?.includes(value)) {
       errors.push({
         path: column,
         message: `"${value}" is used by another document`,
@@ -228,7 +228,7 @@ const findTakenValueErrors = (
 }
 
 /**
- * Tells whether a save checks the whole document: without `submitted`, in a collection that checks the
+ * Tells whether a save checks the whole document: without `submitted_fields`, in a collection that checks the
  * whole document at every save, and for a new document of a list.
  *
  * @param collection - The document's collection.
@@ -237,9 +237,11 @@ const findTakenValueErrors = (
  */
 const isCheckedWhole = (
   { validationScopeMode, singleton }: RegistryCollection,
-  { submitted, stored }: ValidateCmsDocumentInput
+  { submitted_fields, stored }: ValidateCmsDocumentInput
 ): boolean =>
-  !submitted || validationScopeMode === "document" || (!stored && !singleton)
+  !submitted_fields ||
+  validationScopeMode === "document" ||
+  (!stored && !singleton)
 
 /**
  * Tells whether a save creates a singleton's document.
@@ -273,8 +275,11 @@ const listNamesToCheck = (
     return undefined
   }
 
-  const { submitted = [], filled_slugs = [], stored } = input
-  const scopeNames = listCheckedNames(collection.validationScopes, submitted)
+  const { submitted_fields = [], filled_slugs = [], stored } = input
+  const scopeNames = listCheckedNames(
+    collection.validationScopes,
+    submitted_fields
+  )
   const names = [...scopeNames, ...filled_slugs]
 
   return isSingletonCreate(collection, stored)
@@ -374,8 +379,8 @@ const findWriteErrors = (
     }
   }
 
-  if (input.media) {
-    errors.push(...findMissingMedia(body, input.media))
+  if (input.media_read) {
+    errors.push(...findMissingMedia(body, input.media_read))
   }
 
   if (input.related) {
@@ -395,7 +400,7 @@ const findWriteErrors = (
  * 1. The document is checked as it will be after the write, with the schema of the `mode` the caller
  *    passes: on an edit, the stored values of its editable fields, a rich text parsed into its document,
  *    with the submitted ones over them.
- * 2. With `submitted`, only the validation scopes the body touches are checked, each whole, as
+ * 2. With `submitted_fields`, only the validation scopes the body touches are checked, each whole, as
  *    `listNamesToCheck` lists them. A field outside them blocks nothing.
  * 3. The blocks, the media, the relationships and the unique values are checked as `findWriteErrors`
  *    lists them. A media value or a relationship the body leaves out is not checked.

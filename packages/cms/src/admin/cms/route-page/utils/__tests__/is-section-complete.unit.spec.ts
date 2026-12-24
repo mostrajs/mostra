@@ -10,6 +10,7 @@ const title: Field = {
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
   required: FieldRequired.ALWAYS,
 }
 const note: Field = {
@@ -19,6 +20,7 @@ const note: Field = {
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
 }
 const days: Field = {
   name: "days",
@@ -27,6 +29,7 @@ const days: Field = {
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
   required: FieldRequired.ALWAYS,
 }
 const featured: Field = {
@@ -36,6 +39,7 @@ const featured: Field = {
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
   required: FieldRequired.ALWAYS,
 }
 const columns = { name: "columns", label: "Columns", blocks: ["card"] }

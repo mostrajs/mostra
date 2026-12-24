@@ -76,7 +76,7 @@ const computeRowTags = async (
 
 /**
  * Decides the tags of what the Caching Module holds of the rows a write touched and of the collection's
- * lists, which `clear-cms-cache` clears so the store's next read answers the write.
+ * lists, which `delete-cms-cache` clears so the store's next read answers the write.
  *
  * The tags are the Caching Module's own, `computeTags` with the operation of each row: `created`,
  * `updated` or `deleted`. Every row has its id before the write, a new one included, and the
