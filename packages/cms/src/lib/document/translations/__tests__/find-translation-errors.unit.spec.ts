@@ -3,7 +3,7 @@ import { buildTestConfig } from "../../../__tests__/fixtures"
 import type { CollectionConfig } from "../../../config/admin-shared"
 import type { Registry } from "../../../registry"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
-import type { DocumentSchemaMode } from "../../admin-shared/types/document-schema"
+import { DocumentSchemaMode } from "../../admin-shared/constants/document-schema-mode"
 import { findTranslationErrors } from "../find-translation-errors"
 
 describe("findTranslationErrors", () => {
@@ -29,7 +29,7 @@ describe("findTranslationErrors", () => {
    */
   const findErrors = (
     translations: Record<string, Record<string, unknown>>,
-    mode: DocumentSchemaMode = "shape",
+    mode: DocumentSchemaMode = DocumentSchemaMode.SHAPE,
     postRegistry: Registry = registry
   ) =>
     findTranslationErrors({
@@ -162,10 +162,18 @@ describe("findTranslationErrors", () => {
     })
 
     expect(
-      findErrors({ tpost_1: { title: "Bohnensuppe" } }, "shape", strict)
+      findErrors(
+        { tpost_1: { title: "Bohnensuppe" } },
+        DocumentSchemaMode.SHAPE,
+        strict
+      )
     ).toEqual([])
     expect(
-      findErrors({ tpost_1: { title: "Bohnensuppe" } }, "publish", strict)
+      findErrors(
+        { tpost_1: { title: "Bohnensuppe" } },
+        DocumentSchemaMode.PUBLISH,
+        strict
+      )
     ).toEqual([
       {
         path: "mostra_translations.tpost_1.title",
@@ -184,11 +192,19 @@ describe("findTranslationErrors", () => {
         })
     })
 
-    expect(findErrors({ tpost_1: { title: "Suppe" } }, "shape", ruled)).toEqual(
-      []
-    )
     expect(
-      findErrors({ tpost_1: { title: "Verboten" } }, "shape", ruled)
+      findErrors(
+        { tpost_1: { title: "Suppe" } },
+        DocumentSchemaMode.SHAPE,
+        ruled
+      )
+    ).toEqual([])
+    expect(
+      findErrors(
+        { tpost_1: { title: "Verboten" } },
+        DocumentSchemaMode.SHAPE,
+        ruled
+      )
     ).toEqual([
       {
         path: "mostra_translations.tpost_1.title",
@@ -207,8 +223,12 @@ describe("findTranslationErrors", () => {
         })
     })
 
-    expect(findErrors({ tpost_1: { title: "Suppe" } }, "shape", ruled)).toEqual(
-      []
-    )
+    expect(
+      findErrors(
+        { tpost_1: { title: "Suppe" } },
+        DocumentSchemaMode.SHAPE,
+        ruled
+      )
+    ).toEqual([])
   })
 })

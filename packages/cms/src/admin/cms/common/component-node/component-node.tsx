@@ -9,6 +9,7 @@ import {
   type LayoutComponentConfig,
   LayoutComponent,
   ManagerFormField,
+  ManagerFormFieldType,
 } from "../../../components/manager-form-fields"
 import { buildFieldConfig } from "../field/utils/build-field-config"
 
@@ -51,7 +52,7 @@ export const ComponentNode = <TValues extends FieldValues>({
         field={{
           ...buildFieldConfig(item),
           ...component,
-          type: "custom",
+          type: ManagerFormFieldType.CUSTOM,
           componentKey: key,
         }}
       />

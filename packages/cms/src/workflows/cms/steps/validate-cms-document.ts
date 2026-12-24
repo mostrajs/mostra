@@ -16,7 +16,7 @@ import {
   type DocumentShape,
   type PlacedBlock,
   type DocumentError,
-  type DocumentSchemaMode,
+  DocumentSchemaMode,
   type SubmittedBlock,
   type DocumentRead,
   type LiveRelatedIds,
@@ -28,6 +28,7 @@ import type CmsModuleService from "../../../modules/cms/service"
 import type { RegistryCollection } from "../../../lib/collection"
 import type { Registry } from "../../../lib/registry"
 import type { TakenValues } from "../types/taken-values"
+import { ValidationScopeMode } from "../../../lib/config"
 
 export type ValidateCmsDocumentInput = {
   /** The collection's slug. */
@@ -240,7 +241,7 @@ const isCheckedWhole = (
   { submitted_fields, stored }: ValidateCmsDocumentInput
 ): boolean =>
   !submitted_fields ||
-  validationScopeMode === "document" ||
+  validationScopeMode === ValidationScopeMode.DOCUMENT ||
   (!stored && !singleton)
 
 /**
@@ -361,7 +362,7 @@ const findWriteErrors = (
   const errors = [...shapeErrors]
 
   // A list's create form shows no areas, so an area its documents never had is no error.
-  if (mode === "publish" && collection.singleton) {
+  if (mode === DocumentSchemaMode.PUBLISH && collection.singleton) {
     errors.push(
       ...findUnsentAreaErrors(collection, names, checkedDocument, stored)
     )

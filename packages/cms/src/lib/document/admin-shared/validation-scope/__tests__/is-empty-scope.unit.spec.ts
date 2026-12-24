@@ -1,5 +1,6 @@
 import type { AnyField } from "../../../../field/admin-shared/types/field"
 import { isEmptyScope } from "../is-empty-scope"
+import { FieldType } from "../../../../config/admin-shared/constants/field-type"
 
 /**
  * Builds a field.
@@ -14,7 +15,7 @@ const buildField = (
 ): AnyField => ({
   name,
   label: name,
-  kind: "text",
+  kind: FieldType.TEXT,
   searchable: false,
   translatable: false,
   nullable: true,
@@ -26,7 +27,7 @@ const fields = [
   buildField("title"),
   buildField("note"),
   buildField("level", { defaultValue: "easy" }),
-  buildField("express", { kind: "boolean" }),
+  buildField("express", { kind: FieldType.BOOLEAN }),
 ]
 const scope = { names: ["note", "level", "express"] }
 const empty = { title: "Soup", note: "", level: "easy", express: false }

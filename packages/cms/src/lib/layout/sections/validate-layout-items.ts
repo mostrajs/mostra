@@ -5,7 +5,9 @@ import {
   buildConfigError,
   describeText,
 } from "../../config"
-import { LayoutContainer } from "../types/layout-container"
+import type { LayoutContainer } from "../types/layout-container"
+import { LayoutFrame } from "../constants/layout-frame"
+import { LayoutNodeType } from "../../../shared/layout/constants/layout-node-type"
 import { CONTAINER_CHILDREN } from "../constants/container-children"
 import { validateComponentNode } from "../component-node/validate-component-node"
 import { formatNodeName } from "../utils/format-node-name"
@@ -38,7 +40,7 @@ export const validateLayoutItems = (
       )
     }
 
-    if (item.type === "tabs") {
+    if (item.type === LayoutNodeType.TABS) {
       // A JS config can leave `tabs` or a tab's `fields` out, which the types do not allow.
       const tabs: LayoutTabConfig<ClientText>[] = item.tabs ?? []
 
@@ -55,13 +57,13 @@ export const validateLayoutItems = (
           )
         }
 
-        validateLayoutItems(tabFields, "tab", where, onName)
+        validateLayoutItems(tabFields, LayoutFrame.TAB, where, onName)
       }
 
       continue
     }
 
-    if (item.type === "component") {
+    if (item.type === LayoutNodeType.COMPONENT) {
       for (const name of validateComponentNode(item, where)) {
         onName(name, true)
       }
@@ -72,11 +74,11 @@ export const validateLayoutItems = (
     // A JS config can leave `fields` out, which the types do not allow.
     const fields: LayoutItemConfig<ClientText>[] = item.fields ?? []
 
-    if (item.type === "row" && fields.length < 2) {
+    if (item.type === LayoutNodeType.ROW && fields.length < 2) {
       throw buildConfigError(`${where}: a row needs at least two fields`)
     }
 
-    if (item.type !== "row" && !fields.length) {
+    if (item.type !== LayoutNodeType.ROW && !fields.length) {
       throw buildConfigError(
         `${where}: a ${item.type} "${describeText(item.label)}" lists no fields`
       )

@@ -4,6 +4,7 @@ import {
   type ComponentFieldBinding,
 } from "../build-component-props"
 import { FieldRequired } from "../../../../../shared/field/constants/field-required"
+import { ManagerFormFieldType } from "../../constants/manager-form-field-type"
 
 /**
  * Binds a field of the given name to mock handlers.
@@ -32,7 +33,7 @@ const buildBinding = (
   overrides: Partial<ComponentFieldBinding> = {}
 ): ComponentFieldBinding => ({
   key,
-  config: { name: key, label: key, type: "custom" },
+  config: { name: key, label: key, type: ManagerFormFieldType.CUSTOM },
   field: bindField(`document.${key}`, null),
   control: {},
   ...overrides,
@@ -44,7 +45,7 @@ describe("buildComponentProps", () => {
       config: {
         name: "cta_href",
         label: "Link",
-        type: "custom",
+        type: ManagerFormFieldType.CUSTOM,
         required: FieldRequired.PUBLISH,
         options: [{ value: "/offer", name: "Offer" }],
         multiple: true,
@@ -94,7 +95,7 @@ describe("buildComponentProps", () => {
         config: {
           name: "external",
           label: "External",
-          type: "custom",
+          type: ManagerFormFieldType.CUSTOM,
           disabled: true,
         },
       }),

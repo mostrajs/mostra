@@ -1,6 +1,7 @@
 import { productValidators } from "@medusajs/framework/utils"
 import { z } from "@medusajs/framework/zod"
 import type { RegistryField } from "../../field"
+import { FieldType } from "../../config"
 
 /**
  * A filter's text value: one non-empty value, or a list of them, which matches any. A comma splits
@@ -47,11 +48,11 @@ const DATE_FILTER = z.union([DATE_VALUES, DATE_OPERATORS])
  * @returns The filter's schema.
  */
 export const buildFieldFilter = ({ kind }: Pick<RegistryField, "kind">) => {
-  if (kind === "boolean") {
+  if (kind === FieldType.BOOLEAN) {
     return productValidators.booleanString()
   }
 
-  if (kind === "date") {
+  if (kind === FieldType.DATE) {
     return DATE_FILTER
   }
 

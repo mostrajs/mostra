@@ -33,6 +33,7 @@ import {
   buildEditedDocument,
   DocumentEvents,
   DocumentUpdateAction,
+  DocumentSchemaMode,
 } from "../../../lib/document"
 import { EMPTY_SNAPSHOT } from "../constants/empty-snapshot"
 import { DocumentStatus } from "../../../lib/collection"
@@ -150,7 +151,7 @@ export const publishCmsDocumentWorkflow = createWorkflow(
       document: content,
       taken_values: takenValues,
       stored,
-      mode: "publish",
+      mode: DocumentSchemaMode.PUBLISH,
       related,
     })
 

@@ -1,6 +1,7 @@
 import type { ClientCollection } from "../../../../../../lib/collection/admin-shared/types/collection"
 import { buildEditDefaults } from "../build-edit-defaults"
 import { buildDocumentValue } from "../build-document-value"
+import { FieldType } from "../../../../../../lib/config/admin-shared/constants/field-type"
 
 /** A collection of two fields and one area, whose area takes a hero block. */
 const collection = {
@@ -57,17 +58,21 @@ describe("buildDocumentValue", () => {
     /** A collection whose form shows the title alone, its other fields and its area in other sections. */
     const whole = {
       fields: [
-        { name: "title", kind: "text" },
-        { name: "cover", kind: "media", stores: "id" },
+        { name: "title", kind: FieldType.TEXT },
+        { name: "cover", kind: FieldType.MEDIA, stores: "id" },
         {
           name: "cooked_at",
-          kind: "date",
+          kind: FieldType.DATE,
           defaultValue: "2026-12-24T18:00:00Z",
         },
       ],
       areas: [{ name: "sections", blocks: ["hero"] }],
       blocks: [
-        { slug: "hero", fields: [{ name: "title", kind: "text" }], areas: [] },
+        {
+          slug: "hero",
+          fields: [{ name: "title", kind: FieldType.TEXT }],
+          areas: [],
+        },
       ],
     } as unknown as ClientCollection
     const storedValues = buildEditDefaults(whole, {

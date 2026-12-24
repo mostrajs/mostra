@@ -1,5 +1,6 @@
 import type { Field, FieldKind } from "../../../field/admin-shared/types/field"
 import { buildAdminListFilters } from "../build-admin-list-filters"
+import { FieldType } from "../../../config/admin-shared/constants/field-type"
 
 /**
  * Builds a field as the registry projects it.
@@ -20,10 +21,10 @@ const buildField = (name: string, kind: FieldKind): Field => ({
 
 /** A collection's fields, one of each kind the schema reads and one it leaves out. */
 const schema = buildAdminListFilters([
-  buildField("title", "text"),
-  buildField("layout", "select"),
-  buildField("related_post_id", "relationship"),
-  buildField("featured", "boolean"),
+  buildField("title", FieldType.TEXT),
+  buildField("layout", FieldType.SELECT),
+  buildField("related_post_id", FieldType.RELATIONSHIP),
+  buildField("featured", FieldType.BOOLEAN),
 ])
 
 describe("buildAdminListFilters", () => {

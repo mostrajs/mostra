@@ -1,4 +1,8 @@
-import { buildConfigError, type OptionsHookSource } from "../../config"
+import {
+  buildConfigError,
+  type FieldType,
+  type OptionsHookSource,
+} from "../../config"
 import type { ModelColumn } from "../../model"
 import { ADMIN_REGISTRATION_PREFIX } from "../admin-shared/constants/admin-registration-prefix"
 import { validateBuiltInHook } from "./validate-built-in-hook"
@@ -18,7 +22,7 @@ import { validateBuiltInHook } from "./validate-built-in-hook"
 export const validateOptionsHook = (
   column: ModelColumn,
   source: OptionsHookSource,
-  field: { name: string; type: "combobox" | "relationship" },
+  field: { name: string; type: FieldType.COMBOBOX | FieldType.RELATIONSHIP },
   path: string
 ): void => {
   const where = `${path}: ${field.type} "${field.name}"`

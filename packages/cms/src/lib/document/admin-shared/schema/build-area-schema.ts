@@ -9,6 +9,7 @@ import { buildObjectSchema } from "./build-object-schema"
 import { isAllowedInArea, type RegistryArea } from "../../../area/admin-shared"
 import type { z as zod } from "@medusajs/framework/zod"
 import { TOO_DEEP_MESSAGE } from "../constants/document-schema"
+import { DocumentSchemaMode } from "../constants/document-schema-mode"
 
 /**
  * Builds the schema of a block of a type its area allows: its fields, its areas, an optional `id`, and its
@@ -107,7 +108,7 @@ export const buildAreaSchema = (
 
   const areaSchema = z.array(blockSchema)
 
-  return checkOptions.mode === "publish"
+  return checkOptions.mode === DocumentSchemaMode.PUBLISH
     ? addAreaCountRules(areaSchema, area)
     : areaSchema
 }

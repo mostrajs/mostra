@@ -1,5 +1,6 @@
 import type { LayoutItemConfig, LayoutTabConfig } from "../types/layout-config"
 import { listComponentItems } from "./list-component-items"
+import { LayoutNodeType } from "../../../../../shared/layout/constants/layout-node-type"
 
 /**
  * Keeps the parts of a layout a form shows: the names it shows, and the nodes and tabs still holding one.
@@ -19,14 +20,14 @@ export const pruneLayoutToShown = (
     }
 
     // A component edits all its items together, so it stays whole while it shows any of them.
-    if (item.type === "component") {
+    if (item.type === LayoutNodeType.COMPONENT) {
       return listComponentItems(item).some(({ name }) => isShown(name))
         ? [item]
         : []
     }
 
     // Pruning only removes items, so a node or a tab keeps no item its type does not take.
-    if (item.type === "tabs") {
+    if (item.type === LayoutNodeType.TABS) {
       const tabs = item.tabs.flatMap((tab) => {
         const fields = pruneLayoutToShown(tab.fields, isShown)
 

@@ -1,5 +1,6 @@
 import { isDefaultValue } from "../is-default-value"
 import type { AnyField } from "../../../types/field"
+import { FieldType } from "../../../../../config/admin-shared/constants/field-type"
 
 /**
  * Builds a field with a default.
@@ -10,7 +11,7 @@ import type { AnyField } from "../../../types/field"
 const buildField = (overrides: Partial<AnyField>): AnyField => ({
   name: "field",
   label: "Field",
-  kind: "text",
+  kind: FieldType.TEXT,
   searchable: false,
   translatable: false,
   nullable: true,
@@ -20,8 +21,11 @@ const buildField = (overrides: Partial<AnyField>): AnyField => ({
 
 describe("isDefaultValue", () => {
   it("compares a value with the default by content", () => {
-    const level = buildField({ kind: "select", defaultValue: "easy" })
-    const tags = buildField({ kind: "text_list", defaultValue: ["a", "b"] })
+    const level = buildField({ kind: FieldType.SELECT, defaultValue: "easy" })
+    const tags = buildField({
+      kind: FieldType.TEXT_LIST,
+      defaultValue: ["a", "b"],
+    })
 
     expect(isDefaultValue(level, "easy")).toBe(true)
     expect(isDefaultValue(level, "hard")).toBe(false)
@@ -31,7 +35,7 @@ describe("isDefaultValue", () => {
 
   it("compares a date by its time, whether it is a text or a date", () => {
     const opened = buildField({
-      kind: "date",
+      kind: FieldType.DATE,
       defaultValue: "2026-01-31T10:00:00+01:00",
     })
 

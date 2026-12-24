@@ -1,4 +1,5 @@
 import { listValidationScopes, type RegistryLayoutSection } from "../../layout"
+import { ValidationScopeMode } from "../../config"
 
 /**
  * Lists the places a singleton's sections are edited in, each by the fields and areas its form sends
@@ -20,6 +21,8 @@ export const listEditPlaces = (
 
   // A form sends every part of its sections, so its names are those of one scope over them all.
   return forms.flatMap((form) =>
-    listValidationScopes(form, "document").map(({ names }) => names)
+    listValidationScopes(form, ValidationScopeMode.DOCUMENT).map(
+      ({ names }) => names
+    )
   )
 }

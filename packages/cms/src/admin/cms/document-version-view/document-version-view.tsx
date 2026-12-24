@@ -14,6 +14,7 @@ import type { ClientCollection } from "../../../lib/collection/admin-shared"
 import {
   isStaleVersionMessage,
   type SubmittedBlock,
+  DocumentUpdateAction,
 } from "../../../lib/document/admin-shared"
 import {
   useDocumentVersion,
@@ -21,6 +22,7 @@ import {
 } from "../../hooks/api/documents/documents"
 import type { Field } from "../../../lib/field/admin-shared"
 import { findSummaryField } from "../common/field/utils/find-summary-field"
+import { FieldType } from "../../../lib/config/admin-shared"
 
 type DocumentVersionViewProps = {
   collection: ClientCollection
@@ -69,7 +71,8 @@ export const DocumentVersionView = ({
   const restore = useDocumentVersionAction(
     collection.slug,
     documentId,
-    `versions/${versionId}/restore`
+    DocumentUpdateAction.RESTORE,
+    versionId
   )
   const version = data?.version
   const snapshot = version?.snapshot ?? {}
@@ -99,7 +102,7 @@ export const DocumentVersionView = ({
       return value ? t("documents.values.yes") : t("documents.values.no")
     }
 
-    if (field.kind === "date") {
+    if (field.kind === FieldType.DATE) {
       return getFullDate({ date: value as string, includeTime: true })
     }
 

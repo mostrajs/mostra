@@ -1,5 +1,6 @@
 import { addFieldDefaults } from "../add-field-defaults"
 import type { AnyField } from "../../admin-shared/types/field"
+import { FieldType } from "../../../config/admin-shared/constants/field-type"
 
 /**
  * Builds a field on a nullable column.
@@ -14,7 +15,7 @@ const buildField = (
 ): AnyField => ({
   name,
   label: name,
-  kind: "text",
+  kind: FieldType.TEXT,
   searchable: false,
   translatable: false,
   nullable: true,
@@ -27,9 +28,12 @@ describe("addFieldDefaults", () => {
     expect(
       addFieldDefaults(
         [
-          buildField("days", { kind: "number", defaultValue: 0 }),
-          buildField("visible", { kind: "boolean", defaultValue: true }),
-          buildField("vegan", { kind: "boolean" }),
+          buildField("days", { kind: FieldType.NUMBER, defaultValue: 0 }),
+          buildField("visible", {
+            kind: FieldType.BOOLEAN,
+            defaultValue: true,
+          }),
+          buildField("vegan", { kind: FieldType.BOOLEAN }),
           buildField("note"),
         ],
         { id: "tip_1" }
@@ -50,7 +54,10 @@ describe("addFieldDefaults", () => {
       addFieldDefaults(
         [
           buildField("title", { defaultValue: "Soup" }),
-          buildField("visible", { kind: "boolean", defaultValue: true }),
+          buildField("visible", {
+            kind: FieldType.BOOLEAN,
+            defaultValue: true,
+          }),
         ],
         values
       )

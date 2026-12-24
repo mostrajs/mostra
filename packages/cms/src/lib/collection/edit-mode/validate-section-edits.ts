@@ -1,9 +1,9 @@
 import {
   buildConfigError,
   type CollectionConfig,
+  EditMode,
   validateAllowedValue,
 } from "../../config"
-import { EDIT_MODES } from "../constants/edit-mode"
 import { SINGLETON_SECTION_KEY_FORMAT } from "../admin-shared/constants/singleton"
 
 /**
@@ -38,9 +38,9 @@ export const validateSectionEdits = (
       )
     }
 
-    validateAllowedValue(edit, EDIT_MODES, `${where}: "edit"`)
+    validateAllowedValue(edit, Object.values(EditMode), `${where}: "edit"`)
 
-    if (edit === "drawer" && areas?.length) {
+    if (edit === EditMode.DRAWER && areas?.length) {
       throw buildConfigError(
         `${where} has areas, so it takes no "edit" "drawer", as a drawer has no blocks`
       )

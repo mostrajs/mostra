@@ -2,11 +2,12 @@ import type { Field } from "../../../../../lib/field/admin-shared/types/field"
 import { buildFieldDefaults } from "../../../common/field/utils/build-field-defaults"
 import { isSectionComplete } from "../is-section-complete"
 import { FieldRequired } from "../../../../../shared/field/constants/field-required"
+import { FieldType } from "../../../../../lib/config/admin-shared/constants/field-type"
 
 const title: Field = {
   name: "title",
   label: "Title",
-  kind: "text",
+  kind: FieldType.TEXT,
   searchable: false,
   translatable: false,
   nullable: true,
@@ -16,7 +17,7 @@ const title: Field = {
 const note: Field = {
   name: "note",
   label: "Note",
-  kind: "text",
+  kind: FieldType.TEXT,
   searchable: false,
   translatable: false,
   nullable: true,
@@ -25,7 +26,7 @@ const note: Field = {
 const days: Field = {
   name: "days",
   label: "Days",
-  kind: "number",
+  kind: FieldType.NUMBER,
   searchable: false,
   translatable: false,
   nullable: true,
@@ -35,7 +36,7 @@ const days: Field = {
 const featured: Field = {
   name: "featured",
   label: "Featured",
-  kind: "boolean",
+  kind: FieldType.BOOLEAN,
   searchable: false,
   translatable: false,
   nullable: true,

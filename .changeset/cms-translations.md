@@ -6,19 +6,28 @@ Content can be translated: the Store API answers a document in the request's loc
 
 **Behaviour changes - read before upgrading**
 - Run `npx medusa db:migrate`. The plugin's version table gets the columns `locale` and `draft_fields`, and its unique indexes split between the base language and the other languages.
-- The values of a closed set are TypeScript enums, exported from `@mostrajs/cms`. Where your code wrote a string, it takes the enum's member. The values sent and stored stay the same strings.
+- The values of a closed set are TypeScript enums, exported from `@mostrajs/cms`. Where your code wrote a string, it takes the enum's member. The values sent and stored stay the same strings. In the config, a field's `type` is a `FieldType`, a layout node's `type` a `LayoutNodeType`, an action's `type` an `ActionType`, and `edit`, `validationScope`, `position` and `stores` take `EditMode`, `ValidationScopeMode`, `ColumnPosition` and `MediaStore`.
 
   ```ts
   import {
+    ActionType,
     ColumnPosition,
     DocumentStatus,
     DocumentUpdateAction,
+    EditMode,
+    FieldType,
+    LayoutNodeType,
     MediaStore,
+    ValidationScopeMode,
   } from "@mostrajs/cms"
 
   // the config
+  title: { type: FieldType.TEXT, label: "Title" }
+  cover: { type: FieldType.MEDIA, label: "Cover", stores: MediaStore.ID }
+  validationScope: ValidationScopeMode.DOCUMENT
+  admin: { edit: EditMode.DRAWER, actions: [{ type: ActionType.CREATE }] }
   { key: "seo", fields: ["seo_title"], position: ColumnPosition.SIDE }
-  cover: { type: "media", label: "Cover", stores: MediaStore.ID }
+  { key: "content", fields: [{ type: LayoutNodeType.TABS, tabs: [/* ... */] }] }
 
   // a media provider
   static stores: MediaStore[] = [MediaStore.ID]
@@ -30,11 +39,11 @@ Content can be translated: the Store API answers a document in the request's loc
   await contentModule.createContentPages({ title, mostra_status: DocumentStatus.PUBLISHED })
   ```
 
-  A field component compares `required` with `FieldRequired.ALWAYS` or `FieldRequired.PUBLISH`, from `@mostrajs/cms/admin-extensions`.
+  A field component compares `required` with `FieldRequired.ALWAYS` or `FieldRequired.PUBLISH`, from `@mostrajs/cms/admin-extensions`, and a field's `kind` with a member of `FieldType`.
 - `DocumentStatus` moves from `@mostrajs/cms/workflows` to `@mostrajs/cms`.
 - The input type of every workflow in `@mostrajs/cms/workflows` ends in `WorkflowInput`: `UpdateCmsDocumentInput` is `UpdateCmsDocumentWorkflowInput`, and so are the input types of the create, delete, discard, publish, unpublish, restore, version, taken value and published read workflows.
 - Three more types of `@mostrajs/cms/workflows` are renamed: `CmsVersionSnapshot` is `PrepareCmsVersionSnapshotOutput`, `Reference` is `DocumentReference`, and `CollectionOptions` is `CollectionFlags`.
-- `validateCmsDocumentStep` requires `mode`, `"shape"` or `"publish"`, as it no longer picks one.
+- `validateCmsDocumentStep` requires `mode`, `DocumentSchemaMode.SHAPE` or `DocumentSchemaMode.PUBLISH` from `@mostrajs/cms/workflows`, as it no longer picks one. `validateCmsTranslationsStep` takes its `mode` from the same enum.
 - These public names are renamed. Where your code uses one, write the new name:
   - A field component of `@mostrajs/cms/admin-extensions` reads each field's config from `fieldConfigs`, which was `fields`, in `FieldComponentProps`.
   - `ClientCollection`, and the collections of `GET /admin/cms/collections`, answer `uniqueColumns`, which was `unique`, and `inStore`, which was `store`.

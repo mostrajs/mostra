@@ -35,6 +35,7 @@ import {
   DocumentUpdateAction,
   type DocumentUpdatedEventData,
   isSavedToRow,
+  DocumentSchemaMode,
 } from "../../../lib/document"
 import type { TakenValues } from "../types/taken-values"
 import { pickVersionStamp } from "../utils/pick-version-stamp"
@@ -304,7 +305,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         filled_slugs: prepared.filled_slugs,
         taken_values: NO_TAKEN_VALUES,
         stored: formDocument,
-        mode: "shape",
+        mode: DocumentSchemaMode.SHAPE,
         media_read: mediaRead,
         related,
       }).config({ name: "validate-cms-draft" })

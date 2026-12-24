@@ -4,6 +4,7 @@ import type { LayoutSectionConfig } from "../../../config/admin-shared/types/lay
 import type { CollectionConfig } from "../../../config/admin-shared/types/collection"
 import { buildChangedConfig } from "../../../__tests__/utils/build-changed-config"
 import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
+import { EditMode } from "../../../config/admin-shared/constants/edit-mode"
 
 describe("prepareFieldSections", () => {
   it("keeps each section's key, its position filled in", () => {
@@ -18,7 +19,7 @@ describe("prepareFieldSections", () => {
     ])
   })
 
-  it.each(["page", "drawer"] as const)(
+  it.each(Object.values(EditMode))(
     "gives a list's sections its %s mode, and no shared page",
     (edit) => {
       const config = buildTestConfig()

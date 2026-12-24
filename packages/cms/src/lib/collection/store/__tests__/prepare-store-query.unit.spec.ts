@@ -12,6 +12,7 @@ import type {
   StoreRouteQuery,
 } from "../../admin-shared/types/store-query"
 import type { Config } from "../../../config/types/config"
+import { FieldType } from "../../../config/admin-shared/constants/field-type"
 
 /**
  * Builds a field as the registry projects it.
@@ -22,7 +23,7 @@ import type { Config } from "../../../config/types/config"
  */
 const buildField = (name: string, hidden?: true): Field => ({
   name,
-  kind: "text",
+  kind: FieldType.TEXT,
   label: name,
   searchable: false,
   translatable: false,
@@ -217,7 +218,7 @@ describe("prepareStoreQuery", () => {
           ...INPUT.fields,
           {
             ...buildField("featured"),
-            kind: "boolean",
+            kind: FieldType.BOOLEAN,
             store: { filterable: true },
           },
         ],
@@ -244,12 +245,12 @@ describe("prepareStoreQuery", () => {
           ...INPUT.fields,
           {
             ...buildField("featured"),
-            kind: "boolean",
+            kind: FieldType.BOOLEAN,
             store: { filterable: true },
           },
           {
             ...buildField("published_on"),
-            kind: "date",
+            kind: FieldType.DATE,
             store: { filterable: true },
           },
         ],
@@ -303,15 +304,18 @@ describe("prepareStoreQuery", () => {
   })
 
   it.each<[string, Partial<Field>]>([
-    ["a relationship on a belongsTo", { kind: "relationship" }],
+    ["a relationship on a belongsTo", { kind: FieldType.RELATIONSHIP }],
     [
       "a relationship on a manyToMany",
-      { kind: "relationship", multiple: true },
+      { kind: FieldType.RELATIONSHIP, multiple: true },
     ],
-    ["a select", { kind: "select" }],
-    ["a combobox", { kind: "combobox" }],
-    ["a combobox of several values", { kind: "combobox", multiple: true }],
-    ["a text_list", { kind: "text_list" }],
+    ["a select", { kind: FieldType.SELECT }],
+    ["a combobox", { kind: FieldType.COMBOBOX }],
+    [
+      "a combobox of several values",
+      { kind: FieldType.COMBOBOX, multiple: true },
+    ],
+    ["a text_list", { kind: FieldType.TEXT_LIST }],
   ])(
     "takes a filterable %s as one value or a list, and refuses an empty value",
     (_label, field) => {
@@ -354,7 +358,7 @@ describe("prepareStoreQuery", () => {
         fields: [
           {
             ...buildField("featured"),
-            kind: "boolean" as const,
+            kind: FieldType.BOOLEAN as const,
             store: { hidden: true as const, filterable: true as const },
           },
         ],

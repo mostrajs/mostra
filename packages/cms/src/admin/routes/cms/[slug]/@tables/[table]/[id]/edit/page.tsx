@@ -9,6 +9,7 @@ import { useDocument } from "../../../../../../../hooks/api/documents/documents"
 import { useCollection } from "../../../../../../../hooks/use-collection"
 import { useRoute } from "../../../../../../../hooks/use-route"
 import { useAdminTranslation } from "../../../../../../../hooks/use-admin-translation"
+import { EditMode } from "../../../../../../../../lib/config/admin-shared"
 
 /**
  * The drawer over a route's page that edits a row of one of the page's tables, named by its key, of a
@@ -43,7 +44,7 @@ const TableDocumentEditPage = () => {
     throw new Error(`"${slug}" shows no table under "${key}"`)
   }
 
-  if (table.data && table.data.admin.edit !== "drawer") {
+  if (table.data && table.data.admin.edit !== EditMode.DRAWER) {
     throw new Error(`"${tableSlug}" is not edited in a drawer`)
   }
 

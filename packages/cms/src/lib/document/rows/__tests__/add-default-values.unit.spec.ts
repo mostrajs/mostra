@@ -1,6 +1,7 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { addDefaultValues } from "../add-default-values"
+import { FieldType } from "../../../config/admin-shared/constants/field-type"
 
 /**
  * Adds the defaults to a post whose card grids start with the title "Next".
@@ -16,7 +17,7 @@ const addPostDefaults = (
   const config = buildTestConfig()
   const cardGrid = config.blocks!.find(({ slug }) => slug === "card_grid")!
   cardGrid.fields!.title = {
-    type: "text",
+    type: FieldType.TEXT,
     label: "Title",
     defaultValue: "Next",
   }

@@ -1,12 +1,13 @@
 import type { LayoutSectionConfig } from "../../../config/admin-shared/types/layout"
 import type { ClientText } from "../../../config/admin-shared/types/text"
 import { listEditPlaces } from "../list-edit-places"
+import { LayoutNodeType } from "../../../../shared/layout/constants/layout-node-type"
 
 const sections: Pick<LayoutSectionConfig<ClientText>, "fields" | "areas">[] = [
   {
     fields: [
       {
-        type: "tabs",
+        type: LayoutNodeType.TABS,
         tabs: [
           { label: "Basics", fields: ["title"] },
           { label: "Delivery", validationScope: true, fields: ["days"] },

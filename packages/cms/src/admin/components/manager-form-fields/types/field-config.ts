@@ -3,21 +3,7 @@ import type { FieldOptionsHook } from "./options-hook"
 import type { CustomFieldComponent, CustomFieldLoader } from "./custom-field"
 import type { FieldRequired } from "../../../../shared/field/constants/field-required"
 import type { MediaStore } from "../../../../shared/media/constants/media-store"
-
-export type ManagerFormFieldType =
-  | "text"
-  | "textarea"
-  | "richtext"
-  | "url"
-  | "number"
-  | "select"
-  | "checkbox"
-  | "chip-input"
-  | "switch"
-  | "date"
-  | "media"
-  | "combobox"
-  | "custom"
+import type { ManagerFormFieldType } from "../constants/manager-form-field-type"
 
 export type SelectOption = {
   value: string

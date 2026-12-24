@@ -5,6 +5,7 @@ import { useSingletonDocument } from "../../../../../../../cms/common/hooks/use-
 import { DocumentDrawerRouteForm } from "../../../../../../../cms/document-drawer-form"
 import { buildPath } from "../../../../../../../cms/common/route/utils/build-path"
 import { useSingletonSection } from "../../../../../../../cms/common/hooks/use-singleton-section"
+import { EditMode } from "../../../../../../../../lib/config/admin-shared"
 
 /**
  * The drawer over a route's page that edits one section of a singleton the route shows, the singleton
@@ -23,7 +24,7 @@ const SingletonSectionEditPage = () => {
     route: slug!,
     singleton,
     section: key!,
-    edit: "drawer",
+    edit: EditMode.DRAWER,
   })
   const { document, isError, error } = useSingletonDocument(collection?.slug)
 

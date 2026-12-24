@@ -2,6 +2,7 @@ import {
   prepareConfigText,
   type FieldConfig,
   type FieldDefaults,
+  FieldType,
 } from "../../config"
 import type { ModelColumn } from "../../model"
 import { FIELD_TYPES } from "../constants/field-types"
@@ -53,58 +54,61 @@ export const prepareField = (
   ...("defaultValue" in fieldConfig && {
     defaultValue: fieldConfig.defaultValue,
   }),
-  multiline: fieldConfig.type === "textarea",
-  ...((fieldConfig.type === "text" || fieldConfig.type === "textarea") && {
+  multiline: fieldConfig.type === FieldType.TEXTAREA,
+  ...((fieldConfig.type === FieldType.TEXT ||
+    fieldConfig.type === FieldType.TEXTAREA) && {
     recommendedLength: fieldConfig.admin?.recommendedLength,
     placeholderFrom: fieldConfig.admin?.placeholderFrom,
   }),
   options:
-    fieldConfig.type === "select" || fieldConfig.type === "combobox"
+    fieldConfig.type === FieldType.SELECT ||
+    fieldConfig.type === FieldType.COMBOBOX
       ? prepareFieldOptions(
           fieldConfig.options,
           translationNs,
           `${path}: field "${column.name}"`
         )
-      : fieldConfig.type === "relationship"
+      : fieldConfig.type === FieldType.RELATIONSHIP
         ? fieldConfig.options
         : undefined,
-  ...((fieldConfig.type === "select" || fieldConfig.type === "combobox") && {
+  ...((fieldConfig.type === FieldType.SELECT ||
+    fieldConfig.type === FieldType.COMBOBOX) && {
     clearable: fieldConfig.admin?.clearable ?? column.nullable,
   }),
-  ...(fieldConfig.type === "relationship" && {
+  ...(fieldConfig.type === FieldType.RELATIONSHIP && {
     relationTo: fieldConfig.relationTo,
     // A `manyToMany`'s key of ids is the one array column a relationship takes.
     multiple: column.dataType === "array",
   }),
-  from: fieldConfig.type === "slug" ? fieldConfig.from : undefined,
+  from: fieldConfig.type === FieldType.SLUG ? fieldConfig.from : undefined,
   transformSource:
-    fieldConfig.type === "slug"
+    fieldConfig.type === FieldType.SLUG
       ? fieldConfig.serverTransform
         ? "custom"
         : "default"
       : undefined,
   lockOnEdit:
-    fieldConfig.type === "slug"
+    fieldConfig.type === FieldType.SLUG
       ? fieldConfig.admin?.lockOnEdit !== false
       : undefined,
-  ...(fieldConfig.type === "media" && {
+  ...(fieldConfig.type === FieldType.MEDIA && {
     stores: fieldConfig.stores,
     mimeTypes: fieldConfig.admin?.mimeTypes ?? DEFAULT_MEDIA_MIME_TYPES,
     multiple: Boolean(fieldConfig.multiple),
     max: fieldConfig.max,
   }),
-  ...(fieldConfig.type === "combobox" && {
+  ...(fieldConfig.type === FieldType.COMBOBOX && {
     multiple: Boolean(fieldConfig.multiple),
     max: fieldConfig.max,
   }),
-  ...(fieldConfig.type === "url" && {
+  ...(fieldConfig.type === FieldType.URL && {
     linkPolicy: prepareLinkPolicy(
       fieldConfig.linkPolicy,
       fieldDefaults.linkPolicy,
       `${path}: field "${column.name}"`
     ),
   }),
-  ...(fieldConfig.type === "richtext" && {
+  ...(fieldConfig.type === FieldType.RICHTEXT && {
     features: prepareRichTextFeatures(
       fieldConfig.features,
       {

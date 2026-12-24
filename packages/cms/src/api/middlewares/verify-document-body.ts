@@ -4,7 +4,11 @@ import type {
   MedusaResponse,
 } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
-import { formatDocumentErrors, findDocumentErrors } from "../../lib/document"
+import {
+  DocumentSchemaMode,
+  formatDocumentErrors,
+  findDocumentErrors,
+} from "../../lib/document"
 import { CMS_MODULE } from "../../modules/cms"
 import type CmsModuleService from "../../modules/cms/service"
 import { isTranslationBody } from "./utils/is-translation-body"
@@ -65,7 +69,9 @@ export const verifyDocumentBody = async (
       collection,
       req.params.id ? document : req.body,
       {
-        mode: collection.drafts ? "shape" : "publish",
+        mode: collection.drafts
+          ? DocumentSchemaMode.SHAPE
+          : DocumentSchemaMode.PUBLISH,
         beforeFill: true,
         partial,
         scopes: partial ? collection.validationScopes : undefined,

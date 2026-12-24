@@ -1,4 +1,4 @@
-import { buildConfigError } from "../../config"
+import { buildConfigError, FieldType } from "../../config"
 import { BUILT_IN_OPTIONS_HOOKS } from "../admin-shared/constants/built-in-options-hooks"
 
 /**
@@ -12,10 +12,10 @@ import { BUILT_IN_OPTIONS_HOOKS } from "../admin-shared/constants/built-in-optio
  */
 export const validateBuiltInHook = (
   hook: string,
-  fieldType: "combobox" | "relationship",
+  fieldType: FieldType.COMBOBOX | FieldType.RELATIONSHIP,
   where: string
 ): void => {
-  if (fieldType === "relationship") {
+  if (fieldType === FieldType.RELATIONSHIP) {
     throw buildConfigError(
       `${where} takes its options from its relationTo collection, so it cannot name a built-in hook`
     )

@@ -1,6 +1,5 @@
 import type { ActionTargets } from "../types/action-targets"
-import { ACTION_TYPES } from "../constants/table"
-import { buildConfigError } from "../../config"
+import { ActionType, buildConfigError } from "../../config"
 
 /**
  * Checks one action: a known type, a `collection` naming a collection on a route and a `route` naming a
@@ -21,14 +20,16 @@ export const validateAction = (
     unknown
   >
 
-  if (typeof type !== "string" || !ACTION_TYPES.includes(type)) {
+  const actionTypes: string[] = Object.values(ActionType)
+
+  if (typeof type !== "string" || !actionTypes.includes(type)) {
     throw buildConfigError(
-      `${where}: needs a type of ${ACTION_TYPES.join(", ")}`
+      `${where}: needs a type of ${actionTypes.join(", ")}`
     )
   }
 
   if (
-    type === "collection" &&
+    type === ActionType.COLLECTION &&
     (typeof collection !== "string" ||
       !targets.collections.includes(collection))
   ) {
@@ -38,7 +39,7 @@ export const validateAction = (
   }
 
   if (
-    type === "route" &&
+    type === ActionType.ROUTE &&
     (typeof route !== "string" || !targets.routes.includes(route))
   ) {
     throw buildConfigError(`${where}: "route" "${String(route)}" is no route`)
@@ -50,7 +51,7 @@ export const validateAction = (
     (typeof label === "string" && Boolean(label.trim()))
 
   if (
-    type === "link" &&
+    type === ActionType.LINK &&
     (!hasLabel || typeof to !== "string" || !to.startsWith("/"))
   ) {
     throw buildConfigError(

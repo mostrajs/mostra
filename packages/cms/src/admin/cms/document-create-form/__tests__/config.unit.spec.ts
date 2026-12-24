@@ -9,6 +9,7 @@ import {
   getCreateFields,
 } from "../config"
 import { FieldRequired } from "../../../../shared/field/constants/field-required"
+import { LayoutNodeType } from "../../../../shared/layout/constants/layout-node-type"
 
 /**
  * Prepares the test post collection with a section laying out the given items, and the post's other
@@ -49,12 +50,12 @@ describe("getCreateFields", () => {
     const names = getCreateFields(
       buildCollection([
         {
-          type: "component",
+          type: LayoutNodeType.COMPONENT,
           component: "pair",
           fields: { amount: "reading_time", text: "notes" },
         },
         {
-          type: "component",
+          type: LayoutNodeType.COMPONENT,
           component: "flags",
           fields: ["featured", "keywords"],
         },
@@ -72,7 +73,7 @@ describe("the values of the create form", () => {
   /** The post whose layout, on a column that is not nullable, is shown beside the notes. */
   const withLayout = buildCollection([
     {
-      type: "component",
+      type: LayoutNodeType.COMPONENT,
       component: "pair",
       fields: { level: "layout", text: "notes" },
     },

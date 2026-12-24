@@ -4,6 +4,7 @@ import { formatGeneratedMethodName } from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import { listHeldIds, type LiveRelatedIds } from "../../../lib/document"
+import { FieldType } from "../../../lib/config"
 
 export type ListCmsRelatedDocumentsInput = {
   /** The collection's slug. */
@@ -33,7 +34,7 @@ const listHeldRelations = (
   document: Record<string, unknown>
 ): HeldRelation[] =>
   fields
-    .filter(({ kind }) => kind === "relationship")
+    .filter(({ kind }) => kind === FieldType.RELATIONSHIP)
     .flatMap(({ name, relationTo }) =>
       listHeldIds(document[name]).map((id) => ({
         field: name,

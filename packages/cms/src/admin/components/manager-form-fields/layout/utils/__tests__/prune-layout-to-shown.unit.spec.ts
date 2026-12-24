@@ -1,4 +1,5 @@
 import { pruneLayoutToShown } from "../prune-layout-to-shown"
+import { LayoutNodeType } from "../../../../../../shared/layout/constants/layout-node-type"
 
 describe("pruneLayoutToShown", () => {
   it("keeps the names the form shows inside their nodes", () => {
@@ -7,9 +8,12 @@ describe("pruneLayoutToShown", () => {
         [
           "title",
           {
-            type: "group",
+            type: LayoutNodeType.GROUP,
             label: "Image",
-            fields: ["image", { type: "row", fields: ["alt", "position"] }],
+            fields: [
+              "image",
+              { type: LayoutNodeType.ROW, fields: ["alt", "position"] },
+            ],
           },
         ],
         (name) => name !== "position"
@@ -17,9 +21,9 @@ describe("pruneLayoutToShown", () => {
     ).toEqual([
       "title",
       {
-        type: "group",
+        type: LayoutNodeType.GROUP,
         label: "Image",
-        fields: ["image", { type: "row", fields: ["alt"] }],
+        fields: ["image", { type: LayoutNodeType.ROW, fields: ["alt"] }],
       },
     ])
   })
@@ -29,8 +33,8 @@ describe("pruneLayoutToShown", () => {
       pruneLayoutToShown(
         [
           "title",
-          { type: "group", label: "Image", fields: ["image"] },
-          { type: "row", fields: ["cta_label", "cta_href"] },
+          { type: LayoutNodeType.GROUP, label: "Image", fields: ["image"] },
+          { type: LayoutNodeType.ROW, fields: ["cta_label", "cta_href"] },
         ],
         (name) => name === "title"
       )
@@ -42,13 +46,17 @@ describe("pruneLayoutToShown", () => {
       pruneLayoutToShown(
         [
           {
-            type: "tabs",
+            type: LayoutNodeType.TABS,
             tabs: [
               { label: "Text", fields: ["title"] },
               {
                 label: "Image",
                 fields: [
-                  { type: "collapsible", label: "Image", fields: ["image"] },
+                  {
+                    type: LayoutNodeType.COLLAPSIBLE,
+                    label: "Image",
+                    fields: ["image"],
+                  },
                 ],
               },
             ],
@@ -56,7 +64,12 @@ describe("pruneLayoutToShown", () => {
         ],
         (name) => name === "title"
       )
-    ).toEqual([{ type: "tabs", tabs: [{ label: "Text", fields: ["title"] }] }])
+    ).toEqual([
+      {
+        type: LayoutNodeType.TABS,
+        tabs: [{ label: "Text", fields: ["title"] }],
+      },
+    ])
   })
 
   it("drops tabs the form shows nothing of", () => {
@@ -65,7 +78,7 @@ describe("pruneLayoutToShown", () => {
         [
           "title",
           {
-            type: "tabs",
+            type: LayoutNodeType.TABS,
             tabs: [
               { label: "A", fields: ["a"] },
               { label: "B", fields: ["b"] },
@@ -79,7 +92,7 @@ describe("pruneLayoutToShown", () => {
 
   it("keeps a component node whole while it shows any of its items", () => {
     const node = {
-      type: "component" as const,
+      type: LayoutNodeType.COMPONENT as const,
       component: "link",
       fields: { href: "cta_href", external: "cta_external" },
     }

@@ -1,4 +1,4 @@
-import { buildConfigError, type FieldConfig } from "../../config"
+import { buildConfigError, type FieldConfig, FieldType } from "../../config"
 import type { ModelDescription } from "../../model"
 
 /**
@@ -23,7 +23,7 @@ export const validateRelationshipField = (
     ({ foreignKey, idsKey }) => foreignKey === name || idsKey === name
   )
 
-  if (fieldConfig.type !== "relationship") {
+  if (fieldConfig.type !== FieldType.RELATIONSHIP) {
     if (relation) {
       throw buildConfigError(
         `${path}: "${name}" is the key of the relation "${relation.name}", so its field must be a relationship`

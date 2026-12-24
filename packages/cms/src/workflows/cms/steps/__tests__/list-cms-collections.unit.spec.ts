@@ -7,6 +7,8 @@ import type { LayoutSectionConfig } from "../../../../lib/config/admin-shared/ty
 import type { Config } from "../../../../lib/config/types/config"
 import type { CollectionWithCount } from "../../types/collection"
 import type { ListCmsCollectionsInput } from "../list-cms-collections"
+import { FieldType } from "../../../../lib/config/admin-shared/constants/field-type"
+import { EditMode } from "../../../../lib/config/admin-shared/constants/edit-mode"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -82,7 +84,7 @@ describe("listCmsCollectionsStep", () => {
       inStore: true,
       admin: {
         useAsTitle: "title",
-        edit: "page",
+        edit: EditMode.PAGE,
         table: {
           columns: [
             { field: "title" },
@@ -208,7 +210,7 @@ describe("listCmsCollectionsStep", () => {
       ({ slug }) => slug === "site_settings"
     )!
     settingsConfig.fields!.featured_post_id = {
-      type: "relationship",
+      type: FieldType.RELATIONSHIP,
       relationTo: "post",
       label: "Featured post",
       options: { hook: "posts" },
@@ -220,7 +222,7 @@ describe("listCmsCollectionsStep", () => {
     expect(
       settings.fields.find(({ name }) => name === "featured_post_id")
     ).toMatchObject({
-      kind: "relationship",
+      kind: FieldType.RELATIONSHIP,
       relationTo: "post",
       options: { hook: "posts" },
     })

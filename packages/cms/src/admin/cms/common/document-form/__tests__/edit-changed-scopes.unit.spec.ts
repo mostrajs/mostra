@@ -5,6 +5,7 @@ import { pickChangedScopes } from "../utils/pick-changed-scopes"
 import { buildEditDefaults } from "../utils/build-edit-defaults"
 import { buildEditSchema } from "../utils/build-edit-schema"
 import { buildClientCollection } from "../../../../../lib/__tests__/utils/build-client-collection"
+import { LayoutNodeType } from "../../../../../shared/layout/constants/layout-node-type"
 
 /**
  * Prepares the test post as the Admin receives it, with its title in one tab, and its reading time and its
@@ -25,7 +26,7 @@ const buildPostWithTabs = (ownScope: boolean): ClientCollection => {
         label: "Product",
         fields: [
           {
-            type: "tabs",
+            type: LayoutNodeType.TABS,
             tabs: [
               { label: "Basics", fields: ["title"] },
               {

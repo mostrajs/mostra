@@ -1,5 +1,9 @@
 import type { ActionTargets } from "../types/action-targets"
-import { type CollectionAction, buildConfigError } from "../../config"
+import {
+  type CollectionAction,
+  buildConfigError,
+  ActionType,
+} from "../../config"
 import { validateAction } from "./validate-action"
 
 /**
@@ -25,7 +29,7 @@ export const validateActions = (
     validateAction(action, `${path}: admin "actions" [${index}]`, targets)
   )
 
-  if (actions.filter(({ type }) => type === "create").length > 1) {
+  if (actions.filter(({ type }) => type === ActionType.CREATE).length > 1) {
     throw buildConfigError(`${path}: admin "actions" holds "create" twice`)
   }
 

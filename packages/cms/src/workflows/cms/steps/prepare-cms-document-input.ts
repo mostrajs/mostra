@@ -9,6 +9,7 @@ import { formatFreeValue } from "../utils/format-free-value"
 import type { TakenValues } from "../types/taken-values"
 import type { PreparedDocument } from "../types/prepared-document"
 import { isFilledText } from "../utils/is-filled-text"
+import { FieldType } from "../../../lib/config"
 
 export type PrepareCmsDocumentInputInput = {
   /** The collection's slug. */
@@ -41,7 +42,7 @@ const isSlugToFill = (
   fieldValues: Record<string, unknown>,
   stored: Record<string, unknown> | undefined
 ): boolean => {
-  if (kind !== "slug") {
+  if (kind !== FieldType.SLUG) {
     return false
   }
 

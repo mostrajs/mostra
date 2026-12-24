@@ -5,6 +5,7 @@ import { buildPath } from "../../../../../../cms/common/route/utils/build-path"
 import { findPageTable } from "../../../../../../cms/common/route/utils/find-page-table"
 import { useCollection } from "../../../../../../hooks/use-collection"
 import { useRoute } from "../../../../../../hooks/use-route"
+import { EditMode } from "../../../../../../../lib/config/admin-shared"
 
 /**
  * The modal over a route's page that creates a document from **Add** of one of the page's tables, named
@@ -35,7 +36,9 @@ const TableDocumentCreatePage = () => {
         <DocumentCreateRouteForm
           collection={table.data}
           successPath={
-            table.data.admin.edit === "drawer" ? buildPath(slug) : undefined
+            table.data.admin.edit === EditMode.DRAWER
+              ? buildPath(slug)
+              : undefined
           }
         />
       )}

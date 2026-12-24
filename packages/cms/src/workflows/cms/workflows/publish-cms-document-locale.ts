@@ -23,7 +23,7 @@ import { pickVersionStamp } from "../utils/pick-version-stamp"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { writeCmsTranslationsWorkflow } from "./write-cms-translations"
 import { DocumentStatus } from "../../../lib/collection"
-import { DocumentUpdateAction } from "../../../lib/document"
+import { DocumentUpdateAction, DocumentSchemaMode } from "../../../lib/document"
 
 export type PublishCmsDocumentLocaleWorkflowInput = {
   /** The collection's slug. */
@@ -146,7 +146,7 @@ export const publishCmsDocumentLocaleWorkflow = createWorkflow(
       rows,
       translations: draftChanges,
       localization,
-      mode: "publish",
+      mode: DocumentSchemaMode.PUBLISH,
     })
 
     const translationBatch = prepareCmsTranslationBatchStep({

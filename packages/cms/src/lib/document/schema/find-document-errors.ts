@@ -7,6 +7,7 @@ import { buildDocumentErrors } from "./build-document-errors"
 import type { RegistryCollection } from "../../collection"
 import type { DocumentError } from "../admin-shared/types/document-errors"
 import type { Registry } from "../../registry"
+import { DocumentSchemaMode } from "../admin-shared/constants/document-schema-mode"
 
 /**
  * Finds what a document's values break in its collection's schema, `shape` unless `publish` is asked for, its
@@ -27,7 +28,7 @@ export const findDocumentErrors = (
   collection: RegistryCollection,
   document: unknown,
   {
-    mode = "shape",
+    mode = DocumentSchemaMode.SHAPE,
     ...options
   }: Partial<Omit<DocumentSchemaOptions, "schemas" | "blockSchemas">> = {}
 ): DocumentError[] => {

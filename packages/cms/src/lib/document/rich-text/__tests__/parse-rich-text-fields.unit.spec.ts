@@ -1,5 +1,6 @@
 import type { RegistryField } from "../../../field/admin-shared/types/field"
 import { parseRichTextFields } from "../parse-rich-text-fields"
+import { FieldType } from "../../../config/admin-shared/constants/field-type"
 
 /** A rich text document of one paragraph. */
 const DOCUMENT = {
@@ -23,7 +24,7 @@ const DOCUMENT = {
  * @returns The field.
  */
 const buildRichTextField = (name: string) =>
-  ({ name, kind: "richtext" }) as RegistryField
+  ({ name, kind: FieldType.RICHTEXT }) as RegistryField
 
 describe("parseRichTextFields", () => {
   it("parses a held value's stored JSON into its document, and keeps the other keys", () => {

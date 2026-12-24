@@ -1,5 +1,6 @@
 import type { Field } from "../../admin-shared/types/field"
 import { listPublicFields } from "../list-public-fields"
+import { FieldType } from "../../../config/admin-shared/constants/field-type"
 
 /**
  * Builds a text field as the registry projects it.
@@ -10,7 +11,7 @@ import { listPublicFields } from "../list-public-fields"
  */
 const buildField = (name: string, store?: Field["store"]): Field => ({
   name,
-  kind: "text",
+  kind: FieldType.TEXT,
   label: name,
   searchable: false,
   translatable: false,

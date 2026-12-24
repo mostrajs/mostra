@@ -1,5 +1,6 @@
 import type { Field } from "../../../../../lib/field/admin-shared/types/field"
 import { buildFieldFilters } from "../build-field-filters"
+import { FieldType } from "../../../../../lib/config/admin-shared/constants/field-type"
 
 /** The labels of a boolean's options. */
 const LABELS = { yes: "Yes", no: "No" }
@@ -8,7 +9,7 @@ const LABELS = { yes: "Yes", no: "No" }
 const FIELDS: Field[] = [
   {
     name: "segment_id",
-    kind: "select",
+    kind: FieldType.SELECT,
     label: "Market",
     searchable: false,
     translatable: false,
@@ -22,7 +23,7 @@ const FIELDS: Field[] = [
   },
   {
     name: "vegan",
-    kind: "boolean",
+    kind: FieldType.BOOLEAN,
     label: "Vegan",
     searchable: false,
     translatable: false,
@@ -31,7 +32,7 @@ const FIELDS: Field[] = [
   },
   {
     name: "title",
-    kind: "text",
+    kind: FieldType.TEXT,
     label: "Title",
     searchable: true,
     translatable: false,

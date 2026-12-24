@@ -7,6 +7,7 @@ import {
 import type { RegistryField } from "../../field"
 import { validateComponentField } from "../component-node/validate-component-field"
 import { validateLayoutItems } from "./validate-layout-items"
+import { LayoutFrame } from "../constants/layout-frame"
 
 /** The names of the fields and the areas that must each sit in a section. */
 export type RequiredSectionNames = {
@@ -54,7 +55,7 @@ export const validateFieldSections = (
 
     validateLayoutItems(
       section.fields,
-      "section",
+      LayoutFrame.SECTION,
       where,
       (name, inComponent) => {
         const field = fields.find((candidate) => candidate.name === name)

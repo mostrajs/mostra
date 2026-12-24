@@ -2,9 +2,7 @@ import type { z as zod } from "@medusajs/framework/zod"
 import type { ClientBlock } from "../../../block/admin-shared"
 import type { ValidationScope } from "../../../layout/admin-shared"
 import type { ModelSchemas } from "../../../field/admin-shared"
-
-/** `shape` checks every write. `publish` also requires the fields a publish needs. */
-export type DocumentSchemaMode = "shape" | "publish"
+import type { DocumentSchemaMode } from "../constants/document-schema-mode"
 
 export type Zod = typeof zod
 

@@ -9,6 +9,7 @@ import {
 } from "../prepare-cms-document-input"
 import type { Config } from "../../../../lib/config/types/config"
 import type { TakenValues } from "../../types/taken-values"
+import { FieldType } from "../../../../lib/config/admin-shared/constants/field-type"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -110,7 +111,7 @@ describe("prepareCmsDocumentInputStep", () => {
   it("builds the slug with the field's own transform", async () => {
     const config = buildTestConfig()
     config.collections[0].fields!.slug = {
-      type: "slug",
+      type: FieldType.SLUG,
       label: "Slug",
       from: "title",
       serverTransform: (text) => `post-${text.length}`,
@@ -249,7 +250,7 @@ describe("prepareCmsDocumentInputStep", () => {
     const config = buildTestConfig()
     // The model's own default of this column is "standard".
     config.collections[0].fields!.layout = {
-      type: "select",
+      type: FieldType.SELECT,
       label: "Layout",
       options: [{ value: "standard", label: "Standard" }],
       serverValidation: z.string(),

@@ -8,20 +8,10 @@ import type {
 import type { MediaStore } from "../../../media-provider/admin-shared"
 import type { FieldRequired } from "../../../../shared/field/constants/field-required"
 import type { LinkPolicy } from "../../../../shared/sanitize/types/link-policy"
+import type { FieldType } from "../../../config/admin-shared"
 
-export type FieldKind =
-  | "text"
-  | "number"
-  | "boolean"
-  | "date"
-  | "select"
-  | "combobox"
-  | "text_list"
-  | "slug"
-  | "media"
-  | "url"
-  | "richtext"
-  | "relationship"
+/** The kind of a field the Admin reads: its config's type, with `TEXTAREA` read as `TEXT` and `multiline`. */
+export type FieldKind = Exclude<FieldType, FieldType.TEXTAREA>
 
 /**
  * A field as the Admin reads it. The registry holds its texts as `ClientText`; a screen reads them as

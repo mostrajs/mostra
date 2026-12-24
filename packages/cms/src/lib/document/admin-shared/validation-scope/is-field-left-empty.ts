@@ -3,6 +3,7 @@ import {
   type AnyField,
   isFilled,
 } from "../../../field/admin-shared"
+import { FieldType } from "../../../config/admin-shared"
 
 /**
  * Tells whether nobody filled a field in. A field with its `defaultValue` counts as empty, as a new document
@@ -13,7 +14,7 @@ import {
  * @returns Whether the field is left empty.
  */
 export const isFieldLeftEmpty = (field: AnyField, value: unknown): boolean => {
-  const isSwitchedOff = field.kind === "boolean" && value === false
+  const isSwitchedOff = field.kind === FieldType.BOOLEAN && value === false
 
   return (
     isSwitchedOff || !isFilled(field, value) || isDefaultValue(field, value)

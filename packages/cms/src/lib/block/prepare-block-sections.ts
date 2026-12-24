@@ -42,7 +42,7 @@ export const prepareBlockSections = (
     { fields: [], areas: [] },
     path
   )
-  validateSectionScopes(sectionsWithTexts, "block", path)
+  validateSectionScopes(sectionsWithTexts, null, path)
 
   return sectionsWithTexts
 }

@@ -11,10 +11,12 @@ import { buildTestConfig } from "../../../../__tests__/fixtures"
 import { CONTROL_CHARACTERS_MESSAGE } from "../../../../../shared/sanitize/constants/control-characters"
 import type { Config } from "../../../../config/types/config"
 import type { DocumentError } from "../../types/document-errors"
-import type { DocumentSchemaMode } from "../../types/document-schema"
 import type { FieldSchemas } from "../../../../field/admin-shared/types/field-schemas"
 import { DocumentStatus } from "../../../../collection"
 import { FieldRequired } from "../../../../../shared/field/constants/field-required"
+import { DocumentSchemaMode } from "../../constants/document-schema-mode"
+import { FieldType } from "../../../../config/admin-shared/constants/field-type"
+import { EditMode } from "../../../../config/admin-shared/constants/edit-mode"
 
 /** An image with text's body: a rich text document of one paragraph. */
 const HOT = {
@@ -39,7 +41,7 @@ const post = { fields }
  */
 const findPostErrors = (
   document: unknown,
-  mode: DocumentSchemaMode = "shape"
+  mode: DocumentSchemaMode = DocumentSchemaMode.SHAPE
 ): DocumentError[] => {
   const result = buildDocumentSchema(z, post, { mode }).safeParse(document)
 
@@ -57,7 +59,7 @@ const findPostErrors = (
 const findSchemaErrors = (
   document: unknown,
   fieldSchemas: Record<string, FieldSchemas>,
-  mode: DocumentSchemaMode = "shape"
+  mode: DocumentSchemaMode = DocumentSchemaMode.SHAPE
 ): DocumentError[] => {
   const result = buildDocumentSchema(z, post, {
     mode,
@@ -83,7 +85,7 @@ describe("buildDocumentSchema", () => {
         fields: [
           {
             name: "target_id",
-            kind: "relationship",
+            kind: FieldType.RELATIONSHIP,
             label: "Target",
             searchable: false,
             translatable: false,
@@ -93,7 +95,7 @@ describe("buildDocumentSchema", () => {
           },
         ],
       },
-      { mode: "shape" }
+      { mode: DocumentSchemaMode.SHAPE }
     )
 
     expect(schema.safeParse({ target_id: "tpost_1" }).success).toBe(true)
@@ -108,7 +110,7 @@ describe("buildDocumentSchema", () => {
         fields: [
           {
             name: "tag_ids",
-            kind: "relationship",
+            kind: FieldType.RELATIONSHIP,
             label: "Tags",
             searchable: false,
             translatable: false,
@@ -119,7 +121,7 @@ describe("buildDocumentSchema", () => {
           },
         ],
       },
-      { mode: "shape" }
+      { mode: DocumentSchemaMode.SHAPE }
     )
 
     expect(schema.safeParse({ tag_ids: ["tptag_1", "tptag_2"] }).success).toBe(
@@ -198,12 +200,12 @@ describe("buildDocumentSchema", () => {
   describe("with comboboxes", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.cover = {
-      type: "combobox",
+      type: FieldType.COMBOBOX,
       label: "Cover",
       options: { hook: "covers" },
     }
     config.collections[0].fields!.layout = {
-      type: "combobox",
+      type: FieldType.COMBOBOX,
       label: "Layout",
       options: [
         { value: "standard", label: "Standard" },
@@ -224,7 +226,7 @@ describe("buildDocumentSchema", () => {
      */
     const findComboboxErrors = (document: unknown): DocumentError[] => {
       const result = buildDocumentSchema(z, comboboxPost, {
-        mode: "shape",
+        mode: DocumentSchemaMode.SHAPE,
       }).safeParse(document)
 
       return result.success ? [] : buildDocumentErrors(result.error.issues)
@@ -258,14 +260,14 @@ describe("buildDocumentSchema", () => {
   describe("with comboboxes of several values", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.keywords = {
-      type: "combobox",
+      type: FieldType.COMBOBOX,
       label: "Keywords",
       multiple: true,
       max: 2,
       options: { hook: "keywords" },
     }
     config.collections[0].fields!.gallery = {
-      type: "combobox",
+      type: FieldType.COMBOBOX,
       label: "Gallery",
       multiple: true,
       options: [
@@ -286,7 +288,7 @@ describe("buildDocumentSchema", () => {
      */
     const findMultipleErrors = (document: unknown): DocumentError[] => {
       const result = buildDocumentSchema(z, multiplePost, {
-        mode: "shape",
+        mode: DocumentSchemaMode.SHAPE,
       }).safeParse(document)
 
       return result.success ? [] : buildDocumentErrors(result.error.issues)
@@ -340,7 +342,7 @@ describe("buildDocumentSchema", () => {
       fields: post.fields.filter(({ name }) => name !== "reading_time"),
     }
     const result = buildDocumentSchema(z, withoutReadingTime, {
-      mode: "shape",
+      mode: DocumentSchemaMode.SHAPE,
     }).safeParse({ notes: "Simmer", reading_time: 2 })
 
     expect(result.success).toBe(false)
@@ -354,9 +356,9 @@ describe("buildDocumentSchema", () => {
 
   it("requires the publish fields only at publish, an empty text included", () => {
     expect(findPostErrors({ notes: "Simmer" })).toEqual([])
-    expect(findPostErrors({ notes: "Simmer", title: "" }, "publish")).toEqual([
-      { path: "title", message: "Required" },
-    ])
+    expect(
+      findPostErrors({ notes: "Simmer", title: "" }, DocumentSchemaMode.PUBLISH)
+    ).toEqual([{ path: "title", message: "Required" }])
   })
 
   it("requires a field filled from its source only once it is filled", () => {
@@ -378,7 +380,7 @@ describe("buildDocumentSchema", () => {
       listPaths(
         buildDocumentErrors(
           buildDocumentSchema(z, withSlug, {
-            mode: "shape",
+            mode: DocumentSchemaMode.SHAPE,
             beforeFill,
           }).safeParse({ notes: "Simmer" }).error?.issues ?? []
         )
@@ -398,7 +400,7 @@ describe("buildDocumentSchema", () => {
     const findPartialErrors = (document: Record<string, unknown>) =>
       buildDocumentErrors(
         buildDocumentSchema(z, post, {
-          mode: "shape",
+          mode: DocumentSchemaMode.SHAPE,
           partial: true,
         }).safeParse(document).error?.issues ?? []
       )
@@ -471,9 +473,9 @@ describe("buildDocumentSchema", () => {
     const schemas = { title: { publish: z.string() } }
 
     expect(findSchemaErrors({ title: "" }, schemas)).toEqual([])
-    expect(findSchemaErrors({ title: "" }, schemas, "publish")).toEqual([
-      { path: "title", message: "Required" },
-    ])
+    expect(
+      findSchemaErrors({ title: "" }, schemas, DocumentSchemaMode.PUBLISH)
+    ).toEqual([{ path: "title", message: "Required" }])
   })
 
   it("refuses an empty list its schema needs", () => {
@@ -511,9 +513,9 @@ describe("buildDocumentSchema", () => {
     expect(findPostErrors({ title: "Soup", notes: "" })).toEqual([
       { path: "notes", message: "Required" },
     ])
-    expect(findPostErrors({ notes: "Simmer" }, "publish")).toEqual([
-      { path: "title", message: "Required" },
-    ])
+    expect(
+      findPostErrors({ notes: "Simmer" }, DocumentSchemaMode.PUBLISH)
+    ).toEqual([{ path: "title", message: "Required" }])
   })
 
   it("reports a missing value next to the type errors", () => {
@@ -555,7 +557,7 @@ const findAreaErrors = (
       blocks: Object.values(registry.blocks),
       maxDepth: registry.maxDepth,
     },
-    { mode: "shape", ...options }
+    { mode: DocumentSchemaMode.SHAPE, ...options }
   ).safeParse(document)
 
   return result.success ? [] : buildDocumentErrors(result.error.issues)
@@ -610,14 +612,14 @@ describe("buildDocumentSchema, on links", () => {
   ): DocumentError[] => {
     const config = buildTestConfig()
     config.collections[0].fields!.cover = {
-      type: "url",
+      type: FieldType.URL,
       label: "Link",
       ...(linkPolicy && { linkPolicy }),
     }
     const result = buildDocumentSchema(
       z,
       { fields: prepareRegistry(config).collections.post.fields },
-      { mode: "shape" }
+      { mode: DocumentSchemaMode.SHAPE }
     ).safeParse({ notes: "Simmer", ...document })
 
     return result.success ? [] : buildDocumentErrors(result.error.issues)
@@ -685,7 +687,7 @@ describe("buildDocumentSchema, on rich text", () => {
   ): DocumentError[] => {
     const config = buildTestConfig()
     config.collections[0].fields!.cover = {
-      type: "richtext",
+      type: FieldType.RICHTEXT,
       label: "Body",
       ...field,
     }
@@ -693,7 +695,7 @@ describe("buildDocumentSchema, on rich text", () => {
     const result = buildDocumentSchema(
       z,
       { fields },
-      { mode: "shape", schemas }
+      { mode: DocumentSchemaMode.SHAPE, schemas }
     ).safeParse({ notes: "Simmer", ...document })
 
     return result.success ? [] : buildDocumentErrors(result.error.issues)
@@ -804,7 +806,7 @@ describe("buildDocumentSchema, on rich text", () => {
   it("marks an empty document of a required field in the Admin, without schemas", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.cover = {
-      type: "richtext",
+      type: FieldType.RICHTEXT,
       label: "Body",
       serverValidation: z.looseObject({}),
     }
@@ -812,7 +814,7 @@ describe("buildDocumentSchema, on rich text", () => {
     const result = buildDocumentSchema(
       z,
       { fields },
-      { mode: "shape" }
+      { mode: DocumentSchemaMode.SHAPE }
     ).safeParse({ notes: "Simmer", cover: EMPTY })
 
     expect(
@@ -840,7 +842,7 @@ describe("buildDocumentSchema, on rich text", () => {
         (config) => {
           config.blocks!.find(
             ({ slug }) => slug === "image_text"
-          )!.fields!.body = { type: "richtext", label: "Body" }
+          )!.fields!.body = { type: FieldType.RICHTEXT, label: "Body" }
         }
       )
     ).toEqual([
@@ -926,9 +928,9 @@ describe("buildDocumentSchema, on areas", () => {
     }
 
     expect(findAreaErrors(document)).toEqual([])
-    expect(findAreaErrors(document, { mode: "publish" })).toEqual([
-      { path: "sections.0.title", message: "Required" },
-    ])
+    expect(
+      findAreaErrors(document, { mode: DocumentSchemaMode.PUBLISH })
+    ).toEqual([{ path: "sections.0.title", message: "Required" }])
   })
 
   it("checks an area's minRows and maxRows only at publish", () => {
@@ -949,7 +951,7 @@ describe("buildDocumentSchema, on areas", () => {
     expect(
       findAreaErrors(
         { title: "Soup", notes: "Simmer", sections: [] },
-        { mode: "publish" },
+        { mode: DocumentSchemaMode.PUBLISH },
         pushAreaLimits
       )
     ).toEqual([{ path: "sections", message: "Add at least 1 block" }])
@@ -960,7 +962,7 @@ describe("buildDocumentSchema, on areas", () => {
           notes: "Simmer",
           sections: [imageText, imageText, imageText],
         },
-        { mode: "publish" },
+        { mode: DocumentSchemaMode.PUBLISH },
         pushAreaLimits
       )
     ).toEqual([{ path: "sections", message: "Keep at most 2 blocks" }])
@@ -985,7 +987,7 @@ describe("buildDocumentSchema, on areas", () => {
     const findTextAreaErrors = (sections: string) =>
       findAreaErrors(
         { title: "Soup", notes: "Simmer", sections },
-        { mode: "publish" },
+        { mode: DocumentSchemaMode.PUBLISH },
         pushAreaLimits
       )
 
@@ -1030,12 +1032,15 @@ describe("buildDocumentSchema, on areas", () => {
 
   it("leaves an area key absent from a partial body unchecked, and checks a present one whole", () => {
     expect(
-      findAreaErrors({ title: "Soup" }, { mode: "publish", partial: true })
+      findAreaErrors(
+        { title: "Soup" },
+        { mode: DocumentSchemaMode.PUBLISH, partial: true }
+      )
     ).toEqual([])
     expect(
       findAreaErrors(
         { sections: [{ mostra_block_type: "card_grid" }] },
-        { mode: "publish", partial: true }
+        { mode: DocumentSchemaMode.PUBLISH, partial: true }
       )
     ).toEqual([{ path: "sections.0.title", message: "Required" }])
   })
@@ -1060,7 +1065,7 @@ describe("buildDocumentSchema, on blocks at any depth", () => {
         {},
         (config) => {
           config.blocks!.find(({ slug }) => slug === "card")!.fields!.title = {
-            type: "url",
+            type: FieldType.URL,
             label: "Link",
           }
         }
@@ -1153,7 +1158,7 @@ describe("buildDocumentSchema, on blocks at any depth", () => {
           },
         ],
       },
-      { mode: "publish" }
+      { mode: DocumentSchemaMode.PUBLISH }
     )
 
     expect(listPaths(errors)).toEqual(["sections.0.items.1.title"])
@@ -1187,12 +1192,16 @@ describe("buildDocumentSchema, on blocks at any depth", () => {
 
     expect(findAreaErrors(buildDocument([]), {}, pushAreaLimits)).toEqual([])
     expect(
-      findAreaErrors(buildDocument([]), { mode: "publish" }, pushAreaLimits)
+      findAreaErrors(
+        buildDocument([]),
+        { mode: DocumentSchemaMode.PUBLISH },
+        pushAreaLimits
+      )
     ).toEqual([{ path: "sections.0.items", message: "Add at least 1 block" }])
     expect(
       findAreaErrors(
         buildDocument(twoCards),
-        { mode: "publish" },
+        { mode: DocumentSchemaMode.PUBLISH },
         pushAreaLimits
       )
     ).toEqual([{ path: "sections.0.items", message: "Keep at most 1 block" }])
@@ -1291,7 +1300,7 @@ describe("buildDocumentSchema, on blocks at any depth", () => {
         ...registry.collections.post,
         blocks: Object.values(registry.blocks),
       },
-      { mode: "shape" }
+      { mode: DocumentSchemaMode.SHAPE }
     ).safeParse({
       notes: "Simmer",
       sections: [
@@ -1363,7 +1372,7 @@ describe("buildDocumentSchema, on a column that is not nullable", () => {
     const result = buildDocumentSchema(
       z,
       { ...registry.collections.post, blocks },
-      { mode: "shape", partial: true }
+      { mode: DocumentSchemaMode.SHAPE, partial: true }
     ).safeParse({ sections: [{ mostra_block_type: "card_grid", title: "" }] })
 
     expect(buildDocumentErrors(result.error?.issues ?? [])).toEqual([
@@ -1450,7 +1459,7 @@ describe("buildDocumentSchema, on the checked names", () => {
       listPaths(
         findAreaErrors(
           { sections: [{ mostra_block_type: "card_grid" }] },
-          { checkedNames: ["sections"], mode: "publish" }
+          { checkedNames: ["sections"], mode: DocumentSchemaMode.PUBLISH }
         )
       )
     ).toEqual(["sections.0.title"])
@@ -1562,7 +1571,7 @@ describe("buildDocumentSchema, on the checked names", () => {
           postConfig.drafts = false
           postConfig.admin = { ...postConfig.admin, table: undefined }
           Object.assign(postConfig, singleton && { singleton })
-          Object.assign(postConfig.admin, singleton && { edit: "page" })
+          Object.assign(postConfig.admin, singleton && { edit: EditMode.PAGE })
         }
       )
 

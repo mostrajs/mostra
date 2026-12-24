@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom"
 import {
   isPublishedRow,
   isStaleVersionMessage,
+  DocumentUpdateAction,
 } from "../../../lib/document/admin-shared"
 import type { ClientCollection } from "../../../lib/collection/admin-shared"
 import { buildPath } from "../common/route/utils/build-path"
@@ -54,7 +55,7 @@ export const DocumentActionMenu = ({
   const discard = useDocumentVersionAction(
     collection.slug,
     document.id,
-    "discard"
+    DocumentUpdateAction.DISCARD
   )
 
   /**

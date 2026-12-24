@@ -5,6 +5,7 @@ import { useScopedFields } from "../../hooks/use-scoped-fields"
 import { buildFieldConfig } from "../../field/utils/build-field-config"
 import { useDocumentForm } from "../../document-form-provider"
 import { CheckedDocumentField } from "./checked-document-field"
+import { FieldType } from "../../../../../lib/config/admin-shared"
 
 export type DocumentFieldProps = {
   field: Field
@@ -23,7 +24,7 @@ export const DocumentField = memo((props: DocumentFieldProps) => {
   const { form, collection } = useDocumentForm()
   const [field] = useScopedFields([props.field])
 
-  return field.kind === "slug" ||
+  return field.kind === FieldType.SLUG ||
     collection.uniqueColumns.includes(field.name) ? (
     <CheckedDocumentField field={field} />
   ) : (

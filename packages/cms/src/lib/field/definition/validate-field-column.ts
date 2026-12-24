@@ -1,5 +1,5 @@
 import { formatWordList } from "../../../shared/message/format-word-list"
-import { buildConfigError, type FieldConfig } from "../../config"
+import { buildConfigError, type FieldConfig, FieldType } from "../../config"
 import type { ModelColumn } from "../../model"
 import { FIELD_TYPES } from "../constants/field-types"
 import { TRANSLATABLE_FIELD_TYPES } from "../constants/translatable-field-types"
@@ -60,11 +60,14 @@ export const validateFieldColumn = (
     )
   }
 
-  if (fieldConfig.type === "select" || fieldConfig.type === "combobox") {
+  if (
+    fieldConfig.type === FieldType.SELECT ||
+    fieldConfig.type === FieldType.COMBOBOX
+  ) {
     validateFieldOptions(column, fieldConfig, name, path)
   }
 
-  if (fieldConfig.type === "combobox") {
+  if (fieldConfig.type === FieldType.COMBOBOX) {
     validateMultipleValues(column, fieldConfig, name, path, {
       one: "value",
       several: "values",
@@ -72,23 +75,23 @@ export const validateFieldColumn = (
     })
   }
 
-  if (fieldConfig.type === "media") {
+  if (fieldConfig.type === FieldType.MEDIA) {
     validateMediaField(column, fieldConfig, name, path)
   }
 
   if (
-    fieldConfig.type === "relationship" &&
+    fieldConfig.type === FieldType.RELATIONSHIP &&
     fieldConfig.options !== undefined
   ) {
     validateOptionsHook(
       column,
       fieldConfig.options,
-      { name, type: "relationship" },
+      { name, type: FieldType.RELATIONSHIP },
       path
     )
   }
 
-  if (fieldConfig.type === "richtext" && column.searchable) {
+  if (fieldConfig.type === FieldType.RICHTEXT && column.searchable) {
     throw buildConfigError(
       `${path}: richtext "${name}" cannot sit on a searchable column, as a search would match the JSON of its document`
     )

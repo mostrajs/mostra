@@ -8,6 +8,7 @@ import {
 } from "../list-cms-taken-values"
 import type { Config } from "../../../../lib/config/types/config"
 import type { TakenValues } from "../../types/taken-values"
+import { FieldType } from "../../../../lib/config/admin-shared/constants/field-type"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -93,7 +94,7 @@ describe("listCmsTakenValuesStep", () => {
   it("looks up the slug the field's own transform builds", async () => {
     const config = buildTestConfig()
     config.collections[0].fields!.slug = {
-      type: "slug",
+      type: FieldType.SLUG,
       label: "Slug",
       from: "title",
       serverTransform: (text) => `post-${text.length}`,

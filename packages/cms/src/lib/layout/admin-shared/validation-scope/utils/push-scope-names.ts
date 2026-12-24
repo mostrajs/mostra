@@ -3,6 +3,7 @@ import type {
   ClientText,
 } from "../../../../config/admin-shared"
 import type { ValidationScope } from "../../types/validation-scope"
+import { LayoutNodeType } from "../../../../../shared/layout/constants/layout-node-type"
 
 /**
  * Puts each field name of a layout into the scope of the nearest part around it that has one.
@@ -22,17 +23,17 @@ export const pushScopeNames = (
       continue
     }
 
-    if (item.type === "component") {
+    if (item.type === LayoutNodeType.COMPONENT) {
       scope.names.push(...Object.values(item.fields))
       continue
     }
 
-    if (item.type === "row") {
+    if (item.type === LayoutNodeType.ROW) {
       scope.names.push(...item.fields)
       continue
     }
 
-    for (const part of item.type === "tabs" ? item.tabs : [item]) {
+    for (const part of item.type === LayoutNodeType.TABS ? item.tabs : [item]) {
       if (!part.validationScope) {
         pushScopeNames(part.fields, scope, scopes)
         continue

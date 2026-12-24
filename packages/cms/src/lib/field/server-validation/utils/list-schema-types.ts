@@ -1,4 +1,5 @@
 import type { RegistryField } from "../../admin-shared/types/field"
+import { FieldType } from "../../../config"
 
 /**
  * Lists the JSON Schema types a schema of a field may describe: the type of the value the plugin hands
@@ -9,23 +10,23 @@ import type { RegistryField } from "../../admin-shared/types/field"
  */
 export const listSchemaTypes = (field: RegistryField): string[] => {
   switch (field.kind) {
-    case "number":
+    case FieldType.NUMBER:
       return ["number", "integer"]
-    case "boolean":
+    case FieldType.BOOLEAN:
       return ["boolean"]
-    case "text_list":
+    case FieldType.TEXT_LIST:
       return ["array"]
-    case "combobox":
-    case "media":
-    case "relationship":
+    case FieldType.COMBOBOX:
+    case FieldType.MEDIA:
+    case FieldType.RELATIONSHIP:
       return field.multiple ? ["array"] : ["string"]
-    case "text":
-    case "url":
-    case "slug":
-    case "date":
-    case "select":
+    case FieldType.TEXT:
+    case FieldType.URL:
+    case FieldType.SLUG:
+    case FieldType.DATE:
+    case FieldType.SELECT:
       return ["string"]
-    case "richtext":
+    case FieldType.RICHTEXT:
       return ["object"]
   }
 }

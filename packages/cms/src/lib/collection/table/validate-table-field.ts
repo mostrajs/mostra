@@ -1,4 +1,8 @@
-import { type CollectionConfig, buildConfigError } from "../../config"
+import {
+  type CollectionConfig,
+  buildConfigError,
+  FieldType,
+} from "../../config"
 
 /**
  * Checks a field a table shows: a field of the collection, a scalar column of the model, and no
@@ -30,7 +34,7 @@ export const validateTableField = (
     )
   }
 
-  if (fieldConfig.type === "richtext") {
+  if (fieldConfig.type === FieldType.RICHTEXT) {
     throw buildConfigError(
       `${place}: ${where} "${name}" is a richtext field, whose document the table cannot show as text`
     )

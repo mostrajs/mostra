@@ -6,6 +6,7 @@ import {
 } from "../../config"
 import { prepareOptionalText } from "./prepare-optional-text"
 import type { LayoutBox } from "../types/layout-box"
+import { LayoutNodeType } from "../../../shared/layout/constants/layout-node-type"
 
 /**
  * Prepares a layout node's texts and those of the nodes it holds; a field's name and a row stay as they
@@ -21,11 +22,11 @@ const prepareItemTexts = (
   translationNs: string | undefined,
   where: string
 ): LayoutItemConfig<ClientText> => {
-  if (typeof item === "string" || item.type === "row") {
+  if (typeof item === "string" || item.type === LayoutNodeType.ROW) {
     return item
   }
 
-  if (item.type === "tabs") {
+  if (item.type === LayoutNodeType.TABS) {
     return {
       ...item,
       // A JS config can leave `tabs` out; the section checks refuse the empty list.
@@ -35,7 +36,7 @@ const prepareItemTexts = (
     } as LayoutItemConfig<ClientText>
   }
 
-  if (item.type === "component") {
+  if (item.type === LayoutNodeType.COMPONENT) {
     return {
       ...item,
       label: prepareOptionalText(

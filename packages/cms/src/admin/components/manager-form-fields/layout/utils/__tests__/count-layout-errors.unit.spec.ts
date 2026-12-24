@@ -1,6 +1,8 @@
 import type { FieldErrors } from "react-hook-form"
 import { collectLayoutNames } from "../collect-layout-names"
 import { countLayoutErrors } from "../count-layout-errors"
+import { LayoutNodeType } from "../../../../../../shared/layout/constants/layout-node-type"
+import { ManagerFormFieldType } from "../../../constants/manager-form-field-type"
 
 /**
  * Types plain test objects as the form's errors, which react-hook-form builds at runtime.
@@ -79,12 +81,15 @@ describe("countLayoutErrors", () => {
   it("counts the errors of a component node's fields by their names, not the component's keys", () => {
     const errors = {
       document: {
-        cta_href: { type: "custom", message: "Start the link with / or http" },
+        cta_href: {
+          type: ManagerFormFieldType.CUSTOM,
+          message: "Start the link with / or http",
+        },
       },
     }
     const names = collectLayoutNames([
       {
-        type: "component",
+        type: LayoutNodeType.COMPONENT,
         component: "link",
         fields: { href: "cta_href", external: "cta_external" },
       },

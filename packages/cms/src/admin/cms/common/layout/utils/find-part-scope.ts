@@ -4,6 +4,7 @@ import {
   listValidationScopes,
   type ValidationScope,
 } from "../../../../../lib/layout/admin-shared"
+import { ValidationScopeMode } from "../../../../../lib/config/admin-shared"
 
 /**
  * Finds the optional validation scope of a tab, a collapsible or a group with `validationScope`: the one
@@ -22,9 +23,10 @@ export const findPartScope = (
   }
 
   // Laid out as a section, the part's own fields are in the one scope that is not optional.
-  const own = listValidationScopes([{ fields: part.fields }], "section").find(
-    ({ optional }) => !optional
-  )
+  const own = listValidationScopes(
+    [{ fields: part.fields }],
+    ValidationScopeMode.SECTION
+  ).find(({ optional }) => !optional)
 
   // The part may show a slug too, which is a scope of its own.
   return findOptionalScope(scopes, own?.names ?? [])

@@ -8,6 +8,7 @@ import {
 } from "../prepare-cms-version-snapshot"
 import type { Config } from "../../../../lib/config/types/config"
 import type { PrepareCmsVersionSnapshotOutput } from "../../types/version-snapshot"
+import { FieldType } from "../../../../lib/config/admin-shared/constants/field-type"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -337,9 +338,12 @@ describe("prepareCmsVersionSnapshotStep", () => {
 
 describe("prepareCmsVersionSnapshotStep, on rich text", () => {
   const config = buildTestConfig()
-  config.collections[0].fields!.cover = { type: "richtext", label: "Body" }
+  config.collections[0].fields!.cover = {
+    type: FieldType.RICHTEXT,
+    label: "Body",
+  }
   config.blocks!.find(({ slug }) => slug === "image_text")!.fields!.body = {
-    type: "richtext",
+    type: FieldType.RICHTEXT,
     label: "Body",
   }
   const document = {

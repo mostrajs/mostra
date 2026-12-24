@@ -1,6 +1,7 @@
 import { type RegistryField, isArrayColumnField } from "../../field"
 import type { RegistryCollection } from "../admin-shared/types/collection"
 import { DocumentStatus } from "../admin-shared/constants/document-status"
+import { FieldType } from "../../config"
 
 /**
  * Tells whether a filter's value is an operator of the caller's own, an object such as
@@ -146,7 +147,7 @@ const buildFilterEntry = (
     ({ name, store }) => name === key && store?.filterable
   )
 
-  if (!field || field.kind === "boolean" || isOperatorValue(value)) {
+  if (!field || field.kind === FieldType.BOOLEAN || isOperatorValue(value)) {
     return [key, value]
   }
 

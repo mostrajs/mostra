@@ -7,6 +7,7 @@ import type CmsModuleService from "../../../modules/cms/service"
 import type { RegistryCollection } from "../../../lib/collection"
 import type { Registry } from "../../../lib/registry"
 import type { DocumentReference } from "../types/document-reference"
+import { FieldType } from "../../../lib/config"
 
 export type ListCmsReferencesInput = {
   /** The slug of the collection the document belongs to. */
@@ -50,7 +51,7 @@ const listReferenceSources = (
 
   for (const collection of Object.values(collections)) {
     for (const { name, kind, relationTo } of collection.fields) {
-      if (kind === "relationship" && relationTo === target) {
+      if (kind === FieldType.RELATIONSHIP && relationTo === target) {
         sources.push({ collection, field: name })
       }
     }

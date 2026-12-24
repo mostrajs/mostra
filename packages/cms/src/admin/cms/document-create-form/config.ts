@@ -1,6 +1,9 @@
 import { z } from "zod"
 import type { ClientCollection } from "../../../lib/collection/admin-shared"
-import { buildDocumentSchema } from "../../../lib/document/admin-shared"
+import {
+  buildDocumentSchema,
+  DocumentSchemaMode,
+} from "../../../lib/document/admin-shared"
 import { buildFieldDefaults } from "../common/field/utils/build-field-defaults"
 import { normalizeEmptyValue } from "../common/field/utils/normalize-empty-value"
 import type { DocumentFormValues } from "../common/types/document-form"
@@ -67,6 +70,6 @@ export const buildCreateSchema = (collection: ClientCollection) =>
   z.object({
     document: z.preprocess(
       normalizeEmptyValues,
-      buildDocumentSchema(z, collection, { mode: "shape" })
+      buildDocumentSchema(z, collection, { mode: DocumentSchemaMode.SHAPE })
     ),
   }) as unknown as z.ZodType<DocumentFormValues, DocumentFormValues>

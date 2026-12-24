@@ -4,6 +4,7 @@ import {
   type ClientText,
   type CollectionAction,
   type CollectionConfig,
+  ActionType,
 } from "../../config"
 import type { ActionTargets } from "../types/action-targets"
 import { buildDefaultActions } from "./build-default-actions"
@@ -53,7 +54,7 @@ export const prepareCollectionActions = (
   )
 
   return actions.map((action, index) =>
-    action.type === "link"
+    action.type === ActionType.LINK
       ? {
           ...action,
           label: prepareConfigText(

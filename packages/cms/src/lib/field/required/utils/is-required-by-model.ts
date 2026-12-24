@@ -1,4 +1,4 @@
-import type { FieldConfig } from "../../../config"
+import { type FieldConfig, FieldType } from "../../../config"
 import type { ModelColumn } from "../../../model"
 
 /**
@@ -23,7 +23,7 @@ export const isRequiredByModel = (
   }
 
   return (
-    fieldConfig.type !== "boolean" &&
+    fieldConfig.type !== FieldType.BOOLEAN &&
     !("defaultValue" in fieldConfig && fieldConfig.defaultValue !== undefined)
   )
 }

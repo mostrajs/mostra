@@ -7,6 +7,7 @@ import type { DocumentRow } from "../../types/document"
 import type { CmsVersionRecord } from "../../types/version-record"
 import { DocumentStatus } from "../../../../lib/collection"
 import { DocumentUpdateAction } from "../../../../lib/document"
+import { FieldType } from "../../../../lib/config/admin-shared/constants/field-type"
 
 /**
  * Builds a post's row.
@@ -120,9 +121,12 @@ describe("buildAdminReadWithMedia", () => {
 
 describe("buildAdminReadWithMedia, on rich text", () => {
   const config = buildTestConfig()
-  config.collections[0].fields!.cover = { type: "richtext", label: "Body" }
+  config.collections[0].fields!.cover = {
+    type: FieldType.RICHTEXT,
+    label: "Body",
+  }
   config.blocks!.find(({ slug }) => slug === "image_text")!.fields!.body = {
-    type: "richtext",
+    type: FieldType.RICHTEXT,
     label: "Body",
   }
   const registry = prepareRegistry(config)

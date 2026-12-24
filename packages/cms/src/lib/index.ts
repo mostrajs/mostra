@@ -10,7 +10,14 @@ export type { ClientBlock } from "./block"
 export { collectionColumns, DocumentStatus } from "./collection"
 export type { ClientCollection } from "./collection"
 export { MostraService } from "./service"
-export { defineConfig, translationKey } from "./config"
+export {
+  ActionType,
+  defineConfig,
+  EditMode,
+  FieldType,
+  translationKey,
+  ValidationScopeMode,
+} from "./config"
 export type {
   AreaConfig,
   BlockConfig,
@@ -22,7 +29,6 @@ export type {
   ConfigText,
   ContentTypeConfig,
   DmlModel,
-  EditMode,
   FieldAdminConfig,
   FieldConfig,
   FieldOption,
@@ -56,13 +62,13 @@ export type {
   TranslatedText,
   Translate,
   TranslationOptions,
-  ValidationScopeMode,
 } from "./config"
 export { normalizeSlug } from "../shared/slug/normalize-slug"
 export { AbstractMediaProvider, FileMediaProvider } from "./media-provider"
 export { MediaStore } from "../shared/media/constants/media-store"
 export { FieldRequired } from "../shared/field/constants/field-required"
 export { ColumnPosition } from "../shared/layout/constants/column-position"
+export { LayoutNodeType } from "../shared/layout/constants/layout-node-type"
 export type {
   FileMediaProviderOptions,
   Media,

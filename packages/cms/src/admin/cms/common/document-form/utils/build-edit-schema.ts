@@ -1,6 +1,9 @@
 import { z } from "zod"
 import type { ClientCollection } from "../../../../../lib/collection/admin-shared"
-import { buildDocumentSchema } from "../../../../../lib/document/admin-shared"
+import {
+  buildDocumentSchema,
+  DocumentSchemaMode,
+} from "../../../../../lib/document/admin-shared"
 import type { DocumentFormValues } from "../../types/document-form"
 import { normalizeDocumentValues } from "./normalize-document-values"
 
@@ -23,7 +26,7 @@ export const buildEditSchema = (collection: ClientCollection) =>
         ),
       // The form hands over only the part to check, so only the fields it has are required.
       buildDocumentSchema(z, collection, {
-        mode: "shape",
+        mode: DocumentSchemaMode.SHAPE,
         partial: true,
         scopes: collection.validationScopes,
       })

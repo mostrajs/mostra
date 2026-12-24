@@ -14,6 +14,11 @@ import type { LayoutTabConfig } from "../../../../lib/config/admin-shared/types/
 import type { DocumentError } from "../../../../lib/document/admin-shared/types/document-errors"
 import type { TakenValues } from "../../types/taken-values"
 import { prepareSaveMode } from "../../utils/prepare-save-mode"
+import { DocumentSchemaMode } from "../../../../lib/document/admin-shared/constants/document-schema-mode"
+import { EditMode } from "../../../../lib/config/admin-shared/constants/edit-mode"
+import { FieldType } from "../../../../lib/config/admin-shared/constants/field-type"
+import { LayoutNodeType } from "../../../../shared/layout/constants/layout-node-type"
+import { ValidationScopeMode } from "../../../../lib/config/admin-shared/constants/validation-scope-mode"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -83,7 +88,7 @@ const runStep = async (
   config?: Config,
   report?: boolean,
   stored?: Record<string, unknown>,
-  mode: "shape" | "publish" = "shape",
+  mode: DocumentSchemaMode = DocumentSchemaMode.SHAPE,
   areas?: ValidateCmsDocumentInput["areas"],
   collection = "post"
 ) =>
@@ -109,7 +114,7 @@ describe("validateCmsDocumentStep", () => {
         undefined,
         undefined,
         undefined,
-        "publish",
+        DocumentSchemaMode.PUBLISH,
         undefined,
         "post_tag"
       )
@@ -127,7 +132,7 @@ describe("validateCmsDocumentStep", () => {
         undefined,
         undefined,
         { id: "tptag_1", name: "Spicy", mostra_status: "draft" },
-        "publish",
+        DocumentSchemaMode.PUBLISH,
         undefined,
         "post_tag"
       )
@@ -191,7 +196,7 @@ describe("validateCmsDocumentStep", () => {
   it("requires a slug that its source could not fill", async () => {
     const config = buildTestConfig()
     config.collections[0].fields!.slug = {
-      type: "slug",
+      type: FieldType.SLUG,
       label: "Slug",
       from: "title",
       serverValidation: z.string(),
@@ -251,7 +256,10 @@ describe("validateCmsDocumentStep", () => {
 
   it("checks an edit over a stored rich text as its document, plain text included", async () => {
     const config = buildTestConfig()
-    config.collections[0].fields!.cover = { type: "richtext", label: "Body" }
+    config.collections[0].fields!.cover = {
+      type: FieldType.RICHTEXT,
+      label: "Body",
+    }
     const document = {
       root: {
         type: "root",
@@ -279,7 +287,7 @@ describe("validateCmsDocumentStep", () => {
     const stored = { id: "tpost_1", mostra_status: "draft", notes: "Simmer" }
 
     await expect(
-      runStep({}, {}, undefined, false, stored, "publish")
+      runStep({}, {}, undefined, false, stored, DocumentSchemaMode.PUBLISH)
     ).rejects.toMatchObject({
       type: "invalid_data",
       message: "title: Required",
@@ -295,7 +303,7 @@ describe("validateCmsDocumentStep", () => {
   it("refuses an empty field with the message its schema gives", async () => {
     const config = buildTestConfig()
     config.collections[0].fields!.notes = {
-      type: "textarea",
+      type: FieldType.TEXTAREA,
       label: "Notes",
       serverValidation: z.string({ error: "Add the notes" }),
     }
@@ -315,10 +323,24 @@ describe("validateCmsDocumentStep", () => {
     }
 
     await expect(
-      runStep({ title: null }, {}, undefined, false, stored, "publish")
+      runStep(
+        { title: null },
+        {},
+        undefined,
+        false,
+        stored,
+        DocumentSchemaMode.PUBLISH
+      )
     ).rejects.toMatchObject({ message: "title: Required" })
     await expect(
-      runStep({ title: null }, {}, undefined, false, stored, "shape")
+      runStep(
+        { title: null },
+        {},
+        undefined,
+        false,
+        stored,
+        DocumentSchemaMode.SHAPE
+      )
     ).resolves.toMatchObject({ output: { errors: [] } })
   })
 
@@ -380,10 +402,26 @@ describe("validateCmsDocumentStep", () => {
       }
 
       await expect(
-        runStep({ title: "Soup" }, {}, config, false, stored, "shape", areas)
+        runStep(
+          { title: "Soup" },
+          {},
+          config,
+          false,
+          stored,
+          DocumentSchemaMode.SHAPE,
+          areas
+        )
       ).resolves.toMatchObject({ output: { errors: [] } })
       await expect(
-        runStep({ title: "Soup" }, {}, config, false, stored, "publish", areas)
+        runStep(
+          { title: "Soup" },
+          {},
+          config,
+          false,
+          stored,
+          DocumentSchemaMode.PUBLISH,
+          areas
+        )
       ).rejects.toMatchObject({
         type: "invalid_data",
         message: "sections.0.body: Describe the image",
@@ -436,7 +474,7 @@ describe("validateCmsDocumentStep", () => {
       cardGrid.areas = { sections: cardGrid.areas!.items }
 
       await expect(
-        runStep({}, {}, config, false, stored, "shape", {
+        runStep({}, {}, config, false, stored, DocumentSchemaMode.SHAPE, {
           sections: [
             {
               mostra_block_type: "card_grid",
@@ -584,7 +622,7 @@ describe("validateCmsDocumentStep", () => {
           buildConfigWithoutImageTexts(),
           false,
           stored,
-          "shape"
+          DocumentSchemaMode.SHAPE
         )
       ).rejects.toMatchObject({
         message: "sections.0: This block type is not allowed here",
@@ -621,7 +659,7 @@ describe("validateCmsDocumentStep, on media", () => {
       {
         collection: "post",
         taken_values: {},
-        mode: "shape",
+        mode: DocumentSchemaMode.SHAPE,
         ...input,
         media_read: {
           placement: buildReadPlacement(registry, registry.collections.post),
@@ -695,7 +733,7 @@ describe("validateCmsDocumentStep, on relationships", () => {
       {
         collection: "site_settings",
         taken_values: {},
-        mode: "publish",
+        mode: DocumentSchemaMode.PUBLISH,
         submitted_fields: Object.keys(input.document),
         stored: { id: "tsset_1", announcement: "Free delivery" },
         ...input,
@@ -798,14 +836,14 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     post.drafts = false
     Object.assign(post.fields!.status, { serverValidation: z.string() })
     post.admin = {
-      edit: "page",
+      edit: EditMode.PAGE,
       sections: [
         {
           key: "product",
           label: "Product",
           fields: [
             {
-              type: "tabs",
+              type: LayoutNodeType.TABS,
               tabs: [{ label: "Basics", fields: ["title"] }, delivery],
             },
           ],
@@ -1050,7 +1088,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     "checks the whole document at a save of %s with the document as one scope",
     async (_name, document) => {
       const config = buildPostConfig((post, delivery) => {
-        post.validationScope = "document"
+        post.validationScope = ValidationScopeMode.DOCUMENT
         delete delivery.validationScope
       })
 
@@ -1109,7 +1147,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
   it("checks a slug the server filled by its own field, without the rest of its scope", async () => {
     const config = buildPostConfig((post) => {
       post.fields!.featured = {
-        type: "boolean",
+        type: FieldType.BOOLEAN,
         label: "Featured",
         serverValidation: z.boolean(),
       }
@@ -1138,7 +1176,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
   it("checks no value the server added outside the scopes of a singleton's first save", async () => {
     const config = buildPostConfig((post) => {
       post.fields!.notes = {
-        type: "textarea",
+        type: FieldType.TEXTAREA,
         label: "Notes",
         defaultValue: "Simmer",
       }
@@ -1407,7 +1445,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
             "removed",
             (post) => {
               post.fields!.status = {
-                type: "text",
+                type: FieldType.TEXT,
                 label: "Status",
                 serverValidation: z.string(),
               }

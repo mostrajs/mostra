@@ -1,5 +1,5 @@
 import { z } from "@medusajs/framework/zod"
-import { buildConfigError, type FieldConfig } from "../../config"
+import { buildConfigError, type FieldConfig, FieldType } from "../../config"
 import type { ModelColumn } from "../../model"
 import { buildValueSchema } from "../admin-shared/schema/build-value-schema"
 import { DEFAULT_VALUE_FIELD_TYPES } from "../constants/field-types"
@@ -54,10 +54,10 @@ export const validateDefaultValue = (
   // The schema takes a `Date` too, which a caller of the workflow may send. The config's is a text.
   if (
     !schemaResult.success ||
-    (kind === "date" && typeof defaultValue !== "string")
+    (kind === FieldType.DATE && typeof defaultValue !== "string")
   ) {
     const reason =
-      kind === "date"
+      kind === FieldType.DATE
         ? 'give an ISO date and time with an offset, such as "2026-01-31T10:00:00Z"'
         : schemaResult.error?.issues[0].message
 

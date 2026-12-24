@@ -7,6 +7,7 @@ import {
 } from "../validate-cms-translations"
 import { buildTestCmsContainer } from "./utils/build-test-cms-container"
 import { buildTestCmsModule } from "./utils/build-test-cms-module"
+import { DocumentSchemaMode } from "../../../../lib/document/admin-shared/constants/document-schema-mode"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -35,7 +36,7 @@ const LOCALIZATION: CmsLocalization = {
 const runStep = (
   translations: Record<string, Record<string, unknown>>,
   localization: CmsLocalization = LOCALIZATION,
-  mode: ValidateCmsTranslationsInput["mode"] = "shape"
+  mode: ValidateCmsTranslationsInput["mode"] = DocumentSchemaMode.SHAPE
 ) => {
   const cmsService = buildTestCmsModule(buildTestConfig())
   const container = buildTestCmsContainer(cmsService)
@@ -84,7 +85,11 @@ describe("validateCmsTranslationsStep", () => {
 
   it("lets a value that passes the host's rules of a publish through at a publish", async () => {
     await expect(
-      runStep({ tpost_1: { title: "Suppe" } }, LOCALIZATION, "publish")
+      runStep(
+        { tpost_1: { title: "Suppe" } },
+        LOCALIZATION,
+        DocumentSchemaMode.PUBLISH
+      )
     ).resolves.toBeDefined()
   })
 })

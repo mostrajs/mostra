@@ -2,6 +2,7 @@ import type { AnyField } from "../../field"
 import type { DocumentError } from "../admin-shared/types/document-errors"
 import type { LiveRelatedIds } from "../types/live-related-ids"
 import { listHeldIds } from "./list-held-ids"
+import { FieldType } from "../../config"
 
 /**
  * Finds each id of a relationship field that names no live document of its target, at the field's path:
@@ -18,7 +19,7 @@ export const findMissingRelations = (
   liveRelatedIds: LiveRelatedIds
 ): DocumentError[] =>
   fields
-    .filter(({ kind }) => kind === "relationship")
+    .filter(({ kind }) => kind === FieldType.RELATIONSHIP)
     .flatMap(({ name }) =>
       listHeldIds(document[name])
         .filter((id) => !liveRelatedIds[name]?.includes(id))

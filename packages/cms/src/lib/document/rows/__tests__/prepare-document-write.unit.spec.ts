@@ -8,6 +8,7 @@ import type {
 } from "../../admin-shared/types/document-write"
 import type { LayoutSectionConfig } from "../../../config/admin-shared/types/layout"
 import type { Registry } from "../../../registry/types/registry"
+import { FieldType } from "../../../config/admin-shared/constants/field-type"
 
 const registry = prepareRegistry(buildTestConfig())
 
@@ -895,9 +896,12 @@ describe("prepareDocumentWrite, on rich text", () => {
    */
   const buildRichTextRegistry = (): Registry => {
     const config = buildTestConfig()
-    config.collections[0].fields!.cover = { type: "richtext", label: "Body" }
+    config.collections[0].fields!.cover = {
+      type: FieldType.RICHTEXT,
+      label: "Body",
+    }
     config.blocks!.find(({ slug }) => slug === "image_text")!.fields!.body = {
-      type: "richtext",
+      type: FieldType.RICHTEXT,
       label: "Body",
     }
 

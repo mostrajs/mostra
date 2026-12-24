@@ -10,6 +10,7 @@ import { useTakenValueCheck } from "../../hooks/use-taken-value-check"
 import { buildFieldConfig } from "../../field/utils/build-field-config"
 import { useDocumentForm } from "../../document-form-provider"
 import type { DocumentFieldProps } from "./document-field"
+import { FieldType } from "../../../../../lib/config/admin-shared"
 
 /**
  * Renders a slug or a unique field of a document through `ManagerFormField`, with what belongs to it
@@ -29,7 +30,7 @@ export const CheckedDocumentField = ({ field }: DocumentFieldProps) => {
   const [unlocked, setUnlocked] = useState(false)
   const locked =
     documentId !== undefined &&
-    field.kind === "slug" &&
+    field.kind === FieldType.SLUG &&
     field.lockOnEdit === true &&
     !unlocked
 

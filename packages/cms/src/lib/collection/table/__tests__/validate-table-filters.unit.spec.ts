@@ -1,24 +1,25 @@
 import { validateTableFilters } from "../validate-table-filters"
 import type { TableConfig } from "../../../config/admin-shared/types/table"
 import type { CollectionConfig } from "../../../config/admin-shared/types/collection"
+import { FieldType } from "../../../config/admin-shared/constants/field-type"
 
 /** A collection with a field of each kind the check reads; only `fields` matters to it. */
 const collection = {
   slug: "post",
   fields: {
-    title: { type: "text", label: "Title" },
-    featured: { type: "boolean", label: "Featured" },
+    title: { type: FieldType.TEXT, label: "Title" },
+    featured: { type: FieldType.BOOLEAN, label: "Featured" },
     layout: {
-      type: "select",
+      type: FieldType.SELECT,
       label: "Layout",
       options: [{ value: "standard", label: "Standard" }],
     },
     related_post_id: {
-      type: "relationship",
+      type: FieldType.RELATIONSHIP,
       relationTo: "post",
       label: "Related",
     },
-    order: { type: "boolean", label: "Ordered" },
+    order: { type: FieldType.BOOLEAN, label: "Ordered" },
   },
 } as unknown as CollectionConfig
 

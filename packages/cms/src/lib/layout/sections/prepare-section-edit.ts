@@ -1,4 +1,4 @@
-import type { LayoutSectionConfig } from "../../config"
+import { EditMode, type LayoutSectionConfig } from "../../config"
 import type { CollectionEditing } from "../types/collection-editing"
 import type { RegistryLayoutSection } from "../admin-shared/types/layout-section"
 
@@ -23,9 +23,11 @@ export const prepareSectionEdit = (
     return { edit: section.edit, sharesPage: false }
   }
 
-  if (editing.edit === "page") {
-    return { edit: "page", sharesPage: true }
+  if (editing.edit === EditMode.PAGE) {
+    return { edit: EditMode.PAGE, sharesPage: true }
   }
 
-  return { edit: section.areas?.length ? "page" : "drawer", sharesPage: false }
+  const edit = section.areas?.length ? EditMode.PAGE : EditMode.DRAWER
+
+  return { edit, sharesPage: false }
 }

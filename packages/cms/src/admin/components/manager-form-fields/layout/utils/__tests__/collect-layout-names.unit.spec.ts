@@ -1,4 +1,5 @@
 import { collectLayoutNames } from "../collect-layout-names"
+import { LayoutNodeType } from "../../../../../../shared/layout/constants/layout-node-type"
 
 describe("collectLayoutNames", () => {
   it("lists the names through groups and rows in the order shown", () => {
@@ -6,11 +7,14 @@ describe("collectLayoutNames", () => {
       collectLayoutNames([
         "title",
         {
-          type: "group",
+          type: LayoutNodeType.GROUP,
           label: "Image",
-          fields: ["image", { type: "row", fields: ["alt", "position"] }],
+          fields: [
+            "image",
+            { type: LayoutNodeType.ROW, fields: ["alt", "position"] },
+          ],
         },
-        { type: "row", fields: ["cta_label", "cta_href"] },
+        { type: LayoutNodeType.ROW, fields: ["cta_label", "cta_href"] },
       ])
     ).toEqual(["title", "image", "alt", "position", "cta_label", "cta_href"])
   })
@@ -19,18 +23,18 @@ describe("collectLayoutNames", () => {
     expect(
       collectLayoutNames([
         {
-          type: "tabs",
+          type: LayoutNodeType.TABS,
           tabs: [
             { label: "Text", fields: ["title"] },
             {
               label: "Image",
               fields: [
                 {
-                  type: "collapsible",
+                  type: LayoutNodeType.COLLAPSIBLE,
                   label: "Image",
                   fields: [
                     "image",
-                    { type: "row", fields: ["alt", "position"] },
+                    { type: LayoutNodeType.ROW, fields: ["alt", "position"] },
                   ],
                 },
               ],
@@ -46,12 +50,12 @@ describe("collectLayoutNames", () => {
     expect(
       collectLayoutNames([
         {
-          type: "component",
+          type: LayoutNodeType.COMPONENT,
           component: "pair",
           fields: ["cta_href", "cta_external"],
         },
         {
-          type: "component",
+          type: LayoutNodeType.COMPONENT,
           component: "swatch",
           fields: { color: "brand_color" },
         },

@@ -7,6 +7,7 @@ import type { Route } from "../../../config/admin-shared/types/route"
 import type { Config } from "../../../config/types/config"
 import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
 import { ColumnPosition } from "../../../../shared/layout/constants/column-position"
+import { ActionType } from "../../../config/admin-shared/constants/action-type"
 
 /** The test config's site settings section, holding every field of the singleton. */
 const SITE_SETTINGS_MAIN: LayoutSectionConfig = {
@@ -271,11 +272,11 @@ describe("prepareRoutes", () => {
     )
 
     expect(registry.collections.post.admin.actions).toEqual([
-      { type: "route", route: "site_settings" },
-      { type: "create" },
+      { type: ActionType.ROUTE, route: "site_settings" },
+      { type: ActionType.CREATE },
     ])
     expect(registry.collections.post_tag.admin.actions).toEqual([
-      { type: "create" },
+      { type: ActionType.CREATE },
     ])
   })
 

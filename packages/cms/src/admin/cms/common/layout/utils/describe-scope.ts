@@ -4,6 +4,7 @@ import { isEmptyScope } from "../../../../../lib/document/admin-shared"
 import type { ValidationScope } from "../../../../../lib/layout/admin-shared"
 import type { LayoutPartState } from "../../../../components/manager-form-fields/layout/types/layout-part"
 import { FieldRequired } from "../../../../../shared/field/constants/field-required"
+import { FieldType } from "../../../../../lib/config/admin-shared"
 
 /**
  * What a form says about an optional validation scope, by the values it has now: what the toolkit shows of
@@ -41,7 +42,7 @@ export const describeScope = (
     requiredLabels:
       scope.names.length > 1
         ? required
-            .filter(({ kind }) => kind !== "boolean")
+            .filter(({ kind }) => kind !== FieldType.BOOLEAN)
             .map(({ label }) => label)
         : [],
     isIncomplete:

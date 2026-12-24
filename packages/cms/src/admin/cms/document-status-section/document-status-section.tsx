@@ -13,7 +13,10 @@ import {
   type AdminDocumentResponse,
   useDocumentStatus,
 } from "../../hooks/api/documents/documents"
-import { isPublishedRow } from "../../../lib/document/admin-shared"
+import {
+  isPublishedRow,
+  DocumentUpdateAction,
+} from "../../../lib/document/admin-shared"
 import type { AdminDocument } from "../../../workflows/cms/types/admin-document"
 
 type DocumentStatusSectionProps = {
@@ -61,8 +64,16 @@ export const DocumentStatusSection = ({
   const { t } = useAdminTranslation()
   const isBusy = useIsDocumentBusy()
   const prompt = usePrompt()
-  const publish = useDocumentStatus(collection, document.id, "publish")
-  const unpublish = useDocumentStatus(collection, document.id, "unpublish")
+  const publish = useDocumentStatus(
+    collection,
+    document.id,
+    DocumentUpdateAction.PUBLISH
+  )
+  const unpublish = useDocumentStatus(
+    collection,
+    document.id,
+    DocumentUpdateAction.UNPUBLISH
+  )
   const published = isPublishedRow(document)
   // A draft publishes as a whole; a published document only when a newer draft waits.
   const canPublish = !published || document.mostra_has_unpublished_changes

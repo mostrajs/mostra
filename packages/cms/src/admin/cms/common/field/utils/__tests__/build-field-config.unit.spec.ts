@@ -8,6 +8,8 @@ import { buildFieldConfig } from "../build-field-config"
 import type { OptionsHook } from "../../../../../../admin-extensions/types/options-hook"
 import { FieldRequired } from "../../../../../../shared/field/constants/field-required"
 import { MediaStore } from "../../../../../../shared/media/constants/media-store"
+import { FieldType } from "../../../../../../lib/config/admin-shared/constants/field-type"
+import { ManagerFormFieldType } from "../../../../../components/manager-form-fields/constants/manager-form-field-type"
 
 afterEach(() => {
   delete (globalThis as unknown as Record<symbol, unknown>)[
@@ -23,7 +25,7 @@ afterEach(() => {
  */
 const buildField = (overrides: Partial<Field>): Field => ({
   name: "title",
-  kind: "text",
+  kind: FieldType.TEXT,
   label: "Title",
   searchable: false,
   translatable: false,
@@ -42,7 +44,7 @@ describe("buildFieldConfig", () => {
         })
       )
     ).toEqual({
-      type: "text",
+      type: ManagerFormFieldType.TEXT,
       name: "title",
       label: "Title",
       description: "The line above the title",
@@ -71,23 +73,27 @@ describe("buildFieldConfig", () => {
 
   it("renders a textarea input as a textarea and each kind as its type", () => {
     expect(buildFieldConfig(buildField({ multiline: true })).type).toBe(
-      "textarea"
+      ManagerFormFieldType.TEXTAREA
     )
-    expect(buildFieldConfig(buildField({ kind: "slug" })).type).toBe("text")
-    expect(buildFieldConfig(buildField({ kind: "number" })).type).toBe("number")
-    expect(buildFieldConfig(buildField({ kind: "boolean" })).type).toBe(
-      "switch"
+    expect(buildFieldConfig(buildField({ kind: FieldType.SLUG })).type).toBe(
+      ManagerFormFieldType.TEXT
     )
-    expect(buildFieldConfig(buildField({ kind: "text_list" })).type).toBe(
-      "chip-input"
+    expect(buildFieldConfig(buildField({ kind: FieldType.NUMBER })).type).toBe(
+      ManagerFormFieldType.NUMBER
     )
+    expect(buildFieldConfig(buildField({ kind: FieldType.BOOLEAN })).type).toBe(
+      ManagerFormFieldType.SWITCH
+    )
+    expect(
+      buildFieldConfig(buildField({ kind: FieldType.TEXT_LIST })).type
+    ).toBe(ManagerFormFieldType.CHIP_INPUT)
   })
 
   it("gives a select its options as the select names them", () => {
     expect(
       buildFieldConfig(
         buildField({
-          kind: "select",
+          kind: FieldType.SELECT,
           options: [{ value: "left", label: "Left" }],
         })
       ).options
@@ -96,7 +102,7 @@ describe("buildFieldConfig", () => {
 
   it("passes whether the editor can empty the field", () => {
     expect(
-      buildFieldConfig(buildField({ kind: "select", clearable: false }))
+      buildFieldConfig(buildField({ kind: FieldType.SELECT, clearable: false }))
         .clearable
     ).toBe(false)
   })
@@ -111,10 +117,10 @@ describe("buildFieldConfig", () => {
 
     expect(
       buildFieldConfig(
-        buildField({ kind: "combobox", options: { hook: "products" } })
+        buildField({ kind: FieldType.COMBOBOX, options: { hook: "products" } })
       )
     ).toMatchObject({
-      type: "combobox",
+      type: ManagerFormFieldType.COMBOBOX,
       options: undefined,
       optionsSource: "products",
       optionsHook: useProducts,
@@ -123,11 +129,11 @@ describe("buildFieldConfig", () => {
 
   it("leaves a combobox without a hook when no one registered its name", () => {
     const config = buildFieldConfig(
-      buildField({ kind: "combobox", options: { hook: "products" } })
+      buildField({ kind: FieldType.COMBOBOX, options: { hook: "products" } })
     )
 
     expect(config).toMatchObject({
-      type: "combobox",
+      type: ManagerFormFieldType.COMBOBOX,
       optionsSource: "products",
     })
     expect(config.optionsHook).toBeUndefined()
@@ -136,13 +142,13 @@ describe("buildFieldConfig", () => {
   it("gives a combobox with listed options those options and no source", () => {
     const config = buildFieldConfig(
       buildField({
-        kind: "combobox",
+        kind: FieldType.COMBOBOX,
         options: [{ value: "left", label: "Left" }],
       })
     )
 
     expect(config).toMatchObject({
-      type: "combobox",
+      type: ManagerFormFieldType.COMBOBOX,
       options: [{ value: "left", name: "Left" }],
     })
     expect(config.optionsSource).toBeUndefined()
@@ -153,19 +159,23 @@ describe("buildFieldConfig", () => {
     expect(
       buildFieldConfig(
         buildField({
-          kind: "combobox",
+          kind: FieldType.COMBOBOX,
           options: { hook: "products" },
           multiple: true,
           max: 3,
         })
       )
-    ).toMatchObject({ type: "combobox", multiple: true, maxItems: 3 })
+    ).toMatchObject({
+      type: ManagerFormFieldType.COMBOBOX,
+      multiple: true,
+      maxItems: 3,
+    })
   })
 
   it("gives a combobox of one value neither multiple nor maxItems", () => {
     const config = buildFieldConfig(
       buildField({
-        kind: "combobox",
+        kind: FieldType.COMBOBOX,
         options: { hook: "products" },
         multiple: false,
       })
@@ -180,13 +190,17 @@ describe("buildFieldConfig", () => {
       buildFieldConfig(
         buildField({
           name: "tag_ids",
-          kind: "relationship",
+          kind: FieldType.RELATIONSHIP,
           relationTo: "post_tag",
           options: { hook: "tags" },
           multiple: true,
         })
       )
-    ).toMatchObject({ type: "combobox", optionsSource: "tags", multiple: true })
+    ).toMatchObject({
+      type: ManagerFormFieldType.COMBOBOX,
+      optionsSource: "tags",
+      multiple: true,
+    })
   })
 
   it("draws a manyToMany relationship without a hook as a chip input of the ids", () => {
@@ -194,37 +208,39 @@ describe("buildFieldConfig", () => {
       buildFieldConfig(
         buildField({
           name: "tag_ids",
-          kind: "relationship",
+          kind: FieldType.RELATIONSHIP,
           relationTo: "post_tag",
           multiple: true,
         })
       )
-    ).toMatchObject({ type: "chip-input", multiple: true })
+    ).toMatchObject({ type: ManagerFormFieldType.CHIP_INPUT, multiple: true })
   })
 
   it("draws a belongsTo relationship without a hook as a text input of the id", () => {
     const config = buildFieldConfig(
       buildField({
         name: "post_id",
-        kind: "relationship",
+        kind: FieldType.RELATIONSHIP,
         relationTo: "post",
         multiple: false,
       })
     )
 
-    expect(config.type).toBe("text")
+    expect(config.type).toBe(ManagerFormFieldType.TEXT)
     expect(config.multiple).toBeUndefined()
   })
 
   it("describes a date field as a date", () => {
-    expect(buildFieldConfig(buildField({ kind: "date" })).type).toBe("date")
+    expect(buildFieldConfig(buildField({ kind: FieldType.DATE })).type).toBe(
+      ManagerFormFieldType.DATE
+    )
   })
 
   it("gives a media field what it stores, its types and how many files it holds", () => {
     expect(
       buildFieldConfig(
         buildField({
-          kind: "media",
+          kind: FieldType.MEDIA,
           stores: MediaStore.ID,
           mimeTypes: ["image/png"],
           multiple: true,
@@ -232,7 +248,7 @@ describe("buildFieldConfig", () => {
         })
       )
     ).toMatchObject({
-      type: "media",
+      type: ManagerFormFieldType.MEDIA,
       media: { store: "id", accept: ["image/png"], multiple: true, max: 3 },
     })
   })
@@ -251,8 +267,11 @@ describe("buildFieldConfig", () => {
     ]
 
     expect(
-      buildFieldConfig(buildField({ kind: "richtext", features }))
-    ).toMatchObject({ type: "richtext", richText: { features } })
+      buildFieldConfig(buildField({ kind: FieldType.RICHTEXT, features }))
+    ).toMatchObject({
+      type: ManagerFormFieldType.RICHTEXT,
+      richText: { features },
+    })
   })
 
   it("gives no rich text settings to another kind", () => {

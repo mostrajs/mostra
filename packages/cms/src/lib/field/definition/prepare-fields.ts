@@ -14,7 +14,11 @@ import { validateRequiredField } from "../required/validate-required-field"
 import { validateSlugFields } from "./validate-slug-fields"
 import { validateTextFields } from "./validate-text-fields"
 import type { ModelDescription } from "../../model"
-import type { ContentTypeConfig, FieldDefaults } from "../../config"
+import {
+  type ContentTypeConfig,
+  type FieldDefaults,
+  FieldType,
+} from "../../config"
 import { TIMESTAMP_COLUMNS } from "../constants/timestamp-columns"
 import type { PreparedFields } from "../admin-shared/types/prepared-fields"
 
@@ -109,7 +113,7 @@ export const prepareFields = (
     fields,
     slugTransforms: Object.fromEntries(
       entries.flatMap(([name, fieldConfig]) =>
-        fieldConfig.type === "slug"
+        fieldConfig.type === FieldType.SLUG
           ? [[name, fieldConfig.serverTransform ?? normalizeSlug]]
           : []
       )

@@ -26,6 +26,7 @@ import type { CmsDocumentReadOptions } from "../types/document-read"
 import { buildDocumentGraphConfig } from "../utils/build-document-graph-config"
 import { buildDocumentGraphOptions } from "../utils/build-document-graph-options"
 import { buildSelectedRead } from "../utils/build-selected-read"
+import { FieldType } from "../../../lib/config"
 
 export type GetCmsDocumentInput = CmsDocumentReadOptions & {
   /** The collection's slug. */
@@ -58,7 +59,7 @@ export type GetCmsDocumentInput = CmsDocumentReadOptions & {
  * @throws `NOT_FOUND` when the collection has no slug field.
  */
 const getSlugColumn = (collection: RegistryCollection): string => {
-  const field = collection.fields.find(({ kind }) => kind === "slug")
+  const field = collection.fields.find(({ kind }) => kind === FieldType.SLUG)
 
   if (!field) {
     throw new MedusaError(

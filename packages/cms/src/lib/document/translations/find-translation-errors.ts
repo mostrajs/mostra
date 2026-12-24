@@ -13,7 +13,7 @@ import { findSchemaMessage } from "../admin-shared/schema/utils/find-schema-mess
 import { listModeSchemas } from "../admin-shared/schema/utils/list-mode-schemas"
 import { normalizeRuleValue } from "../admin-shared/schema/utils/normalize-rule-value"
 import type { DocumentError } from "../admin-shared/types/document-errors"
-import type { DocumentSchemaMode } from "../admin-shared/types/document-schema"
+import type { DocumentSchemaMode } from "../admin-shared/constants/document-schema-mode"
 import { listStoredBlocks } from "../blocks/list-stored-blocks"
 import {
   EMPTY_ORIGINAL_MESSAGE,

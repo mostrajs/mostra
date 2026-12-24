@@ -2,6 +2,7 @@ import { isFilled } from "../../../../lib/field/admin-shared"
 import { isInEmptyScope } from "../../../../lib/document/admin-shared"
 import type { ValidationScope } from "../../../../lib/layout/admin-shared"
 import type { SectionCard } from "../types/section-card"
+import { FieldType } from "../../../../lib/config/admin-shared"
 
 /**
  * Tells whether a singleton's section has all it needs: a value in every required field, and as many blocks
@@ -22,7 +23,7 @@ export const isSectionComplete = (
   fields.every(
     (field) =>
       !field.required ||
-      field.kind === "boolean" ||
+      field.kind === FieldType.BOOLEAN ||
       isFilled(field, values[field.name]) ||
       isInEmptyScope(scopes, fields, field.name, values)
   ) &&

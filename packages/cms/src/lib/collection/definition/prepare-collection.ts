@@ -4,6 +4,8 @@ import {
   prepareLabels,
   type CollectionConfig,
   type ConfigContext,
+  FieldType,
+  ValidationScopeMode,
 } from "../../config"
 import {
   COLLECTION_AREAS_RELATION,
@@ -151,7 +153,9 @@ export const prepareCollection = (
     })
     .map(({ name }) => name)
   const validationScopes = listValidationScopes(sections, validationScopeMode, {
-    slugs: fields.filter(({ kind }) => kind === "slug").map(({ name }) => name),
+    slugs: fields
+      .filter(({ kind }) => kind === FieldType.SLUG)
+      .map(({ name }) => name),
     requiredColumns,
   })
 
@@ -160,7 +164,7 @@ export const prepareCollection = (
 
     validateScopeRules(schemas.model, validationScopes, path)
 
-    if (validationScopeMode === "document") {
+    if (validationScopeMode === ValidationScopeMode.DOCUMENT) {
       validateDocumentScope(fields, areas, places, path)
     }
 

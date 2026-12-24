@@ -1,4 +1,4 @@
-import type { CollectionAction } from "../../config"
+import { ActionType, type CollectionAction } from "../../config"
 
 /**
  * Builds a list collection's default actions: a `route` button per child of its route, in order, then
@@ -11,8 +11,8 @@ export const buildDefaultActions = (
   childRouteSlugs: string[]
 ): CollectionAction[] => [
   ...childRouteSlugs.map((childRouteSlug) => ({
-    type: "route" as const,
+    type: ActionType.ROUTE as const,
     route: childRouteSlug,
   })),
-  { type: "create" },
+  { type: ActionType.CREATE },
 ]

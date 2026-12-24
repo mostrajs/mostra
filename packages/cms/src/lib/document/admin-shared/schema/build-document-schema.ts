@@ -1,12 +1,8 @@
 import type { z as zod } from "@medusajs/framework/zod"
 import type { RegistryArea } from "../../../area/admin-shared"
 import type { ClientCollection } from "../../../collection/admin-shared"
-import type {
-  DocumentSchemaMode,
-  Zod,
-  SchemaBlock,
-  AreaContext,
-} from "../types/document-schema"
+import type { Zod, SchemaBlock, AreaContext } from "../types/document-schema"
+import type { DocumentSchemaMode } from "../constants/document-schema-mode"
 import type { ModelSchemas } from "../../../field/admin-shared"
 import type { ValidationScope } from "../../../layout/admin-shared"
 import { isChecked } from "./utils/is-checked"

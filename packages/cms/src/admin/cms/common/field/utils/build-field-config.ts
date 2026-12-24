@@ -1,28 +1,27 @@
-import type {
-  ManagerFormFieldConfig,
-  ManagerFormFieldType,
-} from "../../../../components/manager-form-fields"
+import type { ManagerFormFieldConfig } from "../../../../components/manager-form-fields"
+import { ManagerFormFieldType } from "../../../../components/manager-form-fields/constants/manager-form-field-type"
 import { getOptionsHook } from "../../../../../admin-extensions/registry"
 import {
   isOptionsHookSource,
   type Field,
   type FieldKind,
 } from "../../../../../lib/field/admin-shared"
+import { FieldType } from "../../../../../lib/config/admin-shared"
 
 /** The `ManagerFormField` type of each kind. */
 const FIELD_TYPES: Record<FieldKind, ManagerFormFieldType> = {
-  text: "text",
-  slug: "text",
-  number: "number",
-  boolean: "switch",
-  date: "date",
-  select: "select",
-  combobox: "combobox",
-  text_list: "chip-input",
-  media: "media",
-  url: "url",
-  richtext: "richtext",
-  relationship: "text",
+  [FieldType.TEXT]: ManagerFormFieldType.TEXT,
+  [FieldType.SLUG]: ManagerFormFieldType.TEXT,
+  [FieldType.NUMBER]: ManagerFormFieldType.NUMBER,
+  [FieldType.BOOLEAN]: ManagerFormFieldType.SWITCH,
+  [FieldType.DATE]: ManagerFormFieldType.DATE,
+  [FieldType.SELECT]: ManagerFormFieldType.SELECT,
+  [FieldType.COMBOBOX]: ManagerFormFieldType.COMBOBOX,
+  [FieldType.TEXT_LIST]: ManagerFormFieldType.CHIP_INPUT,
+  [FieldType.MEDIA]: ManagerFormFieldType.MEDIA,
+  [FieldType.URL]: ManagerFormFieldType.URL,
+  [FieldType.RICHTEXT]: ManagerFormFieldType.RICHTEXT,
+  [FieldType.RELATIONSHIP]: ManagerFormFieldType.TEXT,
 }
 
 /**
@@ -33,7 +32,8 @@ const FIELD_TYPES: Record<FieldKind, ManagerFormFieldType> = {
  * @returns Whether its input takes several values.
  */
 const isMultipleChoice = (field: Field): boolean =>
-  (field.kind === "combobox" || field.kind === "relationship") &&
+  (field.kind === FieldType.COMBOBOX ||
+    field.kind === FieldType.RELATIONSHIP) &&
   field.multiple === true
 
 /**
@@ -44,8 +44,8 @@ const isMultipleChoice = (field: Field): boolean =>
  * @returns The input's type.
  */
 const describeInputType = (field: Field): ManagerFormFieldType =>
-  field.kind === "relationship" && field.multiple
-    ? "chip-input"
+  field.kind === FieldType.RELATIONSHIP && field.multiple
+    ? ManagerFormFieldType.CHIP_INPUT
     : FIELD_TYPES[field.kind]
 
 /**
@@ -74,9 +74,9 @@ export const buildFieldConfig = (field: Field): ManagerFormFieldConfig => {
   return {
     ...common,
     type: field.multiline
-      ? "textarea"
+      ? ManagerFormFieldType.TEXTAREA
       : hookSource
-        ? "combobox"
+        ? ManagerFormFieldType.COMBOBOX
         : describeInputType(field),
     placeholderFrom: field.placeholderFrom,
     recommendedLength: field.recommendedLength,
@@ -85,7 +85,7 @@ export const buildFieldConfig = (field: Field): ManagerFormFieldConfig => {
       optionsHook: getOptionsHook(hookSource.hook),
     }),
     media:
-      field.kind === "media"
+      field.kind === FieldType.MEDIA
         ? {
             store: field.stores!,
             accept: field.mimeTypes,
@@ -94,6 +94,8 @@ export const buildFieldConfig = (field: Field): ManagerFormFieldConfig => {
           }
         : undefined,
     richText:
-      field.kind === "richtext" ? { features: field.features! } : undefined,
+      field.kind === FieldType.RICHTEXT
+        ? { features: field.features! }
+        : undefined,
   }
 }

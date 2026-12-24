@@ -1,4 +1,4 @@
-import { buildConfigError } from "../../config"
+import { buildConfigError, FieldType } from "../../config"
 import type { ModelColumn } from "../../model"
 import { isOptionsHookSource } from "../admin-shared/utils/is-options-hook-source"
 import { validateListedOptions } from "./validate-listed-options"
@@ -24,7 +24,8 @@ export const validateFieldOptions = (
   path: string
 ): void => {
   const { options } = fieldConfig
-  const isMultiple = fieldConfig.type === "combobox" && fieldConfig.multiple
+  const isMultiple =
+    fieldConfig.type === FieldType.COMBOBOX && fieldConfig.multiple
 
   if (fieldConfig.admin?.clearable && !isMultiple && !column.nullable) {
     throw buildConfigError(
@@ -38,11 +39,11 @@ export const validateFieldOptions = (
     return
   }
 
-  if (fieldConfig.type !== "combobox") {
+  if (fieldConfig.type !== FieldType.COMBOBOX) {
     throw buildConfigError(
       `${path}: select "${name}" lists its options; options from a hook need type "combobox"`
     )
   }
 
-  validateOptionsHook(column, options, { name, type: "combobox" }, path)
+  validateOptionsHook(column, options, { name, type: FieldType.COMBOBOX }, path)
 }

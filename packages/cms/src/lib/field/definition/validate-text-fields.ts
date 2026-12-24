@@ -2,6 +2,7 @@ import {
   buildConfigError,
   isPositiveWholeNumber,
   type ContentTypeConfig,
+  FieldType,
 } from "../../config"
 import { TEXT_FIELD_TYPES } from "../constants/field-types"
 
@@ -20,7 +21,10 @@ export const validateTextFields = (
   const fields = config.fields ?? {}
 
   for (const [name, fieldConfig] of Object.entries(fields)) {
-    if (fieldConfig.type !== "text" && fieldConfig.type !== "textarea") {
+    if (
+      fieldConfig.type !== FieldType.TEXT &&
+      fieldConfig.type !== FieldType.TEXTAREA
+    ) {
       continue
     }
 

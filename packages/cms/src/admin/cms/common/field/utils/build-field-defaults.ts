@@ -6,6 +6,7 @@ import type {
   Media,
   MediaStore,
 } from "../../../../../lib/media-provider/admin-shared"
+import { FieldType } from "../../../../../lib/config/admin-shared"
 
 /**
  * Turns what a read holds for one file - its record, or a stored value - into the value its field
@@ -47,18 +48,18 @@ export const buildFieldDefaults = (
       const value = values ? values[field.name] : findDefaultValue(field)
 
       switch (field.kind) {
-        case "boolean":
+        case FieldType.BOOLEAN:
           return [field.name, value ?? false]
-        case "text_list":
+        case FieldType.TEXT_LIST:
           return [field.name, value ?? []]
-        case "combobox":
+        case FieldType.COMBOBOX:
           return [field.name, field.multiple ? (value ?? []) : (value ?? "")]
-        case "number":
-        case "richtext":
+        case FieldType.NUMBER:
+        case FieldType.RICHTEXT:
           return [field.name, value ?? null]
-        case "date":
+        case FieldType.DATE:
           return [field.name, value ? new Date(value as string) : null]
-        case "media":
+        case FieldType.MEDIA:
           return [
             field.name,
             field.multiple

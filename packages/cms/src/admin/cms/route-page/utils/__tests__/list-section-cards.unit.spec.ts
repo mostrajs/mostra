@@ -4,6 +4,7 @@ import { prepareRegistry } from "../../../../../lib/registry/definition/prepare-
 import { listSectionCards } from "../list-section-cards"
 import type { LayoutSectionConfig } from "../../../../../lib/config/admin-shared/types/layout"
 import { ColumnPosition } from "../../../../../shared/layout/constants/column-position"
+import { EditMode } from "../../../../../lib/config/admin-shared/constants/edit-mode"
 
 /**
  * Prepares the test singleton with the given sections, as the Admin receives it.
@@ -14,7 +15,7 @@ import { ColumnPosition } from "../../../../../shared/layout/constants/column-po
  */
 const buildSiteSettings = (
   sections: LayoutSectionConfig[],
-  edit?: "page" | "drawer"
+  edit?: EditMode
 ): ClientCollection => {
   const config = buildTestConfig()
   const siteSettings = config.collections.find(
@@ -87,25 +88,30 @@ describe("listSectionCards", () => {
     const { main } = listSectionCards(
       buildSiteSettings(
         [
-          { key: "title", label: "Title", fields: ["title"], edit: "drawer" },
+          {
+            key: "title",
+            label: "Title",
+            fields: ["title"],
+            edit: EditMode.DRAWER,
+          },
           {
             key: "announcement",
             label: "Announcement",
             fields: ["announcement"],
-            edit: "page",
+            edit: EditMode.PAGE,
           },
           { key: "post", label: "Post", fields: ["featured_post_id"] },
         ],
-        "page"
+        EditMode.PAGE
       )
     )
 
     expect(
       main.map(({ key, edit, sharesPage }) => ({ key, edit, sharesPage }))
     ).toEqual([
-      { key: "title", edit: "drawer", sharesPage: false },
-      { key: "announcement", edit: "page", sharesPage: false },
-      { key: "post", edit: "page", sharesPage: true },
+      { key: "title", edit: EditMode.DRAWER, sharesPage: false },
+      { key: "announcement", edit: EditMode.PAGE, sharesPage: false },
+      { key: "post", edit: EditMode.PAGE, sharesPage: true },
     ])
   })
 

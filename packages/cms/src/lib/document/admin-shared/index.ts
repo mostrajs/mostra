@@ -1,4 +1,5 @@
 export * from "./blocks/list-document-blocks"
+export * from "./constants/document-schema-mode"
 export * from "./constants/document-update-action"
 export * from "./blocks/map-document-blocks"
 export * from "./schema/build-document-schema"

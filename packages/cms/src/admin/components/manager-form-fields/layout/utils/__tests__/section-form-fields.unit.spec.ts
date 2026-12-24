@@ -1,5 +1,6 @@
 import { sectionFormFields } from "../section-form-fields"
 import { ColumnPosition } from "../../../../../../shared/layout/constants/column-position"
+import { LayoutNodeType } from "../../../../../../shared/layout/constants/layout-node-type"
 
 const items = ["title", "slug", "seo_title", "seo_description", "intro"].map(
   (name) => ({ name })
@@ -42,10 +43,13 @@ describe("sectionFormFields", () => {
         label: "SEO",
         fields: [
           {
-            type: "group",
+            type: LayoutNodeType.GROUP,
             label: "Search",
             fields: [
-              { type: "row", fields: ["seo_title", "seo_description"] },
+              {
+                type: LayoutNodeType.ROW,
+                fields: ["seo_title", "seo_description"],
+              },
               "missing",
             ],
           },
@@ -63,9 +67,14 @@ describe("sectionFormFields", () => {
         label: "SEO",
         layout: [
           {
-            type: "group",
+            type: LayoutNodeType.GROUP,
             label: "Search",
-            fields: [{ type: "row", fields: ["seo_title", "seo_description"] }],
+            fields: [
+              {
+                type: LayoutNodeType.ROW,
+                fields: ["seo_title", "seo_description"],
+              },
+            ],
           },
         ],
       },
@@ -78,7 +87,13 @@ describe("sectionFormFields", () => {
         { label: "Extra", fields: ["missing"] },
         {
           label: "Empty group",
-          fields: [{ type: "group", label: "Missing", fields: ["missing"] }],
+          fields: [
+            {
+              type: LayoutNodeType.GROUP,
+              label: "Missing",
+              fields: ["missing"],
+            },
+          ],
         },
       ]).main
     ).toEqual([])

@@ -6,7 +6,10 @@ import {
   when,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
-import type { DocumentTranslations } from "../../../lib/document"
+import {
+  type DocumentTranslations,
+  DocumentSchemaMode,
+} from "../../../lib/document"
 import { findCmsLatestVersionStep } from "../steps/find-cms-latest-version"
 import { getCmsCollectionStep } from "../steps/get-cms-collection"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
@@ -144,7 +147,7 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
       rows,
       translations,
       localization,
-      mode: "shape",
+      mode: DocumentSchemaMode.SHAPE,
     })
 
     const draftAnswer = when(

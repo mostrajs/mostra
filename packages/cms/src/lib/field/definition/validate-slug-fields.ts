@@ -1,4 +1,8 @@
-import { buildConfigError, type ContentTypeConfig } from "../../config"
+import {
+  buildConfigError,
+  type ContentTypeConfig,
+  FieldType,
+} from "../../config"
 import type { ModelDescription } from "../../model"
 
 /**
@@ -27,7 +31,7 @@ export const validateSlugFields = (
     )
 
   for (const [name, fieldConfig] of Object.entries(config.fields ?? {})) {
-    if (fieldConfig.type !== "slug") {
+    if (fieldConfig.type !== FieldType.SLUG) {
       continue
     }
 
@@ -41,13 +45,13 @@ export const validateSlugFields = (
       )
     }
 
-    if (config.fields?.[fieldConfig.from]?.type === "url") {
+    if (config.fields?.[fieldConfig.from]?.type === FieldType.URL) {
       throw buildConfigError(
         `${path}: slug "${name}" is built from "${fieldConfig.from}", a url field, whose links make no slug`
       )
     }
 
-    if (config.fields?.[fieldConfig.from]?.type === "richtext") {
+    if (config.fields?.[fieldConfig.from]?.type === FieldType.RICHTEXT) {
       throw buildConfigError(
         `${path}: slug "${name}" is built from "${fieldConfig.from}", a richtext field, whose document makes no slug`
       )

@@ -13,6 +13,7 @@ import type {
 } from "../types/layout-config"
 import type { KeyedItem } from "../types/keyed-item"
 import type { LayoutPartStateHook } from "../types/layout-part"
+import { LayoutNodeType } from "../../../../../shared/layout/constants/layout-node-type"
 
 type FormLayoutProps<
   TItem extends { name: string },
@@ -117,13 +118,13 @@ export const FormLayout = <
         }
 
         switch (item.type) {
-          case "row":
+          case LayoutNodeType.ROW:
             return (
               <LayoutRow key={`row-${index}`}>
                 {item.fields.map(renderName)}
               </LayoutRow>
             )
-          case "group":
+          case LayoutNodeType.GROUP:
             return (
               <LayoutGroup
                 key={`group-${index}`}
@@ -136,7 +137,7 @@ export const FormLayout = <
                 {renderLayout(item.fields)}
               </LayoutGroup>
             )
-          case "collapsible":
+          case LayoutNodeType.COLLAPSIBLE:
             return (
               <LayoutCollapsible
                 key={`collapsible-${index}`}
@@ -148,9 +149,9 @@ export const FormLayout = <
                 {renderLayout(item.fields)}
               </LayoutCollapsible>
             )
-          case "component":
+          case LayoutNodeType.COMPONENT:
             return renderNode(item, index)
-          case "tabs":
+          case LayoutNodeType.TABS:
             return (
               <LayoutTabs
                 key={`tabs-${index}`}

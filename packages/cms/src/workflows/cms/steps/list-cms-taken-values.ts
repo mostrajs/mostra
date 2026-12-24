@@ -8,6 +8,7 @@ import type { TakenValues } from "../types/taken-values"
 import { buildSlug } from "../utils/build-slug"
 import { isFilledText } from "../utils/is-filled-text"
 import { formatSuffixedPattern } from "../utils/suffixed-value"
+import { FieldType } from "../../../lib/config"
 
 export type ListCmsTakenValuesInput = {
   /** The collection's slug. */
@@ -45,7 +46,7 @@ const findWantedValue = (
 
   const field = collection.fields.find(({ name }) => name === column)
 
-  if (field?.kind !== "slug") {
+  if (field?.kind !== FieldType.SLUG) {
     return undefined
   }
 

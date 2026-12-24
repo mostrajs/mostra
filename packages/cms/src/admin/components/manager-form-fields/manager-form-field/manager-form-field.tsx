@@ -26,10 +26,8 @@ import {
   UrlField,
 } from "../fields"
 import { LengthCounter } from "./length-counter"
-import type {
-  ManagerFormFieldConfig,
-  ManagerFormFieldType,
-} from "../types/field-config"
+import type { ManagerFormFieldConfig } from "../types/field-config"
+import { ManagerFormFieldType } from "../constants/manager-form-field-type"
 import { FieldRequired } from "../../../../shared/field/constants/field-required"
 
 export type ManagerFormFieldProps<TValues extends FieldValues> = {
@@ -44,23 +42,26 @@ const FIELD_INPUTS: Record<
   ManagerFormFieldType,
   ComponentType<ManagerFormInputProps>
 > = {
-  text: TextField,
-  textarea: TextareaField,
-  richtext: RichTextField,
-  url: UrlField,
-  number: NumberField,
-  select: SelectField,
-  combobox: ComboboxField,
-  custom: CustomField,
-  "chip-input": ChipInputField,
-  date: DateField,
-  media: MediaField,
-  checkbox: CheckboxField,
-  switch: SwitchField,
+  [ManagerFormFieldType.TEXT]: TextField,
+  [ManagerFormFieldType.TEXTAREA]: TextareaField,
+  [ManagerFormFieldType.RICHTEXT]: RichTextField,
+  [ManagerFormFieldType.URL]: UrlField,
+  [ManagerFormFieldType.NUMBER]: NumberField,
+  [ManagerFormFieldType.SELECT]: SelectField,
+  [ManagerFormFieldType.COMBOBOX]: ComboboxField,
+  [ManagerFormFieldType.CUSTOM]: CustomField,
+  [ManagerFormFieldType.CHIP_INPUT]: ChipInputField,
+  [ManagerFormFieldType.DATE]: DateField,
+  [ManagerFormFieldType.MEDIA]: MediaField,
+  [ManagerFormFieldType.CHECKBOX]: CheckboxField,
+  [ManagerFormFieldType.SWITCH]: SwitchField,
 }
 
 /** The types whose control sits beside its label rather than under it. */
-const TOGGLE_TYPES: ManagerFormFieldType[] = ["checkbox", "switch"]
+const TOGGLE_TYPES: ManagerFormFieldType[] = [
+  ManagerFormFieldType.CHECKBOX,
+  ManagerFormFieldType.SWITCH,
+]
 
 /**
  * Renders one field of a form through the dashboard's `Form` parts, so it looks like any `Form.Field`
@@ -91,7 +92,7 @@ export const ManagerFormField = <TValues extends FieldValues>({
   const { t } = useManagerFormFieldsTranslation()
   const isLocked = useFormLock()
   const FieldInput = FIELD_INPUTS[fieldConfig.type]
-  const ownsInput = fieldConfig.type !== "custom"
+  const ownsInput = fieldConfig.type !== ManagerFormFieldType.CUSTOM
   const placeholderSource = useWatch({
     control: form.control,
     // The path is built from the field's name at runtime, so its type is only a form path.

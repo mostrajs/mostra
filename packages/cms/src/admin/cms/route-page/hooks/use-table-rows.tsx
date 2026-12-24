@@ -8,6 +8,7 @@ import type { DocumentRowAction } from "../../document-list-table/types/document
 import { buildTableRowPath } from "../utils/build-table-row-path"
 import { useDeleteTableDocument } from "./use-delete-table-document"
 import type { DocumentRow } from "../../../../workflows/cms/types/document"
+import { EditMode } from "../../../../lib/config/admin-shared"
 
 /**
  * Decides how the rows of a collection's table are edited, as its `admin.edit` says, wherever the table
@@ -28,7 +29,7 @@ export const useTableRows = (
   const { t } = useAdminTranslation()
   const navigate = useNavigate()
   const deleteDocument = useDeleteTableDocument(collection.slug)
-  const isDrawer = collection.admin.edit === "drawer"
+  const isDrawer = collection.admin.edit === EditMode.DRAWER
 
   const rowPath = useCallback(
     (id: string) =>

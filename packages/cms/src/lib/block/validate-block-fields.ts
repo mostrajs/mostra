@@ -1,4 +1,4 @@
-import { buildConfigError, type BlockConfig } from "../config"
+import { buildConfigError, type BlockConfig, FieldType } from "../config"
 
 /**
  * Checks that a block holds no relationship field: the references of a document are read from the
@@ -14,7 +14,7 @@ export const validateBlockFields = (
 ): void => {
   const [relationshipName] =
     Object.entries(config.fields ?? {}).find(
-      ([, field]) => field.type === "relationship"
+      ([, field]) => field.type === FieldType.RELATIONSHIP
     ) ?? []
 
   if (relationshipName !== undefined) {
