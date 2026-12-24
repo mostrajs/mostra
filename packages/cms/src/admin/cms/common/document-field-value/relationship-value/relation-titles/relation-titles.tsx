@@ -27,13 +27,13 @@ export const RelationTitles = ({
   readIds,
 }: RelationTitlesProps) => {
   const { t } = useAdminTranslation()
-  const target = useCollection(relationTo)
+  const targetQuery = useCollection(relationTo)
   const { data } = useDocuments(relationTo, {
     id: readIds,
     limit: readIds.length,
     offset: 0,
   })
-  const titleField = target.data?.admin.useAsTitle
+  const titleField = targetQuery.data?.admin.useAsTitle
 
   return (
     <>

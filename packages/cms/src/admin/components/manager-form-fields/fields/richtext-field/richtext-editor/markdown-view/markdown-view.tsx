@@ -29,7 +29,7 @@ export const MarkdownView = ({
   transformers,
   disabled,
   onBlur,
-  ...control
+  ...controlAttributes
 }: MarkdownViewProps) => {
   const [editor] = useLexicalComposerContext()
   const { markdown, setMarkdown } = useEditorView()
@@ -47,7 +47,7 @@ export const MarkdownView = ({
 
   return (
     <textarea
-      {...control}
+      {...controlAttributes}
       ref={textArea}
       value={text}
       readOnly={disabled}

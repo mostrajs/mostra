@@ -9,7 +9,7 @@ import { listFieldFeatureParts } from "./list-field-feature-parts"
  * @param settings - The field's features.
  * @returns The transformers, for the Markdown view and, but for a link's, the shortcuts.
  */
-export const listFeatureMarkdown = (
+export const listFeatureMarkdownTransformers = (
   settings: RichTextSettings
 ): Transformer[] =>
   listFieldFeatureParts(settings, (feature, context) =>

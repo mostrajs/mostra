@@ -1,9 +1,9 @@
-import { mimeTypesLabel } from "../mime-type-label"
+import { formatMimeTypeLabels } from "../format-mime-type-label"
 
-describe("mimeTypesLabel", () => {
+describe("formatMimeTypeLabels", () => {
   it("lists the short labels, an unknown type by its subtype in capitals", () => {
     expect(
-      mimeTypesLabel([
+      formatMimeTypeLabels([
         "image/jpeg",
         "image/png",
         "application/pdf",
@@ -13,6 +13,8 @@ describe("mimeTypesLabel", () => {
   })
 
   it("shows a wildcard as written", () => {
-    expect(mimeTypesLabel(["image/*", "application/pdf"])).toBe("image/*, PDF")
+    expect(formatMimeTypeLabels(["image/*", "application/pdf"])).toBe(
+      "image/*, PDF"
+    )
   })
 })

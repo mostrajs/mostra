@@ -1,10 +1,10 @@
-import { pruneLayoutToShown } from "../prune-layout-to-shown"
+import { pickShownLayout } from "../pick-shown-layout"
 import { LayoutNodeType } from "../../../../../../shared/layout/constants/layout-node-type"
 
-describe("pruneLayoutToShown", () => {
+describe("pickShownLayout", () => {
   it("keeps the names the form shows inside their nodes", () => {
     expect(
-      pruneLayoutToShown(
+      pickShownLayout(
         [
           "title",
           {
@@ -30,7 +30,7 @@ describe("pruneLayoutToShown", () => {
 
   it("drops a row and a group the form shows nothing of", () => {
     expect(
-      pruneLayoutToShown(
+      pickShownLayout(
         [
           "title",
           { type: LayoutNodeType.GROUP, label: "Image", fields: ["image"] },
@@ -43,7 +43,7 @@ describe("pruneLayoutToShown", () => {
 
   it("drops a collapsible and a tab the form shows nothing of, and keeps tabs left with one tab", () => {
     expect(
-      pruneLayoutToShown(
+      pickShownLayout(
         [
           {
             type: LayoutNodeType.TABS,
@@ -74,7 +74,7 @@ describe("pruneLayoutToShown", () => {
 
   it("drops tabs the form shows nothing of", () => {
     expect(
-      pruneLayoutToShown(
+      pickShownLayout(
         [
           "title",
           {
@@ -97,9 +97,9 @@ describe("pruneLayoutToShown", () => {
       fields: { href: "cta_href", external: "cta_external" },
     }
 
-    expect(pruneLayoutToShown([node], (name) => name === "cta_href")).toEqual([
+    expect(pickShownLayout([node], (name) => name === "cta_href")).toEqual([
       node,
     ])
-    expect(pruneLayoutToShown([node], () => false)).toEqual([])
+    expect(pickShownLayout([node], () => false)).toEqual([])
   })
 })

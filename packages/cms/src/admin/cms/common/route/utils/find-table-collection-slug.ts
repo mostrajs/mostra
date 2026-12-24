@@ -2,7 +2,8 @@ import type { ClientCollection } from "../../../../../lib/collection/admin-share
 import type { RegistryRoute } from "../../../../../lib/registry/admin-shared"
 
 /**
- * Finds the list a table of a route's page shows by the table's key, its entry's key on the route.
+ * Finds the slug of the collection a table of a route's page lists, by the table's key, its entry's key on
+ * the route.
  * **Create**, **Add** and a row's drawer name their table so.
  *
  * @param route - The route whose page shows the table.
@@ -10,7 +11,7 @@ import type { RegistryRoute } from "../../../../../lib/registry/admin-shared"
  * @param key - The table's key on the page.
  * @returns The slug of the list the table shows, or `undefined` when the page has no such table.
  */
-export const findPageTable = (
+export const findTableCollectionSlug = (
   route: Pick<RegistryRoute<string>, "collections">,
   collections: Pick<ClientCollection, "slug" | "singleton">[],
   key: string

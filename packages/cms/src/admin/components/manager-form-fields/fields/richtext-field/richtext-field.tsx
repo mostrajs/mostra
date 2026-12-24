@@ -20,7 +20,7 @@ export const RichTextField = (props: ManagerFormInputProps) => {
 
   return (
     <ExtensionErrorBoundary
-      source="rich text editor"
+      extensionName="rich text editor"
       fallback={<EditorPlaceholder message={t("richText.failed")} />}
     >
       <Suspense

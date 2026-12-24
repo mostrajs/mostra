@@ -8,9 +8,9 @@ export type UploadedMediaField = {
 }
 
 /** What uploading a document's chosen files did. */
-export type PendingMediaUpload = {
+export type MediaUploadOutcome = {
   /** The document's values, each uploaded file's stored value in place of its own. */
-  values: Record<string, unknown>
+  documentValues: Record<string, unknown>
   /** The fields that now hold uploaded values, to keep in the form so a second save does not upload them again. */
   uploaded: UploadedMediaField[]
   /** The paths of the fields still holding a file that failed to upload. */
@@ -24,14 +24,14 @@ export type PendingMediaUpload = {
  *
  * A chosen file is found by its value alone, so no config is needed to find the media fields.
  *
- * @param values - The document's values, as the form holds them.
+ * @param documentValues - The document's values, as the form holds them.
  * @param upload - Uploads the file a value holds and answers the value its field stores.
  * @returns The new values, the fields that changed, and the fields that failed.
  */
 export const uploadPendingMedia = async (
-  values: Record<string, unknown>,
+  documentValues: Record<string, unknown>,
   upload: (value: string) => Promise<string>
-): Promise<PendingMediaUpload> => {
+): Promise<MediaUploadOutcome> => {
   const uploaded: UploadedMediaField[] = []
   const failed: string[] = []
 
@@ -56,11 +56,11 @@ export const uploadPendingMedia = async (
    * @param path - Its path under the document.
    * @returns The object with the uploaded values.
    */
-  const visit = async (
+  const uploadOwnerMedia = async (
     owner: Record<string, unknown>,
     path: string[]
   ): Promise<Record<string, unknown>> => {
-    const result: Record<string, unknown> = { ...owner }
+    const uploadedOwner: Record<string, unknown> = { ...owner }
 
     for (const [key, value] of Object.entries(owner)) {
       const fieldPath = [...path, key].join(".")
@@ -68,7 +68,7 @@ export const uploadPendingMedia = async (
       if (isPendingMediaValue(value)) {
         const outcome = await uploadValue(value)
 
-        result[key] = outcome.value
+        uploadedOwner[key] = outcome.value
         if (outcome.failed) {
           failed.push(fieldPath)
         } else {
@@ -85,30 +85,32 @@ export const uploadPendingMedia = async (
           )
         }
 
-        result[key] = outcomes.map((outcome) => outcome.value)
-        uploaded.push({ path: fieldPath, value: result[key] })
+        uploadedOwner[key] = outcomes.map((outcome) => outcome.value)
+        uploaded.push({ path: fieldPath, value: uploadedOwner[key] })
         if (outcomes.some((outcome) => outcome.failed)) {
           failed.push(fieldPath)
         }
       } else if (Array.isArray(value)) {
-        const items = []
+        const uploadedItems = []
 
         for (const [index, item] of value.entries()) {
-          items.push(
+          uploadedItems.push(
             isPlainObject(item)
-              ? await visit(item, [...path, key, String(index)])
+              ? await uploadOwnerMedia(item, [...path, key, String(index)])
               : item
           )
         }
 
-        result[key] = items
+        uploadedOwner[key] = uploadedItems
       } else if (isPlainObject(value)) {
-        result[key] = await visit(value, [...path, key])
+        uploadedOwner[key] = await uploadOwnerMedia(value, [...path, key])
       }
     }
 
-    return result
+    return uploadedOwner
   }
 
-  return { values: await visit(values, []), uploaded, failed }
+  const uploadedValues = await uploadOwnerMedia(documentValues, [])
+
+  return { documentValues: uploadedValues, uploaded, failed }
 }

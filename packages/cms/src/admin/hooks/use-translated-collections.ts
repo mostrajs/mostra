@@ -7,7 +7,7 @@ import { useTranslateCollectionList } from "./use-translate-collection-list"
  *
  * @returns The query of `GET /admin/cms/collections`.
  */
-export const useCollectionList = () => {
+export const useTranslatedCollections = () => {
   const translate = useTranslateCollectionList()
 
   return useCollections({ select: translate })

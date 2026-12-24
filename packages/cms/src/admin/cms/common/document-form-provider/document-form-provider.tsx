@@ -6,7 +6,7 @@ import {
   useMemo,
 } from "react"
 import type { UseFormReturn } from "react-hook-form"
-import { getDocumentContext } from "../../../../admin-extensions/registry"
+import { getDocumentSourceContext } from "../../../../admin-extensions/registry"
 import { FormLockContext } from "../../../components/manager-form-fields"
 import { useIsDocumentBusy } from "../../../hooks/use-is-document-busy"
 import type { ClientCollection } from "../../../../lib/collection/admin-shared"
@@ -90,7 +90,7 @@ export const DocumentFormProvider = ({
   storedValues,
   children,
 }: DocumentFormProviderProps) => {
-  const value = useMemo(
+  const contextValue = useMemo(
     () => ({
       form,
       collection,
@@ -115,7 +115,7 @@ export const DocumentFormProvider = ({
     ]
   )
 
-  useScopeRecheck(form, value.optionalScopes)
+  useScopeRecheck(form, contextValue.optionalScopes)
 
   const isBusy = useIsDocumentBusy()
 
@@ -135,15 +135,15 @@ export const DocumentFormProvider = ({
     }),
     [form, wholeCollection, storedValues]
   )
-  const DocumentContext = getDocumentContext()
+  const DocumentSourceContext = getDocumentSourceContext()
 
   return (
-    <DocumentFormContext.Provider value={value}>
-      <DocumentContext.Provider value={documentSource}>
+    <DocumentFormContext.Provider value={contextValue}>
+      <DocumentSourceContext.Provider value={documentSource}>
         <FormLockContext.Provider value={isBusy}>
           {children}
         </FormLockContext.Provider>
-      </DocumentContext.Provider>
+      </DocumentSourceContext.Provider>
     </DocumentFormContext.Provider>
   )
 }

@@ -18,7 +18,7 @@ export const buildEditDefaults = (
   collection: ClientCollection,
   document: Record<string, unknown> | null
 ): DocumentFormValues => {
-  const blocks = mapDocumentBlocks(
+  const mappedDocument = mapDocumentBlocks(
     collection,
     document ?? {},
     buildBlockDefaults
@@ -28,7 +28,7 @@ export const buildEditDefaults = (
     document: {
       ...buildFieldDefaults(collection.fields, document ?? undefined),
       ...Object.fromEntries(
-        collection.areas.map(({ name }) => [name, blocks[name] ?? []])
+        collection.areas.map(({ name }) => [name, mappedDocument[name] ?? []])
       ),
     },
   }

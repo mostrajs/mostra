@@ -22,7 +22,7 @@ export type HeaderActionTargets = {
  * its page label; a route's action its page under the route's label; a link its path under its label.
  *
  * @param collection - The list whose table shows the buttons.
- * @param table - The table's key on the route's page.
+ * @param tableKey - The table's key on the route's page.
  * @param targets - The collections and the routes an action names.
  * @param createLabel - The dashboard's label of **Create**, in the Admin's language.
  * @returns The buttons, in the actions' order; an action naming a collection or a route the list lacks
@@ -30,13 +30,13 @@ export type HeaderActionTargets = {
  */
 export const buildHeaderActions = (
   collection: Pick<ClientCollection, "admin">,
-  table: string,
+  tableKey: string,
   { collections, routes }: HeaderActionTargets,
   createLabel: string
 ): HeaderAction[] =>
   collection.admin.actions.flatMap((action): HeaderAction[] => {
     if (action.type === ActionType.CREATE) {
-      return [{ label: createLabel, to: `tables/${table}/create` }]
+      return [{ label: createLabel, to: `tables/${tableKey}/create` }]
     }
 
     if (action.type === ActionType.LINK) {

@@ -13,18 +13,18 @@ export type BlockTypeOptions = {
 }
 
 /**
- * Lists the block types the block type control offers: a paragraph, then the block types of the
+ * Builds the options of the block type control: a paragraph, then the block types of the
  * field's features, such as its heading levels and a quote. It shows when a feature adds one, and also
  * while the selection sits in a block the field does not allow, so a stored heading or quote can be
  * turned into a paragraph.
  *
  * @param settings - The field's features.
- * @param current - The block the selection sits in, or nothing without a selection.
+ * @param currentBlockType - The block the selection sits in, or nothing without a selection.
  * @returns The options, and whether the control shows.
  */
-export const listBlockTypeOptions = (
+export const buildBlockTypeOptions = (
   settings: RichTextSettings,
-  current: CurrentBlockType | null
+  currentBlockType: CurrentBlockType | null
 ): BlockTypeOptions => {
   const options: RichTextBlockType[] = [
     "paragraph",
@@ -32,10 +32,10 @@ export const listBlockTypeOptions = (
       feature.blockTypes?.(props)
     ),
   ]
-  const outside =
-    current !== null &&
-    current !== "list" &&
-    !options.includes(current as RichTextBlockType)
+  const isOutsideOptions =
+    currentBlockType !== null &&
+    currentBlockType !== "list" &&
+    !options.includes(currentBlockType as RichTextBlockType)
 
-  return { options, visible: options.length > 1 || outside }
+  return { options, visible: options.length > 1 || isOutsideOptions }
 }

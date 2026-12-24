@@ -11,7 +11,7 @@ import type { CollectionWithCount } from "../../../../workflows/cms/types/collec
 
 /**
  * The answer of `GET /admin/cms/collections`. Its texts are `ClientText` as the server sends them, and
- * strings once `useCollectionList` or `useCollection` translated them.
+ * strings once `useTranslatedCollections` or `useCollection` translated them.
  */
 export type AdminCollectionsResponse<TText = ClientText> = {
   collections: CollectionWithCount<TText>[]
@@ -34,7 +34,7 @@ const collectionListQuery = queryOptions({
 
 /**
  * Reads the registered collections with their document counts, as the server sends them: the config's
- * texts untranslated. A screen shows them through `useCollectionList` or `useCollection`, which
+ * texts untranslated. A screen shows them through `useTranslatedCollections` or `useCollection`, which
  * translate them.
  *
  * @param options - `select` shapes what the query returns from the cached response.

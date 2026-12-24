@@ -28,7 +28,7 @@ export const ActionsMenu = ({
 }: ActionsMenuProps) => {
   const { t } = useManagerFormFieldsTranslation()
   const label = t("richText.actions")
-  const states = items.map((item) => ({
+  const itemStates = items.map((item) => ({
     item,
     disabled: isItemDisabled(item, context.view, disabled),
   }))
@@ -42,7 +42,7 @@ export const ActionsMenu = ({
           type="button"
           title={label}
           aria-label={label}
-          disabled={states.every((state) => state.disabled)}
+          disabled={itemStates.every((state) => state.disabled)}
         >
           <EllipsisHorizontal />
         </IconButton>
@@ -52,7 +52,7 @@ export const ActionsMenu = ({
         className="z-50"
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
-        {states.map(({ item, disabled: itemDisabled }) => (
+        {itemStates.map(({ item, disabled: itemDisabled }) => (
           <item.Component key={item.key} {...context} disabled={itemDisabled} />
         ))}
       </DropdownMenu.Content>

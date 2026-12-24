@@ -30,7 +30,7 @@ type DocumentDrawerFormProps = {
    * The keys of the sections the form edits, the same array across renders. Left out, the form edits
    * every section.
    */
-  sections?: string[]
+  sectionKeys?: string[]
   /** The document, `null` before a singleton's first save. */
   document: AdminDocument | null
   /** Called once the document is saved; the shell closes the drawer. */
@@ -57,7 +57,7 @@ type DocumentDrawerFormProps = {
  */
 export const DocumentDrawerForm = ({
   collection,
-  sections,
+  sectionKeys,
   document,
   onSaved,
   Frame,
@@ -67,8 +67,8 @@ export const DocumentDrawerForm = ({
   const { save, isPending } = useDocumentSave(collection, document)
   // The sections the form edits, with the fields and areas they hold.
   const formCollection = useMemo(
-    () => pickFormSections(collection, sections),
-    [collection, sections]
+    () => pickFormSections(collection, sectionKeys),
+    [collection, sectionKeys]
   )
   const { fields } = formCollection
   const shownSections = useMemo(() => {
@@ -98,7 +98,7 @@ export const DocumentDrawerForm = ({
   const { mediaRecords, mediaSource, uploadPending, isUploading } =
     useDocumentFormMedia(form, initialMedia)
   const isSaving = isPending || isUploading
-  const { onServerErrorsChange, onTakenChange, blockSave } =
+  const { onServerErrorsChange, onTakenChange, validateSave } =
     useDocumentFormChecks(form)
 
   /**
@@ -110,21 +110,21 @@ export const DocumentDrawerForm = ({
     reportServerErrors({
       form,
       message: error.message,
-      fields: fields.map(({ name }) => name),
+      shownNames: fields.map(({ name }) => name),
       collection,
       title: t("documents.edit.failed"),
     })
 
   const onSubmit = form.handleSubmit(async ({ document: formValues }) => {
     // The live checks' errors stop the save; the resolver cleared them, so they are shown again.
-    if (blockSave()) {
+    if (validateSave()) {
       return
     }
 
     // The chosen files are uploaded first, and the changes sent with their stored values.
-    const values = await uploadPending(formValues)
+    const uploadedValues = await uploadPending(formValues)
 
-    if (!values) {
+    if (!uploadedValues) {
       toast.error(t("documents.edit.failed"))
       return
     }
@@ -137,7 +137,7 @@ export const DocumentDrawerForm = ({
       onSaved()
     }
 
-    await save(values, null, {
+    await save(uploadedValues, null, {
       onSuccess,
       onError: (error) => {
         // Another editor may have saved first: the page reads the document, which the next save updates.
@@ -156,7 +156,7 @@ export const DocumentDrawerForm = ({
     <MediaFieldsProvider
       source={mediaSource}
       records={mediaRecords}
-      stackedModals
+      stacksOnRouteModal
     >
       <DocumentFormProvider
         form={form}

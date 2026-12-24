@@ -9,7 +9,7 @@ import type { SectionCard } from "./types/section-card"
 type SingletonSectionCardProps = {
   card: SectionCard
   /** The values shown: the document's, or the defaults of its fields before the first save. */
-  values: Record<string, unknown>
+  shownValues: Record<string, unknown>
   /** Whether the section has all it needs. The card says so when it has not. */
   isComplete: boolean
   /** The Admin path **Edit** opens: the section's drawer or page, or the singleton's page. */
@@ -25,7 +25,7 @@ type SingletonSectionCardProps = {
  */
 export const SingletonSectionCard = ({
   card,
-  values,
+  shownValues,
   isComplete,
   editPath,
 }: SingletonSectionCardProps) => {
@@ -66,12 +66,12 @@ export const SingletonSectionCard = ({
           key={field.name}
           title={field.label}
           value={
-            <DocumentFieldValue field={field} value={values[field.name]} />
+            <DocumentFieldValue field={field} value={shownValues[field.name]} />
           }
         />
       ))}
       {card.areas.map(({ name, label }) => {
-        const count = ((values[name] ?? []) as unknown[]).length
+        const count = ((shownValues[name] ?? []) as unknown[]).length
 
         return (
           <SectionRow

@@ -3,8 +3,8 @@ import { ChevronDownMini } from "@medusajs/icons"
 import { Button, DropdownMenu } from "@medusajs/ui"
 import { useManagerFormFieldsTranslation } from "../../../../../hooks/use-manager-form-fields-translation"
 import type { EditorItemProps } from "../../types/editor-item"
-import { listBlockTypeOptions } from "../utils/list-block-type-options"
-import { $setBlockType } from "./utils/set-block-type"
+import { buildBlockTypeOptions } from "../utils/build-block-type-options"
+import { $applyBlockType } from "./utils/apply-block-type"
 import type { RichTextBlockType } from "../../types/block-type"
 
 /**
@@ -22,9 +22,12 @@ export const BlockTypeMenu = ({
 }: EditorItemProps) => {
   const [editor] = useLexicalComposerContext()
   const { t } = useManagerFormFieldsTranslation()
-  const current = selection.block
-  const { options } = listBlockTypeOptions(settings, current)
-  const shown = current === null || current === "list" ? "paragraph" : current
+  const currentBlock = selection.block
+  const { options } = buildBlockTypeOptions(settings, currentBlock)
+  const shownBlockType =
+    currentBlock === null || currentBlock === "list"
+      ? "paragraph"
+      : currentBlock
 
   /**
    * Names a block type in the menu.
@@ -42,8 +45,8 @@ export const BlockTypeMenu = ({
    *
    * @param type - The chosen block type.
    */
-  const setBlockType = (type: RichTextBlockType) => {
-    editor.update(() => $setBlockType(type))
+  const applyBlockType = (type: RichTextBlockType) => {
+    editor.update(() => $applyBlockType(type))
     editor.focus()
   }
 
@@ -54,11 +57,11 @@ export const BlockTypeMenu = ({
           size="small"
           variant="transparent"
           type="button"
-          disabled={disabled || current === "list"}
+          disabled={disabled || currentBlock === "list"}
           aria-label={t("richText.blockType")}
           className="gap-x-1"
         >
-          {formatBlockTypeLabel(shown)}
+          {formatBlockTypeLabel(shownBlockType)}
           <ChevronDownMini />
         </Button>
       </DropdownMenu.Trigger>
@@ -69,7 +72,7 @@ export const BlockTypeMenu = ({
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
         {options.map((type) => (
-          <DropdownMenu.Item key={type} onClick={() => setBlockType(type)}>
+          <DropdownMenu.Item key={type} onClick={() => applyBlockType(type)}>
             {formatBlockTypeLabel(type)}
           </DropdownMenu.Item>
         ))}

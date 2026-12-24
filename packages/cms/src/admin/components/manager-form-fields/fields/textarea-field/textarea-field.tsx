@@ -9,10 +9,10 @@ import type { ManagerFormInputProps } from "../types/input-props"
 export const TextareaField = ({
   config,
   field,
-  ...control
+  ...controlAttributes
 }: ManagerFormInputProps) => (
   <Textarea
-    {...control}
+    {...controlAttributes}
     ref={field.ref}
     name={field.name}
     value={(field.value as string | null) ?? ""}

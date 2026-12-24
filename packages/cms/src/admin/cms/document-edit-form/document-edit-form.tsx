@@ -23,7 +23,7 @@ import { AreaBlocks } from "../common/area-blocks"
 import { DocumentValidation } from "../common/document-validation"
 import { DocumentFormLayout } from "../common/document-form-layout"
 import { DocumentFormProvider } from "../common/document-form-provider"
-import { PageBlocksContext } from "../page-layout/page-blocks-context"
+import { PageColumnsContext } from "../page-layout/page-columns-context"
 import { listFormMedia } from "../common/document-form/utils/list-form-media"
 import {
   type DocumentFieldSection,
@@ -52,7 +52,7 @@ type DocumentEditFormProps = {
    * The keys of the sections the form edits, the same array across renders. Left out, the form edits
    * every section.
    */
-  sections?: string[]
+  sectionKeys?: string[]
   /** Whether every section is shown in the main column, whatever its `position`. */
   inMainColumn?: boolean
   /** The document's row, as the store reads it, or `null` before a singleton's first save. */
@@ -110,7 +110,7 @@ type DocumentEditFormProps = {
  */
 export const DocumentEditForm = ({
   collection,
-  sections,
+  sectionKeys,
   inMainColumn = false,
   document,
   latestVersion,
@@ -120,8 +120,8 @@ export const DocumentEditForm = ({
   const { t } = useAdminTranslation()
   // The sections the form edits, with the fields and areas they hold.
   const formCollection = useMemo(
-    () => pickFormSections(collection, sections),
-    [collection, sections]
+    () => pickFormSections(collection, sectionKeys),
+    [collection, sectionKeys]
   )
   const { fields, areas } = formCollection
   const { save, isPending } = useDocumentSave(collection, document)
@@ -150,7 +150,7 @@ export const DocumentEditForm = ({
   // The version picked in the history, shown read-only in place of the form until the editor goes back.
   const [viewedVersionId, setViewedVersionId] = useState<string>()
   // The form stays mounted while a version is shown, so what the editor typed is kept.
-  const formSections = viewedVersionId ? "hidden" : "contents"
+  const formClassName = viewedVersionId ? "hidden" : "contents"
   const content = useMemo(
     () => buildEditedDocument(document, latestVersion?.snapshot),
     [document, latestVersion]
@@ -175,7 +175,7 @@ export const DocumentEditForm = ({
   const { mediaRecords, mediaSource, uploadPending, isUploading } =
     useDocumentFormMedia(form, initialMedia)
   const isSaving = isPending || isUploading
-  const { onServerErrorsChange, onTakenChange, blockSave } =
+  const { onServerErrorsChange, onTakenChange, validateSave } =
     useDocumentFormChecks(form)
 
   /**
@@ -199,24 +199,24 @@ export const DocumentEditForm = ({
 
   const onSubmit = form.handleSubmit(async ({ document: formValues }) => {
     // The live checks' errors stop the save; the resolver cleared them, so they are shown again.
-    if (blockSave()) {
+    if (validateSave()) {
       return
     }
 
     // Copied now, as the upload writes the stored values into the form.
     const submitted = structuredClone(form.getValues("document"))
     // The chosen files are uploaded first, and the document sent with their stored values.
-    const values = await uploadPending(formValues)
+    const uploadedValues = await uploadPending(formValues)
 
-    if (!values) {
+    if (!uploadedValues) {
       toast.error(t("documents.edit.failed"))
       return
     }
 
-    await save(values, baseVersion, {
+    await save(uploadedValues, baseVersion, {
       onSuccess: (response) => {
         toast.success(t("documents.edit.success"))
-        applyAnswer(form, response, submitted, values)
+        applyAnswer(form, response, submitted, uploadedValues)
         setBaseVersion(response.latest_version?.version ?? null)
       },
       onError: (error) => {
@@ -231,7 +231,7 @@ export const DocumentEditForm = ({
         reportServerErrors({
           form,
           message: error.message,
-          fields: formNames,
+          shownNames: formNames,
           collection,
           title: t("documents.edit.failed"),
         })
@@ -253,7 +253,7 @@ export const DocumentEditForm = ({
     reportServerErrors({
       form,
       message,
-      fields: formNames,
+      shownNames: formNames,
       collection,
       title: t("documents.publishing.publishFailed"),
     })
@@ -287,7 +287,7 @@ export const DocumentEditForm = ({
     <MediaFieldsProvider
       source={mediaSource}
       records={mediaRecords}
-      stackedModals={false}
+      stacksOnRouteModal={false}
     >
       <DocumentFormProvider
         form={form}
@@ -302,7 +302,7 @@ export const DocumentEditForm = ({
       >
         <Form {...form}>
           <DocumentValidation />
-          <PageBlocksContext.Provider
+          <PageColumnsContext.Provider
             value={{
               main: (
                 <>
@@ -324,7 +324,7 @@ export const DocumentEditForm = ({
                       onStale={setStaleMessage}
                     />
                   )}
-                  <div className={formSections}>
+                  <div className={formClassName}>
                     <Container className="p-0">
                       <form onSubmit={onSubmit}>
                         <DocumentEditHeader
@@ -348,7 +348,7 @@ export const DocumentEditForm = ({
                   {/* Without drafts every save is live: no status to publish, no history to show. */}
                   {collection.drafts && document && (
                     <DocumentStatusSection
-                      collection={collection.slug}
+                      collectionSlug={collection.slug}
                       document={document}
                       baseVersion={baseVersion}
                       hasUnsavedChanges={form.formState.isDirty}
@@ -357,7 +357,7 @@ export const DocumentEditForm = ({
                       onUnpublished={reload}
                     />
                   )}
-                  <div className={formSections}>
+                  <div className={formClassName}>
                     {sideSections.map(renderSection)}
                   </div>
                   {collection.drafts && document && (
@@ -385,7 +385,7 @@ export const DocumentEditForm = ({
               }
               sections={{ main: null, side: null }}
             />
-          </PageBlocksContext.Provider>
+          </PageColumnsContext.Provider>
         </Form>
       </DocumentFormProvider>
     </MediaFieldsProvider>

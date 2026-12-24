@@ -12,22 +12,22 @@ import { FieldType } from "../../../../lib/config/admin-shared"
  *
  * @param card - The section's card, with its fields and areas.
  * @param scopes - The singleton's validation scopes.
- * @param values - The stored document's values, or the defaults of its fields before the first save.
+ * @param shownValues - The stored document's values, or the defaults of its fields before the first save.
  * @returns Whether nothing is missing.
  */
 export const isSectionComplete = (
   { fields, areas }: Pick<SectionCard, "fields" | "areas">,
   scopes: ValidationScope[],
-  values: Record<string, unknown>
+  shownValues: Record<string, unknown>
 ): boolean =>
   fields.every(
     (field) =>
       !field.required ||
       field.kind === FieldType.BOOLEAN ||
-      isFilled(field, values[field.name]) ||
-      isInEmptyScope(scopes, fields, field.name, values)
+      isFilled(field, shownValues[field.name]) ||
+      isInEmptyScope(scopes, fields, field.name, shownValues)
   ) &&
   areas.every(
     ({ name, minRows = 0 }) =>
-      ((values[name] ?? []) as unknown[]).length >= minRows
+      ((shownValues[name] ?? []) as unknown[]).length >= minRows
   )

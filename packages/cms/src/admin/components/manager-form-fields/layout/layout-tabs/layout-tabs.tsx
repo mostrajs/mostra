@@ -10,7 +10,7 @@ import type { LayoutPartStateHook } from "../types/layout-part"
 type LayoutTabsProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>
   /** The form path the tabs' items sit under. */
-  name: string
+  basePath: string
   tabs: LayoutTabConfig[]
   /** The form's hook that describes a tab. */
   usePartState: LayoutPartStateHook
@@ -31,21 +31,21 @@ type LayoutTabsProps<TValues extends FieldValues> = {
  */
 export const LayoutTabs = <TValues extends FieldValues>({
   form,
-  name,
+  basePath,
   tabs,
   usePartState,
   renderContent,
 }: LayoutTabsProps<TValues>) => {
-  const [open, setOpen] = useState("0")
+  const [openTabValue, setOpenTabValue] = useState("0")
 
   return (
-    <Tabs value={open} onValueChange={setOpen}>
+    <Tabs value={openTabValue} onValueChange={setOpenTabValue}>
       <Tabs.List>
         {tabs.map((tab, index) => (
           <LayoutTabTrigger
             key={index}
             form={form}
-            name={name}
+            basePath={basePath}
             value={String(index)}
             tab={tab}
             usePartState={usePartState}
@@ -59,7 +59,7 @@ export const LayoutTabs = <TValues extends FieldValues>({
           forceMount
           className={clx(
             "flex flex-col gap-y-4 pt-4",
-            open !== String(index) && "hidden"
+            openTabValue !== String(index) && "hidden"
           )}
         >
           {tab.description ? (

@@ -9,14 +9,14 @@ import type {
 import { FieldType } from "../../../../../lib/config/admin-shared"
 
 /**
- * Turns what a read holds for one file - its record, or a stored value - into the value its field
+ * Normalizes what a read holds for one file, its record or a stored value, to the value its field
  * stores: the record's id or URL.
  *
  * @param value - The record or the stored value.
  * @param store - What the field stores.
  * @returns The stored value, or an empty text for an empty field.
  */
-const toMediaValue = (value: unknown, store: MediaStore): string => {
+const normalizeMediaValue = (value: unknown, store: MediaStore): string => {
   if (typeof value === "string") {
     return value
   }
@@ -36,16 +36,18 @@ const toMediaValue = (value: unknown, store: MediaStore): string => {
  * record.
  *
  * @param fields - The fields.
- * @param values - The stored values. Left out for a new document or a new block.
+ * @param storedValues - The stored values. Left out for a new document or a new block.
  * @returns The inputs' values, by field name.
  */
 export const buildFieldDefaults = (
   fields: AnyField[],
-  values?: Record<string, unknown>
+  storedValues?: Record<string, unknown>
 ): Record<string, unknown> =>
   Object.fromEntries(
     fields.map((field) => {
-      const value = values ? values[field.name] : findDefaultValue(field)
+      const value = storedValues
+        ? storedValues[field.name]
+        : findDefaultValue(field)
 
       switch (field.kind) {
         case FieldType.BOOLEAN:
@@ -64,9 +66,9 @@ export const buildFieldDefaults = (
             field.name,
             field.multiple
               ? (Array.isArray(value) ? value : []).map((held) =>
-                  toMediaValue(held, field.stores!)
+                  normalizeMediaValue(held, field.stores!)
                 )
-              : toMediaValue(value, field.stores!),
+              : normalizeMediaValue(value, field.stores!),
           ]
         default:
           return [field.name, value ?? ""]

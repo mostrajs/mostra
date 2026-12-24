@@ -1,7 +1,7 @@
-import { getOptionsHook } from "../../../../../admin-extensions/registry"
+import { findOptionsHook } from "../../../../../admin-extensions/registry"
 import { isOptionsHookSource } from "../../../../../lib/field/admin-shared"
 import { ExtensionErrorBoundary } from "../../../../components/manager-form-fields/extension-error-boundary"
-import { labelOptionValues } from "../utils/label-option-values"
+import { formatOptionLabels } from "../utils/format-option-labels"
 import { HookOptionLabels } from "./hook-option-labels"
 import type { DocumentFieldValueProps } from "../types/document-field-value-props"
 
@@ -19,19 +19,23 @@ export const ComboboxValue = ({
   pageValues,
 }: DocumentFieldValueProps) => {
   if (!isOptionsHookSource(field.options)) {
-    return <>{labelOptionValues(value, field.options ?? [])}</>
+    return <>{formatOptionLabels(value, field.options ?? [])}</>
   }
 
   const source = field.options.hook
-  const useOptions = getOptionsHook(source)
-  const stored = labelOptionValues(value, [])
+  const useOptions = findOptionsHook(source)
+  const stored = formatOptionLabels(value, [])
 
   if (!useOptions) {
     return <>{stored}</>
   }
 
   return (
-    <ExtensionErrorBoundary key={source} source={source} fallback={stored}>
+    <ExtensionErrorBoundary
+      key={source}
+      extensionName={source}
+      fallback={stored}
+    >
       <HookOptionLabels
         useOptions={useOptions}
         value={value}

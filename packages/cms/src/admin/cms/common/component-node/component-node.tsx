@@ -1,7 +1,7 @@
 import type { FieldValues, UseFormReturn } from "react-hook-form"
 import {
-  getFieldComponent,
-  getFieldComponentLoader,
+  findFieldComponent,
+  findFieldComponentLoader,
 } from "../../../../admin-extensions/registry"
 import type { Field } from "../../../../lib/field/admin-shared"
 import {
@@ -16,7 +16,7 @@ import { buildFieldConfig } from "../field/utils/build-field-config"
 type ComponentNodeProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>
   /** The form path the node's fields sit under: the document's, or a block's. */
-  name: string
+  basePath: string
   node: LayoutComponentConfig
   /** The fields the node edits, each under the key its component reads it under, in the node's order. */
   fields: KeyedItem<Field>[]
@@ -32,26 +32,26 @@ type ComponentNodeProps<TValues extends FieldValues> = {
  */
 export const ComponentNode = <TValues extends FieldValues>({
   form,
-  name,
+  basePath,
   node,
   fields,
 }: ComponentNodeProps<TValues>) => {
-  const component = {
-    component: getFieldComponent(node.component),
-    loadComponent: getFieldComponentLoader(node.component)?.load,
-    componentSource: node.component,
+  const componentProps = {
+    component: findFieldComponent(node.component),
+    loadComponent: findFieldComponentLoader(node.component)?.load,
+    componentName: node.component,
   }
 
   if (fields.length === 1) {
-    const [{ key, item }] = fields
+    const [{ key, item: field }] = fields
 
     return (
       <ManagerFormField
         form={form}
-        name={name}
-        field={{
-          ...buildFieldConfig(item),
-          ...component,
+        basePath={basePath}
+        config={{
+          ...buildFieldConfig(field),
+          ...componentProps,
           type: ManagerFormFieldType.CUSTOM,
           componentKey: key,
         }}
@@ -62,14 +62,14 @@ export const ComponentNode = <TValues extends FieldValues>({
   return (
     <LayoutComponent
       form={form}
-      name={name}
+      basePath={basePath}
       label={node.label}
       description={node.description}
-      entries={fields.map(({ key, item }) => ({
+      entries={fields.map(({ key, item: field }) => ({
         key,
-        config: buildFieldConfig(item),
+        config: buildFieldConfig(field),
       }))}
-      {...component}
+      {...componentProps}
     />
   )
 }

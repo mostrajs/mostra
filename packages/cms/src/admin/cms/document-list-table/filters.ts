@@ -11,7 +11,7 @@ const filterHelper = createDataTableFilterHelper<DocumentRow>()
 /** What a table's filters are built from. */
 export type DocumentFiltersInput = {
   /** Whether an editor filters the table by status. */
-  status: boolean
+  hasStatusFilter: boolean
   /** The collection's fields. */
   fields: Field[]
   /** The fields the table's `filters` names. */
@@ -26,7 +26,7 @@ export type DocumentFiltersInput = {
  * @returns The filters, rebuilt when the language or the input changes.
  */
 export const useDocumentFilters = ({
-  status,
+  hasStatusFilter,
   fields,
   names,
 }: DocumentFiltersInput): DataTableFilter[] => {
@@ -34,7 +34,7 @@ export const useDocumentFilters = ({
 
   return useMemo(
     () => [
-      ...(status
+      ...(hasStatusFilter
         ? [
             filterHelper.accessor("mostra_status", {
               type: "radio",
@@ -57,6 +57,6 @@ export const useDocumentFilters = ({
         no: t("documents.values.no"),
       }),
     ],
-    [t, status, fields, names]
+    [t, hasStatusFilter, fields, names]
   )
 }

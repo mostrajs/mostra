@@ -14,9 +14,11 @@ export const normalizeDocumentValues = (
   collection: ClientCollection,
   document: Record<string, unknown>
 ): Record<string, unknown> => {
-  const values = mapDocumentBlocks(collection, document, (block, { type }) =>
-    normalizeOwnValues(block, type?.areas ?? [])
+  const mappedDocument = mapDocumentBlocks(
+    collection,
+    document,
+    (block, { type }) => normalizeOwnValues(block, type?.areas ?? [])
   )
 
-  return normalizeOwnValues(values, collection.areas)
+  return normalizeOwnValues(mappedDocument, collection.areas)
 }

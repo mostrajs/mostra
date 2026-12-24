@@ -2,7 +2,7 @@ import { ActionMenu } from "@medusajs/dashboard/components"
 import { Text } from "@medusajs/ui"
 import type { ComponentProps } from "react"
 import { MediaThumbnail } from "../media-thumbnail"
-import { mediaName } from "../utils/media-name"
+import { formatMediaName } from "../utils/format-media-name"
 import type { MediaRecord } from "../types/media-record"
 
 type MediaRowProps = {
@@ -25,7 +25,7 @@ export const MediaRow = ({ media, groups }: MediaRowProps) => (
       weight="plus"
       className="min-w-0 flex-1 truncate"
     >
-      {mediaName(media)}
+      {formatMediaName(media)}
     </Text>
     <ActionMenu groups={groups} />
   </div>

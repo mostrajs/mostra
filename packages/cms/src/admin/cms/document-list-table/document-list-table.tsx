@@ -35,13 +35,13 @@ type DocumentListTableProps = {
   /** The heading's level: `h1` for a page's own table, `h2` for one among cards. */
   headingLevel?: "h1" | "h2"
   /** Whether an editor filters the table by status. */
-  statusFilter?: boolean
+  hasStatusFilter?: boolean
   /** The buttons of the table's header. */
   actions: HeaderAction[]
   /** The path a row opens: its document's page, or a drawer over the page. */
-  rowPath: (id: string) => string
+  buildRowPath: (id: string) => string
   /** The actions of a row's menu; no menu when left out. Memoised by the page. */
-  rowActions?: (document: DocumentRow) => DocumentRowAction[]
+  listRowActions?: (document: DocumentRow) => DocumentRowAction[]
 }
 
 /**
@@ -62,15 +62,15 @@ export const DocumentListTable = ({
   description,
   table = collection.admin.table,
   headingLevel,
-  statusFilter = false,
+  hasStatusFilter = false,
   actions,
-  rowPath,
-  rowActions,
+  buildRowPath,
+  listRowActions,
 }: DocumentListTableProps) => {
   const { t } = useAdminTranslation()
   const size = table?.pageSize ?? pageSize
   const filters = useDocumentFilters({
-    status: statusFilter,
+    hasStatusFilter,
     fields: collection.fields,
     names: table?.filters ?? NO_FILTERS,
   })
@@ -83,7 +83,7 @@ export const DocumentListTable = ({
     collection,
     table,
     data?.documents ?? NO_DOCUMENTS,
-    rowActions
+    listRowActions
   )
 
   if (isError && !data) {
@@ -97,7 +97,7 @@ export const DocumentListTable = ({
         columns={columns}
         filters={filters.length ? filters : undefined}
         getRowId={(document) => document.id}
-        rowHref={(row) => rowPath((row as unknown as { id: string }).id)}
+        rowHref={(row) => buildRowPath((row as unknown as { id: string }).id)}
         rowCount={data?.count ?? 0}
         pageSize={size}
         prefix={prefix}

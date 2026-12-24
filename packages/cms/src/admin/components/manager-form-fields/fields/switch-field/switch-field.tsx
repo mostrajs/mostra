@@ -9,10 +9,10 @@ import type { ManagerFormInputProps } from "../types/input-props"
 export const SwitchField = ({
   config,
   field,
-  ...control
+  ...controlAttributes
 }: ManagerFormInputProps) => (
   <Switch
-    {...control}
+    {...controlAttributes}
     ref={field.ref}
     checked={Boolean(field.value)}
     onCheckedChange={field.onChange}

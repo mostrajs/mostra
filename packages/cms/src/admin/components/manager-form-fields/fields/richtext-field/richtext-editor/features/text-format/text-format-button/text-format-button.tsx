@@ -2,13 +2,13 @@ import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext
 import { FORMAT_TEXT_COMMAND } from "lexical"
 import { useManagerFormFieldsTranslation } from "../../../../../../hooks/use-manager-form-fields-translation"
 import type { EditorItemProps } from "../../../types/editor-item"
-import type { TextFormat } from "../../../types/text-format"
+import type { TextFormatButtonSpec } from "../../../types/text-format"
 import { getTextFormat } from "../../../utils/get-text-format"
 import { ToolbarButton } from "../../../toolbar-button"
 
 type TextFormatButtonProps = EditorItemProps & {
   /** The format it toggles, and how the button shows it. */
-  format: TextFormat
+  formatButton: TextFormatButtonSpec
 }
 
 /**
@@ -17,7 +17,7 @@ type TextFormatButtonProps = EditorItemProps & {
  * @param props - What every editor item gets, and the format; it reads the selection's formats.
  */
 export const TextFormatButton = ({
-  format: { key, labelKey, glyph, glyphClassName, glyphStyle },
+  formatButton: { key, labelKey, glyph, glyphClassName, glyphStyle },
   selection,
   disabled,
 }: TextFormatButtonProps) => {

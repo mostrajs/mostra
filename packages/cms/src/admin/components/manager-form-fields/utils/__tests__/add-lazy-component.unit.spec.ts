@@ -1,4 +1,4 @@
-import { getLazyComponent } from "../get-lazy-component"
+import { addLazyComponent } from "../add-lazy-component"
 import type { CustomFieldLoader } from "../../types/custom-field"
 
 /**
@@ -10,16 +10,16 @@ const buildLoader = (): CustomFieldLoader => async () => ({
   default: () => null,
 })
 
-describe("getLazyComponent", () => {
+describe("addLazyComponent", () => {
   it("gives one lazy component per loader", () => {
     const load = buildLoader()
 
-    expect(getLazyComponent(load)).toBe(getLazyComponent(load))
+    expect(addLazyComponent(load)).toBe(addLazyComponent(load))
   })
 
   it("gives another lazy component for another loader", () => {
-    expect(getLazyComponent(buildLoader())).not.toBe(
-      getLazyComponent(buildLoader())
+    expect(addLazyComponent(buildLoader())).not.toBe(
+      addLazyComponent(buildLoader())
     )
   })
 })

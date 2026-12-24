@@ -5,7 +5,7 @@ import type {
 } from "../../../../../../../../shared/rich-text/types/feature"
 import { WIDEST_FEATURE_PROPS } from "../constants/widest-feature-props"
 import { EDITOR_FEATURES } from "../editor-features"
-import { listFeatureMarkdown } from "./list-feature-markdown"
+import { listFeatureMarkdownTransformers } from "./list-feature-markdown-transformers"
 
 /**
  * Lists the Markdown of every registered feature at its widest options, which the Markdown view writes
@@ -14,12 +14,12 @@ import { listFeatureMarkdown } from "./list-feature-markdown"
  *
  * @returns The transformers, for `$convertToMarkdownString`.
  */
-export const listAllFeatureMarkdown = (): Transformer[] => {
+export const listAllFeatureMarkdownTransformers = (): Transformer[] => {
   const keys = Object.keys(EDITOR_FEATURES) as RichTextFeatureKey[]
   const features = keys.map(
     (key) =>
       ({ key, props: WIDEST_FEATURE_PROPS[key] }) as ResolvedRichTextFeature
   )
 
-  return listFeatureMarkdown({ features })
+  return listFeatureMarkdownTransformers({ features })
 }

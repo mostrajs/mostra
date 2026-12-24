@@ -15,7 +15,7 @@ export type UploadFileCheck =
  * @param maxFileSize - The largest file the source takes, in bytes.
  * @returns Whether the file is accepted, and the reason when it is not.
  */
-export const checkUploadFile = (
+export const validateUploadFile = (
   file: { type: string; size: number },
   accept: string[],
   maxFileSize: number

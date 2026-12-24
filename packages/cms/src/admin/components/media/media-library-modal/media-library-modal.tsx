@@ -37,7 +37,7 @@ const MediaLibraryModalContent = ({
   parts: Parts,
 }: MediaLibraryModalContentProps) => {
   const { t } = useManagerFormFieldsTranslation()
-  const [selected, setSelected] = useState<MediaRecord | null>(null)
+  const [selectedMedia, setSelectedMedia] = useState<MediaRecord | null>(null)
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
@@ -53,7 +53,10 @@ const MediaLibraryModalContent = ({
             </Text>
           </Parts.Description>
         </div>
-        <MediaSelectTable accept={accept} onSelectionChange={setSelected} />
+        <MediaSelectTable
+          accept={accept}
+          onSelectionChange={setSelectedMedia}
+        />
       </Parts.Body>
       <Parts.Footer>
         <div className="flex items-center justify-end gap-x-2">
@@ -64,8 +67,8 @@ const MediaLibraryModalContent = ({
           </Parts.Close>
           <Button
             size="small"
-            disabled={!selected}
-            onClick={() => selected && onSelect(selected)}
+            disabled={!selectedMedia}
+            onClick={() => selectedMedia && onSelect(selectedMedia)}
           >
             {t("media.modal.confirm")}
           </Button>
@@ -108,7 +111,9 @@ export const MediaLibraryModal = ({
    * @param parts - The modal's parts.
    * @returns The content.
    */
-  const content = (parts: typeof FocusModal | typeof StackedFocusModal) => (
+  const renderContent = (
+    parts: typeof FocusModal | typeof StackedFocusModal
+  ) => (
     <MediaLibraryModalContent
       accept={accept}
       onSelect={handleSelect}
@@ -123,7 +128,7 @@ export const MediaLibraryModal = ({
         open={open}
         onOpenChange={onOpenChange}
       >
-        {content(StackedFocusModal)}
+        {renderContent(StackedFocusModal)}
       </StackedModalShell>
     )
   }
@@ -131,7 +136,7 @@ export const MediaLibraryModal = ({
   return (
     <FocusModal open={open} onOpenChange={onOpenChange}>
       <FocusModal.Content aria-describedby={undefined}>
-        {open && content(FocusModal)}
+        {open && renderContent(FocusModal)}
       </FocusModal.Content>
     </FocusModal>
   )

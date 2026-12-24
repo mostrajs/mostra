@@ -7,7 +7,7 @@ import type { ManagerFormFieldType } from "../constants/manager-form-field-type"
 
 export type SelectOption = {
   value: string
-  name: string
+  label: string
 }
 
 export type SelectGroupOption = {
@@ -45,7 +45,7 @@ export type ManagerFormFieldConfig = {
    */
   clearable?: boolean
   /** With `combobox`: the name of the source its options come from, shown when no hook is given. */
-  optionsSource?: string
+  optionsHookName?: string
   /** With `combobox`: several values, as a list, shown as chips. */
   multiple?: boolean
   /** With `combobox` and `multiple`: the most values; no more are offered once it holds them. */
@@ -60,7 +60,7 @@ export type ManagerFormFieldConfig = {
   /** With `custom`: the key the component reads the field under; the field's name when left out. */
   componentKey?: string
   /** With `custom`: the name of the component, shown when none is given and logged when it throws. */
-  componentSource?: string
+  componentName?: string
   /** With `number`. */
   min?: number
   max?: number

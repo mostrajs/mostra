@@ -26,8 +26,8 @@ describe("buildComboboxBinding", () => {
     binding.props.onChange!(undefined)
 
     expect(binding).toMatchObject({
-      chosen: ["sour"],
-      stored: "sour",
+      heldValues: ["sour"],
+      hookValue: "sour",
       props: { value: "sour", allowClear: true },
     })
     expect(onChange).toHaveBeenCalledWith("")
@@ -37,8 +37,8 @@ describe("buildComboboxBinding", () => {
     const { binding } = buildBinding("")
 
     expect(binding).toMatchObject({
-      chosen: [],
-      stored: null,
+      heldValues: [],
+      hookValue: null,
       props: { value: "" },
     })
   })
@@ -48,8 +48,8 @@ describe("buildComboboxBinding", () => {
     binding.props.onChange!(undefined)
 
     expect(binding).toMatchObject({
-      chosen: ["sour"],
-      stored: ["sour"],
+      heldValues: ["sour"],
+      hookValue: ["sour"],
       props: { value: ["sour"], displayMode: "chips" },
     })
     expect(onChange).toHaveBeenCalledWith([])

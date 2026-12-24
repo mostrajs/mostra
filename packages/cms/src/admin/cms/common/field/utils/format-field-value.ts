@@ -49,7 +49,7 @@ export const formatFieldValue = (
   }
 
   if (Array.isArray(value)) {
-    return value.map((item) => String(item)).join(", ")
+    return value.map((element) => String(element)).join(", ")
   }
 
   return String(value)

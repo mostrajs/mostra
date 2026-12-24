@@ -21,14 +21,14 @@ export const useScopedFields = (fields: Field[]): Field[] => {
       : undefined
   )
   const isScoped = scopes.some(Boolean)
-  const required = useWatch({
+  const requiredByField = useWatch({
     control: form.control,
     name: "document",
     disabled: !isScoped,
-    compute: (values) =>
+    compute: (formValues) =>
       scopes.map((scope, index) =>
         scope
-          ? describeScope(collection, scope, values).required
+          ? describeScope(collection, scope, formValues).required
           : fields[index].required
       ),
   })
@@ -38,8 +38,8 @@ export const useScopedFields = (fields: Field[]): Field[] => {
   }
 
   return fields.map((field, index) =>
-    field.required === required[index]
+    field.required === requiredByField[index]
       ? field
-      : { ...field, required: required[index] }
+      : { ...field, required: requiredByField[index] }
   )
 }

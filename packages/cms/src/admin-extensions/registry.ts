@@ -80,7 +80,7 @@ const isPluginName = (name: string): boolean =>
  *
  * @param name - The name the host tried to register.
  */
-const logPluginName = (name: string): void => {
+const reportReservedName = (name: string): void => {
   console.error(
     `${LOG_PREFIX} "${name}" is not registered: names starting with "${ADMIN_REGISTRATION_PREFIX}" belong to the plugin. Register your own under a name of your own.`
   )
@@ -103,7 +103,7 @@ export const defineOptionsHook = (
   useOptions: OptionsHook
 ): void => {
   if (isPluginName(name)) {
-    logPluginName(name)
+    reportReservedName(name)
     return
   }
 
@@ -131,7 +131,7 @@ export const defineBuiltInOptionsHook = (
  * @param name - The name a field's config gives.
  * @returns The hook, or `undefined` when no one registered the name.
  */
-export const getOptionsHook = (name: string): OptionsHook | undefined =>
+export const findOptionsHook = (name: string): OptionsHook | undefined =>
   getStore().optionsHooks.get(name)
 
 /**
@@ -162,7 +162,7 @@ export const defineFieldComponent = (
   component: AnyFieldComponent | FieldComponentLoader
 ): void => {
   if (isPluginName(name)) {
-    logPluginName(name)
+    reportReservedName(name)
     return
   }
 
@@ -183,7 +183,7 @@ export const defineFieldComponent = (
  * @param name - The name a layout node gives.
  * @returns The component, or `undefined` when no one registered the name.
  */
-export const getFieldComponent = (
+export const findFieldComponent = (
   name: string
 ): AnyFieldComponent | undefined => getStore().components.get(name)
 
@@ -193,7 +193,7 @@ export const getFieldComponent = (
  * @param name - The name a layout node gives.
  * @returns The loader, or `undefined` when no one registered the name lazily.
  */
-export const getFieldComponentLoader = (
+export const findFieldComponentLoader = (
   name: string
 ): FieldComponentLoader | undefined => getStore().lazyComponents.get(name)
 
@@ -202,7 +202,7 @@ export const getFieldComponentLoader = (
  *
  * @returns The context every copy of this module shares.
  */
-export const getDocumentContext = (): Context<DocumentSource | null> =>
+export const getDocumentSourceContext = (): Context<DocumentSource | null> =>
   getStore().documentContext
 
 /**

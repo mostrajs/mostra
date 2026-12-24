@@ -17,34 +17,34 @@ import { EditMode } from "../../../../lib/config/admin-shared"
  * **Delete** behind a confirmation.
  *
  * @param collection - The collection the table lists.
- * @param page - The slug of the route whose page shows the table.
- * @param table - The table's key on the page.
+ * @param routeSlug - The slug of the route whose page shows the table.
+ * @param tableKey - The table's key on the page.
  * @returns The path a row opens, and a row's menu for a drawer-edited collection.
  */
-export const useTableRows = (
+export const useTableRowEditing = (
   collection: ClientCollection,
-  page: string | undefined,
-  table: string
+  routeSlug: string | undefined,
+  tableKey: string
 ) => {
   const { t } = useAdminTranslation()
   const navigate = useNavigate()
   const deleteDocument = useDeleteTableDocument(collection.slug)
   const isDrawer = collection.admin.edit === EditMode.DRAWER
 
-  const rowPath = useCallback(
+  const buildRowPath = useCallback(
     (id: string) =>
       isDrawer
-        ? buildTableRowPath(page, table, id)
+        ? buildTableRowPath(routeSlug, tableKey, id)
         : buildPath(collection.admin.route, collection.slug, id),
-    [collection.admin.route, collection.slug, isDrawer, page, table]
+    [collection.admin.route, collection.slug, isDrawer, routeSlug, tableKey]
   )
 
-  const rowActions = useCallback(
+  const listRowActions = useCallback(
     (document: DocumentRow): DocumentRowAction[] => [
       {
         icon: <PencilSquare />,
         label: t("actions.edit"),
-        onClick: () => navigate(rowPath(document.id)),
+        onClick: () => navigate(buildRowPath(document.id)),
       },
       {
         icon: <Trash />,
@@ -52,8 +52,8 @@ export const useTableRows = (
         onClick: () => deleteDocument(document.id),
       },
     ],
-    [deleteDocument, navigate, rowPath, t]
+    [deleteDocument, navigate, buildRowPath, t]
   )
 
-  return { rowPath, rowActions: isDrawer ? rowActions : undefined }
+  return { buildRowPath, listRowActions: isDrawer ? listRowActions : undefined }
 }

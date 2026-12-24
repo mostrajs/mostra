@@ -93,9 +93,13 @@ export const useChangedScopes = (
     sent: Record<string, unknown> = {}
   ) => {
     const answered = buildEditedDocument(document, latest_version?.snapshot)
-    const saved = buildSavedValues(savedValues.current, submitted, sent)
-    const filled = pickFilledSlugs(collection.fields, saved, answered)
-    const newIds = listNewBlockIds(collection, saved, answered)
+    const nextSavedValues = buildSavedValues(
+      savedValues.current,
+      submitted,
+      sent
+    )
+    const filled = pickFilledSlugs(collection.fields, nextSavedValues, answered)
+    const newIds = listNewBlockIds(collection, nextSavedValues, answered)
 
     for (const [name, slug] of Object.entries(filled)) {
       const path = `document.${name}` as const
@@ -109,7 +113,7 @@ export const useChangedScopes = (
     applyNewBlockIds(form, newIds)
 
     savedValues.current = {
-      ...mapDocumentBlocks(collection, saved, (block, { path }) => {
+      ...mapDocumentBlocks(collection, nextSavedValues, (block, { path }) => {
         const added = newIds.find((newId) => newId.path === path)
 
         return added ? { ...block, id: added.id } : block

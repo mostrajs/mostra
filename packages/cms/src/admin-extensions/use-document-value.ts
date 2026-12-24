@@ -1,6 +1,6 @@
 import { useContext, useRef, useSyncExternalStore } from "react"
 import { isSameValue } from "../lib/field/admin-shared"
-import { getDocumentContext } from "./registry"
+import { getDocumentSourceContext } from "./registry"
 import type { DocumentValue } from "./types/document-value"
 
 /**
@@ -18,8 +18,8 @@ import type { DocumentValue } from "./types/document-value"
 export const useDocumentValue = <T>(
   select: (document: DocumentValue) => T
 ): T => {
-  const source = useContext(getDocumentContext())
-  const last = useRef<{ value: T }>()
+  const source = useContext(getDocumentSourceContext())
+  const lastPick = useRef<{ value: T }>()
 
   if (!source) {
     // A browser hook answers no HTTP request, and MedusaError would pull the framework into the Admin.
@@ -34,15 +34,15 @@ export const useDocumentValue = <T>(
    * @returns The pick.
    */
   const getSnapshot = (): T => {
-    const next = select(source.getDocument())
+    const pick = select(source.getDocument())
 
-    if (last.current && isSameValue(last.current.value, next)) {
-      return last.current.value
+    if (lastPick.current && isSameValue(lastPick.current.value, pick)) {
+      return lastPick.current.value
     }
 
-    last.current = { value: next }
+    lastPick.current = { value: pick }
 
-    return next
+    return pick
   }
 
   return useSyncExternalStore(source.subscribe, getSnapshot, getSnapshot)

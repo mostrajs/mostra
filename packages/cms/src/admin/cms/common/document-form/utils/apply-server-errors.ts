@@ -9,15 +9,15 @@ import { isErrorInForm } from "./is-error-in-form"
  *
  * @param form - The document form.
  * @param errors - The server's errors.
- * @param fields - The names of the fields and areas the form shows.
+ * @param shownNames - The names of the fields and areas the form shows.
  */
 export const applyServerErrors = (
   form: UseFormReturn<DocumentFormValues>,
   errors: DocumentError[],
-  fields: string[]
+  shownNames: string[]
 ): void => {
   for (const error of errors) {
-    if (isErrorInForm(error, fields)) {
+    if (isErrorInForm(error, shownNames)) {
       form.setError(`document.${error.path}`, {
         type: "server",
         message: error.message,

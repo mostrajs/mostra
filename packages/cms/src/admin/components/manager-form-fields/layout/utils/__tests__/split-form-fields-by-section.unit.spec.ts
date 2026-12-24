@@ -1,4 +1,4 @@
-import { sectionFormFields } from "../section-form-fields"
+import { splitFormFieldsBySection } from "../split-form-fields-by-section"
 import { ColumnPosition } from "../../../../../../shared/layout/constants/column-position"
 import { LayoutNodeType } from "../../../../../../shared/layout/constants/layout-node-type"
 
@@ -6,17 +6,17 @@ const items = ["title", "slug", "seo_title", "seo_description", "intro"].map(
   (name) => ({ name })
 )
 
-describe("sectionFormFields", () => {
+describe("splitFormFieldsBySection", () => {
   it("keeps the items in no section in their order", () => {
     expect(
-      sectionFormFields(items, [
+      splitFormFieldsBySection(items, [
         { label: "SEO", fields: ["seo_title", "seo_description"] },
       ]).unsectioned
     ).toEqual([{ name: "title" }, { name: "slug" }, { name: "intro" }])
   })
 
   it("lays each section's items out in the section's order, apart by column", () => {
-    const { main, side } = sectionFormFields(items, [
+    const { main, side } = splitFormFieldsBySection(items, [
       { label: "Intro", fields: ["intro"] },
       {
         label: "SEO",
@@ -38,7 +38,7 @@ describe("sectionFormFields", () => {
   })
 
   it("keeps the items of a group and a row out of the unsectioned ones, and prunes them to what the form shows", () => {
-    const { unsectioned, main } = sectionFormFields(items, [
+    const { unsectioned, main } = splitFormFieldsBySection(items, [
       {
         label: "SEO",
         fields: [
@@ -83,7 +83,7 @@ describe("sectionFormFields", () => {
 
   it("leaves out a section whose items the form does not show", () => {
     expect(
-      sectionFormFields(items, [
+      splitFormFieldsBySection(items, [
         { label: "Extra", fields: ["missing"] },
         {
           label: "Empty group",

@@ -12,7 +12,7 @@ export const listPageValues = (
   documents: DocumentRow[],
   name: string
 ): string[] => {
-  const values = documents.flatMap((document) => {
+  const pageValues = documents.flatMap((document) => {
     const value = document[name]
 
     return Array.isArray(value) ? value : [value]
@@ -20,7 +20,7 @@ export const listPageValues = (
 
   return [
     ...new Set(
-      values.filter(
+      pageValues.filter(
         (value): value is string => typeof value === "string" && value !== ""
       )
     ),

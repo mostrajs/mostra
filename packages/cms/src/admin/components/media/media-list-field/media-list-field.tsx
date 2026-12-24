@@ -17,7 +17,7 @@ export type MediaListFieldProps = {
   /** The largest file the media source takes, in bytes. */
   maxFileSize: number
   /** Keeps a chosen file until the form's save uploads it, and answers the record that previews it. */
-  holdFile: (file: File) => MediaRecord
+  addPendingFile: (file: File) => MediaRecord
   /** The most files the field holds; no limit when left out. */
   max?: number
   /** Whether the source can be searched; without it the field offers upload only. */
@@ -43,7 +43,7 @@ export const MediaListField = ({
   onChange,
   accept,
   maxFileSize,
-  holdFile,
+  addPendingFile,
   max,
   searchable,
   stackedModalId,
@@ -51,7 +51,7 @@ export const MediaListField = ({
 }: MediaListFieldProps) => {
   const { t } = useManagerFormFieldsTranslation()
   const [libraryOpen, setLibraryOpen] = useState(false)
-  const full = max !== undefined && value.length >= max
+  const isFull = max !== undefined && value.length >= max
 
   /**
    * Adds a file at the end of the list.
@@ -67,14 +67,14 @@ export const MediaListField = ({
    * @param to - Its new place.
    */
   const move = (from: number, to: number) => {
-    const next = [...value]
-    const [moved] = next.splice(from, 1)
-    next.splice(to, 0, moved)
-    onChange(next)
+    const reorderedMedia = [...value]
+    const [moved] = reorderedMedia.splice(from, 1)
+    reorderedMedia.splice(to, 0, moved)
+    onChange(reorderedMedia)
   }
 
   const { handleChosen } = useMediaFileCheck(accept, maxFileSize, (file) =>
-    add(holdFile(file))
+    add(addPendingFile(file))
   )
 
   return (
@@ -114,7 +114,7 @@ export const MediaListField = ({
           ]}
         />
       ))}
-      {full ? (
+      {isFull ? (
         <Text size="small" leading="compact" className="text-ui-fg-subtle">
           {t("media.picker.full", { count: max })}
         </Text>

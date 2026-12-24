@@ -12,7 +12,7 @@ import type { MediaRecord } from "../types/media-record"
 type UsePendingMediaUploadInput<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>
   /** The form path the uploaded values sit under, such as `document`. */
-  name: string
+  basePath: string
   /** The form's media store, which holds the chosen files. */
   records: MediaRecordStore
   /** Uploads one file to the form's media source and answers its record. */
@@ -29,7 +29,7 @@ type UsePendingMediaUploadInput<TValues extends FieldValues> = {
  */
 export const usePendingMediaUpload = <TValues extends FieldValues>({
   form,
-  name,
+  basePath,
   records,
   upload,
 }: UsePendingMediaUploadInput<TValues>) => {
@@ -42,7 +42,7 @@ export const usePendingMediaUpload = <TValues extends FieldValues>({
    * @returns The record's `id` or `url`, as the field stores.
    */
   const uploadValue = async (value: string): Promise<string> => {
-    const { file, store } = records.getPending(value)!
+    const { file, store } = records.findPending(value)!
     const media = await upload(file)
 
     records.add(media)
@@ -54,30 +54,30 @@ export const usePendingMediaUpload = <TValues extends FieldValues>({
   /**
    * Uploads the chosen files among the values under the form path.
    *
-   * @param values - The values, as the form holds them.
+   * @param documentValues - The values, as the form holds them.
    * @returns The values to send, or `undefined` when a file failed.
    */
   const uploadPending = async (
-    values: Record<string, unknown>
+    documentValues: Record<string, unknown>
   ): Promise<Record<string, unknown> | undefined> => {
-    const result = await uploadPendingMedia(values, uploadValue)
+    const mediaUpload = await uploadPendingMedia(documentValues, uploadValue)
 
-    for (const { path, value } of result.uploaded) {
+    for (const { path, value } of mediaUpload.uploaded) {
       form.setValue(
-        `${name}.${path}` as FieldPath<TValues>,
+        `${basePath}.${path}` as FieldPath<TValues>,
         value as PathValue<TValues, FieldPath<TValues>>,
         { shouldDirty: true }
       )
     }
 
-    for (const path of result.failed) {
-      form.setError(`${name}.${path}` as FieldPath<TValues>, {
+    for (const path of mediaUpload.failed) {
+      form.setError(`${basePath}.${path}` as FieldPath<TValues>, {
         type: "upload",
         message: t("media.picker.uploadFailed"),
       })
     }
 
-    return result.failed.length ? undefined : result.values
+    return mediaUpload.failed.length ? undefined : mediaUpload.documentValues
   }
 
   return { uploadPending }

@@ -4,7 +4,7 @@ import { useParams } from "react-router-dom"
 import { DocumentDrawerRouteForm } from "../../../../../../../cms/document-drawer-form"
 import { useFreshRead } from "../../../../../../../cms/common/hooks/use-fresh-read"
 import { buildPath } from "../../../../../../../cms/common/route/utils/build-path"
-import { findPageTable } from "../../../../../../../cms/common/route/utils/find-page-table"
+import { findTableCollectionSlug } from "../../../../../../../cms/common/route/utils/find-table-collection-slug"
 import { useDocument } from "../../../../../../../hooks/api/documents/documents"
 import { useCollection } from "../../../../../../../hooks/use-collection"
 import { useRoute } from "../../../../../../../hooks/use-route"
@@ -23,29 +23,41 @@ import { EditMode } from "../../../../../../../../lib/config/admin-shared"
 const TableDocumentEditPage = () => {
   const { slug, table: key, id } = useParams()
   const { t } = useAdminTranslation()
-  const route = useRoute(slug!)
-  const tableSlug =
-    route.data && findPageTable(route.data.route, route.data.collections, key!)
-  const table = useCollection(tableSlug ?? "")
-  const document = useDocument(tableSlug ?? "", id!, {
-    enabled: Boolean(tableSlug),
+  const routeQuery = useRoute(slug!)
+  const collectionSlug =
+    routeQuery.data &&
+    findTableCollectionSlug(
+      routeQuery.data.route,
+      routeQuery.data.collections,
+      key!
+    )
+  const collectionQuery = useCollection(collectionSlug ?? "")
+  const documentQuery = useDocument(collectionSlug ?? "", id!, {
+    enabled: Boolean(collectionSlug),
   })
-  const read = useFreshRead(id, document.data, document.isFetchedAfterMount)
+  const read = useFreshRead(
+    id,
+    documentQuery.data,
+    documentQuery.isFetchedAfterMount
+  )
 
-  if (route.isError) {
-    throw route.error
+  if (routeQuery.isError) {
+    throw routeQuery.error
   }
 
-  if (document.isError && !read) {
-    throw document.error
+  if (documentQuery.isError && !read) {
+    throw documentQuery.error
   }
 
-  if (route.isSuccess && !tableSlug) {
+  if (routeQuery.isSuccess && !collectionSlug) {
     throw new Error(`"${slug}" shows no table under "${key}"`)
   }
 
-  if (table.data && table.data.admin.edit !== EditMode.DRAWER) {
-    throw new Error(`"${tableSlug}" is not edited in a drawer`)
+  if (
+    collectionQuery.data &&
+    collectionQuery.data.admin.edit !== EditMode.DRAWER
+  ) {
+    throw new Error(`"${collectionSlug}" is not edited in a drawer`)
   }
 
   return (
@@ -53,14 +65,16 @@ const TableDocumentEditPage = () => {
       <RouteDrawer.Header>
         <RouteDrawer.Title asChild>
           <Heading>
-            {table.data &&
-              t("documents.edit.title", { label: table.data.labels.singular })}
+            {collectionQuery.data &&
+              t("documents.edit.title", {
+                label: collectionQuery.data.labels.singular,
+              })}
           </Heading>
         </RouteDrawer.Title>
       </RouteDrawer.Header>
-      {table.data && read && (
+      {collectionQuery.data && read && (
         <DocumentDrawerRouteForm
-          collection={table.data}
+          collection={collectionQuery.data}
           document={read.document}
           successPath={buildPath(slug)}
         />

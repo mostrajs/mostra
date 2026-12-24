@@ -89,7 +89,7 @@ describe("buildFieldConfig", () => {
     ).toBe(ManagerFormFieldType.CHIP_INPUT)
   })
 
-  it("gives a select its options as the select names them", () => {
+  it("gives a select its options with their labels", () => {
     expect(
       buildFieldConfig(
         buildField({
@@ -97,7 +97,7 @@ describe("buildFieldConfig", () => {
           options: [{ value: "left", label: "Left" }],
         })
       ).options
-    ).toEqual([{ value: "left", name: "Left" }])
+    ).toEqual([{ value: "left", label: "Left" }])
   })
 
   it("passes whether the editor can empty the field", () => {
@@ -122,7 +122,7 @@ describe("buildFieldConfig", () => {
     ).toMatchObject({
       type: ManagerFormFieldType.COMBOBOX,
       options: undefined,
-      optionsSource: "products",
+      optionsHookName: "products",
       optionsHook: useProducts,
     })
   })
@@ -134,7 +134,7 @@ describe("buildFieldConfig", () => {
 
     expect(config).toMatchObject({
       type: ManagerFormFieldType.COMBOBOX,
-      optionsSource: "products",
+      optionsHookName: "products",
     })
     expect(config.optionsHook).toBeUndefined()
   })
@@ -149,9 +149,9 @@ describe("buildFieldConfig", () => {
 
     expect(config).toMatchObject({
       type: ManagerFormFieldType.COMBOBOX,
-      options: [{ value: "left", name: "Left" }],
+      options: [{ value: "left", label: "Left" }],
     })
-    expect(config.optionsSource).toBeUndefined()
+    expect(config.optionsHookName).toBeUndefined()
     expect(config.optionsHook).toBeUndefined()
   })
 
@@ -198,7 +198,7 @@ describe("buildFieldConfig", () => {
       )
     ).toMatchObject({
       type: ManagerFormFieldType.COMBOBOX,
-      optionsSource: "tags",
+      optionsHookName: "tags",
       multiple: true,
     })
   })

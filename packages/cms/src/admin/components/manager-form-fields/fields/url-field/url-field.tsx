@@ -10,10 +10,10 @@ import type { ManagerFormInputProps } from "../types/input-props"
 export const UrlField = ({
   config,
   field,
-  ...control
+  ...controlAttributes
 }: ManagerFormInputProps) => (
   <Input
-    {...control}
+    {...controlAttributes}
     ref={field.ref}
     type="text"
     inputMode="url"

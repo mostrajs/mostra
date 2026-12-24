@@ -1,10 +1,12 @@
-import { mediaName } from "../media-name"
+import { formatMediaName } from "../format-media-name"
 
-describe("mediaName", () => {
+describe("formatMediaName", () => {
   it("shows the file name, or without one the URL's last segment", () => {
-    expect(mediaName({ filename: "photo.png", url: "/x" })).toBe("photo.png")
+    expect(formatMediaName({ filename: "photo.png", url: "/x" })).toBe(
+      "photo.png"
+    )
     expect(
-      mediaName({ url: "http://localhost/static/my%20photo.png?v=1" })
+      formatMediaName({ url: "http://localhost/static/my%20photo.png?v=1" })
     ).toBe("my photo.png")
   })
 })

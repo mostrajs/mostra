@@ -47,11 +47,11 @@ const HistoryItem = ({
     [user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
     user?.email ||
     version.created_by
-  const change =
+  const changeLabel =
     version.change_type === DocumentUpdateAction.RESTORE
       ? t("documents.history.restored", { version: version.restored_from })
       : t(`documents.history.${version.change_type}`)
-  const fields = version.changed_fields
+  const changedFieldLabels = version.changed_fields
     .map(
       (name) =>
         collection.fields.find((field) => field.name === name)?.label ?? name
@@ -71,7 +71,7 @@ const HistoryItem = ({
         <Text size="small" leading="compact" weight="plus">
           {t("documents.history.label", {
             version: version.version,
-            change,
+            change: changeLabel,
           })}
         </Text>
         {version.latest && (
@@ -80,9 +80,9 @@ const HistoryItem = ({
           </Badge>
         )}
       </div>
-      {fields && (
+      {changedFieldLabels && (
         <Text size="small" leading="compact" className="text-ui-fg-subtle">
-          {fields}
+          {changedFieldLabels}
         </Text>
       )}
       <Text size="xsmall" leading="compact" className="text-ui-fg-muted">

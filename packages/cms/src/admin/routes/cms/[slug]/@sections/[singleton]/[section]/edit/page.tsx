@@ -20,7 +20,7 @@ import { EditMode } from "../../../../../../../../lib/config/admin-shared"
  */
 const SingletonSectionEditPage = () => {
   const { slug, singleton, section: key } = useParams()
-  const { collection, section, sections, isMissing } = useSingletonSection({
+  const { collection, section, sectionKeys, isMissing } = useSingletonSection({
     route: slug!,
     singleton,
     section: key!,
@@ -53,7 +53,7 @@ const SingletonSectionEditPage = () => {
       {collection && section && document !== undefined && (
         <DocumentDrawerRouteForm
           collection={collection}
-          sections={sections}
+          sectionKeys={sectionKeys}
           document={document}
           successPath={buildPath(slug)}
         />

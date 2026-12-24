@@ -1,10 +1,10 @@
-import { collectLayoutNames } from "../collect-layout-names"
+import { listLayoutNames } from "../list-layout-names"
 import { LayoutNodeType } from "../../../../../../shared/layout/constants/layout-node-type"
 
-describe("collectLayoutNames", () => {
+describe("listLayoutNames", () => {
   it("lists the names through groups and rows in the order shown", () => {
     expect(
-      collectLayoutNames([
+      listLayoutNames([
         "title",
         {
           type: LayoutNodeType.GROUP,
@@ -21,7 +21,7 @@ describe("collectLayoutNames", () => {
 
   it("lists the names through tabs and collapsibles in the order shown", () => {
     expect(
-      collectLayoutNames([
+      listLayoutNames([
         {
           type: LayoutNodeType.TABS,
           tabs: [
@@ -48,7 +48,7 @@ describe("collectLayoutNames", () => {
 
   it("lists a component node's names, listed or mapped to keys", () => {
     expect(
-      collectLayoutNames([
+      listLayoutNames([
         {
           type: LayoutNodeType.COMPONENT,
           component: "pair",

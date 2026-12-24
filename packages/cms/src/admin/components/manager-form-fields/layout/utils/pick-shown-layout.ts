@@ -10,7 +10,7 @@ import { LayoutNodeType } from "../../../../../shared/layout/constants/layout-no
  * @param isShown - Whether the form shows the item of a name.
  * @returns The layout without the names the form does not show and the nodes and tabs left empty.
  */
-export const pruneLayoutToShown = (
+export const pickShownLayout = (
   items: LayoutItemConfig[],
   isShown: (name: string) => boolean
 ): LayoutItemConfig[] =>
@@ -29,7 +29,7 @@ export const pruneLayoutToShown = (
     // Pruning only removes items, so a node or a tab keeps no item its type does not take.
     if (item.type === LayoutNodeType.TABS) {
       const tabs = item.tabs.flatMap((tab) => {
-        const fields = pruneLayoutToShown(tab.fields, isShown)
+        const fields = pickShownLayout(tab.fields, isShown)
 
         return fields.length ? [{ ...tab, fields } as LayoutTabConfig] : []
       })
@@ -37,7 +37,7 @@ export const pruneLayoutToShown = (
       return tabs.length ? [{ ...item, tabs }] : []
     }
 
-    const fields = pruneLayoutToShown(item.fields, isShown)
+    const fields = pickShownLayout(item.fields, isShown)
 
     return fields.length ? [{ ...item, fields } as LayoutItemConfig] : []
   })

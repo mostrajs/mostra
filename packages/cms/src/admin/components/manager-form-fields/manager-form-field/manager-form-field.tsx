@@ -33,8 +33,8 @@ import { FieldRequired } from "../../../../shared/field/constants/field-required
 export type ManagerFormFieldProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>
   /** The form path the field sits under; the field's own name follows it. */
-  name: string
-  field: ManagerFormFieldConfig
+  basePath: string
+  config: ManagerFormFieldConfig
 }
 
 /** The input of each field type, one file each in `fields/`. */
@@ -86,8 +86,8 @@ const TOGGLE_TYPES: ManagerFormFieldType[] = [
  */
 export const ManagerFormField = <TValues extends FieldValues>({
   form,
-  name,
-  field: fieldConfig,
+  basePath,
+  config: fieldConfig,
 }: ManagerFormFieldProps<TValues>) => {
   const { t } = useManagerFormFieldsTranslation()
   const isLocked = useFormLock()
@@ -96,7 +96,7 @@ export const ManagerFormField = <TValues extends FieldValues>({
   const placeholderSource = useWatch({
     control: form.control,
     // The path is built from the field's name at runtime, so its type is only a form path.
-    name: `${name}.${fieldConfig.placeholderFrom}` as FieldPath<TValues>,
+    name: `${basePath}.${fieldConfig.placeholderFrom}` as FieldPath<TValues>,
     disabled: !ownsInput || !fieldConfig.placeholderFrom,
   })
   const config = {
@@ -110,7 +110,7 @@ export const ManagerFormField = <TValues extends FieldValues>({
     <Form.Field
       control={form.control}
       // The path is built from the field's name at runtime, so its type is only a form path.
-      name={`${name}.${config.name}` as FieldPath<TValues>}
+      name={`${basePath}.${config.name}` as FieldPath<TValues>}
       render={({ field }) =>
         TOGGLE_TYPES.includes(config.type) ? (
           <Form.Item>
@@ -158,7 +158,7 @@ export const ManagerFormField = <TValues extends FieldValues>({
             {ownsInput && config.recommendedLength && (
               <LengthCounter
                 value={field.value}
-                recommended={config.recommendedLength}
+                recommendedLength={config.recommendedLength}
               />
             )}
             <Form.ErrorMessage />

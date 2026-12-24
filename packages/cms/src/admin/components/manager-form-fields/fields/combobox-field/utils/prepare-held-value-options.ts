@@ -1,26 +1,29 @@
-import type { ComboboxOption } from "./limit-options"
+import type { ComboboxOption } from "./prepare-limited-options"
 
 /**
  * Keeps a combobox showing what it holds: every held value no option has is put first as an option of
  * its own, so the input is not empty over a value the form still holds, and the editor can remove it.
  *
  * @param options - The combobox's options.
- * @param stored - The values it holds.
- * @param labelOf - Builds the label of a value no option has. The value itself when left out.
+ * @param heldValues - The values it holds.
+ * @param formatMissingLabel - Builds the label of a value no option has. The value itself when left out.
  * @returns The options, with the missing values first; the same list when none is missing.
  */
-export const withStoredOptions = (
+export const prepareHeldValueOptions = (
   options: ComboboxOption[],
-  stored: string[],
-  labelOf: (value: string) => string = (value) => value
+  heldValues: string[],
+  formatMissingLabel: (value: string) => string = (value) => value
 ): ComboboxOption[] => {
-  const missing = stored.filter(
+  const missingValues = heldValues.filter(
     (value) => !options.some((option) => option.value === value)
   )
 
-  return missing.length
+  return missingValues.length
     ? [
-        ...missing.map((value) => ({ value, label: labelOf(value) })),
+        ...missingValues.map((value) => ({
+          value,
+          label: formatMissingLabel(value),
+        })),
         ...options,
       ]
     : options

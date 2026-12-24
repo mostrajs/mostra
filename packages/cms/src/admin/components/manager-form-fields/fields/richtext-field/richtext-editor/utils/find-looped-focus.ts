@@ -8,11 +8,11 @@
  * @param backwards - Whether Shift is held, which moves the focus backwards.
  * @returns The element to focus instead of the next one, or `undefined` when Tab can move on its own.
  */
-export const findLoopedFocus = <Element>(
-  focusables: Element[],
-  active: Element | null,
+export const findLoopedFocus = <TElement>(
+  focusables: TElement[],
+  active: TElement | null,
   backwards: boolean
-): Element | undefined => {
+): TElement | undefined => {
   if (focusables.length === 0) {
     return undefined
   }

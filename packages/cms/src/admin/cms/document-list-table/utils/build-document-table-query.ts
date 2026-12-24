@@ -16,13 +16,13 @@ export type DocumentTableParams = {
 }
 
 /**
- * Reads the values an editor picked in one field's filter, as `DataTable` keeps them: a select's as a
+ * Parses the values an editor picked in one field's filter, as `DataTable` keeps them: a select's as a
  * JSON list of texts, a boolean's as the text `true` or `false`.
  *
  * @param raw - The value in the URL.
  * @returns The values for the list's `filters`, or `undefined` when none can be read.
  */
-const readPickedValues = (raw: string): string[] | boolean | undefined => {
+const parsePickedValues = (raw: string): string[] | boolean | undefined => {
   if (raw === "true" || raw === "false") {
     return raw === "true"
   }
@@ -50,13 +50,13 @@ const readPickedValues = (raw: string): string[] | boolean | undefined => {
 const buildTableFilters = (
   picked: Record<string, string | undefined> = {}
 ): AdminDocumentsQuery["filters"] => {
-  const entries = Object.entries(picked).flatMap(([name, raw]) => {
-    const values = raw === undefined ? undefined : readPickedValues(raw)
+  const pickedFilters = Object.entries(picked).flatMap(([name, raw]) => {
+    const pickedValues = raw === undefined ? undefined : parsePickedValues(raw)
 
-    return values === undefined ? [] : [[name, values] as const]
+    return pickedValues === undefined ? [] : [[name, pickedValues] as const]
   })
 
-  return entries.length ? Object.fromEntries(entries) : undefined
+  return pickedFilters.length ? Object.fromEntries(pickedFilters) : undefined
 }
 
 /**

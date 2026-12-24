@@ -1,5 +1,5 @@
 import type { RegistryRoute } from "../../../../../../lib/registry/admin-shared/types/route"
-import { findPageTable } from "../find-page-table"
+import { findTableCollectionSlug } from "../find-table-collection-slug"
 
 /**
  * Builds a route as far as the util reads it.
@@ -19,15 +19,17 @@ const collections = [
   { slug: "site_settings", singleton: true },
 ]
 
-describe("findPageTable", () => {
+describe("findTableCollectionSlug", () => {
   it("finds a list on the route by its entry's key", () => {
     const route = buildRoute([
       ["post_tag", "post_tag"],
       ["post", "articles"],
     ])
 
-    expect(findPageTable(route, collections, "post_tag")).toBe("post_tag")
-    expect(findPageTable(route, collections, "articles")).toBe("post")
+    expect(findTableCollectionSlug(route, collections, "post_tag")).toBe(
+      "post_tag"
+    )
+    expect(findTableCollectionSlug(route, collections, "articles")).toBe("post")
   })
 
   it("finds nothing for a key the page has no table under, a singleton's and a list's slug under another key included", () => {
@@ -36,8 +38,10 @@ describe("findPageTable", () => {
       ["post", "articles"],
     ])
 
-    expect(findPageTable(route, collections, "site_settings")).toBeUndefined()
-    expect(findPageTable(route, collections, "post")).toBeUndefined()
-    expect(findPageTable(route, collections, "nope")).toBeUndefined()
+    expect(
+      findTableCollectionSlug(route, collections, "site_settings")
+    ).toBeUndefined()
+    expect(findTableCollectionSlug(route, collections, "post")).toBeUndefined()
+    expect(findTableCollectionSlug(route, collections, "nope")).toBeUndefined()
   })
 })

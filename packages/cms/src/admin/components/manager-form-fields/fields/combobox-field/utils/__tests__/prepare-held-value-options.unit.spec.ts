@@ -1,5 +1,5 @@
-import type { ComboboxOption } from "../limit-options"
-import { withStoredOptions } from "../with-stored-options"
+import type { ComboboxOption } from "../prepare-limited-options"
+import { prepareHeldValueOptions } from "../prepare-held-value-options"
 
 const OPTIONS: ComboboxOption[] = [
   { value: "a", label: "A" },
@@ -14,29 +14,30 @@ const OPTIONS: ComboboxOption[] = [
  */
 const formatUnknownLabel = (value: string) => `Unknown value: ${value}`
 
-describe("withStoredOptions", () => {
+describe("prepareHeldValueOptions", () => {
   it("puts a held value no option has first, with its built label", () => {
-    expect(withStoredOptions(OPTIONS, ["x"], formatUnknownLabel)).toEqual([
-      { value: "x", label: "Unknown value: x" },
-      ...OPTIONS,
-    ])
+    expect(prepareHeldValueOptions(OPTIONS, ["x"], formatUnknownLabel)).toEqual(
+      [{ value: "x", label: "Unknown value: x" }, ...OPTIONS]
+    )
   })
 
   it("adds only the held values that are missing, in their order", () => {
     expect(
-      withStoredOptions(OPTIONS, ["y", "a", "x"], formatUnknownLabel).map(
+      prepareHeldValueOptions(OPTIONS, ["y", "a", "x"], formatUnknownLabel).map(
         ({ value }) => value
       )
     ).toEqual(["y", "x", "a", "b"])
   })
 
   it("returns the same options when every held value has one", () => {
-    expect(withStoredOptions(OPTIONS, ["a", "b"], formatUnknownLabel)).toBe(
-      OPTIONS
-    )
+    expect(
+      prepareHeldValueOptions(OPTIONS, ["a", "b"], formatUnknownLabel)
+    ).toBe(OPTIONS)
   })
 
   it("returns the same options when nothing is held", () => {
-    expect(withStoredOptions(OPTIONS, [], formatUnknownLabel)).toBe(OPTIONS)
+    expect(prepareHeldValueOptions(OPTIONS, [], formatUnknownLabel)).toBe(
+      OPTIONS
+    )
   })
 })

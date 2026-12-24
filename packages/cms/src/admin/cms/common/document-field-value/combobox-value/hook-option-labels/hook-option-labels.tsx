@@ -1,4 +1,4 @@
-import { labelOptionValues } from "../../utils/label-option-values"
+import { formatOptionLabels } from "../../utils/format-option-labels"
 import type { OptionsHook } from "../../../../../../admin-extensions/types/options-hook"
 
 type HookOptionLabelsProps = {
@@ -33,5 +33,5 @@ export const HookOptionLabels = ({
           : null,
   })
 
-  return <>{labelOptionValues(value, options)}</>
+  return <>{formatOptionLabels(value, options)}</>
 }

@@ -5,7 +5,7 @@ import { useFormLock } from "../../hooks/use-form-lock"
 import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fields-translation"
 import { ExtensionErrorBoundary } from "../../extension-error-boundary"
 import { formatStoredValue } from "../../utils/format-stored-value"
-import { getLazyComponent } from "../../utils/get-lazy-component"
+import { addLazyComponent } from "../../utils/add-lazy-component"
 import {
   buildComponentProps,
   type ComponentFieldBinding,
@@ -22,7 +22,7 @@ import type { LayoutComponentEntry } from "./types/layout-component-entry"
 type LayoutComponentProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>
   /** The form path the items sit under; each item's own name follows it. */
-  name: string
+  basePath: string
   /** A header over the component, drawn as a group's; none when left out. */
   label?: string
   description?: string
@@ -34,11 +34,11 @@ type LayoutComponentProps<TValues extends FieldValues> = {
   /** The loader of the component, imported when the node is first shown. */
   loadComponent?: CustomFieldLoader
   /** The component's name, shown when none is given and logged when it throws. */
-  componentSource: string
+  componentName: string
 }
 
 type UnavailableEntriesProps = {
-  bound: ComponentFieldBinding[]
+  boundEntries: ComponentFieldBinding[]
   /** Why the component cannot draw its items. */
   message: string
 }
@@ -49,15 +49,18 @@ type UnavailableEntriesProps = {
  *
  * @param props - The bound entries and the reason.
  */
-const UnavailableEntries = ({ bound, message }: UnavailableEntriesProps) => (
+const UnavailableEntries = ({
+  boundEntries,
+  message,
+}: UnavailableEntriesProps) => (
   <LayoutItems>
-    {bound.map(({ key, config, field, control }) => (
+    {boundEntries.map(({ key, config, field, controlAttributes }) => (
       <div key={key} className="flex flex-col gap-y-2">
-        <Label size="small" weight="plus" htmlFor={control.id}>
+        <Label size="small" weight="plus" htmlFor={controlAttributes.id}>
           {config.label}
         </Label>
         <Input
-          id={control.id}
+          id={controlAttributes.id}
           ref={field.ref}
           name={field.name}
           value={formatStoredValue(field.value)}
@@ -83,53 +86,56 @@ const UnavailableEntries = ({ bound, message }: UnavailableEntriesProps) => (
  */
 export const LayoutComponent = <TValues extends FieldValues>({
   form,
-  name,
+  basePath,
   label,
   description,
   entries,
   component,
   loadComponent,
-  componentSource,
+  componentName,
 }: LayoutComponentProps<TValues>) => {
   const { t } = useManagerFormFieldsTranslation()
   const isLocked = useFormLock()
   const NodeComponent =
-    component ?? (loadComponent && getLazyComponent(loadComponent))
+    component ?? (loadComponent && addLazyComponent(loadComponent))
 
   const content = (
     <BoundEntries
       form={form}
-      name={name}
+      basePath={basePath}
       entries={entries}
-      bound={[]}
-      render={(bound) =>
+      boundEntries={[]}
+      render={(boundEntries) =>
         NodeComponent ? (
           <ExtensionErrorBoundary
-            key={componentSource}
-            source={componentSource}
+            key={componentName}
+            extensionName={componentName}
             fallback={
-              <UnavailableEntries bound={bound} message={t("custom.failed")} />
+              <UnavailableEntries
+                boundEntries={boundEntries}
+                message={t("custom.failed")}
+              />
             }
           >
             <Suspense
               fallback={
                 <UnavailableEntries
-                  bound={bound}
+                  boundEntries={boundEntries}
                   message={t("custom.loading")}
                 />
               }
             >
               <NodeComponent
-                {...buildComponentProps(bound)}
+                {...buildComponentProps(boundEntries)}
                 {...(isLocked && { disabled: true })}
               />
             </Suspense>
           </ExtensionErrorBoundary>
         ) : (
           <UnavailableEntries
-            bound={bound}
+            boundEntries={boundEntries}
             message={t("custom.unavailable", {
-              name: componentSource,
+              name: componentName,
             })}
           />
         )

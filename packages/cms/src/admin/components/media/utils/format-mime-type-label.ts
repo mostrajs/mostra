@@ -16,7 +16,7 @@ const MIME_LABELS: Record<string, string> = {
  * @returns Its label, e.g. `JPG`; a `type/*` shows as written, and another unknown type shows its
  * subtype in capitals.
  */
-export const mimeTypeLabel = (mimeType: string): string =>
+export const formatMimeTypeLabel = (mimeType: string): string =>
   MIME_LABELS[mimeType] ??
   (mimeType.endsWith("/*")
     ? mimeType
@@ -28,5 +28,5 @@ export const mimeTypeLabel = (mimeType: string): string =>
  * @param mimeTypes - The accepted MIME types.
  * @returns The labels joined with commas, e.g. `JPG, PNG, WebP`.
  */
-export const mimeTypesLabel = (mimeTypes: string[]): string =>
-  mimeTypes.map(mimeTypeLabel).join(", ")
+export const formatMimeTypeLabels = (mimeTypes: string[]): string =>
+  mimeTypes.map(formatMimeTypeLabel).join(", ")

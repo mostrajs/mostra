@@ -6,21 +6,23 @@ export type ComboboxOption = {
 }
 
 /**
- * Stops a combobox of several values from offering more once it holds its most: every option not chosen
+ * Stops a combobox of several values from offering more once it holds its most: every option not held
  * is disabled, so the editor can only remove one first.
  *
  * @param options - The combobox's options.
- * @param chosen - The values it holds.
+ * @param heldValues - The values it holds.
  * @param maxItems - The most values it holds; no limit when left out.
- * @returns The options, the ones not chosen disabled when `chosen` holds `maxItems`.
+ * @returns The options, the ones not held disabled when `heldValues` holds `maxItems`.
  */
-export const limitOptions = (
+export const prepareLimitedOptions = (
   options: ComboboxOption[],
-  chosen: string[],
+  heldValues: string[],
   maxItems: number | undefined
 ): ComboboxOption[] =>
-  maxItems === undefined || chosen.length < maxItems
+  maxItems === undefined || heldValues.length < maxItems
     ? options
     : options.map((option) =>
-        chosen.includes(option.value) ? option : { ...option, disabled: true }
+        heldValues.includes(option.value)
+          ? option
+          : { ...option, disabled: true }
       )

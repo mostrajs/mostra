@@ -23,7 +23,7 @@ const $createBlock = (type: RichTextBlockType) => {
  *
  * @param type - The block type to set.
  */
-export const $setBlockType = (type: RichTextBlockType): void => {
+export const $applyBlockType = (type: RichTextBlockType): void => {
   const selection = $getSelection()
 
   if ($isRangeSelection(selection)) {

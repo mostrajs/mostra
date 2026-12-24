@@ -1,6 +1,6 @@
 import type { ManagerFormFieldConfig } from "../../../../components/manager-form-fields"
 import { ManagerFormFieldType } from "../../../../components/manager-form-fields/constants/manager-form-field-type"
-import { getOptionsHook } from "../../../../../admin-extensions/registry"
+import { findOptionsHook } from "../../../../../admin-extensions/registry"
 import {
   isOptionsHookSource,
   type Field,
@@ -61,18 +61,18 @@ export const buildFieldConfig = (field: Field): ManagerFormFieldConfig => {
   const { options } = field
   const hookSource = isOptionsHookSource(options) ? options : undefined
   const listedOptions = isOptionsHookSource(options) ? undefined : options
-  const common = {
+  const sharedConfig = {
     name: field.name,
     label: field.label,
     description: field.description,
     required: field.required,
-    options: listedOptions?.map(({ value, label }) => ({ value, name: label })),
+    options: listedOptions,
     clearable: field.clearable,
     ...(isMultipleChoice(field) && { multiple: true, maxItems: field.max }),
   }
 
   return {
-    ...common,
+    ...sharedConfig,
     type: field.multiline
       ? ManagerFormFieldType.TEXTAREA
       : hookSource
@@ -81,8 +81,8 @@ export const buildFieldConfig = (field: Field): ManagerFormFieldConfig => {
     placeholderFrom: field.placeholderFrom,
     recommendedLength: field.recommendedLength,
     ...(hookSource && {
-      optionsSource: hookSource.hook,
-      optionsHook: getOptionsHook(hookSource.hook),
+      optionsHookName: hookSource.hook,
+      optionsHook: findOptionsHook(hookSource.hook),
     }),
     media:
       field.kind === FieldType.MEDIA

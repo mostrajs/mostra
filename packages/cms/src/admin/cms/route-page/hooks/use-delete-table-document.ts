@@ -7,13 +7,13 @@ import { useAdminTranslation } from "../../../hooks/use-admin-translation"
  * no drafts, so every row is live and the prompt says it leaves the storefront. A toast shows that
  * the delete runs, and then its result.
  *
- * @param collection - The collection's slug.
+ * @param collectionSlug - The collection's slug.
  * @returns A function that asks, then deletes the document with the given id.
  */
-export const useDeleteTableDocument = (collection: string) => {
+export const useDeleteTableDocument = (collectionSlug: string) => {
   const { t } = useAdminTranslation()
   const prompt = usePrompt()
-  const { mutateAsync } = useDeleteDocument(collection)
+  const { mutateAsync } = useDeleteDocument(collectionSlug)
 
   return async (id: string) => {
     const confirmed = await prompt({

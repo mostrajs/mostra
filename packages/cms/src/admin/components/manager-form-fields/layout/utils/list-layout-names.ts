@@ -9,7 +9,7 @@ import { LayoutNodeType } from "../../../../../shared/layout/constants/layout-no
  * @param items - The layout.
  * @returns The names, in the order shown.
  */
-export const collectLayoutNames = (items: LayoutItemConfig[]): string[] =>
+export const listLayoutNames = (items: LayoutItemConfig[]): string[] =>
   items.flatMap((item) => {
     if (typeof item === "string") {
       return [item]
@@ -20,6 +20,6 @@ export const collectLayoutNames = (items: LayoutItemConfig[]): string[] =>
     }
 
     return item.type === LayoutNodeType.TABS
-      ? item.tabs.flatMap((tab) => collectLayoutNames(tab.fields))
-      : collectLayoutNames(item.fields)
+      ? item.tabs.flatMap((tab) => listLayoutNames(tab.fields))
+      : listLayoutNames(item.fields)
   })

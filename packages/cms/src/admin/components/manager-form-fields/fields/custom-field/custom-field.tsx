@@ -6,7 +6,7 @@ import { ExtensionErrorBoundary } from "../../extension-error-boundary"
 import { buildComponentProps } from "../../utils/build-component-props"
 import type { ManagerFormInputProps } from "../types/input-props"
 import { formatStoredValue } from "../../utils/format-stored-value"
-import { getLazyComponent } from "../../utils/get-lazy-component"
+import { addLazyComponent } from "../../utils/add-lazy-component"
 
 type UnavailableCustomFieldProps = ManagerFormInputProps & {
   /** Why the field cannot draw its input. */
@@ -23,11 +23,11 @@ const UnavailableCustomField = ({
   config,
   field,
   message,
-  ...control
+  ...controlAttributes
 }: UnavailableCustomFieldProps) => (
   <div className="flex flex-col gap-y-2">
     <Input
-      {...control}
+      {...controlAttributes}
       ref={field.ref}
       name={field.name}
       value={formatStoredValue(field.value)}
@@ -53,23 +53,23 @@ const UnavailableCustomField = ({
 export const CustomField = ({
   config,
   field,
-  ...control
+  ...controlAttributes
 }: ManagerFormInputProps) => {
   const { t } = useManagerFormFieldsTranslation()
   // Watches this field's error only, so a change elsewhere in the form does not render the component.
   const { errors } = useFormState({ name: field.name })
   const FieldComponent =
     config.component ??
-    (config.loadComponent && getLazyComponent(config.loadComponent))
+    (config.loadComponent && addLazyComponent(config.loadComponent))
 
   if (!FieldComponent) {
     return (
       <UnavailableCustomField
-        {...control}
+        {...controlAttributes}
         config={config}
         field={field}
         message={t("custom.unavailable", {
-          name: config.componentSource,
+          name: config.componentName,
         })}
       />
     )
@@ -77,11 +77,11 @@ export const CustomField = ({
 
   return (
     <ExtensionErrorBoundary
-      key={config.componentSource}
-      source={config.componentSource}
+      key={config.componentName}
+      extensionName={config.componentName}
       fallback={
         <UnavailableCustomField
-          {...control}
+          {...controlAttributes}
           config={config}
           field={field}
           message={t("custom.failed")}
@@ -91,7 +91,7 @@ export const CustomField = ({
       <Suspense
         fallback={
           <UnavailableCustomField
-            {...control}
+            {...controlAttributes}
             config={config}
             field={field}
             message={t("custom.loading")}
@@ -105,7 +105,7 @@ export const CustomField = ({
               config,
               field,
               error: get(errors, field.name)?.message,
-              control,
+              controlAttributes,
             },
           ])}
         />

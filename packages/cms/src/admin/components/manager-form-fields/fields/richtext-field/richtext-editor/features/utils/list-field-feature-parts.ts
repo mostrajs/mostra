@@ -11,13 +11,13 @@ import type {
 } from "../types/editor-feature"
 
 /**
- * Reads one part of a feature's entry with the feature's options.
+ * Lists one part of a feature's entry with the feature's options.
  *
  * @param feature - The feature's entry.
  * @param context - The feature's options and the field's features.
  * @returns What the entry brings of the part, or nothing.
  */
-type ReadFeaturePart<TPart> = <TKey extends RichTextFeatureKey>(
+type ListFeaturePart<TPart> = <TKey extends RichTextFeatureKey>(
   feature: EditorFeature<TKey>,
   context: EditorFeatureContext<TKey>
 ) => readonly TPart[] | undefined
@@ -28,31 +28,32 @@ type ReadFeaturePart<TPart> = <TKey extends RichTextFeatureKey>(
  * whatever the field allows, is read from `EDITOR_FEATURES` directly.
  *
  * @param settings - The field's features.
- * @param read - Reads the part from one feature's entry.
+ * @param listPart - Lists the part one feature's entry brings.
  * @returns What the features bring, joined.
  */
 export const listFieldFeatureParts = <TPart>(
   settings: RichTextSettings,
-  read: ReadFeaturePart<TPart>
+  listPart: ListFeaturePart<TPart>
 ): TPart[] => {
   /**
-   * Reads the part of one feature, its key and options typed together.
+   * Lists the part of one feature, its key and options typed together.
    *
    * @param key - The feature's key.
    * @param props - The field's options of the feature.
    * @returns What it brings.
    */
-  const readFeature = <TKey extends RichTextFeatureKey>(
+  const listFeaturePart = <TKey extends RichTextFeatureKey>(
     key: TKey,
     props: ResolvedRichTextFeatureProps[TKey]
-  ): readonly TPart[] => read(EDITOR_FEATURES[key], { props, settings }) ?? []
+  ): readonly TPart[] =>
+    listPart(EDITOR_FEATURES[key], { props, settings }) ?? []
 
   return (Object.keys(EDITOR_FEATURES) as RichTextFeatureKey[]).flatMap(
     (key) => {
       const fieldFeature = findFeature(settings.features, key)
 
       return fieldFeature
-        ? readFeature(fieldFeature.key, fieldFeature.props)
+        ? listFeaturePart(fieldFeature.key, fieldFeature.props)
         : []
     }
   )

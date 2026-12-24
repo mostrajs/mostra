@@ -1,10 +1,10 @@
 import { useContext } from "react"
-import { PageBlocksContext } from "./page-blocks-context"
-import type { PageBlocks } from "./types/page-blocks"
+import { PageColumnsContext } from "./page-columns-context"
+import type { PageColumns } from "./types/page-columns"
 
 /**
- * Returns the blocks of the page the CMS's layout draws.
+ * Returns what the page draws in each column of the CMS's layout.
  *
- * @returns The page's blocks per column; none outside a CMS page.
+ * @returns The page's content per column; none outside a CMS page.
  */
-export const usePageBlocks = (): PageBlocks => useContext(PageBlocksContext)
+export const usePageColumns = (): PageColumns => useContext(PageColumnsContext)

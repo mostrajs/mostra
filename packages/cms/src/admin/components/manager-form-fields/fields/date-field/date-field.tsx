@@ -9,10 +9,10 @@ import type { ManagerFormInputProps } from "../types/input-props"
 export const DateField = ({
   config,
   field,
-  ...control
+  ...controlAttributes
 }: ManagerFormInputProps) => (
   <DatePicker
-    {...control}
+    {...controlAttributes}
     ref={field.ref}
     value={(field.value as Date | null) ?? null}
     onChange={field.onChange}

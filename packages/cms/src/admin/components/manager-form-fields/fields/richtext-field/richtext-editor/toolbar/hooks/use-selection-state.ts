@@ -116,14 +116,14 @@ const isSameSelectionState = (
  */
 export const useSelectionState = (): SelectionState => {
   const [editor] = useLexicalComposerContext()
-  const [state, setState] = useState(() =>
+  const [selectionState, setSelectionState] = useState(() =>
     buildSelectionState(editor.getEditorState())
   )
 
   useEffect(
     () =>
       editor.registerUpdateListener(({ editorState }) =>
-        setState((previous) => {
+        setSelectionState((previous) => {
           const next = buildSelectionState(editorState)
 
           return isSameSelectionState(previous, next) ? previous : next
@@ -132,5 +132,5 @@ export const useSelectionState = (): SelectionState => {
     [editor]
   )
 
-  return state
+  return selectionState
 }

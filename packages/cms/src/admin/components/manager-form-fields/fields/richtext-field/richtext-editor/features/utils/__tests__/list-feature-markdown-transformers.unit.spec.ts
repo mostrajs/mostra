@@ -13,7 +13,7 @@ import {
 } from "@lexical/markdown"
 import { DEFAULT_FEATURES } from "../../../../../../../../../shared/rich-text/features/constants/default-features"
 import type { ResolvedRichTextFeature } from "../../../../../../../../../shared/rich-text/types/feature"
-import { listFeatureMarkdown } from "../list-feature-markdown"
+import { listFeatureMarkdownTransformers } from "../list-feature-markdown-transformers"
 
 /**
  * Resolves the default features as the registry would, headings `h2` and `h3`.
@@ -27,9 +27,11 @@ const resolveDefaults = (): ResolvedRichTextFeature[] =>
       : feature
   ) as ResolvedRichTextFeature[]
 
-describe("listFeatureMarkdown", () => {
+describe("listFeatureMarkdownTransformers", () => {
   it("lists the Markdown of the default features, with a heading of the field's own", () => {
-    const markdown = listFeatureMarkdown({ features: resolveDefaults() })
+    const markdown = listFeatureMarkdownTransformers({
+      features: resolveDefaults(),
+    })
     const elements = markdown.filter(({ type }) => type === "element")
 
     expect(markdown).not.toContain(HEADING)
@@ -50,7 +52,7 @@ describe("listFeatureMarkdown", () => {
   })
 
   it("lists the longer marks of bold before italic, whatever the field's order", () => {
-    const markdown = listFeatureMarkdown({
+    const markdown = listFeatureMarkdownTransformers({
       features: [
         { key: "italic", props: {} },
         { key: "bold", props: {} },
@@ -68,9 +70,9 @@ describe("listFeatureMarkdown", () => {
   it("reads the link only in a field with links", () => {
     const features = resolveDefaults()
 
-    expect(listFeatureMarkdown({ features })).toContain(LINK)
+    expect(listFeatureMarkdownTransformers({ features })).toContain(LINK)
     expect(
-      listFeatureMarkdown({
+      listFeatureMarkdownTransformers({
         features: features.filter(({ key }) => key !== "link"),
       })
     ).not.toContain(LINK)
@@ -78,13 +80,15 @@ describe("listFeatureMarkdown", () => {
 
   it("lists only bold for a field of bold alone", () => {
     expect(
-      listFeatureMarkdown({ features: [{ key: "bold", props: {} }] })
+      listFeatureMarkdownTransformers({
+        features: [{ key: "bold", props: {} }],
+      })
     ).toEqual([BOLD_STAR, BOLD_UNDERSCORE])
   })
 
   it("lists nothing for a field without a feature Markdown writes", () => {
     expect(
-      listFeatureMarkdown({
+      listFeatureMarkdownTransformers({
         features: [
           { key: "underline", props: {} },
           { key: "subscript", props: {} },

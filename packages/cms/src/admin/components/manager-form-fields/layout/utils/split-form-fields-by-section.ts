@@ -1,5 +1,5 @@
-import { collectLayoutNames } from "./collect-layout-names"
-import { pruneLayoutToShown } from "./prune-layout-to-shown"
+import { listLayoutNames } from "./list-layout-names"
+import { pickShownLayout } from "./pick-shown-layout"
 import type {
   LayoutItemConfig,
   LayoutSectionConfig,
@@ -25,7 +25,7 @@ export type FormFieldSection<
  * @returns The items in no section, in the items' order, and the sections of the `main` and the `side`
  * column, each in the sections' order without the sections that show nothing.
  */
-export const sectionFormFields = <
+export const splitFormFieldsBySection = <
   TItem extends { name: string },
   TSection extends LayoutSectionConfig,
 >(
@@ -36,11 +36,11 @@ export const sectionFormFields = <
   main: FormFieldSection<TSection>[]
   side: FormFieldSection<TSection>[]
 } => {
-  const sectioned = sections.flatMap((section) =>
-    collectLayoutNames(section.fields)
+  const sectionedNames = sections.flatMap((section) =>
+    listLayoutNames(section.fields)
   )
-  const shown = sections.flatMap(({ fields, ...section }) => {
-    const layout = pruneLayoutToShown(fields, (name) =>
+  const shownSections = sections.flatMap(({ fields, ...section }) => {
+    const layout = pickShownLayout(fields, (name) =>
       items.some((item) => item.name === name)
     )
 
@@ -48,8 +48,12 @@ export const sectionFormFields = <
   })
 
   return {
-    unsectioned: items.filter(({ name }) => !sectioned.includes(name)),
-    main: shown.filter(({ position }) => position !== ColumnPosition.SIDE),
-    side: shown.filter(({ position }) => position === ColumnPosition.SIDE),
+    unsectioned: items.filter(({ name }) => !sectionedNames.includes(name)),
+    main: shownSections.filter(
+      ({ position }) => position !== ColumnPosition.SIDE
+    ),
+    side: shownSections.filter(
+      ({ position }) => position === ColumnPosition.SIDE
+    ),
   }
 }

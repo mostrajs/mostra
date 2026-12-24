@@ -4,7 +4,7 @@
  * @param media - The record's file name and URL.
  * @returns The name.
  */
-export const mediaName = (media: {
+export const formatMediaName = (media: {
   filename?: string
   url: string
 }): string => {

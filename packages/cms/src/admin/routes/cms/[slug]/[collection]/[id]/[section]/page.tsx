@@ -15,7 +15,7 @@ import { EditMode } from "../../../../../../../lib/config/admin-shared"
  */
 const SingletonSectionPage = () => {
   const { slug, collection: name, id, section: key } = useParams()
-  const { collection, sections, isMissing } = useSingletonSection({
+  const { collection, sectionKeys, isMissing } = useSingletonSection({
     route: slug!,
     singleton: id === SINGLETON_ID ? name : undefined,
     section: key!,
@@ -35,7 +35,7 @@ const SingletonSectionPage = () => {
   return (
     <SingletonEditForm
       collection={collection}
-      sections={sections}
+      sectionKeys={sectionKeys}
       inMainColumn
     />
   )

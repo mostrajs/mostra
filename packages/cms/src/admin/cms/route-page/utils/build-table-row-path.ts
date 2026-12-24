@@ -4,13 +4,13 @@ import { buildPath } from "../../common/route/utils/build-path"
  * Builds the path of the drawer that edits a row of a drawer-edited list's table, over the route's page
  * the table stands on.
  *
- * @param page - The slug of the route whose page shows the table.
- * @param table - The table's key on the page, its list's entry key.
+ * @param routeSlug - The slug of the route whose page shows the table.
+ * @param tableKey - The table's key on the page, its list's entry key.
  * @param id - The row's document id.
  * @returns The Admin path of the drawer.
  */
 export const buildTableRowPath = (
-  page: string | undefined,
-  table: string,
+  routeSlug: string | undefined,
+  tableKey: string,
   id: string
-) => buildPath(page, "tables", table, id, "edit")
+) => buildPath(routeSlug, "tables", tableKey, id, "edit")

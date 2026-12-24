@@ -9,7 +9,7 @@ import type { DocumentError } from "../../../../lib/document/admin-shared"
  * unique columns whose value another live document holds. A save asks it first whether to stop.
  *
  * @param form - The document's form.
- * @returns The callbacks the checks report to, and `blockSave`.
+ * @returns The callbacks the checks report to, and `validateSave`.
  */
 export const useDocumentFormChecks = (
   form: UseFormReturn<DocumentFormValues>
@@ -38,7 +38,7 @@ export const useDocumentFormChecks = (
    *
    * @returns Whether the save stops.
    */
-  const blockSave = (): boolean => {
+  const validateSave = (): boolean => {
     if (serverErrors.current.length) {
       for (const { path, message } of serverErrors.current) {
         form.setError(`document.${path}`, { type: "server", message })
@@ -59,5 +59,5 @@ export const useDocumentFormChecks = (
     return false
   }
 
-  return { onServerErrorsChange, onTakenChange, blockSave }
+  return { onServerErrorsChange, onTakenChange, validateSave }
 }

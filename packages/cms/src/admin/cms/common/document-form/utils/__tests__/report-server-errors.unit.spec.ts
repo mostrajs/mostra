@@ -28,7 +28,7 @@ const reportErrors = (message: string) => {
   reportServerErrors({
     form: { setError } as unknown as UseFormReturn<DocumentFormValues>,
     message,
-    fields: ["title"],
+    shownNames: ["title"],
     collection,
     title: "Could not save the document",
   })

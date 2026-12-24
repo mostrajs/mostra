@@ -1,5 +1,5 @@
 import { isOptionsHookSource } from "../../../../../lib/field/admin-shared"
-import { labelOptionValues } from "../utils/label-option-values"
+import { formatOptionLabels } from "../utils/format-option-labels"
 import type { DocumentFieldValueProps } from "../types/document-field-value-props"
 
 /**
@@ -9,7 +9,7 @@ import type { DocumentFieldValueProps } from "../types/document-field-value-prop
  */
 export const SelectValue = ({ field, value }: DocumentFieldValueProps) => (
   <>
-    {labelOptionValues(
+    {formatOptionLabels(
       value,
       isOptionsHookSource(field.options) ? [] : (field.options ?? [])
     )}

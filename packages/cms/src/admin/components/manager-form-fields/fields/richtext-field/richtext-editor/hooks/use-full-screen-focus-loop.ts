@@ -32,7 +32,7 @@ export const useFullScreenFocusLoop = (
      *
      * @param event - The key press, from inside the editor.
      */
-    const onKeyDown = (event: KeyboardEvent) => {
+    const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Tab") {
         return
       }
@@ -49,8 +49,8 @@ export const useFullScreenFocusLoop = (
       }
     }
 
-    element.addEventListener("keydown", onKeyDown)
+    element.addEventListener("keydown", handleKeyDown)
 
-    return () => element.removeEventListener("keydown", onKeyDown)
+    return () => element.removeEventListener("keydown", handleKeyDown)
   }, [isFullScreen, wrapper])
 }

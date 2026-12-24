@@ -6,8 +6,8 @@ import { useEditorView } from "../../../hooks/use-editor-view"
 import { applyMarkdown } from "../../../markdown-view/utils/apply-markdown"
 import { formatMarkdown } from "../../../markdown-view/utils/format-markdown"
 import type { EditorItemProps } from "../../../types/editor-item"
-import { listAllFeatureMarkdown } from "../../utils/list-all-feature-markdown"
-import { listFeatureMarkdown } from "../../utils/list-feature-markdown"
+import { listAllFeatureMarkdownTransformers } from "../../utils/list-all-feature-markdown-transformers"
+import { listFeatureMarkdownTransformers } from "../../utils/list-feature-markdown-transformers"
 
 /**
  * The "Actions" menu's way into the Markdown view, and back to rich text from it. Opening the view writes
@@ -30,26 +30,29 @@ export const MarkdownViewMenuItem = ({
    * Opens the Markdown view on the document, read straight back from the Markdown it shows, or leaves
    * it for rich text.
    */
-  const onSelect = () => {
+  const handleSelect = () => {
     if (isMarkdownView) {
       setMarkdown(null)
 
       return
     }
 
-    const markdown = formatMarkdown(editor, listAllFeatureMarkdown())
+    const markdown = formatMarkdown(
+      editor,
+      listAllFeatureMarkdownTransformers()
+    )
 
     applyMarkdown(
       editor,
       markdown,
-      listFeatureMarkdown(settings),
+      listFeatureMarkdownTransformers(settings),
       HISTORY_PUSH_TAG
     )
     setMarkdown(markdown)
   }
 
   return (
-    <DropdownMenu.Item disabled={disabled} onSelect={onSelect}>
+    <DropdownMenu.Item disabled={disabled} onSelect={handleSelect}>
       {isMarkdownView
         ? t("richText.editAsRichText")
         : t("richText.editAsMarkdown")}

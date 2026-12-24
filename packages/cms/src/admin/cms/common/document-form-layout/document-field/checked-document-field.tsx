@@ -9,8 +9,12 @@ import { useSlugFill } from "../../hooks/use-slug-fill"
 import { useTakenValueCheck } from "../../hooks/use-taken-value-check"
 import { buildFieldConfig } from "../../field/utils/build-field-config"
 import { useDocumentForm } from "../../document-form-provider"
-import type { DocumentFieldProps } from "./document-field"
 import { FieldType } from "../../../../../lib/config/admin-shared"
+import type { Field } from "../../../../../lib/field/admin-shared"
+
+export type CheckedDocumentFieldProps = {
+  field: Field
+}
 
 /**
  * Renders a slug or a unique field of a document through `ManagerFormField`, with what belongs to it
@@ -22,13 +26,13 @@ import { FieldType } from "../../../../../lib/config/admin-shared"
  *
  * @param props - The field.
  */
-export const CheckedDocumentField = ({ field }: DocumentFieldProps) => {
+export const CheckedDocumentField = ({ field }: CheckedDocumentFieldProps) => {
   const { form, collection, documentId, autoFilled, onTakenChange } =
     useDocumentForm()
   const { t } = useAdminTranslation()
   const isFormLocked = useFormLock()
   const [unlocked, setUnlocked] = useState(false)
-  const locked =
+  const isSlugLocked =
     documentId !== undefined &&
     field.kind === FieldType.SLUG &&
     field.lockOnEdit === true &&
@@ -48,10 +52,10 @@ export const CheckedDocumentField = ({ field }: DocumentFieldProps) => {
     <div className="flex flex-col gap-y-2">
       <ManagerFormField
         form={form}
-        name="document"
-        field={{ ...buildFieldConfig(field), disabled: locked }}
+        basePath="document"
+        config={{ ...buildFieldConfig(field), disabled: isSlugLocked }}
       />
-      {locked && (
+      {isSlugLocked && (
         <div className="flex items-center justify-between gap-x-4">
           <Text size="small" leading="compact" className="text-ui-fg-subtle">
             {t("documents.form.slugLocked", { label: field.label })}

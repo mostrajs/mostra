@@ -10,19 +10,19 @@ import { EMPTY_FIELD_VALUE } from "../../field/utils/format-field-value"
  * @param options - The field's options.
  * @returns The labels as text.
  */
-export const labelOptionValues = (
+export const formatOptionLabels = (
   value: unknown,
   options: FieldOption<string>[]
 ): string => {
-  const values = (Array.isArray(value) ? value : [value]).filter(
+  const storedValues = (Array.isArray(value) ? value : [value]).filter(
     (held): held is string => typeof held === "string" && held !== ""
   )
 
-  if (!values.length) {
+  if (!storedValues.length) {
     return EMPTY_FIELD_VALUE
   }
 
-  return values
+  return storedValues
     .map(
       (held) => options.find((option) => option.value === held)?.label ?? held
     )

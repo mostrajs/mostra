@@ -10,10 +10,10 @@ import type { ManagerFormInputProps } from "../types/input-props"
 export const NumberField = ({
   config,
   field,
-  ...control
+  ...controlAttributes
 }: ManagerFormInputProps) => (
   <Input
-    {...control}
+    {...controlAttributes}
     ref={field.ref}
     name={field.name}
     type="number"

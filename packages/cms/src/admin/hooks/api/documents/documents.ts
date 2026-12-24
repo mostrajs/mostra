@@ -80,7 +80,7 @@ export const documentsQueryKeys = queryKeysFactory<
  * @param query - Search, status, order and the page.
  * @returns The query's options for `GET /admin/cms/collections/:collection/documents`.
  */
-export const documentListQuery = (
+export const buildDocumentListQuery = (
   collection: string,
   query: AdminDocumentsQuery
 ) =>
@@ -102,7 +102,7 @@ export const documentListQuery = (
  * @param id - The document's id.
  * @returns The query's options for `GET /admin/cms/collections/:collection/documents/:id`.
  */
-export const documentQuery = (collection: string, id: string) =>
+export const buildDocumentQuery = (collection: string, id: string) =>
   queryOptions({
     queryKey: documentsQueryKeys.detail(id),
     queryFn: () =>
@@ -122,7 +122,7 @@ export const documentQuery = (collection: string, id: string) =>
  */
 export const useDocuments = (collection: string, query: AdminDocumentsQuery) =>
   useQuery({
-    ...documentListQuery(collection, query),
+    ...buildDocumentListQuery(collection, query),
     placeholderData: keepPreviousData,
   })
 
@@ -138,7 +138,8 @@ export const useDocument = (
   collection: string,
   id: string,
   options: { enabled?: boolean } = {}
-) => useQuery({ ...documentQuery(collection, id), enabled: options.enabled })
+) =>
+  useQuery({ ...buildDocumentQuery(collection, id), enabled: options.enabled })
 
 /**
  * Creates a draft document of a collection.
@@ -214,7 +215,7 @@ export const useUpdateDocument = (collection: string, id: string) => {
  * @param action - `PUBLISH` or `UNPUBLISH`.
  * @returns The mutation of `POST /admin/cms/collections/:collection/documents/:id/<action>`.
  */
-export const useDocumentStatus = (
+export const useDocumentStatusChange = (
   collection: string,
   id: string,
   action: DocumentUpdateAction.PUBLISH | DocumentUpdateAction.UNPUBLISH

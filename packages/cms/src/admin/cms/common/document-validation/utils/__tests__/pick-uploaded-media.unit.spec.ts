@@ -1,17 +1,17 @@
-import { createPendingMediaValue } from "../../../../../components/media/utils/pending-media-value"
-import { omitPendingMedia } from "../omit-pending-media"
+import { buildPendingMediaValue } from "../../../../../components/media/utils/pending-media-value"
+import { pickUploadedMedia } from "../pick-uploaded-media"
 
-describe("omitPendingMedia", () => {
+describe("pickUploadedMedia", () => {
   it("leaves a chosen file out, alone and in a list", () => {
-    expect(omitPendingMedia(createPendingMediaValue())).toBeNull()
+    expect(pickUploadedMedia(buildPendingMediaValue())).toBeNull()
     expect(
-      omitPendingMedia(["a.png", createPendingMediaValue(), "b.png"])
+      pickUploadedMedia(["a.png", buildPendingMediaValue(), "b.png"])
     ).toEqual(["a.png", "b.png"])
   })
 
   it("keeps any other value as it is", () => {
-    expect(omitPendingMedia("a.png")).toBe("a.png")
-    expect(omitPendingMedia(null)).toBeNull()
-    expect(omitPendingMedia(0)).toBe(0)
+    expect(pickUploadedMedia("a.png")).toBe("a.png")
+    expect(pickUploadedMedia(null)).toBeNull()
+    expect(pickUploadedMedia(0)).toBe(0)
   })
 })

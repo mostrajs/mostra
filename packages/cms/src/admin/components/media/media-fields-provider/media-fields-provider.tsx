@@ -9,7 +9,7 @@ type MediaFieldsContextValue = {
   /** The form's records and chosen files. */
   records: MediaRecordStore
   /** Whether the library opens stacked on the route modal the form sits in. */
-  stackedModals: boolean
+  stacksOnRouteModal: boolean
 }
 
 type MediaFieldsProviderProps = MediaFieldsContextValue & {
@@ -27,16 +27,16 @@ const MediaFieldsContext = createContext<MediaFieldsContextValue | null>(null)
 export const MediaFieldsProvider = ({
   source,
   records,
-  stackedModals,
+  stacksOnRouteModal,
   children,
 }: MediaFieldsProviderProps) => {
-  const value = useMemo(
-    () => ({ source, records, stackedModals }),
-    [source, records, stackedModals]
+  const contextValue = useMemo(
+    () => ({ source, records, stacksOnRouteModal }),
+    [source, records, stacksOnRouteModal]
   )
 
   return (
-    <MediaFieldsContext.Provider value={value}>
+    <MediaFieldsContext.Provider value={contextValue}>
       {children}
     </MediaFieldsContext.Provider>
   )

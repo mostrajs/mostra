@@ -4,7 +4,7 @@ type LengthCounterProps = {
   /** The field's value; anything but text counts as empty. */
   value: unknown
   /** The length past which the counter warns. */
-  recommended: number
+  recommendedLength: number
 }
 
 /**
@@ -13,7 +13,10 @@ type LengthCounterProps = {
  *
  * @param props - The field's value and its recommended length.
  */
-export const LengthCounter = ({ value, recommended }: LengthCounterProps) => {
+export const LengthCounter = ({
+  value,
+  recommendedLength,
+}: LengthCounterProps) => {
   const length = typeof value === "string" ? value.length : 0
 
   return (
@@ -22,10 +25,12 @@ export const LengthCounter = ({ value, recommended }: LengthCounterProps) => {
       leading="compact"
       className={clx(
         "self-end",
-        length > recommended ? "text-ui-tag-orange-text" : "text-ui-fg-subtle"
+        length > recommendedLength
+          ? "text-ui-tag-orange-text"
+          : "text-ui-fg-subtle"
       )}
     >
-      {length} / {recommended}
+      {length} / {recommendedLength}
     </Text>
   )
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import { createPendingMediaValue } from "../utils/pending-media-value"
+import { buildPendingMediaValue } from "../utils/pending-media-value"
 import type { MediaStore } from "../../../../shared/media/constants/media-store"
 import type { MediaRecord } from "../types/media-record"
 
@@ -24,7 +24,7 @@ export type MediaRecordStore = {
    * @param value - The field's value.
    * @returns The record, or `undefined` when the form has not seen it.
    */
-  get: (store: MediaStore, value: string) => MediaRecord | undefined
+  find: (store: MediaStore, value: string) => MediaRecord | undefined
   /**
    * Keeps a record the editor picked, or one a save uploaded. The store does not re-render anything, so
    * a record is kept before the field's value names it: the field then re-renders and finds it.
@@ -46,7 +46,7 @@ export type MediaRecordStore = {
    * @param value - The field's value.
    * @returns The file and what its field stores, or `undefined` for a value that is not a chosen file.
    */
-  getPending: (value: string) => PendingMedia | undefined
+  findPending: (value: string) => PendingMedia | undefined
   /**
    * Forgets a chosen file once a save uploaded it, and releases its preview.
    *
@@ -62,27 +62,27 @@ export type MediaRecordStore = {
  * previews are released when the form closes. The form hands it to its fields through
  * `MediaFieldsProvider`.
  *
- * @param initial - The records the form opens with, as the read held them.
+ * @param initialRecords - The records the form opens with, as the read held them.
  * @returns The store, the same on every render.
  */
 export const useMediaRecordStore = (
-  initial: MediaRecord[]
+  initialRecords: MediaRecord[]
 ): MediaRecordStore => {
-  const store = useRef<MediaRecordStore & { release: () => void }>()
+  const recordStoreRef = useRef<MediaRecordStore & { release: () => void }>()
 
-  if (!store.current) {
+  if (!recordStoreRef.current) {
     const records = new Map<string, MediaRecord>()
     const pending = new Map<string, PendingMedia>()
 
-    store.current = {
-      get: (kind, value) =>
-        pending.get(value)?.preview ?? records.get(`${kind}:${value}`),
+    recordStoreRef.current = {
+      find: (store, value) =>
+        pending.get(value)?.preview ?? records.get(`${store}:${value}`),
       add: (media) => {
         records.set(`id:${media.id}`, media)
         records.set(`url:${media.url}`, media)
       },
-      addPending: (file, kind) => {
-        const value = createPendingMediaValue()
+      addPending: (file, store) => {
+        const value = buildPendingMediaValue()
         const preview: MediaRecord = {
           id: value,
           url: URL.createObjectURL(file),
@@ -91,11 +91,11 @@ export const useMediaRecordStore = (
           size: file.size,
         }
 
-        pending.set(value, { file, store: kind, preview })
+        pending.set(value, { file, store, preview })
 
         return preview
       },
-      getPending: (value) => pending.get(value),
+      findPending: (value) => pending.get(value),
       dropPending: (value) => {
         const held = pending.get(value)
 
@@ -111,10 +111,10 @@ export const useMediaRecordStore = (
         pending.clear()
       },
     }
-    initial.forEach(store.current.add)
+    initialRecords.forEach(recordStoreRef.current.add)
   }
 
-  useEffect(() => () => store.current?.release(), [])
+  useEffect(() => () => recordStoreRef.current?.release(), [])
 
-  return store.current
+  return recordStoreRef.current
 }

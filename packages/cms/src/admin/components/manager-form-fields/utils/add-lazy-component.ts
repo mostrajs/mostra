@@ -14,12 +14,12 @@ const lazyComponents = new WeakMap<
 >()
 
 /**
- * Gives the lazy component of a loader, made on its first call.
+ * Adds the lazy component of a loader on its first call, and gives it back on every call.
  *
  * @param load - The loader, which resolves to a module with the component as its default export.
  * @returns The lazy component, the same for every call with the same loader.
  */
-export const getLazyComponent = (
+export const addLazyComponent = (
   load: CustomFieldLoader
 ): LazyExoticComponent<CustomFieldComponent> => {
   const known = lazyComponents.get(load)

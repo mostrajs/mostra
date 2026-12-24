@@ -8,23 +8,23 @@ import { buildFieldDefaults } from "../common/field/utils/build-field-defaults"
 import { normalizeEmptyValue } from "../common/field/utils/normalize-empty-value"
 import type { DocumentFormValues } from "../common/types/document-form"
 import type { Field } from "../../../lib/field/admin-shared"
-import { collectLayoutNames } from "../../components/manager-form-fields/layout/utils/collect-layout-names"
-import { pruneLayoutToShown } from "../../components/manager-form-fields/layout/utils/prune-layout-to-shown"
+import { listLayoutNames } from "../../components/manager-form-fields/layout/utils/list-layout-names"
+import { pickShownLayout } from "../../components/manager-form-fields/layout/utils/pick-shown-layout"
 
 /**
- * Picks the fields the create form shows: the editable ones required always or at publish, and the other
+ * Lists the fields the create form shows: the editable ones required always or at publish, and the other
  * fields of each component node that edits one of them, as the layout pruned to the required fields keeps
  * such a node whole.
  *
  * @param collection - The collection the document belongs to.
  * @returns The fields, in the model's order.
  */
-export const getCreateFields = (collection: ClientCollection): Field[] => {
+export const listCreateFields = (collection: ClientCollection): Field[] => {
   const isRequired = (name: string) =>
     collection.fields.some((field) => field.name === name && field.required)
   const laidOut = new Set(
     collection.admin.sections.flatMap((section) =>
-      collectLayoutNames(pruneLayoutToShown(section.fields, isRequired))
+      listLayoutNames(pickShownLayout(section.fields, isRequired))
     )
   )
 

@@ -46,15 +46,15 @@ export const useTakenValueCheck = ({
 }: UseTakenValueCheckInput) => {
   const { t } = useAdminTranslation()
   const column = field.name
-  const unique = collection.uniqueColumns.includes(column)
+  const isUnique = collection.uniqueColumns.includes(column)
   const name = `document.${column}` as const
-  const value = useWatch({ control: form.control, name, disabled: !unique })
+  const value = useWatch({ control: form.control, name, disabled: !isUnique })
   const [checkedValue, setCheckedValue] = useState("")
   // The free form offered to an editor who typed a taken value.
   const [offer, setOffer] = useState<string>()
 
   useEffect(() => {
-    if (!unique) {
+    if (!isUnique) {
       return
     }
 
@@ -64,7 +64,7 @@ export const useTakenValueCheck = ({
     )
 
     return () => clearTimeout(timeout)
-  }, [unique, value])
+  }, [isUnique, value])
 
   // Nothing is read while the checked value is empty, as it stays for a field that is not unique.
   const { data } = useTakenValue({
@@ -77,7 +77,7 @@ export const useTakenValueCheck = ({
   const suggestion = taken ? data?.suggestion : undefined
 
   useEffect(() => {
-    if (!unique) {
+    if (!isUnique) {
       return
     }
 
@@ -101,7 +101,7 @@ export const useTakenValueCheck = ({
       form.clearErrors(name)
     }
   }, [
-    unique,
+    isUnique,
     taken,
     suggestion,
     value,

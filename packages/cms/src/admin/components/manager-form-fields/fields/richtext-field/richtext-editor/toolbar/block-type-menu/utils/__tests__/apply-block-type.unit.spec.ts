@@ -9,7 +9,7 @@ import {
 } from "lexical"
 import { DEFAULT_FEATURES } from "../../../../../../../../../../shared/rich-text/features/constants/default-features"
 import { buildFieldEditorExtension } from "../../../../extensions/build-field-editor-extension"
-import { $setBlockType } from "../set-block-type"
+import { $applyBlockType } from "../apply-block-type"
 
 /**
  * Builds an editor holding one paragraph of text, all of it selected.
@@ -37,11 +37,11 @@ const buildEditor = (): LexicalEditor => {
   return editor
 }
 
-describe("$setBlockType", () => {
+describe("$applyBlockType", () => {
   it("turns the selected paragraph into a heading of the level, keeping its text", () => {
     const editor = buildEditor()
 
-    editor.update(() => $setBlockType("h3"), { discrete: true })
+    editor.update(() => $applyBlockType("h3"), { discrete: true })
 
     editor.read(() => {
       const block = $getRoot().getFirstChild()
@@ -54,7 +54,7 @@ describe("$setBlockType", () => {
   it("turns the selected paragraph into a quote", () => {
     const editor = buildEditor()
 
-    editor.update(() => $setBlockType("quote"), { discrete: true })
+    editor.update(() => $applyBlockType("quote"), { discrete: true })
 
     editor.read(() =>
       expect($isQuoteNode($getRoot().getFirstChild())).toBe(true)
@@ -67,7 +67,7 @@ describe("$setBlockType", () => {
     editor.update(
       () => {
         $setSelection(null)
-        $setBlockType("h2")
+        $applyBlockType("h2")
       },
       { discrete: true }
     )

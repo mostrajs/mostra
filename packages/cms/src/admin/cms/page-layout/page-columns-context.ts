@@ -1,8 +1,8 @@
 import { createContext } from "react"
-import type { PageBlocks } from "./types/page-blocks"
+import type { PageColumns } from "./types/page-columns"
 
 /**
- * Hands a page's blocks to the CMS's layout. `LayoutComposer` renders the layout inside the page, so
- * the page provides its blocks around it and gives `LayoutComposer` empty sections.
+ * Hands what a page draws in its columns to the CMS's layout. `LayoutComposer` renders the layout inside
+ * the page, so the page provides its columns around it and gives `LayoutComposer` empty sections.
  */
-export const PageBlocksContext = createContext<PageBlocks>({})
+export const PageColumnsContext = createContext<PageColumns>({})

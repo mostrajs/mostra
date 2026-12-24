@@ -32,7 +32,7 @@ export const FullScreenButton = ({ disabled }: EditorItemProps) => {
   /**
    * Switches full screen, and on opening it puts the focus back in the editor, at its last selection.
    */
-  const onClick = () => {
+  const handleClick = () => {
     toggleFullScreen()
     if (!isFullScreen) {
       editor.focus()
@@ -48,7 +48,7 @@ export const FullScreenButton = ({ disabled }: EditorItemProps) => {
           : t("richText.openFullScreen")
       }
       disabled={disabled}
-      onClick={onClick}
+      onClick={handleClick}
     >
       {isFullScreen ? <ArrowsReduceDiagonal /> : <ArrowsPointingOut />}
     </ToolbarButton>

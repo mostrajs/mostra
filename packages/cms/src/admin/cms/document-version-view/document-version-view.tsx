@@ -68,7 +68,7 @@ export const DocumentVersionView = ({
   const prompt = usePrompt()
   const { getFullDate } = useDate()
   const { data } = useDocumentVersion(collection.slug, documentId, versionId)
-  const restore = useDocumentVersionAction(
+  const restoreMutation = useDocumentVersionAction(
     collection.slug,
     documentId,
     DocumentUpdateAction.RESTORE,
@@ -110,13 +110,13 @@ export const DocumentVersionView = ({
   }
 
   /**
-   * Writes blocks the way an editor reads them: each block's type, with its first text value, then the
+   * Formats blocks the way an editor reads them: each block's type, with its first text value, then the
    * blocks of each area holding any, in brackets under the area's label.
    *
    * @param blocks - The blocks of an area as the snapshot stores them.
    * @returns The text, empty for no blocks.
    */
-  const listBlocks = (blocks: unknown): string =>
+  const formatBlockList = (blocks: unknown): string =>
     ((blocks ?? []) as SubmittedBlock[])
       .map((block) => {
         const type = collection.blocks.find(
@@ -125,17 +125,17 @@ export const DocumentVersionView = ({
         const summaryField = type && findSummaryField(type)
         const summary = summaryField ? block[summaryField.name] : undefined
         const label = type?.labels.singular ?? block.mostra_block_type
-        const held = (type?.areas ?? []).flatMap((area) => {
-          const list = listBlocks(block[area.name])
+        const areaTexts = (type?.areas ?? []).flatMap((area) => {
+          const areaText = formatBlockList(block[area.name])
 
-          return list ? [`${area.label}: ${list}`] : []
+          return areaText ? [`${area.label}: ${areaText}`] : []
         })
 
         return [
           typeof summary === "string" && summary
             ? `${label} (${summary})`
             : label,
-          ...held.map((entry) => `[${entry}]`),
+          ...areaTexts.map((entry) => `[${entry}]`),
         ].join(" ")
       })
       .join(", ")
@@ -146,7 +146,8 @@ export const DocumentVersionView = ({
    * @param blocks - The area's blocks as the snapshot stores them.
    * @returns The text to show; a dash for an area without blocks.
    */
-  const formatBlocks = (blocks: unknown): string => listBlocks(blocks) || "—"
+  const formatBlocks = (blocks: unknown): string =>
+    formatBlockList(blocks) || "—"
 
   /**
    * Restores the version once the editor confirms.
@@ -165,7 +166,7 @@ export const DocumentVersionView = ({
       return
     }
 
-    await restore.mutateAsync(
+    await restoreMutation.mutateAsync(
       { mostra_base_version: baseVersion },
       {
         onSuccess: () => {
@@ -217,7 +218,7 @@ export const DocumentVersionView = ({
           <Button
             size="small"
             type="button"
-            isLoading={restore.isPending}
+            isLoading={restoreMutation.isPending}
             disabled={!version || version.latest || hasUnsavedChanges || isBusy}
             onClick={onRestore}
           >

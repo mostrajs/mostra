@@ -31,10 +31,10 @@ type BlockCardProps<TValues extends FieldValues> = {
   name: string
   index: number
   /** How many items the list holds. */
-  count: number
+  blockCount: number
   types: BlocksFieldType[]
   /** The label of a type the list does not offer. */
-  labelOf: (slug: string) => string
+  formatMissingLabel: (slug: string) => string
   renderBlock: BlocksFieldRenderBlock
   onMove: (from: number, to: number) => void
   onRemove: (index: number) => void
@@ -59,9 +59,9 @@ const BlockCardBase = <TValues extends FieldValues>({
   form,
   name,
   index,
-  count,
+  blockCount,
   types,
-  labelOf,
+  formatMissingLabel,
   renderBlock,
   onMove,
   onRemove,
@@ -70,16 +70,17 @@ const BlockCardBase = <TValues extends FieldValues>({
   const isLocked = useFormLock()
   const path = `${name}.${index}`
   const blocksForm = form as unknown as UseFormReturn<BlocksFormValues>
-  const [id, blockType] = useWatch({
+  const [id, blockTypeSlug] = useWatch({
     control: blocksForm.control as Control<BlocksFormValues>,
     name: [`${path}.id`, `${path}.mostra_block_type`],
   }) as [string | undefined, string | undefined]
-  const [open, setOpen] = useState(
+  const [isExpanded, setIsExpanded] = useState(
     () => !id || blocksForm.getFieldState(path).invalid
   )
-  const type = types.find(({ slug }) => slug === blockType)
-  const label = type?.label ?? (blockType ? labelOf(blockType) : "")
-  const isOpen = Boolean(type) && open
+  const type = types.find(({ slug }) => slug === blockTypeSlug)
+  const label =
+    type?.label ?? (blockTypeSlug ? formatMissingLabel(blockTypeSlug) : "")
+  const isOpen = Boolean(type) && isExpanded
 
   useEffect(
     () =>
@@ -88,7 +89,7 @@ const BlockCardBase = <TValues extends FieldValues>({
         formState: { errors: true },
         callback: ({ errors }) => {
           if (get(errors, path)) {
-            setOpen(true)
+            setIsExpanded(true)
           }
         },
       }),
@@ -103,7 +104,7 @@ const BlockCardBase = <TValues extends FieldValues>({
           variant="transparent"
           type="button"
           disabled={!type}
-          onClick={() => setOpen(!isOpen)}
+          onClick={() => setIsExpanded(!isOpen)}
         >
           {isOpen ? <TriangleDownMini /> : <TriangleRightMini />}
           <span className="sr-only">
@@ -133,7 +134,7 @@ const BlockCardBase = <TValues extends FieldValues>({
                       {
                         icon: <ArrowDownMini />,
                         label: t("blocks.moveDown"),
-                        disabled: isLocked || index === count - 1,
+                        disabled: isLocked || index === blockCount - 1,
                         onClick: () => onMove(index, index + 1),
                       },
                     ],

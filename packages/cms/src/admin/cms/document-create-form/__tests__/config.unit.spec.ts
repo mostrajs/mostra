@@ -1,12 +1,12 @@
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import type { ClientCollection } from "../../../../lib/collection/admin-shared/types/collection"
 import { prepareRegistry } from "../../../../lib/registry/definition/prepare-registry"
-import { collectLayoutNames } from "../../../components/manager-form-fields/layout/utils/collect-layout-names"
+import { listLayoutNames } from "../../../components/manager-form-fields/layout/utils/list-layout-names"
 import type { LayoutItemConfig } from "../../../components/manager-form-fields/layout/types/layout-config"
 import {
   buildCreateDefaults,
   buildCreateSchema,
-  getCreateFields,
+  listCreateFields,
 } from "../config"
 import { FieldRequired } from "../../../../shared/field/constants/field-required"
 import { LayoutNodeType } from "../../../../shared/layout/constants/layout-node-type"
@@ -21,7 +21,7 @@ import { LayoutNodeType } from "../../../../shared/layout/constants/layout-node-
 const buildCollection = (fields: LayoutItemConfig[]) => {
   const config = buildTestConfig()
   const postConfig = config.collections[0]
-  const laidOut = collectLayoutNames(fields)
+  const laidOut = listLayoutNames(fields)
   postConfig.admin = {
     sections: [
       { key: "writing", label: "Writing", fields: fields as never },
@@ -39,15 +39,17 @@ const buildCollection = (fields: LayoutItemConfig[]) => {
   return prepareRegistry(config).collections.post as unknown as ClientCollection
 }
 
-describe("getCreateFields", () => {
+describe("listCreateFields", () => {
   it("shows the fields required always or at publish", () => {
     expect(
-      getCreateFields(buildCollection(["reading_time"])).map(({ name }) => name)
+      listCreateFields(buildCollection(["reading_time"])).map(
+        ({ name }) => name
+      )
     ).toEqual(["title", "notes"])
   })
 
   it("adds the other fields of a component node that edits a required one", () => {
-    const names = getCreateFields(
+    const names = listCreateFields(
       buildCollection([
         {
           type: LayoutNodeType.COMPONENT,
@@ -90,7 +92,7 @@ describe("the values of the create form", () => {
     collection: ClientCollection,
     changes: Record<string, unknown>
   ) => {
-    const { document } = buildCreateDefaults(getCreateFields(collection))
+    const { document } = buildCreateDefaults(listCreateFields(collection))
     const result = buildCreateSchema(collection).safeParse({
       document: { ...document, ...changes },
     })
@@ -105,7 +107,7 @@ describe("the values of the create form", () => {
   }
 
   it("starts with the default of each field it shows", () => {
-    expect(buildCreateDefaults(getCreateFields(withLayout))).toEqual({
+    expect(buildCreateDefaults(listCreateFields(withLayout))).toEqual({
       document: { title: "", layout: "standard", notes: "" },
     })
   })

@@ -9,10 +9,10 @@ import type { ManagerFormInputProps } from "../types/input-props"
 export const CheckboxField = ({
   config,
   field,
-  ...control
+  ...controlAttributes
 }: ManagerFormInputProps) => (
   <Checkbox
-    {...control}
+    {...controlAttributes}
     ref={field.ref}
     checked={Boolean(field.value)}
     onCheckedChange={(checked) => field.onChange(checked === true)}

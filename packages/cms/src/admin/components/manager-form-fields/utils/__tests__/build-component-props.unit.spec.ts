@@ -35,7 +35,7 @@ const buildBinding = (
   key,
   config: { name: key, label: key, type: ManagerFormFieldType.CUSTOM },
   field: bindField(`document.${key}`, null),
-  control: {},
+  controlAttributes: {},
   ...overrides,
 })
 
@@ -47,13 +47,13 @@ describe("buildComponentProps", () => {
         label: "Link",
         type: ManagerFormFieldType.CUSTOM,
         required: FieldRequired.PUBLISH,
-        options: [{ value: "/offer", name: "Offer" }],
+        options: [{ value: "/offer", label: "Offer" }],
         multiple: true,
         maxItems: 3,
       },
       field: bindField("document.cta_href", "/offer"),
       error: "Start the link with /",
-      control: { id: "href-input", "aria-invalid": true },
+      controlAttributes: { id: "href-input", "aria-invalid": true },
     })
 
     const props = buildComponentProps([href])

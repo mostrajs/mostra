@@ -1,6 +1,6 @@
 import { DataTable } from "@medusajs/dashboard/components"
 import { Container } from "@medusajs/ui"
-import { useCollectionList } from "../../hooks/use-collection-list"
+import { useTranslatedCollections } from "../../hooks/use-translated-collections"
 import { buildPath } from "../common/route/utils/build-path"
 import { useRouteColumns } from "./columns"
 import type { RouteRow } from "./types/route-row"
@@ -27,7 +27,7 @@ export const RouteListTable = ({
   headingLevel,
 }: RouteListTableProps) => {
   const columns = useRouteColumns()
-  const { data, isLoading, isError, error } = useCollectionList()
+  const { data, isLoading, isError, error } = useTranslatedCollections()
 
   if (isError) {
     throw error
@@ -41,7 +41,8 @@ export const RouteListTable = ({
     const [only, ...others] = route.collections.flatMap(({ collection }) =>
       (data?.collections ?? []).filter(({ slug }) => slug === collection)
     )
-    const list = only && !others.length && !only.singleton ? only : undefined
+    const listCollection =
+      only && !others.length && !only.singleton ? only : undefined
 
     return [
       {
@@ -50,7 +51,7 @@ export const RouteListTable = ({
         description:
           route.description ??
           (others.length ? undefined : only?.admin.description),
-        count: list?.count,
+        count: listCollection?.count,
       },
     ]
   })

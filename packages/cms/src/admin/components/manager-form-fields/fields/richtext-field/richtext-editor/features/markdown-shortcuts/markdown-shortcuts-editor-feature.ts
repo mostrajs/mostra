@@ -12,8 +12,10 @@ import { MarkdownShortcutsExtension } from "./extensions/markdown-shortcuts-exte
 export const MARKDOWN_SHORTCUTS_EDITOR_FEATURE: EditorFeature<"markdownShortcuts"> =
   {
     key: "markdownShortcuts",
-    extensions: ({ markdown }) => {
-      const transformers = markdown.filter(({ type }) => type !== "text-match")
+    extensions: ({ markdownTransformers }) => {
+      const transformers = markdownTransformers.filter(
+        ({ type }) => type !== "text-match"
+      )
 
       return [
         configExtension(MarkdownShortcutsExtension, { transformers }),

@@ -30,8 +30,8 @@ export const DocumentField = memo((props: DocumentFieldProps) => {
   ) : (
     <ManagerFormField
       form={form}
-      name="document"
-      field={buildFieldConfig(field)}
+      basePath="document"
+      config={buildFieldConfig(field)}
     />
   )
 })

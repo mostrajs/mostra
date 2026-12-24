@@ -20,7 +20,7 @@ import { useDocumentFormChecks } from "../common/hooks/use-document-form-checks"
 import {
   buildCreateDefaults,
   buildCreateSchema,
-  getCreateFields,
+  listCreateFields,
 } from "./config"
 import type { AdminDocument } from "../../../workflows/cms/types/admin-document"
 
@@ -53,7 +53,7 @@ export const DocumentCreateForm = ({
 }: DocumentCreateFormProps) => {
   const { t } = useAdminTranslation()
   const { mutateAsync, isPending } = useCreateDocument(collection.slug)
-  const fields = useMemo(() => getCreateFields(collection), [collection])
+  const fields = useMemo(() => listCreateFields(collection), [collection])
   const { main, side } = useMemo(
     () => buildDocumentFieldSections(collection, fields),
     [collection, fields]
@@ -73,24 +73,24 @@ export const DocumentCreateForm = ({
   const isSaving = isPending || isUploading
   // Per field, the value the form wrote itself last, so the editor's own typing can be told apart.
   const autoFilled = useRef<Record<string, string>>({})
-  const { onServerErrorsChange, onTakenChange, blockSave } =
+  const { onServerErrorsChange, onTakenChange, validateSave } =
     useDocumentFormChecks(form)
 
   const onSubmit = form.handleSubmit(async ({ document }) => {
     // The live checks' errors stop the save; the resolver cleared them, so they are shown again.
-    if (blockSave()) {
+    if (validateSave()) {
       return
     }
 
     // The chosen files are uploaded first, and the document sent with their stored values.
-    const values = await uploadPending(document)
+    const uploadedValues = await uploadPending(document)
 
-    if (!values) {
+    if (!uploadedValues) {
       toast.error(t("documents.create.failed"))
       return
     }
 
-    await mutateAsync(values as typeof document, {
+    await mutateAsync(uploadedValues as typeof document, {
       onSuccess: ({ document: created }) => {
         toast.success(
           t("documents.create.success", {
@@ -103,7 +103,7 @@ export const DocumentCreateForm = ({
         reportServerErrors({
           form,
           message: error.message,
-          fields: fields.map(({ name }) => name),
+          shownNames: fields.map(({ name }) => name),
           collection,
           title: t("documents.create.failed"),
         })
@@ -115,7 +115,7 @@ export const DocumentCreateForm = ({
     <MediaFieldsProvider
       source={mediaSource}
       records={mediaRecords}
-      stackedModals
+      stacksOnRouteModal
     >
       <DocumentFormProvider
         form={form}

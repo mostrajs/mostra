@@ -4,7 +4,7 @@ import type { ClientCollection } from "../../../lib/collection/admin-shared"
 import type { RegistryRoute } from "../../../lib/registry/admin-shared"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import { buildFieldDefaults } from "../common/field/utils/build-field-defaults"
-import { PageBlocksContext } from "../page-layout/page-blocks-context"
+import { PageColumnsContext } from "../page-layout/page-columns-context"
 import { isSectionComplete } from "./utils/is-section-complete"
 import { listSectionCards } from "./utils/list-section-cards"
 import { RouteListTable } from "../route-list-table"
@@ -16,7 +16,7 @@ import type { RouteWidgetData } from "../../../admin-extensions/types/widget-dat
 import { PageLoader } from "../common/page-loader"
 import { ColumnPosition } from "../../../shared/layout/constants/column-position"
 
-type RoutePageProps = {
+type RouteContentProps = {
   route: RegistryRoute<string>
   /** The collections the route shows, in its order. */
   collections: ClientCollection[]
@@ -33,7 +33,7 @@ type RoutePageProps = {
  * @throws The singletons' requests' error while their documents are not read, for the dashboard's error
  * boundary. A later read that fails keeps the documents shown.
  */
-export const RoutePage = ({ route, collections }: RoutePageProps) => {
+export const RouteContent = ({ route, collections }: RouteContentProps) => {
   const { t } = useAdminTranslation()
   const singletons = useMemo(
     () => collections.filter(({ singleton }) => singleton),
@@ -63,11 +63,11 @@ export const RoutePage = ({ route, collections }: RoutePageProps) => {
   }
 
   /**
-   * Renders the blocks of one column: each list placed there, and each singleton's sections placed
+   * Renders what one column draws: each list placed there, and each singleton's sections placed
    * there, in the route's order.
    *
    * @param position - The column.
-   * @returns The blocks.
+   * @returns The column's content.
    */
   const renderColumn = (position: ColumnPosition) =>
     route.collections.flatMap((entry) => {
@@ -93,18 +93,18 @@ export const RoutePage = ({ route, collections }: RoutePageProps) => {
           : []
       }
 
-      const values =
+      const shownValues =
         documents[collection.slug] ?? buildFieldDefaults(collection.fields)
 
       return cards[collection.slug][position].map((card) => (
         <SingletonSectionCard
           key={`${entry.key}:${card.key}`}
           card={card}
-          values={values}
+          shownValues={shownValues}
           isComplete={isSectionComplete(
             card,
             collection.validationScopes,
-            values
+            shownValues
           )}
           editPath={buildSectionEditPath(route.slug, collection.slug, card)}
         />
@@ -114,7 +114,7 @@ export const RoutePage = ({ route, collections }: RoutePageProps) => {
   const side = renderColumn(ColumnPosition.SIDE)
 
   return (
-    <PageBlocksContext.Provider
+    <PageColumnsContext.Provider
       value={{
         main: [
           ...renderColumn(ColumnPosition.MAIN),
@@ -129,7 +129,7 @@ export const RoutePage = ({ route, collections }: RoutePageProps) => {
               ]
             : []),
         ],
-        // Without blocks of its own the page has no side column, so its tables take the full width.
+        // Without content of its own the page has no side column, so its tables take the full width.
         ...(side.length > 0 && { side }),
       }}
     >
@@ -150,6 +150,6 @@ export const RoutePage = ({ route, collections }: RoutePageProps) => {
         }
         sections={{ main: null, side: null }}
       />
-    </PageBlocksContext.Provider>
+    </PageColumnsContext.Provider>
   )
 }

@@ -26,14 +26,14 @@ const columnHelper = createDataTableColumnHelper<DocumentRow>()
  * @param collection - The collection the table lists.
  * @param table - The table: a `table` entry's, or the collection's own.
  * @param documents - The page's documents, whose values a column's cells read by.
- * @param rowActions - The actions of a row's menu; no menu when left out.
+ * @param listRowActions - The actions of a row's menu; no menu when left out.
  * @returns The column definitions, rebuilt when the collection, the page or the language changes.
  */
 export const useDocumentColumns = (
   collection: ClientCollection,
   table: TableConfig<string> | undefined,
   documents: DocumentRow[],
-  rowActions?: (document: DocumentRow) => DocumentRowAction[]
+  listRowActions?: (document: DocumentRow) => DocumentRowAction[]
 ) => {
   const { t } = useAdminTranslation()
   const { getFullDate } = useDate()
@@ -168,13 +168,13 @@ export const useDocumentColumns = (
       ...(table?.columns ?? []).map((column) =>
         "field" in column ? buildFieldColumn(column) : buildSystemColumn(column)
       ),
-      ...(rowActions
+      ...(listRowActions
         ? [
             columnHelper.action({
-              actions: ({ row }) => rowActions(row.original),
+              actions: ({ row }) => listRowActions(row.original),
             }),
           ]
         : []),
     ]
-  }, [collection, table, documents, rowActions, getFullDate, t])
+  }, [collection, table, documents, listRowActions, getFullDate, t])
 }

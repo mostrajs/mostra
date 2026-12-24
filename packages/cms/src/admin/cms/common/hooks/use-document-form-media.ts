@@ -45,7 +45,7 @@ export const useDocumentFormMedia = (
   const { mutateAsync: uploadMedia, isPending: isUploading } = useUploadMedia()
   const { uploadPending } = usePendingMediaUpload({
     form,
-    name: "document",
+    basePath: "document",
     records: mediaRecords,
     upload: async (file) => (await uploadMedia(file)).media,
   })

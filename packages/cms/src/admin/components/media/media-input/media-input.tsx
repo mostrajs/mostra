@@ -27,17 +27,17 @@ type MediaInputProps = {
  * Finds the record a field's value names, or makes one of the value when the form has not seen it, so
  * the field still shows what it holds.
  *
- * @param get - Reads a record the form has seen.
+ * @param findRecord - Reads a record the form has seen.
  * @param store - What the field stores.
  * @param value - The field's value.
  * @returns The record.
  */
-const recordOf = (
-  get: (store: MediaStore, value: string) => MediaRecord | undefined,
+const prepareShownRecord = (
+  findRecord: (store: MediaStore, value: string) => MediaRecord | undefined,
   store: MediaStore,
   value: string
 ): MediaRecord =>
-  get(store, value) ?? {
+  findRecord(store, value) ?? {
     id: value,
     url: store === MediaStore.URL ? value : "",
     filename: value,
@@ -51,7 +51,7 @@ const recordOf = (
  * @param store - What the field stores.
  * @returns The value.
  */
-const valueOf = (media: MediaRecord, store: MediaStore): string =>
+const getFieldValue = (media: MediaRecord, store: MediaStore): string =>
   isPendingMediaValue(media.id) ? media.id : media[store]
 
 /**
@@ -75,32 +75,34 @@ export const MediaInput = ({
   max,
   disabled,
 }: MediaInputProps) => {
-  const { source, records, stackedModals } = useMediaFields()
+  const { source, records, stacksOnRouteModal } = useMediaFields()
 
   if (!source) {
     return null
   }
 
-  const shared = {
+  const sharedProps = {
     accept,
     maxFileSize: source.maxFileSize,
-    holdFile: (file: File) => records.addPending(file, store),
+    addPendingFile: (file: File) => records.addPending(file, store),
     searchable: source.searchable,
-    stackedModalId: stackedModals ? `media-${name}` : undefined,
+    stackedModalId: stacksOnRouteModal ? `media-${name}` : undefined,
     disabled,
   }
 
   if (multiple) {
     return (
       <MediaListField
-        {...shared}
+        {...sharedProps}
         max={max}
         value={((value as string[] | null) ?? []).map((storedValue) =>
-          recordOf(records.get, store, storedValue)
+          prepareShownRecord(records.find, store, storedValue)
         )}
-        onChange={(list) => {
-          list.filter(({ id }) => !isPendingMediaValue(id)).forEach(records.add)
-          onChange(list.map((media) => valueOf(media, store)))
+        onChange={(chosenMedia) => {
+          chosenMedia
+            .filter(({ id }) => !isPendingMediaValue(id))
+            .forEach(records.add)
+          onChange(chosenMedia.map((media) => getFieldValue(media, store)))
         }}
       />
     )
@@ -108,13 +110,15 @@ export const MediaInput = ({
 
   return (
     <MediaPickerField
-      {...shared}
-      value={value ? recordOf(records.get, store, value as string) : null}
+      {...sharedProps}
+      value={
+        value ? prepareShownRecord(records.find, store, value as string) : null
+      }
       onChange={(media) => {
         if (media && !isPendingMediaValue(media.id)) {
           records.add(media)
         }
-        onChange(media ? valueOf(media, store) : "")
+        onChange(media ? getFieldValue(media, store) : "")
       }}
     />
   )
