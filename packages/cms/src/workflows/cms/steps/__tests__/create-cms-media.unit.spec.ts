@@ -142,13 +142,13 @@ describe("createCmsMediaStep", () => {
           options: { mimeTypes: ["image/*"] },
         },
       }
-      const cms = buildTestCmsModule(config)
+      const cmsService = buildTestCmsModule(config)
 
       return (input, { container }) =>
         invoke(input, {
           container: {
             resolve: (name: string) =>
-              name === CMS_MODULE ? cms : container.resolve(name),
+              name === CMS_MODULE ? cmsService : container.resolve(name),
           },
         })
     }

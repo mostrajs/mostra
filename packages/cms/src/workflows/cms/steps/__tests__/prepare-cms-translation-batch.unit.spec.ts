@@ -19,8 +19,8 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 
 describe("prepareCmsTranslationBatchStep", () => {
   it("decides the batch over the live translations by the models of the collection's registry", async () => {
-    const cms = buildTestCmsModule(buildTestConfig())
-    const container = buildTestCmsContainer(cms)
+    const cmsService = buildTestCmsModule(buildTestConfig())
+    const container = buildTestCmsContainer(cmsService)
     const invoke = prepareCmsTranslationBatchStep as unknown as (
       stepInput: PrepareCmsTranslationBatchInput,
       context: { container: typeof container }

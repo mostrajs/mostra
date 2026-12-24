@@ -2468,13 +2468,13 @@ medusaIntegrationTestRunner({
       it("restores a version without the blocks of a type its area no longer allows", async () => {
         const headers = await createAdminHeaders(getContainer())
         const id = await createPost(headers)
-        const cms = getContainer().resolve<CmsModuleService>(CMS_MODULE)
-        const [first] = await cms.listMostraCmsVersions({
+        const cmsService = getContainer().resolve<CmsModuleService>(CMS_MODULE)
+        const [first] = await cmsService.listMostraCmsVersions({
           collection: "post",
           document_id: id,
         })
 
-        await cms.updateMostraCmsVersions({
+        await cmsService.updateMostraCmsVersions({
           id: first.id,
           snapshot: {
             ...first.snapshot,
@@ -2511,15 +2511,15 @@ medusaIntegrationTestRunner({
           },
           headers
         )
-        const cms = getContainer().resolve<CmsModuleService>(CMS_MODULE)
-        const [draft] = await cms.listMostraCmsVersions({
+        const cmsService = getContainer().resolve<CmsModuleService>(CMS_MODULE)
+        const [draft] = await cmsService.listMostraCmsVersions({
           collection: "post",
           document_id: id,
           latest: true,
         })
         const [cardGrid] = (draft.snapshot as { sections: object[] }).sections
 
-        await cms.updateMostraCmsVersions({
+        await cmsService.updateMostraCmsVersions({
           id: draft.id,
           snapshot: {
             ...draft.snapshot,

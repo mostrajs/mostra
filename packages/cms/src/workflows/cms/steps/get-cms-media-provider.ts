@@ -11,14 +11,14 @@ import type CmsModuleService from "../../../modules/cms/service"
 export const getCmsMediaProviderStep = createStep(
   "get-cms-media-provider",
   async (_input: void, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { media } = await cms.getRegistry()
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { media } = await cmsService.getRegistry()
 
     if (!media) {
       return new StepResponse<ClientMediaProvider>(null)
     }
 
-    const provider = await cms.buildMediaProvider(container)
+    const provider = await cmsService.buildMediaProvider(container)
 
     return new StepResponse<ClientMediaProvider>({
       searchable: isSearchableProvider(provider),

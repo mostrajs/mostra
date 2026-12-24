@@ -21,9 +21,9 @@ export const ensureCollection = async (
   next: MedusaNextFunction
 ) => {
   try {
-    const cms = req.scope.resolve<CmsModuleService>(CMS_MODULE)
+    const cmsService = req.scope.resolve<CmsModuleService>(CMS_MODULE)
 
-    await cms.getCollection(req.params.collection)
+    await cmsService.getCollection(req.params.collection)
     next()
   } catch (error) {
     next(error)

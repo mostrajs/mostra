@@ -46,7 +46,7 @@ export type UnpublishCmsDocumentLocaleWorkflowInput = {
  */
 const NO_LIVE_VALUES: DocumentTranslations = {}
 
-/** The language's live translations once it is off the store: none, so the answer shows it unpublished. */
+/** The language's live translations once it is off the store: none, so the adminDocumentLocale shows it unpublished. */
 const NO_LIVE_TRANSLATIONS: LiveTranslations = {}
 
 /**
@@ -183,7 +183,7 @@ export const unpublishCmsDocumentLocaleWorkflow = createWorkflow(
         })
       ),
     })
-    const answer = transform(
+    const adminDocumentLocale = transform(
       { request, draftTranslations, version },
       ({ request, draftTranslations, version }) =>
         buildAdminDocumentLocale(
@@ -194,6 +194,6 @@ export const unpublishCmsDocumentLocaleWorkflow = createWorkflow(
         )
     )
 
-    return new WorkflowResponse(answer)
+    return new WorkflowResponse(adminDocumentLocale)
   }
 )

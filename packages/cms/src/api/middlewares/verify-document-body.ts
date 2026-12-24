@@ -40,8 +40,8 @@ export const verifyDocumentBody = async (
   }
 
   try {
-    const cms = req.scope.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(
+    const cmsService = req.scope.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
       req.params.collection
     )
     const { mostra_base_version: baseVersion, ...document } = (req.body ??

@@ -11,7 +11,7 @@ export type CreateCmsDocumentContentInput = {
   create: RowCalls
 }
 
-type Write = (data: unknown) => Promise<unknown>
+type GeneratedWriteMethod = (data: unknown) => Promise<unknown>
 
 /**
  * Lists the ids the create calls write, which the compensation removes; each row carries the id the
@@ -40,13 +40,15 @@ const listCreatedIds = (calls: RowCalls): RowIds =>
 export const createCmsDocumentContentStep = createStep(
   "create-cms-document-content",
   async (input: CreateCmsDocumentContentInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry } = await cms.getCollection(input.collection)
-    const service = container.resolve<Record<string, Write>>(registry.module)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry } = await cmsService.getCollection(input.collection)
+    const contentService = container.resolve<
+      Record<string, GeneratedWriteMethod>
+    >(registry.module)
 
     for (const [index, { key, rows }] of input.create.entries()) {
       try {
-        await service[formatGeneratedMethodName("create", key)](rows)
+        await contentService[formatGeneratedMethodName("create", key)](rows)
       } catch (error) {
         if (index === 0) {
           throw error
@@ -69,12 +71,13 @@ export const createCmsDocumentContentStep = createStep(
       return
     }
 
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { module } = await cms.getRegistry()
-    const service = container.resolve<Record<string, Write>>(module)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { module } = await cmsService.getRegistry()
+    const contentService =
+      container.resolve<Record<string, GeneratedWriteMethod>>(module)
 
     for (const { key, ids } of [...createdIds].reverse()) {
-      await service[formatGeneratedMethodName("delete", key)](ids)
+      await contentService[formatGeneratedMethodName("delete", key)](ids)
     }
   }
 )

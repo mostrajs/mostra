@@ -129,13 +129,14 @@ export const publishCmsDocumentWorkflow = createWorkflow(
         ({ latestVersion }) => latestVersion?.snapshot ?? EMPTY_SNAPSHOT
       ),
     })
-    const current = transform({ stored, content }, ({ stored, content }) =>
-      buildEditedDocument(stored, content)
+    const editedDocument = transform(
+      { stored, content },
+      ({ stored, content }) => buildEditedDocument(stored, content)
     )
     const [takenValues, related] = parallelize(
       listCmsTakenValuesStep({
         collection: input.collection,
-        document: current,
+        document: editedDocument,
         id: input.id,
       }),
       listCmsRelatedDocumentsStep({
@@ -190,15 +191,15 @@ export const publishCmsDocumentWorkflow = createWorkflow(
       id: input.id,
     }).config({ name: "get-cms-published-document" })
 
-    const removed = prepareCmsRemovedRowsStep({
+    const removedRowIds = prepareCmsRemovedRowsStep({
       collection: input.collection,
       before: stored,
       after: publishedRow,
     })
 
     deleteCmsRowTranslationsWorkflow.runAsStep({
-      input: transform({ removed }, ({ removed }) => ({
-        reference_ids: removed,
+      input: transform({ removedRowIds }, ({ removedRowIds }) => ({
+        reference_ids: removedRowIds,
       })),
     })
     const version = createCmsDocumentVersionWorkflow.runAsStep({
@@ -239,10 +240,11 @@ export const publishCmsDocumentWorkflow = createWorkflow(
         listAdminReadDocuments(read)
       ),
     }).config({ name: "list-cms-read-media" })
-    const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
-      buildAdminReadWithMedia(read, readMedia)
+    const adminDocumentRead = transform(
+      { read, readMedia },
+      ({ read, readMedia }) => buildAdminReadWithMedia(read, readMedia)
     )
 
-    return new WorkflowResponse(answer, { hooks: [validate] })
+    return new WorkflowResponse(adminDocumentRead, { hooks: [validate] })
   }
 )

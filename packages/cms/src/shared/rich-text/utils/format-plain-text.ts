@@ -35,12 +35,12 @@ const formatBlockLines = (node: RichTextNode): string[] => {
       .filter(({ type }) => type !== "list")
       .map(formatInlineText)
       .join("")
-    const nested = children
+    const nestedLines = children
       .filter(({ type }) => type === "list")
       .flatMap(formatBlockLines)
 
     // An item holding only a nested list has no line of its own.
-    return text || !nested.length ? [text, ...nested] : nested
+    return text || !nestedLines.length ? [text, ...nestedLines] : nestedLines
   }
 
   return [formatInlineText(node)]

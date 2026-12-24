@@ -35,20 +35,20 @@ const createTestModuleService = (rows: Record<string, unknown>[] = []) => ({
  * Runs the step on the post collection.
  *
  * @param document - The submitted values.
- * @param service - The test module's service.
+ * @param contentService - The test module's service.
  * @param config - The CMS config, or the test config when left out.
  * @param id - The edited document's id.
  * @returns The step's output.
  */
 const runStep = async (
   document: Record<string, unknown>,
-  service = createTestModuleService(),
+  contentService = createTestModuleService(),
   config?: Config,
   id?: string
 ): Promise<TakenValues> => {
   const dependencies: Record<string, unknown> = {
     [CMS_MODULE]: buildTestCmsModule(config ?? buildTestConfig()),
-    [TEST_CONTENT_MODULE]: service,
+    [TEST_CONTENT_MODULE]: contentService,
   }
   const container = {
     resolve: jest.fn((registrationName: string) => {
@@ -69,11 +69,11 @@ const runStep = async (
 
 describe("listCmsTakenValuesStep", () => {
   it("looks up a submitted slug by its value and its suffixed forms", async () => {
-    const service = createTestModuleService([{ slug: "soup" }])
+    const contentService = createTestModuleService([{ slug: "soup" }])
 
-    const taken = await runStep({ title: "Soup", slug: "soup" }, service)
+    const taken = await runStep({ title: "Soup", slug: "soup" }, contentService)
 
-    expect(service.listTestPosts).toHaveBeenCalledWith(
+    expect(contentService.listTestPosts).toHaveBeenCalledWith(
       { $or: [{ slug: "soup" }, { slug: { $like: "soup-%" } }] },
       { select: ["slug"] }
     )
@@ -81,11 +81,11 @@ describe("listCmsTakenValuesStep", () => {
   })
 
   it("looks up an empty slug by the slug of its source and its suffixes", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
 
-    await runStep({ title: "Żurek" }, service)
+    await runStep({ title: "Żurek" }, contentService)
 
-    expect(service.listTestPosts.mock.calls[0][0]).toEqual({
+    expect(contentService.listTestPosts.mock.calls[0][0]).toEqual({
       $or: [{ slug: "zurek" }, { slug: { $like: "zurek-%" } }],
     })
   })
@@ -98,11 +98,11 @@ describe("listCmsTakenValuesStep", () => {
       from: "title",
       serverTransform: (text) => `post-${text.length}`,
     }
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
 
-    await runStep({ title: "Soup" }, service, config)
+    await runStep({ title: "Soup" }, contentService, config)
 
-    expect(service.listTestPosts.mock.calls[0][0]).toEqual({
+    expect(contentService.listTestPosts.mock.calls[0][0]).toEqual({
       $or: [{ slug: "post-4" }, { slug: { $like: "post-4-%" } }],
     })
   })
@@ -125,22 +125,22 @@ describe("listCmsTakenValuesStep", () => {
   })
 
   it("leaves the edited document out of the lookup", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
 
-    await runStep({ slug: "soup" }, service, undefined, "tpost_1")
+    await runStep({ slug: "soup" }, contentService, undefined, "tpost_1")
 
-    expect(service.listTestPosts.mock.calls[0][0]).toEqual({
+    expect(contentService.listTestPosts.mock.calls[0][0]).toEqual({
       $or: [{ slug: "soup" }, { slug: { $like: "soup-%" } }],
       id: { $ne: "tpost_1" },
     })
   })
 
   it("reads nothing when there is nothing to look up", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
 
-    const taken = await runStep({ notes: "Simmer" }, service)
+    const taken = await runStep({ notes: "Simmer" }, contentService)
 
     expect(taken).toEqual({})
-    expect(service.listTestPosts).not.toHaveBeenCalled()
+    expect(contentService.listTestPosts).not.toHaveBeenCalled()
   })
 })

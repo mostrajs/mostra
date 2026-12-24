@@ -39,13 +39,13 @@ export const validateCmsHiddenTranslationsStep = createStep(
     )
 
     if (references.size) {
-      const models = [...references]
+      const hiddenModelsText = [...references]
         .map((reference) => formatHiddenModel(reference, input.hidden_fields))
         .join(", ")
 
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
-        `Settings > Translations hides fields this change would erase: ${models}. Show them there first.`
+        `Settings > Translations hides fields this change would erase: ${hiddenModelsText}. Show them there first.`
       )
     }
 

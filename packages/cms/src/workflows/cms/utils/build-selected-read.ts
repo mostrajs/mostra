@@ -6,7 +6,7 @@ import {
   hasSelectedAreas,
 } from "../../../lib/document"
 import type { Registry } from "../../../lib/registry"
-import type { DocumentRead } from "../types/document-graph"
+import type { DocumentReadPlan } from "../types/document-read-plan"
 
 /**
  * Builds the read of the fields a store's request selects, through `buildStoreSelection` and
@@ -24,12 +24,12 @@ export const buildSelectedRead = (
   registry: Registry,
   collection: RegistryCollection,
   fields: string[]
-): DocumentRead => {
+): DocumentReadPlan => {
   const selection = buildStoreSelection(registry, collection, fields)
   const readFields = buildStoreReadFields(registry, collection, selection)
   const withAreas = hasSelectedAreas(selection)
   const context = buildStoreReadContext(selection)
-  const read: DocumentRead = { fields: readFields, withAreas, selection }
+  const read: DocumentReadPlan = { fields: readFields, withAreas, selection }
 
   if (context) {
     read.context = context

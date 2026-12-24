@@ -87,11 +87,14 @@ export const listPublishedCmsDocumentsWorkflow = createWorkflow(
       route: "list",
       fields: input.fields,
     })
-    const answer = transform({ documents, page }, ({ documents, page }) => ({
-      documents,
-      count: page.count,
-    }))
+    const documentPage = transform(
+      { documents, page },
+      ({ documents, page }) => ({
+        documents,
+        count: page.count,
+      })
+    )
 
-    return new WorkflowResponse(answer)
+    return new WorkflowResponse(documentPage)
   }
 )

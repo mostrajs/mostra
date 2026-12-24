@@ -18,8 +18,8 @@ export type PrepareCmsUnpublishInput = {
 export const prepareCmsUnpublishStep = createStep(
   "prepare-cms-unpublish",
   async (input: PrepareCmsUnpublishInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { collection } = await cms.getCollection(input.collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { collection } = await cmsService.getCollection(input.collection)
 
     return new StepResponse<DocumentWrite>({
       create: [],

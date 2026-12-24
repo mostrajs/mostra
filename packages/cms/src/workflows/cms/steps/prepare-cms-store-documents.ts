@@ -39,8 +39,10 @@ export const prepareCmsStoreDocumentsStep = createStep(
   "prepare-cms-store-documents",
   async (input: PrepareCmsStoreDocumentsInput, { container }) => {
     const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
     const { defaults = [] } = collection.storeQuery[input.route].config
     const fields = input.fields ?? defaults.map(String)
     const selection = buildStoreSelection(registry, collection, fields)
@@ -52,10 +54,12 @@ export const prepareCmsStoreDocumentsStep = createStep(
       ).filter(({ block }) => block.mostra_allowed === false)
 
       if (disallowedBlocks.length) {
-        const ids = disallowedBlocks.map(({ block }) => block.id).join(", ")
+        const disallowedBlockIdsText = disallowedBlocks
+          .map(({ block }) => block.id)
+          .join(", ")
 
         logger.warn(
-          `${LOG_PREFIX} Document "${document.id}" of "${input.collection}" holds blocks of types its areas no longer allow, left out of the store: ${ids}`
+          `${LOG_PREFIX} Document "${document.id}" of "${input.collection}" holds blocks of types its areas no longer allow, left out of the store: ${disallowedBlockIdsText}`
         )
       }
     }

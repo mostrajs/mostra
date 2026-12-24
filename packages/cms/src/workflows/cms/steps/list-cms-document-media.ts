@@ -69,11 +69,11 @@ type MediaValues = Record<MediaStore, Set<string>>
 /**
  * Puts the values of one media field among the values of its kind.
  *
- * @param values - The values found so far, which it fills.
+ * @param mediaValues - The values found so far, which it fills.
  * @param slot - The media field and its values.
  */
-const pushSlotValues = (values: MediaValues, slot: MediaSlot): void => {
-  const storeValues = values[slot.field.stores!]
+const pushSlotValues = (mediaValues: MediaValues, slot: MediaSlot): void => {
+  const storeValues = mediaValues[slot.field.stores!]
 
   for (const value of slot.values) {
     storeValues.add(value)
@@ -94,7 +94,7 @@ const listMediaValues = (
   placement: ReadPlacement,
   relations: Record<string, ReadPlacement>
 ): MediaValues => {
-  const values = Object.fromEntries(
+  const mediaValues = Object.fromEntries(
     MEDIA_STORES.map((store) => [store, new Set<string>()])
   ) as MediaValues
   const slots = documents.flatMap((document) =>
@@ -102,10 +102,10 @@ const listMediaValues = (
   )
 
   for (const slot of slots) {
-    pushSlotValues(values, slot)
+    pushSlotValues(mediaValues, slot)
   }
 
-  return values
+  return mediaValues
 }
 
 /**
@@ -113,17 +113,17 @@ const listMediaValues = (
  * the provider only when there is a value to read.
  *
  * @param buildProvider - Builds the config's media provider.
- * @param values - The values, by kind.
+ * @param mediaValues - The values, by kind.
  * @returns The records, by kind, empty for a kind without values.
  */
-const retrieveMediaRecords = async (
+const listMediaRecords = async (
   buildProvider: () => Promise<AbstractMediaProvider>,
-  values: MediaValues
+  mediaValues: MediaValues
 ): Promise<MediaRecords> => {
   const records = Object.fromEntries(
     MEDIA_STORES.map((store) => [store, []])
   ) as unknown as MediaRecords
-  const stores = MEDIA_STORES.filter((store) => values[store].size)
+  const stores = MEDIA_STORES.filter((store) => mediaValues[store].size)
 
   if (!stores.length) {
     return records
@@ -132,7 +132,7 @@ const retrieveMediaRecords = async (
   const provider = await buildProvider()
 
   for (const store of stores) {
-    records[store] = await provider.retrieve([...values[store]], store)
+    records[store] = await provider.retrieve([...mediaValues[store]], store)
   }
 
   return records
@@ -147,14 +147,16 @@ const retrieveMediaRecords = async (
 export const listCmsDocumentMediaStep = createStep(
   "list-cms-document-media",
   async (input: ListCmsDocumentMediaInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
     const placement = buildReadPlacement(registry, collection)
     const relations = buildRelationPlacements(registry, collection)
-    const values = listMediaValues(input.documents, placement, relations)
-    const records = await retrieveMediaRecords(
-      () => cms.buildMediaProvider(container),
-      values
+    const mediaValues = listMediaValues(input.documents, placement, relations)
+    const records = await listMediaRecords(
+      () => cmsService.buildMediaProvider(container),
+      mediaValues
     )
 
     return new StepResponse<MediaRead>({ placement, records, relations })

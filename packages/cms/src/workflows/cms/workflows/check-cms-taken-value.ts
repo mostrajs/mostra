@@ -39,10 +39,12 @@ export const checkCmsTakenValueWorkflow = createWorkflow(
       document,
       id: input.id,
     })
-    const result = transform({ input, takenValues }, ({ input, takenValues }) =>
-      buildTakenValueCheck(takenValues, input.column, input.value)
+    const takenValueCheck = transform(
+      { input, takenValues },
+      ({ input, takenValues }) =>
+        buildTakenValueCheck(takenValues, input.column, input.value)
     )
 
-    return new WorkflowResponse(result)
+    return new WorkflowResponse(takenValueCheck)
   }
 )

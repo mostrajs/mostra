@@ -38,16 +38,16 @@ const createTestModuleService = (ids: string[] = []) => ({
  * Runs the step.
  *
  * @param input - The collection and the values to check.
- * @param service - The test module's service.
+ * @param contentService - The test module's service.
  * @returns The step's output.
  */
 const runStep = async (
   input: ListCmsRelatedDocumentsInput,
-  service = createTestModuleService()
+  contentService = createTestModuleService()
 ): Promise<LiveRelatedIds> => {
   const dependencies: Record<string, unknown> = {
     [CMS_MODULE]: buildTestCmsModule(buildTestConfig()),
-    [TEST_CONTENT_MODULE]: service,
+    [TEST_CONTENT_MODULE]: contentService,
   }
   const container = {
     resolve: jest.fn((registrationName: string) => {
@@ -67,7 +67,7 @@ const runStep = async (
 
 describe("listCmsRelatedDocumentsStep", () => {
   it("reads the ids a relationship holds among the target's live documents", async () => {
-    const service = createTestModuleService(["tpost_1"])
+    const contentService = createTestModuleService(["tpost_1"])
 
     await expect(
       runStep(
@@ -75,10 +75,10 @@ describe("listCmsRelatedDocumentsStep", () => {
           collection: "site_settings",
           document: { featured_post_id: "tpost_1" },
         },
-        service
+        contentService
       )
     ).resolves.toEqual({ featured_post_id: ["tpost_1"] })
-    expect(service.listTestPosts).toHaveBeenCalledWith(
+    expect(contentService.listTestPosts).toHaveBeenCalledWith(
       { id: ["tpost_1"] },
       { select: ["id"] }
     )
@@ -94,7 +94,7 @@ describe("listCmsRelatedDocumentsStep", () => {
   })
 
   it("reads nothing when no relationship holds an id", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
 
     await expect(
       runStep(
@@ -102,14 +102,14 @@ describe("listCmsRelatedDocumentsStep", () => {
           collection: "site_settings",
           document: { title: "Home", featured_post_id: null },
         },
-        service
+        contentService
       )
     ).resolves.toEqual({})
-    expect(service.listTestPosts).not.toHaveBeenCalled()
+    expect(contentService.listTestPosts).not.toHaveBeenCalled()
   })
 
   it("reads every id of a manyToMany's list in one read of its target", async () => {
-    const service = createTestModuleService(["tptag_1"])
+    const contentService = createTestModuleService(["tptag_1"])
 
     await expect(
       runStep(
@@ -117,22 +117,22 @@ describe("listCmsRelatedDocumentsStep", () => {
           collection: "post",
           document: { tag_ids: ["tptag_1", "tptag_gone"] },
         },
-        service
+        contentService
       )
     ).resolves.toEqual({ tag_ids: ["tptag_1"] })
-    expect(service.listTestPostTags).toHaveBeenCalledWith(
+    expect(contentService.listTestPostTags).toHaveBeenCalledWith(
       { id: ["tptag_1", "tptag_gone"] },
       { select: ["id"] }
     )
   })
 
   it("reads nothing for an empty list", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
 
     await expect(
-      runStep({ collection: "post", document: { tag_ids: [] } }, service)
+      runStep({ collection: "post", document: { tag_ids: [] } }, contentService)
     ).resolves.toEqual({})
-    expect(service.listTestPostTags).not.toHaveBeenCalled()
+    expect(contentService.listTestPostTags).not.toHaveBeenCalled()
   })
 
   it("reads a post pointing at itself as any other", async () => {

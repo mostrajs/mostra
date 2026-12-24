@@ -194,7 +194,7 @@ export const publishCmsDocumentLocaleWorkflow = createWorkflow(
         })
       ),
     })
-    const answer = transform(
+    const adminDocumentLocale = transform(
       { request, publishedTranslations, version, liveAfterWrite },
       ({ request, publishedTranslations, version, liveAfterWrite }) =>
         buildAdminDocumentLocale(
@@ -205,6 +205,6 @@ export const publishCmsDocumentLocaleWorkflow = createWorkflow(
         )
     )
 
-    return new WorkflowResponse(answer)
+    return new WorkflowResponse(adminDocumentLocale)
   }
 )

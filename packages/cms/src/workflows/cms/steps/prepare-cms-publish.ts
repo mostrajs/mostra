@@ -34,8 +34,10 @@ export type PrepareCmsPublishInput = {
 export const prepareCmsPublishStep = createStep(
   "prepare-cms-publish",
   async (input: PrepareCmsPublishInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
     const { values, areas } = splitDocumentAreas(collection, input.content)
     const publishedValues = {
       ...values,

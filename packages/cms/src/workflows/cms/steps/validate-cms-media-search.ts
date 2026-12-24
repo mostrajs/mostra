@@ -13,11 +13,11 @@ import type CmsModuleService from "../../../modules/cms/service"
 export const validateCmsMediaSearchStep = createStep(
   "validate-cms-media-search",
   async (_input: void, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const provider = await cms.buildMediaProvider(container)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const provider = await cmsService.buildMediaProvider(container)
 
     if (!isSearchableProvider(provider)) {
-      const { media } = await cms.getRegistry()
+      const { media } = await cmsService.getRegistry()
 
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,

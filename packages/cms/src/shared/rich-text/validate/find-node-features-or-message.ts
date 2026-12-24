@@ -22,32 +22,32 @@ const DEFINITIONS = Object.values(
  * @param node - The node.
  * @returns The field's features owning it, none for a plain node, or the message refusing it.
  */
-export const findNodeFeatures = (
+export const findNodeFeaturesOrMessage = (
   context: ValidationContext,
   node: RichTextNode
 ): readonly ResolvedRichTextFeature[] | string => {
   const { type } = node
-  const registering = DEFINITIONS.filter((definition) =>
+  const registeringDefinitions = DEFINITIONS.filter((definition) =>
     definition.nodeTypes.includes(type)
   )
 
-  if (!registering.length) {
+  if (!registeringDefinitions.length) {
     return PLAIN_TYPES.includes(type)
       ? []
       : `Remove the "${type}" element: this field does not allow it`
   }
 
-  const owning = registering.filter(
+  const owningDefinitions = registeringDefinitions.filter(
     (definition) => definition.ownsNode?.(node) ?? true
   )
 
-  if (!owning.length) {
+  if (!owningDefinitions.length) {
     return UNOWNED_NODE_MESSAGES[type] ?? UNREADABLE_NODE_MESSAGE
   }
 
-  const features = owning
+  const features = owningDefinitions
     .map((definition) => findFeature(context.settings.features, definition.key))
     .filter((feature): feature is ResolvedRichTextFeature => !!feature)
 
-  return features.length ? features : owning[0].notAllowedMessage!
+  return features.length ? features : owningDefinitions[0].notAllowedMessage!
 }

@@ -6,7 +6,7 @@ import { validateTextStyle } from "./validate-text-style"
 import { CONTROL_CHARACTERS_MESSAGE } from "../../sanitize/constants/control-characters"
 import { UNREADABLE_NODE_MESSAGE } from "../constants/unreadable-node"
 import type { RichTextNode } from "../types/document"
-import type { Path } from "./types/validation-error"
+import type { NodePath } from "./types/validation-error"
 
 /**
  * Checks a text node: a text without control characters, the formats of the field's features only, and
@@ -19,7 +19,7 @@ import type { Path } from "./types/validation-error"
 export const validateTextNode = (
   context: ValidationContext,
   node: RichTextNode,
-  path: Path
+  path: NodePath
 ): void => {
   if (typeof node.text !== "string") {
     pushError(context, path, UNREADABLE_NODE_MESSAGE)

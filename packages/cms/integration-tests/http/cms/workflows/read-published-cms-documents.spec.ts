@@ -322,8 +322,8 @@ medusaIntegrationTestRunner({
     describe("the collection's cache tag", () => {
       it("is the list tag Medusa computes for the collection's documents", async () => {
         const post = await publishPost("Bean stew")
-        const cms = getContainer().resolve<CmsModuleService>(CMS_MODULE)
-        const { collection } = await cms.getCollection("post")
+        const cmsService = getContainer().resolve<CmsModuleService>(CMS_MODULE)
+        const { collection } = await cmsService.getCollection("post")
 
         const tags = await caching.computeTags(
           { id: post.id },

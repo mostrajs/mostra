@@ -23,8 +23,10 @@ export const verifyStoreQuery =
   (route: keyof StoreQuery) =>
   async (req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) => {
     try {
-      const cms = req.scope.resolve<CmsModuleService>(CMS_MODULE)
-      const { collection } = await cms.getCollection(req.params.collection)
+      const cmsService = req.scope.resolve<CmsModuleService>(CMS_MODULE)
+      const { collection } = await cmsService.getCollection(
+        req.params.collection
+      )
       const { schema, config } = collection.storeQuery[route]
 
       return validateAndTransformQuery(schema, config)(req, res, next)

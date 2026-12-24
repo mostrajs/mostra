@@ -73,17 +73,17 @@ const createTestModuleService = () => ({
 /**
  * Builds a container holding the CMS module and the test module.
  *
- * @param service - The test module's service.
+ * @param contentService - The test module's service.
  * @param query - Query.
  * @returns The container.
  */
 const buildContainer = (
-  service: ReturnType<typeof createTestModuleService>,
+  contentService: ReturnType<typeof createTestModuleService>,
   query = createQuery()
 ) => {
   const dependencies: Record<string, unknown> = {
     [CMS_MODULE]: buildTestCmsModule(buildTestConfig()),
-    [TEST_CONTENT_MODULE]: service,
+    [TEST_CONTENT_MODULE]: contentService,
     [ContainerRegistrationKeys.QUERY]: query,
   }
 
@@ -141,20 +141,24 @@ const DELETE: RowIds = [
 
 describe("deleteCmsDocumentContentStep", () => {
   it("soft-deletes the rows through the generated methods", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const { invoke } = getInvokeAndCompensate()
 
     await invoke(
       { collection: "post", delete: DELETE, id: "tpost_1" },
-      { container: buildContainer(service) }
+      { container: buildContainer(contentService) }
     )
 
-    expect(service.softDeleteTestCardGrids).toHaveBeenCalledWith(["tcgrid_2"])
-    expect(service.softDeleteTestImageTexts).toHaveBeenCalledWith(["timgtx_1"])
+    expect(contentService.softDeleteTestCardGrids).toHaveBeenCalledWith([
+      "tcgrid_2",
+    ])
+    expect(contentService.softDeleteTestImageTexts).toHaveBeenCalledWith([
+      "timgtx_1",
+    ])
   })
 
   it("returns the ids of every row live before the delete, a block of an area the config no longer has included", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const query = createQuery([
       {
         id: "tpost_1",
@@ -172,7 +176,7 @@ describe("deleteCmsDocumentContentStep", () => {
         delete: [{ key: "TestPost", ids: ["tpost_1"] }],
         id: "tpost_1",
       },
-      { container: buildContainer(service, query) }
+      { container: buildContainer(contentService, query) }
     )
 
     expect(response.output).toEqual(
@@ -186,31 +190,35 @@ describe("deleteCmsDocumentContentStep", () => {
   })
 
   it("restores what the run deleted during compensation, keeping what was live", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const { invoke, compensate } = getInvokeAndCompensate()
 
     const response = await invoke(
       { collection: "post", delete: DELETE.slice(0, 1), id: "tpost_1" },
-      { container: buildContainer(service) }
+      { container: buildContainer(contentService) }
     )
     await compensate(response.compensateInput, {
-      container: buildContainer(service),
+      container: buildContainer(contentService),
     })
 
-    expect(service.restoreTestCardGrids).toHaveBeenCalledWith(["tcgrid_2"])
+    expect(contentService.restoreTestCardGrids).toHaveBeenCalledWith([
+      "tcgrid_2",
+    ])
     // The restored card grid was live, so nothing is deleted again.
-    expect(service.softDeleteTestCardGrids).toHaveBeenCalledTimes(1)
+    expect(contentService.softDeleteTestCardGrids).toHaveBeenCalledTimes(1)
   })
 
   it("answers a permanent failure holding the calls made when a later call fails", async () => {
-    const service = createTestModuleService()
-    service.softDeleteTestImageTexts.mockRejectedValueOnce(new Error("Lost"))
+    const contentService = createTestModuleService()
+    contentService.softDeleteTestImageTexts.mockRejectedValueOnce(
+      new Error("Lost")
+    )
     const { invoke } = getInvokeAndCompensate()
 
     const error = await catchFailure(
       invoke(
         { collection: "post", delete: DELETE, id: "tpost_1" },
-        { container: buildContainer(service) }
+        { container: buildContainer(contentService) }
       )
     )
 
@@ -221,46 +229,46 @@ describe("deleteCmsDocumentContentStep", () => {
   })
 
   it("throws a first call's error as it is", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const failure = new Error("Lost")
-    service.softDeleteTestCardGrids.mockRejectedValueOnce(failure)
+    contentService.softDeleteTestCardGrids.mockRejectedValueOnce(failure)
     const { invoke } = getInvokeAndCompensate()
 
     await expect(
       invoke(
         { collection: "post", delete: DELETE, id: "tpost_1" },
-        { container: buildContainer(service) }
+        { container: buildContainer(contentService) }
       )
     ).rejects.toBe(failure)
   })
 
   it("does nothing during compensation when the run deleted nothing", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const { compensate } = getInvokeAndCompensate()
 
-    await compensate(undefined, { container: buildContainer(service) })
+    await compensate(undefined, { container: buildContainer(contentService) })
 
-    expect(service.restoreTestCardGrids).not.toHaveBeenCalled()
+    expect(contentService.restoreTestCardGrids).not.toHaveBeenCalled()
   })
 
   it("makes no call and keeps nothing to undo when the write deletes nothing", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const query = createQuery()
     const { invoke } = getInvokeAndCompensate()
 
     const response = await invoke(
       { collection: "post", delete: [], id: "tpost_1" },
-      { container: buildContainer(service, query) }
+      { container: buildContainer(contentService, query) }
     )
 
     expect(response.output).toEqual([])
     expect(response.compensateInput).toEqual({ deleted: [], live: [] })
-    expect(service.softDeleteTestCardGrids).not.toHaveBeenCalled()
+    expect(contentService.softDeleteTestCardGrids).not.toHaveBeenCalled()
     expect(query.graph).not.toHaveBeenCalled()
   })
 
   it("restores a deleted document and deletes again a block removed before, during compensation", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const { invoke, compensate } = getInvokeAndCompensate()
 
     const response = await invoke(
@@ -269,26 +277,28 @@ describe("deleteCmsDocumentContentStep", () => {
         delete: [{ key: "TestPost", ids: ["tpost_1"] }],
         id: "tpost_1",
       },
-      { container: buildContainer(service) }
+      { container: buildContainer(contentService) }
     )
     await compensate(response.compensateInput, {
-      container: buildContainer(service),
+      container: buildContainer(contentService),
     })
 
-    expect(service.softDeleteTestPosts).toHaveBeenCalledWith(["tpost_1"])
-    expect(service.restoreTestPosts).toHaveBeenCalledWith(["tpost_1"])
-    expect(service.softDeleteTestCardGrids).toHaveBeenCalledWith(["tcgrid_old"])
-    expect(service.softDeleteTestImageTexts).not.toHaveBeenCalled()
+    expect(contentService.softDeleteTestPosts).toHaveBeenCalledWith(["tpost_1"])
+    expect(contentService.restoreTestPosts).toHaveBeenCalledWith(["tpost_1"])
+    expect(contentService.softDeleteTestCardGrids).toHaveBeenCalledWith([
+      "tcgrid_old",
+    ])
+    expect(contentService.softDeleteTestImageTexts).not.toHaveBeenCalled()
   })
 
   it("reads the ids of every live row of the document before the delete", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const query = createQuery()
     const { invoke } = getInvokeAndCompensate()
 
     await invoke(
       { collection: "post", delete: DELETE, id: "tpost_1" },
-      { container: buildContainer(service, query) }
+      { container: buildContainer(contentService, query) }
     )
 
     expect(query.graph).toHaveBeenCalledTimes(1)
@@ -307,12 +317,12 @@ describe("deleteCmsDocumentContentStep", () => {
       filters: { id: "tpost_1" },
     })
     expect(query.graph.mock.invocationCallOrder[0]).toBeLessThan(
-      service.softDeleteTestCardGrids.mock.invocationCallOrder[0]
+      contentService.softDeleteTestCardGrids.mock.invocationCallOrder[0]
     )
   })
 
   it("reads no areas of a collection without them", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const query = createQuery([{ id: "tmlink_1" }])
     const { invoke } = getInvokeAndCompensate()
 
@@ -322,7 +332,7 @@ describe("deleteCmsDocumentContentStep", () => {
         delete: [{ key: "TestMenuLink", ids: ["tmlink_1"] }],
         id: "tmlink_1",
       },
-      { container: buildContainer(service, query) }
+      { container: buildContainer(contentService, query) }
     )
 
     expect(query.graph).toHaveBeenCalledWith(
@@ -331,7 +341,7 @@ describe("deleteCmsDocumentContentStep", () => {
   })
 
   it("keeps the blocks of an area the config no longer has and those past maxDepth, during compensation", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const query = createQuery([
       {
         id: "tpost_1",
@@ -342,7 +352,7 @@ describe("deleteCmsDocumentContentStep", () => {
         ],
       },
     ])
-    service.restoreTestPosts.mockResolvedValueOnce({
+    contentService.restoreTestPosts.mockResolvedValueOnce({
       test_post_id: ["tpost_1"],
       test_area_id: ["tarea_1", "tarea_aside", "tarea_deep"],
       test_card_grid_id: [
@@ -362,13 +372,13 @@ describe("deleteCmsDocumentContentStep", () => {
         delete: [{ key: "TestPost", ids: ["tpost_1"] }],
         id: "tpost_1",
       },
-      { container: buildContainer(service, query) }
+      { container: buildContainer(contentService, query) }
     )
     await compensate(response.compensateInput, {
-      container: buildContainer(service, query),
+      container: buildContainer(contentService, query),
     })
 
-    expect(service.softDeleteTestCardGrids.mock.calls).toEqual([
+    expect(contentService.softDeleteTestCardGrids.mock.calls).toEqual([
       [["tcgrid_old"]],
     ])
   })

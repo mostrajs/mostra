@@ -1,4 +1,4 @@
-import { SCHEME_NAME, UNSAFE_SCHEMES } from "./constants/url"
+import { SCHEME_NAME_PATTERN, UNSAFE_SCHEMES } from "./constants/url"
 import { LinkPolicy } from "./types/link-policy"
 
 /**
@@ -10,7 +10,7 @@ import { LinkPolicy } from "./types/link-policy"
  */
 export const validateLinkPolicy = (policy: LinkPolicy): string | undefined => {
   for (const protocol of policy.protocols) {
-    if (!SCHEME_NAME.test(protocol)) {
+    if (!SCHEME_NAME_PATTERN.test(protocol)) {
       return `"${protocol}" is not a lowercase scheme name, such as "https"`
     }
 

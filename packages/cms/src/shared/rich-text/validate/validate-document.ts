@@ -4,7 +4,7 @@ import {
 } from "./constants/validation-messages"
 import { FEATURE_DEFINITIONS } from "../features/feature-definitions"
 import { isDocument } from "../utils/is-document"
-import { findNodeFeatures } from "./find-node-features"
+import { findNodeFeaturesOrMessage } from "./find-node-features-or-message"
 import { pushError } from "./push-error"
 import type { ValidationContext } from "./types/validation-context"
 import { validateElementAttributes } from "./validate-element-attributes"
@@ -14,7 +14,7 @@ import { MAX_DEPTH } from "../constants/max-depth"
 import { UNREADABLE_NODE_MESSAGE } from "../constants/unreadable-node"
 import type { RichTextNode } from "../types/document"
 import type { RichTextSettings } from "../types/settings"
-import type { RichTextError, Path } from "./types/validation-error"
+import type { RichTextError, NodePath } from "./types/validation-error"
 import { CHILD_TYPES } from "./constants/node-types"
 
 /**
@@ -29,7 +29,7 @@ import { CHILD_TYPES } from "./constants/node-types"
 const validateNode = (
   context: ValidationContext,
   node: unknown,
-  path: Path,
+  path: NodePath,
   parentType: string
 ): void => {
   if (
@@ -47,9 +47,9 @@ const validateNode = (
     return
   }
 
-  const element = node as RichTextNode
-  const { type } = element
-  const features = findNodeFeatures(context, element)
+  const readableNode = node as RichTextNode
+  const { type } = readableNode
+  const features = findNodeFeaturesOrMessage(context, readableNode)
 
   if (typeof features === "string") {
     pushError(context, path, features)
@@ -66,14 +66,14 @@ const validateNode = (
   }
 
   if (type === "text") {
-    validateTextNode(context, element, path)
+    validateTextNode(context, readableNode, path)
     return
   }
 
-  validateFeatureNodes(context, element, path, features)
+  validateFeatureNodes(context, readableNode, path, features)
 
   if (type in CHILD_TYPES) {
-    validateElement(context, element, path)
+    validateElement(context, readableNode, path)
   }
 }
 
@@ -87,7 +87,7 @@ const validateNode = (
 const validateElement = (
   context: ValidationContext,
   element: RichTextNode,
-  path: Path
+  path: NodePath
 ): void => {
   validateElementAttributes(context, element, path)
 
@@ -123,7 +123,7 @@ export const validateDocument = (
 
   const context: ValidationContext = {
     settings,
-    allowedFormats: settings.features.reduce(
+    allowedFormatBits: settings.features.reduce(
       (bits, feature) =>
         bits | (FEATURE_DEFINITIONS[feature.key].formatBit ?? 0),
       0

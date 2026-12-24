@@ -87,12 +87,14 @@ export const createCmsDocumentWorkflow = createWorkflow(
     }))
     const body = transform({ input }, ({ input }) => input.document)
     const submittedFields = transform({ body }, ({ body }) => Object.keys(body))
-    const options = getCmsCollectionStep({ collection: request.collection })
+    const collectionFlags = getCmsCollectionStep({
+      collection: request.collection,
+    })
 
     when(
       "validate-cms-singleton-create",
-      { options },
-      ({ options }) => options.singleton
+      { collectionFlags },
+      ({ collectionFlags }) => collectionFlags.singleton
     ).then(() => {
       const existing = listCmsDocumentsStep({
         collection: request.collection,
@@ -138,8 +140,8 @@ export const createCmsDocumentWorkflow = createWorkflow(
       submitted_fields: submittedFields,
       filled_slugs: prepared.filled_slugs,
       taken_values: takenValues,
-      mode: transform({ options }, ({ options }) =>
-        prepareSaveMode(options.drafts)
+      mode: transform({ collectionFlags }, ({ collectionFlags }) =>
+        prepareSaveMode(collectionFlags.drafts)
       ),
       media_read: mediaRead,
       related,
@@ -172,8 +174,8 @@ export const createCmsDocumentWorkflow = createWorkflow(
     }).config({ name: "get-cms-created-document" })
     const version = when(
       "record-cms-first-version",
-      { options },
-      ({ options }) => options.drafts
+      { collectionFlags },
+      ({ collectionFlags }) => collectionFlags.drafts
     ).then(() =>
       createCmsDocumentVersionWorkflow.runAsStep({
         input: transform({ request, document }, ({ request, document }) => ({
@@ -211,10 +213,11 @@ export const createCmsDocumentWorkflow = createWorkflow(
         listAdminReadDocuments(read)
       ),
     }).config({ name: "list-cms-read-media" })
-    const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
-      buildAdminReadWithMedia(read, readMedia)
+    const adminDocumentRead = transform(
+      { read, readMedia },
+      ({ read, readMedia }) => buildAdminReadWithMedia(read, readMedia)
     )
 
-    return new WorkflowResponse(answer, { hooks: [validate] })
+    return new WorkflowResponse(adminDocumentRead, { hooks: [validate] })
   }
 )

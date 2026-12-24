@@ -18,11 +18,11 @@ export const buildTakenValueCheck = (
   column: string,
   value: string
 ): CheckCmsTakenValueOutput => {
-  const values = takenValues[column] ?? []
+  const columnTakenValues = takenValues[column] ?? []
 
-  if (!values.includes(value)) {
+  if (!columnTakenValues.includes(value)) {
     return { taken: false }
   }
 
-  return { taken: true, suggestion: formatFreeValue(value, values) }
+  return { taken: true, suggestion: formatFreeValue(value, columnTakenValues) }
 }

@@ -23,11 +23,11 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
  * @returns The rows.
  */
 const runStep = async (input: PrepareCmsDocumentRowsInput) => {
-  const cms = buildTestCmsModule(buildTestConfig())
+  const cmsService = buildTestCmsModule(buildTestConfig())
   const container = {
     resolve: jest.fn((name: string) => {
       if (name === CMS_MODULE) {
-        return cms
+        return cmsService
       }
       throw new Error(`Unexpected dependency: ${name}`)
     }),

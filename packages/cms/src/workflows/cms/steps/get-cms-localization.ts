@@ -23,21 +23,21 @@ type StoreLocales = { supported_locales?: { locale_code: string }[] | null }
 export const getCmsLocalizationStep = createStep(
   "get-cms-localization",
   async (_input: void, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
     const query = container.resolve(ContainerRegistrationKeys.QUERY)
-    const translation = container.resolve<
+    const translationService = container.resolve<
       ITranslationModuleService | undefined
     >(Modules.TRANSLATION, { allowUnregistered: true })
     const [registry, { data }, translatableFields, hiddenFields] =
       await Promise.all([
-        cms.getRegistry(),
+        cmsService.getRegistry(),
         query.graph({
           entity: "store",
           fields: ["id", "supported_locales.locale_code"],
           pagination: { take: 1 },
         }),
-        translation?.getTranslatableFields() ?? {},
-        translation?.getInactiveTranslatableFields() ?? {},
+        translationService?.getTranslatableFields() ?? {},
+        translationService?.getInactiveTranslatableFields() ?? {},
       ])
     const [store] = data as StoreLocales[]
     const storeLocales = (store?.supported_locales ?? []).map(

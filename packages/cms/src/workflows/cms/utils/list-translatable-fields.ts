@@ -15,34 +15,38 @@ import { prepareTranslatableFields } from "./prepare-translatable-fields"
  *
  * @param registry - The resolved registry.
  * @param collection - The collection.
- * @param settings - The fields Medusa's translation settings list per model reference.
+ * @param settingsFields - The fields Medusa's translation settings list per model reference.
  * @returns The names of the translatable fields per model reference, empty for a model with none.
  */
 export const listTranslatableFields = (
   registry: Registry,
   collection: RegistryCollection,
-  settings: ReferenceFields
+  settingsFields: ReferenceFields
 ): ReferenceFields => {
   const models = listDocumentModels(registry, collection)
 
   return Object.fromEntries(
-    models.map((model) => listModelFields(model, settings))
+    models.map((model) => buildModelFieldsEntry(model, settingsFields))
   )
 }
 
 /**
- * Lists the translatable fields of one model.
+ * Builds the entry of one model: its reference and its translatable fields.
  *
  * @param model - The collection or the block type.
- * @param settings - The fields Medusa's translation settings list per model reference.
+ * @param settingsFields - The fields Medusa's translation settings list per model reference.
  * @returns The model's reference and the names of its translatable fields.
  */
-const listModelFields = (
+const buildModelFieldsEntry = (
   model: RowModel,
-  settings: ReferenceFields
+  settingsFields: ReferenceFields
 ): [string, string[]] => {
   const reference = formatTranslationReference(model.key)
-  const names = prepareTranslatableFields(model.key, model.fields, settings)
+  const names = prepareTranslatableFields(
+    model.key,
+    model.fields,
+    settingsFields
+  )
     .filter(({ translatable }) => translatable)
     .map(({ name }) => name)
 

@@ -10,7 +10,7 @@ import { deleteCmsCacheStep } from "../steps/delete-cms-cache"
 import { listCmsTranslationIdsStep } from "../steps/list-cms-translation-ids"
 
 export type DeleteCmsRowTranslationsWorkflowInput = {
-  /** The ids of the rows a write of the base removed. */
+  /** The translationIds of the rows a write of the base removed. */
   reference_ids: string[]
 }
 
@@ -31,23 +31,23 @@ export type DeleteCmsRowTranslationsWorkflowInput = {
 export const deleteCmsRowTranslationsWorkflow = createWorkflow(
   "delete-cms-row-translations",
   (input: DeleteCmsRowTranslationsWorkflowInput) => {
-    const ids = listCmsTranslationIdsStep(input)
+    const translationIds = listCmsTranslationIdsStep(input)
 
     when(
       "delete-cms-removed-translations",
-      { ids },
-      ({ ids }) => ids.length > 0
+      { translationIds },
+      ({ translationIds }) => translationIds.length > 0
     ).then(() => {
       batchTranslationsWorkflow.runAsStep({
-        input: transform({ ids }, ({ ids }) => ({
+        input: transform({ translationIds }, ({ translationIds }) => ({
           create: [],
           update: [],
-          delete: ids,
+          delete: translationIds,
         })),
       })
       deleteCmsCacheStep({ tags: [TRANSLATION_LIST_CACHE_TAG] })
     })
 
-    return new WorkflowResponse(ids)
+    return new WorkflowResponse(translationIds)
   }
 )

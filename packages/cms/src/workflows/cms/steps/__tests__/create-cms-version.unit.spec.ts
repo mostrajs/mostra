@@ -47,13 +47,13 @@ const createCmsService = (latestId?: string) => ({
 /**
  * Builds a container holding the `cms` service.
  *
- * @param service - The service.
+ * @param cmsService - The service.
  * @returns The container.
  */
-const buildContainer = (service: ReturnType<typeof createCmsService>) => ({
+const buildContainer = (cmsService: ReturnType<typeof createCmsService>) => ({
   resolve: jest.fn((registrationName: string) => {
     if (registrationName === CMS_MODULE) {
-      return service
+      return cmsService
     }
     throw new Error(`Unexpected dependency: ${registrationName}`)
   }),
@@ -84,14 +84,14 @@ const INPUT: CreateCmsVersionInput = {
 
 describe("createCmsVersionStep", () => {
   it("records the version through createCmsVersion, noting the previous latest", async () => {
-    const service = createCmsService("cmsver_old")
+    const cmsService = createCmsService("cmsver_old")
 
     const response = await invoke(INPUT, {
-      container: buildContainer(service),
+      container: buildContainer(cmsService),
     })
 
-    expect(service.createCmsVersion).toHaveBeenCalledWith(INPUT)
-    expect(service.listMostraCmsVersions).toHaveBeenCalledWith(
+    expect(cmsService.createCmsVersion).toHaveBeenCalledWith(INPUT)
+    expect(cmsService.listMostraCmsVersions).toHaveBeenCalledWith(
       {
         collection: "post",
         document_id: "tpost_1",
@@ -107,31 +107,35 @@ describe("createCmsVersionStep", () => {
   })
 
   it("deletes the new version, then makes the previous one latest again, during compensation", async () => {
-    const service = createCmsService()
+    const cmsService = createCmsService()
 
     await compensate(
       { id: "cmsver_new", previous_latest_id: "cmsver_old" },
-      { container: buildContainer(service) }
+      { container: buildContainer(cmsService) }
     )
 
-    expect(service.deleteMostraCmsVersions).toHaveBeenCalledWith(["cmsver_new"])
-    expect(service.updateMostraCmsVersions).toHaveBeenCalledWith({
+    expect(cmsService.deleteMostraCmsVersions).toHaveBeenCalledWith([
+      "cmsver_new",
+    ])
+    expect(cmsService.updateMostraCmsVersions).toHaveBeenCalledWith({
       id: "cmsver_old",
       latest: true,
     })
     expect(
-      service.deleteMostraCmsVersions.mock.invocationCallOrder[0]
-    ).toBeLessThan(service.updateMostraCmsVersions.mock.invocationCallOrder[0])
+      cmsService.deleteMostraCmsVersions.mock.invocationCallOrder[0]
+    ).toBeLessThan(
+      cmsService.updateMostraCmsVersions.mock.invocationCallOrder[0]
+    )
   })
 
   it("only deletes the new version when there was no latest before it", async () => {
-    const service = createCmsService()
+    const cmsService = createCmsService()
 
     await compensate(
       { id: "cmsver_new", previous_latest_id: null },
-      { container: buildContainer(service) }
+      { container: buildContainer(cmsService) }
     )
 
-    expect(service.updateMostraCmsVersions).not.toHaveBeenCalled()
+    expect(cmsService.updateMostraCmsVersions).not.toHaveBeenCalled()
   })
 })

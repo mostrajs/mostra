@@ -10,8 +10,8 @@ import type { MediaList, MediaListQuery } from "../../../lib/media-provider"
 export const listCmsMediaStep = createStep(
   "list-cms-media",
   async (input: MediaListQuery, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const provider = await cms.buildMediaProvider(container)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const provider = await cmsService.buildMediaProvider(container)
     const media = await provider.list!(input)
 
     return new StepResponse<MediaList>(media)

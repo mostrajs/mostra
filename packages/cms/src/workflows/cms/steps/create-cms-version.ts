@@ -18,9 +18,9 @@ type CreatedVersion = { id: string; previous_latest_id: string | null }
 export const createCmsVersionStep = createStep(
   "create-cms-version",
   async (input: CreateCmsVersionInput, { container }) => {
-    const service = container.resolve<CmsModuleService>(CMS_MODULE)
-    const previousLatestId = await service.findLatestVersionId(input)
-    const version = await service.createCmsVersion(input)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const previousLatestId = await cmsService.findLatestVersionId(input)
+    const version = await cmsService.createCmsVersion(input)
 
     return new StepResponse<CmsVersionRecord, CreatedVersion>(
       version as CmsVersionRecord,
@@ -32,10 +32,10 @@ export const createCmsVersionStep = createStep(
       return
     }
 
-    const service = container.resolve<CmsModuleService>(CMS_MODULE)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
 
-    await service.deleteMostraCmsVersions([created.id])
-    await service.updateLatestVersion({
+    await cmsService.deleteMostraCmsVersions([created.id])
+    await cmsService.updateLatestVersion({
       from: null,
       to: created.previous_latest_id,
     })

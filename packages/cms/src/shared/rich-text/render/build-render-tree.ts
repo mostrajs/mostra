@@ -40,7 +40,7 @@ const DEPTH_REASON = Symbol("depth")
 type BuildContext = {
   options: RichTextRenderOptions
   /** The reasons already reported, so each is reported once per render. */
-  reported: Set<string | symbol>
+  reportedReasons: Set<string | symbol>
 }
 
 /**
@@ -78,11 +78,11 @@ const reportUnknownNode = (
 ): void => {
   const { onUnknownNode } = context.options
 
-  if (onUnknownNode === false || context.reported.has(reason)) {
+  if (onUnknownNode === false || context.reportedReasons.has(reason)) {
     return
   }
 
-  context.reported.add(reason)
+  context.reportedReasons.add(reason)
 
   if (onUnknownNode) {
     onUnknownNode(node)
@@ -298,56 +298,56 @@ const buildListNodes = (
  * Builds the render nodes of one stored value, by its type. A value that is no node renders nothing,
  * and a node past `MAX_DEPTH` is dropped and reported.
  *
- * @param value - The stored value.
+ * @param storedNode - The stored value.
  * @param context - The render.
  * @param depth - Its depth under the root, from 1.
  * @returns Its render nodes.
  */
 const buildNodes = (
-  value: unknown,
+  storedNode: unknown,
   context: BuildContext,
   depth: number
 ): RenderNode[] => {
-  if (!isRenderableNode(value)) {
+  if (!isRenderableNode(storedNode)) {
     return []
   }
 
   if (depth > MAX_DEPTH) {
-    reportUnknownNode(value, DEPTH_REASON, context)
+    reportUnknownNode(storedNode, DEPTH_REASON, context)
     return []
   }
 
-  switch (value.type) {
+  switch (storedNode.type) {
     case "text":
-      return buildTextNodes(value)
+      return buildTextNodes(storedNode)
     case "heading":
-      return buildHeadingNodes(value, context, depth)
+      return buildHeadingNodes(storedNode, context, depth)
     case "list":
-      return buildListNodes(value, context, depth)
+      return buildListNodes(storedNode, context, depth)
     case "link":
     case "autolink":
-      return buildLinkNodes(value, context, depth)
+      return buildLinkNodes(storedNode, context, depth)
   }
 
-  const empty = EMPTY_ELEMENTS.get(value.type)
+  const emptyElement = EMPTY_ELEMENTS.get(storedNode.type)
 
-  if (empty) {
-    return buildEmptyNodes(value, empty, context, depth)
+  if (emptyElement) {
+    return buildEmptyNodes(storedNode, emptyElement, context, depth)
   }
 
-  const fixed = FIXED_ELEMENTS.get(value.type)
+  const fixedElement = FIXED_ELEMENTS.get(storedNode.type)
 
-  return fixed
+  return fixedElement
     ? [
         buildElement(
-          fixed.key,
-          fixed.tag,
+          fixedElement.key,
+          fixedElement.tag,
           {},
-          buildChildNodes(value, context, depth),
-          value
+          buildChildNodes(storedNode, context, depth),
+          storedNode
         ),
       ]
-    : buildUnknownNodes(value, context, depth)
+    : buildUnknownNodes(storedNode, context, depth)
 }
 
 /**
@@ -388,5 +388,9 @@ export const buildRenderTree = (
     return []
   }
 
-  return buildChildNodes(document.root, { options, reported: new Set() }, 0)
+  return buildChildNodes(
+    document.root,
+    { options, reportedReasons: new Set() },
+    0
+  )
 }

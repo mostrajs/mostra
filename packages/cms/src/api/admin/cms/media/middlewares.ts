@@ -31,8 +31,8 @@ const receiveMediaFile = async (
   let maxFileSize: number
 
   try {
-    const cms = req.scope.resolve<CmsModuleService>(CMS_MODULE)
-    const provider = await cms.buildMediaProvider(req.scope)
+    const cmsService = req.scope.resolve<CmsModuleService>(CMS_MODULE)
+    const provider = await cmsService.buildMediaProvider(req.scope)
 
     maxFileSize = provider.maxFileSize
   } catch (error) {

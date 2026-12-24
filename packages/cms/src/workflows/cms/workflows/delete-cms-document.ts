@@ -53,7 +53,7 @@ export const deleteCmsDocumentWorkflow = createWorkflow(
       operation: "delete",
     })
 
-    const [stored, versions] = parallelize(
+    const [stored, versionPage] = parallelize(
       getCmsDocumentStep(input),
       listCmsVersionsStep({
         collection: input.collection,
@@ -72,7 +72,7 @@ export const deleteCmsDocumentWorkflow = createWorkflow(
       document: stored,
     })
 
-    const deletedRows = deleteCmsDocumentContentStep({
+    const removedRowIds = deleteCmsDocumentContentStep({
       collection: input.collection,
       id: input.id,
       delete: write.delete,
@@ -83,13 +83,13 @@ export const deleteCmsDocumentWorkflow = createWorkflow(
     })
     deleteCmsCacheStep({ tags: cacheTags })
     deleteCmsRowTranslationsWorkflow.runAsStep({
-      input: transform({ deletedRows }, ({ deletedRows }) => ({
-        reference_ids: deletedRows,
+      input: transform({ removedRowIds }, ({ removedRowIds }) => ({
+        reference_ids: removedRowIds,
       })),
     })
     deleteCmsVersionsStep({
-      ids: transform({ versions }, ({ versions }) =>
-        versions.versions.map(({ id }) => id)
+      ids: transform({ versionPage }, ({ versionPage }) =>
+        versionPage.versions.map(({ id }) => id)
       ),
     })
     emitEventStep({

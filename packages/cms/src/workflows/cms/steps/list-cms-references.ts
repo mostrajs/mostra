@@ -94,8 +94,8 @@ const listSourceReferences = async (
 export const listCmsReferencesStep = createStep(
   "list-cms-references",
   async (input: ListCmsReferencesInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const registry = await cms.getRegistry()
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const registry = await cmsService.getRegistry()
     const sources = listReferenceSources(registry, input.collection)
     const query = container.resolve(ContainerRegistrationKeys.QUERY)
     const references = await Promise.all(

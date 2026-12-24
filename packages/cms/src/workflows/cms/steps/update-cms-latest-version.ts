@@ -26,8 +26,8 @@ export type UpdateCmsLatestVersionInput = {
 export const updateCmsLatestVersionStep = createStep(
   "update-cms-latest-version",
   async (input: UpdateCmsLatestVersionInput, { container }) => {
-    const service = container.resolve<CmsModuleService>(CMS_MODULE)
-    const currentId = await service.findLatestVersionId(input)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const currentId = await cmsService.findLatestVersionId(input)
 
     if (currentId === input.version_id) {
       return new StepResponse<void, CmsLatestVersionMove | null>(
@@ -38,7 +38,7 @@ export const updateCmsLatestVersionStep = createStep(
 
     const move = { from: currentId, to: input.version_id }
 
-    await service.updateLatestVersion(move)
+    await cmsService.updateLatestVersion(move)
 
     return new StepResponse<void, CmsLatestVersionMove | null>(undefined, move)
   },
@@ -47,8 +47,8 @@ export const updateCmsLatestVersionStep = createStep(
       return
     }
 
-    const service = container.resolve<CmsModuleService>(CMS_MODULE)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
 
-    await service.updateLatestVersion({ from: move.to, to: move.from })
+    await cmsService.updateLatestVersion({ from: move.to, to: move.from })
   }
 )

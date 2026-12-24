@@ -58,7 +58,7 @@ export const getCmsDocumentLocaleWorkflow = createWorkflow(
       id: input.id,
       locale: normalizeLocale(input.locale),
     }))
-    const [options, document, localization] = parallelize(
+    const [collectionFlags, document, localization] = parallelize(
       getCmsCollectionStep({ collection: request.collection }),
       getCmsDocumentStep({ collection: request.collection, id: request.id }),
       getCmsLocalizationStep()
@@ -83,8 +83,8 @@ export const getCmsDocumentLocaleWorkflow = createWorkflow(
     })
     const latestVersion = when(
       "get-cms-locale-version",
-      { options },
-      ({ options }) => options.drafts
+      { collectionFlags },
+      ({ collectionFlags }) => collectionFlags.drafts
     ).then(() =>
       findCmsLatestVersionStep({
         collection: request.collection,
@@ -93,7 +93,7 @@ export const getCmsDocumentLocaleWorkflow = createWorkflow(
         with_snapshot: true,
       })
     )
-    const draft = prepareCmsTranslationsStep({
+    const preparedTranslations = prepareCmsTranslationsStep({
       collection: request.collection,
       rows,
       live,
@@ -101,17 +101,17 @@ export const getCmsDocumentLocaleWorkflow = createWorkflow(
         findDraftSnapshot(latestVersion)
       ),
     })
-    const answer = transform(
-      { request, draft, latestVersion, live },
-      ({ request, draft, latestVersion, live }) =>
+    const adminDocumentLocale = transform(
+      { request, preparedTranslations, latestVersion, live },
+      ({ request, preparedTranslations, latestVersion, live }) =>
         buildAdminDocumentLocale(
           request.locale,
-          draft.translations,
+          preparedTranslations.translations,
           latestVersion,
           live
         )
     )
 
-    return new WorkflowResponse(answer)
+    return new WorkflowResponse(adminDocumentLocale)
   }
 )

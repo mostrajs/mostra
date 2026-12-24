@@ -37,8 +37,10 @@ export type PrepareCmsWriteInput = {
 export const prepareCmsWriteStep = createStep(
   "prepare-cms-write",
   async (input: PrepareCmsWriteInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
     const documentId = input.stored
       ? (input.stored.id as string)
       : generateEntityId(undefined, collection.idPrefix)

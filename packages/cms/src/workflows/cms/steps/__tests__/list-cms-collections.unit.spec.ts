@@ -38,19 +38,19 @@ const createTestModuleService = (count: number) => ({
 /**
  * Runs the step with a container holding the CMS module and the test module.
  *
- * @param service - The test module's service.
+ * @param contentService - The test module's service.
  * @param config - The config the CMS module holds; the test config when left out.
  * @param translatableFields - The fields Medusa's translation settings list per model; none by default.
  * @returns The step's output.
  */
 const runStep = async (
-  service: ReturnType<typeof createTestModuleService>,
+  contentService: ReturnType<typeof createTestModuleService>,
   config?: Config,
   translatableFields: Record<string, string[]> = {}
 ): Promise<CollectionWithCount[]> => {
   const dependencies: Record<string, unknown> = {
     [CMS_MODULE]: buildTestCmsModule(config ?? buildTestConfig()),
-    [TEST_CONTENT_MODULE]: service,
+    [TEST_CONTENT_MODULE]: contentService,
   }
   const container = {
     resolve: jest.fn((registrationName: string) => {
@@ -227,11 +227,11 @@ describe("listCmsCollectionsStep", () => {
   })
 
   it("counts through the generated method, reading one id", async () => {
-    const service = createTestModuleService(0)
+    const contentService = createTestModuleService(0)
 
-    await runStep(service)
+    await runStep(contentService)
 
-    expect(service.listAndCountTestPosts).toHaveBeenCalledWith(
+    expect(contentService.listAndCountTestPosts).toHaveBeenCalledWith(
       {},
       { take: 1, select: ["id"] }
     )

@@ -131,14 +131,14 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       restored_from: input.restored_from ?? null,
     }))
     const body = transform({ input }, ({ input }) => input.document)
-    const [options, stored] = parallelize(
+    const [collectionFlags, stored] = parallelize(
       getCmsCollectionStep({ collection: request.collection }),
       getCmsDocumentStep({ collection: request.collection, id: request.id })
     )
     const latestVersion = when(
       "get-cms-base-version",
-      { options },
-      ({ options }) => options.drafts
+      { collectionFlags },
+      ({ collectionFlags }) => collectionFlags.drafts
     ).then(() =>
       findCmsLatestVersionStep({
         collection: request.collection,
@@ -165,17 +165,21 @@ export const updateCmsDocumentWorkflow = createWorkflow(
 
     const savedRow = when(
       "write-cms-rows",
-      { stored, options },
-      ({ stored, options }) => isSavedToRow(options.drafts, stored)
+      { stored, collectionFlags },
+      ({ stored, collectionFlags }) =>
+        isSavedToRow(collectionFlags.drafts, stored)
     ).then(() => {
       // An empty slug is built from the source the document will have, sent or stored.
-      const current = transform({ body, stored }, ({ body, stored }) => ({
-        ...stored,
-        ...body,
-      }))
+      const editedDocument = transform(
+        { body, stored },
+        ({ body, stored }) => ({
+          ...stored,
+          ...body,
+        })
+      )
       const takenValues = listCmsTakenValuesStep({
         collection: request.collection,
-        document: current,
+        document: editedDocument,
         id: request.id,
       })
       const prepared = prepareCmsDocumentInputStep({
@@ -207,8 +211,8 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         filled_slugs: prepared.filled_slugs,
         taken_values: takenValues,
         stored,
-        mode: transform({ options }, ({ options }) =>
-          prepareSaveMode(options.drafts)
+        mode: transform({ collectionFlags }, ({ collectionFlags }) =>
+          prepareSaveMode(collectionFlags.drafts)
         ),
         media_read: mediaRead,
         related,
@@ -244,15 +248,15 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         id: request.id,
       }).config({ name: "get-cms-saved-document" })
 
-      const removed = prepareCmsRemovedRowsStep({
+      const removedRowIds = prepareCmsRemovedRowsStep({
         collection: request.collection,
         before: stored,
         after: saved,
       })
 
       deleteCmsRowTranslationsWorkflow.runAsStep({
-        input: transform({ removed }, ({ removed }) => ({
-          reference_ids: removed,
+        input: transform({ removedRowIds }, ({ removedRowIds }) => ({
+          reference_ids: removedRowIds,
         })),
       })
 
@@ -261,11 +265,12 @@ export const updateCmsDocumentWorkflow = createWorkflow(
 
     const savedDraft = when(
       "save-cms-published-draft",
-      { stored, options },
-      ({ stored, options }) => !isSavedToRow(options.drafts, stored)
+      { stored, collectionFlags },
+      ({ stored, collectionFlags }) =>
+        !isSavedToRow(collectionFlags.drafts, stored)
     ).then(() => {
       // The draft builds on the latest version, which may hold changes the row does not show yet.
-      const base = transform(
+      const formDocument = transform(
         { stored, latestVersion },
         ({ stored, latestVersion }) =>
           buildEditedDocument(stored, latestVersion?.snapshot)
@@ -275,7 +280,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         actor_id: request.actor_id,
         document: body,
         taken_values: NO_TAKEN_VALUES,
-        stored: base,
+        stored: formDocument,
       }).config({ name: "prepare-cms-draft-input" })
 
       const [mediaRead, related] = parallelize(
@@ -298,22 +303,25 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         submitted_fields: submittedFields,
         filled_slugs: prepared.filled_slugs,
         taken_values: NO_TAKEN_VALUES,
-        stored: base,
+        stored: formDocument,
         mode: "shape",
         media_read: mediaRead,
         related,
       }).config({ name: "validate-cms-draft" })
 
-      return transform({ base, prepared }, ({ base, prepared }) => ({
-        ...base,
-        ...buildPreparedContent(prepared),
-      }))
+      return transform(
+        { formDocument, prepared },
+        ({ formDocument, prepared }) => ({
+          ...formDocument,
+          ...buildPreparedContent(prepared),
+        })
+      )
     })
 
     const version = when(
       "record-cms-saved-version",
-      { options },
-      ({ options }) => options.drafts
+      { collectionFlags },
+      ({ collectionFlags }) => collectionFlags.drafts
     ).then(() =>
       createCmsDocumentVersionWorkflow.runAsStep({
         input: transform(
@@ -342,11 +350,15 @@ export const updateCmsDocumentWorkflow = createWorkflow(
     emitEventStep({
       eventName: DocumentEvents.DOCUMENT_UPDATED,
       data: transform(
-        { request, options, rowAfterSave },
-        ({ request, options, rowAfterSave }): DocumentUpdatedEventData => ({
+        { request, collectionFlags, rowAfterSave },
+        ({
+          request,
+          collectionFlags,
+          rowAfterSave,
+        }): DocumentUpdatedEventData => ({
           collection: request.collection,
           id: request.id,
-          action: options.drafts
+          action: collectionFlags.drafts
             ? request.change_type
             : DocumentUpdateAction.PUBLISH,
           status: rowAfterSave.mostra_status,
@@ -366,10 +378,11 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         listAdminReadDocuments(read)
       ),
     }).config({ name: "list-cms-read-media" })
-    const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
-      buildAdminReadWithMedia(read, readMedia)
+    const adminDocumentRead = transform(
+      { read, readMedia },
+      ({ read, readMedia }) => buildAdminReadWithMedia(read, readMedia)
     )
 
-    return new WorkflowResponse(answer, { hooks: [validate] })
+    return new WorkflowResponse(adminDocumentRead, { hooks: [validate] })
   }
 )

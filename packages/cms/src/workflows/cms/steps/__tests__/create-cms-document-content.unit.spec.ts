@@ -39,15 +39,15 @@ const createTestModuleService = () => ({
 /**
  * Builds a container holding the CMS module and the test module.
  *
- * @param service - The test module's service.
+ * @param contentService - The test module's service.
  * @returns The container.
  */
 const buildContainer = (
-  service: ReturnType<typeof createTestModuleService>
+  contentService: ReturnType<typeof createTestModuleService>
 ) => {
   const dependencies: Record<string, unknown> = {
     [CMS_MODULE]: buildTestCmsModule(buildTestConfig()),
-    [TEST_CONTENT_MODULE]: service,
+    [TEST_CONTENT_MODULE]: contentService,
   }
 
   return {
@@ -106,47 +106,47 @@ const CREATE: RowCalls = [
 
 describe("createCmsDocumentContentStep", () => {
   it("creates the rows through the generated method", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const { invoke } = getInvokeAndCompensate()
 
     await invoke(
       { collection: "post", create: CREATE },
-      { container: buildContainer(service) }
+      { container: buildContainer(contentService) }
     )
 
-    expect(service.createTestPosts).toHaveBeenCalledWith(CREATE[0].rows)
+    expect(contentService.createTestPosts).toHaveBeenCalledWith(CREATE[0].rows)
   })
 
   it("deletes exactly what the run created during compensation", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const { invoke, compensate } = getInvokeAndCompensate()
 
     const response = await invoke(
       { collection: "post", create: CREATE },
-      { container: buildContainer(service) }
+      { container: buildContainer(contentService) }
     )
     await compensate(response.compensateInput, {
-      container: buildContainer(service),
+      container: buildContainer(contentService),
     })
 
     expect(response.compensateInput).toEqual([
       { key: "TestPost", ids: ["tpost_1"] },
     ])
-    expect(service.deleteTestPosts).toHaveBeenCalledWith(["tpost_1"])
+    expect(contentService.deleteTestPosts).toHaveBeenCalledWith(["tpost_1"])
   })
 
   it("does nothing during compensation when the run wrote nothing", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const { compensate } = getInvokeAndCompensate()
 
-    await compensate(undefined, { container: buildContainer(service) })
+    await compensate(undefined, { container: buildContainer(contentService) })
 
-    expect(service.deleteTestPosts).not.toHaveBeenCalled()
+    expect(contentService.deleteTestPosts).not.toHaveBeenCalled()
   })
 
   it("answers a permanent failure holding the calls made when a later call fails", async () => {
-    const service = createTestModuleService()
-    service.createTestAreas.mockRejectedValueOnce(new Error("Lost"))
+    const contentService = createTestModuleService()
+    contentService.createTestAreas.mockRejectedValueOnce(new Error("Lost"))
     const { invoke } = getInvokeAndCompensate()
 
     const error = await catchFailure(
@@ -158,7 +158,7 @@ describe("createCmsDocumentContentStep", () => {
             { key: "TestArea", rows: [{ id: "tarea_1", name: "sections" }] },
           ],
         },
-        { container: buildContainer(service) }
+        { container: buildContainer(contentService) }
       )
     )
 
@@ -169,15 +169,15 @@ describe("createCmsDocumentContentStep", () => {
   })
 
   it("throws a first call's error as it is", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const failure = new Error("Lost")
-    service.createTestPosts.mockRejectedValueOnce(failure)
+    contentService.createTestPosts.mockRejectedValueOnce(failure)
     const { invoke } = getInvokeAndCompensate()
 
     await expect(
       invoke(
         { collection: "post", create: CREATE },
-        { container: buildContainer(service) }
+        { container: buildContainer(contentService) }
       )
     ).rejects.toBe(failure)
   })

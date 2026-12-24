@@ -96,7 +96,7 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
       base_version: input.base_version,
     }))
     const translations = transform({ input }, ({ input }) => input.translations)
-    const [options, document, localization] = parallelize(
+    const [collectionFlags, document, localization] = parallelize(
       getCmsCollectionStep({ collection: request.collection }),
       getCmsDocumentStep({ collection: request.collection, id: request.id }),
       getCmsLocalizationStep()
@@ -121,8 +121,8 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
     })
     const latestVersion = when(
       "get-cms-locale-saved-version",
-      { options },
-      ({ options }) => options.drafts
+      { collectionFlags },
+      ({ collectionFlags }) => collectionFlags.drafts
     ).then(() =>
       findCmsLatestVersionStep({
         collection: request.collection,
@@ -149,10 +149,10 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
 
     const draftAnswer = when(
       "record-cms-locale-draft",
-      { options },
-      ({ options }) => options.drafts
+      { collectionFlags },
+      ({ collectionFlags }) => collectionFlags.drafts
     ).then(() => {
-      const draft = prepareCmsTranslationsStep({
+      const preparedTranslations = prepareCmsTranslationsStep({
         collection: request.collection,
         rows,
         live,
@@ -163,13 +163,13 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
       })
       const version = createCmsDocumentVersionWorkflow.runAsStep({
         input: transform(
-          { request, latestVersion, draft },
-          ({ request, latestVersion, draft }) => ({
+          { request, latestVersion, preparedTranslations },
+          ({ request, latestVersion, preparedTranslations }) => ({
             collection: request.collection,
             document_id: request.id,
             locale: request.locale,
-            document: draft.translations,
-            previous: draft.start_translations,
+            document: preparedTranslations.translations,
+            previous: preparedTranslations.start_translations,
             previous_draft_fields: listDraftFields(latestVersion),
             status: DocumentStatus.DRAFT,
             change_type: DocumentUpdateAction.SAVE as const,
@@ -179,11 +179,11 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
       })
 
       return transform(
-        { request, draft, version, live },
-        ({ request, draft, version, live }) =>
+        { request, preparedTranslations, version, live },
+        ({ request, preparedTranslations, version, live }) =>
           buildAdminDocumentLocale(
             request.locale,
-            draft.translations,
+            preparedTranslations.translations,
             version,
             live
           )
@@ -192,8 +192,8 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
 
     const liveAnswer = when(
       "write-cms-locale-live",
-      { options },
-      ({ options }) => !options.drafts
+      { collectionFlags },
+      ({ collectionFlags }) => !collectionFlags.drafts
     ).then(() => {
       const translationBatch = prepareCmsTranslationBatchStep({
         collection: request.collection,
@@ -239,12 +239,12 @@ export const updateCmsDocumentLocaleWorkflow = createWorkflow(
     })
 
     // One of the two branches always runs, as a collection has drafts or has none.
-    const answer = transform(
+    const adminDocumentLocale = transform(
       { draftAnswer, liveAnswer },
       ({ draftAnswer, liveAnswer }) =>
         (draftAnswer ?? liveAnswer) as AdminDocumentLocale
     )
 
-    return new WorkflowResponse(answer)
+    return new WorkflowResponse(adminDocumentLocale)
   }
 )

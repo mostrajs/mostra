@@ -96,16 +96,16 @@ const buildBlockSnapshot = (
   const { id, mostra_block_type } = block as SubmittedBlock
   const identity =
     id === undefined ? { mostra_block_type } : { id, mostra_block_type }
-  const type = registry.blocks[mostra_block_type]
+  const registryBlock = registry.blocks[mostra_block_type]
 
-  if (!type || !isAllowedInArea(area, mostra_block_type)) {
+  if (!registryBlock || !isAllowedInArea(area, mostra_block_type)) {
     return identity
   }
 
-  const fieldValues = pickFieldValues(type.fields, block)
+  const fieldValues = pickFieldValues(registryBlock.fields, block)
   const snapshot: Record<string, unknown> = { ...identity, ...fieldValues }
 
-  for (const { name } of type.areas) {
+  for (const { name } of registryBlock.areas) {
     if (Array.isArray(block[name])) {
       snapshot[name] = block[name]
     }
@@ -255,8 +255,10 @@ const reportLeftOut = (
 export const prepareCmsVersionSnapshotStep = createStep(
   "prepare-cms-version-snapshot",
   async (input: PrepareCmsVersionSnapshotInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
     const restored = input.restored === true
     const { snapshot, leftOutBlocks } = buildDocumentSnapshot(
       registry,

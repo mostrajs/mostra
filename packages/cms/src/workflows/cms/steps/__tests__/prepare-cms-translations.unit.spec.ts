@@ -39,11 +39,11 @@ const ROWS = [
 const runStep = async (
   input: Omit<PrepareCmsTranslationsInput, "collection" | "rows">
 ) => {
-  const cms = buildTestCmsModule(buildTestConfig())
+  const cmsService = buildTestCmsModule(buildTestConfig())
   const container = {
     resolve: jest.fn((name: string) => {
       if (name === CMS_MODULE) {
-        return cms
+        return cmsService
       }
       throw new Error(`Unexpected dependency: ${name}`)
     }),

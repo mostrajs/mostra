@@ -413,8 +413,10 @@ const findWriteErrors = (
 export const validateCmsDocumentStep = createStep(
   "validate-cms-document",
   async (input: ValidateCmsDocumentInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
     const { errors, takenErrors } = findWriteErrors(registry, collection, input)
 
     if (input.report) {

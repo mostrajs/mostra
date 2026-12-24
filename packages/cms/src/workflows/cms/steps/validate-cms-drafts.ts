@@ -19,8 +19,8 @@ export type ValidateCmsDraftsInput = {
 export const validateCmsDraftsStep = createStep(
   "validate-cms-drafts",
   async (input: ValidateCmsDraftsInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { collection } = await cms.getCollection(input.collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { collection } = await cmsService.getCollection(input.collection)
 
     if (!collection.drafts) {
       throw new MedusaError(

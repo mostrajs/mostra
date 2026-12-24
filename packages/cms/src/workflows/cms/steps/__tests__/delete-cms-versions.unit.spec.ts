@@ -30,13 +30,13 @@ const createCmsService = () => ({
 /**
  * Builds a container holding the `cms` service.
  *
- * @param service - The service.
+ * @param cmsService - The service.
  * @returns The container.
  */
-const buildContainer = (service: ReturnType<typeof createCmsService>) => ({
+const buildContainer = (cmsService: ReturnType<typeof createCmsService>) => ({
   resolve: jest.fn((registrationName: string) => {
     if (registrationName === CMS_MODULE) {
-      return service
+      return cmsService
     }
     throw new Error(`Unexpected dependency: ${registrationName}`)
   }),
@@ -56,38 +56,38 @@ const [invoke, compensate] = deleteCmsVersionsStep as unknown as [
 
 describe("deleteCmsVersionsStep", () => {
   it("soft-deletes the versions, and restores the same ones during compensation", async () => {
-    const service = createCmsService()
+    const cmsService = createCmsService()
 
     const response = await invoke(
       { ids: ["cmsver_1", "cmsver_2"] },
-      { container: buildContainer(service) }
+      { container: buildContainer(cmsService) }
     )
     await compensate(response.compensateInput, {
-      container: buildContainer(service),
+      container: buildContainer(cmsService),
     })
 
-    expect(service.softDeleteMostraCmsVersions).toHaveBeenCalledWith([
+    expect(cmsService.softDeleteMostraCmsVersions).toHaveBeenCalledWith([
       "cmsver_1",
       "cmsver_2",
     ])
-    expect(service.restoreMostraCmsVersions).toHaveBeenCalledWith([
+    expect(cmsService.restoreMostraCmsVersions).toHaveBeenCalledWith([
       "cmsver_1",
       "cmsver_2",
     ])
   })
 
   it("does nothing without ids", async () => {
-    const service = createCmsService()
+    const cmsService = createCmsService()
 
     const response = await invoke(
       { ids: [] },
-      { container: buildContainer(service) }
+      { container: buildContainer(cmsService) }
     )
     await compensate(response.compensateInput, {
-      container: buildContainer(service),
+      container: buildContainer(cmsService),
     })
 
-    expect(service.softDeleteMostraCmsVersions).not.toHaveBeenCalled()
-    expect(service.restoreMostraCmsVersions).not.toHaveBeenCalled()
+    expect(cmsService.softDeleteMostraCmsVersions).not.toHaveBeenCalled()
+    expect(cmsService.restoreMostraCmsVersions).not.toHaveBeenCalled()
   })
 })

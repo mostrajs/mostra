@@ -1,5 +1,5 @@
 /** Where a node sits in its document, as an error names it. */
-export type Path = RichTextError["path"]
+export type NodePath = RichTextError["path"]
 
 /** Why a document is refused, at the node that breaks a rule. */
 export type RichTextError = {

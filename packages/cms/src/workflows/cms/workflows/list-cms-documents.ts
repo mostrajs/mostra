@@ -61,7 +61,7 @@ export const listCmsDocumentsWorkflow = createWorkflow(
 
       return { latestPage, publishedPage }
     })
-    const answer = transform({ page, versions }, ({ page, versions }) => {
+    const documentPage = transform({ page, versions }, ({ page, versions }) => {
       const latestVersions = versions?.latestPage.versions ?? []
       const publishedVersions = versions?.publishedPage.versions ?? []
 
@@ -73,6 +73,6 @@ export const listCmsDocumentsWorkflow = createWorkflow(
       }
     })
 
-    return new WorkflowResponse(answer)
+    return new WorkflowResponse(documentPage)
   }
 )

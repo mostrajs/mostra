@@ -44,13 +44,13 @@ const formatHtmlElement = ({
   attributes,
   children,
 }: Pick<HtmlComponentProps, "tag" | "attributes" | "children">): string => {
-  const written = Object.entries(attributes)
+  const attributesHtml = Object.entries(attributes)
     .map(([name, value]) => ` ${name}="${escapeHtml(value)}"`)
     .join("")
 
   return VOID_TAGS.has(tag)
-    ? `<${tag}${written}>`
-    : `<${tag}${written}>${children}</${tag}>`
+    ? `<${tag}${attributesHtml}>`
+    : `<${tag}${attributesHtml}>${children}</${tag}>`
 }
 
 /**

@@ -24,8 +24,8 @@ export const ensureStoreCollection = async (
   next: MedusaNextFunction
 ) => {
   try {
-    const cms = req.scope.resolve<CmsModuleService>(CMS_MODULE)
-    const { collection } = await cms.getCollection(req.params.collection)
+    const cmsService = req.scope.resolve<CmsModuleService>(CMS_MODULE)
+    const { collection } = await cmsService.getCollection(req.params.collection)
 
     if (!collection.inStore) {
       throw new MedusaError(

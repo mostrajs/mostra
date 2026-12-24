@@ -30,14 +30,14 @@ const listCallRowIds = (calls: RowCalls): unknown[] =>
   calls.flatMap(({ rows }) => rows.map(({ id }) => id))
 
 /**
- * Computes the Caching Module's tags of rows written by one kind of operation.
+ * Lists the Caching Module's tags of rows written by one kind of operation.
  *
  * @param caching - The Caching Module.
  * @param operation - What the write did to the rows.
  * @param ids - The rows' ids.
  * @returns The tags.
  */
-const computeOperationTags = (
+const listOperationCacheTags = (
   caching: ICachingModuleService,
   operation: "created" | "updated" | "deleted",
   ids: unknown[]
@@ -48,13 +48,13 @@ const computeOperationTags = (
 }
 
 /**
- * Computes the tags of every row a write created, updated or deleted.
+ * Lists the tags of every row a write created, updated or deleted.
  *
  * @param caching - The Caching Module.
  * @param write - The write.
  * @returns The tags, a kind of operation without rows adding none.
  */
-const computeRowTags = async (
+const listRowCacheTags = async (
   caching: ICachingModuleService,
   write: DocumentWrite
 ): Promise<string[]> => {
@@ -67,7 +67,7 @@ const computeRowTags = async (
     changes
       .filter(({ ids }) => ids.length)
       .map(({ operation, ids }) =>
-        computeOperationTags(caching, operation, ids)
+        listOperationCacheTags(caching, operation, ids)
       )
   )
 
@@ -99,9 +99,11 @@ export const prepareCmsCacheTagsStep = createStep(
       return new StepResponse<string[]>([])
     }
 
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
-    const rowTags = await computeRowTags(caching, input.write)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
+    const rowTags = await listRowCacheTags(caching, input.write)
     const collectionTag = buildCollectionCacheTag(collection)
     const relatedTags = listRelatedCacheTags(
       registry.collections,

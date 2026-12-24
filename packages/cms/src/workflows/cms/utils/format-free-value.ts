@@ -11,11 +11,11 @@ export const formatFreeValue = (
   base: string,
   takenValues: string[]
 ): string => {
-  let value = base
+  let candidate = base
 
-  for (let suffix = 2; takenValues.includes(value); suffix++) {
-    value = formatSuffixedValue(base, suffix)
+  for (let suffix = 2; takenValues.includes(candidate); suffix++) {
+    candidate = formatSuffixedValue(base, suffix)
   }
 
-  return value
+  return candidate
 }

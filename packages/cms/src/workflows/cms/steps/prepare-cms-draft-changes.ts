@@ -38,16 +38,19 @@ export const prepareCmsDraftChangesStep = createStep(
     const { registry, collection } = await container
       .resolve<CmsModuleService>(CMS_MODULE)
       .getCollection(input.collection)
-    const translatable = listTranslatableFields(
+    const translatableFields = listTranslatableFields(
       registry,
       collection,
       input.localization.translatable_fields
     )
-    const allowed = buildRowTranslatableFields(input.rows, translatable)
+    const allowedFields = buildRowTranslatableFields(
+      input.rows,
+      translatableFields
+    )
     const draftChanges = pickDraftChanges(
       (input.latest_version.snapshot ?? {}) as DocumentTranslations,
       input.latest_version.draft_fields,
-      allowed
+      allowedFields
     )
 
     return new StepResponse<DocumentTranslations>(draftChanges)

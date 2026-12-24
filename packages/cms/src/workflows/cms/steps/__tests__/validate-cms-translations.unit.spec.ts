@@ -37,8 +37,8 @@ const runStep = (
   localization: CmsLocalization = LOCALIZATION,
   mode: ValidateCmsTranslationsInput["mode"] = "shape"
 ) => {
-  const cms = buildTestCmsModule(buildTestConfig())
-  const container = buildTestCmsContainer(cms)
+  const cmsService = buildTestCmsModule(buildTestConfig())
+  const container = buildTestCmsContainer(cmsService)
   const invoke = validateCmsTranslationsStep as unknown as (
     stepInput: ValidateCmsTranslationsInput,
     context: { container: typeof container }

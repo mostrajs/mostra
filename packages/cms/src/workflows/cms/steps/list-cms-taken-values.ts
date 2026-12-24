@@ -18,7 +18,7 @@ export type ListCmsTakenValuesInput = {
   id?: string
 }
 
-type List = (
+type GeneratedListMethod = (
   filters: Record<string, unknown>,
   config: { select: string[] }
 ) => Promise<Record<string, unknown>[]>
@@ -79,8 +79,10 @@ const listTextValues = (
 export const listCmsTakenValuesStep = createStep(
   "list-cms-taken-values",
   async (input: ListCmsTakenValuesInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
     // The slug of a new document is built once its defaults are added, a source with one included.
     const document = input.id
       ? input.document
@@ -100,14 +102,16 @@ export const listCmsTakenValuesStep = createStep(
       return new StepResponse<TakenValues>({})
     }
 
-    const service = container.resolve<Record<string, List>>(registry.module)
+    const contentService = container.resolve<
+      Record<string, GeneratedListMethod>
+    >(registry.module)
     const filters: Record<string, unknown> = { $or: conditions }
 
     if (input.id) {
       filters.id = { $ne: input.id }
     }
 
-    const rows = await service[
+    const rows = await contentService[
       formatGeneratedMethodName("list", collection.key)
     ](filters, {
       select: collection.uniqueColumns,
