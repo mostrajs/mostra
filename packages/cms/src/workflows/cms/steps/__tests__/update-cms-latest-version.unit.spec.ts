@@ -1,4 +1,5 @@
 import { CMS_MODULE } from "../../../../modules/cms"
+import CmsModuleService from "../../../../modules/cms/service"
 import {
   type UpdateCmsLatestVersionInput,
   updateCmsLatestVersionStep,
@@ -20,7 +21,8 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 type MovedLatest = { from: string | null; to: string }
 
 /**
- * Builds the `cms` service, whose document has the given latest version.
+ * Builds the `cms` service, whose document has the given latest version. Its own methods run as they
+ * are, over the generated methods it mocks.
  *
  * @param latestId - The id of the version that is latest now.
  * @returns The service.
@@ -28,6 +30,8 @@ type MovedLatest = { from: string | null; to: string }
 const createCmsService = (latestId: string) => ({
   listMostraCmsVersions: jest.fn(async () => [{ id: latestId }]),
   updateMostraCmsVersions: jest.fn(async () => undefined),
+  findLatestVersionId: CmsModuleService.prototype.findLatestVersionId,
+  updateLatestVersion: CmsModuleService.prototype.updateLatestVersion,
 })
 
 /**
@@ -60,6 +64,7 @@ const [invoke, compensate] = updateCmsLatestVersionStep as unknown as [
 const INPUT: UpdateCmsLatestVersionInput = {
   collection: "post",
   document_id: "tpost_1",
+  locale: "de-DE",
   version_id: "cmsver_3",
 }
 
@@ -69,6 +74,15 @@ describe("updateCmsLatestVersionStep", () => {
 
     const response = await invoke(INPUT, { container: buildContainer(service) })
 
+    expect(service.listMostraCmsVersions).toHaveBeenCalledWith(
+      {
+        collection: "post",
+        document_id: "tpost_1",
+        locale: "de-DE",
+        latest: true,
+      },
+      { select: ["id"], take: 1 }
+    )
     expect(service.updateMostraCmsVersions.mock.calls).toEqual([
       [{ id: "cmsver_5", latest: false }],
       [{ id: "cmsver_3", latest: true }],

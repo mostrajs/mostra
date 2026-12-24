@@ -16,6 +16,7 @@ const buildField = (
   label: name,
   kind: "text",
   searchable: false,
+  translatable: false,
   nullable: true,
   ...overrides,
 })

@@ -4,6 +4,7 @@ import type { Field } from "../../../lib/field/admin-shared"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import { buildFieldFilters } from "./utils/build-field-filters"
 import type { DocumentRow } from "../../../workflows/cms/types/document"
+import { DocumentStatus } from "../../../lib/collection/admin-shared"
 
 const filterHelper = createDataTableFilterHelper<DocumentRow>()
 
@@ -39,8 +40,14 @@ export const useDocumentFilters = ({
               type: "radio",
               label: t("fields.status"),
               options: [
-                { label: t("documents.status.draft"), value: "draft" },
-                { label: t("documents.status.published"), value: "published" },
+                {
+                  label: t("documents.status.draft"),
+                  value: DocumentStatus.DRAFT,
+                },
+                {
+                  label: t("documents.status.published"),
+                  value: DocumentStatus.PUBLISHED,
+                },
               ],
             }),
           ]

@@ -2,6 +2,7 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { DocumentWrite } from "../../../lib/document"
+import { DocumentStatus } from "../../../lib/collection"
 
 export type PrepareCmsUnpublishInput = {
   /** The collection's slug. */
@@ -29,7 +30,7 @@ export const prepareCmsUnpublishStep = createStep(
           rows: [
             {
               id: input.id,
-              mostra_status: "draft",
+              mostra_status: DocumentStatus.DRAFT,
               mostra_published_at: null,
             },
           ],

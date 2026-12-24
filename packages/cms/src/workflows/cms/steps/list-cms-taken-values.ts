@@ -1,11 +1,13 @@
-import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { addFieldDefaults } from "../../../lib/field"
+import { formatGeneratedMethodName } from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { RegistryCollection } from "../../../lib/collection"
 import type { TakenValues } from "../types/taken-values"
 import { buildSlug } from "../utils/build-slug"
+import { isFilledText } from "../utils/is-filled-text"
+import { formatSuffixedPattern } from "../utils/suffixed-value"
 
 export type ListCmsTakenValuesInput = {
   /** The collection's slug. */
@@ -37,7 +39,7 @@ const findWantedValue = (
 ): string | undefined => {
   const value = document[column]
 
-  if (typeof value === "string" && value) {
+  if (isFilledText(value)) {
     return value
   }
 
@@ -87,7 +89,10 @@ export const listCmsTakenValuesStep = createStep(
       const wanted = findWantedValue(collection, column, document)
 
       return wanted
-        ? [{ [column]: wanted }, { [column]: { $like: `${wanted}-%` } }]
+        ? [
+            { [column]: wanted },
+            { [column]: { $like: formatSuffixedPattern(wanted) } },
+          ]
         : []
     })
 
@@ -102,7 +107,9 @@ export const listCmsTakenValuesStep = createStep(
       filters.id = { $ne: input.id }
     }
 
-    const rows = await service[`list${pluralize(collection.key)}`](filters, {
+    const rows = await service[
+      formatGeneratedMethodName("list", collection.key)
+    ](filters, {
       select: collection.unique,
     })
 

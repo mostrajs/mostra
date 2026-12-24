@@ -10,7 +10,12 @@ const mediaFields = registry.collections.post.fields.filter(
 )
 
 describe("buildFieldDefaults, on a field with a default", () => {
-  const base = { label: "Field", searchable: false, nullable: true }
+  const base = {
+    label: "Field",
+    searchable: false,
+    translatable: false,
+    nullable: true,
+  }
   const fields: Field[] = [
     { ...base, name: "title", kind: "text", defaultValue: "Our shop" },
     { ...base, name: "days", kind: "number", defaultValue: 0 },
@@ -89,6 +94,7 @@ describe("buildFieldDefaults, on a number", () => {
       kind: "number" as const,
       label: "Reading time",
       searchable: false,
+      translatable: false,
       nullable: true,
     },
   ]

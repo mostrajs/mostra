@@ -93,4 +93,24 @@ describe("validateColumnNames", () => {
       )
     ).toThrow('"mostra_post" of TestDoc')
   })
+
+  it("refuses a column the plugin reads marked translatable", () => {
+    const entity = defineModel({
+      title: model.text().translatable().nullable(),
+      mostra_created_by: model.text().translatable().nullable(),
+    })
+
+    expect(check(entity, ["mostra_created_by"])).toThrow(
+      'collection "doc": "mostra_created_by" of TestDoc is managed by the CMS, so it cannot be translatable'
+    )
+  })
+
+  it("accepts a translatable column of the project's own", () => {
+    const entity = defineModel({
+      title: model.text().translatable().nullable(),
+      mostra_created_by: model.text().nullable(),
+    })
+
+    expect(check(entity, ["mostra_created_by"])).not.toThrow()
+  })
 })

@@ -4,7 +4,7 @@ import { TestArea } from "./test-area"
 export const TestCard = model
   .define("test_card", {
     id: model.id({ prefix: "tcard" }).primaryKey(),
-    title: model.text().nullable(),
+    title: model.text().translatable().nullable(),
     // The project's own field, beside the plugin's `mostra_block_type`.
     block_type: model.text().nullable(),
     mostra_area: model.belongsTo(() => TestArea, { mappedBy: "cards" }),

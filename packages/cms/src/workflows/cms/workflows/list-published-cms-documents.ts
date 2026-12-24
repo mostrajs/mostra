@@ -6,8 +6,9 @@ import {
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
 import { listCmsDocumentsStep } from "../steps/list-cms-documents"
 import { prepareCmsStoreDocumentsStep } from "../steps/prepare-cms-store-documents"
+import { DocumentStatus } from "../../../lib/collection"
 
-export type ListPublishedCmsDocumentsInput = {
+export type ListPublishedCmsDocumentsWorkflowInput = {
   /** The collection's slug. */
   collection: string
   limit: number
@@ -32,6 +33,12 @@ export type ListPublishedCmsDocumentsInput = {
    * the CMS, which clears it; `false` reads the database.
    */
   cache?: boolean
+  /**
+   * The language to answer in, such as the store's `req.locale`: the translations in it replace the base
+   * values of the document, its blocks and its related documents, field by field. A field with no
+   * translation, or an empty one, keeps its base value. Spelled in any case, as Medusa normalizes it.
+   */
+  locale?: string
 }
 
 /** The newest published first. */
@@ -46,7 +53,7 @@ const STORE_ORDER = "-mostra_published_at"
  * Step order:
  *   1. listCmsDocumentsStep - reads the page of published documents matching `filters`, in `order`,
  *      newest published first by default, only what `fields` selects when given, through the cache
- *      unless `cache` is `false`; refuses a page of more than 50 that reads areas
+ *      unless `cache` is `false`, in `locale`'s translations when given; refuses a page of more than 50 that reads areas
  *   2. listCmsDocumentMediaStep - reads the media records their fields name
  *   3. prepareCmsStoreDocumentsStep - turns them into the store's documents
  *
@@ -54,18 +61,19 @@ const STORE_ORDER = "-mostra_published_at"
  */
 export const listPublishedCmsDocumentsWorkflow = createWorkflow(
   "list-published-cms-documents",
-  (input: ListPublishedCmsDocumentsInput) => {
-    const read = transform({ input }, ({ input }) => ({
+  (input: ListPublishedCmsDocumentsWorkflowInput) => {
+    const readOptions = transform({ input }, ({ input }) => ({
       collection: input.collection,
-      status: "published" as const,
+      status: DocumentStatus.PUBLISHED,
       order: input.order ?? STORE_ORDER,
       fields: input.fields,
       filters: input.filters,
       limit: input.limit,
       offset: input.offset,
       cache: input.cache !== false,
+      locale: input.locale,
     }))
-    const page = listCmsDocumentsStep(read)
+    const page = listCmsDocumentsStep(readOptions)
     // Picked once, as each field read of the page in the composition copies the whole page.
     const pageDocuments = transform({ page }, ({ page }) => page.documents)
     const media = listCmsDocumentMediaStep({
@@ -79,11 +87,11 @@ export const listPublishedCmsDocumentsWorkflow = createWorkflow(
       route: "list",
       fields: input.fields,
     })
-    const result = transform({ documents, page }, ({ documents, page }) => ({
+    const answer = transform({ documents, page }, ({ documents, page }) => ({
       documents,
       count: page.count,
     }))
 
-    return new WorkflowResponse(result)
+    return new WorkflowResponse(answer)
   }
 )

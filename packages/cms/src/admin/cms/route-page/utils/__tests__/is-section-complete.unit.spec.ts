@@ -1,20 +1,23 @@
 import type { Field } from "../../../../../lib/field/admin-shared/types/field"
 import { buildFieldDefaults } from "../../../common/field/utils/build-field-defaults"
 import { isSectionComplete } from "../is-section-complete"
+import { FieldRequired } from "../../../../../shared/field/constants/field-required"
 
 const title: Field = {
   name: "title",
   label: "Title",
   kind: "text",
   searchable: false,
+  translatable: false,
   nullable: true,
-  required: "always",
+  required: FieldRequired.ALWAYS,
 }
 const note: Field = {
   name: "note",
   label: "Note",
   kind: "text",
   searchable: false,
+  translatable: false,
   nullable: true,
 }
 const days: Field = {
@@ -22,16 +25,18 @@ const days: Field = {
   label: "Days",
   kind: "number",
   searchable: false,
+  translatable: false,
   nullable: true,
-  required: "always",
+  required: FieldRequired.ALWAYS,
 }
 const featured: Field = {
   name: "featured",
   label: "Featured",
   kind: "boolean",
   searchable: false,
+  translatable: false,
   nullable: true,
-  required: "always",
+  required: FieldRequired.ALWAYS,
 }
 const columns = { name: "columns", label: "Columns", blocks: ["card"] }
 

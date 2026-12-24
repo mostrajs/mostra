@@ -12,6 +12,7 @@ const buildField = (nullable: boolean): AnyField => ({
   label: "Title",
   kind: "text",
   searchable: false,
+  translatable: false,
   nullable,
 })
 

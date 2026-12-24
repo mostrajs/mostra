@@ -1,8 +1,6 @@
 import type { RichTextFeatureOf } from "../types/feature"
 import type { RichTextFeatureDefinition } from "../types/feature-definition"
-
-/** The `listType` of a numbered list. */
-export const NUMBER_LIST_TYPE = "number"
+import { RichTextListType } from "../constants/list-type"
 
 /**
  * Numbered lists, Lexical's `list` of `listType` `number` and its `listitem`.
@@ -20,6 +18,6 @@ export const ORDERED_LIST_FEATURE_DEFINITION: RichTextFeatureDefinition<"ordered
     key: "orderedList",
     nodeTypes: ["list", "listitem"],
     ownsNode: (node) =>
-      node.type !== "list" || node.listType === NUMBER_LIST_TYPE,
+      node.type !== "list" || node.listType === RichTextListType.NUMBER,
     missingMessage: "Remove the numbered lists: this field does not allow them",
   }

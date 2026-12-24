@@ -1,4 +1,5 @@
 import type { ReactNode, RefCallback } from "react"
+import type { FieldRequired } from "../../shared/field/constants/field-required"
 
 /**
  * What the Admin hands a field component: the values and configs of the fields it edits, each under its
@@ -17,7 +18,7 @@ export type FieldComponentProps<TKey extends string = string> = {
     {
       label: string
       /** When the field must be filled: at every save, or at a publish; left out for an optional field. */
-      required?: "always" | "publish"
+      required?: FieldRequired
       options?: { value: string; label: string }[]
       multiple?: boolean
       max?: number

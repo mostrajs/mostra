@@ -5,17 +5,18 @@ import {
   when,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
+import { findCmsLatestVersionStep } from "../steps/find-cms-latest-version"
 import { getCmsCollectionStep } from "../steps/get-cms-collection"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
 import { listCmsTakenValuesStep } from "../steps/list-cms-taken-values"
-import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsDocumentInputStep } from "../steps/prepare-cms-document-input"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
 import { listCmsRelatedDocumentsStep } from "../steps/list-cms-related-documents"
 import { validateCmsDocumentStep } from "../steps/validate-cms-document"
 import { buildPreparedContent } from "../utils/build-prepared-content"
 import type { TakenValues } from "../types/taken-values"
-import { buildEditedDocument } from "../../../lib/document"
+import { buildEditedDocument, isSavedToRow } from "../../../lib/document"
+import { prepareSaveMode } from "../utils/prepare-save-mode"
 
 export type ValidateCmsDocumentWorkflowInput = {
   /** The collection's slug. */
@@ -40,11 +41,13 @@ export type ValidateCmsDocumentWorkflowInput = {
  * scopes the columns touch are checked, each whole, and no other. A new document of a list and a collection
  * with `validationScope: "document"` are checked whole.
  *
+ * It reads only the versions of the base stream, whose `locale` is `null`.
+ *
  * Step order:
  *   1. getCmsCollectionStep - reads whether the collection has drafts
  *   2. when("get-cms-edited-document"), with an `id`: getCmsDocumentStep - reads the stored row with its
  *      areas, or throws `NOT_FOUND`
- *   3. when("get-cms-edited-version"), with an `id` and drafts: listCmsVersionsStep - reads the latest
+ *   3. when("get-cms-edited-version"), with an `id` and drafts: findCmsLatestVersionStep - reads the latest
  *      version with its snapshot
  *   4. when("check-cms-taken-values"), unless the `id` names a published document with drafts:
  *      listCmsTakenValuesStep - reads the unique values live documents already hold. The save of a published
@@ -67,8 +70,14 @@ export const validateCmsDocumentWorkflow = createWorkflow(
       actor_id: input.actor_id,
       id: input.id,
     }))
+    const body = transform({ input }, ({ input }) => input.document)
+    const submitted = transform({ body }, ({ body }) => Object.keys(body))
+
     const options = getCmsCollectionStep({ collection: request.collection })
-    const row = when(
+    const mode = transform({ options }, ({ options }) =>
+      prepareSaveMode(options.drafts)
+    )
+    const stored = when(
       "get-cms-edited-document",
       { request },
       ({ request }) => request.id !== undefined
@@ -78,33 +87,34 @@ export const validateCmsDocumentWorkflow = createWorkflow(
         id: request.id as string,
       })
     )
-    const latestList = when(
+    const latest = when(
       "get-cms-edited-version",
       { request, options },
       ({ request, options }) => request.id !== undefined && options.drafts
     ).then(() =>
-      listCmsVersionsStep({
+      findCmsLatestVersionStep({
         collection: request.collection,
         document_id: request.id as string,
-        latest: true,
+        locale: null,
         with_snapshot: true,
       })
     )
-    const stored = transform(
-      { row, latestList },
-      ({ row, latestList }) =>
-        row && buildEditedDocument(row, latestList?.versions[0]?.snapshot)
+
+    // The form edits the latest version over the row, so the check starts from it.
+    const base = transform(
+      { stored, latest },
+      ({ stored, latest }) =>
+        stored && buildEditedDocument(stored, latest?.snapshot)
     )
     const listedTaken = when(
       "check-cms-taken-values",
-      { row, options },
-      ({ row, options }) =>
-        !options.drafts || row?.mostra_status !== "published"
+      { stored, options },
+      ({ stored, options }) => isSavedToRow(options.drafts, stored)
     ).then(() => {
       // An empty slug is built from the source the document will have, sent or stored.
-      const current = transform({ input, stored }, ({ input, stored }) => ({
-        ...stored,
-        ...input.document,
+      const current = transform({ body, base }, ({ body, base }) => ({
+        ...base,
+        ...body,
       }))
 
       return listCmsTakenValuesStep({
@@ -117,13 +127,15 @@ export const validateCmsDocumentWorkflow = createWorkflow(
       { listedTaken },
       ({ listedTaken }): TakenValues => listedTaken ?? {}
     )
+
     const prepared = prepareCmsDocumentInputStep({
       collection: request.collection,
       actor_id: request.actor_id,
-      document: input.document,
+      document: body,
       taken,
-      stored,
+      stored: base,
     })
+
     const [media, related] = parallelize(
       listCmsDocumentMediaStep({
         collection: request.collection,
@@ -136,19 +148,16 @@ export const validateCmsDocumentWorkflow = createWorkflow(
         document: prepared.values,
       })
     )
+
     const result = validateCmsDocumentStep({
       collection: request.collection,
       document: prepared.values,
       areas: prepared.areas,
-      submitted: transform({ input }, ({ input }) =>
-        Object.keys(input.document)
-      ),
+      submitted,
       filled_slugs: prepared.filled_slugs,
       taken,
-      stored,
-      mode: transform({ options }, ({ options }) =>
-        options.drafts ? ("shape" as const) : undefined
-      ),
+      stored: base,
+      mode,
       report: true,
       media,
       related,

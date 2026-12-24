@@ -1,5 +1,5 @@
 import type { AreasWrite } from "../types/areas-write"
-import type { RegistryArea } from "../../area"
+import { isAllowedInArea, type RegistryArea } from "../../area"
 import type { SubmittedBlock } from "../admin-shared/types/document-write"
 import { prepareBlockValues } from "./prepare-block-values"
 import { isStoredBlock } from "./utils/is-stored-block"
@@ -52,7 +52,7 @@ export const prepareBlockRow = (
     }
   }
 
-  if (!area.blocks.includes(mostra_block_type)) {
+  if (!isAllowedInArea(area, mostra_block_type)) {
     return { action: "update", key, row: { id, mostra_rank: rank } }
   }
 

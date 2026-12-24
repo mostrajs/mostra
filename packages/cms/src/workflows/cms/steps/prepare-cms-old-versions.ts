@@ -1,5 +1,6 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { CmsVersionRecord } from "../types/version-record"
+import { DocumentStatus } from "../../../lib/collection"
 
 export type PrepareCmsOldVersionsInput = {
   /** A document's live versions, newest first. */
@@ -18,7 +19,7 @@ export const prepareCmsOldVersionsStep = createStep(
   "prepare-cms-old-versions",
   async (input: PrepareCmsOldVersionsInput) => {
     const latestPublished = input.versions.find(
-      ({ status }) => status === "published"
+      ({ status }) => status === DocumentStatus.PUBLISHED
     )
     const oldVersions = input.versions
       .slice(input.limit)

@@ -3,6 +3,7 @@ import { Badge, Button, Container, Heading, Text, clx } from "@medusajs/ui"
 import { useState } from "react"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import type { ClientCollection } from "../../../lib/collection/admin-shared"
+import { DocumentUpdateAction } from "../../../lib/document/admin-shared"
 import { useDocumentVersions } from "../../hooks/api/documents/documents"
 import type { CmsVersionRecord } from "../../../workflows/cms/types/version-record"
 
@@ -47,7 +48,7 @@ const HistoryItem = ({
     user?.email ||
     version.created_by
   const change =
-    version.change_type === "restore"
+    version.change_type === DocumentUpdateAction.RESTORE
       ? t("documents.history.restored", { version: version.restored_from })
       : t(`documents.history.${version.change_type}`)
   const fields = version.changed_fields

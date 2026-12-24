@@ -4,7 +4,10 @@ import { toast, usePrompt } from "@medusajs/ui"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import { useIsDocumentBusy } from "../../hooks/use-is-document-busy"
 import { useNavigate } from "react-router-dom"
-import { isStaleVersionMessage } from "../../../lib/document/admin-shared"
+import {
+  isPublishedRow,
+  isStaleVersionMessage,
+} from "../../../lib/document/admin-shared"
 import type { ClientCollection } from "../../../lib/collection/admin-shared"
 import { buildPath } from "../common/route/utils/build-path"
 import {
@@ -103,10 +106,9 @@ export const DocumentActionMenu = ({
   const onDelete = async () => {
     const confirmed = await prompt({
       title: t("documents.delete.title"),
-      description:
-        document.mostra_status === "published"
-          ? t("documents.delete.publishedDescription")
-          : t("documents.delete.description"),
+      description: isPublishedRow(document)
+        ? t("documents.delete.publishedDescription")
+        : t("documents.delete.description"),
       confirmText: t("actions.delete"),
       cancelText: t("actions.cancel"),
       variant: "danger",

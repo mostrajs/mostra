@@ -1,12 +1,12 @@
-import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryCollection } from "../../../lib/collection"
 import {
   listStoredBlocks,
   listAreaRows,
   prepareManyToManyWrite,
-  type DocumentWrite,
+  type RowCalls,
 } from "../../../lib/document"
+import { formatGeneratedMethodName } from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { Registry } from "../../../lib/registry"
@@ -15,7 +15,7 @@ export type UpdateCmsDocumentContentInput = {
   /** The collection's slug. */
   collection: string
   /** The update calls of the write. */
-  update: DocumentWrite["update"]
+  update: RowCalls
   /**
    * The document as `get-cms-document` read it before the save, with its areas, whose values the
    * compensation writes back.
@@ -24,7 +24,7 @@ export type UpdateCmsDocumentContentInput = {
 }
 
 /** What the compensation writes back: per model, each updated row with the stored values of its columns. */
-type StoredRows = DocumentWrite["update"]
+type StoredRows = RowCalls
 
 type Write = (data: unknown) => Promise<unknown>
 
@@ -84,7 +84,7 @@ const listStoredRows = (
   registry: Registry,
   collection: RegistryCollection,
   stored: Record<string, unknown>,
-  calls: DocumentWrite["update"]
+  calls: RowCalls
 ): StoredRows => {
   const storedRows = buildStoredRowMap(registry, collection, stored)
 
@@ -114,7 +114,7 @@ export const updateCmsDocumentContentStep = createStep(
 
     for (const [index, { key, rows }] of input.update.entries()) {
       try {
-        await service[`update${pluralize(key)}`](rows)
+        await service[formatGeneratedMethodName("update", key)](rows)
       } catch (error) {
         if (index === 0) {
           throw error
@@ -147,7 +147,7 @@ export const updateCmsDocumentContentStep = createStep(
     const service = container.resolve<Record<string, Write>>(module)
 
     for (const { key, rows } of storedRows) {
-      await service[`update${pluralize(key)}`](rows)
+      await service[formatGeneratedMethodName("update", key)](rows)
     }
   }
 )

@@ -1,7 +1,8 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { normalizeSlug } from "../../../shared/slug/normalize-slug"
 import { FALLBACK_FILENAME } from "./constants/file-name"
-import type { Media, MediaUpload, MediaStore } from "./types/media"
+import type { MediaStore } from "../../../shared/media/constants/media-store"
+import type { Media, MediaUpload } from "./types/media"
 import type { MediaList, MediaListQuery } from "./types/media-list"
 
 /**
@@ -23,7 +24,7 @@ import type { MediaList, MediaListQuery } from "./types/media-list"
  * // In a project with a plugin of its own media library, registered as the `asset` module.
  * export class AssetMediaProvider extends AbstractMediaProvider {
  *   static identifier = "asset"
- *   static stores: MediaStore[] = ["id"]
+ *   static stores: MediaStore[] = [MediaStore.ID]
  *
  *   async retrieve(values: string[]): Promise<Media[]> {
  *     const assetModule = this.container.resolve<AssetModuleService>("asset")

@@ -1,13 +1,14 @@
-import { ContainerRegistrationKeys, pluralize } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryCollection } from "../../../lib/collection"
 import {
+  formatAreaBlockPath,
   listLiveRows,
   listRevivedRows,
-  type DocumentWrite,
   type RowIds,
+  listModelIds,
 } from "../../../lib/document"
-import { formatEntityName } from "../../../lib/model"
+import { formatEntityName, formatGeneratedMethodName } from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { Registry } from "../../../lib/registry"
@@ -18,11 +19,14 @@ export type DeleteCmsDocumentContentInput = {
   /** The id of the document the rows belong to. */
   id: string
   /** The delete calls of the write. */
-  delete: DocumentWrite["delete"]
+  delete: RowIds
 }
 
 /** What the compensation restores: the ids this run deleted, and the rows live before it. */
 type DeletedRows = { deleted: RowIds; live: RowIds }
+
+/** What a write that deletes nothing hands its compensation: nothing to restore. */
+const NOTHING_DELETED: DeletedRows = { deleted: [], live: [] }
 
 type Write = (ids: string[]) => Promise<Record<string, string[]> | void>
 
@@ -42,8 +46,8 @@ const listIdFields = (
     return ["id"]
   }
 
-  const blockFields = Object.values(registry.blocks).map(
-    ({ relation }) => `mostra_areas.${relation}.id`
+  const blockFields = Object.values(registry.blocks).map(({ relation }) =>
+    formatAreaBlockPath(relation, "id")
   )
 
   return ["id", "mostra_areas.id", ...blockFields]
@@ -55,7 +59,9 @@ const listIdFields = (
  * under them. A write that removes nothing reads nothing, makes no call and keeps nothing to undo.
  *
  * Before the first call it reads the ids of the document's live rows from the database, as a document built
- * from the config leaves out the blocks the config no longer reaches.
+ * from the config leaves out the blocks the config no longer reaches. It returns them, every model's in one
+ * list, so a delete of the document can delete the translations of every row it removed. A write that
+ * removes nothing returns none.
  *
  * Each call is its own transaction. A call that fails after others were made answers a permanent failure
  * holding them, so the compensation restores them; a first call that fails is thrown as it is.
@@ -69,7 +75,7 @@ export const deleteCmsDocumentContentStep = createStep(
   "delete-cms-document-content",
   async (input: DeleteCmsDocumentContentInput, { container }) => {
     if (!input.delete.length) {
-      return new StepResponse<void, DeletedRows>(undefined)
+      return new StepResponse<string[], DeletedRows>([], NOTHING_DELETED)
     }
 
     const cms = container.resolve<CmsModuleService>(CMS_MODULE)
@@ -78,6 +84,7 @@ export const deleteCmsDocumentContentStep = createStep(
     const entity = formatEntityName(collection.key)
     const fields = listIdFields(registry, collection)
 
+    // The live rows are read before the delete, for the compensation and the translations.
     const { data } = await container
       .resolve(ContainerRegistrationKeys.QUERY)
       .graph({ entity, fields, filters: { id: input.id } })
@@ -85,7 +92,7 @@ export const deleteCmsDocumentContentStep = createStep(
 
     for (const [index, { key, ids }] of input.delete.entries()) {
       try {
-        await service[`softDelete${pluralize(key)}`](ids)
+        await service[formatGeneratedMethodName("softDelete", key)](ids)
       } catch (error) {
         if (index === 0) {
           throw error
@@ -98,13 +105,15 @@ export const deleteCmsDocumentContentStep = createStep(
       }
     }
 
-    return new StepResponse<void, DeletedRows>(undefined, {
+    const liveIds = listModelIds(live)
+
+    return new StepResponse<string[], DeletedRows>(liveIds, {
       deleted: input.delete,
       live,
     })
   },
   async (deletedRows: DeletedRows | undefined, { container }) => {
-    if (!deletedRows) {
+    if (!deletedRows?.deleted.length) {
       return
     }
 
@@ -113,10 +122,13 @@ export const deleteCmsDocumentContentStep = createStep(
     const service = container.resolve<Record<string, Write>>(module)
 
     for (const { key, ids } of deletedRows.deleted) {
-      const restored = (await service[`restore${pluralize(key)}`](ids)) ?? {}
+      const restored =
+        (await service[formatGeneratedMethodName("restore", key)](ids)) ?? {}
 
       for (const revived of listRevivedRows(restored, deletedRows.live)) {
-        await service[`softDelete${pluralize(revived.key)}`](revived.ids)
+        await service[formatGeneratedMethodName("softDelete", revived.key)](
+          revived.ids
+        )
       }
     }
   }

@@ -7,22 +7,23 @@ import {
 } from "@medusajs/framework/workflows-sdk"
 import { validateCmsDraftsStep } from "../steps/validate-cms-drafts"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
+import { findCmsLatestVersionStep } from "../steps/find-cms-latest-version"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { validateCmsDiscardStep } from "../steps/validate-cms-discard"
 import { updateCmsLatestVersionStep } from "../steps/update-cms-latest-version"
 import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
-import {
-  buildAdminDocumentRead,
-  listAdminReadDocuments,
-  completeAdminDocumentRead,
-} from "../utils/build-admin-document"
+import { buildAdminDocumentRead } from "../utils/build-admin-document-read"
+import { listAdminReadDocuments } from "../utils/list-admin-read-documents"
+import { buildAdminReadWithMedia } from "../utils/build-admin-read-with-media"
 import {
   DocumentEvents,
+  DocumentUpdateAction,
   type DocumentUpdatedEventData,
 } from "../../../lib/document"
+import { DocumentStatus } from "../../../lib/collection"
 
-export type DiscardCmsDocumentDraftInput = {
+export type DiscardCmsDocumentDraftWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The document's id. */
@@ -32,17 +33,20 @@ export type DiscardCmsDocumentDraftInput = {
 }
 
 /**
- * Returns a published document with unpublished changes to its published content, and returns its row
- * and the version it now edits.
+ * Brings a published document with unpublished changes back to its published content, and returns its
+ * row and the version it now edits.
  *
  * Nothing is deleted: `latest` moves back to the newest published version, the drafts stay in the
  * history, and the next save is numbered after them. The row is untouched, as it already holds the
  * published content.
  *
+ * It reads and moves only the versions of the base stream, whose `locale` is `null`. A language's drafts
+ * stay as they are.
+ *
  * Step order:
  *   1. validateCmsDraftsStep - refuses a collection without drafts, which has no versions
  *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`
- *   3. listCmsVersionsStep - reads the latest version, in one parallelize() with steps 2 and 4
+ *   3. findCmsLatestVersionStep - reads the latest version, in one parallelize() with steps 2 and 4
  *   4. listCmsVersionsStep - reads the newest published version with its snapshot
  *   5. validateCmsBaseVersionStep - refuses a discard from a version that is no longer the latest
  *   6. validateCmsDiscardStep - refuses a document with nothing to discard, and returns that version
@@ -54,30 +58,27 @@ export type DiscardCmsDocumentDraftInput = {
  */
 export const discardCmsDocumentDraftWorkflow = createWorkflow(
   "discard-cms-document-draft",
-  (input: DiscardCmsDocumentDraftInput) => {
+  (input: DiscardCmsDocumentDraftWorkflowInput) => {
     validateCmsDraftsStep({ collection: input.collection })
 
-    const [stored, latestList, publishedList] = parallelize(
+    const [stored, latest, publishedList] = parallelize(
       getCmsDocumentStep({
         collection: input.collection,
         id: input.id,
       }),
-      listCmsVersionsStep({
+      findCmsLatestVersionStep({
         collection: input.collection,
         document_id: input.id,
-        latest: true,
+        locale: null,
       }),
       listCmsVersionsStep({
         collection: input.collection,
         document_id: input.id,
-        status: "published",
+        locale: null,
+        status: DocumentStatus.PUBLISHED,
         limit: 1,
         with_snapshot: true,
       }).config({ name: "list-cms-published-versions" })
-    )
-    const latest = transform(
-      { latestList },
-      ({ latestList }) => latestList.versions[0]
     )
 
     validateCmsBaseVersionStep({ latest, base_version: input.base_version })
@@ -94,6 +95,7 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
     updateCmsLatestVersionStep({
       collection: input.collection,
       document_id: input.id,
+      locale: null,
       version_id: target.id,
     })
 
@@ -104,14 +106,19 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
         ({ input, stored }): DocumentUpdatedEventData => ({
           collection: input.collection,
           id: input.id,
-          action: "discard",
+          action: DocumentUpdateAction.DISCARD,
           status: stored.mostra_status,
         })
       ),
     })
 
-    const read = transform({ stored, target }, ({ stored, target }) =>
-      buildAdminDocumentRead(stored, { ...target, latest: true })
+    // The published version as read before the move, once it is the latest again.
+    const newLatest = transform({ target }, ({ target }) => ({
+      ...target,
+      latest: true,
+    }))
+    const read = transform({ stored, newLatest }, ({ stored, newLatest }) =>
+      buildAdminDocumentRead(stored, newLatest)
     )
 
     const readMedia = listCmsDocumentMediaStep({
@@ -121,7 +128,7 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
       ),
     }).config({ name: "list-cms-read-media" })
     const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
-      completeAdminDocumentRead(read, readMedia)
+      buildAdminReadWithMedia(read, readMedia)
     )
 
     return new WorkflowResponse(answer)

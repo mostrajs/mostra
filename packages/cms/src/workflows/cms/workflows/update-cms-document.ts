@@ -13,8 +13,8 @@ import { createCmsDocumentContentStep } from "../steps/create-cms-document-conte
 import { deleteCmsDocumentContentStep } from "../steps/delete-cms-document-content"
 import { getCmsCollectionStep } from "../steps/get-cms-collection"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
+import { findCmsLatestVersionStep } from "../steps/find-cms-latest-version"
 import { listCmsTakenValuesStep } from "../steps/list-cms-taken-values"
-import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsDocumentInputStep } from "../steps/prepare-cms-document-input"
 import { prepareCmsWriteStep } from "../steps/prepare-cms-write"
 import { updateCmsDocumentContentStep } from "../steps/update-cms-document-content"
@@ -22,20 +22,26 @@ import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
 import { validateCmsDocumentStep } from "../steps/validate-cms-document"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
 import { listCmsRelatedDocumentsStep } from "../steps/list-cms-related-documents"
-import {
-  buildAdminDocumentRead,
-  listAdminReadDocuments,
-  completeAdminDocumentRead,
-} from "../utils/build-admin-document"
+import { buildAdminDocumentRead } from "../utils/build-admin-document-read"
+import { listAdminReadDocuments } from "../utils/list-admin-read-documents"
+import { buildAdminReadWithMedia } from "../utils/build-admin-read-with-media"
 import { buildPreparedContent } from "../utils/build-prepared-content"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
+import { prepareCmsRemovedRowsStep } from "../steps/prepare-cms-removed-rows"
+import { deleteCmsRowTranslationsWorkflow } from "./delete-cms-row-translations"
 import {
-  DocumentEvents,
   buildEditedDocument,
+  DocumentEvents,
+  DocumentUpdateAction,
   type DocumentUpdatedEventData,
+  isSavedToRow,
 } from "../../../lib/document"
+import type { TakenValues } from "../types/taken-values"
+import { pickVersionStamp } from "../utils/pick-version-stamp"
+import { prepareSaveMode } from "../utils/prepare-save-mode"
+import { DocumentStatus } from "../../../lib/collection"
 
-export type UpdateCmsDocumentInput = {
+export type UpdateCmsDocumentWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The document's id. */
@@ -47,10 +53,13 @@ export type UpdateCmsDocumentInput = {
   /** The number of the version the editor's form showed; `null` for a document without versions. */
   base_version?: number | null
   /** What the version records: a `save` by default, or a `restore` of an older version. */
-  change_type?: "save" | "restore"
+  change_type?: DocumentUpdateAction.SAVE | DocumentUpdateAction.RESTORE
   /** With a restore, the number of the version brought back. */
   restored_from?: number | null
 }
+
+/** The taken values a draft of a published document is checked against: none, as its publish checks them. */
+const NO_TAKEN_VALUES: TakenValues = {}
 
 /**
  * Saves the changes to a document's own columns and areas, records them as its latest version, and
@@ -67,24 +76,37 @@ export type UpdateCmsDocumentInput = {
  * required field of another scope does not refuse it. With `validationScope: "document"` every save checks
  * the whole document. The config's defaults go to new blocks alone.
  *
+ * It reads and records only the versions of the base stream, whose `locale` is `null`. A language's
+ * versions stay as they are.
+ *
  * Step order:
  *   1. getCmsCollectionStep - reads whether the collection has drafts
- *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`
- *   3. when("get-cms-saved-version"), with drafts: listCmsVersionsStep - reads the latest version with
+ *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`, in one parallelize() with step 1
+ *   3. when("get-cms-base-version"), with drafts: findCmsLatestVersionStep - reads the latest version with
  *      its snapshot
  *   4. validateCmsBaseVersionStep - refuses a save from a version that is no longer the latest
  *   5. the `validate` hook - a host's handler, given the input, the collection and the stored row,
  *      refuses the save by throwing; a no-op without one. It runs before the branches, so the body it
  *      sees is not checked yet: a hook appears once in a workflow, and after the branches the rows are
  *      written
- *   6. when("save-cms-draft"), a draft, or any document without drafts: listCmsTakenValuesStep -> prepareCmsDocumentInputStep ->
- *      listCmsDocumentMediaStep and listCmsRelatedDocumentsStep in one parallelize() -> validateCmsDocumentStep -> prepareCmsWriteStep -> createCmsDocumentContentStep ->
- *      updateCmsDocumentContentStep -> deleteCmsDocumentContentStep -> prepareCmsCacheTagsStep -> clearCmsCacheStep, which clears the
- *      cached store reads the write changes -> getCmsDocumentStep, which reads the document back with
- *      its blocks' ids
- *   7. when("save-cms-published-draft"), a published document with drafts: prepareCmsDocumentInputStep ->
- *      listCmsDocumentMediaStep and listCmsRelatedDocumentsStep in one parallelize() -> validateCmsDocumentStep in `shape` mode, over the latest version, its areas included; the areas
- *      go to the draft version only, and the block rows wait for the publish
+ *   6. when("write-cms-rows"), a draft, or any document without drafts:
+ *      6a. listCmsTakenValuesStep - reads the unique values other documents hold
+ *      6b. prepareCmsDocumentInputStep - fills the defaults and the slugs
+ *      6c. listCmsDocumentMediaStep and listCmsRelatedDocumentsStep, in one parallelize() - read the
+ *          media and the documents the body names
+ *      6d. validateCmsDocumentStep - checks the body over the stored row, in the mode of
+ *          `prepareSaveMode`
+ *      6e. prepareCmsWriteStep, then createCmsDocumentContentStep, updateCmsDocumentContentStep and
+ *          deleteCmsDocumentContentStep - write the rows
+ *      6f. prepareCmsCacheTagsStep, then clearCmsCacheStep - clear the cached store reads the write changes
+ *      6g. getCmsDocumentStep - reads the document back with its blocks' ids
+ *      6h. prepareCmsRemovedRowsStep, then deleteCmsRowTranslationsWorkflow - delete the translations
+ *          of the blocks the write removed, in every language
+ *   7. when("save-cms-published-draft"), a published document with drafts:
+ *      7a. prepareCmsDocumentInputStep - fills the defaults over the latest version
+ *      7b. listCmsDocumentMediaStep and listCmsRelatedDocumentsStep, in one parallelize()
+ *      7c. validateCmsDocumentStep - checks the shape over the latest version, its areas included. The
+ *          areas go to the draft version only, and the block rows wait for the publish
  *   8. when("record-cms-saved-version"), with drafts: createCmsDocumentVersionWorkflow - records the
  *      document as it is now, a `save`, or a `restore` when the restore workflow runs this one
  *   9. emitEventStep - `cms.document.updated` with the collection, the id, the action - `save`, or
@@ -93,44 +115,43 @@ export type UpdateCmsDocumentInput = {
  *   10. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
  *
  * During compensation createCmsDocumentContentStep deletes what it created, updateCmsDocumentContentStep
- * writes the stored values back, deleteCmsDocumentContentStep restores what it deleted, and the version
- * workflow removes its version.
+ * writes the stored values back, deleteCmsDocumentContentStep restores what it deleted, the translations'
+ * workflow restores the translations it deleted, and the version workflow removes its version.
  */
 export const updateCmsDocumentWorkflow = createWorkflow(
   "update-cms-document",
-  (input: UpdateCmsDocumentInput) => {
+  (input: UpdateCmsDocumentWorkflowInput) => {
     // Picked once, as each field read of the input in the composition copies the whole input with its body.
     const request = transform({ input }, ({ input }) => ({
       collection: input.collection,
       id: input.id,
       actor_id: input.actor_id,
       base_version: input.base_version,
-      change_type: input.change_type ?? "save",
+      change_type: input.change_type ?? DocumentUpdateAction.SAVE,
       restored_from: input.restored_from ?? null,
     }))
-    const options = getCmsCollectionStep({ collection: request.collection })
-    const stored = getCmsDocumentStep({
-      collection: request.collection,
-      id: request.id,
-    })
-    const latestList = when(
-      "get-cms-saved-version",
+    const body = transform({ input }, ({ input }) => input.document)
+    const [options, stored] = parallelize(
+      getCmsCollectionStep({ collection: request.collection }),
+      getCmsDocumentStep({ collection: request.collection, id: request.id })
+    )
+    const latest = when(
+      "get-cms-base-version",
       { options },
       ({ options }) => options.drafts
     ).then(() =>
-      listCmsVersionsStep({
+      findCmsLatestVersionStep({
         collection: request.collection,
         document_id: request.id,
-        latest: true,
+        locale: null,
         with_snapshot: true,
       })
     )
-    const latest = transform(
-      { latestList },
-      ({ latestList }) => latestList?.versions[0]
-    )
 
-    validateCmsBaseVersionStep({ latest, base_version: request.base_version })
+    validateCmsBaseVersionStep({
+      latest: transform({ latest }, ({ latest }) => pickVersionStamp(latest)),
+      base_version: request.base_version,
+    })
 
     const validate = createHook("validate", {
       input,
@@ -138,20 +159,17 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       document: stored,
     })
 
-    const submitted = transform({ input }, ({ input }) =>
-      Object.keys(input.document)
-    )
+    const submitted = transform({ body }, ({ body }) => Object.keys(body))
 
     const savedRow = when(
-      "save-cms-draft",
+      "write-cms-rows",
       { stored, options },
-      ({ stored, options }) =>
-        !options.drafts || stored.mostra_status !== "published"
+      ({ stored, options }) => isSavedToRow(options.drafts, stored)
     ).then(() => {
       // An empty slug is built from the source the document will have, sent or stored.
-      const current = transform({ input, stored }, ({ input, stored }) => ({
+      const current = transform({ body, stored }, ({ body, stored }) => ({
         ...stored,
-        ...input.document,
+        ...body,
       }))
       const taken = listCmsTakenValuesStep({
         collection: request.collection,
@@ -161,7 +179,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       const prepared = prepareCmsDocumentInputStep({
         collection: request.collection,
         actor_id: request.actor_id,
-        document: input.document,
+        document: body,
         taken,
         stored,
       })
@@ -187,6 +205,9 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         filled_slugs: prepared.filled_slugs,
         taken,
         stored,
+        mode: transform({ options }, ({ options }) =>
+          prepareSaveMode(options.drafts)
+        ),
         media,
         related,
       })
@@ -216,17 +237,30 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       })
       clearCmsCacheStep({ tags: cacheTags })
 
-      return getCmsDocumentStep({
+      const saved = getCmsDocumentStep({
         collection: request.collection,
         id: request.id,
       }).config({ name: "get-cms-saved-document" })
+
+      const removed = prepareCmsRemovedRowsStep({
+        collection: request.collection,
+        before: stored,
+        after: saved,
+      })
+
+      deleteCmsRowTranslationsWorkflow.runAsStep({
+        input: transform({ removed }, ({ removed }) => ({
+          reference_ids: removed,
+        })),
+      })
+
+      return saved
     })
 
     const savedDraft = when(
       "save-cms-published-draft",
       { stored, options },
-      ({ stored, options }) =>
-        options.drafts && stored.mostra_status === "published"
+      ({ stored, options }) => !isSavedToRow(options.drafts, stored)
     ).then(() => {
       // The draft builds on the latest version, which may hold changes the row does not show yet.
       const base = transform({ stored, latest }, ({ stored, latest }) =>
@@ -235,8 +269,8 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       const prepared = prepareCmsDocumentInputStep({
         collection: request.collection,
         actor_id: request.actor_id,
-        document: input.document,
-        taken: {},
+        document: body,
+        taken: NO_TAKEN_VALUES,
         stored: base,
       }).config({ name: "prepare-cms-draft-input" })
 
@@ -259,7 +293,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         areas: prepared.areas,
         submitted,
         filled_slugs: prepared.filled_slugs,
-        taken: {},
+        taken: NO_TAKEN_VALUES,
         stored: base,
         mode: "shape",
         media,
@@ -283,9 +317,10 @@ export const updateCmsDocumentWorkflow = createWorkflow(
           ({ request, stored, latest, savedRow, savedDraft }) => ({
             collection: request.collection,
             document_id: request.id,
+            locale: null,
             document: (savedRow ?? savedDraft) as Record<string, unknown>,
             previous: latest?.snapshot ?? stored,
-            status: "draft" as const,
+            status: DocumentStatus.DRAFT,
             change_type: request.change_type,
             restored_from: request.restored_from,
             actor_id: request.actor_id,
@@ -294,23 +329,31 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       })
     )
 
+    // A draft of a published document leaves the row as stored.
+    const rowAfterSave = transform(
+      { stored, savedRow },
+      ({ stored, savedRow }) => savedRow ?? stored
+    )
+
     emitEventStep({
       eventName: DocumentEvents.DOCUMENT_UPDATED,
       data: transform(
-        { request, options, stored, savedRow },
-        ({ request, options, stored, savedRow }): DocumentUpdatedEventData => ({
+        { request, options, rowAfterSave },
+        ({ request, options, rowAfterSave }): DocumentUpdatedEventData => ({
           collection: request.collection,
           id: request.id,
-          action: options.drafts ? request.change_type : "publish",
-          status: (savedRow ?? stored).mostra_status,
+          action: options.drafts
+            ? request.change_type
+            : DocumentUpdateAction.PUBLISH,
+          status: rowAfterSave.mostra_status,
         })
       ),
     })
 
     const read = transform(
-      { stored, savedRow, version },
-      ({ stored, savedRow, version }) =>
-        buildAdminDocumentRead(savedRow ?? stored, version)
+      { rowAfterSave, version },
+      ({ rowAfterSave, version }) =>
+        buildAdminDocumentRead(rowAfterSave, version)
     )
 
     const readMedia = listCmsDocumentMediaStep({
@@ -320,7 +363,7 @@ export const updateCmsDocumentWorkflow = createWorkflow(
       ),
     }).config({ name: "list-cms-read-media" })
     const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
-      completeAdminDocumentRead(read, readMedia)
+      buildAdminReadWithMedia(read, readMedia)
     )
 
     return new WorkflowResponse(answer, { hooks: [validate] })

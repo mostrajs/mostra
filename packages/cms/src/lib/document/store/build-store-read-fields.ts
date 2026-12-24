@@ -1,4 +1,5 @@
 import { AREA_ROW_FIELDS } from "../constants/tree-columns"
+import { formatAreaBlockPath } from "../utils/format-area-block-path"
 import type { StoreSelection } from "../types/store-selection"
 import type { Registry } from "../../registry"
 import type { RegistryCollection } from "../../collection"
@@ -47,7 +48,7 @@ export const buildStoreReadFields = (
     const { relation } = registry.blocks[slug]
 
     for (const column of columns) {
-      fields.push(`mostra_areas.${relation}.${column}`)
+      fields.push(formatAreaBlockPath(relation, column))
     }
   }
 

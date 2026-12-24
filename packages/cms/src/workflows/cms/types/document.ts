@@ -1,6 +1,9 @@
-export type DocumentStatus = "draft" | "published"
+import type { DocumentStatus } from "../../../lib/collection"
 
-/** A document as a list returns it: the row's columns, without relations or areas. */
+/**
+ * A document's row: its columns, and whatever else the read that returns it holds, such as its areas
+ * from `get-cms-document`.
+ */
 export type DocumentRow = {
   id: string
   mostra_status: DocumentStatus

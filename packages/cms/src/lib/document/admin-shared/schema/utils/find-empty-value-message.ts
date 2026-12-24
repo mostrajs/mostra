@@ -7,6 +7,7 @@ import {
 import { REQUIRED_MESSAGE } from "../../constants/document-schema"
 import { findSchemaMessage } from "./find-schema-message"
 import { listModeSchemas } from "./list-mode-schemas"
+import { FieldRequired } from "../../../../../shared/field/constants/field-required"
 
 /**
  * Finds why a field cannot stay empty. The field's schemas get `null`, and an issue they give no message has
@@ -44,8 +45,10 @@ export const findEmptyValueMessage = (
     return message ?? (isRefused ? REQUIRED_MESSAGE : undefined)
   }
 
-  const isRequiredAtPublish = mode === "publish" && field.required === "publish"
-  const isRequired = field.required === "always" || isRequiredAtPublish
+  const isRequiredAtPublish =
+    mode === "publish" && field.required === FieldRequired.PUBLISH
+  const isRequired =
+    field.required === FieldRequired.ALWAYS || isRequiredAtPublish
 
   return isRefused || isRequired ? REQUIRED_MESSAGE : undefined
 }

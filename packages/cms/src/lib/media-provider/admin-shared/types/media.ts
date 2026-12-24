@@ -1,6 +1,3 @@
-/** What a media field's column holds for a record: its id or its URL. */
-export type MediaStore = "id" | "url"
-
 /**
  * A media record as a provider answers it. `id` and `url` are always there; the rest when the
  * provider knows it, and a provider may add keys of its own, which the store API returns too.

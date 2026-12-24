@@ -123,4 +123,72 @@ describe("CmsModuleService", () => {
       })
     })
   })
+
+  describe("findLatestVersionId", () => {
+    it("reads the latest version of the stream by its keys alone", async () => {
+      const service = buildService(buildTestConfig())
+      const list = jest
+        .spyOn(service, "listMostraCmsVersions")
+        .mockResolvedValue([{ id: "cmsver_2" }] as never)
+
+      expect(
+        await service.findLatestVersionId({
+          collection: "post",
+          document_id: "tpost_1",
+          locale: null,
+          snapshot: {},
+        } as never)
+      ).toBe("cmsver_2")
+      expect(list).toHaveBeenCalledWith(
+        {
+          collection: "post",
+          document_id: "tpost_1",
+          locale: null,
+          latest: true,
+        },
+        { select: ["id"], take: 1 }
+      )
+    })
+
+    it("answers null for a stream without versions", async () => {
+      const service = buildService(buildTestConfig())
+
+      jest.spyOn(service, "listMostraCmsVersions").mockResolvedValue([])
+
+      expect(
+        await service.findLatestVersionId({
+          collection: "post",
+          document_id: "tpost_1",
+          locale: "de-DE",
+        })
+      ).toBeNull()
+    })
+  })
+
+  describe("updateLatestVersion", () => {
+    it("takes the flag from one version before it gives it to the other", async () => {
+      const service = buildService(buildTestConfig())
+      const update = jest
+        .spyOn(service, "updateMostraCmsVersions")
+        .mockResolvedValue(undefined as never)
+
+      await service.updateLatestVersion({ from: "cmsver_5", to: "cmsver_3" })
+
+      expect(update.mock.calls).toEqual([
+        [{ id: "cmsver_5", latest: false }],
+        [{ id: "cmsver_3", latest: true }],
+      ])
+    })
+
+    it("skips a side that is null", async () => {
+      const service = buildService(buildTestConfig())
+      const update = jest
+        .spyOn(service, "updateMostraCmsVersions")
+        .mockResolvedValue(undefined as never)
+
+      await service.updateLatestVersion({ from: null, to: "cmsver_3" })
+
+      expect(update.mock.calls).toEqual([[{ id: "cmsver_3", latest: true }]])
+    })
+  })
 })

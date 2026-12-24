@@ -13,6 +13,7 @@ const buildColumn = (overrides: Partial<ModelColumn> = {}): ModelColumn => ({
   nullable: false,
   hasDefault: false,
   searchable: false,
+  translatable: false,
   unique: false,
   ...overrides,
 })

@@ -8,6 +8,7 @@ import type { RegistryField } from "../../field"
 import type { CollectionEditing } from "../types/collection-editing"
 import type { RegistryLayoutSection } from "../admin-shared/types/layout-section"
 import { validateOwnSections } from "./validate-own-sections"
+import { ColumnPosition } from "../../../shared/layout/constants/column-position"
 
 /**
  * Prepares a collection's form sections: their texts, then the checks, then each section's position and
@@ -52,7 +53,7 @@ export const prepareFieldSections = (
 
   return prepared.map((section) => ({
     ...section,
-    position: section.position ?? "main",
+    position: section.position ?? ColumnPosition.MAIN,
     ...prepareSectionEdit(section, editing),
   }))
 }

@@ -4,7 +4,8 @@ import { getPublishedCmsDocumentWorkflow } from "../../../../../workflows/cms/wo
 /**
  * Reads one published document of the collection by its id, with its areas.
  *
- * @param req - The request, with the collection and the document's id in its params.
+ * @param req - The request, with the collection and the document's id in its params, and the language
+ *   Medusa read from `?locale=` or `x-medusa-locale`.
  * @param res - The response.
  * @throws `NOT_FOUND` for a draft, a deleted or an unknown document, as a 404.
  */
@@ -14,6 +15,7 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
       collection: req.params.collection,
       id: req.params.id,
       fields: req.queryConfig.fields,
+      locale: req.locale,
     },
   })
 

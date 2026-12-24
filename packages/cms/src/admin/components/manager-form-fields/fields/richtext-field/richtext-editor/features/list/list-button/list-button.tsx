@@ -8,10 +8,11 @@ import { ListBullet } from "@medusajs/icons"
 import { useManagerFormFieldsTranslation } from "../../../../../../hooks/use-manager-form-fields-translation"
 import type { EditorItemProps } from "../../../types/editor-item"
 import { ToolbarButton } from "../../../toolbar-button"
+import { RichTextListType } from "../../../../../../../../../shared/rich-text/constants/list-type"
 
 type ListButtonProps = EditorItemProps & {
   /** The list it makes: bulleted or numbered. */
-  listType: "bullet" | "number"
+  listType: RichTextListType
 }
 
 /**
@@ -28,7 +29,7 @@ export const ListButton = ({
 }: ListButtonProps) => {
   const [editor] = useLexicalComposerContext()
   const { t } = useManagerFormFieldsTranslation()
-  const isBullet = listType === "bullet"
+  const isBullet = listType === RichTextListType.BULLET
   const pressed = selection.listType === listType
 
   return (

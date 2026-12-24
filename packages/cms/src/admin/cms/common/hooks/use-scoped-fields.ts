@@ -3,6 +3,7 @@ import { findOptionalScope } from "../../../../lib/document/admin-shared"
 import type { Field } from "../../../../lib/field/admin-shared"
 import { useDocumentForm } from "../document-form-provider"
 import { describeScope } from "../layout/utils/describe-scope"
+import { FieldRequired } from "../../../../shared/field/constants/field-required"
 
 /**
  * Gives a document's fields with `required` as it is now, which their labels show. A field every save
@@ -15,7 +16,7 @@ import { describeScope } from "../layout/utils/describe-scope"
 export const useScopedFields = (fields: Field[]): Field[] => {
   const { form, collection, optionalScopes } = useDocumentForm()
   const scopes = fields.map(({ name, required }) =>
-    required === "always"
+    required === FieldRequired.ALWAYS
       ? findOptionalScope(optionalScopes, [name])
       : undefined
   )

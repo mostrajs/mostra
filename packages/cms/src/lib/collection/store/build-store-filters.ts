@@ -1,5 +1,6 @@
 import { type RegistryField, isArrayColumnField } from "../../field"
 import type { RegistryCollection } from "../admin-shared/types/collection"
+import { DocumentStatus } from "../admin-shared/constants/document-status"
 
 /**
  * Tells whether a filter's value is an operator of the caller's own, an object such as
@@ -45,7 +46,10 @@ const COMBINING_KEYS = ["$and", "$or"]
  * deleted, as Medusa turns off MikroORM's `autoJoinRefsForFilters` and the soft delete filter may not
  * reach a relation in the `where`.
  */
-const RELATED_DOCUMENT_RULE = { mostra_status: "published", deleted_at: null }
+const RELATED_DOCUMENT_RULE = {
+  mostra_status: DocumentStatus.PUBLISHED,
+  deleted_at: null,
+}
 
 /** The fields and relations of a collection that its store filters read. */
 type FilteredCollection = Pick<

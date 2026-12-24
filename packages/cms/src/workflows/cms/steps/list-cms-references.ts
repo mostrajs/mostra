@@ -1,3 +1,4 @@
+import type { RemoteQueryFunction } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { formatEntityName } from "../../../lib/model"
@@ -5,7 +6,7 @@ import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { RegistryCollection } from "../../../lib/collection"
 import type { Registry } from "../../../lib/registry"
-import type { Reference } from "../types/reference"
+import type { DocumentReference } from "../types/document-reference"
 
 export type ListCmsReferencesInput = {
   /** The slug of the collection the document belongs to. */
@@ -59,6 +60,32 @@ const listReferenceSources = (
 }
 
 /**
+ * Reads the live rows of one source field that point at the document, the document itself left out.
+ *
+ * @param query - Medusa's Query.
+ * @param source - The collection and the field that may point at the document.
+ * @param input - The step's input: the document's collection and id.
+ * @returns The references of the field.
+ */
+const listSourceReferences = async (
+  query: Pick<RemoteQueryFunction, "graph">,
+  source: ReferenceSource,
+  input: ListCmsReferencesInput
+): Promise<DocumentReference[]> => {
+  const { collection, field } = source
+  const { data } = await query.graph({
+    entity: formatEntityName(collection.key),
+    fields: ["id"],
+    filters: buildReferenceFilter(source, input.id),
+  })
+  const ids = (data as { id: string }[]).map(({ id }) => id)
+  const isOwnCollection = collection.slug === input.collection
+  const otherIds = isOwnCollection ? ids.filter((id) => id !== input.id) : ids
+
+  return otherIds.map((id) => ({ collection: collection.slug, field, id }))
+}
+
+/**
  * Reads the live rows pointing at a document: for every relationship field of any collection whose
  * `relationTo` is the document's collection, the rows whose key holds its id, or whose `manyToMany` holds
  * it, one `query.graph` per field, which leaves soft-deleted rows out. A document pointing at itself is left out of its own
@@ -72,27 +99,9 @@ export const listCmsReferencesStep = createStep(
     const sources = listReferenceSources(registry, input.collection)
     const query = container.resolve(ContainerRegistrationKeys.QUERY)
     const references = await Promise.all(
-      sources.map(async (source): Promise<Reference[]> => {
-        const { collection, field } = source
-        const { data } = await query.graph({
-          entity: formatEntityName(collection.key),
-          fields: ["id"],
-          filters: buildReferenceFilter(source, input.id),
-        })
-        const ids = (data as { id: string }[]).map(({ id }) => id)
-        const isOwnCollection = collection.slug === input.collection
-        const otherIds = isOwnCollection
-          ? ids.filter((id) => id !== input.id)
-          : ids
-
-        return otherIds.map((id) => ({
-          collection: collection.slug,
-          field,
-          id,
-        }))
-      })
+      sources.map((source) => listSourceReferences(query, source, input))
     )
 
-    return new StepResponse<Reference[]>(references.flat())
+    return new StepResponse<DocumentReference[]>(references.flat())
   }
 )

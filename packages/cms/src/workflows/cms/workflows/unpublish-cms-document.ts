@@ -10,20 +10,19 @@ import { validateCmsDraftsStep } from "../steps/validate-cms-drafts"
 import { clearCmsCacheStep } from "../steps/clear-cms-cache"
 import { prepareCmsCacheTagsStep } from "../steps/prepare-cms-cache-tags"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
-import { listCmsVersionsStep } from "../steps/list-cms-versions"
+import { findCmsLatestVersionStep } from "../steps/find-cms-latest-version"
 import { prepareCmsUnpublishStep } from "../steps/prepare-cms-unpublish"
 import { updateCmsDocumentContentStep } from "../steps/update-cms-document-content"
 import { validateCmsUnpublishStep } from "../steps/validate-cms-unpublish"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
-import {
-  buildAdminDocumentRead,
-  listAdminReadDocuments,
-  completeAdminDocumentRead,
-} from "../utils/build-admin-document"
+import { buildAdminDocumentRead } from "../utils/build-admin-document-read"
+import { listAdminReadDocuments } from "../utils/list-admin-read-documents"
+import { buildAdminReadWithMedia } from "../utils/build-admin-read-with-media"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
-import { DocumentEvents } from "../../../lib/document"
+import { DocumentEvents, DocumentUpdateAction } from "../../../lib/document"
+import { DocumentStatus } from "../../../lib/collection"
 
-export type UnpublishCmsDocumentInput = {
+export type UnpublishCmsDocumentWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The document's id. */
@@ -39,10 +38,13 @@ export type UnpublishCmsDocumentInput = {
  * The new version takes the latest version's content, so a draft waiting to be published stays what
  * the Admin edits; a document without versions takes the document as read after the write.
  *
+ * It reads and records only the versions of the base stream, whose `locale` is `null`. A language's
+ * versions stay as they are.
+ *
  * Step order:
  *   1. validateCmsDraftsStep - refuses a collection without drafts, which has no versions
  *   2. getCmsDocumentStep - reads the stored row without its areas, or throws `NOT_FOUND`
- *   3. listCmsVersionsStep - reads the latest version with its snapshot, in one parallelize() with
+ *   3. findCmsLatestVersionStep - reads the latest version with its snapshot, in one parallelize() with
  *      step 2
  *   4. validateCmsUnpublishStep - refuses a document that is not published
  *   5. prepareCmsUnpublishStep - decides the update of its status, `mostra_published_at` cleared
@@ -61,29 +63,25 @@ export type UnpublishCmsDocumentInput = {
  */
 export const unpublishCmsDocumentWorkflow = createWorkflow(
   "unpublish-cms-document",
-  (input: UnpublishCmsDocumentInput) => {
+  (input: UnpublishCmsDocumentWorkflowInput) => {
     validateCmsDraftsStep({ collection: input.collection })
 
-    const [stored, latestList] = parallelize(
+    const [stored, latest] = parallelize(
       getCmsDocumentStep({
         collection: input.collection,
         id: input.id,
         with_areas: false,
       }),
-      listCmsVersionsStep({
+      findCmsLatestVersionStep({
         collection: input.collection,
         document_id: input.id,
-        latest: true,
+        locale: null,
         with_snapshot: true,
       })
     )
 
     validateCmsUnpublishStep({ stored })
 
-    const latest = transform(
-      { latestList },
-      ({ latestList }) => latestList.versions[0]
-    )
     const write = prepareCmsUnpublishStep({
       collection: input.collection,
       id: input.id,
@@ -106,20 +104,24 @@ export const unpublishCmsDocumentWorkflow = createWorkflow(
     })
     clearCmsCacheStep({ tags: cacheTags })
 
-    const row = getCmsDocumentStep({
+    const unpublishedRow = getCmsDocumentStep({
       collection: input.collection,
       id: input.id,
     }).config({ name: "get-cms-unpublished-document" })
     const version = createCmsDocumentVersionWorkflow.runAsStep({
-      input: transform({ input, row, latest }, ({ input, row, latest }) => ({
-        collection: input.collection,
-        document_id: input.id,
-        document: latest?.snapshot ?? row,
-        previous: latest?.snapshot ?? row,
-        status: "draft" as const,
-        change_type: "unpublish" as const,
-        actor_id: input.actor_id,
-      })),
+      input: transform(
+        { input, unpublishedRow, latest },
+        ({ input, unpublishedRow, latest }) => ({
+          collection: input.collection,
+          document_id: input.id,
+          locale: null,
+          document: latest?.snapshot ?? unpublishedRow,
+          previous: latest?.snapshot ?? unpublishedRow,
+          status: DocumentStatus.DRAFT,
+          change_type: DocumentUpdateAction.UNPUBLISH as const,
+          actor_id: input.actor_id,
+        })
+      ),
     })
 
     emitEventStep({
@@ -127,13 +129,15 @@ export const unpublishCmsDocumentWorkflow = createWorkflow(
       data: {
         collection: input.collection,
         id: input.id,
-        action: "unpublish",
-        status: "draft",
+        action: DocumentUpdateAction.UNPUBLISH,
+        status: DocumentStatus.DRAFT,
       },
     })
 
-    const read = transform({ row, version }, ({ row, version }) =>
-      buildAdminDocumentRead(row, version)
+    const read = transform(
+      { unpublishedRow, version },
+      ({ unpublishedRow, version }) =>
+        buildAdminDocumentRead(unpublishedRow, version)
     )
 
     const readMedia = listCmsDocumentMediaStep({
@@ -143,7 +147,7 @@ export const unpublishCmsDocumentWorkflow = createWorkflow(
       ),
     }).config({ name: "list-cms-read-media" })
     const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
-      completeAdminDocumentRead(read, readMedia)
+      buildAdminReadWithMedia(read, readMedia)
     )
 
     return new WorkflowResponse(answer, { hooks: [validate] })

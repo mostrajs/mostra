@@ -6,7 +6,7 @@ import {
   type UpdateCmsDocumentContentInput,
   updateCmsDocumentContentStep,
 } from "../update-cms-document-content"
-import type { DocumentWrite } from "../../../../lib/document/admin-shared/types/document-write"
+import type { RowCalls } from "../../../../lib/document/admin-shared/types/document-write"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -97,7 +97,7 @@ const catchFailure = async (call: Promise<unknown>) => {
   throw new Error("Expected the call to fail")
 }
 
-const UPDATE: DocumentWrite["update"] = [
+const UPDATE: RowCalls = [
   {
     key: "TestPost",
     rows: [{ id: "tpost_1", notes: null, mostra_updated_by: "user_2" }],
@@ -124,7 +124,7 @@ const STORED = {
   ],
 }
 
-const CARD_GRID_UPDATE: DocumentWrite["update"][number] = {
+const CARD_GRID_UPDATE: RowCalls[number] = {
   key: "TestCardGrid",
   rows: [
     {
@@ -169,7 +169,7 @@ describe("updateCmsDocumentContentStep", () => {
   it("writes a manyToMany's stored ids back under its relation during compensation", async () => {
     const service = createTestModuleService()
     const { invoke, compensate } = getInvokeAndCompensate()
-    const update: DocumentWrite["update"] = [
+    const update: RowCalls = [
       { key: "TestPost", rows: [{ id: "tpost_1", tags: ["tptag_3"] }] },
     ]
 

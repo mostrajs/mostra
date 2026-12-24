@@ -8,6 +8,7 @@ import {
   buildCreateSchema,
   getCreateFields,
 } from "../config"
+import { FieldRequired } from "../../../../shared/field/constants/field-required"
 
 /**
  * Prepares the test post collection with a section laying out the given items, and the post's other
@@ -123,7 +124,9 @@ describe("the values of the create form", () => {
   it("refuses a required slug left empty", () => {
     const collection = buildCollection(["reading_time"])
     const fields = collection.fields.map((field) =>
-      field.kind === "slug" ? { ...field, required: "always" as const } : field
+      field.kind === "slug"
+        ? { ...field, required: FieldRequired.ALWAYS }
+        : field
     )
 
     expect(

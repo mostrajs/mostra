@@ -3,6 +3,7 @@ import type { ClientCollection } from "../../../../../lib/collection/admin-share
 import { prepareRegistry } from "../../../../../lib/registry/definition/prepare-registry"
 import { listSectionCards } from "../list-section-cards"
 import type { LayoutSectionConfig } from "../../../../../lib/config/admin-shared/types/layout"
+import { ColumnPosition } from "../../../../../shared/layout/constants/column-position"
 
 /**
  * Prepares the test singleton with the given sections, as the Admin receives it.
@@ -48,7 +49,7 @@ describe("listSectionCards", () => {
           key: "announcement",
           label: "Announcement",
           fields: ["announcement"],
-          position: "side",
+          position: ColumnPosition.SIDE,
         },
         {
           key: "title",

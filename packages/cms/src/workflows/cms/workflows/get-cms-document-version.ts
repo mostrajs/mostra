@@ -7,7 +7,7 @@ import { validateCmsDraftsStep } from "../steps/validate-cms-drafts"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
 import { getCmsVersionStep } from "../steps/get-cms-version"
 
-export type GetCmsDocumentVersionInput = {
+export type GetCmsDocumentVersionWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The document's id. */
@@ -28,7 +28,7 @@ export type GetCmsDocumentVersionInput = {
  */
 export const getCmsDocumentVersionWorkflow = createWorkflow(
   "get-cms-document-version",
-  (input: GetCmsDocumentVersionInput) => {
+  (input: GetCmsDocumentVersionWorkflowInput) => {
     validateCmsDraftsStep({ collection: input.collection })
 
     const [, version] = parallelize(

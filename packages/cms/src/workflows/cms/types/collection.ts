@@ -8,7 +8,7 @@ export type CollectionWithCount<TText = ClientText> =
   ClientCollection<TText> & { count: number }
 
 /** What a workflow's conditions read of a collection. */
-export type CollectionOptions = {
+export type CollectionFlags = {
   slug: string
   /** Whether its documents have drafts and versions. */
   drafts: boolean

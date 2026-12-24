@@ -1,5 +1,6 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
+import { isSearchableProvider } from "../../../lib/media-provider"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 
@@ -15,7 +16,7 @@ export const validateCmsMediaSearchStep = createStep(
     const cms = container.resolve<CmsModuleService>(CMS_MODULE)
     const provider = await cms.buildMediaProvider(container)
 
-    if (!provider.list) {
+    if (!isSearchableProvider(provider)) {
       const { media } = await cms.getRegistry()
 
       throw new MedusaError(

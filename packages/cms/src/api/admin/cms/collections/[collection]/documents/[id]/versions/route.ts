@@ -6,10 +6,11 @@ import { listCmsDocumentVersionsWorkflow } from "../../../../../../../../workflo
 import type { AdminGetCmsDocumentVersionsParamsType } from "../validators"
 
 /**
- * Lists one page of a document's history, newest first, without the snapshots.
+ * Lists one page of a document's history, newest first, without the snapshots: the base stream's, or
+ * the history of the language a `locale` in the query names.
  *
- * @param req - The request, with the collection and the document's id in its params, and the page in
- * its query.
+ * @param req - The request, with the collection and the document's id in its params, and the page and a
+ * language in its query.
  * @param res - The response.
  * @throws `NOT_FOUND` for an unknown or deleted document, as a 404.
  */
@@ -20,11 +21,12 @@ export const GET = async (
   >,
   res: MedusaResponse
 ) => {
-  const { limit, offset } = req.validatedQuery
+  const { limit, offset, locale } = req.validatedQuery
   const { result } = await listCmsDocumentVersionsWorkflow(req.scope).run({
     input: {
       collection: req.params.collection,
       id: req.params.id,
+      locale,
       limit,
       offset,
     },

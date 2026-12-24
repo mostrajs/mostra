@@ -1,5 +1,6 @@
 import type { AnyField } from "../../field"
 import type { DocumentError } from "../admin-shared/types/document-errors"
+import type { RelatedDocuments } from "../types/related-documents"
 import { listHeldIds } from "./list-held-ids"
 
 /**
@@ -14,7 +15,7 @@ import { listHeldIds } from "./list-held-ids"
 export const findMissingRelations = (
   fields: AnyField[],
   document: Record<string, unknown>,
-  related: Record<string, string[]>
+  related: RelatedDocuments
 ): DocumentError[] =>
   fields
     .filter(({ kind }) => kind === "relationship")

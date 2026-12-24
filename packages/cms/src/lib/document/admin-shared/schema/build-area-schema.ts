@@ -6,7 +6,7 @@ import type {
 import { addAreaCountRules } from "./add-area-count-rules"
 import { buildFieldShape } from "./build-field-shape"
 import { buildObjectSchema } from "./build-object-schema"
-import type { RegistryArea } from "../../../area/admin-shared"
+import { isAllowedInArea, type RegistryArea } from "../../../area/admin-shared"
 import type { z as zod } from "@medusajs/framework/zod"
 import { TOO_DEEP_MESSAGE } from "../constants/document-schema"
 
@@ -87,7 +87,7 @@ export const buildAreaSchema = (
 
   const schemas = new Map(
     blocks
-      .filter(({ slug }) => area.blocks.includes(slug))
+      .filter(({ slug }) => isAllowedInArea(area, slug))
       .map((block) => [block.slug, buildBlockSchema(context, block, level)])
   )
   const keptBlock = z.strictObject({

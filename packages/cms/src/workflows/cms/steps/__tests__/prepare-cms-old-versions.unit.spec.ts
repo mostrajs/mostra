@@ -3,6 +3,7 @@ import {
   prepareCmsOldVersionsStep,
 } from "../prepare-cms-old-versions"
 import type { CmsVersionRecord } from "../../types/version-record"
+import { DocumentStatus } from "../../../../lib/collection"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -48,17 +49,24 @@ const runStep = async (versions: CmsVersionRecord[], limit: number) => {
 describe("prepareCmsOldVersionsStep", () => {
   it("keeps every version within the limit", async () => {
     expect(
-      await runStep(buildVersions(["draft", "published", "draft"]), 50)
+      await runStep(
+        buildVersions([
+          DocumentStatus.DRAFT,
+          DocumentStatus.PUBLISHED,
+          DocumentStatus.DRAFT,
+        ]),
+        50
+      )
     ).toEqual([])
   })
 
   it("picks the oldest over the limit, never the latest published", async () => {
     const versions = buildVersions([
-      "draft",
-      "draft",
-      "draft",
-      "published",
-      "draft",
+      DocumentStatus.DRAFT,
+      DocumentStatus.DRAFT,
+      DocumentStatus.DRAFT,
+      DocumentStatus.PUBLISHED,
+      DocumentStatus.DRAFT,
     ])
 
     expect(await runStep(versions, 2)).toEqual(["cmsver_3", "cmsver_1"])

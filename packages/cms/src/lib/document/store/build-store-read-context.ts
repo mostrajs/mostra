@@ -1,6 +1,7 @@
 import { QueryContext } from "@medusajs/framework/utils"
 import { MOSTRA_QUERY_CONTEXT_KEY, type PopulateWhere } from "../../service"
 import type { StoreSelection } from "../types/store-selection"
+import { DocumentStatus } from "../../collection"
 
 /**
  * Builds the Query context of a store read whose selection names a relation to a registered collection,
@@ -23,7 +24,7 @@ export const buildStoreReadContext = (
   const populateWhere: PopulateWhere = {}
 
   for (const relation of relations) {
-    populateWhere[relation] = { mostra_status: "published" }
+    populateWhere[relation] = { mostra_status: DocumentStatus.PUBLISHED }
   }
 
   return QueryContext({ [MOSTRA_QUERY_CONTEXT_KEY]: { populateWhere } })

@@ -13,6 +13,8 @@ import type { Config } from "../../../../config/types/config"
 import type { DocumentError } from "../../types/document-errors"
 import type { DocumentSchemaMode } from "../../types/document-schema"
 import type { FieldSchemas } from "../../../../field/admin-shared/types/field-schemas"
+import { DocumentStatus } from "../../../../collection"
+import { FieldRequired } from "../../../../../shared/field/constants/field-required"
 
 /** An image with text's body: a rich text document of one paragraph. */
 const HOT = {
@@ -84,6 +86,7 @@ describe("buildDocumentSchema", () => {
             kind: "relationship",
             label: "Target",
             searchable: false,
+            translatable: false,
             nullable: true,
             relationTo: "post",
           },
@@ -107,6 +110,7 @@ describe("buildDocumentSchema", () => {
             kind: "relationship",
             label: "Tags",
             searchable: false,
+            translatable: false,
             nullable: true,
             relationTo: "post_tag",
             multiple: true,
@@ -320,7 +324,7 @@ describe("buildDocumentSchema", () => {
       findPostErrors({
         notes: "Simmer",
         id: "tpost_1",
-        mostra_status: "published",
+        mostra_status: DocumentStatus.PUBLISHED,
       })
     ).toEqual([
       { path: "id", message: "Unknown field" },
@@ -357,7 +361,9 @@ describe("buildDocumentSchema", () => {
     const withSlug: typeof post = {
       ...post,
       fields: post.fields.map((field) =>
-        field.name === "slug" ? { ...field, required: "always" } : field
+        field.name === "slug"
+          ? { ...field, required: FieldRequired.ALWAYS }
+          : field
       ),
     }
     /**

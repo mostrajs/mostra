@@ -1,4 +1,5 @@
 import { validateSingletonEntry } from "../validate-singleton-entry"
+import { ColumnPosition } from "../../../../shared/layout/constants/column-position"
 
 const WHERE = 'admin "routes" route "site_settings" collection "site_settings"'
 
@@ -15,7 +16,11 @@ describe("validateSingletonEntry", () => {
   it("rejects an entry that gives a list's keys, and names them", () => {
     expect(() =>
       validateSingletonEntry(
-        { collection: "site_settings", position: "side", pageSize: 10 },
+        {
+          collection: "site_settings",
+          position: ColumnPosition.SIDE,
+          pageSize: 10,
+        },
         WHERE
       )
     ).toThrow(

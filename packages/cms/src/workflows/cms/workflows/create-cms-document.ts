@@ -20,19 +20,21 @@ import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
 import { listCmsRelatedDocumentsStep } from "../steps/list-cms-related-documents"
 import { validateCmsDocumentStep } from "../steps/validate-cms-document"
 import { validateCmsSingletonStep } from "../steps/validate-cms-singleton"
-import {
-  buildAdminDocumentRead,
-  listAdminReadDocuments,
-  completeAdminDocumentRead,
-} from "../utils/build-admin-document"
+import { buildAdminDocumentRead } from "../utils/build-admin-document-read"
+import { listAdminReadDocuments } from "../utils/list-admin-read-documents"
+import { buildAdminReadWithMedia } from "../utils/build-admin-read-with-media"
 import { buildPreparedContent } from "../utils/build-prepared-content"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import {
-  DocumentEvents,
   type DocumentCreatedEventData,
+  DocumentEvents,
+  DocumentUpdateAction,
 } from "../../../lib/document"
+import { prepareSaveMode } from "../utils/prepare-save-mode"
+import { pickCreatedDocumentId } from "../utils/pick-created-document-id"
+import { DocumentStatus } from "../../../lib/collection"
 
-export type CreateCmsDocumentInput = {
+export type CreateCmsDocumentWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The admin user who creates the document. */
@@ -57,10 +59,8 @@ export type CreateCmsDocumentInput = {
  *   5. listCmsDocumentMediaStep - reads the media records the submitted values name
  *   6. listCmsRelatedDocumentsStep - reads the live documents the submitted relationships name, in one
  *      parallelize() with step 5
- *   7. validateCmsDocumentStep - checks the shape, the areas included, as a publish without drafts. It
- *      refuses a taken unique value, a media value without a record and a relationship naming no live
- *      document. A list's document is checked whole, a singleton's by the validation scopes `document`
- *      touches, the filled slugs and the columns that need a value
+ *   7. validateCmsDocumentStep - checks the body, its areas included, in the mode of `prepareSaveMode`,
+ *      as the step's JSDoc describes
  *   8. prepareCmsWriteStep - generates the ids and decides the create calls, `published` without drafts
  *   9. the `validate` hook - a host's handler, given the input, the collection and `document: null`,
  *      refuses the create by throwing; a no-op without one
@@ -79,12 +79,14 @@ export type CreateCmsDocumentInput = {
  */
 export const createCmsDocumentWorkflow = createWorkflow(
   "create-cms-document",
-  (input: CreateCmsDocumentInput) => {
+  (input: CreateCmsDocumentWorkflowInput) => {
     // Picked once, as each field read of the input in the composition copies the whole input with its body.
     const request = transform({ input }, ({ input }) => ({
       collection: input.collection,
       actor_id: input.actor_id,
     }))
+    const body = transform({ input }, ({ input }) => input.document)
+    const submitted = transform({ body }, ({ body }) => Object.keys(body))
     const options = getCmsCollectionStep({ collection: request.collection })
 
     when(
@@ -107,12 +109,12 @@ export const createCmsDocumentWorkflow = createWorkflow(
 
     const taken = listCmsTakenValuesStep({
       collection: request.collection,
-      document: input.document,
+      document: body,
     })
     const prepared = prepareCmsDocumentInputStep({
       collection: request.collection,
       actor_id: request.actor_id,
-      document: input.document,
+      document: body,
       taken,
     })
 
@@ -133,11 +135,12 @@ export const createCmsDocumentWorkflow = createWorkflow(
       collection: request.collection,
       document: prepared.values,
       areas: prepared.areas,
-      submitted: transform({ input }, ({ input }) =>
-        Object.keys(input.document)
-      ),
+      submitted,
       filled_slugs: prepared.filled_slugs,
       taken,
+      mode: transform({ options }, ({ options }) =>
+        prepareSaveMode(options.drafts)
+      ),
       media,
       related,
     })
@@ -165,10 +168,7 @@ export const createCmsDocumentWorkflow = createWorkflow(
 
     const document = getCmsDocumentStep({
       collection: request.collection,
-      id: transform(
-        { write },
-        ({ write }) => write.create[0].rows[0].id as string
-      ),
+      id: transform({ write }, ({ write }) => pickCreatedDocumentId(write)),
     }).config({ name: "get-cms-created-document" })
     const version = when(
       "record-cms-first-version",
@@ -179,10 +179,11 @@ export const createCmsDocumentWorkflow = createWorkflow(
         input: transform({ request, document }, ({ request, document }) => ({
           collection: request.collection,
           document_id: document.id,
+          locale: null,
           document,
           previous: null,
-          status: "draft" as const,
-          change_type: "save" as const,
+          status: DocumentStatus.DRAFT,
+          change_type: DocumentUpdateAction.SAVE as const,
           actor_id: request.actor_id,
         })),
       })
@@ -211,7 +212,7 @@ export const createCmsDocumentWorkflow = createWorkflow(
       ),
     }).config({ name: "list-cms-read-media" })
     const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
-      completeAdminDocumentRead(read, readMedia)
+      buildAdminReadWithMedia(read, readMedia)
     )
 
     return new WorkflowResponse(answer, { hooks: [validate] })

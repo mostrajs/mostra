@@ -5,6 +5,7 @@ import type { EditorItemContext } from "../../../types/editor-item"
 import type { SelectionState } from "../../../types/selection-state"
 import type { TextFormatKey } from "../../../types/text-format"
 import { listEditorItems } from "../list-editor-items"
+import { RichTextListType } from "../../../../../../../../../shared/rich-text/constants/list-type"
 
 /**
  * Builds the formats of text with the given ones.
@@ -144,11 +145,15 @@ describe("listEditorItems", () => {
   })
 
   it("shows a list's button with its feature, or inside its list", () => {
-    expect(isShown("orderedList", [], { listType: "bullet" })).toBe(false)
+    expect(
+      isShown("orderedList", [], { listType: RichTextListType.BULLET })
+    ).toBe(false)
     expect(isShown("orderedList", [{ key: "orderedList", props: {} }])).toBe(
       true
     )
-    expect(isShown("orderedList", [], { listType: "number" })).toBe(true)
+    expect(
+      isShown("orderedList", [], { listType: RichTextListType.NUMBER })
+    ).toBe(true)
   })
 
   it("shows the link button with links, or inside a stored link", () => {

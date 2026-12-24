@@ -10,6 +10,7 @@ import type {
 } from "../../../lib/config/admin-shared/types/text"
 import type { RegistryLayoutSection } from "../../../lib/layout/admin-shared/types/layout-section"
 import type { CollectionWithCount } from "../../../workflows/cms/types/collection"
+import { ColumnPosition } from "../../../shared/layout/constants/column-position"
 
 /**
  * Stands in for i18next's `t`, showing the namespace, the key and the options it was given.
@@ -53,6 +54,7 @@ const buildField = (
   kind: "text",
   label: buildTranslation("fields.title"),
   searchable: false,
+  translatable: false,
   nullable: true,
   ...overrides,
 })
@@ -113,7 +115,7 @@ const buildCollection = (): CollectionWithCount<ClientText> => ({
       {
         key: "main",
         label: "Main",
-        position: "main",
+        position: ColumnPosition.MAIN,
         edit: "page",
         sharesPage: false,
         fields: [
@@ -172,7 +174,12 @@ const buildCollection = (): CollectionWithCount<ClientText> => ({
  */
 const translatePost = () =>
   translateCollectionList(
-    { collections: [buildCollection()], routes: [], media_provider: null },
+    {
+      collections: [buildCollection()],
+      routes: [],
+      media_provider: null,
+      localization: { defaultLocale: null, locales: [] },
+    },
     fakeT
   ).collections[0]
 
@@ -269,6 +276,7 @@ describe("translateCollectionList", () => {
           },
         ],
         media_provider: { searchable: true, maxFileSize: 10 },
+        localization: { defaultLocale: null, locales: [] },
       },
       fakeT
     )

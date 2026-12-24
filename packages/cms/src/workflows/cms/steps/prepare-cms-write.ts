@@ -1,9 +1,14 @@
 import { generateEntityId } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { prepareDocumentWrite, type DocumentWrite } from "../../../lib/document"
+import {
+  isPublishedRow,
+  prepareDocumentWrite,
+  type DocumentWrite,
+} from "../../../lib/document"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { PreparedDocument } from "../types/prepared-document"
+import { DocumentStatus } from "../../../lib/collection"
 
 export type PrepareCmsWriteInput = {
   /** The collection's slug. */
@@ -37,8 +42,7 @@ export const prepareCmsWriteStep = createStep(
     const documentId = input.stored
       ? (input.stored.id as string)
       : generateEntityId(undefined, collection.idPrefix)
-    const publishes =
-      !collection.drafts && input.stored?.mostra_status !== "published"
+    const publishes = !collection.drafts && !isPublishedRow(input.stored)
     const now = new Date()
     const values = { ...input.document.values }
 
@@ -47,15 +51,18 @@ export const prepareCmsWriteStep = createStep(
     }
 
     if (publishes) {
-      values.mostra_status = "published"
+      values.mostra_status = DocumentStatus.PUBLISHED
       values.mostra_published_at = now
     }
 
-    return new StepResponse<DocumentWrite>(
-      prepareDocumentWrite(registry, collection, documentId, input.stored, {
-        ...input.document,
-        values,
-      })
+    const write = prepareDocumentWrite(
+      registry,
+      collection,
+      documentId,
+      input.stored,
+      { ...input.document, values }
     )
+
+    return new StepResponse<DocumentWrite>(write)
   }
 )

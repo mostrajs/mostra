@@ -7,6 +7,7 @@ import {
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { DocumentRow } from "../types/document"
+import { DocumentStatus } from "../../../lib/collection"
 
 export type PrepareCmsPublishInput = {
   /** The collection's slug. */
@@ -38,18 +39,18 @@ export const prepareCmsPublishStep = createStep(
     const { values, areas } = splitDocumentAreas(collection, input.content)
     const publishedValues = {
       ...values,
-      mostra_status: "published",
+      mostra_status: DocumentStatus.PUBLISHED,
       mostra_published_at: new Date(),
     }
 
-    return new StepResponse<DocumentWrite>(
-      prepareDocumentWrite(
-        registry,
-        collection,
-        input.stored.id,
-        input.stored,
-        { values: publishedValues, areas }
-      )
+    const write = prepareDocumentWrite(
+      registry,
+      collection,
+      input.stored.id,
+      input.stored,
+      { values: publishedValues, areas }
     )
+
+    return new StepResponse<DocumentWrite>(write)
   }
 )

@@ -33,6 +33,9 @@ import type {
 } from "../../../config/admin-shared/types/collection"
 import type { Config } from "../../../config/types/config"
 import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
+import { FieldRequired } from "../../../../shared/field/constants/field-required"
+import { ColumnPosition } from "../../../../shared/layout/constants/column-position"
+import { MediaStore } from "../../../../shared/media/constants/media-store"
 
 /**
  * Defines a document model holding every column the plugin writes, for configs a test breaks.
@@ -101,6 +104,19 @@ const buildConfigWithModel = (
   )
 
   return config
+}
+
+/**
+ * Builds a config of one collection over a model with no translatable column, and no base language.
+ *
+ * @returns The config.
+ */
+const buildConfigWithoutTranslations = (): Config => {
+  const { module, collections } = buildConfigWithModel(
+    defineDocumentModel("test_doc")
+  )
+
+  return { module, collections: [collections[0]] }
 }
 
 /**
@@ -782,7 +798,7 @@ describe("prepareRegistry", () => {
           key: "keywords",
           label: "Keywords",
           fields: ["keywords"],
-          position: "side",
+          position: ColumnPosition.SIDE,
         },
         rest,
       ],
@@ -793,7 +809,7 @@ describe("prepareRegistry", () => {
         key: "writing",
         label: "Writing",
         fields: ["reading_time", "published_on"],
-        position: "main",
+        position: ColumnPosition.MAIN,
         edit: "page",
         sharesPage: false,
       },
@@ -801,11 +817,16 @@ describe("prepareRegistry", () => {
         key: "keywords",
         label: "Keywords",
         fields: ["keywords"],
-        position: "side",
+        position: ColumnPosition.SIDE,
         edit: "page",
         sharesPage: false,
       },
-      { ...rest, position: "main", edit: "page", sharesPage: false },
+      {
+        ...rest,
+        position: ColumnPosition.MAIN,
+        edit: "page",
+        sharesPage: false,
+      },
     ])
   })
 
@@ -837,7 +858,7 @@ describe("prepareRegistry", () => {
       key: "writing",
       label: "Writing",
       fields,
-      position: "main",
+      position: ColumnPosition.MAIN,
       edit: "page",
       sharesPage: false,
     })
@@ -885,7 +906,7 @@ describe("prepareRegistry", () => {
       key: "writing",
       label: "Writing",
       fields,
-      position: "main",
+      position: ColumnPosition.MAIN,
       edit: "page",
       sharesPage: false,
     })
@@ -916,7 +937,7 @@ describe("prepareRegistry", () => {
       key: "writing",
       label: "Writing",
       fields,
-      position: "main",
+      position: ColumnPosition.MAIN,
       edit: "page",
       sharesPage: false,
     })
@@ -966,7 +987,7 @@ describe("prepareRegistry", () => {
       key: "writing",
       label: "Writing",
       fields,
-      position: "main",
+      position: ColumnPosition.MAIN,
       edit: "page",
       sharesPage: false,
     })
@@ -2008,7 +2029,7 @@ describe("prepareRegistry", () => {
         config.collections[0].fields!.reading_time = {
           type: "number",
           label: "Reading time",
-          required: "always",
+          required: FieldRequired.ALWAYS,
         } as never
       },
       'field "reading_time" takes no "required": its "serverValidation" or "serverPublishValidation" says whether it must be filled',
@@ -2063,7 +2084,7 @@ describe("prepareRegistry", () => {
         config.collections[0].fields!.gallery = {
           type: "media",
           label: "Gallery",
-          stores: "id",
+          stores: MediaStore.ID,
           multiple: true,
           serverPublishValidation: z.string(),
         }
@@ -2585,7 +2606,7 @@ describe("prepareRegistry, on blocks and areas", () => {
       label: "Card grids",
       fields: [],
       areas: ["sections"],
-      position: "main",
+      position: ColumnPosition.MAIN,
       edit: "page",
       sharesPage: false,
     })
@@ -2594,22 +2615,24 @@ describe("prepareRegistry, on blocks and areas", () => {
   it("records a block's validation and slug function, as a collection's", () => {
     const config = buildTestConfig()
     const validation = z.string().min(2)
-    config.blocks![0].fields = {
-      title: {
+    const card = config.blocks!.find(({ slug }) => slug === "card")!
+    // `block_type`, as the card's title is translatable and a slug never is.
+    card.fields = {
+      block_type: {
         type: "slug",
         label: "Slug",
-        from: "title",
+        from: "block_type",
         serverValidation: validation,
       },
     }
 
-    const { card_grid: cardGrid } = prepareRegistry(config).blocks
+    const { card: preparedCard } = prepareRegistry(config).blocks
 
-    expect(cardGrid.schemas).toEqual({
-      fields: { title: { save: validation, publish: undefined } },
+    expect(preparedCard.schemas).toEqual({
+      fields: { block_type: { save: validation, publish: undefined } },
       model: { save: undefined, publish: undefined },
     })
-    expect(cardGrid.slugTransforms).toEqual({ title: normalizeSlug })
+    expect(preparedCard.slugTransforms).toEqual({ block_type: normalizeSlug })
   })
 
   it("records a block section's group as the config writes it", () => {
@@ -2744,7 +2767,7 @@ describe("prepareRegistry, on blocks and areas", () => {
       (config) => {
         config.blocks![0].admin = {
           sections: [
-            { label: "Text", fields: ["title"], position: "side" },
+            { label: "Text", fields: ["title"], position: ColumnPosition.SIDE },
           ] as unknown as LayoutBlockSectionConfig[],
         }
       },
@@ -3088,7 +3111,7 @@ describe("prepareRegistry, on media", () => {
     config.collections[0].fields!.cover = {
       type: "media",
       label: "Cover",
-      stores: "id",
+      stores: MediaStore.ID,
       admin: { mimeTypes: ["image/*"] },
     }
 
@@ -3819,6 +3842,132 @@ describe("prepareRegistry, on rich text", () => {
     breakConfig(config)
 
     expect(findRegistryError(config)).toContain(expected)
+  })
+
+  it("gives a field the translatable flag of its column", () => {
+    const config = buildConfigWithModel(
+      defineDocumentModel("test_translated_post", {
+        columns: {
+          title: model.text().translatable().nullable(),
+          subtitle: model.text().nullable(),
+        },
+      })
+    )
+    config.collections[0].fields = {
+      title: { type: "text", label: "Title" },
+      subtitle: { type: "text", label: "Subtitle" },
+    }
+    config.collections[0].admin.sections = [
+      { key: "post", label: "Post", fields: ["title", "subtitle"] },
+    ]
+
+    const fields = prepareRegistry(config).collections.post.fields.map(
+      ({ name, translatable }) => [name, translatable]
+    )
+
+    expect(fields).toEqual([
+      ["title", true],
+      ["subtitle", false],
+    ])
+  })
+
+  it.each([
+    [
+      "select",
+      {
+        type: "select",
+        label: "Layout",
+        options: [{ value: "a", label: "A" }],
+      },
+    ],
+    ["slug", { type: "slug", label: "Slug", from: "title" }],
+  ])("refuses a %s field on a translatable column", (type, field) => {
+    const config = buildConfigWithModel(
+      defineDocumentModel("test_translated_key", {
+        columns: { kind: model.text().translatable().nullable() },
+      })
+    )
+    config.collections[0].fields = {
+      title: { type: "text", label: "Title" },
+      kind: field as never,
+    }
+
+    expect(findRegistryError(config)).toContain(
+      `field "kind" of type "${type}" cannot be stored in a translatable column. Only a text, textarea, richtext or url field can be translated`
+    )
+  })
+
+  it.each(["text", "textarea", "richtext", "url"])(
+    "takes a %s field on a translatable column",
+    (type) => {
+      const config = buildConfigWithModel(
+        defineDocumentModel("test_translated_text", {
+          columns: { body: model.text().translatable().nullable() },
+        })
+      )
+      config.collections[0].fields = {
+        title: { type: "text", label: "Title" },
+        body: { type: type as "text", label: "Body" },
+      }
+      config.collections[0].admin.sections = [
+        { key: "post", label: "Post", fields: ["title", "body"] },
+      ]
+
+      expect(findRegistryError(config)).toBe("")
+    }
+  )
+
+  it("keeps the base language as Medusa spells it", () => {
+    const config = buildTestConfig()
+    config.localization = { defaultLocale: "en-us" }
+
+    expect(prepareRegistry(config).defaultLocale).toBe("en-US")
+  })
+
+  it("names no base language for a config without translatable fields and the key", () => {
+    const config = buildConfigWithoutTranslations()
+
+    expect(prepareRegistry(config).defaultLocale).toBeNull()
+  })
+
+  it("takes a base language in a config without translatable fields", () => {
+    const config = buildConfigWithoutTranslations()
+    config.localization = { defaultLocale: "pl-PL" }
+
+    expect(prepareRegistry(config).defaultLocale).toBe("pl-PL")
+  })
+
+  it("refuses a config with a translatable field of a collection and no base language", () => {
+    const config = buildConfigWithoutTranslations()
+    config.collections[0].model = defineDocumentModel("test_translated_doc", {
+      columns: { title: model.text().translatable().nullable() },
+    })
+
+    expect(findRegistryError(config)).toContain(
+      `localization.defaultLocale: the config has translatable fields, so it needs the base language of the documents, such as "en-US"`
+    )
+  })
+
+  it("refuses a config with a translatable field of a block only and no base language", () => {
+    const config = buildConfigWithModel(defineDocumentModel("test_doc"))
+    delete config.localization
+    config.collections = config.collections.filter(
+      ({ slug }) => slug !== "post_tag"
+    )
+    config.admin!.routes = undefined
+
+    expect(findRegistryError(config)).toContain(
+      `localization.defaultLocale: the config has translatable fields, so it needs the base language of the documents, such as "en-US"`
+    )
+  })
+
+  it("refuses a base language that is not one of Medusa's locales", () => {
+    const config = buildTestConfig()
+    config.localization = { defaultLocale: "en-PL" }
+
+    expect(findRegistryError(config)).toContain(
+      `localization.defaultLocale: "en-PL" is not one of Medusa's locales, such as "en-US". Settings > Store lists them`
+    )
   })
 
   it("refuses a richtext field on a searchable column", () => {

@@ -54,6 +54,7 @@ const describeIdsKeyColumn = (idsKey: string): ModelColumn => ({
   nullable: true,
   hasDefault: false,
   searchable: false,
+  translatable: false,
   unique: false,
 })
 
@@ -94,6 +95,7 @@ export const describeModel = (entity: DmlModel): ModelDescription => {
           nullable: relation.nullable,
           hasDefault: false,
           searchable: false,
+          translatable: false,
           unique: uniqueByIndex.includes(relation.foreignKey),
         })
       }
@@ -115,6 +117,7 @@ export const describeModel = (entity: DmlModel): ModelDescription => {
       nullable: parsed.nullable,
       hasDefault: parsed.defaultValue !== undefined,
       searchable: parsed.dataType.options?.searchable === true,
+      translatable: parsed.dataType.options?.translatable === true,
       unique:
         uniqueByIndex.includes(key) ||
         (parsed.indexes ?? []).some((index) => index.type === "unique"),

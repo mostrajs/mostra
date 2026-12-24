@@ -3,6 +3,8 @@ import { listCmsCollectionsWorkflow } from "../../../src/workflows/cms/workflows
 import { TEST_CONTENT_MODULE } from "../../modules/test-content"
 import type TestContentModuleService from "../../modules/test-content/service"
 import { createAdminHeaders } from "../../utils/admin"
+import { updateStoreLocales } from "../../utils/store"
+import { updateTranslationSettings } from "../../utils/translations"
 
 jest.setTimeout(60 * 1000)
 
@@ -37,7 +39,8 @@ const pickExpectedLabels = (fields: { name: string; label: unknown }[]) =>
 
 /**
  * `GET /admin/cms/collections` and `listCmsCollectionsWorkflow`: the post collection with its fields,
- * its count of live documents, and the admin session the route needs.
+ * its count of live documents, the fields an editor may translate by Medusa's translation settings, the
+ * store's locales, and the admin session the route needs.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
  */
@@ -349,6 +352,107 @@ medusaIntegrationTestRunner({
           .catch((error: { response: unknown }) => error)
 
         expect(response.status).toBe(401)
+      })
+    })
+
+    describe("translatable fields and the store's locales", () => {
+      /**
+       * Reads the post's field and the card's field of the list, and its localization.
+       *
+       * @returns Whether the post's title and the card's title are translatable, and the localization.
+       */
+      const describeTranslatable = async () => {
+        const { result } =
+          await listCmsCollectionsWorkflow(getContainer()).run()
+        const post = result.collections.find(({ slug }) => slug === "post")!
+        const card = post.blocks.find(({ slug }) => slug === "card")!
+
+        return {
+          postTitle: post.fields.find(({ name }) => name === "title")!
+            .translatable,
+          postSlug: post.fields.find(({ name }) => name === "slug")!
+            .translatable,
+          cardTitle: card.fields.find(({ name }) => name === "title")!
+            .translatable,
+          localization: result.localization,
+        }
+      }
+
+      it("marks a field translatable when its column is and Medusa's settings list it", async () => {
+        const read = await describeTranslatable()
+
+        expect(read.postTitle).toBe(true)
+        expect(read.postSlug).toBe(false)
+        expect(read.cardTitle).toBe(true)
+      })
+
+      it("leaves a field out that the settings no longer list, as one marked after the first start", async () => {
+        await updateTranslationSettings(getContainer(), "test_post", {
+          fields: [],
+        })
+
+        const read = await describeTranslatable()
+
+        expect(read.postTitle).toBe(false)
+        expect(read.cardTitle).toBe(true)
+      })
+
+      it("marks no field of a model turned off in the settings", async () => {
+        await updateTranslationSettings(getContainer(), "test_card", {
+          is_active: false,
+        })
+
+        const read = await describeTranslatable()
+
+        expect(read.cardTitle).toBe(false)
+        expect(read.postTitle).toBe(true)
+      })
+
+      it("answers every locale of the store, the base language included", async () => {
+        await updateStoreLocales(getContainer(), [])
+        const none = await describeTranslatable()
+
+        await updateStoreLocales(getContainer(), ["en-US"])
+        const base = await describeTranslatable()
+
+        await updateStoreLocales(getContainer(), ["en-US", "de-DE", "pl-PL"])
+        const two = await describeTranslatable()
+
+        expect(none.localization).toEqual({
+          defaultLocale: "en-US",
+          locales: [],
+        })
+        expect(base.localization).toEqual({
+          defaultLocale: "en-US",
+          locales: ["en-US"],
+        })
+        expect(two.localization).toEqual({
+          defaultLocale: "en-US",
+          locales: ["en-US", "de-DE", "pl-PL"],
+        })
+      })
+
+      it("answers the base language even when the store does not list it", async () => {
+        await updateStoreLocales(getContainer(), ["de-DE"])
+
+        const read = await describeTranslatable()
+
+        expect(read.localization).toEqual({
+          defaultLocale: "en-US",
+          locales: ["de-DE"],
+        })
+      })
+
+      it("answers the localization on the route", async () => {
+        await updateStoreLocales(getContainer(), ["en-US", "de-DE"])
+        const headers = await createAdminHeaders(getContainer())
+
+        const response = await api.get("/admin/cms/collections", headers)
+
+        expect(response.data.localization).toEqual({
+          defaultLocale: "en-US",
+          locales: ["en-US", "de-DE"],
+        })
       })
     })
   },

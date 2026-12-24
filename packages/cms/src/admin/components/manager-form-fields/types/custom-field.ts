@@ -1,9 +1,10 @@
 import type { ReactNode, RefCallback } from "react"
+import { FieldRequired } from "../../../../shared/field/constants/field-required"
 /** What a component reads of a field it edits. */
 export type ComponentFieldConfig = {
   label: string
   /** When the field must be filled: at every save, or at a publish; left out for an optional field. */
-  required?: "always" | "publish"
+  required?: FieldRequired
   options?: { value: string; label: string }[]
   multiple?: boolean
   max?: number

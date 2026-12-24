@@ -1,6 +1,10 @@
 import { CMS_MODULE } from "../../../../modules/cms"
-import type { CreateCmsVersionInput } from "../../../../modules/cms/service"
+import CmsModuleService, {
+  type CreateCmsVersionInput,
+} from "../../../../modules/cms/service"
 import { createCmsVersionStep } from "../create-cms-version"
+import { DocumentStatus } from "../../../../lib/collection"
+import { DocumentUpdateAction } from "../../../../lib/document"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -18,7 +22,8 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 type CreatedVersion = { id: string; previous_latest_id: string | null }
 
 /**
- * Builds the `cms` service, whose document has the given latest version.
+ * Builds the `cms` service, whose document has the given latest version. Its own methods run as they
+ * are, over the generated methods it mocks.
  *
  * @param latestId - The id of the version that is latest now, if any.
  * @returns The service.
@@ -35,6 +40,8 @@ const createCmsService = (latestId?: string) => ({
   })),
   deleteMostraCmsVersions: jest.fn(async () => undefined),
   updateMostraCmsVersions: jest.fn(async () => undefined),
+  findLatestVersionId: CmsModuleService.prototype.findLatestVersionId,
+  updateLatestVersion: CmsModuleService.prototype.updateLatestVersion,
 })
 
 /**
@@ -67,10 +74,11 @@ const [invoke, compensate] = createCmsVersionStep as unknown as [
 const INPUT: CreateCmsVersionInput = {
   collection: "post",
   document_id: "tpost_1",
+  locale: "de-DE",
   snapshot: { title: "Soup" },
-  status: "draft",
+  status: DocumentStatus.DRAFT,
   changed_fields: ["title"],
-  change_type: "save",
+  change_type: DocumentUpdateAction.SAVE,
   created_by: "user_1",
 }
 
@@ -83,6 +91,15 @@ describe("createCmsVersionStep", () => {
     })
 
     expect(service.createCmsVersion).toHaveBeenCalledWith(INPUT)
+    expect(service.listMostraCmsVersions).toHaveBeenCalledWith(
+      {
+        collection: "post",
+        document_id: "tpost_1",
+        locale: "de-DE",
+        latest: true,
+      },
+      { select: ["id"], take: 1 }
+    )
     expect(response.compensateInput).toEqual({
       id: "cmsver_new",
       previous_latest_id: "cmsver_old",

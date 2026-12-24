@@ -12,6 +12,7 @@ const buildField = (kind: FieldKind): AnyField => ({
   kind,
   label: "Field",
   searchable: false,
+  translatable: false,
   nullable: true,
 })
 

@@ -4,6 +4,7 @@ import type {
   LayoutItemConfig,
   LayoutSectionConfig,
 } from "../types/layout-config"
+import { ColumnPosition } from "../../../../../shared/layout/constants/column-position"
 
 /** A section with what the form shows in it. */
 export type FormFieldSection<
@@ -48,7 +49,7 @@ export const sectionFormFields = <
 
   return {
     unsectioned: items.filter(({ name }) => !sectioned.includes(name)),
-    main: shown.filter(({ position }) => position !== "side"),
-    side: shown.filter(({ position }) => position === "side"),
+    main: shown.filter(({ position }) => position !== ColumnPosition.SIDE),
+    side: shown.filter(({ position }) => position === ColumnPosition.SIDE),
   }
 }

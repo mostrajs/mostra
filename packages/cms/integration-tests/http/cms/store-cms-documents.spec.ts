@@ -2,7 +2,8 @@ import type {
   ICachingModuleService,
   IFileModuleService,
 } from "@medusajs/framework/types"
-import { Modules } from "@medusajs/framework/utils"
+import { Modules, TRANSLATION_LIST_CACHE_TAG } from "@medusajs/framework/utils"
+import { batchTranslationsWorkflow } from "@medusajs/medusa/core-flows"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { buildCollectionCacheTag } from "../../../src/lib/cache/build-collection-cache-tag"
 import { TEST_CONTENT_MODULE } from "../../modules/test-content"
@@ -10,6 +11,8 @@ import type TestContentModuleService from "../../modules/test-content/service"
 import { createAdminHeaders } from "../../utils/admin"
 import { getResponse } from "../../utils/get-response"
 import { createStoreHeaders } from "../../utils/store"
+import { createGermanTranslations } from "../../utils/translations"
+import { DocumentStatus } from "../../../src/lib"
 
 jest.setTimeout(60 * 1000)
 
@@ -39,8 +42,9 @@ type Headers = { headers: Record<string, string> }
  * a draft, an unpublished and a deleted post never served; paging and its limits; the relation paths a
  * host adds to `req.allowed`, which the test plugin `integration-tests/plugins/test-host` adds; the filters of each
  * kind of field, one value or a list, with their count and pages; the query keys the
- * routes refuse; the publishable key; and the cached reads answering every write at once, a draft of a
- * published post left out until it is published. `store: false` and a collection without a slug field
+ * routes refuse; the publishable key; the cached reads answering every write at once, a draft of a
+ * published post left out until it is published; and the reads in a language, through `?locale=` or
+ * `x-medusa-locale`, of translations written through Medusa's `batchTranslationsWorkflow`. `store: false` and a collection without a slug field
  * wait for the second collection of 1i.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:http`.
@@ -65,6 +69,7 @@ medusaIntegrationTestRunner({
           tags: [
             buildCollectionCacheTag({ key: "TestPost" }),
             buildCollectionCacheTag({ key: "TestPostTag" }),
+            TRANSLATION_LIST_CACHE_TAG,
           ],
         })
     })
@@ -117,7 +122,7 @@ medusaIntegrationTestRunner({
       it("serves a project's own status and block type beside the plugin's", async () => {
         const post = await publishPost({
           title: "Bean stew",
-          status: "draft",
+          status: DocumentStatus.DRAFT,
           sections: [
             {
               mostra_block_type: "card_grid",
@@ -286,7 +291,7 @@ medusaIntegrationTestRunner({
           [1, 2, 3].map((day) => ({
             title: `Soup ${day}`,
             notes: "Simmer",
-            mostra_status: "published" as const,
+            mostra_status: DocumentStatus.PUBLISHED,
             mostra_published_at: new Date(`2026-11-0${day}T10:00:00.000Z`),
           }))
         )
@@ -478,7 +483,7 @@ medusaIntegrationTestRunner({
        */
       const createPost = async (
         title: string,
-        status: "draft" | "published",
+        status: DocumentStatus,
         post: Record<string, unknown> = {}
       ) => {
         const [created] = await content.createTestPosts([
@@ -501,20 +506,22 @@ medusaIntegrationTestRunner({
         const [soup, stew] = await content.createTestPostTags([
           {
             name: "Soup",
-            mostra_status: "published",
+            mostra_status: DocumentStatus.PUBLISHED,
             mostra_published_at: new Date("2026-11-02T10:00:00.000Z"),
           },
           {
             name: "Stew",
-            mostra_status: "published",
+            mostra_status: DocumentStatus.PUBLISHED,
             mostra_published_at: new Date("2026-11-01T10:00:00.000Z"),
           },
         ])
-        await createPost("Bean stew", "published", {
+        await createPost("Bean stew", DocumentStatus.PUBLISHED, {
           tags: [soup.id, stew.id],
         })
-        await createPost("Draft soup", "draft", { tags: [soup.id] })
-        const deleted = await createPost("Old soup", "published", {
+        await createPost("Draft soup", DocumentStatus.DRAFT, {
+          tags: [soup.id],
+        })
+        const deleted = await createPost("Old soup", DocumentStatus.PUBLISHED, {
           tags: [soup.id],
         })
         await content.softDeleteTestPosts([deleted])
@@ -542,8 +549,8 @@ medusaIntegrationTestRunner({
       })
 
       it("answers null for a draft related post, keeping its id", async () => {
-        const draft = await createPost("Draft stock", "draft")
-        const post = await createPost("Bean stew", "published", {
+        const draft = await createPost("Draft stock", DocumentStatus.DRAFT)
+        const post = await createPost("Bean stew", DocumentStatus.PUBLISHED, {
           related_post_id: draft,
         })
 
@@ -595,7 +602,7 @@ medusaIntegrationTestRunner({
           { name: "Stew" },
           { name: "Old", draft: true },
         ])
-        const post = await createPost("Bean stew", "published", {
+        const post = await createPost("Bean stew", DocumentStatus.PUBLISHED, {
           tags: [soup, stew, old],
         })
 
@@ -619,14 +626,14 @@ medusaIntegrationTestRunner({
           {
             id: soup,
             name: "Soup",
-            mostra_status: "published",
+            mostra_status: DocumentStatus.PUBLISHED,
             mostra_published_at: "2026-11-01T10:00:00.000Z",
             updated_at: expect.any(String),
           },
           {
             id: stew,
             name: "Stew",
-            mostra_status: "published",
+            mostra_status: DocumentStatus.PUBLISHED,
             mostra_published_at: "2026-11-01T10:00:00.000Z",
             updated_at: expect.any(String),
           },
@@ -646,11 +653,11 @@ medusaIntegrationTestRunner({
             access: "public",
           })
         createdKeys.push(image.id)
-        const stock = await createPost("Stock", "published", {
+        const stock = await createPost("Stock", DocumentStatus.PUBLISHED, {
           cover: image.id,
           body: JSON.stringify(HOT),
         })
-        await createPost("Bean stew", "published", {
+        await createPost("Bean stew", DocumentStatus.PUBLISHED, {
           related_post_id: stock,
         })
 
@@ -682,9 +689,9 @@ medusaIntegrationTestRunner({
       })
 
       it("drops a hidden field of a related post and a path two levels deep", async () => {
-        const stock = await createPost("Stock", "published")
+        const stock = await createPost("Stock", DocumentStatus.PUBLISHED)
         const [soup] = await createTags([{ name: "Soup" }])
-        await createPost("Bean stew", "published", {
+        await createPost("Bean stew", DocumentStatus.PUBLISHED, {
           related_post_id: stock,
           tags: [soup],
         })
@@ -705,7 +712,7 @@ medusaIntegrationTestRunner({
           { name: "Soup" },
           { name: "Old", draft: true },
         ])
-        const post = await createPost("Bean stew", "published", {
+        const post = await createPost("Bean stew", DocumentStatus.PUBLISHED, {
           tags: [soup, old],
         })
 
@@ -772,7 +779,7 @@ medusaIntegrationTestRunner({
             {
               title: `Post ${day}`,
               notes: "Simmer",
-              mostra_status: "published",
+              mostra_status: DocumentStatus.PUBLISHED,
               mostra_published_at: new Date(`2026-11-0${day}T10:00:00.000Z`),
               published_on: new Date(`2026-10-0${day}T18:00:00.000Z`),
               ...post,
@@ -788,7 +795,7 @@ medusaIntegrationTestRunner({
           tags: [tags[0]],
         })
         const second = await createPost(2, {
-          status: "draft",
+          status: DocumentStatus.DRAFT,
           keywords: ["cheap", "quick"],
           tags: [tags[0], tags[1]],
           related_post_id: first,
@@ -931,7 +938,11 @@ medusaIntegrationTestRunner({
       it("drops the status inside $or, so a draft stays out", async () => {
         const published = await publishPost({ title: "Bean stew" })
         await content.createTestPosts([
-          { title: "Draft stew", notes: "Simmer", mostra_status: "draft" },
+          {
+            title: "Draft stew",
+            notes: "Simmer",
+            mostra_status: DocumentStatus.DRAFT,
+          },
         ])
 
         expect(await listPostIds("$or[0][mostra_status]=draft")).toEqual([
@@ -1030,7 +1041,7 @@ medusaIntegrationTestRunner({
         const created = await content.createTestPostTags(
           names.map((name, index) => ({
             name,
-            mostra_status: "published" as const,
+            mostra_status: DocumentStatus.PUBLISHED,
             mostra_published_at: new Date(
               `2026-11-${String(names.length - index).padStart(2, "0")}T10:00:00.000Z`
             ),
@@ -1048,7 +1059,7 @@ medusaIntegrationTestRunner({
        * @returns Its id.
        */
       const createTaggedPost = async (
-        status: "draft" | "published",
+        status: DocumentStatus,
         post: Record<string, unknown>
       ) => {
         const [created] = await content.createTestPosts([
@@ -1094,19 +1105,23 @@ medusaIntegrationTestRunner({
        * @returns The posts' ids.
        */
       const createRelatedPosts = async () => {
-        const base = await createTaggedPost("published", {
+        const base = await createTaggedPost(DocumentStatus.PUBLISHED, {
           featured: true,
           published_on: new Date("2026-10-05T18:00:00.000Z"),
         })
-        const drafted = await createTaggedPost("draft", { featured: true })
-        const lonely = await createTaggedPost("published", {})
-        const toBase = await createTaggedPost("published", {
+        const drafted = await createTaggedPost(DocumentStatus.DRAFT, {
+          featured: true,
+        })
+        const lonely = await createTaggedPost(DocumentStatus.PUBLISHED, {})
+        const toBase = await createTaggedPost(DocumentStatus.PUBLISHED, {
           related_post_id: base,
         })
-        const toDrafted = await createTaggedPost("published", {
+        const toDrafted = await createTaggedPost(DocumentStatus.PUBLISHED, {
           related_post_id: drafted,
         })
-        await createTaggedPost("draft", { related_post_id: lonely })
+        await createTaggedPost(DocumentStatus.DRAFT, {
+          related_post_id: lonely,
+        })
 
         return { base, lonely, toBase, toDrafted }
       }
@@ -1119,10 +1134,10 @@ medusaIntegrationTestRunner({
           "Deleted",
           "Empty",
         ])
-        await createTaggedPost("published", { tags: [soup, stew] })
-        await createTaggedPost("published", { tags: [soup] })
-        await createTaggedPost("draft", { tags: [drafted] })
-        const removed = await createTaggedPost("published", {
+        await createTaggedPost(DocumentStatus.PUBLISHED, { tags: [soup, stew] })
+        await createTaggedPost(DocumentStatus.PUBLISHED, { tags: [soup] })
+        await createTaggedPost(DocumentStatus.DRAFT, { tags: [drafted] })
+        const removed = await createTaggedPost(DocumentStatus.PUBLISHED, {
           tags: [deleted],
         })
         await content.softDeleteTestPosts([removed])
@@ -1146,9 +1161,18 @@ medusaIntegrationTestRunner({
 
       it("lists the tags whose published post matches the target's filter", async () => {
         const [quick, slow] = await createOrderedTags(["Quick", "Slow"])
-        await createTaggedPost("published", { featured: true, tags: [quick] })
-        await createTaggedPost("published", { featured: false, tags: [slow] })
-        await createTaggedPost("draft", { featured: true, tags: [slow] })
+        await createTaggedPost(DocumentStatus.PUBLISHED, {
+          featured: true,
+          tags: [quick],
+        })
+        await createTaggedPost(DocumentStatus.PUBLISHED, {
+          featured: false,
+          tags: [slow],
+        })
+        await createTaggedPost(DocumentStatus.DRAFT, {
+          featured: true,
+          tags: [slow],
+        })
 
         expect(await listTagIds("posts[featured]=true")).toEqual([quick])
         expect(await listTagIds("posts[featured]=false")).toEqual([slow])
@@ -1160,12 +1184,18 @@ medusaIntegrationTestRunner({
           "Reviewed",
           "None",
         ])
-        await createTaggedPost("published", { featured: true, tags: [quick] })
-        await createTaggedPost("published", {
+        await createTaggedPost(DocumentStatus.PUBLISHED, {
+          featured: true,
+          tags: [quick],
+        })
+        await createTaggedPost(DocumentStatus.PUBLISHED, {
           status: "reviewed",
           tags: [reviewed],
         })
-        await createTaggedPost("draft", { featured: true, tags: [none] })
+        await createTaggedPost(DocumentStatus.DRAFT, {
+          featured: true,
+          tags: [none],
+        })
 
         expect(
           await listTagIds(
@@ -1180,8 +1210,11 @@ medusaIntegrationTestRunner({
           "Reviewed",
           "None",
         ])
-        await createTaggedPost("published", { featured: true, tags: [quick] })
-        await createTaggedPost("published", {
+        await createTaggedPost(DocumentStatus.PUBLISHED, {
+          featured: true,
+          tags: [quick],
+        })
+        await createTaggedPost(DocumentStatus.PUBLISHED, {
           status: "reviewed",
           tags: [reviewed],
         })
@@ -1198,11 +1231,11 @@ medusaIntegrationTestRunner({
           "October",
           "November",
         ])
-        await createTaggedPost("published", {
+        await createTaggedPost(DocumentStatus.PUBLISHED, {
           published_on: new Date("2026-10-10T18:00:00.000Z"),
           tags: [october],
         })
-        await createTaggedPost("published", {
+        await createTaggedPost(DocumentStatus.PUBLISHED, {
           published_on: new Date("2026-11-10T18:00:00.000Z"),
           tags: [november],
         })
@@ -1216,13 +1249,13 @@ medusaIntegrationTestRunner({
 
       it("lists the posts with every tag of $and, and with any tag of a list", async () => {
         const [first, second] = await createOrderedTags(["First", "Second"])
-        const both = await createTaggedPost("published", {
+        const both = await createTaggedPost(DocumentStatus.PUBLISHED, {
           tags: [first, second],
         })
-        const onlyFirst = await createTaggedPost("published", {
+        const onlyFirst = await createTaggedPost(DocumentStatus.PUBLISHED, {
           tags: [first],
         })
-        const onlySecond = await createTaggedPost("published", {
+        const onlySecond = await createTaggedPost(DocumentStatus.PUBLISHED, {
           tags: [second],
         })
 
@@ -1239,12 +1272,12 @@ medusaIntegrationTestRunner({
       it("applies both a key of ids and the relation's object", async () => {
         const [published] = await createOrderedTags(["Published"])
         const [drafted] = await content.createTestPostTags([
-          { name: "Drafted", mostra_status: "draft" },
+          { name: "Drafted", mostra_status: DocumentStatus.DRAFT },
         ])
-        const withPublished = await createTaggedPost("published", {
+        const withPublished = await createTaggedPost(DocumentStatus.PUBLISHED, {
           tags: [published],
         })
-        await createTaggedPost("published", { tags: [drafted.id] })
+        await createTaggedPost(DocumentStatus.PUBLISHED, { tags: [drafted.id] })
 
         expect(
           await listSortedPostIds(
@@ -1303,7 +1336,7 @@ medusaIntegrationTestRunner({
 
       it("drops an unknown key inside a relation's object", async () => {
         const [tag] = await createOrderedTags(["Soup"])
-        await createTaggedPost("published", { tags: [tag] })
+        await createTaggedPost(DocumentStatus.PUBLISHED, { tags: [tag] })
 
         expect(await listTagIds("posts[foo]=1&posts[featured]=false")).toEqual([
           tag,
@@ -1316,9 +1349,9 @@ medusaIntegrationTestRunner({
           "Drafted",
           "Deleted",
         ])
-        await createTaggedPost("published", { tags: [published] })
-        await createTaggedPost("draft", { tags: [drafted] })
-        const removed = await createTaggedPost("published", {
+        await createTaggedPost(DocumentStatus.PUBLISHED, { tags: [published] })
+        await createTaggedPost(DocumentStatus.DRAFT, { tags: [drafted] })
+        const removed = await createTaggedPost(DocumentStatus.PUBLISHED, {
           tags: [deleted],
         })
         await content.softDeleteTestPosts([removed])
@@ -1370,7 +1403,7 @@ medusaIntegrationTestRunner({
         const [tag] = await content.createTestPostTags([
           {
             name: "Soup",
-            mostra_status: "published",
+            mostra_status: DocumentStatus.PUBLISHED,
             mostra_published_at: new Date("2026-11-01T10:00:00.000Z"),
           },
         ])
@@ -1457,6 +1490,280 @@ medusaIntegrationTestRunner({
             items: [],
           },
         ])
+      })
+    })
+
+    describe("reads in a language", () => {
+      /**
+       * Publishes a post with a card grid holding a card, and an image with text.
+       *
+       * @returns The post's id and the ids of its blocks.
+       */
+      const publishPostWithBlocks = async () => {
+        const post = await publishPost({
+          title: "Bean stew",
+          sections: [
+            {
+              mostra_block_type: "card_grid",
+              title: "Chop",
+              items: [{ mostra_block_type: "card", title: "Sharp" }],
+            },
+            { mostra_block_type: "image_text", body: HOT },
+          ],
+        })
+        const read = await fetchStoreRoute(`/store/cms/post/${post.id}`)
+        const [grid, imageText] = read.data.document.sections
+
+        return {
+          id: post.id,
+          gridId: grid.id as string,
+          cardId: grid.items[0].id as string,
+          imageTextId: imageText.id as string,
+        }
+      }
+
+      /**
+       * Translates every field of a post published by `publishPostWithBlocks`.
+       *
+       * @param post - The post's id and the ids of its blocks.
+       */
+      const createPostTranslations = async (
+        post: Awaited<ReturnType<typeof publishPostWithBlocks>>
+      ) => {
+        await createGermanTranslations(getContainer(), [
+          {
+            id: post.id,
+            reference: "test_post",
+            translations: { title: "Bohneneintopf" },
+          },
+          {
+            id: post.gridId,
+            reference: "test_card_grid",
+            translations: { title: "Hacken" },
+          },
+          {
+            id: post.cardId,
+            reference: "test_card",
+            translations: { title: "Scharf" },
+          },
+          {
+            id: post.imageTextId,
+            reference: "test_image_text",
+            translations: { body: JSON.stringify(buildRichText("Heiss")) },
+          },
+        ])
+      }
+
+      /**
+       * Reads a store route with the locale in the header Medusa reads.
+       *
+       * @param url - The route.
+       * @param locale - The locale.
+       * @returns The response.
+       */
+      const fetchWithLocaleHeader = (url: string, locale: string) =>
+        fetchStoreRoute(url, {
+          headers: { ...store.headers, "x-medusa-locale": locale },
+        })
+
+      it("answers a post, its block and a nested block in the locale asked, by id and by slug", async () => {
+        const post = await publishPostWithBlocks()
+
+        await createPostTranslations(post)
+        const byId = await fetchStoreRoute(
+          `/store/cms/post/${post.id}?locale=de-DE`
+        )
+        const bySlug = await fetchStoreRoute(
+          "/store/cms/post/slug/bean-stew?locale=de-DE"
+        )
+
+        expect(byId.status).toBe(200)
+        expect(byId.data.document).toEqual(
+          expect.objectContaining({
+            id: post.id,
+            title: "Bohneneintopf",
+            slug: "bean-stew",
+            sections: [
+              {
+                id: post.gridId,
+                mostra_block_type: "card_grid",
+                title: "Hacken",
+                items: [
+                  {
+                    id: post.cardId,
+                    mostra_block_type: "card",
+                    title: "Scharf",
+                    block_type: null,
+                  },
+                ],
+              },
+              {
+                id: post.imageTextId,
+                mostra_block_type: "image_text",
+                body: buildRichText("Heiss"),
+                image: null,
+              },
+            ],
+          })
+        )
+        expect(bySlug.data).toEqual(byId.data)
+      })
+
+      it("answers a list and a related document in the locale asked", async () => {
+        const [tag] = await content.createTestPostTags([
+          {
+            name: "Soup",
+            mostra_status: DocumentStatus.PUBLISHED,
+            mostra_published_at: new Date("2026-11-01T10:00:00.000Z"),
+          },
+        ])
+        const post = await publishPost({
+          title: "Bean stew",
+          tag_ids: [tag.id],
+        })
+
+        await createGermanTranslations(getContainer(), [
+          {
+            id: post.id,
+            reference: "test_post",
+            translations: { title: "Bohneneintopf" },
+          },
+          {
+            id: tag.id,
+            reference: "test_post_tag",
+            translations: { name: "Suppe" },
+          },
+        ])
+        const list = await fetchStoreRoute("/store/cms/post?locale=de-DE")
+        const withTags = await fetchStoreRoute(
+          "/store/cms/post?fields=title,tags.name&locale=de-DE"
+        )
+
+        expect(list.status).toBe(200)
+        expect(list.data.documents).toEqual([
+          expect.objectContaining({ id: post.id, title: "Bohneneintopf" }),
+        ])
+        expect(withTags.data.documents).toEqual([
+          {
+            id: post.id,
+            title: "Bohneneintopf",
+            tags: [expect.objectContaining({ id: tag.id, name: "Suppe" })],
+          },
+        ])
+      })
+
+      it("reads the locale from x-medusa-locale as from the query", async () => {
+        const post = await publishPostWithBlocks()
+
+        await createPostTranslations(post)
+        const fromHeader = await fetchWithLocaleHeader(
+          `/store/cms/post/${post.id}`,
+          "de-DE"
+        )
+        const fromQuery = await fetchStoreRoute(
+          `/store/cms/post/${post.id}?locale=de-DE`
+        )
+
+        expect(fromHeader.status).toBe(200)
+        expect(fromHeader.data.document.title).toBe("Bohneneintopf")
+        expect(fromHeader.data).toEqual(fromQuery.data)
+      })
+
+      it("answers the base values for a locale nobody translated and for an empty translation", async () => {
+        const post = await publishPostWithBlocks()
+
+        await createGermanTranslations(getContainer(), [
+          {
+            id: post.id,
+            reference: "test_post",
+            translations: { title: "" },
+          },
+          {
+            id: post.gridId,
+            reference: "test_card_grid",
+            translations: { title: "Hacken" },
+          },
+        ])
+        const base = await fetchStoreRoute(`/store/cms/post/${post.id}`)
+        const german = await fetchStoreRoute(
+          `/store/cms/post/${post.id}?locale=de-DE`
+        )
+        const french = await fetchStoreRoute(
+          `/store/cms/post/${post.id}?locale=fr-FR`
+        )
+
+        expect(german.data.document.title).toBe("Bean stew")
+        expect(german.data.document.sections[0].title).toBe("Hacken")
+        expect(french.status).toBe(200)
+        expect(french.data).toEqual(base.data)
+      })
+
+      it("answers a rich text translation that is no document as paragraphs of plain text", async () => {
+        const post = await publishPostWithBlocks()
+
+        await createGermanTranslations(getContainer(), [
+          {
+            id: post.imageTextId,
+            reference: "test_image_text",
+            translations: { body: "Heiss\nund scharf" },
+          },
+        ])
+        const read = await fetchStoreRoute(
+          `/store/cms/post/${post.id}?locale=de-DE`
+        )
+        const paragraphs = read.data.document.sections[1].body.root.children
+
+        expect(read.status).toBe(200)
+        expect(
+          paragraphs.map(
+            ({ children }: { children: { text: string }[] }) => children[0].text
+          )
+        ).toEqual(["Heiss", "und scharf"])
+      })
+
+      it("keeps the cached reads of each language apart", async () => {
+        const post = await publishPostWithBlocks()
+
+        await createPostTranslations(post)
+        const url = `/store/cms/post/${post.id}`
+        const firstBase = await fetchStoreRoute(url)
+        const german = await fetchStoreRoute(`${url}?locale=de-DE`)
+        const secondBase = await fetchStoreRoute(url)
+        const secondGerman = await fetchStoreRoute(`${url}?locale=de-DE`)
+
+        expect(firstBase.data.document.title).toBe("Bean stew")
+        expect(german.data.document.title).toBe("Bohneneintopf")
+        expect(secondBase.data).toEqual(firstBase.data)
+        expect(secondGerman.data).toEqual(german.data)
+      })
+
+      it("answers a translation updated outside the plugin after a cached read in the locale", async () => {
+        const post = await publishPost({ title: "Bean stew" })
+        const [translation] = await createGermanTranslations(getContainer(), [
+          {
+            id: post.id,
+            reference: "test_post",
+            translations: { title: "Bohneneintopf" },
+          },
+        ])
+        const url = `/store/cms/post/${post.id}?locale=de-DE`
+        const before = await fetchStoreRoute(url)
+
+        await batchTranslationsWorkflow(getContainer()).run({
+          input: {
+            create: [],
+            update: [
+              { id: translation.id, translations: { title: "Bohnensuppe" } },
+            ],
+            delete: [],
+          },
+        })
+        const after = await fetchStoreRoute(url)
+        const list = await fetchStoreRoute("/store/cms/post?locale=de-DE")
+
+        expect(before.data.document.title).toBe("Bohneneintopf")
+        expect(after.data.document.title).toBe("Bohnensuppe")
+        expect(list.data.documents[0].title).toBe("Bohnensuppe")
       })
     })
   },

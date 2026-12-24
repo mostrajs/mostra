@@ -20,6 +20,7 @@ import {
 } from "./models"
 import type { Route } from "../../../src/lib/config/admin-shared/types/route"
 import type { Config } from "../../../src/lib/config/types/config"
+import { ColumnPosition, MediaStore } from "../../../src/lib"
 
 /** The image types a hero and a page's sharing image take. */
 const IMAGE_MIME_TYPES = ["image/png", "image/jpeg"]
@@ -80,6 +81,8 @@ const placeRoute = (route: Route): Route => {
  */
 export const buildTestConfig = (): Config => ({
   module: TEST_CONTENT_MODULE,
+  // The post, its tags and three blocks have translatable columns, which need a base language.
+  localization: { defaultLocale: "en-US" },
   admin: {
     // Two of the post's labels are translations, one in this namespace and one in Medusa's own.
     translationNs: "cms-test",
@@ -130,14 +133,14 @@ export const buildTestConfig = (): Config => ({
             key: "media",
             label: "Media",
             fields: ["cover", "gallery"],
-            position: "side",
+            position: ColumnPosition.SIDE,
           },
           { key: "content", label: "Content", fields: [], areas: ["sections"] },
           {
             key: "details",
             label: "Details",
             fields: ["author_id", "excerpt", "product_ids"],
-            position: "side",
+            position: ColumnPosition.SIDE,
           },
         ],
       },
@@ -193,11 +196,11 @@ export const buildTestConfig = (): Config => ({
           label: "Keywords",
           store: { filterable: true },
         },
-        cover: { type: "media", label: "Cover", stores: "id" },
+        cover: { type: "media", label: "Cover", stores: MediaStore.ID },
         gallery: {
           type: "media",
           label: "Gallery",
-          stores: "id",
+          stores: MediaStore.ID,
           multiple: true,
           max: 3,
           admin: { mimeTypes: ["image/png", "application/pdf"] },
@@ -417,7 +420,7 @@ export const buildTestConfig = (): Config => ({
             key: "address",
             label: "Address",
             fields: ["slug"],
-            position: "side",
+            position: ColumnPosition.SIDE,
           },
           { key: "content", label: "Content", fields: [], areas: ["sections"] },
         ],
@@ -443,7 +446,7 @@ export const buildTestConfig = (): Config => ({
         og_image: {
           type: "media",
           label: "Sharing image",
-          stores: "id",
+          stores: MediaStore.ID,
           admin: { mimeTypes: IMAGE_MIME_TYPES },
         },
       },
@@ -616,7 +619,7 @@ export const buildTestConfig = (): Config => ({
       labels: { singular: "Image with text", plural: "Images with text" },
       fields: {
         body: { type: "richtext", label: "Body" },
-        image: { type: "media", label: "Image", stores: "id" },
+        image: { type: "media", label: "Image", stores: MediaStore.ID },
       },
     },
     {
@@ -646,7 +649,7 @@ export const buildTestConfig = (): Config => ({
         image: {
           type: "media",
           label: "Image",
-          stores: "id",
+          stores: MediaStore.ID,
           admin: { mimeTypes: IMAGE_MIME_TYPES },
         },
         cta_label: { type: "text", label: "Button label" },

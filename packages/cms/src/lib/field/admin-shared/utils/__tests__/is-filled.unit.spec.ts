@@ -6,6 +6,7 @@ const text: AnyField = {
   label: "Note",
   kind: "text",
   searchable: false,
+  translatable: false,
   nullable: true,
 }
 const richText: AnyField = {
@@ -13,6 +14,7 @@ const richText: AnyField = {
   label: "Body",
   kind: "richtext",
   searchable: false,
+  translatable: false,
   nullable: true,
 }
 

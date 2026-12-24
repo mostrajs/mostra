@@ -1,5 +1,6 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { ClientMediaProvider } from "../../../lib/media"
+import { isSearchableProvider } from "../../../lib/media-provider"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 
@@ -20,7 +21,7 @@ export const getCmsMediaProviderStep = createStep(
     const provider = await cms.buildMediaProvider(container)
 
     return new StepResponse<ClientMediaProvider>({
-      searchable: typeof provider.list === "function",
+      searchable: isSearchableProvider(provider),
       maxFileSize: provider.maxFileSize,
     })
   }

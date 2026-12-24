@@ -1,14 +1,13 @@
-export { DocumentEvents } from "./document"
+export { DocumentEvents, DocumentUpdateAction } from "./document"
 export type {
   DocumentCreatedEventData,
   DocumentDeletedEventData,
-  DocumentUpdateAction,
   DocumentUpdatedEventData,
 } from "./document"
 export { areaColumns } from "./area"
 export { blockColumns } from "./block"
 export type { ClientBlock } from "./block"
-export { collectionColumns } from "./collection"
+export { collectionColumns, DocumentStatus } from "./collection"
 export type { ClientCollection } from "./collection"
 export { MostraService } from "./service"
 export { defineConfig, translationKey } from "./config"
@@ -61,12 +60,14 @@ export type {
 } from "./config"
 export { normalizeSlug } from "../shared/slug/normalize-slug"
 export { AbstractMediaProvider, FileMediaProvider } from "./media-provider"
+export { MediaStore } from "../shared/media/constants/media-store"
+export { FieldRequired } from "../shared/field/constants/field-required"
+export { ColumnPosition } from "../shared/layout/constants/column-position"
 export type {
   FileMediaProviderOptions,
   Media,
   MediaList,
   MediaListQuery,
-  MediaStore,
   MediaUpload,
 } from "./media-provider"
 export { validateConfig } from "./registry"
