@@ -96,7 +96,7 @@ The workflows are built from these steps, and you can use them in a workflow of 
 - **Reads:** `getCmsDocumentStep`, `listCmsDocumentsStep`, `listCmsVersionsStep`, `getCmsVersionStep`, `listCmsReferencesStep`, `listCmsRelatedDocumentsStep`, `listCmsTakenValuesStep`, `listCmsDocumentMediaStep`, `getCmsCollectionStep`, `listCmsCollectionsStep`, `listCmsMediaStep`, `getCmsMediaProviderStep`.
 - **Checks:** `validateCmsDocumentStep`, `validateCmsBaseVersionStep`, `validateCmsDraftsStep`, `validateCmsSingletonStep`, `validateCmsPublishStep`, `validateCmsUnpublishStep`, `validateCmsDiscardStep`.
 - **Decisions:** `prepareCmsDocumentInputStep`, `prepareCmsWriteStep`, `prepareCmsPublishStep`, `prepareCmsUnpublishStep`, `prepareCmsDeleteStep`, `prepareCmsOldVersionsStep`, `prepareCmsVersionSnapshotStep`, `prepareCmsStoreDocumentsStep`.
-- **Writes:** `createCmsDocumentContentStep`, `updateCmsDocumentContentStep`, `deleteCmsDocumentContentStep`, `createCmsVersionStep`, `deleteCmsVersionsStep`, `updateCmsLatestVersionStep`, `createCmsMediaStep`, `clearCmsCacheStep`.
+- **Writes:** `createCmsDocumentContentStep`, `updateCmsDocumentContentStep`, `deleteCmsDocumentContentStep`, `createCmsVersionStep`, `deleteCmsVersionsStep`, `updateCmsLatestVersionStep`, `createCmsMediaStep`, `deleteCmsCacheStep`.
 
 Use the read steps freely. To change a document, run a write workflow rather than the write steps, because the workflow is what:
 

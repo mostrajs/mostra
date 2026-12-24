@@ -50,7 +50,7 @@ Inside the component, everything is yours: as many inputs as you like, and data 
    import { Input, Switch } from "@medusajs/ui"
 
    export const CtaLink = ({
-     fields,
+     fieldConfigs,
      inputProps,
      disabled,
    }: FieldComponentProps<"cta_href" | "cta_external">) => {
@@ -64,8 +64,8 @@ Inside the component, everything is yours: as many inputs as you like, and data 
            name={inputProps.cta_href.name}
            render={({ field }) => (
              <Form.Item>
-               <Form.Label optional={!fields.cta_href.required}>
-                 {fields.cta_href.label}
+               <Form.Label optional={!fieldConfigs.cta_href.required}>
+                 {fieldConfigs.cta_href.label}
                </Form.Label>
                <Form.Control>
                  <Input
@@ -92,7 +92,7 @@ Inside the component, everything is yours: as many inputs as you like, and data 
                        disabled={disabled}
                      />
                    </Form.Control>
-                   <Form.Label>{fields.cta_external.label}</Form.Label>
+                   <Form.Label>{fieldConfigs.cta_external.label}</Form.Label>
                  </div>
                  <Form.ErrorMessage />
                </Form.Item>
@@ -136,11 +136,11 @@ What the plugin draws around the component depends on how many fields the node h
 
 ### Component props
 
-`values`, `fields`, `errors`, and `inputProps` are records with one entry per key, and `onChange` and `onBlur` take a key. `FieldComponentProps<"cta_href" | "cta_external">` types the keys, so a typo fails the typecheck:
+`values`, `fieldConfigs`, `errors`, and `inputProps` are records with one entry per key, and `onChange` and `onBlur` take a key. `FieldComponentProps<"cta_href" | "cta_external">` types the keys, so a typo fails the typecheck:
 
 - **`values`** (`Record<key, unknown>`) - The stored value of each field, as the type of the field holds it.
 - **`onChange`**, **`onBlur`** (function) - `onChange(key, value)` writes a field and `onBlur(key)` marks it as touched, for a component that does not use `Form.Field`.
-- **`fields`** (`Record<key, object>`) - The config of each field, shaped as below.
+- **`fieldConfigs`** (`Record<key, object>`) - The config of each field, shaped as below.
 - **`errors`** (`Record<key, string | undefined>`) - The error message of each field.
 - **`inputProps`** (`Record<key, object>`) - The `name` of each field in the form, and the `id`, `aria-*`, and `ref` to spread on the main input of the field. The label and the error then point at that input, and the form focuses it when saving fails.
 - **`disabled`** (boolean) - Whether to draw the inputs disabled. It is `true` when the plugin disabled one of the fields, and while a save, a publish, or another action on a document runs.
@@ -148,7 +148,7 @@ What the plugin draws around the component depends on how many fields the node h
 > [!WARNING]
 > Always pass `disabled` to your inputs. The plugin locks the form while an action runs, so an editor cannot change a value that is being saved. It cannot lock an input that your component draws.
 
-Each entry of `fields` holds:
+Each entry of `fieldConfigs` holds:
 
 ```ts
 {
