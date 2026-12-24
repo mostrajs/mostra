@@ -122,7 +122,7 @@ const buildStored = (
 const buildEdit = (
   areas?: Record<string, SubmittedBlock[]>
 ): DocumentSubmission => ({
-  values: { title: "Broth" },
+  ownValues: { title: "Broth" },
   mostra_updated_by: "user_2",
   areas,
 })
@@ -151,7 +151,7 @@ const prepareSave = (
 describe("prepareDocumentWrite", () => {
   it("creates a new document's row with its values and authorship", () => {
     const write = prepareSave(undefined, {
-      values: { title: "Soup" },
+      ownValues: { title: "Soup" },
       mostra_created_by: "user_1",
       mostra_updated_by: "user_1",
     })
@@ -177,7 +177,7 @@ describe("prepareDocumentWrite", () => {
 
   it("writes a manyToMany's ids under its relation, which the generated method takes", () => {
     const write = prepareSave(undefined, {
-      values: { title: "Soup", tag_ids: ["tptag_1", "tptag_2"] },
+      ownValues: { title: "Soup", tag_ids: ["tptag_1", "tptag_2"] },
       mostra_created_by: "user_1",
       mostra_updated_by: "user_1",
     })
@@ -416,7 +416,7 @@ describe("prepareDocumentWrite", () => {
 
   it("creates a new document with blocks, parents first", () => {
     const write = prepareSave(undefined, {
-      values: { title: "Soup" },
+      ownValues: { title: "Soup" },
       mostra_created_by: "user_1",
       mostra_updated_by: "user_1",
       areas: {
@@ -585,7 +585,7 @@ const listDeletedIds = (write: ReturnType<typeof prepareSave>, key: string) =>
 describe("prepareDocumentWrite, on areas", () => {
   it("creates a new card grid's items: the card grid's id first, its area's row under it, area rows before blocks", () => {
     const write = prepareSave(undefined, {
-      values: { title: "Soup" },
+      ownValues: { title: "Soup" },
       mostra_created_by: "user_1",
       mostra_updated_by: "user_1",
       areas: {
@@ -910,13 +910,16 @@ describe("prepareDocumentWrite, on rich text", () => {
     expect(
       prepareSave(
         undefined,
-        { values: { title: "Soup", cover: document } },
+        { ownValues: { title: "Soup", cover: document } },
         richTextRegistry
       ).create[0].rows[0]
     ).toEqual({ id: "tpost_1", title: "Soup", cover: JSON.stringify(document) })
     expect(
-      prepareSave(buildStored(), { values: { cover: empty } }, richTextRegistry)
-        .update[0].rows[0]
+      prepareSave(
+        buildStored(),
+        { ownValues: { cover: empty } },
+        richTextRegistry
+      ).update[0].rows[0]
     ).toEqual({ id: "tpost_1", cover: null })
   })
 
@@ -924,7 +927,7 @@ describe("prepareDocumentWrite, on rich text", () => {
     const write = prepareSave(
       undefined,
       {
-        values: { title: "Soup" },
+        ownValues: { title: "Soup" },
         areas: {
           sections: [
             { mostra_block_type: "image_text", body: document },
@@ -947,8 +950,8 @@ describe("prepareDocumentWrite, on rich text", () => {
 
   it("leaves a value of another field as it is", () => {
     expect(
-      prepareSave(buildStored(), { values: { notes: '{"root":1}' } }).update[0]
-        .rows[0]
+      prepareSave(buildStored(), { ownValues: { notes: '{"root":1}' } })
+        .update[0].rows[0]
     ).toEqual({ id: "tpost_1", notes: '{"root":1}' })
   })
 })

@@ -10,7 +10,7 @@ import { formatDraftField } from "./utils/draft-field"
  * @param previous - The state it is compared with.
  * @returns The names, in the order of the rows and their fields.
  */
-export const listChangedTranslations = (
+export const listChangedDraftFields = (
   snapshot: DocumentTranslations,
   previous: DocumentTranslations
 ): string[] =>
@@ -36,24 +36,27 @@ const listTranslatedRowIds = (
  * Names the changed fields of one row.
  *
  * @param rowId - The row's id.
- * @param values - Its new values.
+ * @param translatedValues - Its new values.
  * @param previousValues - Its values before.
  * @returns The names of the fields whose value differs.
  */
 const listChangedRowFields = (
   rowId: string,
-  values: Record<string, unknown>,
+  translatedValues: Record<string, unknown>,
   previousValues: Record<string, unknown>
 ): string[] => {
   const names = new Set([
-    ...Object.keys(values),
+    ...Object.keys(translatedValues),
     ...Object.keys(previousValues),
   ])
 
   return [...names]
     .filter(
       (name) =>
-        !deepEqualObj(values[name] ?? null, previousValues[name] ?? null)
+        !deepEqualObj(
+          translatedValues[name] ?? null,
+          previousValues[name] ?? null
+        )
     )
     .map((name) => formatDraftField(rowId, name))
 }

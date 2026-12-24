@@ -12,18 +12,18 @@ export const splitDocumentAreas = (
   collection: RegistryCollection,
   document: Record<string, unknown>
 ): {
-  values: Record<string, unknown>
+  ownValues: Record<string, unknown>
   areas: Record<string, SubmittedBlock[]>
 } => {
-  const values = { ...document }
+  const ownValues = { ...document }
   const areas: Record<string, SubmittedBlock[]> = {}
 
   for (const { name } of collection.areas) {
-    if (name in values) {
-      areas[name] = values[name] as SubmittedBlock[]
-      delete values[name]
+    if (name in ownValues) {
+      areas[name] = ownValues[name] as SubmittedBlock[]
+      delete ownValues[name]
     }
   }
 
-  return { values, areas }
+  return { ownValues, areas }
 }

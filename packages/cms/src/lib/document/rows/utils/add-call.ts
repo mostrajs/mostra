@@ -11,10 +11,10 @@ export const addCall = <Call extends { key: string }>(
   key: string,
   buildCall: () => Call
 ): Call => {
-  const found = calls.find((entry) => entry.key === key)
+  const existingCall = calls.find((call) => call.key === key)
 
-  if (found) {
-    return found
+  if (existingCall) {
+    return existingCall
   }
 
   const call = buildCall()

@@ -11,18 +11,18 @@ import { listDocumentModels } from "./list-document-models"
  *
  * @param registry - The resolved registry.
  * @param collection - The document's collection.
- * @param rows - The document's rows.
+ * @param rowReferences - The document's rows.
  * @returns The model of each row, keyed by row id.
  */
 export const buildRowModels = (
   registry: Registry,
   collection: RegistryCollection,
-  rows: RowReference[]
+  rowReferences: RowReference[]
 ): Record<string, RowModel> => {
   const models = buildModelsByReference(registry, collection)
 
   return Object.fromEntries(
-    rows
+    rowReferences
       .filter(({ reference }) => models[reference])
       .map(({ id, reference }) => [id, models[reference]])
   )

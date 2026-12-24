@@ -9,23 +9,23 @@ import { parseDraftField } from "./utils/draft-field"
  *
  * @param snapshot - The draft's translations, keyed by row id.
  * @param draftFields - The fields the draft changed, as `<row id>.<field>`.
- * @param allowed - The fields each row of the document may translate, keyed by row id.
+ * @param rowTranslatableFields - The fields each row of the document may translate, keyed by row id.
  * @returns The changes, keyed by row id, then by field.
  */
 export const pickDraftChanges = (
   snapshot: DocumentTranslations,
   draftFields: string[],
-  allowed: Record<string, string[]>
+  rowTranslatableFields: Record<string, string[]>
 ): DocumentTranslations => {
   const changes: DocumentTranslations = {}
 
-  for (const name of draftFields) {
-    const [rowId, field] = parseDraftField(name)
+  for (const draftField of draftFields) {
+    const [rowId, fieldName] = parseDraftField(draftField)
 
-    if (allowed[rowId]?.includes(field)) {
+    if (rowTranslatableFields[rowId]?.includes(fieldName)) {
       changes[rowId] = {
         ...changes[rowId],
-        [field]: snapshot[rowId]?.[field] ?? null,
+        [fieldName]: snapshot[rowId]?.[fieldName] ?? null,
       }
     }
   }

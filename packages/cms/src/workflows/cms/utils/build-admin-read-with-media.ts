@@ -1,7 +1,7 @@
 import {
   buildReadDocument,
   mapDocumentBlocks,
-  type MediaRead,
+  type DocumentRead,
   type ReadPlacement,
 } from "../../../lib/document"
 import type { AdminDocument, AdminDocumentRead } from "../types/admin-document"
@@ -37,7 +37,7 @@ const omitBlockPlaces = (
  */
 export const buildAdminReadWithMedia = (
   read: AdminDocumentRead,
-  mediaRead: MediaRead
+  mediaRead: DocumentRead
 ): AdminDocumentRead => ({
   document: buildReadDocument(
     omitBlockPlaces(read.document, mediaRead.placement),

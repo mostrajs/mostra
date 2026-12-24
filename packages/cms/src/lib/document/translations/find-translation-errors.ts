@@ -37,9 +37,9 @@ export type TranslationErrorsInput = {
   /** The stored document with its blocks, whose live values are the originals. */
   document: Record<string, unknown>
   /** The document's rows. */
-  rows: RowReference[]
+  rowReferences: RowReference[]
   /** The names of the translatable fields per model reference. */
-  translatable: ReferenceFields
+  translatableFields: ReferenceFields
   /** The translations a save sends, keyed by row id, then by field. */
   translations: DocumentTranslations
   /** `shape` runs the host's rules of every save, and `publish` those of a publish after them. */
@@ -52,9 +52,9 @@ type RowCheck = {
   /** The row's model, or `undefined` for a row that is not the document's. */
   model: RowModel | undefined
   /** The names of the model's translatable fields. */
-  translatable: string[]
+  translatableFields: string[]
   /** The row's translated values, by field. */
-  values: Record<string, unknown>
+  translatedValues: Record<string, unknown>
   /** The row's live values in the base language. */
   original: Record<string, unknown>
   mode: DocumentSchemaMode
@@ -79,21 +79,24 @@ export const findTranslationErrors = ({
   registry,
   collection,
   document,
-  rows,
-  translatable,
+  rowReferences,
+  translatableFields,
   translations,
   mode,
 }: TranslationErrorsInput): DocumentError[] => {
-  const models = buildRowModels(registry, collection, rows)
-  const rowTranslatable = buildRowTranslatableFields(rows, translatable)
+  const models = buildRowModels(registry, collection, rowReferences)
+  const rowTranslatableFields = buildRowTranslatableFields(
+    rowReferences,
+    translatableFields
+  )
   const originals = buildRowOriginals(registry, collection, document)
 
-  return Object.entries(translations).flatMap(([rowId, values]) =>
+  return Object.entries(translations).flatMap(([rowId, translatedValues]) =>
     findRowErrors({
       rowId,
       model: models[rowId],
-      translatable: rowTranslatable[rowId] ?? [],
-      values,
+      translatableFields: rowTranslatableFields[rowId] ?? [],
+      translatedValues,
       original: originals[rowId] ?? {},
       mode,
     })
@@ -133,7 +136,7 @@ const findRowErrors = (check: RowCheck): DocumentError[] => {
 const findFieldErrors = (check: RowCheck, model: RowModel): DocumentError[] => {
   const errors: DocumentError[] = []
 
-  for (const [name, value] of Object.entries(check.values)) {
+  for (const [name, value] of Object.entries(check.translatedValues)) {
     const message = findFieldError(check, model, name, value)
 
     if (message) {
@@ -157,14 +160,14 @@ const findFieldErrors = (check: RowCheck, model: RowModel): DocumentError[] => {
  * @returns The message of the first problem, or `undefined` when the field fits.
  */
 const findFieldError = (
-  { translatable, original, mode }: RowCheck,
+  { translatableFields, original, mode }: RowCheck,
   model: RowModel,
   name: string,
   value: unknown
 ): string | undefined => {
   const field = model.fields.find((candidate) => candidate.name === name)
 
-  if (!field || !translatable.includes(name)) {
+  if (!field || !translatableFields.includes(name)) {
     return UNTRANSLATABLE_FIELD_MESSAGE
   }
 
@@ -192,10 +195,10 @@ const findValueError = (
     return undefined
   }
 
-  const result = buildValueSchema(z, field).safeParse(value)
+  const parsed = buildValueSchema(z, field).safeParse(value)
 
-  if (!result.success) {
-    return result.error.issues[0]?.message
+  if (!parsed.success) {
+    return parsed.error.issues[0]?.message
   }
 
   if (isEmptyStoredValue(field, original)) {
@@ -217,16 +220,16 @@ const findValueError = (
  * @returns The errors of the first rule that fails, empty when they all pass.
  */
 const findModelErrors = (
-  { rowId, values, original, mode }: RowCheck,
+  { rowId, translatedValues, original, mode }: RowCheck,
   model: RowModel
 ): DocumentError[] => {
   const rules = listModeSchemas(mode, model.schemas.model)
-  const filledValues = pickFilledSentValues(model.fields, values)
+  const filledValues = pickFilledSentValues(model.fields, translatedValues)
   const rowValues = { ...original, ...filledValues }
 
   for (const rule of rules) {
     const issues = findRuleIssues(z, rule, model.fields, rowValues, (key) =>
-      isUntranslatedField(model.fields, values, key)
+      isUntranslatedField(model.fields, translatedValues, key)
     )
 
     if (issues.length) {
@@ -245,15 +248,15 @@ const findModelErrors = (
  * values' own and left out.
  *
  * @param fields - The fields of the row's model.
- * @param values - The row's translated values.
+ * @param translatedValues - The row's translated values.
  * @param key - The issue's first path key.
  * @returns Whether the key names a field the values leave out.
  */
 const isUntranslatedField = (
   fields: RegistryField[],
-  values: Record<string, unknown>,
+  translatedValues: Record<string, unknown>,
   key: PropertyKey | undefined
-): boolean => isFieldName(fields, key) && !(String(key) in values)
+): boolean => isFieldName(fields, key) && !(String(key) in translatedValues)
 
 /**
  * Formats where an issue of the model's rules is reported: at the translated field it names, or at the row.
@@ -277,18 +280,18 @@ const formatIssuePath = (
  * empty one. A `richtext` document without text counts as empty, as `isEmptySentValue` says.
  *
  * @param fields - The fields of the row's model.
- * @param values - The row's translated values, as the save sends them.
+ * @param translatedValues - The row's translated values, as the save sends them.
  * @returns The filled values, by field.
  */
 const pickFilledSentValues = (
   fields: RegistryField[],
-  values: Record<string, unknown>
+  translatedValues: Record<string, unknown>
 ): Record<string, unknown> =>
   Object.fromEntries(
     fields
-      .filter(({ name }) => name in values)
-      .filter((field) => !isEmptySentValue(field, values[field.name]))
-      .map(({ name }) => [name, values[name]])
+      .filter(({ name }) => name in translatedValues)
+      .filter((field) => !isEmptySentValue(field, translatedValues[field.name]))
+      .map(({ name }) => [name, translatedValues[name]])
   )
 
 /**

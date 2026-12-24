@@ -6,5 +6,5 @@ import type { RowIds } from "../admin-shared/types/document-write"
  * @param rowIds - The ids, per model.
  * @returns The ids, model after model.
  */
-export const listModelIds = (rowIds: RowIds): string[] =>
+export const listAllRowIds = (rowIds: RowIds): string[] =>
   rowIds.flatMap(({ ids }) => ids)

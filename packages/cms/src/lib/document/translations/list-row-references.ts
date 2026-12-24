@@ -15,13 +15,13 @@ import type { RowReference } from "../types/row-reference"
  * @param document - The stored document, with its areas under their names.
  * @returns Each row's id and reference.
  */
-export const listDocumentRows = (
+export const listRowReferences = (
   registry: Registry,
   collection: RegistryCollection,
   document: Record<string, unknown>
 ): RowReference[] => {
   const blockRows = listStoredBlocks(registry, collection, document).flatMap(
-    ({ block, type }) => (type ? [buildBlockRow(block, type)] : [])
+    ({ block, type }) => (type ? [buildBlockReference(block, type)] : [])
   )
   const documentRow = {
     id: document.id as string,
@@ -38,7 +38,7 @@ export const listDocumentRows = (
  * @param type - Its type.
  * @returns Its id and reference.
  */
-const buildBlockRow = (
+const buildBlockReference = (
   block: Record<string, unknown>,
   type: RegistryBlock
 ): RowReference => ({

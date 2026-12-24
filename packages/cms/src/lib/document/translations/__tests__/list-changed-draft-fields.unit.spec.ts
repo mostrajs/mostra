@@ -1,6 +1,6 @@
-import { listChangedTranslations } from "../list-changed-translations"
+import { listChangedDraftFields } from "../list-changed-draft-fields"
 
-describe("listChangedTranslations", () => {
+describe("listChangedDraftFields", () => {
   it("names each changed field as its row id and its name", () => {
     const snapshot = {
       tpost_1: { title: "Eintopf", excerpt: "Heiß" },
@@ -11,7 +11,7 @@ describe("listChangedTranslations", () => {
       tcard_2: { title: "Alt" },
     }
 
-    expect(listChangedTranslations(snapshot, previous)).toEqual([
+    expect(listChangedDraftFields(snapshot, previous)).toEqual([
       "tpost_1.title",
       "tcard_1.title",
       "tcard_2.title",
@@ -26,12 +26,12 @@ describe("listChangedTranslations", () => {
       timg_1: { body: { root: { children: [], type: "root" } } },
     }
 
-    expect(listChangedTranslations(snapshot, previous)).toEqual([])
+    expect(listChangedDraftFields(snapshot, previous)).toEqual([])
   })
 
   it("names nothing for equal states", () => {
     const state = { tpost_1: { title: "Suppe" } }
 
-    expect(listChangedTranslations(state, { ...state })).toEqual([])
+    expect(listChangedDraftFields(state, { ...state })).toEqual([])
   })
 })

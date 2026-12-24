@@ -24,7 +24,7 @@ export const pushAreaPath = (
   segments: string[],
   level: number
 ): void => {
-  const [slug, next, ...rest] = segments
+  const [slug, areaOrField, ...deeperSegments] = segments
 
   if (slug === undefined) {
     pushWholeArea(registry, selection, area, level)
@@ -39,23 +39,28 @@ export const pushAreaPath = (
 
   const blockSelection = addBlockSelection(selection, slug)
 
-  if (next === undefined) {
+  if (areaOrField === undefined) {
     pushWholeBlock(registry, blockSelection, block, level)
     return
   }
 
-  const blockArea = block.areas.find(({ name }) => name === next)
+  const blockArea = block.areas.find(({ name }) => name === areaOrField)
 
   if (blockArea && level < registry.maxDepth) {
-    blockSelection.areas[next] ??= {}
+    blockSelection.areas[areaOrField] ??= {}
     pushAreaPath(
       registry,
-      blockSelection.areas[next],
+      blockSelection.areas[areaOrField],
       blockArea,
-      rest,
+      deeperSegments,
       level + 1
     )
-  } else if (!rest.length && listPublicFields(block.fields).includes(next)) {
-    blockSelection.fields = [...new Set([...blockSelection.fields, next])]
+  } else if (
+    !deeperSegments.length &&
+    listPublicFields(block.fields).includes(areaOrField)
+  ) {
+    blockSelection.fields = [
+      ...new Set([...blockSelection.fields, areaOrField]),
+    ]
   }
 }

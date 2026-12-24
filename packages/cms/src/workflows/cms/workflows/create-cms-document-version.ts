@@ -116,8 +116,8 @@ export const createCmsDocumentVersionWorkflow = createWorkflow(
           draft_fields: buildDraftFields({
             locale: fields.locale,
             status: fields.status,
-            previous: previous_draft_fields,
-            changed: versionSnapshot.changed_fields,
+            previousDraftFields: previous_draft_fields,
+            changedFields: versionSnapshot.changed_fields,
           }),
         })
       )

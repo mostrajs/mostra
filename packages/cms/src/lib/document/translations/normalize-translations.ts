@@ -21,30 +21,30 @@ export const normalizeTranslations = (
   Object.fromEntries(
     Object.entries(translations)
       .filter(([rowId]) => rowModels[rowId])
-      .map(([rowId, values]) => [
+      .map(([rowId, translatedValues]) => [
         rowId,
-        normalizeRowValues(values, rowModels[rowId].fields),
+        normalizeRowValues(translatedValues, rowModels[rowId].fields),
       ])
-      .filter(([, values]) => Object.keys(values).length)
+      .filter(([, translatedValues]) => Object.keys(translatedValues).length)
   )
 
 /**
  * Normalizes the translated values of one row.
  *
- * @param values - The row's values.
+ * @param translatedValues - The row's values.
  * @param fields - The fields of its model.
  * @returns The values that are not empty.
  */
 const normalizeRowValues = (
-  values: Record<string, unknown>,
+  translatedValues: Record<string, unknown>,
   fields: RegistryField[]
 ): Record<string, unknown> =>
   Object.fromEntries(
     fields
-      .filter(({ name }) => name in values)
+      .filter(({ name }) => name in translatedValues)
       .map((field) => [
         field.name,
-        normalizeFieldValue(field, values[field.name]),
+        normalizeFieldValue(field, translatedValues[field.name]),
       ])
       .filter(([, value]) => !isEmptyTranslation(value))
   )

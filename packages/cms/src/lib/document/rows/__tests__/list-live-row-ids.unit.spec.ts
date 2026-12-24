@@ -1,7 +1,7 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import type { DocumentAreaRow } from "../../types/document-areas"
-import { listLiveRows } from "../list-live-rows"
+import { listLiveRowIds } from "../list-live-row-ids"
 
 const registry = prepareRegistry(buildTestConfig())
 const { post } = registry.collections
@@ -21,9 +21,9 @@ const buildAreaRow = (
   ...overrides,
 })
 
-describe("listLiveRows", () => {
+describe("listLiveRowIds", () => {
   it("lists the document, its area rows and its blocks per model, a model without rows with no ids", () => {
-    const live = listLiveRows(registry, post, {
+    const live = listLiveRowIds(registry, post, {
       id: "tpost_1",
       mostra_areas: [
         buildAreaRow({ card_grids: [{ id: "tcgrid_1" }, { id: "tcgrid_2" }] }),
@@ -50,7 +50,7 @@ describe("listLiveRows", () => {
   })
 
   it("lists the blocks of an area the config no longer has", () => {
-    const live = listLiveRows(registry, post, {
+    const live = listLiveRowIds(registry, post, {
       id: "tpost_1",
       sections: [],
       mostra_areas: [
@@ -69,7 +69,7 @@ describe("listLiveRows", () => {
     config.maxDepth = 1
     const shallow = prepareRegistry(config)
 
-    const live = listLiveRows(shallow, shallow.collections.post, {
+    const live = listLiveRowIds(shallow, shallow.collections.post, {
       id: "tpost_1",
       sections: [{ id: "tcgrid_1", mostra_block_type: "card_grid" }],
       mostra_areas: [
@@ -87,7 +87,7 @@ describe("listLiveRows", () => {
   })
 
   it("lists the document alone when its collection has no areas, as its area rows are not read", () => {
-    const live = listLiveRows(registry, registry.collections.menu_link, {
+    const live = listLiveRowIds(registry, registry.collections.menu_link, {
       id: "tmlink_1",
     })
 
@@ -95,7 +95,7 @@ describe("listLiveRows", () => {
   })
 
   it("lists no ids when the document is no longer live", () => {
-    const live = listLiveRows(registry, post, undefined)
+    const live = listLiveRowIds(registry, post, undefined)
 
     expect(live.flatMap(({ ids }) => ids)).toEqual([])
     expect(live.map(({ key }) => key)).toContain("TestPost")

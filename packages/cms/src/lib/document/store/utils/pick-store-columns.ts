@@ -12,11 +12,11 @@ export const pickStoreColumns = (
   document: Record<string, unknown>,
   columns: string[]
 ): Record<string, unknown> => {
-  const answer = pickKeys(document, columns)
+  const pickedColumns = pickKeys(document, columns)
 
-  if ("metadata" in answer && isEmptyMetadata(answer.metadata)) {
-    answer.metadata = null
+  if ("metadata" in pickedColumns && isEmptyMetadata(pickedColumns.metadata)) {
+    pickedColumns.metadata = null
   }
 
-  return answer
+  return pickedColumns
 }

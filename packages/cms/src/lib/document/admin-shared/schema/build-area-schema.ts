@@ -25,14 +25,14 @@ const buildBlockSchema = (
   block: SchemaBlock,
   level: number
 ): ObjectSchema => {
-  const key = `${block.slug}:${level}`
-  const known = context.built.get(key)
+  const schemaKey = `${block.slug}:${level}`
+  const builtSchema = context.builtBlockSchemas.get(schemaKey)
 
-  if (known) {
-    return known
+  if (builtSchema) {
+    return builtSchema
   }
 
-  const { z, rules, blockSchemas } = context
+  const { z, checkOptions, blockSchemas } = context
   const { fields } = block
   const schemas =
     blockSchemas && (blockSchemas[block.slug] ?? { fields: {}, model: {} })
@@ -50,12 +50,12 @@ const buildBlockSchema = (
     ...areaShape,
   }
   const schema = buildObjectSchema(z, shape, fields, {
-    ...rules,
+    ...checkOptions,
     partial: false,
     schemas,
   })
 
-  context.built.set(key, schema)
+  context.builtBlockSchemas.set(schemaKey, schema)
 
   return schema
 }
@@ -76,7 +76,7 @@ export const buildAreaSchema = (
   area: RegistryArea<unknown>,
   level: number
 ): zod.ZodType => {
-  const { z, blocks, rules, maxDepth } = context
+  const { z, blocks, checkOptions, maxDepth } = context
 
   if (level > maxDepth) {
     // A refinement, not `.max(0)`: Zod 4 runs `.max()` on a text too, so a text would also be too deep.
@@ -85,7 +85,7 @@ export const buildAreaSchema = (
       .refine((blocks) => !blocks.length, { message: TOO_DEEP_MESSAGE })
   }
 
-  const schemas = new Map(
+  const schemasBySlug = new Map(
     blocks
       .filter(({ slug }) => isAllowedInArea(area, slug))
       .map((block) => [block.slug, buildBlockSchema(context, block, level)])
@@ -94,10 +94,10 @@ export const buildAreaSchema = (
     id: z.string(),
     mostra_block_type: z.string(),
   })
-  const item = z
+  const blockSchema = z
     .looseObject({ mostra_block_type: z.string() })
     .superRefine((block, refinement) => {
-      const schema = schemas.get(block.mostra_block_type) ?? keptBlock
+      const schema = schemasBySlug.get(block.mostra_block_type) ?? keptBlock
       const { error } = schema.safeParse(block)
 
       for (const issue of error?.issues ?? []) {
@@ -105,7 +105,9 @@ export const buildAreaSchema = (
       }
     })
 
-  const list = z.array(item)
+  const areaSchema = z.array(blockSchema)
 
-  return rules.mode === "publish" ? addAreaCountRules(list, area) : list
+  return checkOptions.mode === "publish"
+    ? addAreaCountRules(areaSchema, area)
+    : areaSchema
 }

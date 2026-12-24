@@ -5,9 +5,9 @@ export type DraftFieldsInput = {
   locale: string | null
   status: DocumentStatus
   /** The `draft_fields` of the version the new one continues, empty when it starts a draft. */
-  previous: string[]
+  previousDraftFields: string[]
   /** The fields the new version changed. */
-  changed: string[]
+  changedFields: string[]
 }
 
 /**
@@ -21,12 +21,12 @@ export type DraftFieldsInput = {
 export const buildDraftFields = ({
   locale,
   status,
-  previous,
-  changed,
+  previousDraftFields,
+  changedFields,
 }: DraftFieldsInput): string[] => {
   if (locale === null || status === DocumentStatus.PUBLISHED) {
     return []
   }
 
-  return [...new Set([...previous, ...changed])]
+  return [...new Set([...previousDraftFields, ...changedFields])]
 }

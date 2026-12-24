@@ -9,14 +9,14 @@ describe("splitDocumentAreas", () => {
     const sections = [{ mostra_block_type: "card_grid", title: "Chop" }]
 
     expect(splitDocumentAreas(post, { title: "Soup", sections })).toEqual({
-      values: { title: "Soup" },
+      ownValues: { title: "Soup" },
       areas: { sections },
     })
   })
 
   it("leaves an area the document does not hold out of the areas", () => {
     expect(splitDocumentAreas(post, { title: "Soup" })).toEqual({
-      values: { title: "Soup" },
+      ownValues: { title: "Soup" },
       areas: {},
     })
   })

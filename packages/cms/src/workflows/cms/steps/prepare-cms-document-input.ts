@@ -116,7 +116,7 @@ export const prepareCmsDocumentInputStep = createStep(
       input.document,
       input.stored
     )
-    const { values: fieldValues, areas } = splitDocumentAreas(
+    const { ownValues: fieldValues, areas } = splitDocumentAreas(
       collection,
       document
     )

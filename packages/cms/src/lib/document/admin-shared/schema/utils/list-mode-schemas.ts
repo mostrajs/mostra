@@ -1,4 +1,4 @@
-import type { FieldRules } from "../../types/document-schema"
+import type { FieldCheckOptions } from "../../types/document-schema"
 import type { FieldSchemas } from "../../../../field/admin-shared"
 
 /**
@@ -10,7 +10,7 @@ import type { FieldSchemas } from "../../../../field/admin-shared"
  * @returns The schemas, in the order they run, empty when the config gives none.
  */
 export const listModeSchemas = <TSchema>(
-  mode: FieldRules["mode"],
+  mode: FieldCheckOptions["mode"],
   schemas: FieldSchemas<TSchema> | undefined
 ): TSchema[] => {
   const modeSchemas =

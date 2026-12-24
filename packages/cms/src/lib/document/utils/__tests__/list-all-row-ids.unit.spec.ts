@@ -1,9 +1,9 @@
-import { listModelIds } from "../list-model-ids"
+import { listAllRowIds } from "../list-all-row-ids"
 
-describe("listModelIds", () => {
+describe("listAllRowIds", () => {
   it("lists the ids of every model, model after model", () => {
     expect(
-      listModelIds([
+      listAllRowIds([
         { key: "testPost", ids: ["tpost_1"] },
         { key: "mostraArea", ids: ["area_1", "area_2"] },
       ])

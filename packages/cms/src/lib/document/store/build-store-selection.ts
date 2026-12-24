@@ -50,7 +50,7 @@ export const buildStoreSelection = (
   >,
   fields: string[]
 ): StoreSelection => {
-  const columns = new Set(collection.storeColumns.allowed)
+  const allowedColumns = new Set(collection.storeColumns.allowed)
   const fieldNames = new Set(collection.fields.map(({ name }) => name))
   const selection: StoreSelection = {
     columns: ["id"],
@@ -59,8 +59,8 @@ export const buildStoreSelection = (
     paths: [],
   }
 
-  for (const field of fields) {
-    const segments = field.replace(/\.\*$/, "").split(".")
+  for (const path of fields) {
+    const segments = path.replace(/\.\*$/, "").split(".")
     const area = collection.areas.find(({ name }) => name === segments[0])
     const relation = findRelation(collection.relations, segments[0])
 
@@ -81,11 +81,11 @@ export const buildStoreSelection = (
         relation.target,
         segments.slice(1)
       )
-    } else if (segments.length === 1 && columns.has(segments[0])) {
+    } else if (segments.length === 1 && allowedColumns.has(segments[0])) {
       selection.columns = [...new Set([...selection.columns, segments[0]])]
     } else if (!fieldNames.has(segments[0])) {
       // A hidden field is never answered as a path, even when code of the project names it.
-      selection.paths.push(field)
+      selection.paths.push(path)
     }
   }
 

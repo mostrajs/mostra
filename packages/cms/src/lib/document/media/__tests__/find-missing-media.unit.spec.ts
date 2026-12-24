@@ -2,12 +2,12 @@ import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { buildReadPlacement } from "../../read-document/build-read-placement"
 import { findMissingMedia } from "../find-missing-media"
-import type { MediaRead } from "../../types/media-read"
+import type { DocumentRead } from "../../types/document-read"
 import { buildMediaFile } from "../../../__tests__/utils/build-media-file"
 
 const registry = prepareRegistry(buildTestConfig())
 
-const read: MediaRead = {
+const read: DocumentRead = {
   placement: buildReadPlacement(registry, registry.collections.post),
   records: {
     id: ["cover.jpg", "a.pdf", "b.png"].map(buildMediaFile),

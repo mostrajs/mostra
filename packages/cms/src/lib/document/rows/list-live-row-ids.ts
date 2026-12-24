@@ -20,7 +20,7 @@ const listBlockIds = (
     .map(({ id }) => id)
 
 /**
- * Lists the live rows of a document per model: the document, its area rows and its blocks of every
+ * Lists the ids of the live rows of a document per model: the document, its area rows and its blocks of every
  * configured type. A model without live rows is listed with no ids.
  *
  * The blocks come from the area rows as stored, not from the areas of the config. So the blocks of an area
@@ -33,7 +33,7 @@ const listBlockIds = (
  * type's relation, or nothing when it is no longer live.
  * @returns The ids per model, parents first.
  */
-export const listLiveRows = (
+export const listLiveRowIds = (
   registry: Registry,
   collection: RegistryCollection,
   document: Record<string, unknown> | undefined

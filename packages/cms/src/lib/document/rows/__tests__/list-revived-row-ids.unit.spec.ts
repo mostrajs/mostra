@@ -1,4 +1,4 @@
-import { listRevivedRows } from "../list-revived-rows"
+import { listRevivedRowIds } from "../list-revived-row-ids"
 
 const LIVE = [
   { key: "TestPost", ids: ["tpost_1"] },
@@ -7,9 +7,9 @@ const LIVE = [
   { key: "TestImageText", ids: [] },
 ]
 
-describe("listRevivedRows", () => {
+describe("listRevivedRowIds", () => {
   it("finds the restored rows that were not live, per model", () => {
-    const revived = listRevivedRows(
+    const revived = listRevivedRowIds(
       {
         test_post_id: ["tpost_1"],
         test_area_id: ["tarea_1"],
@@ -26,10 +26,10 @@ describe("listRevivedRows", () => {
   })
 
   it("leaves out the rows of a model the live rows do not list", () => {
-    expect(listRevivedRows({ test_card_id: ["tcard_1"] }, LIVE)).toEqual([])
+    expect(listRevivedRowIds({ test_card_id: ["tcard_1"] }, LIVE)).toEqual([])
   })
 
   it("finds nothing when the restore brought back only live rows", () => {
-    expect(listRevivedRows({ test_post_id: ["tpost_1"] }, LIVE)).toEqual([])
+    expect(listRevivedRowIds({ test_post_id: ["tpost_1"] }, LIVE)).toEqual([])
   })
 })

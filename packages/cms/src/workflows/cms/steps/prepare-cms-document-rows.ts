@@ -1,5 +1,5 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { listDocumentRows, type RowReference } from "../../../lib/document"
+import { listRowReferences, type RowReference } from "../../../lib/document"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 
@@ -23,7 +23,7 @@ export const prepareCmsDocumentRowsStep = createStep(
       .getCollection(input.collection)
 
     return new StepResponse<RowReference[]>(
-      listDocumentRows(registry, collection, input.document)
+      listRowReferences(registry, collection, input.document)
     )
   }
 )

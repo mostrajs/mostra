@@ -14,10 +14,10 @@ export const findSchemaMessage = (
   params?: zod.core.ParseContext<zod.core.$ZodIssue>
 ): string | undefined => {
   for (const schema of schemas) {
-    const result = schema.safeParse(value, params)
+    const parsed = schema.safeParse(value, params)
 
-    if (!result.success) {
-      return result.error.issues[0]?.message
+    if (!parsed.success) {
+      return parsed.error.issues[0]?.message
     }
   }
 

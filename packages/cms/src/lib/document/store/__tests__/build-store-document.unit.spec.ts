@@ -5,7 +5,7 @@ import { buildReadPlacement } from "../../read-document/build-read-placement"
 import { buildRelationPlacements } from "../../read-document/build-relation-placements"
 import { buildStoreDocument } from "../build-store-document"
 import { buildStoreSelection } from "../build-store-selection"
-import type { MediaRead } from "../../types/media-read"
+import type { DocumentRead } from "../../types/document-read"
 import { buildMediaFile } from "../../../__tests__/utils/build-media-file"
 import { buildRichText } from "../../../__tests__/utils/build-rich-text"
 
@@ -26,7 +26,7 @@ const WHOLE = buildSelection(
   collection.storeQuery.retrieve.config.defaults!.map(String)
 )
 
-const media: MediaRead = {
+const media: DocumentRead = {
   placement: buildReadPlacement(registry, registry.collections.post),
   records: {
     id: ["cover.jpg", "a.png", "b.png", "image-text.jpg"].map(buildMediaFile),
@@ -185,9 +185,9 @@ describe("buildStoreDocument", () => {
   })
 
   it("answers each relation selected with the columns selected of its documents, their media and rich text read", () => {
-    const withRelations: MediaRead = {
+    const withRelations: DocumentRead = {
       ...media,
-      relations: buildRelationPlacements(registry, collection),
+      relationPlacements: buildRelationPlacements(registry, collection),
     }
     const stock = {
       id: "tpost_2",

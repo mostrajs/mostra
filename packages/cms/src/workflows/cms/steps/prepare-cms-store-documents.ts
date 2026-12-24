@@ -5,7 +5,7 @@ import {
   buildStoreDocument,
   buildStoreSelection,
   listDocumentBlocks,
-  type MediaRead,
+  type DocumentRead,
 } from "../../../lib/document"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
 import { CMS_MODULE } from "../../../modules/cms"
@@ -19,7 +19,7 @@ export type PrepareCmsStoreDocumentsInput = {
   /** The published documents, as `get-cms-document` or `list-cms-documents` reads them. */
   documents: Record<string, unknown>[]
   /** Where the documents hold media, rich text and blocks, and the records `list-cms-document-media` found. */
-  media_read: MediaRead
+  media_read: DocumentRead
   /** The store route whose default fields apply when `fields` is left out: a list or one document. */
   route: keyof StoreQuery
   /** The fields Medusa resolved for the request; the route's defaults when left out. */

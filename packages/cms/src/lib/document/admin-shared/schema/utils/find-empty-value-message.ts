@@ -1,4 +1,4 @@
-import type { FieldRules } from "../../types/document-schema"
+import type { FieldCheckOptions } from "../../types/document-schema"
 import {
   type AnyField,
   findDefaultValue,
@@ -18,13 +18,13 @@ import { FieldRequired } from "../../../../../shared/field/constants/field-requi
  *
  * @param field - The field.
  * @param value - Its empty value, `undefined` for a field left out.
- * @param rules - How the fields are checked.
+ * @param checkOptions - How the fields are checked.
  * @returns The message, or `undefined` when the field may stay empty.
  */
 export const findEmptyValueMessage = (
   field: AnyField,
   value: unknown,
-  { mode, beforeFill, schemas }: FieldRules
+  { mode, beforeFill, schemas }: FieldCheckOptions
 ): string | undefined => {
   const hasDefaultToFill =
     value === undefined && findDefaultValue(field) !== undefined

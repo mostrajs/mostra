@@ -38,9 +38,9 @@ export const prepareCmsPublishStep = createStep(
     const { registry, collection } = await cmsService.getCollection(
       input.collection
     )
-    const { values, areas } = splitDocumentAreas(collection, input.content)
+    const { ownValues, areas } = splitDocumentAreas(collection, input.content)
     const publishedValues = {
-      ...values,
+      ...ownValues,
       mostra_status: DocumentStatus.PUBLISHED,
       mostra_published_at: new Date(),
     }
@@ -50,7 +50,7 @@ export const prepareCmsPublishStep = createStep(
       collection,
       input.stored.id,
       input.stored,
-      { values: publishedValues, areas }
+      { ownValues: publishedValues, areas }
     )
 
     return new StepResponse<DocumentWrite>(write)

@@ -1,5 +1,5 @@
 import type { Media, MediaStore } from "../../../media-provider"
-import type { MediaRecords } from "../../types/media-read"
+import type { MediaRecords } from "../../types/document-read"
 
 /**
  * Finds the record a stored value names.

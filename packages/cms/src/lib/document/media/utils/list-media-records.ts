@@ -1,5 +1,5 @@
 import type { Media, MediaStore } from "../../../media-provider"
-import type { MediaRecords } from "../../types/media-read"
+import type { MediaRecords } from "../../types/document-read"
 import { findMediaRecord } from "./find-media-record"
 
 /**

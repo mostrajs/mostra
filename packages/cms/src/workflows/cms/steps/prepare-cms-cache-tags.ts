@@ -9,7 +9,7 @@ import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import {
   type DocumentWrite,
-  listModelIds,
+  listAllRowIds,
   type RowCalls,
 } from "../../../lib/document"
 
@@ -61,7 +61,7 @@ const listRowCacheTags = async (
   const changes = [
     { operation: "created", ids: listCallRowIds(write.create) },
     { operation: "updated", ids: listCallRowIds(write.update) },
-    { operation: "deleted", ids: listModelIds(write.delete) },
+    { operation: "deleted", ids: listAllRowIds(write.delete) },
   ] as const
   const tags = await Promise.all(
     changes

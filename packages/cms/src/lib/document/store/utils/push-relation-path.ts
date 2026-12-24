@@ -33,7 +33,7 @@ const listPathColumns = (
     return []
   }
 
-  const [column, ...rest] = segments
+  const [column, ...deeperSegments] = segments
 
   if (column === undefined) {
     return omitIdsKeys(target, target.storeColumns.defaults)
@@ -41,7 +41,7 @@ const listPathColumns = (
 
   const allowed = omitIdsKeys(target, target.storeColumns.allowed)
 
-  if (rest.length || !allowed.includes(column)) {
+  if (deeperSegments.length || !allowed.includes(column)) {
     return []
   }
 

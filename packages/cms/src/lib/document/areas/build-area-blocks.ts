@@ -64,12 +64,12 @@ export const buildAreaBlocks = (
 
   return listAreaRowBlocks(registry, row).map((block) => {
     const blockAreas = buildBlockAreas(registry, rows, block, level + 1)
-    const built: DocumentBlock = { ...block, ...blockAreas }
+    const blockWithAreas: DocumentBlock = { ...block, ...blockAreas }
 
     if (!isAllowedInArea(area, block.mostra_block_type)) {
-      built.mostra_allowed = false
+      blockWithAreas.mostra_allowed = false
     }
 
-    return built
+    return blockWithAreas
   })
 }

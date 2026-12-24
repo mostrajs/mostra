@@ -13,7 +13,7 @@ import type { RowIds } from "../admin-shared/types/document-write"
  * no ids, so every row of it that came back is found.
  * @returns Per model, the ids to soft-delete again. A model with none is left out.
  */
-export const listRevivedRows = (
+export const listRevivedRowIds = (
   restored: Record<string, string[]>,
   live: RowIds
 ): RowIds => {

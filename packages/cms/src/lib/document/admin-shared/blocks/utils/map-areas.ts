@@ -8,7 +8,7 @@ import type { RegistryArea } from "../../../../area/admin-shared"
 import { findShapeBlock } from "./find-shape-block"
 
 /**
- * Rebuilds the given areas of a document or a block, each block mapped after its own areas.
+ * Rebuilds the given areas of a document or a block, each block mappedBlocks after its own areas.
  *
  * @param shape - Where the document has its blocks.
  * @param holder - The document or the block.
@@ -35,12 +35,12 @@ export const mapAreas = <Type extends ShapeBlock>(
       continue
     }
 
-    const mapped: unknown[] = []
+    const mappedBlocks: unknown[] = []
 
     for (const [index, block] of blocks.entries()) {
       // A body that breaks its shape may have anything here, which the schema reports.
       if (!isRecord(block)) {
-        mapped.push(block)
+        mappedBlocks.push(block)
         continue
       }
 
@@ -54,17 +54,17 @@ export const mapAreas = <Type extends ShapeBlock>(
         `${path}.`,
         mapBlock
       )
-      const result = mapBlock(
+      const mappedBlock = mapBlock(
         { ...block, ...blockAreas },
         { path, area, type, parent }
       )
 
-      if (result !== null) {
-        mapped.push(result)
+      if (mappedBlock !== null) {
+        mappedBlocks.push(mappedBlock)
       }
     }
 
-    mappedAreas[area.name] = mapped
+    mappedAreas[area.name] = mappedBlocks
   }
 
   return mappedAreas

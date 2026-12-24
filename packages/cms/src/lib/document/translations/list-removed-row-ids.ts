@@ -1,6 +1,6 @@
 import type { RegistryCollection } from "../../collection"
 import type { Registry } from "../../registry"
-import { listDocumentRows } from "./list-document-rows"
+import { listRowReferences } from "./list-row-references"
 
 /**
  * Lists the rows of a document that a write of its base values removed: its blocks at any depth it had
@@ -39,4 +39,4 @@ const listDocumentRowIds = (
   collection: RegistryCollection,
   document: Record<string, unknown>
 ): string[] =>
-  listDocumentRows(registry, collection, document).map(({ id }) => id)
+  listRowReferences(registry, collection, document).map(({ id }) => id)

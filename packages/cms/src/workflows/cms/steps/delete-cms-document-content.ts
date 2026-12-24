@@ -3,10 +3,10 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryCollection } from "../../../lib/collection"
 import {
   formatAreaBlockPath,
-  listLiveRows,
-  listRevivedRows,
+  listLiveRowIds,
+  listRevivedRowIds,
   type RowIds,
-  listModelIds,
+  listAllRowIds,
 } from "../../../lib/document"
 import { formatEntityName, formatGeneratedMethodName } from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
@@ -69,7 +69,7 @@ const listIdFields = (
  * holding them, so the compensation restores them; a first call that fails is thrown as it is.
  *
  * The compensation restores the deleted rows, then soft-deletes again what the restore brought back and
- * was not live before the delete, as `listRevivedRows` finds it, so a row deleted by an earlier save
+ * was not live before the delete, as `listRevivedRowIds` finds it, so a row deleted by an earlier save
  * stays deleted. Rows the config gives no way to read stay restored: those of a block type it no longer
  * has, and every area row and block of a collection it gives no areas.
  */
@@ -95,7 +95,7 @@ export const deleteCmsDocumentContentStep = createStep(
       .resolve(ContainerRegistrationKeys.QUERY)
       .graph({ entity, fields, filters: { id: input.id } })
     const [documentRow] = data
-    const live = listLiveRows(registry, collection, documentRow)
+    const live = listLiveRowIds(registry, collection, documentRow)
 
     for (const [index, { key, ids }] of input.delete.entries()) {
       try {
@@ -112,7 +112,7 @@ export const deleteCmsDocumentContentStep = createStep(
       }
     }
 
-    const liveIds = listModelIds(live)
+    const liveIds = listAllRowIds(live)
 
     return new StepResponse<string[], DeletedRows>(liveIds, {
       deleted: input.delete,
@@ -135,7 +135,7 @@ export const deleteCmsDocumentContentStep = createStep(
           ids
         )) ?? {}
 
-      for (const revived of listRevivedRows(restored, deletedRows.live)) {
+      for (const revived of listRevivedRowIds(restored, deletedRows.live)) {
         await contentService[
           formatGeneratedMethodName("softDelete", revived.key)
         ](revived.ids)

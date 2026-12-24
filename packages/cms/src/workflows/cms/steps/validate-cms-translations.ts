@@ -51,8 +51,8 @@ export const validateCmsTranslationsStep = createStep(
       registry,
       collection,
       document: input.document,
-      rows: input.rows,
-      translatable: translatableFields,
+      rowReferences: input.rows,
+      translatableFields,
       translations: input.translations,
       mode: input.mode,
     })

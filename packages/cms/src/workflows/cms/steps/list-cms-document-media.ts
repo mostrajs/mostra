@@ -3,7 +3,7 @@ import {
   buildReadPlacement,
   buildRelationPlacements,
   listMediaSlots,
-  type MediaRead,
+  type DocumentRead,
   type MediaRecords,
   type MediaSlot,
   type ReadPlacement,
@@ -44,17 +44,19 @@ const listRelatedDocuments = (value: unknown): Record<string, unknown>[] => {
  *
  * @param document - The document, with its areas and related documents under their names.
  * @param placement - Where the collection's documents have media.
- * @param relations - Where each relation's related documents have media, by the relation's name.
+ * @param relationPlacements - Where each relation's related documents have media, by the relation's name.
  * @returns The fields.
  */
 const listReadSlots = (
   document: Record<string, unknown>,
   placement: ReadPlacement,
-  relations: Record<string, ReadPlacement>
+  relationPlacements: Record<string, ReadPlacement>
 ): MediaSlot[] => {
   const slots = listMediaSlots(document, placement)
 
-  for (const [relation, relationPlacement] of Object.entries(relations)) {
+  for (const [relation, relationPlacement] of Object.entries(
+    relationPlacements
+  )) {
     for (const related of listRelatedDocuments(document[relation])) {
       slots.push(...listMediaSlots(related, relationPlacement))
     }
@@ -86,19 +88,19 @@ const pushSlotValues = (mediaValues: MediaValues, slot: MediaSlot): void => {
  *
  * @param documents - The documents, with their areas and related documents under their names.
  * @param placement - Where the collection's documents have media.
- * @param relations - Where each relation's related documents have media, by the relation's name.
+ * @param relationPlacements - Where each relation's related documents have media, by the relation's name.
  * @returns The values, by kind.
  */
 const listMediaValues = (
   documents: Record<string, unknown>[],
   placement: ReadPlacement,
-  relations: Record<string, ReadPlacement>
+  relationPlacements: Record<string, ReadPlacement>
 ): MediaValues => {
   const mediaValues = Object.fromEntries(
     MEDIA_STORES.map((store) => [store, new Set<string>()])
   ) as MediaValues
   const slots = documents.flatMap((document) =>
-    listReadSlots(document, placement, relations)
+    listReadSlots(document, placement, relationPlacements)
   )
 
   for (const slot of slots) {
@@ -152,13 +154,21 @@ export const listCmsDocumentMediaStep = createStep(
       input.collection
     )
     const placement = buildReadPlacement(registry, collection)
-    const relations = buildRelationPlacements(registry, collection)
-    const mediaValues = listMediaValues(input.documents, placement, relations)
+    const relationPlacements = buildRelationPlacements(registry, collection)
+    const mediaValues = listMediaValues(
+      input.documents,
+      placement,
+      relationPlacements
+    )
     const records = await listMediaRecords(
       () => cmsService.buildMediaProvider(container),
       mediaValues
     )
 
-    return new StepResponse<MediaRead>({ placement, records, relations })
+    return new StepResponse<DocumentRead>({
+      placement,
+      records,
+      relationPlacements,
+    })
   }
 )

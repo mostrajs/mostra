@@ -1423,23 +1423,25 @@ describe("buildDocumentSchema, on the checked names", () => {
       sections: "none",
     }
 
-    expect(findAreaErrors(document, { checked: ["title"] })).toEqual([])
+    expect(findAreaErrors(document, { checkedNames: ["title"] })).toEqual([])
     expect(
       listPaths(
-        findAreaErrors(document, { checked: ["title", "reading_time"] })
+        findAreaErrors(document, { checkedNames: ["title", "reading_time"] })
       )
     ).toEqual(["reading_time"])
     expect(
-      listPaths(findAreaErrors(document, { checked: ["notes", "sections"] }))
+      listPaths(
+        findAreaErrors(document, { checkedNames: ["notes", "sections"] })
+      )
     ).toEqual(["sections", "notes"])
   })
 
   it("takes a document without the other fields, and refuses an unknown key", () => {
-    expect(findAreaErrors({ title: "Soup" }, { checked: ["title"] })).toEqual(
-      []
-    )
     expect(
-      findAreaErrors({ title: "Soup", nope: 1 }, { checked: ["title"] })
+      findAreaErrors({ title: "Soup" }, { checkedNames: ["title"] })
+    ).toEqual([])
+    expect(
+      findAreaErrors({ title: "Soup", nope: 1 }, { checkedNames: ["title"] })
     ).toEqual([{ path: "nope", message: "Unknown field" }])
   })
 
@@ -1448,7 +1450,7 @@ describe("buildDocumentSchema, on the checked names", () => {
       listPaths(
         findAreaErrors(
           { sections: [{ mostra_block_type: "card_grid" }] },
-          { checked: ["sections"], mode: "publish" }
+          { checkedNames: ["sections"], mode: "publish" }
         )
       )
     ).toEqual(["sections.0.title"])
@@ -1525,9 +1527,9 @@ describe("buildDocumentSchema, on the checked names", () => {
   })
 
   it("checks nothing but the keys when no name is given", () => {
-    expect(findAreaErrors({ reading_time: "four" }, { checked: [] })).toEqual(
-      []
-    )
+    expect(
+      findAreaErrors({ reading_time: "four" }, { checkedNames: [] })
+    ).toEqual([])
   })
 
   describe("with a rule over several fields", () => {
@@ -1535,14 +1537,14 @@ describe("buildDocumentSchema, on the checked names", () => {
      * Validates a document by a rule whose one issue is at the notes.
      *
      * @param singleton - Whether the collection is a singleton.
-     * @param checked - The names to check.
+     * @param checkedNames - The names to check.
      * @returns The errors.
      */
-    const findRuleErrors = (singleton: boolean, checked: string[]) =>
+    const findRuleErrors = (singleton: boolean, checkedNames: string[]) =>
       findAreaErrors(
         { title: "Soup" },
         {
-          checked,
+          checkedNames,
           schemas: {
             fields: {},
             model: {

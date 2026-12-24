@@ -35,7 +35,7 @@ export const prepareCmsTranslationBatchStep = createStep(
       .getCollection(input.collection)
     const rowModels = buildRowModels(registry, collection, input.rows)
     const translationBatch = buildTranslationBatch({
-      rows: input.rows,
+      rowReferences: input.rows,
       rowModels,
       live: input.live,
       translations: input.translations,

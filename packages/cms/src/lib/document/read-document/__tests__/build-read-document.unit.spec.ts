@@ -3,13 +3,13 @@ import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { buildReadDocument } from "../build-read-document"
 import { buildReadPlacement } from "../build-read-placement"
 import { buildRelationPlacements } from "../build-relation-placements"
-import type { MediaRead } from "../../types/media-read"
+import type { DocumentRead } from "../../types/document-read"
 import { buildMediaFile } from "../../../__tests__/utils/build-media-file"
 import { buildRichText } from "../../../__tests__/utils/build-rich-text"
 
 const registry = prepareRegistry(buildTestConfig())
 
-const media: MediaRead = {
+const media: DocumentRead = {
   placement: buildReadPlacement(registry, registry.collections.post),
   records: {
     id: ["cover.jpg", "a.png", "image-text.jpg"].map(buildMediaFile),
@@ -60,9 +60,12 @@ describe("buildReadDocument", () => {
   })
 
   it("places the media records and the rich text documents of each related document", () => {
-    const withRelations: MediaRead = {
+    const withRelations: DocumentRead = {
       ...media,
-      relations: buildRelationPlacements(registry, registry.collections.post),
+      relationPlacements: buildRelationPlacements(
+        registry,
+        registry.collections.post
+      ),
     }
     const related = {
       id: "tpost_2",

@@ -24,7 +24,7 @@ export const listAreaBlocks = <Type extends ShapeBlock>(
   parent: Record<string, unknown> | null,
   prefix: string
 ): PlacedBlock<Type>[] => {
-  const placed: PlacedBlock<Type>[] = []
+  const placedBlocks: PlacedBlock<Type>[] = []
 
   for (const area of areas) {
     const blocks = holder[area.name]
@@ -42,11 +42,17 @@ export const listAreaBlocks = <Type extends ShapeBlock>(
       const path = `${prefix}${area.name}.${index}`
       const type = findShapeBlock(shape.blocks, block.mostra_block_type)
       const blockAreas = type?.areas ?? []
-      const nested = listAreaBlocks(shape, block, blockAreas, block, `${path}.`)
+      const nestedBlocks = listAreaBlocks(
+        shape,
+        block,
+        blockAreas,
+        block,
+        `${path}.`
+      )
 
-      placed.push({ block, path, area, type, parent }, ...nested)
+      placedBlocks.push({ block, path, area, type, parent }, ...nestedBlocks)
     }
   }
 
-  return placed
+  return placedBlocks
 }

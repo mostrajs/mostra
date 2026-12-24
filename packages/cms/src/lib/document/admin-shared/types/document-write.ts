@@ -26,7 +26,7 @@ export type DocumentWrite = {
 
 /** What a save submits: the document's own values, its authorship and the areas the body has. */
 export type DocumentSubmission = {
-  values: Record<string, unknown>
+  ownValues: Record<string, unknown>
   /** Set for a new document only, as an edit keeps the stored author. */
   mostra_created_by?: string
   /** Left out by a write that keeps the stored editor, as a publish does. */

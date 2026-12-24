@@ -18,7 +18,7 @@ import {
   type DocumentError,
   type DocumentSchemaMode,
   type SubmittedBlock,
-  type MediaRead,
+  type DocumentRead,
   type LiveRelatedIds,
 } from "../../../lib/document"
 import { isAllowedInArea } from "../../../lib/area"
@@ -63,7 +63,7 @@ export type ValidateCmsDocumentInput = {
    * The media records the submitted values name, as `list-cms-document-media` read them; a submitted value
    * without a record is refused. Left out, media values are not checked.
    */
-  media_read?: MediaRead
+  media_read?: DocumentRead
   /**
    * The live documents the submitted relationship fields name, as `list-cms-related-documents` read
    * them; an id that names none is refused. Left out, relationship values are not checked.
@@ -354,7 +354,7 @@ const findWriteErrors = (
     checkedDocument,
     {
       mode,
-      checked: names,
+      checkedNames: names,
       scopes: names && collection.validationScopes,
     }
   )

@@ -36,8 +36,8 @@ describe("findTranslationErrors", () => {
       registry: postRegistry,
       collection: postRegistry.collections.post,
       document,
-      rows,
-      translatable,
+      rowReferences: rows,
+      translatableFields: translatable,
       translations,
       mode,
     })

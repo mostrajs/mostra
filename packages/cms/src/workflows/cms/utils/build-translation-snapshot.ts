@@ -1,6 +1,6 @@
 import {
   type DocumentTranslations,
-  listChangedTranslations,
+  listChangedDraftFields,
 } from "../../../lib/document"
 import type { PrepareCmsVersionSnapshotOutput } from "../types/version-snapshot"
 
@@ -22,7 +22,7 @@ export const buildTranslationSnapshot = (
   return {
     snapshot,
     changed_fields: previous
-      ? listChangedTranslations(snapshot, previous as DocumentTranslations)
+      ? listChangedDraftFields(snapshot, previous as DocumentTranslations)
       : [],
   }
 }

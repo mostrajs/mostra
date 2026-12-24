@@ -21,7 +21,7 @@ import { pushRemovedBlockDeletes } from "./push-removed-block-deletes"
  * @param collection - The document's collection.
  * @param documentId - The document's id.
  * @param stored - The document as read before the save, or nothing for a new one.
- * @param submitted - Each area the body has, under its name.
+ * @param submittedAreas - Each area the body has, under its name.
  * @param write - The write to add the calls to.
  * @throws `UNEXPECTED_STATE` when the collection reaches no area model.
  */
@@ -30,10 +30,10 @@ export const pushDocumentAreasWrite = (
   collection: RegistryCollection,
   documentId: string,
   stored: Record<string, unknown> | undefined,
-  submitted: Record<string, SubmittedBlock[]>,
+  submittedAreas: Record<string, SubmittedBlock[]>,
   write: DocumentWrite
 ): void => {
-  const areas = collection.areas.filter(({ name }) => submitted[name])
+  const areas = collection.areas.filter(({ name }) => submittedAreas[name])
   const ownerColumn = collection.areaLink?.ownerColumn
 
   if (!areas.length) {
@@ -47,26 +47,26 @@ export const pushDocumentAreasWrite = (
     )
   }
 
-  const storedList = listStoredBlocks(registry, collection, stored)
+  const storedPlacedBlocks = listStoredBlocks(registry, collection, stored)
   const storedBlocks = new Map(
-    storedList.map((placed) => [placed.block.id as string, placed])
+    storedPlacedBlocks.map((placed) => [placed.block.id as string, placed])
   )
-  const context: AreasWrite = {
+  const areasWrite: AreasWrite = {
     registry,
     documentId,
     ownerColumn,
-    storedRows: listAreaRows(stored),
+    storedAreaRows: listAreaRows(stored),
     storedBlocks,
     write,
     blockCreates: [],
-    keptIds: new Set(),
-    replaced: new Set(),
+    keptBlockIds: new Set(),
+    replacedAreaKeys: new Set(),
   }
 
   for (const area of areas) {
-    pushAreaWrite(context, area, null, submitted[area.name])
+    pushAreaWrite(areasWrite, area, null, submittedAreas[area.name])
   }
 
-  write.create.push(...context.blockCreates)
-  pushRemovedBlockDeletes(context, storedList)
+  write.create.push(...areasWrite.blockCreates)
+  pushRemovedBlockDeletes(areasWrite, storedPlacedBlocks)
 }

@@ -63,7 +63,7 @@ export const prepareCmsWriteStep = createStep(
       collection,
       documentId,
       input.stored,
-      { ...submission, values: fieldValues }
+      { ...submission, ownValues: fieldValues }
     )
 
     return new StepResponse<DocumentWrite>(write)

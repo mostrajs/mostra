@@ -10,7 +10,7 @@ import { buildRuleValues } from "./build-rule-values"
  * @param z - The Zod instance of the caller.
  * @param rule - The rule.
  * @param fields - The model's fields.
- * @param values - The model's submitted values.
+ * @param fieldValues - The model's submitted values.
  * @param isSkipped - Tells by an issue's first path key whether the issue is left out.
  * @returns The issues that stay, empty when the values pass.
  */
@@ -18,10 +18,10 @@ export const findRuleIssues = (
   z: Zod,
   rule: ModelValidation,
   fields: AnyField[],
-  values: Record<string, unknown>,
+  fieldValues: Record<string, unknown>,
   isSkipped: (key: PropertyKey | undefined) => boolean
 ): zod.core.$ZodIssue[] => {
-  const ruleValues = buildRuleValues(z, rule, fields, values, isSkipped)
+  const ruleValues = buildRuleValues(z, rule, fields, fieldValues, isSkipped)
   const issues = rule.safeParse(ruleValues).error?.issues ?? []
 
   return issues.filter((issue) => !isSkipped(issue.path[0]))

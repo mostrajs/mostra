@@ -1,8 +1,8 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
-import { listDocumentRows } from "../list-document-rows"
+import { listRowReferences } from "../list-row-references"
 
-describe("listDocumentRows", () => {
+describe("listRowReferences", () => {
   const registry = prepareRegistry(buildTestConfig())
   const post = registry.collections.post
 
@@ -20,7 +20,7 @@ describe("listDocumentRows", () => {
       ],
     }
 
-    expect(listDocumentRows(registry, post, document)).toEqual([
+    expect(listRowReferences(registry, post, document)).toEqual([
       { id: "tpost_1", reference: "test_post" },
       { id: "tcgrid_1", reference: "test_card_grid" },
       { id: "tcard_1", reference: "test_card" },
@@ -29,7 +29,7 @@ describe("listDocumentRows", () => {
   })
 
   it("lists the document alone when it has no blocks", () => {
-    expect(listDocumentRows(registry, post, { id: "tpost_1" })).toEqual([
+    expect(listRowReferences(registry, post, { id: "tpost_1" })).toEqual([
       { id: "tpost_1", reference: "test_post" },
     ])
   })
@@ -40,7 +40,7 @@ describe("listDocumentRows", () => {
       sections: [{ id: "tgone_1", mostra_block_type: "gone" }],
     }
 
-    expect(listDocumentRows(registry, post, document)).toEqual([
+    expect(listRowReferences(registry, post, document)).toEqual([
       { id: "tpost_1", reference: "test_post" },
     ])
   })

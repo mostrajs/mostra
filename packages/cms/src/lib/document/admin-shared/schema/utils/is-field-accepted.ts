@@ -1,4 +1,4 @@
-import type { FieldRules, Zod } from "../../types/document-schema"
+import type { FieldCheckOptions, Zod } from "../../types/document-schema"
 import {
   type AnyField,
   isRefusedByColumn,
@@ -14,7 +14,7 @@ import { findFieldMessage } from "./find-field-message"
  * @param field - The field.
  * @param fields - The fields of the document or the block.
  * @param document - The submitted values.
- * @param rules - How the fields are checked.
+ * @param checkOptions - How the fields are checked.
  * @returns Whether the field is accepted.
  */
 export const isFieldAccepted = (
@@ -22,18 +22,21 @@ export const isFieldAccepted = (
   field: AnyField,
   fields: AnyField[],
   document: Record<string, unknown>,
-  rules: FieldRules
+  checkOptions: FieldCheckOptions
 ): boolean => {
   const { name } = field
   const value = document[name]
-  const isLeftOut = rules.partial && !(name in document)
+  const isLeftOut = checkOptions.partial && !(name in document)
 
-  if (isLeftOut || findFieldMessage(z, field, value, rules) === undefined) {
+  if (
+    isLeftOut ||
+    findFieldMessage(z, field, value, checkOptions) === undefined
+  ) {
     return true
   }
 
   return (
-    isInEmptyScope(rules.scopes ?? [], fields, name, document) &&
+    isInEmptyScope(checkOptions.scopes ?? [], fields, name, document) &&
     !isRefusedByColumn(field, value)
   )
 }

@@ -46,6 +46,7 @@ Content can be translated: the Store API answers a document in the request's loc
   - The step inputs `latest` and `published`, which hold a version, are `latest_version` and `published_version`: `latest` in `validateCmsBaseVersionStep`, `validateCmsPublishStep`, `validateCmsLocalePublishStep`, `validateCmsDiscardStep` and `prepareCmsDraftChangesStep`, `published` in `validateCmsDiscardStep`.
   - `taken` is `taken_values` in `prepareCmsDocumentInputStep` and `validateCmsDocumentStep`, `submitted` is `submitted_fields` and `media` is `media_read` in `validateCmsDocumentStep`, and `media` is `media_read` in `prepareCmsStoreDocumentsStep`.
   - `prepareCmsTranslationsStep` takes `submitted_translations`, which was `submitted`, and answers `start_translations`, which was `start`.
+  - The output of `listCmsDocumentMediaStep` holds the placement of each relation in `relationPlacements`, which was `relations`.
 
 **Fixes**
 - A save no longer moves a stored block into an area that does not allow it, when a new block of the same save has an area of that name.

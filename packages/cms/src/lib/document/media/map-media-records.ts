@@ -1,5 +1,5 @@
 import { mapDocumentBlocks } from "../admin-shared/blocks/map-document-blocks"
-import type { MediaRead } from "../types/media-read"
+import type { DocumentRead } from "../types/document-read"
 import { mapFieldRecords } from "./utils/map-field-records"
 
 /**
@@ -14,7 +14,7 @@ import { mapFieldRecords } from "./utils/map-field-records"
  */
 export const mapMediaRecords = (
   document: Record<string, unknown>,
-  { placement, records }: MediaRead
+  { placement, records }: DocumentRead
 ): Record<string, unknown> =>
   mapDocumentBlocks(
     placement,
