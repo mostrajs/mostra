@@ -25,7 +25,7 @@ export const pushRemovedBlockDeletes = (
 
   for (const { id, mostra_parent_id } of storedAreaRows) {
     if (mostra_parent_id !== null && removedIds.has(mostra_parent_id)) {
-      pushDeletedId(write.delete, registry.area!.key, id)
+      pushDeletedId(write.delete, registry.areaModel!.key, id)
     }
   }
 }

@@ -10,7 +10,7 @@ import { FieldRequired } from "../../../../shared/field/constants/field-required
  * @param schemas - The field's schemas.
  * @returns The word the projection carries, or `undefined` when the field may stay empty.
  */
-export const findRequired = ({
+export const findFieldRequired = ({
   save,
   publish,
 }: FieldSchemas): RegistryField["required"] => {

@@ -6,31 +6,33 @@ import { type CollectionConfig, buildConfigError } from "../../config"
  *
  * @param name - The field's name.
  * @param where - The config key naming it, for error messages.
- * @param columns - The model's scalar columns.
+ * @param scalarColumns - The model's scalar columns.
  * @param config - The collection's config, with its fields.
- * @param path - Where the config sits, for error messages.
+ * @param place - Where the config sits, for error messages.
  * @throws When the field cannot be shown.
  */
 export const validateTableField = (
   name: string,
   where: string,
-  columns: string[],
+  scalarColumns: string[],
   config: CollectionConfig,
-  path: string
+  place: string
 ): void => {
-  const field = config.fields?.[name]
+  const fieldConfig = config.fields?.[name]
 
-  if (!field) {
-    throw buildConfigError(`${path}: ${where} "${name}" is not a field`)
+  if (!fieldConfig) {
+    throw buildConfigError(`${place}: ${where} "${name}" is not a field`)
   }
 
-  if (!columns.includes(name)) {
-    throw buildConfigError(`${path}: ${where} "${name}" is not a scalar column`)
-  }
-
-  if (field.type === "richtext") {
+  if (!scalarColumns.includes(name)) {
     throw buildConfigError(
-      `${path}: ${where} "${name}" is a richtext field, whose document the table cannot show as text`
+      `${place}: ${where} "${name}" is not a scalar column`
+    )
+  }
+
+  if (fieldConfig.type === "richtext") {
+    throw buildConfigError(
+      `${place}: ${where} "${name}" is a richtext field, whose document the table cannot show as text`
     )
   }
 }

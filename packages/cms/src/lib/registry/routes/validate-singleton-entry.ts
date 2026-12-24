@@ -1,5 +1,5 @@
 import { type RouteEntryConfig, buildConfigError } from "../../config"
-import { LIST_KEYS } from "../constants/route-entry-keys"
+import { LIST_ENTRY_KEYS } from "../constants/list-entry-keys"
 
 /**
  * Checks a singleton's entry: it gives no list's key, as a singleton's sections keep their own columns
@@ -13,13 +13,13 @@ export const validateSingletonEntry = (
   entry: RouteEntryConfig,
   where: string
 ): void => {
-  const given = LIST_KEYS.filter(
+  const givenListKeys = LIST_ENTRY_KEYS.filter(
     (name) => (entry as Record<string, unknown>)[name] !== undefined
   )
 
-  if (given.length) {
+  if (givenListKeys.length) {
     throw buildConfigError(
-      `${where} is a singleton, whose sections keep their own columns and headings and which has no table: leave ${given.join(", ")} out`
+      `${where} is a singleton, whose sections keep their own columns and headings and which has no table: leave ${givenListKeys.join(", ")} out`
     )
   }
 }

@@ -1,6 +1,6 @@
 export * from "./admin-shared"
 export * from "./build-config-error"
-export * from "./constants/reserved-prefix"
+export * from "./constants/reserved-name-prefix"
 export * from "./define-config"
 export * from "./describe-text"
 export * from "./prepare-config-text"

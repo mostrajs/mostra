@@ -53,17 +53,19 @@ export const validateRelationshipTargets = (
       )
     }
 
-    const target = collections.find(({ slug }) => slug === field.relationTo)
+    const targetCollection = collections.find(
+      ({ slug }) => slug === field.relationTo
+    )
 
-    if (!target) {
+    if (!targetCollection) {
       throw buildConfigError(
         `${where}: "relationTo" "${field.relationTo}" is not a collection`
       )
     }
 
-    if (target.model.parse().name !== relation.target) {
+    if (targetCollection.model.parse().name !== relation.target) {
       throw buildConfigError(
-        `${where}: "relationTo" "${field.relationTo}" is registered for ${target.model.parse().name}, but the relation "${relation.name}" points at ${relation.target}`
+        `${where}: "relationTo" "${field.relationTo}" is registered for ${targetCollection.model.parse().name}, but the relation "${relation.name}" points at ${relation.target}`
       )
     }
   }

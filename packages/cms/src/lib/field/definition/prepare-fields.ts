@@ -1,6 +1,6 @@
 import { normalizeSlug } from "../../../shared/slug/normalize-slug"
 import { getFieldColumn } from "./utils/get-field-column"
-import { findRequired } from "../required/utils/find-required"
+import { findFieldRequired } from "../required/utils/find-field-required"
 import { prepareField } from "./prepare-field"
 import type { RegistryField } from "../admin-shared/types/field"
 import { validateDefaultValue } from "../default-value/validate-default-value"
@@ -33,7 +33,7 @@ type FieldsConfig = Pick<
  * @param config - The `fields` of its config.
  * @param cmsColumns - The columns the plugin owns on this model.
  * @param path - Where the config sits, for error messages.
- * @param defaults - What the config gives every field: the `linkPolicy` a `url` field falls back to, and
+ * @param fieldDefaults - What the config gives every field: the `linkPolicy` a `url` field falls back to, and
  * the features a `richtext` field takes when it sets none.
  * @param translationNs - The config's `admin.translationNs`, which a field's texts' `t` takes.
  * @returns The fields, per field the slug function of its config, and the schemas of each field and of
@@ -47,7 +47,7 @@ export const prepareFields = (
   config: FieldsConfig,
   cmsColumns: string[],
   path: string,
-  defaults: FieldDefaults,
+  fieldDefaults: FieldDefaults,
   translationNs: string | undefined
 ): PreparedFields => {
   const entries = Object.entries(config.fields ?? {})
@@ -57,34 +57,40 @@ export const prepareFields = (
   validateSlugFields(model, config, path)
   validateTextFields(config, path)
 
-  const fields = entries.map(([name, override]): RegistryField => {
+  const fields = entries.map(([name, fieldConfig]): RegistryField => {
     const column = getFieldColumn(model, name, path)
 
-    validateFieldColumn(column, name, override, managedColumns, path)
-    validateRelationshipField(model, name, override, path)
+    validateFieldColumn(column, name, fieldConfig, managedColumns, path)
+    validateRelationshipField(model, name, fieldConfig, path)
 
-    const field = prepareField(column, override, defaults, translationNs, path)
+    const field = prepareField(
+      column,
+      fieldConfig,
+      fieldDefaults,
+      translationNs,
+      path
+    )
 
     validateFieldSchema(
       field,
       "serverValidation",
-      override.serverValidation,
+      fieldConfig.serverValidation,
       path
     )
     validateFieldSchema(
       field,
       "serverPublishValidation",
-      override.serverPublishValidation,
+      fieldConfig.serverPublishValidation,
       path
     )
-    validateDefaultValue(column, override, field, path)
+    validateDefaultValue(column, fieldConfig, field, path)
 
-    const required = findRequired({
-      save: override.serverValidation,
-      publish: override.serverPublishValidation,
+    const required = findFieldRequired({
+      save: fieldConfig.serverValidation,
+      publish: fieldConfig.serverPublishValidation,
     })
 
-    validateRequiredField(column, override, required, path)
+    validateRequiredField(column, fieldConfig, required, path)
 
     return required ? { ...field, required } : field
   })
@@ -102,22 +108,22 @@ export const prepareFields = (
   return {
     fields,
     slugTransforms: Object.fromEntries(
-      entries.flatMap(([name, override]) =>
-        override.type === "slug"
-          ? [[name, override.serverTransform ?? normalizeSlug]]
+      entries.flatMap(([name, fieldConfig]) =>
+        fieldConfig.type === "slug"
+          ? [[name, fieldConfig.serverTransform ?? normalizeSlug]]
           : []
       )
     ),
     schemas: {
       fields: Object.fromEntries(
-        entries.flatMap(([name, override]) =>
-          override.serverValidation || override.serverPublishValidation
+        entries.flatMap(([name, fieldConfig]) =>
+          fieldConfig.serverValidation || fieldConfig.serverPublishValidation
             ? [
                 [
                   name,
                   {
-                    save: override.serverValidation,
-                    publish: override.serverPublishValidation,
+                    save: fieldConfig.serverValidation,
+                    publish: fieldConfig.serverPublishValidation,
                   },
                 ],
               ]

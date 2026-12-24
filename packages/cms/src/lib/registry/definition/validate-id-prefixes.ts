@@ -7,18 +7,18 @@ import type { RegistryCollection } from "../../collection"
  * Checks that every registered model has an id prefix, and that no two share one, since the write
  * generates ids by prefix.
  *
- * @param area - The area model, `undefined` for a config without one.
+ * @param areaModel - The area model, `undefined` for a config without one.
  * @param collections - The collections built so far.
  * @param blocks - The block types built so far.
  * @throws At the first model without a prefix, or with one another model uses.
  */
 export const validateIdPrefixes = (
-  area: RegistryAreaModel | undefined,
+  areaModel: RegistryAreaModel | undefined,
   collections: Record<string, RegistryCollection>,
   blocks: Record<string, RegistryBlock>
 ): void => {
   const models = [
-    ...(area ? [{ path: AREA_PATH, ...area }] : []),
+    ...(areaModel ? [{ path: AREA_PATH, ...areaModel }] : []),
     ...Object.values(collections).map(({ slug, key, idPrefix }) => ({
       path: formatContentTypePath("collection", slug),
       key,
@@ -33,15 +33,15 @@ export const validateIdPrefixes = (
   const pathByPrefix = new Map<string, string>()
 
   for (const { path, key, idPrefix } of models) {
-    const existing = pathByPrefix.get(idPrefix)
+    const existingPath = pathByPrefix.get(idPrefix)
 
     if (!idPrefix) {
       throw buildConfigError(`${path}: the id of ${key} needs a prefix`)
     }
 
-    if (existing) {
+    if (existingPath) {
       throw buildConfigError(
-        `${path}: id prefix "${idPrefix}" is already used by ${existing}`
+        `${path}: id prefix "${idPrefix}" is already used by ${existingPath}`
       )
     }
 

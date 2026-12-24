@@ -54,7 +54,7 @@ type RegistryCollectionPlace<TText = ClientText> = {
 export type CollectionRelation = {
   type: RelationType
   /** The slug of the collection it points at. */
-  target: string
+  collection: string
 }
 
 /** A collection the plugin writes through its module's service, placed in the Admin's routes. */
@@ -113,7 +113,7 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
   idsKeyRelations: Record<string, string>
   /**
    * Each relation of the model to a registered collection, by its name, from `buildCollectionRelations`:
-   * `{ tags: { type: "manyToMany", target: "tag" } }`. A relation to a block, an area or a model no
+   * `{ tags: { type: "manyToMany", collection: "tag" } }`. A relation to a block, an area or a model no
    * collection registers is left out.
    */
   relations: Record<string, CollectionRelation>

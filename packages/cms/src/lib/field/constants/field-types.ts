@@ -24,7 +24,7 @@ export const FIELD_TYPES: Record<
 }
 
 /** The field types that take a `defaultValue`. */
-export const DEFAULT_VALUE_TYPES: FieldConfig["type"][] = [
+export const DEFAULT_VALUE_FIELD_TYPES: FieldConfig["type"][] = [
   "text",
   "textarea",
   "number",
@@ -37,4 +37,4 @@ export const DEFAULT_VALUE_TYPES: FieldConfig["type"][] = [
 ]
 
 /** The field types that hold free text and take a recommended length and a placeholder source. */
-export const TEXT_TYPES: FieldConfig["type"][] = ["text", "textarea"]
+export const TEXT_FIELD_TYPES: FieldConfig["type"][] = ["text", "textarea"]

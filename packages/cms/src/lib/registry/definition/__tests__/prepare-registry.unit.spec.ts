@@ -2510,7 +2510,7 @@ describe("prepareRegistry, on blocks and areas", () => {
   it("finds the area model through the relations, and records each block type with its relation", () => {
     const registry = prepareRegistry(buildTestConfig())
 
-    expect(registry.area).toEqual({ key: "TestArea", idPrefix: "tarea" })
+    expect(registry.areaModel).toEqual({ key: "TestArea", idPrefix: "tarea" })
     expect(registry.blocks.card_grid).toMatchObject({
       key: "TestCardGrid",
       slug: "card_grid",
@@ -2578,7 +2578,7 @@ describe("prepareRegistry, on blocks and areas", () => {
     delete config.blocks
 
     expect(prepareRegistry(config)).toMatchObject({
-      area: undefined,
+      areaModel: undefined,
       blocks: {},
     })
   })
@@ -4475,17 +4475,17 @@ describe("prepareRegistry, on relationships", () => {
     const { collections } = prepareRegistry(buildTestConfig())
 
     expect(collections.post.relations).toEqual({
-      author: { type: "belongsTo", target: "post_author" },
-      related_post: { type: "belongsTo", target: "post" },
-      related_by: { type: "hasMany", target: "post" },
-      featured_in: { type: "hasMany", target: "site_settings" },
-      tags: { type: "manyToMany", target: "post_tag" },
+      author: { type: "belongsTo", collection: "post_author" },
+      related_post: { type: "belongsTo", collection: "post" },
+      related_by: { type: "hasMany", collection: "post" },
+      featured_in: { type: "hasMany", collection: "site_settings" },
+      tags: { type: "manyToMany", collection: "post_tag" },
     })
     expect(collections.post_tag.relations).toEqual({
-      posts: { type: "manyToMany", target: "post" },
+      posts: { type: "manyToMany", collection: "post" },
     })
     expect(collections.site_settings.relations).toEqual({
-      featured_post: { type: "belongsTo", target: "post" },
+      featured_post: { type: "belongsTo", collection: "post" },
     })
   })
 
@@ -4494,11 +4494,11 @@ describe("prepareRegistry, on relationships", () => {
     const withManyToMany = prepareRegistry(buildConfigWithManyToMany())
 
     expect(withRelation.collections.rel_target.relations).toEqual({
-      referred_by: { type: "hasMany", target: "rel_referrer" },
+      referred_by: { type: "hasMany", collection: "rel_referrer" },
     })
     expect(withManyToMany.collections.rel_target.relations).toEqual({
-      referred_by: { type: "hasMany", target: "rel_referrer" },
-      tagged_in: { type: "manyToMany", target: "rel_tagged" },
+      referred_by: { type: "hasMany", collection: "rel_referrer" },
+      tagged_in: { type: "manyToMany", collection: "rel_tagged" },
     })
   })
 

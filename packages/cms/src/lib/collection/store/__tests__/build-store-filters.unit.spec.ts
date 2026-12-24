@@ -35,14 +35,14 @@ const COLLECTION = {
     { ...buildField("title", "text"), store: undefined },
   ],
   idsKeyRelations: { tag_ids: "tags" },
-  relations: { tags: { type: "manyToMany" as const, target: "post_tag" } },
+  relations: { tags: { type: "manyToMany" as const, collection: "post_tag" } },
 }
 
 /** A tag with a filterable select, on the other side of the post's tags. */
 const TAG = {
   fields: [buildField("kind", "select")],
   idsKeyRelations: {},
-  relations: { posts: { type: "manyToMany" as const, target: "post" } },
+  relations: { posts: { type: "manyToMany" as const, collection: "post" } },
 }
 
 /** The collections a relation's object reaches. */

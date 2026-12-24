@@ -1,1 +1,1 @@
-export const SNAKE_CASE = /^[a-z][a-z0-9_]*$/
+export const CONTENT_TYPE_SLUG_FORMAT = /^[a-z][a-z0-9_]*$/

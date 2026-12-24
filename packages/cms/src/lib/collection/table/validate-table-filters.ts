@@ -3,7 +3,10 @@ import {
   type TableConfig,
   type CollectionConfig,
 } from "../../config"
-import { FILTER_FIELD_TYPES, TABLE_PARAMS } from "../constants/table-filters"
+import {
+  TABLE_FILTER_FIELD_TYPES,
+  TABLE_PARAMS,
+} from "../constants/table-filters"
 
 /**
  * Checks the fields a table lets an editor filter by: a list of `select` and `boolean` fields of the
@@ -11,14 +14,14 @@ import { FILTER_FIELD_TYPES, TABLE_PARAMS } from "../constants/table-filters"
  *
  * @param table - The table: the collection's `admin.table`, or a `table` entry's.
  * @param config - The collection's config, with its fields.
- * @param path - Where the config sits, for error messages.
+ * @param place - Where the config sits, for error messages.
  * @param where - The table's place in it.
  * @throws At the first filter that is no such field, or repeats.
  */
 export const validateTableFilters = (
   table: TableConfig,
   config: CollectionConfig,
-  path: string,
+  place: string,
   where: string
 ): void => {
   if (table.filters === undefined) {
@@ -27,27 +30,27 @@ export const validateTableFilters = (
 
   // A JS config can give anything here, which the types do not allow.
   if (!Array.isArray(table.filters)) {
-    throw buildConfigError(`${path}: ${where} filters needs a list of fields`)
+    throw buildConfigError(`${place}: ${where} filters needs a list of fields`)
   }
 
   table.filters.forEach((name, index) => {
-    const at = `${path}: ${where} filter [${index}]`
-    const field = config.fields?.[name]
+    const filterPlace = `${place}: ${where} filter [${index}]`
+    const fieldConfig = config.fields?.[name]
 
-    if (!field || !FILTER_FIELD_TYPES.includes(field.type)) {
+    if (!fieldConfig || !TABLE_FILTER_FIELD_TYPES.includes(fieldConfig.type)) {
       throw buildConfigError(
-        `${at} "${String(name)}" is no select or boolean field, which an editor filters by`
+        `${filterPlace} "${String(name)}" is no select or boolean field, which an editor filters by`
       )
     }
 
     if (TABLE_PARAMS.includes(name)) {
       throw buildConfigError(
-        `${at} "${name}" shares its name with a parameter of the table, ${TABLE_PARAMS.join(", ")}`
+        `${filterPlace} "${name}" shares its name with a parameter of the table, ${TABLE_PARAMS.join(", ")}`
       )
     }
 
     if (table.filters!.indexOf(name) !== index) {
-      throw buildConfigError(`${path}: ${where} filters "${name}" twice`)
+      throw buildConfigError(`${place}: ${where} filters "${name}" twice`)
     }
   })
 }

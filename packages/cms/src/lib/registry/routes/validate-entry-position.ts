@@ -12,9 +12,10 @@ export const validateEntryPosition = (
   position: string,
   where: string
 ): void => {
-  const isColumn = Object.values<string>(ColumnPosition).includes(position)
+  const isKnownPosition =
+    Object.values<string>(ColumnPosition).includes(position)
 
-  if (!isColumn) {
+  if (!isKnownPosition) {
     throw buildConfigError(`${where} "position" must be main or side`)
   }
 }

@@ -16,8 +16,8 @@ import { prepareFieldOptions } from "./prepare-field-options"
  * Describes a column as a field, its texts prepared.
  *
  * @param column - The column.
- * @param override - The field's config.
- * @param defaults - What the config gives every field.
+ * @param fieldConfig - The field's config.
+ * @param fieldDefaults - What the config gives every field.
  * @param translationNs - The config's `admin.translationNs`.
  * @param path - Where the config sits, for error messages.
  * @returns The field.
@@ -26,88 +26,92 @@ import { prepareFieldOptions } from "./prepare-field-options"
  */
 export const prepareField = (
   column: ModelColumn,
-  override: FieldConfig,
-  defaults: FieldDefaults,
+  fieldConfig: FieldConfig,
+  fieldDefaults: FieldDefaults,
   translationNs: string | undefined,
   path: string
 ): RegistryField => ({
   name: column.name,
-  kind: FIELD_TYPES[override.type].kind,
+  kind: FIELD_TYPES[fieldConfig.type].kind,
   label: prepareConfigText(
-    override.label,
+    fieldConfig.label,
     translationNs,
     `${path}: field "${column.name}" label`
   ),
-  ...(override.store && { store: override.store }),
+  ...(fieldConfig.store && { store: fieldConfig.store }),
   description:
-    override.admin?.description === undefined
+    fieldConfig.admin?.description === undefined
       ? undefined
       : prepareConfigText(
-          override.admin.description,
+          fieldConfig.admin.description,
           translationNs,
           `${path}: field "${column.name}" description`
         ),
   searchable: column.searchable,
   translatable: column.translatable,
   nullable: column.nullable,
-  ...("defaultValue" in override && { defaultValue: override.defaultValue }),
-  multiline: override.type === "textarea",
-  ...((override.type === "text" || override.type === "textarea") && {
-    recommendedLength: override.admin?.recommendedLength,
-    placeholderFrom: override.admin?.placeholderFrom,
+  ...("defaultValue" in fieldConfig && {
+    defaultValue: fieldConfig.defaultValue,
+  }),
+  multiline: fieldConfig.type === "textarea",
+  ...((fieldConfig.type === "text" || fieldConfig.type === "textarea") && {
+    recommendedLength: fieldConfig.admin?.recommendedLength,
+    placeholderFrom: fieldConfig.admin?.placeholderFrom,
   }),
   options:
-    override.type === "select" || override.type === "combobox"
+    fieldConfig.type === "select" || fieldConfig.type === "combobox"
       ? prepareFieldOptions(
-          override.options,
+          fieldConfig.options,
           translationNs,
           `${path}: field "${column.name}"`
         )
-      : override.type === "relationship"
-        ? override.options
+      : fieldConfig.type === "relationship"
+        ? fieldConfig.options
         : undefined,
-  ...((override.type === "select" || override.type === "combobox") && {
-    clearable: override.admin?.clearable ?? column.nullable,
+  ...((fieldConfig.type === "select" || fieldConfig.type === "combobox") && {
+    clearable: fieldConfig.admin?.clearable ?? column.nullable,
   }),
-  ...(override.type === "relationship" && {
-    relationTo: override.relationTo,
+  ...(fieldConfig.type === "relationship" && {
+    relationTo: fieldConfig.relationTo,
     // A `manyToMany`'s key of ids is the one array column a relationship takes.
     multiple: column.dataType === "array",
   }),
-  from: override.type === "slug" ? override.from : undefined,
+  from: fieldConfig.type === "slug" ? fieldConfig.from : undefined,
   transformSource:
-    override.type === "slug"
-      ? override.serverTransform
+    fieldConfig.type === "slug"
+      ? fieldConfig.serverTransform
         ? "custom"
         : "default"
       : undefined,
   lockOnEdit:
-    override.type === "slug" ? override.admin?.lockOnEdit !== false : undefined,
-  ...(override.type === "media" && {
-    stores: override.stores,
-    mimeTypes: override.admin?.mimeTypes ?? DEFAULT_MEDIA_MIME_TYPES,
-    multiple: Boolean(override.multiple),
-    max: override.max,
+    fieldConfig.type === "slug"
+      ? fieldConfig.admin?.lockOnEdit !== false
+      : undefined,
+  ...(fieldConfig.type === "media" && {
+    stores: fieldConfig.stores,
+    mimeTypes: fieldConfig.admin?.mimeTypes ?? DEFAULT_MEDIA_MIME_TYPES,
+    multiple: Boolean(fieldConfig.multiple),
+    max: fieldConfig.max,
   }),
-  ...(override.type === "combobox" && {
-    multiple: Boolean(override.multiple),
-    max: override.max,
+  ...(fieldConfig.type === "combobox" && {
+    multiple: Boolean(fieldConfig.multiple),
+    max: fieldConfig.max,
   }),
-  ...(override.type === "url" && {
+  ...(fieldConfig.type === "url" && {
     linkPolicy: prepareLinkPolicy(
-      override.linkPolicy,
-      defaults.linkPolicy,
+      fieldConfig.linkPolicy,
+      fieldDefaults.linkPolicy,
       `${path}: field "${column.name}"`
     ),
   }),
-  ...(override.type === "richtext" && {
+  ...(fieldConfig.type === "richtext" && {
     features: prepareRichTextFeatures(
-      override.features,
+      fieldConfig.features,
       {
         defaultFeatures: DEFAULT_FEATURES,
-        rootFeatures: defaults.richTextFeatures,
+        rootFeatures: fieldDefaults.richTextFeatures,
       },
-      defaults.richTextFeatures,
+      fieldDefaults.richTextFeatures,
       `${path}: field "${column.name}"`
     ),
   }),

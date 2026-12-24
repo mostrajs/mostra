@@ -13,13 +13,13 @@ import { pushRouteLevel } from "./push-route-level"
  * @returns The routes, in the tree's order, parents before their children.
  * @throws At the first route that does not fit.
  */
-export const prepareRouteNodes = (
+export const preparePlacedRoutes = (
   routes: unknown,
   collections: Record<string, PreparedCollection>
 ): PlacedRoute[] => {
-  const walk: RouteWalk = { collections, placed: [], bySlug: {} }
+  const walk: RouteWalk = { collections, placedRoutes: [], bySlug: {} }
 
   pushRouteLevel(routes, undefined, walk)
 
-  return walk.placed
+  return walk.placedRoutes
 }

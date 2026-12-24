@@ -7,17 +7,17 @@ import type { AnyField } from "../admin-shared/types/field"
  * sent stays, `null` included.
  *
  * @param fields - The model's fields.
- * @param values - The submitted values, which may hold more than the fields.
+ * @param documentValues - The submitted values, which may hold more than the fields.
  * @returns The values with every field.
  */
 export const addFieldDefaults = (
   fields: AnyField[],
-  values: Record<string, unknown>
+  documentValues: Record<string, unknown>
 ): Record<string, unknown> => ({
-  ...values,
+  ...documentValues,
   ...Object.fromEntries(
     fields
-      .filter(({ name }) => values[name] === undefined)
+      .filter(({ name }) => documentValues[name] === undefined)
       .map((field) => [field.name, findDefaultValue(field) ?? null])
   ),
 })

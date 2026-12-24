@@ -9,20 +9,20 @@ import { validateTableFilters } from "./validate-table-filters"
  * filters name fields an editor filters by.
  *
  * @param table - The table: the collection's `admin.table`, or a `table` entry's.
- * @param columns - The model's scalar columns.
+ * @param scalarColumns - The model's scalar columns.
  * @param config - The collection's config, with its fields.
- * @param path - Where the config sits, for error messages.
+ * @param place - Where the config sits, for error messages.
  * @param where - The table's place in it.
  * @throws At the first part of the table that does not fit.
  */
 export const validateTable = (
   table: TableConfig,
-  columns: string[],
+  scalarColumns: string[],
   config: CollectionConfig,
-  path: string,
+  place: string,
   where: string
 ): void => {
-  validateColumnList(table, columns, config, path, where)
-  validateSortAndPageSize(table, path, where)
-  validateTableFilters(table, config, path, where)
+  validateColumnList(table, scalarColumns, config, place, where)
+  validateSortAndPageSize(table, place, where)
+  validateTableFilters(table, config, place, where)
 }

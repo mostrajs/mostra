@@ -3,7 +3,7 @@ import {
   isPositiveWholeNumber,
   type ContentTypeConfig,
 } from "../../config"
-import { TEXT_TYPES } from "../constants/field-types"
+import { TEXT_FIELD_TYPES } from "../constants/field-types"
 
 /**
  * Checks the hints of every text field: `recommendedLength` a positive whole number, and
@@ -19,12 +19,12 @@ export const validateTextFields = (
 ): void => {
   const fields = config.fields ?? {}
 
-  for (const [name, override] of Object.entries(fields)) {
-    if (override.type !== "text" && override.type !== "textarea") {
+  for (const [name, fieldConfig] of Object.entries(fields)) {
+    if (fieldConfig.type !== "text" && fieldConfig.type !== "textarea") {
       continue
     }
 
-    const { recommendedLength, placeholderFrom } = override.admin ?? {}
+    const { recommendedLength, placeholderFrom } = fieldConfig.admin ?? {}
 
     if (
       recommendedLength !== undefined &&
@@ -38,7 +38,7 @@ export const validateTextFields = (
     if (
       placeholderFrom !== undefined &&
       (placeholderFrom === name ||
-        !TEXT_TYPES.includes(fields[placeholderFrom]?.type))
+        !TEXT_FIELD_TYPES.includes(fields[placeholderFrom]?.type))
     ) {
       throw buildConfigError(
         `${path}: field "${name}" takes its placeholder from "${placeholderFrom}", which is not another text field`

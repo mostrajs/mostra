@@ -59,13 +59,13 @@ export const buildValueSchema = (
     case "url":
       return buildTextSchema(z, { multiline: false }).superRefine(
         (url, context) => {
-          const result = validateUrl(
+          const urlVerdict = validateUrl(
             url,
             field.linkPolicy ?? DEFAULT_LINK_POLICY
           )
 
-          if (result !== true) {
-            context.addIssue({ code: "custom", message: result })
+          if (urlVerdict !== true) {
+            context.addIssue({ code: "custom", message: urlVerdict })
           }
         }
       )

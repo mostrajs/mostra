@@ -6,15 +6,15 @@ import type { ContentTypeFields } from "../types/content-type-fields"
  * of the base language is never saved as a translation, and the base language never gets a second
  * stream of versions.
  *
- * @param models - Each collection's and block's fields.
+ * @param contentTypeFields - Each collection's and block's fields.
  * @param defaultLocale - The registry's base language, `null` when the config names none.
  * @throws When a field is translatable and the config names no base language.
  */
 export const validateTranslatableFields = (
-  models: Pick<ContentTypeFields, "fields">[],
+  contentTypeFields: Pick<ContentTypeFields, "fields">[],
   defaultLocale: string | null
 ): void => {
-  if (defaultLocale || !hasTranslatableField(models)) {
+  if (defaultLocale || !hasTranslatableField(contentTypeFields)) {
     return
   }
 
@@ -26,12 +26,12 @@ export const validateTranslatableFields = (
 /**
  * Tells whether a field of a collection or a block is on a `.translatable()` column.
  *
- * @param models - Each collection's and block's fields.
+ * @param contentTypeFields - Each collection's and block's fields.
  * @returns Whether one of the fields is translatable.
  */
 const hasTranslatableField = (
-  models: Pick<ContentTypeFields, "fields">[]
+  contentTypeFields: Pick<ContentTypeFields, "fields">[]
 ): boolean =>
-  models
+  contentTypeFields
     .flatMap(({ fields }) => fields)
     .some(({ translatable }) => translatable)

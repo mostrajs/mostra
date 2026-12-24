@@ -5,7 +5,7 @@ import {
 } from "../../config"
 import type { RouteWalk } from "../types/route-walk"
 import { validateContentTypeSlug } from "../slug/validate-content-type-slug"
-import { validateRouteEntries } from "./validate-route-entries"
+import { normalizeRouteEntries } from "./normalize-route-entries"
 
 /**
  * Checks one route: a snake_case slug no other route has, and collections that are registered and on
@@ -20,7 +20,7 @@ import { validateRouteEntries } from "./validate-route-entries"
 export const validateRoute = (
   route: Route,
   where: string,
-  { collections, placed, bySlug }: RouteWalk
+  { collections, placedRoutes, bySlug }: RouteWalk
 ): RouteEntryConfig[] => {
   const slug = (route as Partial<Route> | null)?.slug
 
@@ -31,25 +31,28 @@ export const validateRoute = (
 
   validateContentTypeSlug(slug, bySlug, `${where}: route "${slug}"`)
 
-  const entries = validateRouteEntries(route, `${where}: route "${slug}"`)
-  const taken = placed.flatMap((entry) =>
-    entry.entries.map(({ collection }) => collection)
+  const entries = normalizeRouteEntries(route, `${where}: route "${slug}"`)
+  const routedSlugs = placedRoutes.flatMap((placedRoute) =>
+    placedRoute.entries.map(({ collection }) => collection)
   )
 
-  entries.forEach(({ collection: name }, index) => {
-    const collection = typeof name === "string" ? collections[name] : undefined
+  entries.forEach(({ collection: collectionSlug }, index) => {
+    const collection =
+      typeof collectionSlug === "string"
+        ? collections[collectionSlug]
+        : undefined
 
     if (!collection) {
       throw buildConfigError(
-        `${where}: route "${slug}" "collection" "${String(name)}" is not a collection`
+        `${where}: route "${slug}" "collection" "${String(collectionSlug)}" is not a collection`
       )
     }
 
-    const onRoute = entries
+    const isRepeatedOnRoute = entries
       .slice(0, index)
       .some((entry) => entry.collection === collection.slug)
 
-    if (onRoute || taken.includes(collection.slug)) {
+    if (isRepeatedOnRoute || routedSlugs.includes(collection.slug)) {
       throw buildConfigError(
         `${where}: "${collection.slug}" is on two routes; its documents have one address`
       )

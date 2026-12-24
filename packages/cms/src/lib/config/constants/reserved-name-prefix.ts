@@ -4,4 +4,4 @@
  * to a document or a block, as `mostra_block_type`. A project's own names cannot take it, so a name a
  * package adds later never meets one of theirs.
  */
-export const RESERVED_PREFIX = "mostra_"
+export const RESERVED_NAME_PREFIX = "mostra_"

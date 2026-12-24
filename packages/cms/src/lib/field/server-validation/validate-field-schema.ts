@@ -32,14 +32,14 @@ export const validateFieldSchema = (
     throw buildConfigError(`${where} has a "${key}" that is not a Zod schema`)
   }
 
-  const types = listSchemaTypes(field)
-  const type = findSchemaValueType(describeInputJsonSchema(schema))
+  const allowedTypes = listSchemaTypes(field)
+  const schemaType = findSchemaValueType(describeInputJsonSchema(schema))
 
-  if (typeof type !== "string" || !types.includes(type)) {
-    const article = /^[aeiou]/.test(types[0]) ? "an" : "a"
+  if (typeof schemaType !== "string" || !allowedTypes.includes(schemaType)) {
+    const article = /^[aeiou]/.test(allowedTypes[0]) ? "an" : "a"
 
     throw buildConfigError(
-      `${where} is a ${field.kind} field, so its "${key}" must describe ${article} ${types[0]}`
+      `${where} is a ${field.kind} field, so its "${key}" must describe ${article} ${allowedTypes[0]}`
     )
   }
 }

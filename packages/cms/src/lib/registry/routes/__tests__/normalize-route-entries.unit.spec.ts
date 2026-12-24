@@ -1,5 +1,5 @@
 import type { Route } from "../../../config"
-import { validateRouteEntries } from "../validate-route-entries"
+import { normalizeRouteEntries } from "../normalize-route-entries"
 
 const WHERE = 'admin "routes": route "content"'
 
@@ -12,10 +12,10 @@ const WHERE = 'admin "routes": route "content"'
 const buildRoute = (collections: unknown): Route =>
   ({ slug: "content", collections }) as Route
 
-describe("validateRouteEntries", () => {
+describe("normalizeRouteEntries", () => {
   it("returns each entry as an object, a slug as its collection", () => {
     expect(
-      validateRouteEntries(
+      normalizeRouteEntries(
         buildRoute(["post", { collection: "link", key: "links" }]),
         WHERE
       )
@@ -26,7 +26,7 @@ describe("validateRouteEntries", () => {
     "rejects the collections %p, which are no list of one at least",
     (collections) => {
       expect(() =>
-        validateRouteEntries(buildRoute(collections), WHERE)
+        normalizeRouteEntries(buildRoute(collections), WHERE)
       ).toThrow(
         `${WHERE} "collections" must be a list of one collection at least`
       )

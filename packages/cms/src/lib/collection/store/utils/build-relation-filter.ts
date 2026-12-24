@@ -20,7 +20,7 @@ const ID_EXISTS = z.object({
  * is a plain object, so an unknown key inside it is dropped, as Medusa's product list drops one in
  * `variants`.
  *
- * @param fields - The target's fields a relation's filter takes, from `listRelationFilters`.
+ * @param fields - The target's fields a relation's filter takes, from `listRelationFilterFields`.
  * @returns The schema.
  */
 export const buildRelationFilter = (fields: RegistryField[]) =>

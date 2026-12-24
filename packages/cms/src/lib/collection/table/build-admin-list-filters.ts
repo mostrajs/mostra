@@ -1,6 +1,6 @@
 import { z } from "@medusajs/framework/zod"
 import type { RegistryField } from "../../field"
-import { ADMIN_FILTER_KINDS } from "../constants/table-filters"
+import { ADMIN_LIST_FILTER_KINDS } from "../constants/table-filters"
 import { buildFieldFilter } from "../utils/build-field-filter"
 
 /**
@@ -11,7 +11,8 @@ import { buildFieldFilter } from "../utils/build-field-filter"
  * @returns Whether the list takes a filter of the field.
  */
 const isAdminListFilter = ({ kind, multiple }: RegistryField): boolean =>
-  ADMIN_FILTER_KINDS.includes(kind) && !(kind === "relationship" && multiple)
+  ADMIN_LIST_FILTER_KINDS.includes(kind) &&
+  !(kind === "relationship" && multiple)
 
 /**
  * Builds the schema of the Admin list's `filters`: a key per `select`, `boolean` and `belongsTo`

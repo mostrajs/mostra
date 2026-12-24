@@ -23,7 +23,7 @@ export const addAreaRow = (
     return storedRow.id
   }
 
-  const { key, idPrefix } = registry.area!
+  const { key, idPrefix } = registry.areaModel!
   const id = generateEntityId(undefined, idPrefix)
 
   pushRow(write.create, key, {

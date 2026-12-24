@@ -7,23 +7,23 @@ import type { ModelColumn } from "../../../model"
  * switch, as the model's own never reaches it. The default of any other column is the model's.
  *
  * @param column - The column.
- * @param field - The config of the column's field, or nothing for a column the config does not list.
+ * @param fieldConfig - The config of the column's field, or nothing for a column the config does not list.
  * @returns Whether a document cannot be created without the value.
  */
 export const isRequiredByModel = (
   column: ModelColumn,
-  field?: FieldConfig
+  fieldConfig?: FieldConfig
 ): boolean => {
   if (column.nullable) {
     return false
   }
 
-  if (!field) {
+  if (!fieldConfig) {
     return !column.hasDefault
   }
 
   return (
-    field.type !== "boolean" &&
-    !("defaultValue" in field && field.defaultValue !== undefined)
+    fieldConfig.type !== "boolean" &&
+    !("defaultValue" in fieldConfig && fieldConfig.defaultValue !== undefined)
   )
 }

@@ -12,33 +12,33 @@ import type { OptionsFieldConfig } from "../types/field-config"
  * pages.
  *
  * @param column - The field's column.
- * @param override - The field's config.
+ * @param fieldConfig - The field's config.
  * @param name - The field's name.
  * @param path - Where the config sits, for error messages.
  * @throws At the first problem of its options, or at a field that cannot be emptied.
  */
 export const validateFieldOptions = (
   column: ModelColumn,
-  override: OptionsFieldConfig,
+  fieldConfig: OptionsFieldConfig,
   name: string,
   path: string
 ): void => {
-  const { options } = override
-  const isMultiple = override.type === "combobox" && override.multiple
+  const { options } = fieldConfig
+  const isMultiple = fieldConfig.type === "combobox" && fieldConfig.multiple
 
-  if (override.admin?.clearable && !isMultiple && !column.nullable) {
+  if (fieldConfig.admin?.clearable && !isMultiple && !column.nullable) {
     throw buildConfigError(
-      `${path}: ${override.type} "${name}" takes admin.clearable only on a nullable column`
+      `${path}: ${fieldConfig.type} "${name}" takes admin.clearable only on a nullable column`
     )
   }
 
   if (!isOptionsHookSource(options)) {
-    validateListedOptions(column, { ...override, options }, name, path)
+    validateListedOptions(column, { ...fieldConfig, options }, name, path)
 
     return
   }
 
-  if (override.type !== "combobox") {
+  if (fieldConfig.type !== "combobox") {
     throw buildConfigError(
       `${path}: select "${name}" lists its options; options from a hook need type "combobox"`
     )

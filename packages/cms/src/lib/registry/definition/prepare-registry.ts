@@ -28,50 +28,60 @@ import { validateTranslatableFields } from "./validate-translatable-fields"
  */
 export const prepareRegistry = (config: Config): Registry => {
   const areaEntity = findAreaModel(config)
-  const areaModel = areaEntity ? prepareAreaModel(areaEntity) : undefined
+  const preparedAreaModel = areaEntity
+    ? prepareAreaModel(areaEntity)
+    : undefined
   const context = prepareConfigContext(config)
-  const described: Record<string, Omit<PreparedCollection, "storeQuery">> = {}
+  const describedCollections: Record<
+    string,
+    Omit<PreparedCollection, "storeQuery">
+  > = {}
   const blocks: Record<string, RegistryBlock> = {}
 
   // Without an area model the config has no blocks: a block would have pointed at one.
-  if (areaModel) {
-    for (const entry of context.blocks) {
+  if (preparedAreaModel) {
+    for (const blockConfig of context.blocks) {
       validateContentTypeSlug(
-        entry.slug,
+        blockConfig.slug,
         blocks,
-        formatContentTypePath("block", entry.slug)
+        formatContentTypePath("block", blockConfig.slug)
       )
 
-      blocks[entry.slug] = prepareBlock(entry, areaModel.description, context)
+      blocks[blockConfig.slug] = prepareBlock(
+        blockConfig,
+        preparedAreaModel.description,
+        context
+      )
     }
   }
 
-  for (const entry of config.collections) {
+  for (const collectionConfig of config.collections) {
     validateContentTypeSlug(
-      entry.slug,
-      described,
-      formatContentTypePath("collection", entry.slug)
+      collectionConfig.slug,
+      describedCollections,
+      formatContentTypePath("collection", collectionConfig.slug)
     )
 
-    described[entry.slug] = prepareCollection(
-      entry,
-      areaModel?.description,
+    describedCollections[collectionConfig.slug] = prepareCollection(
+      collectionConfig,
+      preparedAreaModel?.description,
       context
     )
   }
 
-  const prepared = prepareStoreQueries(described, config.collections, {
-    blocks,
-    maxDepth: context.maxDepth,
-  })
+  const preparedCollections = prepareStoreQueries(
+    describedCollections,
+    config.collections,
+    { blocks, maxDepth: context.maxDepth }
+  )
 
   const { collections, routes } = prepareRoutes(
     config,
-    prepared,
+    preparedCollections,
     context.translationNs
   )
 
-  validateIdPrefixes(areaModel?.area, collections, blocks)
+  validateIdPrefixes(preparedAreaModel?.area, collections, blocks)
   validateTableNames(config)
 
   const media = prepareMedia(config.media)
@@ -82,7 +92,7 @@ export const prepareRegistry = (config: Config): Registry => {
 
   return Object.freeze({
     module: config.module,
-    area: areaModel?.area,
+    areaModel: preparedAreaModel?.area,
     collections,
     routes,
     blocks,

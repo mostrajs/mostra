@@ -13,7 +13,9 @@ const hasRelationTo = (
   collection: Pick<RegistryCollection, "relations">,
   slug: string
 ): boolean =>
-  Object.values(collection.relations).some(({ target }) => target === slug)
+  Object.values(collection.relations).some(
+    (relation) => relation.collection === slug
+  )
 
 /**
  * Lists the cache tag of each collection with a relation to a collection, from the collections' relation

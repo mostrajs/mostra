@@ -4,7 +4,7 @@ import type { CollectionRelation } from "../admin-shared/types/collection"
 
 /**
  * Builds the map of a collection's relations to the registered collections, by the relation's name, e.g.
- * `{ tags: { type: "manyToMany", target: "tag" } }`. A relation's target is the collection that registers
+ * `{ tags: { type: "manyToMany", collection: "tag" } }`. A relation's target is the collection that registers
  * the model it points at. A relation to a model no collection registers, such as a block's or the area
  * model, is left out.
  *
@@ -19,12 +19,12 @@ export const buildCollectionRelations = (
   const relations: Record<string, CollectionRelation> = {}
 
   for (const { name, type, target } of model.relations) {
-    const collection = collections.find(
-      (entry) => entry.model.parse().name === target
+    const targetCollection = collections.find(
+      (collectionConfig) => collectionConfig.model.parse().name === target
     )
 
-    if (collection) {
-      relations[name] = { type, target: collection.slug }
+    if (targetCollection) {
+      relations[name] = { type, collection: targetCollection.slug }
     }
   }
 

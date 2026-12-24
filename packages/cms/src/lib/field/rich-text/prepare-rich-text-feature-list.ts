@@ -15,12 +15,14 @@ export const prepareRichTextFeatureList = (
   features: unknown,
   path: string
 ): readonly ResolvedRichTextFeature[] => {
-  const resolved = validateFeatureList(features, path).map((feature) =>
+  const resolvedFeatures = validateFeatureList(features, path).map((feature) =>
     prepareRichTextFeature(feature, path)
   )
 
-  return resolved.filter(
+  return resolvedFeatures.filter(
     (feature, index) =>
-      !resolved.slice(index + 1).some((later) => later.key === feature.key)
+      !resolvedFeatures
+        .slice(index + 1)
+        .some((later) => later.key === feature.key)
   )
 }

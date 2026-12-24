@@ -78,7 +78,7 @@ export const buildStoreSelection = (
         registry,
         selection.relations,
         segments[0],
-        relation.target,
+        relation.collection,
         segments.slice(1)
       )
     } else if (segments.length === 1 && allowedColumns.has(segments[0])) {

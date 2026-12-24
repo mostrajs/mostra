@@ -40,7 +40,7 @@ export const pushDocumentAreasWrite = (
     return
   }
 
-  if (!registry.area || !ownerColumn) {
+  if (!registry.areaModel || !ownerColumn) {
     throw new MedusaError(
       MedusaError.Types.UNEXPECTED_STATE,
       `Collection "${collection.slug}" has areas but no area model`

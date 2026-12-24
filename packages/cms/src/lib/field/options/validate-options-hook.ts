@@ -1,6 +1,6 @@
 import { buildConfigError, type OptionsHookSource } from "../../config"
 import type { ModelColumn } from "../../model"
-import { PLUGIN_NAME_PREFIX } from "../admin-shared/constants/built-in-options-hooks"
+import { ADMIN_REGISTRATION_PREFIX } from "../admin-shared/constants/admin-registration-prefix"
 import { validateBuiltInHook } from "./validate-built-in-hook"
 
 /**
@@ -32,7 +32,7 @@ export const validateOptionsHook = (
     throw buildConfigError(`${where} needs a hook name`)
   }
 
-  if (source.hook.startsWith(PLUGIN_NAME_PREFIX)) {
+  if (source.hook.startsWith(ADMIN_REGISTRATION_PREFIX)) {
     validateBuiltInHook(source.hook, field.type, where)
   }
 

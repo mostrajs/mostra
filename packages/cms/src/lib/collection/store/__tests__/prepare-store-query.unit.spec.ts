@@ -44,7 +44,7 @@ const FIELDS = [
  */
 const INPUT: StoreQueryInput = {
   fields: FIELDS,
-  columns: listStoreColumns(FIELDS, true),
+  storeColumns: listStoreColumns(FIELDS, true),
   areas: [
     {
       name: "sections",
@@ -62,7 +62,7 @@ const INPUT: StoreQueryInput = {
     card: { slug: "card", fields: [buildField("title")], areas: [] },
   },
   maxDepth: 2,
-  relations: {},
+  relationFilterFields: {},
 }
 
 /**

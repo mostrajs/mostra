@@ -7,7 +7,7 @@ export type Registry = {
   /** The module whose service holds every registered model. */
   module: string
   /** The model that ties documents to their blocks; none for a config without areas or blocks. */
-  area?: RegistryAreaModel
+  areaModel?: RegistryAreaModel
   collections: Record<string, RegistryCollection>
   /** The Admin's pages, in the tree's order: each route before its children. */
   routes: RegistryRoute[]

@@ -6,7 +6,7 @@ import type { RegistryField } from "../../field"
  * A filter's text value: one non-empty value, or a list of them, which matches any. A comma splits
  * nothing, as a value may hold one.
  */
-const VALUES_FILTER = z
+const TEXT_VALUES_FILTER = z
   .union([z.string().min(1), z.array(z.string().min(1)).min(1)])
   .transform((value) => (Array.isArray(value) ? value : [value]))
 
@@ -55,5 +55,5 @@ export const buildFieldFilter = ({ kind }: Pick<RegistryField, "kind">) => {
     return DATE_FILTER
   }
 
-  return VALUES_FILTER
+  return TEXT_VALUES_FILTER
 }

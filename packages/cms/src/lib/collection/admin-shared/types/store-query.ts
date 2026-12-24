@@ -29,7 +29,7 @@ export type StoreQueryInput = {
   /** The collection's fields, each with whether the store leaves it out. */
   fields: RegistryField[]
   /** The collection's columns the store answers, from `listStoreColumns`. */
-  columns: StoreColumns
+  storeColumns: StoreColumns
   /** The collection's areas, with the block types each allows. */
   areas: RegistryArea[]
   /** The registry's block types, by slug, with their fields and areas. */
@@ -37,8 +37,8 @@ export type StoreQueryInput = {
   /** How many levels of areas a document nests: its own areas are level 1. */
   maxDepth: number
   /**
-   * The target's fields each relation's filter takes, by the relation's name, from `listRelationFilters`;
-   * a relation to a collection with `store: false` has none.
+   * The target's fields each relation's filter takes, by the relation's name, from
+   * `listRelationFilterFields`; a relation to a collection with `store: false` has none.
    */
-  relations: Record<string, RegistryField[]>
+  relationFilterFields: Record<string, RegistryField[]>
 }

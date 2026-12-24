@@ -6,4 +6,4 @@ export const SINGLETON_EXISTS_MESSAGE =
   "This collection holds one document, which already exists. Edit it instead."
 
 /** What the key of a singleton's section may have, as the section's address names it. */
-export const SINGLETON_SECTION_KEY = /^[a-z0-9_-]+$/
+export const SINGLETON_SECTION_KEY_FORMAT = /^[a-z0-9_-]+$/

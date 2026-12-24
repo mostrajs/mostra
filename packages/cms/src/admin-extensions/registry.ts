@@ -6,7 +6,7 @@ import type {
 import type { OptionsHook } from "./types/options-hook"
 import type { DocumentSource } from "./types/document-source"
 import type { BlockPlaceLevel } from "./types/block-place"
-import { PLUGIN_NAME_PREFIX } from "../lib/field/admin-shared"
+import { ADMIN_REGISTRATION_PREFIX } from "../lib/field/admin-shared"
 import { LOG_PREFIX } from "../shared/message/constants/log-prefix"
 
 /**
@@ -72,7 +72,7 @@ const getStore = (): AdminExtensionStore => {
  * @returns `true` when the name starts with the plugin's prefix.
  */
 const isPluginName = (name: string): boolean =>
-  name.startsWith(PLUGIN_NAME_PREFIX)
+  name.startsWith(ADMIN_REGISTRATION_PREFIX)
 
 /**
  * Logs that a host's registration of one of the plugin's names is ignored. A log, not a throw: a throw
@@ -82,7 +82,7 @@ const isPluginName = (name: string): boolean =>
  */
 const logPluginName = (name: string): void => {
   console.error(
-    `${LOG_PREFIX} "${name}" is not registered: names starting with "${PLUGIN_NAME_PREFIX}" belong to the plugin. Register your own under a name of your own.`
+    `${LOG_PREFIX} "${name}" is not registered: names starting with "${ADMIN_REGISTRATION_PREFIX}" belong to the plugin. Register your own under a name of your own.`
   )
 }
 

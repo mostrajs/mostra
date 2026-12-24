@@ -1,4 +1,4 @@
-import { buildConfigError, RESERVED_PREFIX } from "../config"
+import { buildConfigError, RESERVED_NAME_PREFIX } from "../config"
 import type { ModelDescription } from "./admin-shared/types/model-description"
 
 /**
@@ -17,17 +17,18 @@ export const validateColumnNames = (
   path: string
 ): void => {
   const unknown = [...model.columns, ...model.relations].find(
-    ({ name }) => name.startsWith(RESERVED_PREFIX) && !known.includes(name)
+    ({ name }) => name.startsWith(RESERVED_NAME_PREFIX) && !known.includes(name)
   )
 
   if (unknown) {
     throw buildConfigError(
-      `${path}: "${unknown.name}" of ${model.name} starts with "${RESERVED_PREFIX}", a prefix that belongs to Mostra. Give it a name of your own`
+      `${path}: "${unknown.name}" of ${model.name} starts with "${RESERVED_NAME_PREFIX}", a prefix that belongs to Mostra. Give it a name of your own`
     )
   }
 
   const translated = model.columns.find(
-    ({ name, translatable }) => translatable && name.startsWith(RESERVED_PREFIX)
+    ({ name, translatable }) =>
+      translatable && name.startsWith(RESERVED_NAME_PREFIX)
   )
 
   if (translated) {
