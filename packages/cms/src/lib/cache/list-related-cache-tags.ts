@@ -1,6 +1,6 @@
 import type { RegistryCollection } from "../collection"
 import type { Registry } from "../registry"
-import { buildCollectionCacheTag } from "./build-collection-cache-tag"
+import { formatCollectionCacheTag } from "./format-collection-cache-tag"
 
 /**
  * Checks whether a collection has a relation to a collection.
@@ -32,4 +32,4 @@ export const listRelatedCacheTags = (
 ): string[] =>
   Object.values(collections)
     .filter((collection) => hasRelationTo(collection, slug))
-    .map((collection) => buildCollectionCacheTag(collection))
+    .map((collection) => formatCollectionCacheTag(collection))

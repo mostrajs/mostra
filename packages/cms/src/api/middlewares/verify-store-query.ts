@@ -16,18 +16,18 @@ import type { StoreQuery } from "../../lib/collection"
  * and `req.queryConfig`, which the route reads. A project's middleware on `/store/cms/*` runs before
  * this one, so what it sets on `req.query` is what is checked. Runs after `ensureStoreCollection`.
  *
- * @param route - Which of the collection's store queries to check: its list or a single document.
+ * @param queryKind - Which of the collection's store queries to check: its list or a single document.
  * @returns The middleware, which answers 400 to a query its schema refuses.
  */
 export const verifyStoreQuery =
-  (route: keyof StoreQuery) =>
+  (queryKind: keyof StoreQuery) =>
   async (req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) => {
     try {
       const cmsService = req.scope.resolve<CmsModuleService>(CMS_MODULE)
       const { collection } = await cmsService.getCollection(
         req.params.collection
       )
-      const { schema, config } = collection.storeQuery[route]
+      const { schema, config } = collection.storeQuery[queryKind]
 
       return validateAndTransformQuery(schema, config)(req, res, next)
     } catch (error) {

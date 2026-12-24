@@ -2,7 +2,7 @@ import type { ICachingModuleService } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import {
-  buildCollectionCacheTag,
+  formatCollectionCacheTag,
   listRelatedCacheTags,
 } from "../../../lib/cache"
 import { CMS_MODULE } from "../../../modules/cms"
@@ -104,7 +104,7 @@ export const prepareCmsCacheTagsStep = createStep(
       input.collection
     )
     const rowTags = await listRowCacheTags(caching, input.write)
-    const collectionTag = buildCollectionCacheTag(collection)
+    const collectionTag = formatCollectionCacheTag(collection)
     const relatedTags = listRelatedCacheTags(
       registry.collections,
       input.collection

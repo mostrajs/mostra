@@ -13,14 +13,14 @@ import { formatNodeName } from "../utils/format-node-name"
  *
  * @param node - The node.
  * @param type - What the node is, as an error names it.
- * @param scope - What is checked together around it.
+ * @param scopeMode - What is checked together around it.
  * @param path - Where the config sits, for error messages.
  * @throws When the node takes no key, or its value is not `true`.
  */
 export const validateScopeKey = (
   node: ScopeNode,
   type: string,
-  scope: ValidationScopeMode | "block",
+  scopeMode: ValidationScopeMode | "block",
   path: string
 ): void => {
   if (node.validationScope === undefined) {
@@ -37,7 +37,7 @@ export const validateScopeKey = (
 
   const where = `${path}: a ${type} "${describeText(node.label as ClientText)}"`
 
-  if (scope === "block") {
+  if (scopeMode === "block") {
     throw buildConfigError(
       `${where} takes no "validationScope", as a block is checked whole`
     )
@@ -47,7 +47,7 @@ export const validateScopeKey = (
     throw buildConfigError(`${where} takes "validationScope" true only`)
   }
 
-  if (scope === "document") {
+  if (scopeMode === "document") {
     throw buildConfigError(
       `${where} takes no "validationScope", as the collection checks the whole document`
     )

@@ -81,7 +81,7 @@ export const prepareRegistry = (config: Config): Registry => {
     context.translationNs
   )
 
-  validateIdPrefixes(preparedAreaModel?.area, collections, blocks)
+  validateIdPrefixes(preparedAreaModel?.areaModel, collections, blocks)
   validateTableNames(config)
 
   const media = prepareMedia(config.media)
@@ -92,7 +92,7 @@ export const prepareRegistry = (config: Config): Registry => {
 
   return Object.freeze({
     module: config.module,
-    areaModel: preparedAreaModel?.area,
+    areaModel: preparedAreaModel?.areaModel,
     collections,
     routes,
     blocks,

@@ -1,5 +1,5 @@
 import type { RegistryCollection } from "../../collection"
-import type { RegistryMedia } from "../../media"
+import type { RegistryMediaProvider } from "../../media"
 import type { RegistryBlock } from "../../block"
 import type { RegistryAreaModel } from "../../area"
 import type { RegistryRoute } from "../admin-shared/types/route"
@@ -17,7 +17,7 @@ export type Registry = {
   /** The base language of the documents as Medusa spells it, `null` when the config names none. */
   defaultLocale: string | null
   /** The media provider; none for a config without media fields. */
-  media?: RegistryMedia
+  media?: RegistryMediaProvider
   /** The i18next namespace whose keys the config's Admin texts are; none when they are plain text. */
   translationNs?: string
 }

@@ -30,7 +30,7 @@ export const GET = async (
 /**
  * Uploads the body's one `file` through the media provider and answers its record.
  *
- * @param req - The request, with the file `receiveMediaFile` read.
+ * @param req - The request, with the file `parseMediaFile` read.
  * @param res - The response.
  * @throws `INVALID_DATA` for a body without a file, or a file over the provider's limit, as a 400.
  */

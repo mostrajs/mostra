@@ -8,22 +8,22 @@ import type { RegistryLayoutSection } from "../admin-shared/types/layout-section
  * its own in place of the drawer, as a drawer has no blocks.
  *
  * @param section - The section's `edit` and areas, as the config gives them.
- * @param collection - The collection's edit mode, its default filled in, and whether it is a singleton.
+ * @param editing - The collection's edit mode, its default filled in, and whether it is a singleton.
  * @returns The section's mode, and whether it shares the singleton's page.
  */
 export const prepareSectionEdit = (
   section: Pick<LayoutSectionConfig, "edit" | "areas">,
-  collection: CollectionEditing
+  editing: CollectionEditing
 ): Pick<RegistryLayoutSection, "edit" | "sharesPage"> => {
-  if (!collection.singleton) {
-    return { edit: collection.edit, sharesPage: false }
+  if (!editing.singleton) {
+    return { edit: editing.edit, sharesPage: false }
   }
 
   if (section.edit) {
     return { edit: section.edit, sharesPage: false }
   }
 
-  if (collection.edit === "page") {
+  if (editing.edit === "page") {
     return { edit: "page", sharesPage: true }
   }
 

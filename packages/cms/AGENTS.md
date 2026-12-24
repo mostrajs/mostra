@@ -131,7 +131,7 @@ table, not even through a third. A new domain takes its place in the table and j
 | `registry/` | `prepareRegistry`, `validateConfig` and the registry's types | every domain above but `media-provider` and `layout` |
 | `service/` | `MostraService` and its Query context | - |
 | `document/` | a document's schema, rows, areas, blocks, versions, media, relations and store shape | every domain above but `media` |
-| `cache/` | `buildCollectionCacheTag` and `listRelatedCacheTags` | `collection`, `registry` |
+| `cache/` | `formatCollectionCacheTag` and `listRelatedCacheTags` | `collection`, `registry` |
 
 ### Where a file goes
 

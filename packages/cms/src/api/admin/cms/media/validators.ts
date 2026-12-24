@@ -7,8 +7,10 @@ export const AdminGetCmsMediaParams = z.object({
   mime_type: z
     .union([z.string().min(1), z.array(z.string().min(1))])
     .optional()
-    .transform((value) =>
-      value === undefined || Array.isArray(value) ? value : [value]
+    .transform((mimeTypes) =>
+      mimeTypes === undefined || Array.isArray(mimeTypes)
+        ? mimeTypes
+        : [mimeTypes]
     ),
   limit: z.coerce.number().int().min(1).max(100).default(MEDIA_PAGE_SIZE),
   offset: z.coerce.number().int().min(0).default(0),

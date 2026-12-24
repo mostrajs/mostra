@@ -5,7 +5,11 @@ import {
   type CollectionConfig,
   type ConfigContext,
 } from "../../config"
-import { AREAS_RELATION, prepareAreas, validateAreaLink } from "../../area"
+import {
+  COLLECTION_AREAS_RELATION,
+  prepareAreas,
+  validateAreaLink,
+} from "../../area"
 import { listValidationScopes, prepareFieldSections } from "../../layout"
 import {
   isRequiredByModel,
@@ -83,7 +87,7 @@ export const prepareCollection = (
   validateStatusColumn(modelDescription, path)
   validateColumnNames(
     modelDescription,
-    [...PLUGIN_DOCUMENT_COLUMNS, AREAS_RELATION],
+    [...PLUGIN_DOCUMENT_COLUMNS, COLLECTION_AREAS_RELATION],
     path
   )
 

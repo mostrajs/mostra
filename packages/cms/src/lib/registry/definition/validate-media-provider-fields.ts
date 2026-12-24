@@ -1,7 +1,7 @@
 import { formatWordList } from "../../../shared/message/format-word-list"
 import { buildConfigError } from "../../config"
 import { isMediaField } from "../../field"
-import type { RegistryMedia } from "../../media"
+import type { RegistryMediaProvider } from "../../media"
 import type { ContentTypeFields } from "../types/content-type-fields"
 
 /**
@@ -14,7 +14,7 @@ import type { ContentTypeFields } from "../types/content-type-fields"
  */
 export const validateMediaProviderFields = (
   contentTypeFields: ContentTypeFields[],
-  media: RegistryMedia | undefined
+  media: RegistryMediaProvider | undefined
 ): void => {
   for (const { path, fields } of contentTypeFields) {
     for (const field of fields) {

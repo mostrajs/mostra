@@ -92,14 +92,14 @@ export class FileMediaProvider extends AbstractMediaProvider<FileMediaProviderOp
    *
    * Takes no `by`: the registry refuses a field that stores URLs with this provider.
    *
-   * @param values - The file keys media fields hold.
+   * @param keys - The file keys media fields hold.
    * @returns The files found.
    */
-  async retrieve(values: string[]): Promise<Media[]> {
+  async retrieve(keys: string[]): Promise<Media[]> {
     const { publicUrl } = this.options
 
     if (publicUrl) {
-      return values.map((key) => ({
+      return keys.map((key) => ({
         id: key,
         url: formatPublicUrl(publicUrl, key),
       }))
@@ -108,9 +108,9 @@ export class FileMediaProvider extends AbstractMediaProvider<FileMediaProviderOp
     const fileModule = this.container.resolve<IFileModuleService>(Modules.FILE)
 
     const files = await Promise.all(
-      values.map(async (value) => {
+      keys.map(async (key) => {
         try {
-          const { id, url } = await fileModule.retrieveFile(value)
+          const { id, url } = await fileModule.retrieveFile(key)
           return { id, url }
         } catch (error) {
           // Told by Medusa's flag, as an error from another copy of its utils is no instance of this class.

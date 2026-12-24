@@ -1,6 +1,9 @@
 import { buildConfigError } from "../../config"
 import type { ModelRelation } from "../../model"
-import { AREA_RELATION, AREAS_RELATION } from "../constants/area-relations"
+import {
+  BLOCK_AREA_RELATION,
+  COLLECTION_AREAS_RELATION,
+} from "../constants/area-relations"
 import { AREA_PATH } from "../constants/config-path"
 
 /**
@@ -14,7 +17,7 @@ export const validateAreaTargets = (relations: ModelRelation[]): void => {
 
   if (targets.length > 1) {
     throw buildConfigError(
-      `${AREA_PATH}: the "${AREAS_RELATION}" and "${AREA_RELATION}" relations point at more than one model: ${targets.join(", ")}`
+      `${AREA_PATH}: the "${COLLECTION_AREAS_RELATION}" and "${BLOCK_AREA_RELATION}" relations point at more than one model: ${targets.join(", ")}`
     )
   }
 }

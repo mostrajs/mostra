@@ -3,7 +3,11 @@ import {
   type DmlModel,
   type Config,
 } from "../../../config"
-import { AREAS_RELATION, AREA_RELATION, AREA_PATH } from "../../../area"
+import {
+  COLLECTION_AREAS_RELATION,
+  BLOCK_AREA_RELATION,
+  AREA_PATH,
+} from "../../../area"
 import { DmlEntity } from "@medusajs/framework/utils"
 import { describeModel } from "../../../model"
 
@@ -26,13 +30,13 @@ export const listModels = (config: Config): ModelEntry[] => {
       path: formatContentTypePath("collection", slug),
       model,
       areaRelation: Object.keys(areas ?? {}).length
-        ? AREAS_RELATION
+        ? COLLECTION_AREAS_RELATION
         : undefined,
     })),
     ...(config.blocks ?? []).map(({ slug, model }) => ({
       path: formatContentTypePath("block", slug),
       model,
-      areaRelation: AREA_RELATION,
+      areaRelation: BLOCK_AREA_RELATION,
     })),
   ].filter(({ model }) => DmlEntity.isDmlEntity(model))
 

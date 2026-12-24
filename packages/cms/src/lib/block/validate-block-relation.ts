@@ -6,22 +6,22 @@ import type { ModelDescription } from "../model"
  * Checks the area model's `hasMany` to a block type and its cascade; the block's `mostra_area` back is checked
  * when the area model is found.
  *
- * @param model - The block's model.
+ * @param description - The description of the block's model.
  * @param areaModel - The area model.
  * @returns The area model's relation to the block type.
  * @throws When the relation or its cascade is missing.
  */
 export const validateBlockRelation = (
-  model: ModelDescription,
+  description: ModelDescription,
   areaModel: ModelDescription
 ): string => {
   const relation = areaModel.relations.find(
-    ({ type, target }) => type === "hasMany" && target === model.name
+    ({ type, target }) => type === "hasMany" && target === description.name
   )
 
   if (!relation) {
     throw buildConfigError(
-      `${AREA_PATH}: ${areaModel.name} needs a hasMany to ${model.name}`
+      `${AREA_PATH}: ${areaModel.name} needs a hasMany to ${description.name}`
     )
   }
 

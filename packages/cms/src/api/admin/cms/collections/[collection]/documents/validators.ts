@@ -7,8 +7,8 @@ export const AdminGetCmsDocumentsParams = z.object({
   id: z
     .union([z.string().min(1), z.array(z.string().min(1))])
     .optional()
-    .transform((value) =>
-      value === undefined || Array.isArray(value) ? value : [value]
+    .transform((ids) =>
+      ids === undefined || Array.isArray(ids) ? ids : [ids]
     ),
   q: z.string().optional(),
   mostra_status: z.enum(DocumentStatus).optional(),

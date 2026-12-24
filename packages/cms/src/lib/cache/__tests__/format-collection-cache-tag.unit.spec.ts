@@ -1,7 +1,9 @@
-import { buildCollectionCacheTag } from "../build-collection-cache-tag"
+import { formatCollectionCacheTag } from "../format-collection-cache-tag"
 
-describe("buildCollectionCacheTag", () => {
+describe("formatCollectionCacheTag", () => {
   it("tags every cached read of the collection's model under its key", () => {
-    expect(buildCollectionCacheTag({ key: "TestPost" })).toBe("TestPost:list:*")
+    expect(formatCollectionCacheTag({ key: "TestPost" })).toBe(
+      "TestPost:list:*"
+    )
   })
 })

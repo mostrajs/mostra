@@ -1,4 +1,4 @@
-import { AREAS_RELATION } from "../../area"
+import { COLLECTION_AREAS_RELATION } from "../../area"
 
 /**
  * Formats the path `query.graph` reads a column of a block type by, through a document's area rows:
@@ -9,4 +9,4 @@ import { AREAS_RELATION } from "../../area"
  * @returns The path.
  */
 export const formatAreaBlockPath = (relation: string, column: string): string =>
-  `${AREAS_RELATION}.${relation}.${column}`
+  `${COLLECTION_AREAS_RELATION}.${relation}.${column}`

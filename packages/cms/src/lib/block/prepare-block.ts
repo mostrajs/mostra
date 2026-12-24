@@ -4,7 +4,7 @@ import {
   type BlockConfig,
   type ConfigContext,
 } from "../config"
-import { AREA_RELATION, prepareAreas } from "../area"
+import { BLOCK_AREA_RELATION, prepareAreas } from "../area"
 import { prepareFields } from "../field"
 import {
   validateColumnNames,
@@ -14,7 +14,10 @@ import {
   type ModelDescription,
 } from "../model"
 import type { RegistryBlock } from "./admin-shared/types/block"
-import { BLOCK_COLUMNS, BLOCK_COLUMN_TYPES } from "./constants/block-columns"
+import {
+  BLOCK_COLUMN_NAMES,
+  BLOCK_COLUMN_TYPES,
+} from "./constants/block-column-types"
 import { prepareBlockSections } from "./prepare-block-sections"
 import { validateBlockAreasKey } from "./validate-block-areas-key"
 import { validateBlockFields } from "./validate-block-fields"
@@ -44,13 +47,17 @@ export const prepareBlock = (
   const description = describeModel(config.model)
 
   validateColumnTypes(description, BLOCK_COLUMN_TYPES, path)
-  validateColumnNames(description, [...BLOCK_COLUMNS, AREA_RELATION], path)
+  validateColumnNames(
+    description,
+    [...BLOCK_COLUMN_NAMES, BLOCK_AREA_RELATION],
+    path
+  )
   validateBlockFields(config, path)
 
   const { fields, slugTransforms, schemas } = prepareFields(
     description,
     config,
-    BLOCK_COLUMNS,
+    BLOCK_COLUMN_NAMES,
     path,
     fieldDefaults,
     translationNs

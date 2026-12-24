@@ -21,14 +21,14 @@ export const prepareReadArguments = (
   filters: ReadFilters = {},
   config: ReadConfig = {}
 ): ReadArguments => {
-  const mostra = findMostraContext(filters)
+  const mostraContext = findMostraContext(filters)
 
-  if (!mostra) {
+  if (!mostraContext) {
     return { filters, config }
   }
 
   return {
     filters: omitMostraContext(filters),
-    config: addPopulateWhere(config, mostra.populateWhere),
+    config: addPopulateWhere(config, mostraContext.populateWhere),
   }
 }

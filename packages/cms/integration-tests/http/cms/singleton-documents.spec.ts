@@ -1,7 +1,7 @@
 import type { ICachingModuleService } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
-import { buildCollectionCacheTag } from "../../../src/lib/cache/build-collection-cache-tag"
+import { formatCollectionCacheTag } from "../../../src/lib/cache/format-collection-cache-tag"
 import { createAdminHeaders } from "../../utils/admin"
 import { getResponse } from "../../utils/get-response"
 import { createStoreHeaders } from "../../utils/store"
@@ -34,8 +34,8 @@ medusaIntegrationTestRunner({
         .resolve<ICachingModuleService>(Modules.CACHING)
         .clear({
           tags: [
-            buildCollectionCacheTag({ key: "TestSiteSettings" }),
-            buildCollectionCacheTag({ key: "TestFooter" }),
+            formatCollectionCacheTag({ key: "TestSiteSettings" }),
+            formatCollectionCacheTag({ key: "TestFooter" }),
           ],
         })
     })

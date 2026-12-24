@@ -12,13 +12,14 @@ export const validateBlockFields = (
   config: BlockConfig,
   path: string
 ): void => {
-  const relationship = Object.entries(config.fields ?? {}).find(
-    ([, field]) => field.type === "relationship"
-  )
+  const [relationshipName] =
+    Object.entries(config.fields ?? {}).find(
+      ([, field]) => field.type === "relationship"
+    ) ?? []
 
-  if (relationship) {
+  if (relationshipName !== undefined) {
     throw buildConfigError(
-      `${path}: field "${relationship[0]}" is a relationship, which a block cannot hold`
+      `${path}: field "${relationshipName}" is a relationship, which a block cannot hold`
     )
   }
 }

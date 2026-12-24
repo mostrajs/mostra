@@ -13,7 +13,7 @@ import {
  * @param path - Where the config sits, for error messages.
  * @throws At the first section with either.
  */
-export const validateBlockSectionKeys = (
+export const validateBlockSectionOptions = (
   sections: LayoutBlockSectionConfig<ClientText>[],
   path: string
 ): void => {

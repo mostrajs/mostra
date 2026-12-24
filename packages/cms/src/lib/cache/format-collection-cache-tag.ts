@@ -1,7 +1,7 @@
 import type { RegistryCollection } from "../collection"
 
 /**
- * Builds the Caching Module's tag of every cached read of a collection's documents, which Medusa clears
+ * Formats the Caching Module's tag of every cached read of a collection's documents, which Medusa clears
  * when one of them is created, updated or deleted.
  *
  * Medusa tags a cached `query.graph` result with `<Type>:list:*` for each entity it finds in an array;
@@ -13,6 +13,6 @@ import type { RegistryCollection } from "../collection"
  * @param collection - The collection.
  * @returns The tag.
  */
-export const buildCollectionCacheTag = (
+export const formatCollectionCacheTag = (
   collection: Pick<RegistryCollection, "key">
 ): string => `${collection.key}:list:*`

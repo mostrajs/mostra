@@ -8,13 +8,13 @@ import { OWN_INPUT_KINDS } from "../constants/own-input-kinds"
  * documents as the editor types.
  *
  * @param field - The field the node names.
- * @param unique - The fields a unique index covers alone.
+ * @param uniqueFields - The fields a unique index covers alone.
  * @param where - The config path and the section, which open each error message.
  * @throws When the node cannot own the field.
  */
 export const validateComponentField = (
   field: RegistryField,
-  unique: string[],
+  uniqueFields: string[],
   where: string
 ): void => {
   if (OWN_INPUT_KINDS.includes(field.kind)) {
@@ -23,7 +23,7 @@ export const validateComponentField = (
     )
   }
 
-  if (unique.includes(field.name)) {
+  if (uniqueFields.includes(field.name)) {
     throw buildConfigError(
       `${where}: a component node cannot own the unique field "${field.name}", as the CMS checks its value as the editor types`
     )

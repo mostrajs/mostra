@@ -5,7 +5,7 @@ import type {
 import { Modules, TRANSLATION_LIST_CACHE_TAG } from "@medusajs/framework/utils"
 import { batchTranslationsWorkflow } from "@medusajs/medusa/core-flows"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
-import { buildCollectionCacheTag } from "../../../src/lib/cache/build-collection-cache-tag"
+import { formatCollectionCacheTag } from "../../../src/lib/cache/format-collection-cache-tag"
 import { TEST_CONTENT_MODULE } from "../../modules/test-content"
 import type TestContentModuleService from "../../modules/test-content/service"
 import { createAdminHeaders } from "../../utils/admin"
@@ -67,8 +67,8 @@ medusaIntegrationTestRunner({
         .resolve<ICachingModuleService>(Modules.CACHING)
         .clear({
           tags: [
-            buildCollectionCacheTag({ key: "TestPost" }),
-            buildCollectionCacheTag({ key: "TestPostTag" }),
+            formatCollectionCacheTag({ key: "TestPost" }),
+            formatCollectionCacheTag({ key: "TestPostTag" }),
             TRANSLATION_LIST_CACHE_TAG,
           ],
         })

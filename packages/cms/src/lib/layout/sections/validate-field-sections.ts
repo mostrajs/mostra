@@ -22,7 +22,7 @@ export type RequiredSectionNames = {
  *
  * @param fields - The fields of the collection or block.
  * @param areas - The names of its areas.
- * @param unique - The fields a unique index covers alone, which the Admin checks as the editor types.
+ * @param uniqueFields - The fields a unique index covers alone, which the Admin checks as the editor types.
  * @param sections - Its `admin.sections`, their texts prepared.
  * @param required - The fields and areas no section may leave out.
  * @param path - Where the config sits, for error messages.
@@ -31,7 +31,7 @@ export type RequiredSectionNames = {
 export const validateFieldSections = (
   fields: RegistryField[],
   areas: string[],
-  unique: string[],
+  uniqueFields: string[],
   sections: Pick<
     LayoutSectionConfig<ClientText>,
     "label" | "fields" | "areas"
@@ -66,7 +66,7 @@ export const validateFieldSections = (
         }
 
         if (inComponent) {
-          validateComponentField(field, unique, where)
+          validateComponentField(field, uniqueFields, where)
         }
 
         if (sectionedFields.has(name)) {

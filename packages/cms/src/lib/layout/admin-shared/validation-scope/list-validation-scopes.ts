@@ -26,17 +26,17 @@ export const listValidationScopes = (
   const scopes: ValidationScope[] = []
 
   for (const { fields, areas = [] } of sections) {
-    const section: ValidationScope = { names: [] }
-    scopes.push(section)
-    pushScopeNames(fields, section, scopes)
-    section.names.push(...areas)
+    const sectionScope: ValidationScope = { names: [] }
+    scopes.push(sectionScope)
+    pushScopeNames(fields, sectionScope, scopes)
+    sectionScope.names.push(...areas)
   }
 
   if (mode === "document") {
     return [{ names: scopes.flatMap(({ names }) => names) }]
   }
 
-  const parts = scopes
+  const scopesWithoutSlugs = scopes
     .map(({ names, optional }) => ({
       names: names.filter((name) => !slugs.includes(name)),
       optional,
@@ -48,5 +48,5 @@ export const listValidationScopes = (
         : { names }
     )
 
-  return [...parts, ...slugs.map((slug) => ({ names: [slug] }))]
+  return [...scopesWithoutSlugs, ...slugs.map((slug) => ({ names: [slug] }))]
 }

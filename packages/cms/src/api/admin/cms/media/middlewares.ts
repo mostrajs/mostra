@@ -23,7 +23,7 @@ import { AdminGetCmsMediaParams } from "./validators"
  * @param next - Continues the chain, or hands it the error: `NOT_ALLOWED` without a media provider,
  * `INVALID_DATA` for a file over the limit or a body the parser refuses.
  */
-const receiveMediaFile = async (
+const parseMediaFile = async (
   req: MedusaRequest,
   res: MedusaResponse,
   next: MedusaNextFunction
@@ -39,12 +39,12 @@ const receiveMediaFile = async (
     return next(error)
   }
 
-  const upload = multer({
+  const parseFile = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: maxFileSize, files: 1 },
   }).single("file")
 
-  upload(req, res, (error?: unknown) => {
+  parseFile(req, res, (error?: unknown) => {
     if (!error) {
       return next()
     }
@@ -78,6 +78,6 @@ export const adminCmsMediaMiddlewares: MiddlewareRoute[] = [
     methods: ["POST"],
     // The multipart body is read by `multer`, not by the JSON body parser.
     bodyParser: false,
-    middlewares: [receiveMediaFile],
+    middlewares: [parseMediaFile],
   },
 ]

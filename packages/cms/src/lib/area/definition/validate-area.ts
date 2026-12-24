@@ -21,13 +21,13 @@ const validateAreaRows = (
   { minRows, maxRows }: AreaConfig,
   path: string
 ): void => {
-  for (const [key, value] of [
+  for (const [option, rowCount] of [
     ["minRows", minRows],
     ["maxRows", maxRows],
   ] as const) {
-    if (value !== undefined && !isPositiveWholeNumber(value)) {
+    if (rowCount !== undefined && !isPositiveWholeNumber(rowCount)) {
       throw buildConfigError(
-        `${path}: area "${name}" takes ${key} as a positive whole number`
+        `${path}: area "${name}" takes ${option} as a positive whole number`
       )
     }
   }

@@ -4,4 +4,4 @@ export const BLOCK_COLUMN_TYPES: Record<string, string> = {
 }
 
 /** The columns the plugin writes on every block, kept out of the fields. */
-export const BLOCK_COLUMNS = Object.keys(BLOCK_COLUMN_TYPES)
+export const BLOCK_COLUMN_NAMES = Object.keys(BLOCK_COLUMN_TYPES)

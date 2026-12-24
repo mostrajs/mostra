@@ -42,11 +42,11 @@ export const validateComponentNode = (
     }
   }
 
-  const fields = Array.isArray(node.fields)
+  const keyedFields = Array.isArray(node.fields)
     ? node.fields.map((field) => ({ key: field, field }))
     : Object.entries(node.fields).map(([key, field]) => ({ key, field }))
 
-  if (!fields.length) {
+  if (!keyedFields.length) {
     throw buildConfigError(
       `${where}: component "${node.component}" lists no fields`
     )
@@ -54,7 +54,7 @@ export const validateComponentNode = (
 
   const seen = new Set<string>()
 
-  for (const { key, field } of fields) {
+  for (const { key, field } of keyedFields) {
     if (!key.trim() || typeof field !== "string") {
       throw buildConfigError(
         `${where}: component "${node.component}" maps each key it reads to a field name`
@@ -70,5 +70,5 @@ export const validateComponentNode = (
     seen.add(field)
   }
 
-  return fields.map(({ field }) => field)
+  return keyedFields.map(({ field }) => field)
 }

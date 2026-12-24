@@ -87,13 +87,15 @@ export abstract class AbstractMediaProvider<
    * @returns The name `upload` receives.
    */
   normalizeFilename(filename: string): string {
-    const dot = filename.lastIndexOf(".")
+    const dotIndex = filename.lastIndexOf(".")
     // A dot that starts the name, as in `.env`, starts no extension.
-    const hasExtension = dot > 0
+    const hasExtension = dotIndex > 0
     const name =
-      normalizeSlug(hasExtension ? filename.slice(0, dot) : filename) ||
+      normalizeSlug(hasExtension ? filename.slice(0, dotIndex) : filename) ||
       FALLBACK_FILENAME
-    const extension = hasExtension ? normalizeSlug(filename.slice(dot + 1)) : ""
+    const extension = hasExtension
+      ? normalizeSlug(filename.slice(dotIndex + 1))
+      : ""
 
     return extension ? `${name}.${extension}` : name
   }
