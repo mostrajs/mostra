@@ -56,7 +56,7 @@ export default Module(CONTENT_MODULE, {
 
 ```typescript
 // src/cms/config.ts
-import { defineConfig } from "@mostrajs/cms"
+import { defineConfig, FieldType } from "@mostrajs/cms"
 import { z } from "@medusajs/framework/zod"
 import { CONTENT_MODULE } from "../modules/content"
 import { ContentPage } from "../modules/content/models/content-page"
@@ -75,12 +75,12 @@ export const cmsConfig = defineConfig({
       },
       fields: {
         title: {
-          type: "text",
+          type: FieldType.TEXT,
           label: "Title",
           serverValidation: z.string(),
         },
         slug: {
-          type: "slug",
+          type: FieldType.SLUG,
           label: "Slug",
           from: "title",
           serverPublishValidation: z.string(),

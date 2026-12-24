@@ -9,7 +9,7 @@ A validation scope is a group of fields and areas that a save checks together. W
 By default, each section in `admin.sections` is a scope. `validationScope` changes that:
 
 ```ts
-// src/cms/config.ts, in collections
+// src/cms/config.ts, in collections, with FieldType and LayoutNodeType from "@mostrajs/cms"
 {
   slug: "product_settings",
   model: ProductSettings,
@@ -30,7 +30,7 @@ By default, each section in `admin.sections` is a scope. `validationScope` chang
         label: "Product",
         fields: [
           {
-            type: "tabs",
+            type: LayoutNodeType.TABS,
             tabs: [
               { label: "Basics", fields: ["title"] },
               {
@@ -46,19 +46,19 @@ By default, each section in `admin.sections` is a scope. `validationScope` chang
   },
   fields: {
     email: {
-      type: "text",
+      type: FieldType.TEXT,
       label: "Email",
       serverValidation: z.string(),
     },
-    phone: { type: "text", label: "Phone" },
+    phone: { type: FieldType.TEXT, label: "Phone" },
     title: {
-      type: "text",
+      type: FieldType.TEXT,
       label: "Title",
       serverValidation: z.string(),
     },
-    note: { type: "text", label: "Note" },
+    note: { type: FieldType.TEXT, label: "Note" },
     days: {
-      type: "number",
+      type: FieldType.NUMBER,
       label: "Days",
       serverValidation: z.number(),
     },
@@ -68,11 +68,11 @@ By default, each section in `admin.sections` is a scope. `validationScope` chang
 
 | Where | `validationScope` | The scope |
 |---|---|---|
-| A collection | `"section"` (the default) | Each section, without the parts that are scopes of their own |
-| A collection | `"document"` | The whole document |
+| A collection | `ValidationScopeMode.SECTION` (the default) | Each section, without the parts that are scopes of their own |
+| A collection | `ValidationScopeMode.DOCUMENT` | The whole document |
 | A tab, a collapsible, or a group | `true` | That part, without the parts inside it that are scopes of their own |
 
-A [slug](./text-and-links.md#slugs) is always a scope of its own, unless the collection has `"document"`. So a slug that changes requires nothing around it.
+A [slug](./text-and-links.md#slugs) is always a scope of its own, unless the collection has `ValidationScopeMode.DOCUMENT`. So a slug that changes requires nothing around it.
 
 In the example, nothing is stored yet:
 
@@ -91,7 +91,7 @@ The fields and areas in the body decide which scopes the server checks, whether 
 |---|---|
 | A save of a stored document | The scopes the save changes |
 | The first save of a singleton | The scopes the save changes, and the columns that cannot be empty |
-| Any save with `validationScope: "document"` | The whole document |
+| Any save with `validationScope: ValidationScopeMode.DOCUMENT` | The whole document |
 | The create of a list's document | The whole document |
 | A publish | The whole document |
 
@@ -101,7 +101,7 @@ The fields and areas in the body decide which scopes the server checks, whether 
 - **In a collection without drafts**, a save is live at once. So the Store API can serve a document whose required field is empty, as long as the save did not change its scope.
 
 > [!TIP]
-> If your storefront cannot show an incomplete document, set `validationScope: "document"` on the collection. Every save then needs the whole document. A singleton takes it only when its required fields are edited in one place, such as with `admin.edit: "page"`.
+> If your storefront cannot show an incomplete document, set `validationScope: ValidationScopeMode.DOCUMENT` on the collection. Every save then needs the whole document. A singleton takes it only when its required fields are edited in one place, such as with `admin.edit: EditMode.PAGE`.
 
 ### Optional parts
 
@@ -122,10 +122,10 @@ The plugin refuses the config in these cases:
 
 - An unknown value on a collection: `"validationScope" needs "section" or "document"`.
 - A value other than `true` on a part: `a <node> "<label>" takes "validationScope" true only`.
-- The key on a part of a collection with `"document"`: `a <node> "<label>" takes no "validationScope", as the collection checks the whole document`.
+- The key on a part of a collection with `ValidationScopeMode.DOCUMENT`: `a <node> "<label>" takes no "validationScope", as the collection checks the whole document`.
 - The key on a section, a row, or a component node: `a <node> takes no "validationScope"`. On `tabs` in place of one tab: `tabs take no "validationScope"`.
 - The key on a node of a block: `a <node> "<label>" takes no "validationScope", as a block is checked whole`.
-- `"document"` on a singleton whose required fields, or areas with `minRows`, are edited in more than one place: `"validationScope" "document" needs the required fields in one place, as their forms would block each other`.
+- `ValidationScopeMode.DOCUMENT` on a singleton whose required fields, or areas with `minRows`, are edited in more than one place: `"validationScope" "document" needs the required fields in one place, as their forms would block each other`.
 
 ## Model rules
 

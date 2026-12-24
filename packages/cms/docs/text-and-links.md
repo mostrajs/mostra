@@ -7,9 +7,9 @@ This page covers the fields that hold text: `text`, `textarea`, `slug`, and `url
 A `slug` field builds a URL's last part from another text field of the same model, its `from` field:
 
 ```ts
-// src/cms/config.ts, in a collection's or a block's fields
+// src/cms/config.ts, in a collection's or a block's fields, with FieldType from "@mostrajs/cms"
 slug: {
-  type: "slug",
+  type: FieldType.SLUG,
   label: "Slug",
   from: "title",
   serverPublishValidation: z.string(),
@@ -58,7 +58,7 @@ A link belongs in a `url` field, on a text column:
 
 ```ts
 // src/cms/config.ts
-import { defineConfig } from "@mostrajs/cms"
+import { defineConfig, FieldType } from "@mostrajs/cms"
 
 export const cmsConfig = defineConfig({
   // ...module, collections
@@ -72,10 +72,10 @@ export const cmsConfig = defineConfig({
       slug: "hero",
       // ...model, labels
       fields: {
-        cta_href: { type: "url", label: "Button link" },
+        cta_href: { type: FieldType.URL, label: "Button link" },
         // its own links, each key over the config's
         partner_url: {
-          type: "url",
+          type: FieldType.URL,
           label: "Partner",
           linkPolicy: { protocols: ["https"], relative: false },
         },

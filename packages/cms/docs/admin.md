@@ -124,13 +124,13 @@ The buttons in the header of a list's table come from the collection's `admin.ac
 An array of actions replaces the defaults. A function that takes `defaultActions` can keep, reorder, remove, or add buttons. The plugin runs the function once, when it reads the config:
 
 ```ts
-// src/cms/config.ts, in a collection
+// src/cms/config.ts, in a collection, with ActionType from "@mostrajs/cms"
 {
   slug: "page",
   admin: {
     actions: ({ defaultActions }) => [
       ...defaultActions,
-      { type: "link", label: "Import", to: "/import-pages" },
+      { type: ActionType.LINK, label: "Import", to: "/import-pages" },
     ],
   },
 }
@@ -138,10 +138,10 @@ An array of actions replaces the defaults. A function that takes `defaultActions
 
 Each action is a `CollectionAction`, one of:
 
-- **`{ type: "create" }`** - the **Create** button.
-- **`{ type: "collection", collection: "<slug>" }`** - opens the page of the route that holds that collection. The button shows the collection's page label.
-- **`{ type: "route", route: "<slug>" }`** - opens the route's page. The button shows the route's label.
-- **`{ type: "link", label, to }`** - opens `to`, any Admin path that starts with `/`. The `label` is a `ConfigText`, like any other text in the config.
+- **`{ type: ActionType.CREATE }`** - the **Create** button.
+- **`{ type: ActionType.COLLECTION, collection: "<slug>" }`** - opens the page of the route that holds that collection. The button shows the collection's page label.
+- **`{ type: ActionType.ROUTE, route: "<slug>" }`** - opens the route's page. The button shows the route's label.
+- **`{ type: ActionType.LINK, label, to }`** - opens `to`, any Admin path that starts with `/`. The `label` is a `ConfigText`, like any other text in the config.
 
 A singleton takes no actions, because it has no table.
 
@@ -158,12 +158,12 @@ A singleton takes no actions, because it has no table.
 `admin.table` lists the exact columns of a collection's table, in order. `admin.edit` sets where an editor edits a row. Every table of the collection, on any route, edits rows this way:
 
 ```ts
-// src/cms/config.ts
+// src/cms/config.ts, with EditMode from "@mostrajs/cms"
 {
   slug: "page_settings_segment",
   admin: {
     useAsTitle: "segment_id",
-    edit: "drawer",
+    edit: EditMode.DRAWER,
     table: {
       columns: [
         { field: "segment_id", label: "Market" },
@@ -208,10 +208,10 @@ Without `admin.table`, the table shows:
 
 ### Editing a row
 
-In a list, `admin.edit` takes one of:
+In a list, `admin.edit` takes one of the members of `EditMode`:
 
-- **`"page"`** - a row opens the document's page with the form and the areas. If the collection has drafts, the page also shows the status and history. The collection needs a route in `admin.routes`, which each collection has by default. This is the default.
-- **`"drawer"`** - a row opens a drawer over the table. The drawer saves the document's fields live and has no status, publish actions, history, or blocks, so the collection cannot have drafts or areas. You delete a row from the table, after a confirmation.
+- **`EditMode.PAGE`** - a row opens the document's page with the form and the areas. If the collection has drafts, the page also shows the status and history. The collection needs a route in `admin.routes`, which each collection has by default. This is the default.
+- **`EditMode.DRAWER`** - a row opens a drawer over the table. The drawer saves the document's fields live and has no status, publish actions, history, or blocks, so the collection cannot have drafts or areas. You delete a row from the table, after a confirmation.
 
 ### Table errors
 
@@ -224,7 +224,7 @@ In a list, `admin.edit` takes one of:
 - A filter that is not a `select` or `boolean` field.
 - A filter named `q`, `order` or `offset`.
 - A filter given twice.
-- An `admin.edit` other than `"page"` or `"drawer"`: `admin "edit" needs "page" or "drawer"`.
+- An `admin.edit` that is no member of `EditMode`: `admin "edit" needs "page" or "drawer"`.
 - A drawer for a collection with `drafts: true`: `admin "edit" "drawer" takes no "drafts: true", as a drawer shows no status and cannot publish`.
 - A drawer for a collection with `areas`: `admin "edit" "drawer" cannot have areas, as a drawer has no blocks`.
 

@@ -185,7 +185,7 @@ Changing the provider does not move stored values. Values the new provider canno
 
 ```ts
 // src/cms/config.ts
-import { defineConfig, MediaStore } from "@mostrajs/cms"
+import { defineConfig, FieldType, MediaStore } from "@mostrajs/cms"
 import { MyMediaProvider } from "./my-media-provider"
 
 export const cmsConfig = defineConfig({
@@ -194,7 +194,7 @@ export const cmsConfig = defineConfig({
     {
       // ...
       fields: {
-        cover: { type: "media", label: "Cover", stores: MediaStore.URL },
+        cover: { type: FieldType.MEDIA, label: "Cover", stores: MediaStore.URL },
       },
     },
   ],

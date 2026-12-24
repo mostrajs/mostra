@@ -11,7 +11,7 @@ A collection is one entry of the config's `collections`. These are its keys, wit
 - **`labels`** (object) - `{ singular, plural }`, the names the Admin shows, each a text or a translation. See [Translations](./translations.md).
 - **`fields`** (`Record<string, FieldConfig>`, optional) - The model's columns that the form edits, each with its type and rules. See [Fields](./fields.md).
 - **`serverValidation`**, **`serverPublishValidation`** (Zod object, optional) - Rules that check several fields together, at every save or when a document is published. See [Validation](./validation.md).
-- **`validationScope`** ("section" | "document", optional) - What a save checks together: each section, or the whole document. See [Validation scopes](./validation.md#validation-scopes). Default: `"section"`.
+- **`validationScope`** (`ValidationScopeMode`, optional) - What a save checks together: each section, with `ValidationScopeMode.SECTION`, or the whole document, with `ValidationScopeMode.DOCUMENT`. See [Validation scopes](./validation.md#validation-scopes). Default: `ValidationScopeMode.SECTION`.
 - **`drafts`** (boolean, optional) - `true` turns drafts and versions on, and without it the collection is live. See [Drafts and versions](./drafts.md).
 - **`singleton`** (true, optional) - `true` keeps the collection to one document. See [Singletons](#singletons).
 - **`store`** (false or CollectionStoreConfig, optional) - `false` keeps the collection out of the Store API, and an object sets the collection's list and retrieve routes. See [Store config](#store-config).
@@ -19,7 +19,7 @@ A collection is one entry of the config's `collections`. These are its keys, wit
 - **`admin.sections`** (LayoutSectionConfig[]) - The form's sections, each field and area in one of them. See [Sections](./forms.md#sections).
 - **`admin.useAsTitle`** (string, optional) - The field that titles a document. See [Tables](./admin.md#tables).
 - **`admin.table`** (TableConfig, optional) - The columns, order, page size, and filters of the collection's table. See [Tables](./admin.md#tables).
-- **`admin.edit`** ("page" | "drawer", optional) - Where a document is edited. See [Editing a row](./admin.md#editing-a-row) and [Section editing](#section-editing). Default: `"page"` for a list and `"drawer"` for a singleton.
+- **`admin.edit`** (`EditMode`, optional) - Where a document is edited: `EditMode.PAGE` or `EditMode.DRAWER`. See [Editing a row](./admin.md#editing-a-row) and [Section editing](#section-editing). Default: `EditMode.PAGE` for a list and `EditMode.DRAWER` for a singleton.
 - **`admin.actions`** (CollectionAction[], optional) - The buttons in the header of the collection's table. See [Routes](./admin.md#routes).
 - **`admin.description`** (ConfigText, optional) - The description the table shows under its heading. See [Routes](./admin.md#routes).
 
@@ -66,6 +66,7 @@ type CollectionStoreConfig = {
 > There is no `allowed` key. The plugin derives what a client may select from the config: every public field, the columns of the document, and the paths into its areas. The paths of [related documents](./store-api.md#related-documents) come from your middleware.
 
 ```ts
+// with FieldType and MediaStore from "@mostrajs/cms"
 {
   slug: "page",
   model: ContentPage,
@@ -97,28 +98,27 @@ type CollectionStoreConfig = {
   },
   fields: {
     title: {
-      type: "text",
+      type: FieldType.TEXT,
       label: "Title",
       serverPublishValidation: z.string(),
     },
     slug: {
-      type: "slug",
+      type: FieldType.SLUG,
       label: "Slug",
       from: "title",
       serverPublishValidation: z.string(),
     },
     featured: {
-      type: "boolean",
+      type: FieldType.BOOLEAN,
       label: "Featured",
       store: { filterable: true },
     },
     internal_note: {
-      type: "textarea",
+      type: FieldType.TEXTAREA,
       label: "Internal note",
       store: { hidden: true },
     },
-    // MediaStore is exported from "@mostrajs/cms"
-    cover: { type: "media", label: "Cover", stores: MediaStore.ID },
+    cover: { type: FieldType.MEDIA, label: "Cover", stores: MediaStore.ID },
   },
 }
 ```
@@ -181,7 +181,7 @@ Your storefront reads a singleton through the list route, as [Store API](./store
 `admin.edit` sets where the sections of a singleton are edited, and a section's own `edit` overrides it:
 
 ```ts
-// src/cms/config.ts, in collections
+// src/cms/config.ts, in collections, with EditMode from "@mostrajs/cms"
 {
   slug: "product_page",
   model: ProductPageSettings,
@@ -200,7 +200,7 @@ Your storefront reads a singleton through the list route, as [Store API](./store
         key: "care",
         label: "Care guide",
         fields: ["care_guide"],
-        edit: "page",
+        edit: EditMode.PAGE,
       },
       // has areas, so it opens on a page of its own with nothing set
       { key: "faq", label: "FAQ", fields: [], areas: ["questions"] },
@@ -210,11 +210,11 @@ Your storefront reads a singleton through the list route, as [Store API](./store
 }
 ```
 
-| Section | With `admin.edit: "drawer"` (the default) | With `admin.edit: "page"` |
+| Section | With `admin.edit: EditMode.DRAWER` (the default) | With `admin.edit: EditMode.PAGE` |
 |---|---|---|
 | Without `edit` | Its drawer, or a page of its own when it has areas | The singleton's page, shared with the other sections without `edit` |
-| `edit: "drawer"` | Its drawer. Refused when it has areas | Its drawer. Refused when it has areas |
-| `edit: "page"` | A page of its own | A page of its own |
+| `edit: EditMode.DRAWER` | Its drawer. Refused when it has areas | Its drawer. Refused when it has areas |
+| `edit: EditMode.PAGE` | A page of its own | A page of its own |
 
 - **A drawer or a page of its own** saves that section alone.
 - **The singleton's page** shows its sections together, with one **Save**. Use it for content that editors fill in as a whole, such as a legal page.
@@ -242,7 +242,7 @@ The plugin refuses a singleton in these cases:
 - **A singleton with `admin.table`**: `a singleton takes no admin "table", as it has no table`.
 - **A singleton with `admin.actions`**: `a singleton takes no admin "actions", as it has no table`.
 - **A singleton's section without a `label`**: `a singleton's admin section [<index>] needs a "label", which titles the section`.
-- **A section with areas and `edit: "drawer"`**: `admin section [<index>] has areas, so it takes no "edit" "drawer", as a drawer has no blocks`.
+- **A section with areas and `edit: EditMode.DRAWER`**: `admin section [<index>] has areas, so it takes no "edit" "drawer", as a drawer has no blocks`.
 - **A section `key` that does not fit an address**: `admin section key "<key>" takes lowercase letters, digits, "_" and "-" only, as it is part of an address`.
 - **A column that cannot be empty, in a singleton edited in more than one place**: `"<field>" is required by its column, which blocks the first save of every other section. Make the column nullable and keep the field's "serverValidation"`. A field with a [default value](./fields.md#default-values) does not cause it.
 

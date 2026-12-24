@@ -15,9 +15,9 @@ Media has two layers, and you set up each one in its own place:
 
 ## Adding a media field
 
-A media field has `type: "media"` and a `stores` option. A field for one file sits on a text column. A field for several files has `multiple: true` and sits on an array column. The column keeps the files in the order the editor puts them.
+A media field has `type: FieldType.MEDIA` and a `stores` option. A field for one file sits on a text column. A field for several files has `multiple: true` and sits on an array column. The column keeps the files in the order the editor puts them.
 
-- **`type`** ("media") - Makes the field a media field.
+- **`type`** (`FieldType.MEDIA`) - Makes the field a media field.
 - **`stores`** (`MediaStore.ID` or `MediaStore.URL`) - What the column holds for a file, one that the provider can read. `MediaStore` is exported from `@mostrajs/cms`.
 - **`multiple`** (boolean, optional) - Holds several files, on an array column, in the order the editor puts them.
 - **`max`** (number, optional) - The most files a `multiple` field holds. Default: no limit.
@@ -34,13 +34,13 @@ export const ContentPage = model.define("content_page", {
 ```
 
 ```ts
-// src/cms/config.ts, the collection's fields, with MediaStore from "@mostrajs/cms"
+// src/cms/config.ts, the collection's fields, with FieldType and MediaStore from "@mostrajs/cms"
 fields: {
   // one file, on a text column
-  cover: { type: "media", label: "Cover", stores: MediaStore.ID },
+  cover: { type: FieldType.MEDIA, label: "Cover", stores: MediaStore.ID },
   // several files, on an array column, at most 6
   gallery: {
-    type: "media",
+    type: FieldType.MEDIA,
     label: "Gallery",
     stores: MediaStore.ID,
     multiple: true,
@@ -48,7 +48,7 @@ fields: {
   },
   // the picker offers PDF files only
   brochure: {
-    type: "media",
+    type: FieldType.MEDIA,
     label: "Brochure",
     stores: MediaStore.ID,
     admin: { mimeTypes: ["application/pdf"] },
