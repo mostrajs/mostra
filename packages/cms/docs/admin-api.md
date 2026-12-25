@@ -1104,7 +1104,7 @@ curl -X POST "http://localhost:9000/admin/cms/collections/page/validate" \
 
 `GET /admin/cms/collections/:collection/taken-values`
 
-Tells whether a live document already holds a value of a unique column. Workflow: `checkCmsTakenValueWorkflow`.
+Tells whether a live document already holds a value of a unique column. Workflow: `validateCmsTakenValueWorkflow`.
 
 **Path parameters**
 

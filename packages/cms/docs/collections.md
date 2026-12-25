@@ -66,7 +66,7 @@ type CollectionStoreConfig = {
 > There is no `allowed` key. The plugin derives what a client may select from the config: every public field, the columns of the document, and the paths into its areas. The paths of [related documents](./store-api.md#related-documents) come from your middleware.
 
 ```ts
-// with FieldType and MediaStore from "@mostrajs/cms"
+// with FieldType and MediaReference from "@mostrajs/cms"
 {
   slug: "page",
   model: ContentPage,
@@ -118,7 +118,7 @@ type CollectionStoreConfig = {
       label: "Internal note",
       store: { hidden: true },
     },
-    cover: { type: FieldType.MEDIA, label: "Cover", stores: MediaStore.ID },
+    cover: { type: FieldType.MEDIA, label: "Cover", stores: MediaReference.ID },
   },
 }
 ```

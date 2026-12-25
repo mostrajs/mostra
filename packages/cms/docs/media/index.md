@@ -18,7 +18,7 @@ Media has two layers, and you set up each one in its own place:
 A media field has `type: FieldType.MEDIA` and a `stores` option. A field for one file sits on a text column. A field for several files has `multiple: true` and sits on an array column. The column keeps the files in the order the editor puts them.
 
 - **`type`** (`FieldType.MEDIA`) - Makes the field a media field.
-- **`stores`** (`MediaStore.ID` or `MediaStore.URL`) - What the column holds for a file, one that the provider can read. `MediaStore` is exported from `@mostrajs/cms`.
+- **`stores`** (`MediaReference.ID` or `MediaReference.URL`) - What the column holds for a file, one that the provider can read. `MediaReference` is exported from `@mostrajs/cms`.
 - **`multiple`** (boolean, optional) - Holds several files, on an array column, in the order the editor puts them.
 - **`max`** (number, optional) - The most files a `multiple` field holds. Default: no limit.
 - **`admin.mimeTypes`** (string[], optional) - The MIME types the picker of the field offers. Default: the types in [File types](#file-types).
@@ -34,15 +34,15 @@ export const ContentPage = model.define("content_page", {
 ```
 
 ```ts
-// src/cms/config.ts, the collection's fields, with FieldType and MediaStore from "@mostrajs/cms"
+// src/cms/config.ts, the collection's fields, with FieldType and MediaReference from "@mostrajs/cms"
 fields: {
   // one file, on a text column
-  cover: { type: FieldType.MEDIA, label: "Cover", stores: MediaStore.ID },
+  cover: { type: FieldType.MEDIA, label: "Cover", stores: MediaReference.ID },
   // several files, on an array column, at most 6
   gallery: {
     type: FieldType.MEDIA,
     label: "Gallery",
-    stores: MediaStore.ID,
+    stores: MediaReference.ID,
     multiple: true,
     max: 6,
   },
@@ -50,7 +50,7 @@ fields: {
   brochure: {
     type: FieldType.MEDIA,
     label: "Brochure",
-    stores: MediaStore.ID,
+    stores: MediaReference.ID,
     admin: { mimeTypes: ["application/pdf"] },
   },
 },
@@ -72,7 +72,7 @@ Store ids rather than URLs when you can. An id survives a change of domain or CD
 
 ### Media field errors
 
-- **`stores`** is `MediaStore.ID` or `MediaStore.URL`, and one that the provider can read.
+- **`stores`** is `MediaReference.ID` or `MediaReference.URL`, and one that the provider can read.
 - **A field for one file** sits on a text column, and a `multiple` field sits on an array column.
 - **`admin.mimeTypes`**, when given, is a list of MIME types.
 

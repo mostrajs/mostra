@@ -84,7 +84,7 @@ The two published reads return exactly what the Store API routes answer. So your
 |---|---|---|
 | `listCmsCollectionsWorkflow` | none | Returns `{ collections, routes, media_provider }`: the registered collections with their document counts, the Admin's routes, and what the media picker needs. |
 | `validateCmsDocumentWorkflow` | `{ collection, actor_id, document, id? }` | Checks a document as saving it would, and returns every problem without writing anything. With `id`, it checks `document` over the stored document. |
-| `checkCmsTakenValueWorkflow` | `{ collection, column, value, id? }` | Returns `{ taken, suggestion? }` for a unique column: whether a live document holds the value, and the first free `-<n>` form of the value. |
+| `validateCmsTakenValueWorkflow` | `{ collection, column, value, id? }` | Returns `{ taken, suggestion? }` for a unique column: whether a live document holds the value, and the first free `-<n>` form of the value. |
 | `uploadCmsMediaWorkflow` | `{ filename, mimeType, content }` | Stores a file through the config's media provider and returns the file's record. `content` holds the file's content in base64. See [Media](./media/index.md). |
 | `listCmsMediaWorkflow` | `{ q?, mime_type?, limit, offset }` | Searches the media provider's records. If the provider has no search, the workflow refuses. |
 | `createCmsDocumentVersionWorkflow` | `{ collection, document_id, document, previous, status, change_type, actor_id }` | Records a version and keeps the document within `versions.maxPerDocument`. The write workflows run it after they write, so you do not run it on its own. |
