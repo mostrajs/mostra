@@ -81,6 +81,7 @@ written from three sources:
 Changesets are not merged before a release, so each PR leaves all of them correct:
 
 - **A pending changeset stays true.** When a PR changes something a changeset on `develop` describes, the PR corrects that changeset too. Before the PR opens, search `.changeset/` for every public name it renames or removes.
+- **The next step of an unreleased feature goes into the feature's own changeset**, not into a new one, so a host reads about the feature once, as it is released.
 - **A changeset with "Behaviour changes" is at least a `minor`.** A `patch` asks nothing of a host.
 - **A feature released in steps says what is missing**, such as a part the Admin does not show yet.
 
