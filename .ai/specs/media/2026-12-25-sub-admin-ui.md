@@ -182,8 +182,8 @@ The namespace `manager-form-fields` stays. Each plugin registers `formFieldsReso
 
 - [x] `packages/cms/src/admin/components/` has only the rich text field and its texts.
 - [x] `yarn test:admin` passes with no change to a scenario.
-- [ ] A pnpm host with the two tarballs builds its Admin and saves a document with a media field.
-- [ ] A host's own text under `manager-form-fields` shows in the Admin.
+- [x] A pnpm host with the two tarballs builds its Admin and saves a document with a media field.
+- [x] A host's own text under `manager-form-fields` shows in the Admin.
 - [x] The package's lint refuses an import of `@mostrajs/cms`.
 
 ## Phasing
@@ -244,4 +244,4 @@ The namespace `manager-form-fields` stays. Each plugin registers `formFieldsReso
 
 ## Short Tracker
 
-- `pending` - Phase 2 / P2.2: the user checks both packages in a pnpm host, linked and from the tarballs, on the branch `feat/admin-ui`
+- `pending` - Phase 2 / P2.3: the changeset, the docs PR and the first version on npm, on the branch `feat/admin-ui`
