@@ -12,23 +12,23 @@ This page covers the field types and the config every field shares: required fie
 
 ## Field types
 
-A field's `type` sets what the Admin shows and which column type the field needs in your model. It takes a member of the enum `FieldType`, exported from `@mostrajs/cms`. When it reads the config, the plugin checks the column of each field and refuses a field whose column has another type.
+A field's `type` sets what the Admin shows and which column type the field needs in your model. When it reads the config, the plugin checks the column of each field and refuses a field whose column has another type.
 
 | `type` | Column | What the Admin shows |
 |---|---|---|
-| `FieldType.TEXT` | `model.text()` | a one-line input |
-| `FieldType.TEXTAREA` | `model.text()` | a multi-line input |
-| `FieldType.NUMBER` | `model.number()`, `model.float()` or `model.bigNumber()` | a number input |
-| `FieldType.BOOLEAN` | `model.boolean()` | a switch |
-| `FieldType.DATE` | `model.dateTime()` | a date input (schemas and the APIs get the value as ISO text) |
-| `FieldType.SELECT` | `model.text()` or `model.enum([...])` | a dropdown of the options listed in the config (see [Select and combobox](./options/index.md)) |
-| `FieldType.COMBOBOX` | `model.text()` or `model.enum([...])`, or `model.array()` with `multiple: true` | a searchable list of the options from the config or from a hook (see [Select and combobox](./options/index.md)) |
-| `FieldType.TEXT_LIST` | `model.array()` | a list of texts, entered as chips |
-| `FieldType.SLUG` | `model.text()` | an input that fills from the `from` field as the editor types. On an existing document, it stays locked until the editor unlocks it (see [Slugs](./text-and-links.md#slugs)). |
-| `FieldType.MEDIA` | `model.text()` for one file, or `model.array()` with `multiple: true` for several | a picker of the files from the media provider (see [Media](./media/index.md)) |
-| `FieldType.URL` | `model.text()` | a link input checked against a link policy (see [Safe text](./text-and-links.md#safe-text)) |
-| `FieldType.RICHTEXT` | `model.text()`, not `.searchable()`, holding the document as JSON | a rich text editor (see [Rich text](./rich-text/index.md)) |
-| `FieldType.RELATIONSHIP` | the foreign key of a `belongsTo`, such as `category_id` | a text input for the id, or the combobox of your hook (see [Relationships](./relationships.md)) |
+| `"text"` | `model.text()` | a one-line input |
+| `"textarea"` | `model.text()` | a multi-line input |
+| `"number"` | `model.number()`, `model.float()` or `model.bigNumber()` | a number input |
+| `"boolean"` | `model.boolean()` | a switch |
+| `"date"` | `model.dateTime()` | a date input (schemas and the APIs get the value as ISO text) |
+| `"select"` | `model.text()` or `model.enum([...])` | a dropdown of the options listed in the config (see [Select and combobox](./options/index.md)) |
+| `"combobox"` | `model.text()` or `model.enum([...])`, or `model.array()` with `multiple: true` | a searchable list of the options from the config or from a hook (see [Select and combobox](./options/index.md)) |
+| `"text_list"` | `model.array()` | a list of texts, entered as chips |
+| `"slug"` | `model.text()` | an input that fills from the `from` field as the editor types. On an existing document, it stays locked until the editor unlocks it (see [Slugs](./text-and-links.md#slugs)). |
+| `"media"` | `model.text()` for one file, or `model.array()` with `multiple: true` for several | a picker of the files from the media provider (see [Media](./media/index.md)) |
+| `"url"` | `model.text()` | a link input checked against a link policy (see [Safe text](./text-and-links.md#safe-text)) |
+| `"richtext"` | `model.text()`, not `.searchable()`, holding the document as JSON | a rich text editor (see [Rich text](./rich-text/index.md)) |
+| `"relationship"` | the foreign key of a `belongsTo`, such as `category_id` | a text input for the id, or the combobox of your hook (see [Relationships](./relationships.md)) |
 
 A `textarea` is a text field shown on several lines. Everything this page says about text fields applies to it too.
 
@@ -37,9 +37,9 @@ A `textarea` is a text field shown on several lines. Everything this page says a
 In the CMS config, the `fields` of a collection or a block make up its form:
 
 ```ts
-// src/cms/config.ts, in a collection's or a block's fields, with FieldType from "@mostrajs/cms"
+// src/cms/config.ts, in a collection's or a block's fields
 seo_title: {
-  type: FieldType.TEXT,
+  type: "text",
   label: "SEO title",
   serverValidation: z
     .string()
@@ -56,7 +56,7 @@ Each key of a field belongs to one group. Where the key sits in the field config
 | --------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Data rules, at the top            | `type`, `label`, `options`, `from`, `multiple`, `max`, `stores`, `linkPolicy`, `features`, `relationTo`, `defaultValue` | The server enforces them on every save, and the Admin mirrors them for the editor.                                              |
 | Server functions, named `server*` | `serverValidation` and `serverPublishValidation` (Zod schemas), `serverTransform` (for a slug)          | The server only. The Admin marks a field as required when the schemas require it, and shows their messages as the editor types. |
-| Admin code, referenced by name    | `options: { hook }`, and a layout node `{ type: LayoutNodeType.COMPONENT }`                                          | Your own Admin code. The server checks only the type of the value.                                                              |
+| Admin code, referenced by name    | `options: { hook }`, and a layout node `{ type: "component" }`                                          | Your own Admin code. The server checks only the type of the value.                                                              |
 | Editor hints, under `admin`       | `description`, `recommendedLength`, `placeholderFrom`, `lockOnEdit`, `mimeTypes`, `clearable`           | The Admin only. Nothing here changes what the server accepts on a save.                                                         |
 | Store API, under `store`          | `hidden`, `filterable`                                                                                  | How the field behaves in the Store API (see [Store config](#store-config)).                                 |
 
@@ -69,7 +69,7 @@ The schemas also decide whether a field must be filled:
 - **`serverValidation`** runs every time a document is saved, drafts included.
 - **`serverPublishValidation`** also runs, but only when a document is published. In a collection without drafts, every save publishes the document.
 
-A save runs the schemas of the sections it changes, not of the whole document. So a required field in another section can stay empty. An example is a field you made required after the document was created. [Validation scopes](./validation.md#validation-scopes) explains the rule, and `validationScope: ValidationScopeMode.DOCUMENT` makes every save check the whole document.
+A save runs the schemas of the sections it changes, not of the whole document. So a required field in another section can stay empty. An example is a field you made required after the document was created. [Validation scopes](./validation.md#validation-scopes) explains the rule, and `validationScope: "document"` makes every save check the whole document.
 
 A schema gets the value of the field after the plugin has checked it against the field type (a date arrives as ISO text). When the field is empty, the schema gets `null`, so a schema that refuses `null` makes the field required. In the example above:
 
@@ -98,11 +98,11 @@ Every kind of field takes the schemas. The base schema depends on the value the 
 `defaultValue` is the value a field gets in a new document:
 
 ```ts
-// src/cms/config.ts, in a collection's or a block's fields, with FieldType from "@mostrajs/cms"
-days: { type: FieldType.NUMBER, label: "Days", defaultValue: 3 },
-visible: { type: FieldType.BOOLEAN, label: "Visible", defaultValue: true },
+// src/cms/config.ts, in a collection's or a block's fields
+days: { type: "number", label: "Days", defaultValue: 3 },
+visible: { type: "boolean", label: "Visible", defaultValue: true },
 layout: {
-  type: FieldType.SELECT,
+  type: "select",
   label: "Layout",
   options: [
     { value: "wide", label: "Wide" },

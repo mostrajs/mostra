@@ -56,7 +56,7 @@ export default Module(CONTENT_MODULE, {
 
 ```typescript
 // src/cms/config.ts
-import { defineConfig, FieldType } from "@mostrajs/cms"
+import { defineConfig } from "@mostrajs/cms"
 import { z } from "@medusajs/framework/zod"
 import { CONTENT_MODULE } from "../modules/content"
 import { ContentPage } from "../modules/content/models/content-page"
@@ -75,12 +75,12 @@ export const cmsConfig = defineConfig({
       },
       fields: {
         title: {
-          type: FieldType.TEXT,
+          type: "text",
           label: "Title",
           serverValidation: z.string(),
         },
         slug: {
-          type: FieldType.SLUG,
+          type: "slug",
           label: "Slug",
           from: "title",
           serverPublishValidation: z.string(),
@@ -118,6 +118,20 @@ npx medusa db:migrate
 The pages appear under **Mostra** in the Admin, and the Store API serves them at `/store/cms/page`.
 
 The Admin shows a label written as a string the same in every language. [Translations](./translations.md) shows how to translate it.
+
+## Config values
+
+A key with a fixed set of values, such as a field's `type`, takes the value as text. Your editor suggests the values, and TypeScript refuses any other.
+
+TypeScript reads `"text"` in a constant of its own as any `string`, and the config then refuses it. Add `satisfies`, which keeps the exact value:
+
+```ts
+import type { FieldConfig } from "@mostrajs/cms"
+
+export const seoFields = {
+  seo_title: { type: "text", label: "SEO title" },
+} satisfies Record<string, FieldConfig>
+```
 
 ## Config errors
 

@@ -2,7 +2,7 @@
 
 The rules of `@mostrajs/admin-ui`, in `packages/admin-ui/`. The [root AGENTS.md](../../AGENTS.md) holds the repository's rules, which apply here too. This file adds the package's own. Paths below are written from `packages/admin-ui/`.
 
-`@mostrajs/admin-ui` is the form toolkit of the Mostra plugins: form fields, layouts, blocks and media inputs for the Medusa Admin. It is a library, not a Medusa plugin. Why it is a package: [sub-admin-ui](../../.ai/specs/media/2026-12-25-sub-admin-ui.md).
+`@mostrajs/admin-ui` is the form toolkit of the Mostra plugins: form fields, layouts, blocks and media inputs for the Medusa Admin. It is a library, not a Medusa plugin. Why it is a package: [sub-admin-ui](../../.ai/specs/media/ended/2026-12-25-sub-admin-ui.md).
 
 ---
 

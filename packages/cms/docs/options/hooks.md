@@ -16,9 +16,9 @@ The plugin ships two hooks, which give a combobox the store's products or produc
 | `mostra:product-categories` | the store's product categories | the name | the id |
 
 ```ts
-// src/cms/config.ts, in a collection's or a block's fields, with FieldType from "@mostrajs/cms"
+// src/cms/config.ts, in a collection's or a block's fields
 product_ids: {
-  type: FieldType.COMBOBOX,
+  type: "combobox",
   label: "Products",
   multiple: true,
   max: 3,

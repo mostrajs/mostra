@@ -13,7 +13,7 @@ Each text that your config gives the Admin takes one of two forms:
 
 ```ts
 // src/cms/config.ts
-import { defineConfig, FieldType, translationKey } from "@mostrajs/cms"
+import { defineConfig, translationKey } from "@mostrajs/cms"
 
 export const cmsConfig = defineConfig({
   // ...module
@@ -28,12 +28,12 @@ export const cmsConfig = defineConfig({
       },
       fields: {
         title: {
-          type: FieldType.TEXT,
+          type: "text",
           label: translationKey("page.fields.title"),
         },
         // Medusa's own text, in its short form.
         created: {
-          type: FieldType.DATE,
+          type: "date",
           label: translationKey("fields.createdAt", {
             ns: "translation",
             context: "short",
@@ -121,7 +121,7 @@ The buttons, statuses, messages, and form inputs of the plugin come in English a
 | Namespace | Holds | Keys listed in |
 |---|---|---|
 | `medusa-plugin-cms` | The **Mostra** screens | `src/admin/i18n/json/en.json` |
-| `manager-form-fields` | The form inputs, including media | `src/admin/components/manager-form-fields/i18n/json/en.json` |
+| `manager-form-fields` | The form inputs, including media and rich text | [`en.json`](https://github.com/mostrajs/mostra/blob/develop/packages/admin-ui/src/i18n/json/en.json) of `@mostrajs/admin-ui`, and [`en.json`](https://github.com/mostrajs/mostra/blob/develop/packages/cms/src/admin/components/manager-form-fields/i18n/json/en.json) of the plugin for the rich text editor |
 
 ### Overriding texts
 

@@ -1,26 +1,26 @@
 # Admin UI Package
 
 **Date:** 2026-12-25
-**Status:** active
+**Status:** done
 **Task:** MOS-110
 **Area:** frontend | tooling
-**Related:** [main-spec](./2026-12-06-main-spec.md) (M1, M3), [cms main spec](../cms/2026-11-04-main-spec.md) (D31), [sub-rich-text-package](../cms/2026-12-25-sub-rich-text-package.md), [sub-monorepo](../ended/repository/2026-12-06-sub-monorepo.md)
+**Related:** [main-spec](../2026-12-06-main-spec.md) (M1, M3), [cms main spec](../../cms/2026-11-04-main-spec.md) (D31), [sub-rich-text-package](../../cms/2026-12-25-sub-rich-text-package.md), [sub-monorepo](../../ended/repository/2026-12-06-sub-monorepo.md)
 
-> Folder: `.ai/specs/media/`
+> Folder: `.ai/specs/media/ended/`
 > Filename: `2026-12-25-sub-admin-ui.md`
 
 ## TLDR
 
 The CMS's form toolkit, `packages/cms/src/admin/components/`, becomes a package of its own, `@mostrajs/admin-ui`, in `packages/admin-ui/`. The CMS and `@mostrajs/media` then draw their forms and media pickers from the same components. The CMS's screens look and work as before.
 
-The rich text field does not move here. A form adds it through a provider, and [sub-rich-text-package](../cms/2026-12-25-sub-rich-text-package.md) moves it to the package of its editor.
+The rich text field does not move here. A form adds it through a provider, and [sub-rich-text-package](../../cms/2026-12-25-sub-rich-text-package.md) moves it to the package of its editor.
 
 ## Decisions
 
 - **A1. The whole toolkit moves, without rich text (user, 2026-12-25).** The fields, the layout, the blocks field, the media components and the stacked modal, about 4,900 lines. Rejected: only the media components, as the CMS's media field and its other fields would then be in two packages.
 - **A2. A regular dependency, with the shared contexts on `globalThis` (user, 2026-12-25).** A host installs nothing extra, and two versions side by side still share one form lock and one media source. Rejected: a peer that the host installs. The root `AGENTS.md` makes every peer optional, so a host that misses it gets no warning and its Admin build fails.
 - **A3. The check of a file's MIME type is in `@mostrajs/admin-ui/shared` (user, 2026-12-25).** The picker and the servers of both plugins use the same function. Rejected: a check in each plugin, as that is a copy. No storefront imports this package, so nothing that a storefront needs goes here (user, 2026-12-25).
-- **A4. Each rich text editor gets a package of its own, which depends on the CMS (user, 2026-12-25).** The contract and the reasons are in [sub-rich-text-package](../cms/2026-12-25-sub-rich-text-package.md). The part of it here is `FieldInputsProvider`.
+- **A4. Each rich text editor gets a package of its own, which depends on the CMS (user, 2026-12-25).** The contract and the reasons are in [sub-rich-text-package](../../cms/2026-12-25-sub-rich-text-package.md). The part of it here is `FieldInputsProvider`.
 
 ## Problem
 
@@ -52,7 +52,7 @@ The toolkit, without its tests:
 - `.github/workflows/ci.yml` - the gate typechecks and tests without a build.
 - `packages/cms/docs/translations.md` - tells a host to change the toolkit's texts under the namespace `manager-form-fields`.
 - `node_modules/yalc/src/copy.js`, `yalc.js` - the `yalc` command turns `workspace:^` into a version. `medusa plugin:publish` calls yalc's function without that option, so `workspace:^` would stay in the host's copy. `yarn dev` runs the command.
-- [a-pushed-build-in-a-pnpm-host-cannot-reach-the-plugin-dependencies](../../lessons/a-pushed-build-in-a-pnpm-host-cannot-reach-the-plugin-dependencies.md) - after a yalc push, a pnpm host resolves only the packages it lists itself. The CMS's server code imports only `@medusajs/*` today, so it works. With A3 it also imports `@mostrajs/admin-ui/shared`.
+- [a-pushed-build-in-a-pnpm-host-cannot-reach-the-plugin-dependencies](../../../lessons/a-pushed-build-in-a-pnpm-host-cannot-reach-the-plugin-dependencies.md) - after a yalc push, a pnpm host resolves only the packages it lists itself. The CMS's server code imports only `@medusajs/*` today, so it works. With A3 it also imports `@mostrajs/admin-ui/shared`.
 
 ## Target Behavior
 
@@ -80,7 +80,7 @@ packages/admin-ui/
 - **It is a library, not a Medusa plugin.** It has no module, no routes and nothing for `medusa-config.ts`.
 - **It imports nothing of the CMS or media.** Its ESLint config refuses `@mostrajs/*`, and refuses React and `@medusajs/*` in `src/shared/`.
 - **Component names stay**, so the CMS changes its imports and little else.
-- **The rule on Tailwind classes applies to it**: only classes the dashboard or `@medusajs/ui` use ([lesson](../../lessons/the-admin-styles-no-class-only-the-plugin-uses.md)).
+- **The rule on Tailwind classes applies to it**: only classes the dashboard or `@medusajs/ui` use ([lesson](../../../lessons/the-admin-styles-no-class-only-the-plugin-uses.md)).
 
 ## Contracts
 
@@ -93,7 +93,7 @@ packages/admin-ui/
 | `./i18n` | `formFieldsResources`, `{ en, pl }` | An Admin's `i18n/index.ts` |
 | `./package.json` | The manifest, which yalc reads | Tools |
 
-The files of `./shared` are in `src/shared/`, and the indexes of `.` export them too. The helpers in `./shared` are those that the CMS's unit-tested `.ts` files import by file today, as the toolkit's index brings the components into a test ([lesson](../../lessons/a-unit-tested-admin-helper-imports-the-toolkit-from-shared.md)). `matchesMimeType` moves, and the CMS's step `create-cms-media` imports it from here. The name of the namespace is here and not in `./i18n`, as the CMS's registry reads it on the server. `isPlainObject` stays in the CMS, as code of a storefront uses the folder it is in. `upload-pending-media.ts`, its one user in the toolkit, gets a check of its own.
+The files of `./shared` are in `src/shared/`, and the indexes of `.` export them too. The helpers in `./shared` are those that the CMS's unit-tested `.ts` files import by file today, as the toolkit's index brings the components into a test ([lesson](../../../lessons/a-unit-tested-admin-helper-imports-the-toolkit-from-shared.md)). `matchesMimeType` moves, and the CMS's step `create-cms-media` imports it from here. The name of the namespace is here and not in `./i18n`, as the CMS's registry reads it on the server. `isPlainObject` stays in the CMS, as code of a storefront uses the folder it is in. `upload-pending-media.ts`, its one user in the toolkit, gets a check of its own.
 
 ### Build
 
@@ -169,12 +169,12 @@ The namespace `manager-form-fields` stays. Each plugin registers `formFieldsReso
 
 ## Dependencies
 
-- None. `sub-asset-picker` and [sub-rich-text-package](../cms/2026-12-25-sub-rich-text-package.md) wait for this sub-spec.
+- None. `sub-asset-picker` and [sub-rich-text-package](../../cms/2026-12-25-sub-rich-text-package.md) wait for this sub-spec.
 
 ## Out of Scope
 
-- The rich text editor and its package: [sub-rich-text-package](../cms/2026-12-25-sub-rich-text-package.md).
-- The CMS's screens, its documents table and its form shells: [sub-admin-blocks-export](../cms/2026-11-24-sub-admin-blocks-export.md).
+- The rich text editor and its package: [sub-rich-text-package](../../cms/2026-12-25-sub-rich-text-package.md).
+- The CMS's screens, its documents table and its form shells: [sub-admin-blocks-export](../../cms/2026-11-24-sub-admin-blocks-export.md).
 - The asset picker, which is `sub-asset-picker`.
 - New components, and changes to how the present ones look or work.
 
@@ -241,7 +241,12 @@ The namespace `manager-form-fields` stays. Each plugin registers `formFieldsReso
    - **Areas:** `.changeset/`, npm
    - **Changes:** the changeset, with the type of `required`. The maintainer publishes and deprecates `0.0.1` before the merge, and sets the trusted publisher right before the release PR, as `SDLC.md`, "The first version", says. A docs PR changes the path of `en.json` in `packages/cms/docs/translations.md` and the type of `required` in `packages/cms/docs/field-components.md`.
    - **Verification:** `yarn build` and `yarn pack:check` at the root.
+   - **Verified:** `@mostrajs/admin-ui` 0.1.0 and `@mostrajs/cms` 0.6.0 are on npm with provenance, and the CMS depends on `^0.1.0` (2026-12-25).
 
 ## Short Tracker
 
-- `pending` - Phase 2 / P2.3: the changeset, the docs PR and the first version on npm, on the branch `feat/admin-ui`
+- `done` - Phases 1 and 2
+
+## Short Changelog
+
+- 2026-12-25 - Closed with the release of 0.1.0. The type of `required` is in the release notes under the other changes, not as breaking (user).
