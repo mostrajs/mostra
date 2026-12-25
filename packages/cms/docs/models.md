@@ -356,6 +356,6 @@ Each kind of content below lists what changes in the model and in the config. Af
 | A relation of several documents | Add a `manyToMany` on both models, with `mappedBy` on both sides, as [Several documents](./relationships.md#several-documents) explains. Your migration creates the pivot table. | Add a `relationship` field on its key of ids, such as `tag_ids`, with `relationTo`. |
 | A block type | Add a new model with an id prefix, `...blockColumns()`, and `mostra_area: model.belongsTo(...)` to the area model. On the area model, add a `hasMany` to the new model and list it in `.cascades()`. | Add an entry to `blocks`, and add its slug to the `blocks` of each area that takes the block type. |
 | Areas in a block | The model of the block needs no change. On the area model, add the unique index on `mostra_parent_id` and `mostra_name`. You add this index only once. | Add `areas` to the block, each area naming its block types. |
-| A media field | Add a nullable `model.text()` for one file, or a `model.array()` for several. | Add a field of `type: FieldType.MEDIA` with `stores`, and `multiple: true` on an array. Set `media.provider` once per config. |
+| A media field | Add a nullable `model.text()` for one file, or a `model.array()` for several. | Add a field of `type: "media"` with `stores`, and `multiple: true` on an array. Set `media.provider` once per config. |
 
 [Blocks and areas](./blocks.md) explains the area model and the block types, and [Media](./media/index.md) explains media providers.

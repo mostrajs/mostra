@@ -5,9 +5,9 @@ This page covers the `select` and `combobox` fields, where their options come fr
 A `select` and a `combobox` let the editor pick a value from a list of options:
 
 ```ts
-// src/cms/config.ts, in a collection's or a block's fields, with FieldType from "@mostrajs/cms"
+// src/cms/config.ts, in a collection's or a block's fields
 image_position: {
-  type: FieldType.SELECT,
+  type: "select",
   label: "Image position",
   options: [
     { value: "left", label: "Left" },
@@ -15,7 +15,7 @@ image_position: {
   ],
 },
 product_ids: {
-  type: FieldType.COMBOBOX,
+  type: "combobox",
   label: "Products",
   multiple: true,
   max: 3,
@@ -47,9 +47,9 @@ An enum column states its values, so only a listed set fits it. A field with a h
 Once the field has a value, the editor can empty it: a `select` ends its list with **Clear**, and a `combobox` shows a clear button. Set `admin.clearable` to choose whether they can:
 
 ```ts
-// src/cms/config.ts, in a collection's or a block's fields, with FieldType from "@mostrajs/cms"
+// src/cms/config.ts, in a collection's or a block's fields
 image_position: {
-  type: FieldType.SELECT,
+  type: "select",
   label: "Image position",
   options: [
     { value: "left", label: "Left" },

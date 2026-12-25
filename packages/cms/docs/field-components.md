@@ -25,13 +25,12 @@ Inside the component, everything is yours: as many inputs as you like, and data 
 2. Attach the component in the layout. It goes wherever a field can go, in a section, a tab, a collapsible, or a group:
 
    ```ts
-// with LayoutNodeType from "@mostrajs/cms"
    {
-     type: LayoutNodeType.COLLAPSIBLE,
+     type: "collapsible",
      label: "Link",
      fields: [
        {
-         type: LayoutNodeType.COMPONENT,
+         type: "component",
          component: "cta-link",
          fields: ["cta_href", "cta_external"],
        },
@@ -119,7 +118,7 @@ Names that start with `mostra:` belong to the plugin. `defineFieldComponent` doe
 
 ### Layout node
 
-- **`type`** (`LayoutNodeType.COMPONENT`) - Marks the node as a field component.
+- **`type`** (`"component"`) - Marks the node as a field component.
 - **`component`** (string) - The name that the component is registered under.
 - **`fields`** (`string[] or Record<string, string>`) - The fields that the component edits.
 - **`label`** (ConfigText, optional) - A header over a node of several fields.
@@ -154,7 +153,7 @@ Each entry of `fieldConfigs` holds:
 ```ts
 {
   label: string
-  required?: FieldRequired // ALWAYS or PUBLISH, absent for an optional field
+  required?: "always" | "publish" // absent for an optional field
   options?: { value: string; label: string }[]
   multiple?: boolean
   max?: number

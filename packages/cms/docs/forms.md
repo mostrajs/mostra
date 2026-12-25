@@ -7,7 +7,7 @@ This page explains how a collection's form and a block's card lay out their fiel
 `admin.sections` lays out a collection's form. Every field and every area sits in exactly one section.
 
 ```ts
-// src/cms/config.ts, in a collection, with ColumnPosition from "@mostrajs/cms"
+// src/cms/config.ts, in a collection
 admin: {
   sections: [
     { key: "page", label: "Page", fields: ["title", "slug"] },
@@ -21,7 +21,7 @@ admin: {
       key: "seo",
       label: "SEO",
       fields: ["seo_title", "og_image"],
-      position: ColumnPosition.SIDE,
+      position: "side",
     },
   ],
 },
@@ -34,8 +34,8 @@ A section is a `LayoutSectionConfig`:
 - **`description`** (ConfigText, optional) - A text under the section's heading.
 - **`fields`** (LayoutItemConfig[]) - The section's fields and [nodes](#nodes), in the order shown.
 - **`areas`** (string[], optional) - The areas drawn after the section's fields.
-- **`position`** (`ColumnPosition`, optional) - The column the section stands in: `ColumnPosition.MAIN`, or `ColumnPosition.SIDE` beside it. Default: `ColumnPosition.MAIN`.
-- **`edit`** (`EditMode`, optional) - Where a section of a singleton is edited, as [Section editing](./collections.md#section-editing) explains. A list's section takes none. Default: the singleton's `admin.edit`.
+- **`position`** (`"main" | "side"`, optional) - The column the section stands in: `"main"`, or `"side"` beside it. Default: `"main"`.
+- **`edit`** (`"page" | "drawer"`, optional) - Where a section of a singleton is edited, as [Section editing](./collections.md#section-editing) explains. A list's section takes none. Default: the singleton's `admin.edit`.
 
 A section without a `label` draws its fields with no heading, which suits the one section of a small form. Each section of a singleton needs a `label`, because the label titles the section's card and form.
 
@@ -68,10 +68,10 @@ A message names the section as `admin section "<label>"`, or by its place, `admi
 
 ## Nodes
 
-A section's `fields` lists field names, and nodes that lay several fields out. A node's `type` is a member of the enum `LayoutNodeType`, exported from `@mostrajs/cms`. A node stores nothing, and each field keeps its column. Only `validationScope` on a node changes what a save checks.
+A section's `fields` lists field names, and nodes that lay several fields out. A node stores nothing, and each field keeps its column. Only `validationScope` on a node changes what a save checks.
 
 ```ts
-// src/cms/config.ts, in a collection, with LayoutNodeType from "@mostrajs/cms"
+// src/cms/config.ts, in a collection
 admin: {
   sections: [
     {
@@ -79,21 +79,21 @@ admin: {
       label: "Page",
       fields: [
         "title",
-        { type: LayoutNodeType.ROW, fields: ["slug", "published_on"] },
+        { type: "row", fields: ["slug", "published_on"] },
         {
-          type: LayoutNodeType.TABS,
+          type: "tabs",
           tabs: [
             { label: "Content", fields: ["summary", "body"] },
             {
               label: "SEO",
               fields: [
                 {
-                  type: LayoutNodeType.GROUP,
+                  type: "group",
                   label: "Search results",
                   fields: ["seo_title", "seo_description"],
                 },
                 {
-                  type: LayoutNodeType.COLLAPSIBLE,
+                  type: "collapsible",
                   label: "Social",
                   initCollapsed: true,
                   fields: ["og_image"],
@@ -110,11 +110,11 @@ admin: {
 
 | Node | Keys | What the Admin shows |
 |---|---|---|
-| `LayoutNodeType.ROW` | `fields`, two field names or more | The fields side by side, each at least 200px wide, so a narrow column stacks them. |
-| `LayoutNodeType.GROUP` | `label`, `description`, `validationScope`, `fields` | The fields in a bordered box under the label. |
-| `LayoutNodeType.COLLAPSIBLE` | `label`, `description`, `initCollapsed`, `validationScope`, `fields` | The fields in a box under a header that opens and closes it. It opens with the form unless `initCollapsed` is `true`. |
-| `LayoutNodeType.TABS` | `tabs`, two tabs or more, each `{ label, description, validationScope, fields }` | One tab at a time, the first one open. |
-| `LayoutNodeType.COMPONENT` | `component`, `fields`, `label`, `description` | Your own component, as [Field components](./field-components.md) explains. |
+| `"row"` | `fields`, two field names or more | The fields side by side, each at least 200px wide, so a narrow column stacks them. |
+| `"group"` | `label`, `description`, `validationScope`, `fields` | The fields in a bordered box under the label. |
+| `"collapsible"` | `label`, `description`, `initCollapsed`, `validationScope`, `fields` | The fields in a box under a header that opens and closes it. It opens with the form unless `initCollapsed` is `true`. |
+| `"tabs"` | `tabs`, two tabs or more, each `{ label, description, validationScope, fields }` | One tab at a time, the first one open. |
+| `"component"` | `component`, `fields`, `label`, `description` | Your own component, as [Field components](./field-components.md) explains. |
 
 `description` is optional wherever a node takes it. Every `label` and `description` is a `ConfigText`, a text or a translation, as [Translations](./translations.md) explains.
 
