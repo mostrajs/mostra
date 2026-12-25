@@ -67,7 +67,7 @@ describe("the options hook registry", () => {
 
     registry.defineOptionsHook("products", hook)
 
-    expect(registry.getOptionsHook("products")).toBe(hook)
+    expect(registry.findOptionsHook("products")).toBe(hook)
   })
 
   it("replaces a hook registered again under the same name", () => {
@@ -77,11 +77,11 @@ describe("the options hook registry", () => {
     registry.defineOptionsHook("products", buildHook("Shirt"))
     registry.defineOptionsHook("products", later)
 
-    expect(registry.getOptionsHook("products")).toBe(later)
+    expect(registry.findOptionsHook("products")).toBe(later)
   })
 
   it("finds nothing under a name no one registered", () => {
-    expect(loadRegistryCopy().getOptionsHook("products")).toBeUndefined()
+    expect(loadRegistryCopy().findOptionsHook("products")).toBeUndefined()
   })
 
   it("finds a hook registered through another copy of the module", () => {
@@ -92,7 +92,7 @@ describe("the options hook registry", () => {
     hostCopy.defineOptionsHook("products", hook)
 
     expect(pluginCopy).not.toBe(hostCopy)
-    expect(pluginCopy.getOptionsHook("products")).toBe(hook)
+    expect(pluginCopy.findOptionsHook("products")).toBe(hook)
   })
 })
 
@@ -113,7 +113,7 @@ describe("the plugin's names", () => {
 
     registry.defineBuiltInOptionsHook("mostra:products", hook)
 
-    expect(registry.getOptionsHook("mostra:products")).toBe(hook)
+    expect(registry.findOptionsHook("mostra:products")).toBe(hook)
   })
 
   it("keeps the plugin's hook when a host registers its name afterwards, and says why", () => {
@@ -124,7 +124,7 @@ describe("the plugin's names", () => {
     pluginCopy.defineBuiltInOptionsHook("mostra:products", pluginHook)
     hostCopy.defineOptionsHook("mostra:products", buildHook("Trousers"))
 
-    expect(pluginCopy.getOptionsHook("mostra:products")).toBe(pluginHook)
+    expect(pluginCopy.findOptionsHook("mostra:products")).toBe(pluginHook)
     expect(consoleError).toHaveBeenCalledWith(
       expect.stringContaining('"mostra:products" is not registered')
     )
@@ -135,7 +135,7 @@ describe("the plugin's names", () => {
 
     hostCopy.defineOptionsHook("mostra:products", buildHook("Trousers"))
 
-    expect(hostCopy.getOptionsHook("mostra:products")).toBeUndefined()
+    expect(hostCopy.findOptionsHook("mostra:products")).toBeUndefined()
     expect(consoleError).toHaveBeenCalledTimes(1)
   })
 
@@ -145,9 +145,9 @@ describe("the plugin's names", () => {
     registry.defineFieldComponent("mostra:picker", buildComponent())
     registry.defineFieldComponent("mostra:lazy-picker", buildLoader())
 
-    expect(registry.getFieldComponent("mostra:picker")).toBeUndefined()
+    expect(registry.findFieldComponent("mostra:picker")).toBeUndefined()
     expect(
-      registry.getFieldComponentLoader("mostra:lazy-picker")
+      registry.findFieldComponentLoader("mostra:lazy-picker")
     ).toBeUndefined()
     expect(consoleError).toHaveBeenCalledTimes(2)
   })
@@ -158,7 +158,7 @@ describe("the plugin's names", () => {
 
     registry.defineOptionsHook("my-products", hook)
 
-    expect(registry.getOptionsHook("my-products")).toBe(hook)
+    expect(registry.findOptionsHook("my-products")).toBe(hook)
     expect(consoleError).not.toHaveBeenCalled()
   })
 })
@@ -170,7 +170,7 @@ describe("the field component registry", () => {
 
     registry.defineFieldComponent("product-picker", component)
 
-    expect(registry.getFieldComponent("product-picker")).toBe(component)
+    expect(registry.findFieldComponent("product-picker")).toBe(component)
   })
 
   it("replaces a component registered again under the same name", () => {
@@ -180,12 +180,12 @@ describe("the field component registry", () => {
     registry.defineFieldComponent("product-picker", buildComponent())
     registry.defineFieldComponent("product-picker", later)
 
-    expect(registry.getFieldComponent("product-picker")).toBe(later)
+    expect(registry.findFieldComponent("product-picker")).toBe(later)
   })
 
   it("finds nothing under a name no one registered", () => {
     expect(
-      loadRegistryCopy().getFieldComponent("product-picker")
+      loadRegistryCopy().findFieldComponent("product-picker")
     ).toBeUndefined()
   })
 
@@ -196,7 +196,7 @@ describe("the field component registry", () => {
 
     hostCopy.defineFieldComponent("product-picker", component)
 
-    expect(pluginCopy.getFieldComponent("product-picker")).toBe(component)
+    expect(pluginCopy.findFieldComponent("product-picker")).toBe(component)
   })
 
   it("keeps an options hook and a component under one name apart", () => {
@@ -207,8 +207,8 @@ describe("the field component registry", () => {
     registry.defineOptionsHook("products", hook)
     registry.defineFieldComponent("products", component)
 
-    expect(registry.getOptionsHook("products")).toBe(hook)
-    expect(registry.getFieldComponent("products")).toBe(component)
+    expect(registry.findOptionsHook("products")).toBe(hook)
+    expect(registry.findFieldComponent("products")).toBe(component)
   })
 
   it("adds components to a store an older copy created with options hooks alone", () => {
@@ -223,8 +223,8 @@ describe("the field component registry", () => {
 
     registry.defineFieldComponent("product-picker", component)
 
-    expect(registry.getOptionsHook("products")).toBe(hook)
-    expect(registry.getFieldComponent("product-picker")).toBe(component)
+    expect(registry.findOptionsHook("products")).toBe(hook)
+    expect(registry.findFieldComponent("product-picker")).toBe(component)
   })
 })
 
@@ -235,8 +235,8 @@ describe("the lazy field component registry", () => {
 
     registry.defineFieldComponent("rich-text", loader)
 
-    expect(registry.getFieldComponentLoader("rich-text")).toBe(loader)
-    expect(registry.getFieldComponent("rich-text")).toBeUndefined()
+    expect(registry.findFieldComponentLoader("rich-text")).toBe(loader)
+    expect(registry.findFieldComponent("rich-text")).toBeUndefined()
   })
 
   it("replaces a component registered again as a loader, and a loader as a component", () => {
@@ -247,13 +247,13 @@ describe("the lazy field component registry", () => {
     registry.defineFieldComponent("rich-text", buildComponent())
     registry.defineFieldComponent("rich-text", loader)
 
-    expect(registry.getFieldComponent("rich-text")).toBeUndefined()
-    expect(registry.getFieldComponentLoader("rich-text")).toBe(loader)
+    expect(registry.findFieldComponent("rich-text")).toBeUndefined()
+    expect(registry.findFieldComponentLoader("rich-text")).toBe(loader)
 
     registry.defineFieldComponent("rich-text", component)
 
-    expect(registry.getFieldComponent("rich-text")).toBe(component)
-    expect(registry.getFieldComponentLoader("rich-text")).toBeUndefined()
+    expect(registry.findFieldComponent("rich-text")).toBe(component)
+    expect(registry.findFieldComponentLoader("rich-text")).toBeUndefined()
   })
 
   it("adds loaders to a store an older copy created without them", () => {
@@ -271,15 +271,17 @@ describe("the lazy field component registry", () => {
 
     registry.defineFieldComponent("rich-text", loader)
 
-    expect(registry.getFieldComponent("product-picker")).toBe(component)
-    expect(registry.getFieldComponentLoader("rich-text")).toBe(loader)
+    expect(registry.findFieldComponent("product-picker")).toBe(component)
+    expect(registry.findFieldComponentLoader("rich-text")).toBe(loader)
   })
 
   it("hands every copy the same document and block place contexts", () => {
     const first = loadRegistryCopy()
     const second = loadRegistryCopy()
 
-    expect(second.getDocumentContext()).toBe(first.getDocumentContext())
+    expect(second.getDocumentSourceContext()).toBe(
+      first.getDocumentSourceContext()
+    )
     expect(second.getBlockPlaceContext()).toBe(first.getBlockPlaceContext())
   })
 })

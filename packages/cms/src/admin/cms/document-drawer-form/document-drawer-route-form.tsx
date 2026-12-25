@@ -9,7 +9,7 @@ type DocumentDrawerRouteFormProps = {
    * The keys of the sections the form edits, the same array across renders. Left out, the form edits
    * every section.
    */
-  sections?: string[]
+  sectionKeys?: string[]
   /** The document, `null` before a singleton's first save. */
   document: AdminDocument | null
   /** The page the drawer closes to after a save. */
@@ -24,7 +24,7 @@ type DocumentDrawerRouteFormProps = {
  */
 export const DocumentDrawerRouteForm = ({
   collection,
-  sections,
+  sectionKeys,
   document,
   successPath,
 }: DocumentDrawerRouteFormProps) => {
@@ -33,7 +33,7 @@ export const DocumentDrawerRouteForm = ({
   return (
     <DocumentDrawerForm
       collection={collection}
-      sections={sections}
+      sectionKeys={sectionKeys}
       document={document}
       Frame={RouteDrawer.Form}
       onSaved={() => handleSuccess(successPath)}

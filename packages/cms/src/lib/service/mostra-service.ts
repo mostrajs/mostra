@@ -33,12 +33,12 @@ const buildMostraService = (models: Parameters<typeof MedusaService>[0]) => {
   >
 
   for (const name of listReadMethodNames(basePrototype)) {
-    const read = basePrototype[name]
+    const generatedMethod = basePrototype[name]
 
     prototype[name] = function (filters, config, sharedContext) {
       const readArguments = prepareReadArguments(filters, config)
 
-      return read.call(
+      return generatedMethod.call(
         this,
         readArguments.filters,
         readArguments.config,

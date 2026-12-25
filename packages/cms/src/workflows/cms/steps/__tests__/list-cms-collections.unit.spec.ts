@@ -7,6 +7,8 @@ import type { LayoutSectionConfig } from "../../../../lib/config/admin-shared/ty
 import type { Config } from "../../../../lib/config/types/config"
 import type { CollectionWithCount } from "../../types/collection"
 import type { ListCmsCollectionsInput } from "../list-cms-collections"
+import { FieldType } from "../../../../lib/config/admin-shared/constants/field-type"
+import { EditMode } from "../../../../lib/config/admin-shared/constants/edit-mode"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -38,19 +40,19 @@ const createTestModuleService = (count: number) => ({
 /**
  * Runs the step with a container holding the CMS module and the test module.
  *
- * @param service - The test module's service.
+ * @param contentService - The test module's service.
  * @param config - The config the CMS module holds; the test config when left out.
  * @param translatableFields - The fields Medusa's translation settings list per model; none by default.
  * @returns The step's output.
  */
 const runStep = async (
-  service: ReturnType<typeof createTestModuleService>,
+  contentService: ReturnType<typeof createTestModuleService>,
   config?: Config,
   translatableFields: Record<string, string[]> = {}
 ): Promise<CollectionWithCount[]> => {
   const dependencies: Record<string, unknown> = {
     [CMS_MODULE]: buildTestCmsModule(config ?? buildTestConfig()),
-    [TEST_CONTENT_MODULE]: service,
+    [TEST_CONTENT_MODULE]: contentService,
   }
   const container = {
     resolve: jest.fn((registrationName: string) => {
@@ -79,10 +81,10 @@ describe("listCmsCollectionsStep", () => {
       labels: { singular: "Post", plural: "Posts" },
       drafts: true,
       singleton: false,
-      store: true,
+      inStore: true,
       admin: {
         useAsTitle: "title",
-        edit: "page",
+        edit: EditMode.PAGE,
         table: {
           columns: [
             { field: "title" },
@@ -208,7 +210,7 @@ describe("listCmsCollectionsStep", () => {
       ({ slug }) => slug === "site_settings"
     )!
     settingsConfig.fields!.featured_post_id = {
-      type: "relationship",
+      type: FieldType.RELATIONSHIP,
       relationTo: "post",
       label: "Featured post",
       options: { hook: "posts" },
@@ -220,18 +222,18 @@ describe("listCmsCollectionsStep", () => {
     expect(
       settings.fields.find(({ name }) => name === "featured_post_id")
     ).toMatchObject({
-      kind: "relationship",
+      kind: FieldType.RELATIONSHIP,
       relationTo: "post",
       options: { hook: "posts" },
     })
   })
 
   it("counts through the generated method, reading one id", async () => {
-    const service = createTestModuleService(0)
+    const contentService = createTestModuleService(0)
 
-    await runStep(service)
+    await runStep(contentService)
 
-    expect(service.listAndCountTestPosts).toHaveBeenCalledWith(
+    expect(contentService.listAndCountTestPosts).toHaveBeenCalledWith(
       {},
       { take: 1, select: ["id"] }
     )

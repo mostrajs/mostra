@@ -1,5 +1,5 @@
 import { buildConfigError } from "../../config"
-import { SNAKE_CASE } from "../constants/content-type-slug"
+import { CONTENT_TYPE_SLUG_FORMAT } from "../constants/content-type-slug-format"
 
 /**
  * Checks a block's or a collection's slug: snake_case, and not taken by another of its kind.
@@ -14,7 +14,7 @@ export const validateContentTypeSlug = (
   taken: Record<string, unknown>,
   path: string
 ): void => {
-  if (!SNAKE_CASE.test(slug) || taken[slug]) {
+  if (!CONTENT_TYPE_SLUG_FORMAT.test(slug) || taken[slug]) {
     throw buildConfigError(`${path}: not snake_case, or repeated`)
   }
 }

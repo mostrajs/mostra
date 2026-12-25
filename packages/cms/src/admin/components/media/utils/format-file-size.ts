@@ -12,7 +12,7 @@ export const formatFileSize = (bytes: number): string => {
     Math.floor(Math.log(Math.max(bytes, 1)) / Math.log(1024)),
     SIZE_UNITS.length - 1
   )
-  const value = bytes / 1024 ** unitIndex
+  const scaledSize = bytes / 1024 ** unitIndex
 
-  return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value)} ${SIZE_UNITS[unitIndex]}`
+  return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(scaledSize)} ${SIZE_UNITS[unitIndex]}`
 }

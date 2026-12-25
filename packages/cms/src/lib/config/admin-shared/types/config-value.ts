@@ -12,7 +12,7 @@ export type ConfigValue<TValue, TParams, TResult = TValue> =
  * under the name the key states, as `({ defaultFeatures }) => defaultFeatures.filter(...)`, which gets a
  * copy and cannot change them.
  */
-export type DefaultsValue<T, TName extends string> = ConfigValue<
-  T,
-  Record<TName, T>
+export type DefaultsValue<TValue, TName extends string> = ConfigValue<
+  TValue,
+  Record<TName, TValue>
 >

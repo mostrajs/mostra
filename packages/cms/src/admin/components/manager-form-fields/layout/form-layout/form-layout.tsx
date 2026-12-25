@@ -13,6 +13,7 @@ import type {
 } from "../types/layout-config"
 import type { KeyedItem } from "../types/keyed-item"
 import type { LayoutPartStateHook } from "../types/layout-part"
+import { LayoutNodeType } from "../../../../../shared/layout/constants/layout-node-type"
 
 type FormLayoutProps<
   TItem extends { name: string },
@@ -20,7 +21,7 @@ type FormLayoutProps<
 > = {
   form: UseFormReturn<TValues>
   /** The form path the items sit under, where tabs and collapsibles count their errors. */
-  name: string
+  basePath: string
   /** The layout, pruned to what the form shows. */
   layout: LayoutItemConfig[]
   /** What the form shows, each found in the layout by its `name`. */
@@ -53,7 +54,7 @@ export const FormLayout = <
   TValues extends FieldValues,
 >({
   form,
-  name,
+  basePath,
   layout,
   items,
   renderItem,
@@ -65,7 +66,7 @@ export const FormLayout = <
    *
    * @param itemName - The item's name in the layout.
    */
-  const renderName = (itemName: string) => {
+  const renderNamedItem = (itemName: string) => {
     const item = items.find((candidate) => candidate.name === itemName)
 
     return item ? <Fragment key={itemName}>{renderItem(item)}</Fragment> : null
@@ -79,7 +80,7 @@ export const FormLayout = <
   const renderLayout = (nested: LayoutItemConfig[]) => (
     <FormLayout
       form={form}
-      name={name}
+      basePath={basePath}
       layout={nested}
       items={items}
       renderItem={renderItem}
@@ -111,52 +112,55 @@ export const FormLayout = <
 
   return (
     <>
-      {layout.map((item, index) => {
-        if (typeof item === "string") {
-          return renderName(item)
+      {layout.map((layoutItem, index) => {
+        if (typeof layoutItem === "string") {
+          return renderNamedItem(layoutItem)
         }
 
-        switch (item.type) {
-          case "row":
+        switch (layoutItem.type) {
+          case LayoutNodeType.ROW:
             return (
               <LayoutRow key={`row-${index}`}>
-                {item.fields.map(renderName)}
+                {layoutItem.fields.map(renderNamedItem)}
               </LayoutRow>
             )
-          case "group":
+          case LayoutNodeType.GROUP:
             return (
               <LayoutGroup
                 key={`group-${index}`}
-                label={item.label}
-                description={item.description}
+                label={layoutItem.label}
+                description={layoutItem.description}
                 hint={
-                  <LayoutPartHint part={item} usePartState={usePartState} />
+                  <LayoutPartHint
+                    part={layoutItem}
+                    usePartState={usePartState}
+                  />
                 }
               >
-                {renderLayout(item.fields)}
+                {renderLayout(layoutItem.fields)}
               </LayoutGroup>
             )
-          case "collapsible":
+          case LayoutNodeType.COLLAPSIBLE:
             return (
               <LayoutCollapsible
                 key={`collapsible-${index}`}
                 form={form}
-                name={name}
-                collapsible={item}
+                basePath={basePath}
+                collapsible={layoutItem}
                 usePartState={usePartState}
               >
-                {renderLayout(item.fields)}
+                {renderLayout(layoutItem.fields)}
               </LayoutCollapsible>
             )
-          case "component":
-            return renderNode(item, index)
-          case "tabs":
+          case LayoutNodeType.COMPONENT:
+            return renderNode(layoutItem, index)
+          case LayoutNodeType.TABS:
             return (
               <LayoutTabs
                 key={`tabs-${index}`}
                 form={form}
-                name={name}
-                tabs={item.tabs}
+                basePath={basePath}
+                tabs={layoutItem.tabs}
                 usePartState={usePartState}
                 renderContent={(tab) => renderLayout(tab.fields)}
               />

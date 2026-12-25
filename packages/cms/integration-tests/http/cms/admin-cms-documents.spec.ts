@@ -11,7 +11,7 @@ import {
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { CMS_MODULE } from "../../../src/modules/cms"
 import type CmsModuleService from "../../../src/modules/cms/service"
-import { checkCmsTakenValueWorkflow } from "../../../src/workflows/cms/workflows/check-cms-taken-value"
+import { validateCmsTakenValueWorkflow } from "../../../src/workflows/cms/workflows/validate-cms-taken-value"
 import { deleteCmsDocumentContentStep } from "../../../src/workflows/cms/steps/delete-cms-document-content"
 import { getCmsDocumentStep } from "../../../src/workflows/cms/steps/get-cms-document"
 import { prepareCmsDeleteStep } from "../../../src/workflows/cms/steps/prepare-cms-delete"
@@ -62,7 +62,7 @@ const updateThenFailWorkflow = createWorkflow(
   (input: { id: string; body: Record<string, unknown> }) => {
     const stored = getCmsDocumentStep({ collection: "post", id: input.id })
     const document = transform({ input }, (data) => ({
-      values: { body: data.input.body },
+      field_values: { body: data.input.body },
       areas: {},
       mostra_updated_by: "user_test",
     }))
@@ -2468,13 +2468,13 @@ medusaIntegrationTestRunner({
       it("restores a version without the blocks of a type its area no longer allows", async () => {
         const headers = await createAdminHeaders(getContainer())
         const id = await createPost(headers)
-        const cms = getContainer().resolve<CmsModuleService>(CMS_MODULE)
-        const [first] = await cms.listMostraCmsVersions({
+        const cmsService = getContainer().resolve<CmsModuleService>(CMS_MODULE)
+        const [first] = await cmsService.listMostraCmsVersions({
           collection: "post",
           document_id: id,
         })
 
-        await cms.updateMostraCmsVersions({
+        await cmsService.updateMostraCmsVersions({
           id: first.id,
           snapshot: {
             ...first.snapshot,
@@ -2511,15 +2511,15 @@ medusaIntegrationTestRunner({
           },
           headers
         )
-        const cms = getContainer().resolve<CmsModuleService>(CMS_MODULE)
-        const [draft] = await cms.listMostraCmsVersions({
+        const cmsService = getContainer().resolve<CmsModuleService>(CMS_MODULE)
+        const [draft] = await cmsService.listMostraCmsVersions({
           collection: "post",
           document_id: id,
           latest: true,
         })
         const [cardGrid] = (draft.snapshot as { sections: object[] }).sections
 
-        await cms.updateMostraCmsVersions({
+        await cmsService.updateMostraCmsVersions({
           id: draft.id,
           snapshot: {
             ...draft.snapshot,
@@ -2667,14 +2667,14 @@ medusaIntegrationTestRunner({
       })
     })
 
-    describe("checkCmsTakenValueWorkflow", () => {
+    describe("validateCmsTakenValueWorkflow", () => {
       it("suggests the first free suffixed form of a taken slug", async () => {
         await content.createTestPosts([
           { slug: "soup", notes: "Simmer" },
           { slug: "soup-2", notes: "Boil" },
         ])
 
-        const { result } = await checkCmsTakenValueWorkflow(getContainer()).run(
+        const { result } = await validateCmsTakenValueWorkflow(getContainer()).run(
           {
             input: { collection: "post", column: "slug", value: "soup" },
           }
@@ -2686,7 +2686,7 @@ medusaIntegrationTestRunner({
       it("tells a value of a column without a unique index free", async () => {
         await content.createTestPosts([{ title: "Soup", notes: "Simmer" }])
 
-        const { result } = await checkCmsTakenValueWorkflow(getContainer()).run(
+        const { result } = await validateCmsTakenValueWorkflow(getContainer()).run(
           {
             input: { collection: "post", column: "notes", value: "Simmer" },
           }

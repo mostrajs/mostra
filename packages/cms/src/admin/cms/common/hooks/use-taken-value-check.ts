@@ -18,7 +18,7 @@ type UseTakenValueCheckInput = {
   /** The document being edited, whose own value is not taken. */
   documentId?: string
   /** Per field, the value the form wrote itself last, shared with the slug fill. */
-  autoFilled: MutableRefObject<Record<string, string>>
+  autoFilledRef: MutableRefObject<Record<string, string>>
   /** Called with whether the current value is taken. */
   onTakenChange: (column: string, taken: boolean) => void
 }
@@ -41,20 +41,20 @@ export const useTakenValueCheck = ({
   collection,
   field,
   documentId,
-  autoFilled,
+  autoFilledRef,
   onTakenChange,
 }: UseTakenValueCheckInput) => {
   const { t } = useAdminTranslation()
   const column = field.name
-  const unique = collection.unique.includes(column)
+  const isUnique = collection.uniqueColumns.includes(column)
   const name = `document.${column}` as const
-  const value = useWatch({ control: form.control, name, disabled: !unique })
+  const value = useWatch({ control: form.control, name, disabled: !isUnique })
   const [checkedValue, setCheckedValue] = useState("")
   // The free form offered to an editor who typed a taken value.
   const [offer, setOffer] = useState<string>()
 
   useEffect(() => {
-    if (!unique) {
+    if (!isUnique) {
       return
     }
 
@@ -64,7 +64,7 @@ export const useTakenValueCheck = ({
     )
 
     return () => clearTimeout(timeout)
-  }, [unique, value])
+  }, [isUnique, value])
 
   // Nothing is read while the checked value is empty, as it stays for a field that is not unique.
   const { data } = useTakenValue({
@@ -77,14 +77,14 @@ export const useTakenValueCheck = ({
   const suggestion = taken ? data?.suggestion : undefined
 
   useEffect(() => {
-    if (!unique) {
+    if (!isUnique) {
       return
     }
 
-    const typedByEditor = value !== autoFilled.current[column]
+    const typedByEditor = value !== autoFilledRef.current[column]
 
     if (taken && suggestion && !typedByEditor) {
-      autoFilled.current[column] = suggestion
+      autoFilledRef.current[column] = suggestion
       form.setValue(name, suggestion, { shouldValidate: true })
       return
     }
@@ -101,14 +101,14 @@ export const useTakenValueCheck = ({
       form.clearErrors(name)
     }
   }, [
-    unique,
+    isUnique,
     taken,
     suggestion,
     value,
     column,
     name,
     form,
-    autoFilled,
+    autoFilledRef,
     onTakenChange,
     t,
   ])

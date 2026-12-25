@@ -9,18 +9,18 @@ import { isChecked } from "./utils/is-checked"
  *
  * @param z - The Zod instance of the caller.
  * @param fields - The editable fields.
- * @param checked - The fields to check, or `undefined` for every field.
+ * @param checkedNames - The fields to check, or `undefined` for every field.
  * @returns The shape, by field name.
  */
 export const buildFieldShape = (
   z: Zod,
   fields: AnyField[],
-  checked?: string[]
+  checkedNames?: string[]
 ): zod.ZodRawShape =>
   Object.fromEntries(
     fields.map((field) => [
       field.name,
-      isChecked(checked, field.name)
+      isChecked(checkedNames, field.name)
         ? buildValueSchema(z, field).nullable().optional()
         : z.unknown().optional(),
     ])

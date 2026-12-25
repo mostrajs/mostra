@@ -7,7 +7,7 @@ import {
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import { validateCmsDraftsStep } from "../steps/validate-cms-drafts"
-import { clearCmsCacheStep } from "../steps/clear-cms-cache"
+import { deleteCmsCacheStep } from "../steps/delete-cms-cache"
 import { prepareCmsCacheTagsStep } from "../steps/prepare-cms-cache-tags"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
 import { findCmsLatestVersionStep } from "../steps/find-cms-latest-version"
@@ -51,7 +51,7 @@ export type UnpublishCmsDocumentWorkflowInput = {
  *   6. the `validate` hook - a host's handler, given the input, the collection and the stored row
  *      without its areas, refuses the unpublish by throwing; a no-op without one
  *   7. updateCmsDocumentContentStep - writes it
- *   8. prepareCmsCacheTagsStep -> clearCmsCacheStep, which clears the cached store reads the write
+ *   8. prepareCmsCacheTagsStep -> deleteCmsCacheStep, which clears the cached store reads the write
  *      changes, the collection's lists among them
  *   9. getCmsDocumentStep - reads the document back with its areas
  *   10. createCmsDocumentVersionWorkflow - records a draft version, an `unpublish`
@@ -66,7 +66,7 @@ export const unpublishCmsDocumentWorkflow = createWorkflow(
   (input: UnpublishCmsDocumentWorkflowInput) => {
     validateCmsDraftsStep({ collection: input.collection })
 
-    const [stored, latest] = parallelize(
+    const [stored, latestVersion] = parallelize(
       getCmsDocumentStep({
         collection: input.collection,
         id: input.id,
@@ -102,7 +102,7 @@ export const unpublishCmsDocumentWorkflow = createWorkflow(
       collection: input.collection,
       write,
     })
-    clearCmsCacheStep({ tags: cacheTags })
+    deleteCmsCacheStep({ tags: cacheTags })
 
     const unpublishedRow = getCmsDocumentStep({
       collection: input.collection,
@@ -110,13 +110,13 @@ export const unpublishCmsDocumentWorkflow = createWorkflow(
     }).config({ name: "get-cms-unpublished-document" })
     const version = createCmsDocumentVersionWorkflow.runAsStep({
       input: transform(
-        { input, unpublishedRow, latest },
-        ({ input, unpublishedRow, latest }) => ({
+        { input, unpublishedRow, latestVersion },
+        ({ input, unpublishedRow, latestVersion }) => ({
           collection: input.collection,
           document_id: input.id,
           locale: null,
-          document: latest?.snapshot ?? unpublishedRow,
-          previous: latest?.snapshot ?? unpublishedRow,
+          document: latestVersion?.snapshot ?? unpublishedRow,
+          previous: latestVersion?.snapshot ?? unpublishedRow,
           status: DocumentStatus.DRAFT,
           change_type: DocumentUpdateAction.UNPUBLISH as const,
           actor_id: input.actor_id,
@@ -146,10 +146,11 @@ export const unpublishCmsDocumentWorkflow = createWorkflow(
         listAdminReadDocuments(read)
       ),
     }).config({ name: "list-cms-read-media" })
-    const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
-      buildAdminReadWithMedia(read, readMedia)
+    const adminDocumentRead = transform(
+      { read, readMedia },
+      ({ read, readMedia }) => buildAdminReadWithMedia(read, readMedia)
     )
 
-    return new WorkflowResponse(answer, { hooks: [validate] })
+    return new WorkflowResponse(adminDocumentRead, { hooks: [validate] })
   }
 )

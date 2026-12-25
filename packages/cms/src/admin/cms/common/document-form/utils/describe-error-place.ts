@@ -15,11 +15,11 @@ export const describeErrorPlace = (
   path: string
 ): string | undefined => {
   const [name] = path.split(".")
-  const item = [...collection.fields, ...collection.areas].find(
+  const fieldOrArea = [...collection.fields, ...collection.areas].find(
     (candidate) => candidate.name === name
   )
 
-  if (!item) {
+  if (!fieldOrArea) {
     return undefined
   }
 
@@ -27,7 +27,7 @@ export const describeErrorPlace = (
     listNamesInSection(candidate).includes(name)
   )
 
-  return section?.label && section.label !== item.label
-    ? `${section.label}, ${item.label}`
-    : item.label
+  return section?.label && section.label !== fieldOrArea.label
+    ? `${section.label}, ${fieldOrArea.label}`
+    : fieldOrArea.label
 }

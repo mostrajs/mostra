@@ -2,8 +2,8 @@
 import type { LayoutItemConfig } from "../../../../components/manager-form-fields/layout/types/layout-config"
 import {
   type FormFieldSection,
-  sectionFormFields,
-} from "../../../../components/manager-form-fields/layout/utils/section-form-fields"
+  splitFormFieldsBySection,
+} from "../../../../components/manager-form-fields/layout/utils/split-form-fields-by-section"
 import type { RegistryArea } from "../../../../../lib/area/admin-shared"
 import type { ClientCollection } from "../../../../../lib/collection/admin-shared"
 import type { Field } from "../../../../../lib/field/admin-shared"
@@ -19,7 +19,7 @@ export type DocumentFieldSection = Omit<
 }
 
 /**
- * Lays a form's fields and areas out in the collection's sections through `sectionFormFields`, which
+ * Lays a form's fields and areas out in the collection's sections through `splitFormFieldsBySection`, which
  * hold every field and area of the collection. A section's areas go in as names after its fields, so a
  * section of areas alone is kept, and come off the top of its layout again.
  *
@@ -37,7 +37,7 @@ export const buildDocumentFieldSections = (
   main: DocumentFieldSection[]
   side: DocumentFieldSection[]
 } => {
-  const { main, side } = sectionFormFields<
+  const { main, side } = splitFormFieldsBySection<
     Field | RegistryArea<string>,
     ClientCollection["admin"]["sections"][number]
   >(
@@ -53,7 +53,7 @@ export const buildDocumentFieldSections = (
   /**
    * Takes a section's areas off the top of its layout, where they follow its fields.
    *
-   * @param section - The section, as `sectionFormFields` lays it out.
+   * @param section - The section, as `splitFormFieldsBySection` lays it out.
    * @returns The section with the layout of its fields and its areas apart.
    */
   const splitAreas = ({

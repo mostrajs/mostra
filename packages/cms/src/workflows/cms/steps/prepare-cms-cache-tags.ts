@@ -2,14 +2,14 @@ import type { ICachingModuleService } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import {
-  buildCollectionCacheTag,
+  formatCollectionCacheTag,
   listRelatedCacheTags,
 } from "../../../lib/cache"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import {
   type DocumentWrite,
-  listModelIds,
+  listAllRowIds,
   type RowCalls,
 } from "../../../lib/document"
 
@@ -30,14 +30,14 @@ const listCallRowIds = (calls: RowCalls): unknown[] =>
   calls.flatMap(({ rows }) => rows.map(({ id }) => id))
 
 /**
- * Computes the Caching Module's tags of rows written by one kind of operation.
+ * Lists the Caching Module's tags of rows written by one kind of operation.
  *
  * @param caching - The Caching Module.
  * @param operation - What the write did to the rows.
  * @param ids - The rows' ids.
  * @returns The tags.
  */
-const computeOperationTags = (
+const listOperationCacheTags = (
   caching: ICachingModuleService,
   operation: "created" | "updated" | "deleted",
   ids: unknown[]
@@ -48,26 +48,26 @@ const computeOperationTags = (
 }
 
 /**
- * Computes the tags of every row a write created, updated or deleted.
+ * Lists the tags of every row a write created, updated or deleted.
  *
  * @param caching - The Caching Module.
  * @param write - The write.
  * @returns The tags, a kind of operation without rows adding none.
  */
-const computeRowTags = async (
+const listRowCacheTags = async (
   caching: ICachingModuleService,
   write: DocumentWrite
 ): Promise<string[]> => {
   const changes = [
     { operation: "created", ids: listCallRowIds(write.create) },
     { operation: "updated", ids: listCallRowIds(write.update) },
-    { operation: "deleted", ids: listModelIds(write.delete) },
+    { operation: "deleted", ids: listAllRowIds(write.delete) },
   ] as const
   const tags = await Promise.all(
     changes
       .filter(({ ids }) => ids.length)
       .map(({ operation, ids }) =>
-        computeOperationTags(caching, operation, ids)
+        listOperationCacheTags(caching, operation, ids)
       )
   )
 
@@ -76,7 +76,7 @@ const computeRowTags = async (
 
 /**
  * Decides the tags of what the Caching Module holds of the rows a write touched and of the collection's
- * lists, which `clear-cms-cache` clears so the store's next read answers the write.
+ * lists, which `delete-cms-cache` clears so the store's next read answers the write.
  *
  * The tags are the Caching Module's own, `computeTags` with the operation of each row: `created`,
  * `updated` or `deleted`. Every row has its id before the write, a new one included, and the
@@ -99,10 +99,12 @@ export const prepareCmsCacheTagsStep = createStep(
       return new StepResponse<string[]>([])
     }
 
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
-    const rowTags = await computeRowTags(caching, input.write)
-    const collectionTag = buildCollectionCacheTag(collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
+    const rowTags = await listRowCacheTags(caching, input.write)
+    const collectionTag = formatCollectionCacheTag(collection)
     const relatedTags = listRelatedCacheTags(
       registry.collections,
       input.collection

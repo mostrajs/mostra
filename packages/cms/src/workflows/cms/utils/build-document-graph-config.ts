@@ -1,6 +1,7 @@
 import type { RegistryCollection } from "../../../lib/collection"
 import { formatEntityName } from "../../../lib/model"
-import type { DocumentGraphConfig, DocumentRead } from "../types/document-graph"
+import type { DocumentGraphConfig } from "../types/document-graph"
+import type { DocumentReadPlan } from "../types/document-read-plan"
 
 /**
  * Builds what a step hands `query.graph` to read a collection's documents: the collection's entity, the
@@ -13,7 +14,7 @@ import type { DocumentGraphConfig, DocumentRead } from "../types/document-graph"
  */
 export const buildDocumentGraphConfig = (
   collection: Pick<RegistryCollection, "key">,
-  read: DocumentRead,
+  read: DocumentReadPlan,
   filters: Record<string, unknown>
 ): DocumentGraphConfig => {
   const entity = formatEntityName(collection.key)

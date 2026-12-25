@@ -14,11 +14,11 @@ export type ListCmsTranslationIdsInput = {
 export const listCmsTranslationIdsStep = createStep(
   "list-cms-translation-ids",
   async (input: ListCmsTranslationIdsInput, { container }) => {
-    const translation = container.resolve(Modules.TRANSLATION, {
+    const translationService = container.resolve(Modules.TRANSLATION, {
       allowUnregistered: true,
     })
 
-    if (!translation || !input.reference_ids.length) {
+    if (!translationService || !input.reference_ids.length) {
       return new StepResponse<string[]>([])
     }
 

@@ -17,7 +17,7 @@ import { isEmptyTranslation } from "./utils/is-empty-translation"
 
 export type TranslationBatchInput = {
   /** The document's rows. */
-  rows: RowReference[]
+  rowReferences: RowReference[]
   /** The model of each row, keyed by row id. */
   rowModels: Record<string, RowModel>
   /** The live translations of the rows in the language. */
@@ -55,7 +55,7 @@ export const buildTranslationBatch = (
     delete: [],
   }
 
-  for (const row of input.rows) {
+  for (const row of input.rowReferences) {
     pushRowWrite(translationBatch, row, input)
   }
 
@@ -76,38 +76,47 @@ const pushRowWrite = (
   { rowModels, live, translations, locale }: TranslationBatchInput
 ): void => {
   const model = rowModels[row.id]
-  const values = translations[row.id]
+  const rowTranslations = translations[row.id]
 
-  if (!values || !model) {
+  if (!rowTranslations || !model) {
     return
   }
 
   const { fields } = model
-  const current: LiveTranslation | undefined = live[row.id]
-  const stored = formatStoredValues(values, fields)
-  const nextValues = pickFilledTranslations({
-    ...current?.translations,
-    ...stored,
+  const liveTranslation: LiveTranslation | undefined = live[row.id]
+  const storedTranslations = prepareStoredTranslationValues(
+    rowTranslations,
+    fields
+  )
+  const nextTranslations = pickFilledTranslations({
+    ...liveTranslation?.translations,
+    ...storedTranslations,
   })
-  const filled = Object.keys(nextValues).length > 0
+  const hasFilledFields = Object.keys(nextTranslations).length > 0
 
-  if (!current && filled) {
+  if (!liveTranslation && hasFilledFields) {
     translationBatch.create.push({
       reference_id: row.id,
       reference: row.reference,
       locale_code: locale,
-      translations: nextValues,
+      translations: nextTranslations,
     })
     return
   }
 
-  if (current && !filled) {
-    translationBatch.delete.push(current.id)
+  if (liveTranslation && !hasFilledFields) {
+    translationBatch.delete.push(liveTranslation.id)
     return
   }
 
-  if (current && !isSameTranslation(nextValues, current, fields)) {
-    translationBatch.update.push({ id: current.id, translations: nextValues })
+  if (
+    liveTranslation &&
+    !isSameTranslation(nextTranslations, liveTranslation, fields)
+  ) {
+    translationBatch.update.push({
+      id: liveTranslation.id,
+      translations: nextTranslations,
+    })
   }
 }
 
@@ -116,40 +125,43 @@ const pushRowWrite = (
  * document, as a draft read back from `jsonb` holds its keys in another order than the text Medusa stores.
  *
  * @param translations - The row's new values, as the Translation module stores them.
- * @param current - The row's live translation.
+ * @param liveTranslation - The row's live translation.
  * @param fields - The fields of the row's model.
  * @returns Whether nothing would change.
  */
 const isSameTranslation = (
   translations: Record<string, unknown>,
-  current: LiveTranslation,
+  liveTranslation: LiveTranslation,
   fields: RegistryField[]
 ): boolean => {
   const richTextFields = fields.filter(isRichTextField)
-  const next = parseRichTextFields(translations, richTextFields)
-  const previous = parseRichTextFields(current.translations, richTextFields)
+  const parsedNext = parseRichTextFields(translations, richTextFields)
+  const parsedLive = parseRichTextFields(
+    liveTranslation.translations,
+    richTextFields
+  )
 
-  return deepEqualObj(next, previous)
+  return deepEqualObj(parsedNext, parsedLive)
 }
 
 /**
  * Turns a row's values into what the Translation module stores. A field its model does not have is left
  * out.
  *
- * @param values - The row's values.
+ * @param rowTranslations - The row's values.
  * @param fields - The fields of its model.
  * @returns The values, a `richtext` one as its document's JSON.
  */
-const formatStoredValues = (
-  values: Record<string, unknown>,
+const prepareStoredTranslationValues = (
+  rowTranslations: Record<string, unknown>,
   fields: RegistryField[]
 ): Record<string, unknown> =>
   Object.fromEntries(
     fields
-      .filter(({ name }) => name in values)
+      .filter(({ name }) => name in rowTranslations)
       .map((field) => [
         field.name,
-        formatStoredValue(field, values[field.name]),
+        formatStoredValue(field, rowTranslations[field.name]),
       ])
   )
 

@@ -1,6 +1,8 @@
 import { Checkbox } from "@medusajs/ui"
 import type { ManagerFormInputProps } from "../types/input-props"
 
+type CheckboxFieldProps = ManagerFormInputProps
+
 /**
  * The control of a `checkbox` field, bound to the form's value.
  *
@@ -9,10 +11,10 @@ import type { ManagerFormInputProps } from "../types/input-props"
 export const CheckboxField = ({
   config,
   field,
-  ...control
-}: ManagerFormInputProps) => (
+  ...controlAttributes
+}: CheckboxFieldProps) => (
   <Checkbox
-    {...control}
+    {...controlAttributes}
     ref={field.ref}
     checked={Boolean(field.value)}
     onCheckedChange={(checked) => field.onChange(checked === true)}

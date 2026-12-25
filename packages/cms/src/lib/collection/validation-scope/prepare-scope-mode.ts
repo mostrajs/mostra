@@ -1,12 +1,11 @@
 import {
   type CollectionConfig,
-  type ValidationScopeMode,
+  ValidationScopeMode,
   validateAllowedValue,
 } from "../../config"
-import { VALIDATION_SCOPE_MODES } from "../constants/validation-scope"
 
 /**
- * Prepares what a save of the collection checks together: the config's `validationScope`, `"section"` by
+ * Prepares what a save of the collection checks together: the config's `validationScope`, `SECTION` by
  * default.
  *
  * @param config - The collection's config.
@@ -18,11 +17,11 @@ export const prepareScopeMode = (
   config: CollectionConfig,
   path: string
 ): ValidationScopeMode => {
-  const mode = config.validationScope ?? "section"
+  const mode = config.validationScope ?? ValidationScopeMode.SECTION
 
   validateAllowedValue(
     mode,
-    VALIDATION_SCOPE_MODES,
+    Object.values(ValidationScopeMode),
     `${path}: "validationScope"`
   )
 

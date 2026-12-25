@@ -6,21 +6,21 @@ import { validateResolvedLinkPolicy } from "./validate-resolved-link-policy"
  *
  * @param linkPolicy - The `linkPolicy` of the config or of a field; nothing to take the fallback whole.
  * @param fallback - The policy it falls back to.
- * @param path - Where the `linkPolicy` sits, for error messages.
+ * @param place - Where the `linkPolicy` sits, for error messages.
  * @returns The policy.
  * @throws When the policy lists something that is not a safe scheme name, or allows no link.
  */
 export const prepareLinkPolicy = (
   linkPolicy: Partial<LinkPolicy> | undefined,
   fallback: LinkPolicy,
-  path: string
+  place: string
 ): LinkPolicy => {
   const policy = {
     protocols: linkPolicy?.protocols ?? fallback.protocols,
     relative: linkPolicy?.relative ?? fallback.relative,
   }
 
-  validateResolvedLinkPolicy(policy, path)
+  validateResolvedLinkPolicy(policy, place)
 
   return policy
 }

@@ -20,12 +20,15 @@ export const prepareDocumentRow = (
   submitted: DocumentSubmission
 ): Record<string, unknown> => {
   const { mostra_created_by, mostra_updated_by } = submitted
-  const storedValues = prepareStoredValues(collection.fields, submitted.values)
-  const values = prepareManyToManyWrite(
+  const storedValues = prepareStoredValues(
+    collection.fields,
+    submitted.ownValues
+  )
+  const columnValues = prepareManyToManyWrite(
     collection.idsKeyRelations,
     storedValues
   )
-  const row: Record<string, unknown> = { id: documentId, ...values }
+  const row: Record<string, unknown> = { id: documentId, ...columnValues }
 
   if (!stored) {
     return { ...row, mostra_created_by, mostra_updated_by }

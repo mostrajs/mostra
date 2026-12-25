@@ -26,7 +26,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 const runStep = async (
   input: Omit<PrepareCmsWriteInput, "collection"> & { collection?: string } = {
     document: {
-      values: { title: "Soup", notes: "Simmer" },
+      field_values: { title: "Soup", notes: "Simmer" },
       areas: {},
       mostra_created_by: "user_1",
       mostra_updated_by: "user_1",
@@ -56,7 +56,7 @@ describe("prepareCmsWriteStep", () => {
     expect(write).toEqual({
       create: [
         {
-          key: "TestPost",
+          serviceKey: "TestPost",
           rows: [
             {
               id: expect.stringMatching(/^tpost_/),
@@ -84,7 +84,7 @@ describe("prepareCmsWriteStep", () => {
       await runStep({
         collection: "post_tag",
         document: {
-          values: { name: "Spicy", description: "Hot" },
+          field_values: { name: "Spicy", description: "Hot" },
           areas: {},
           mostra_created_by: "user_1",
           mostra_updated_by: "user_1",
@@ -104,7 +104,7 @@ describe("prepareCmsWriteStep", () => {
       await runStep({
         collection: "post_tag",
         document: {
-          values: { name: "Mild" },
+          field_values: { name: "Mild" },
           areas: {},
           mostra_updated_by: "user_1",
         },
@@ -125,7 +125,7 @@ describe("prepareCmsWriteStep", () => {
       await runStep({
         collection: "post_tag",
         document: {
-          values: { name: "Mild" },
+          field_values: { name: "Mild" },
           areas: {},
           mostra_updated_by: "user_1",
         },
@@ -141,7 +141,7 @@ describe("prepareCmsWriteStep", () => {
     const write = await runStep({
       stored: { id: "tpost_1", title: "Soup", notes: "Simmer" },
       document: {
-        values: { notes: null },
+        field_values: { notes: null },
         areas: {},
         mostra_updated_by: "user_2",
       },
@@ -151,7 +151,7 @@ describe("prepareCmsWriteStep", () => {
       create: [],
       update: [
         {
-          key: "TestPost",
+          serviceKey: "TestPost",
           rows: [
             {
               id: "tpost_1",
@@ -177,7 +177,7 @@ describe("prepareCmsWriteStep", () => {
           mostra_updated_by: "user_1",
         },
         document: {
-          values: {},
+          field_values: {},
           areas: { columns: [{ mostra_block_type: "card", title: "Returns" }] },
           mostra_updated_by: "user_1",
         },

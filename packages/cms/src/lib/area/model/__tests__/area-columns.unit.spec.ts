@@ -1,6 +1,6 @@
 import { model } from "@medusajs/framework/utils"
 import { areaColumns } from "../area-columns"
-import { AREA_COLUMN_TYPES } from "../../constants/area-columns"
+import { AREA_COLUMN_TYPES } from "../../constants/area-column-types"
 
 /**
  * Parses columns as a model holds them.

@@ -11,6 +11,10 @@ import type {
 import type { RegistryLayoutSection } from "../../../lib/layout/admin-shared/types/layout-section"
 import type { CollectionWithCount } from "../../../workflows/cms/types/collection"
 import { ColumnPosition } from "../../../shared/layout/constants/column-position"
+import { ActionType } from "../../../lib/config/admin-shared/constants/action-type"
+import { EditMode } from "../../../lib/config/admin-shared/constants/edit-mode"
+import { FieldType } from "../../../lib/config/admin-shared/constants/field-type"
+import { LayoutNodeType } from "../../../shared/layout/constants/layout-node-type"
 
 /**
  * Stands in for i18next's `t`, showing the namespace, the key and the options it was given.
@@ -51,11 +55,12 @@ const buildField = (
   overrides: Partial<Field<ClientText>> = {}
 ): Field<ClientText> => ({
   name: "title",
-  kind: "text",
+  kind: FieldType.TEXT,
   label: buildTranslation("fields.title"),
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
   ...overrides,
 })
 
@@ -97,37 +102,41 @@ const buildCollection = (): CollectionWithCount<ClientText> => ({
   labels: { singular: buildTranslation("post.singular"), plural: "Posts" },
   drafts: true,
   singleton: false,
-  store: true,
+  inStore: true,
   count: 2,
   admin: {
     table: {
       columns: [{ field: "title", label: buildTranslation("post.title") }],
     },
-    edit: "page",
+    edit: EditMode.PAGE,
     description: buildTranslation("post.description"),
     route: "post",
     actions: [
-      { type: "collection", collection: "post_tag" },
-      { type: "link", label: buildTranslation("post.import"), to: "/import" },
-      { type: "create" },
+      { type: ActionType.COLLECTION, collection: "post_tag" },
+      {
+        type: ActionType.LINK,
+        label: buildTranslation("post.import"),
+        to: "/import",
+      },
+      { type: ActionType.CREATE },
     ],
     sections: [
       {
         key: "main",
         label: "Main",
         position: ColumnPosition.MAIN,
-        edit: "page",
+        edit: EditMode.PAGE,
         sharesPage: false,
         fields: [
-          { type: "row", fields: ["title", "layout"] },
+          { type: LayoutNodeType.ROW, fields: ["title", "layout"] },
           {
-            type: "tabs",
+            type: LayoutNodeType.TABS,
             tabs: [
               {
                 label: buildTranslation("post.tab"),
                 fields: [
                   {
-                    type: "collapsible",
+                    type: LayoutNodeType.COLLAPSIBLE,
                     label: buildTranslation("post.more", {
                       context: "short",
                     }),
@@ -143,12 +152,12 @@ const buildCollection = (): CollectionWithCount<ClientText> => ({
     ],
   },
   columns: ["title"],
-  unique: [],
+  uniqueColumns: [],
   fields: [
     buildField({ description: buildTranslation("fields.titleHint") }),
     buildField({
       name: "layout",
-      kind: "select",
+      kind: FieldType.SELECT,
       label: "Layout",
       options: [
         { value: "standard", label: buildTranslation("layout.standard") },
@@ -216,13 +225,13 @@ describe("translateCollectionList", () => {
     ])
     expect(post.areas[0].label).toBe("cms-test:post.sections")
     expect(getMainSection(post).fields[1]).toEqual({
-      type: "tabs",
+      type: LayoutNodeType.TABS,
       tabs: [
         {
           label: "cms-test:post.tab",
           fields: [
             {
-              type: "collapsible",
+              type: LayoutNodeType.COLLAPSIBLE,
               label: 'cms-test:post.more{"context":"short"}',
               fields: ["title"],
             },
@@ -246,14 +255,14 @@ describe("translateCollectionList", () => {
     expect(post.fields[1].label).toBe("Layout")
     expect(post.admin.sections[0].label).toBe("Main")
     expect(getMainSection(post).fields[0]).toEqual({
-      type: "row",
+      type: LayoutNodeType.ROW,
       fields: ["title", "layout"],
     })
     expect(post.admin.actions[0]).toEqual({
-      type: "collection",
+      type: ActionType.COLLECTION,
       collection: "post_tag",
     })
-    expect(post.admin.actions[2]).toEqual({ type: "create" })
+    expect(post.admin.actions[2]).toEqual({ type: ActionType.CREATE })
   })
 
   it("keeps the response's other keys, and translates a route's label", () => {

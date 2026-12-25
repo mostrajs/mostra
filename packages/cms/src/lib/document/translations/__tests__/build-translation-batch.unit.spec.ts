@@ -22,7 +22,7 @@ describe("buildTranslationBatch", () => {
 
   it("creates a translation for a row with none, a rich text stored as its JSON", () => {
     const translationBatch = buildTranslationBatch({
-      rows,
+      rowReferences: rows,
       rowModels,
       live: {},
       translations: { timgtx_1: { body: DOCUMENT } },
@@ -45,7 +45,7 @@ describe("buildTranslationBatch", () => {
 
   it("updates a live translation by field, keeping the fields the translations leave out", () => {
     const translationBatch = buildTranslationBatch({
-      rows,
+      rowReferences: rows,
       rowModels,
       live: {
         tpost_1: {
@@ -67,7 +67,7 @@ describe("buildTranslationBatch", () => {
 
   it("deletes a translation left with no field, and writes nothing that would not change", () => {
     const translationBatch = buildTranslationBatch({
-      rows,
+      rowReferences: rows,
       rowModels,
       live: {
         tpost_1: { id: "trans_1", translations: { title: "Suppe" } },
@@ -97,7 +97,7 @@ describe("buildTranslationBatch", () => {
       },
     }
     const translationBatch = buildTranslationBatch({
-      rows,
+      rowReferences: rows,
       rowModels,
       live: {
         timgtx_1: {
@@ -114,7 +114,7 @@ describe("buildTranslationBatch", () => {
 
   it("drops a row that is not the document's", () => {
     const translationBatch = buildTranslationBatch({
-      rows,
+      rowReferences: rows,
       rowModels,
       live: {},
       translations: { tgone_1: { title: "Weg" } },

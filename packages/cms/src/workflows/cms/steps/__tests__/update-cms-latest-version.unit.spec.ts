@@ -37,13 +37,13 @@ const createCmsService = (latestId: string) => ({
 /**
  * Builds a container holding the `cms` service.
  *
- * @param service - The service.
+ * @param cmsService - The service.
  * @returns The container.
  */
-const buildContainer = (service: ReturnType<typeof createCmsService>) => ({
+const buildContainer = (cmsService: ReturnType<typeof createCmsService>) => ({
   resolve: jest.fn((registrationName: string) => {
     if (registrationName === CMS_MODULE) {
-      return service
+      return cmsService
     }
     throw new Error(`Unexpected dependency: ${registrationName}`)
   }),
@@ -70,11 +70,13 @@ const INPUT: UpdateCmsLatestVersionInput = {
 
 describe("updateCmsLatestVersionStep", () => {
   it("takes latest from the current version before it gives it to the new one", async () => {
-    const service = createCmsService("cmsver_5")
+    const cmsService = createCmsService("cmsver_5")
 
-    const response = await invoke(INPUT, { container: buildContainer(service) })
+    const response = await invoke(INPUT, {
+      container: buildContainer(cmsService),
+    })
 
-    expect(service.listMostraCmsVersions).toHaveBeenCalledWith(
+    expect(cmsService.listMostraCmsVersions).toHaveBeenCalledWith(
       {
         collection: "post",
         document_id: "tpost_1",
@@ -83,7 +85,7 @@ describe("updateCmsLatestVersionStep", () => {
       },
       { select: ["id"], take: 1 }
     )
-    expect(service.updateMostraCmsVersions.mock.calls).toEqual([
+    expect(cmsService.updateMostraCmsVersions.mock.calls).toEqual([
       [{ id: "cmsver_5", latest: false }],
       [{ id: "cmsver_3", latest: true }],
     ])
@@ -94,23 +96,25 @@ describe("updateCmsLatestVersionStep", () => {
   })
 
   it("changes nothing when the version is latest already", async () => {
-    const service = createCmsService("cmsver_3")
+    const cmsService = createCmsService("cmsver_3")
 
-    const response = await invoke(INPUT, { container: buildContainer(service) })
+    const response = await invoke(INPUT, {
+      container: buildContainer(cmsService),
+    })
 
-    expect(service.updateMostraCmsVersions).not.toHaveBeenCalled()
+    expect(cmsService.updateMostraCmsVersions).not.toHaveBeenCalled()
     expect(response.compensateInput).toBeNull()
   })
 
   it("moves latest back the same way during compensation", async () => {
-    const service = createCmsService("cmsver_3")
+    const cmsService = createCmsService("cmsver_3")
 
     await compensate(
       { from: "cmsver_5", to: "cmsver_3" },
-      { container: buildContainer(service) }
+      { container: buildContainer(cmsService) }
     )
 
-    expect(service.updateMostraCmsVersions.mock.calls).toEqual([
+    expect(cmsService.updateMostraCmsVersions.mock.calls).toEqual([
       [{ id: "cmsver_3", latest: false }],
       [{ id: "cmsver_5", latest: true }],
     ])

@@ -1,9 +1,11 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
+import { ColumnPosition } from "../../../../shared/layout/constants/column-position"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import type { LayoutSectionConfig } from "../../../config/admin-shared/types/layout"
 import type { CollectionConfig } from "../../../config/admin-shared/types/collection"
 import { buildChangedConfig } from "../../../__tests__/utils/build-changed-config"
 import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
+import { EditMode } from "../../../config/admin-shared/constants/edit-mode"
 
 describe("prepareFieldSections", () => {
   it("keeps each section's key, its position filled in", () => {
@@ -11,14 +13,14 @@ describe("prepareFieldSections", () => {
       prepareRegistry(buildTestConfig()).collections.post.admin
 
     expect(sections.map(({ key, position }) => ({ key, position }))).toEqual([
-      { key: "post", position: "main" },
-      { key: "media", position: "side" },
-      { key: "content", position: "main" },
-      { key: "details", position: "side" },
+      { key: "post", position: ColumnPosition.MAIN },
+      { key: "media", position: ColumnPosition.SIDE },
+      { key: "content", position: ColumnPosition.MAIN },
+      { key: "details", position: ColumnPosition.SIDE },
     ])
   })
 
-  it.each(["page", "drawer"] as const)(
+  it.each(Object.values(EditMode))(
     "gives a list's sections its %s mode, and no shared page",
     (edit) => {
       const config = buildTestConfig()

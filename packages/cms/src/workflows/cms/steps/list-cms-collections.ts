@@ -10,7 +10,10 @@ import type {
 } from "../../../lib/collection"
 import type { ReferenceFields } from "../../../lib/document"
 import { prepareLiveFields } from "../../../lib/field"
-import { formatGeneratedMethodName } from "../../../lib/model"
+import {
+  formatGeneratedMethodName,
+  GeneratedMethodVerb,
+} from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { ClientText } from "../../../lib/config"
@@ -78,10 +81,10 @@ const buildClientCollection = (
     labels,
     drafts,
     singleton,
-    store,
+    inStore,
     admin,
     columns,
-    unique,
+    uniqueColumns,
     fields,
     areas,
     validationScopes,
@@ -104,10 +107,10 @@ const buildClientCollection = (
     labels,
     drafts,
     singleton,
-    store,
+    inStore,
     admin,
     columns,
-    unique,
+    uniqueColumns,
     fields: markedFields,
     areas,
     validationScopes,
@@ -120,16 +123,16 @@ const buildClientCollection = (
  * Counts a collection's documents through the service's generated `listAndCount<Plural key>` method,
  * which leaves out soft-deleted documents and counts drafts and published ones alike; one id is read.
  *
- * @param service - The module's service.
+ * @param contentService - The service of the content module, which holds every registered model.
  * @param key - The collection's service key.
  * @returns The number of documents.
  */
 const countDocuments = async (
-  service: Record<string, ListAndCount>,
+  contentService: Record<string, ListAndCount>,
   key: string
 ): Promise<number> => {
-  const [, count] = await service[
-    formatGeneratedMethodName("listAndCount", key)
+  const [, count] = await contentService[
+    formatGeneratedMethodName(GeneratedMethodVerb.LIST_AND_COUNT, key)
   ]({}, { take: 1, select: ["id"] })
 
   return count
@@ -143,9 +146,9 @@ const countDocuments = async (
 export const listCmsCollectionsStep = createStep(
   "list-cms-collections",
   async (input: ListCmsCollectionsInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const registry = await cms.getRegistry()
-    const service = container.resolve<Record<string, ListAndCount>>(
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const registry = await cmsService.getRegistry()
+    const contentService = container.resolve<Record<string, ListAndCount>>(
       registry.module
     )
     const collections = await Promise.all(
@@ -155,7 +158,7 @@ export const listCmsCollectionsStep = createStep(
           registry,
           input.translatable_fields
         )
-        const count = await countDocuments(service, collection.key)
+        const count = await countDocuments(contentService, collection.key)
 
         return { ...clientCollection, count }
       })

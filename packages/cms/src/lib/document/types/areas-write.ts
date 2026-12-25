@@ -13,16 +13,16 @@ export type AreasWrite = {
   documentId: string
   /** The area model's column with the document's id. */
   ownerColumn: string
-  storedRows: DocumentAreaRow[]
+  storedAreaRows: DocumentAreaRow[]
   /** Every stored block of the document at any depth, by id. */
   storedBlocks: Map<string, PlacedBlock<RegistryBlock>>
   write: DocumentWrite
   /** The blocks to create, which come after every area row. */
   blockCreates: RowCalls
   /** The ids of the stored blocks the body has, wherever it moved them. */
-  keptIds: Set<string>
+  keptBlockIds: Set<string>
   /**
    * Each area the body replaces, as `<id of the block with it>:<name>`, with an empty id for the document.
    */
-  replaced: Set<string>
+  replacedAreaKeys: Set<string>
 }

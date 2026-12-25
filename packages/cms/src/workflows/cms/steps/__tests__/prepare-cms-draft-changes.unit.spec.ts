@@ -52,8 +52,8 @@ const buildVersion = (
  * @returns The draft's changes.
  */
 const runStep = async (latest: CmsVersionRecord | undefined) => {
-  const cms = buildTestCmsModule(buildTestConfig())
-  const container = buildTestCmsContainer(cms)
+  const cmsService = buildTestCmsModule(buildTestConfig())
+  const container = buildTestCmsContainer(cmsService)
   const invoke = prepareCmsDraftChangesStep as unknown as (
     stepInput: PrepareCmsDraftChangesInput,
     context: { container: typeof container }
@@ -64,7 +64,7 @@ const runStep = async (latest: CmsVersionRecord | undefined) => {
       {
         collection: "post",
         rows: [{ id: "tpost_1", reference: "test_post" }],
-        latest,
+        latest_version: latest,
         localization: {
           default_locale: "en-US",
           store_locales: ["en-US", "de-DE"],

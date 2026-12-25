@@ -7,7 +7,7 @@ import {
   FormLayout,
   LayoutHeading,
   ManagerFormField,
-  sectionFormFields,
+  splitFormFieldsBySection,
 } from "../../../components/manager-form-fields"
 import { ComponentNode } from "../component-node"
 import { useDocumentForm } from "../document-form-provider"
@@ -49,7 +49,7 @@ export const BlockContent = ({
     [parentPlace, area.name, index]
   )
   const { unsectioned, main: sections } = useMemo(
-    () => sectionFormFields(block.fields, block.admin.sections),
+    () => splitFormFieldsBySection(block.fields, block.admin.sections),
     [block]
   )
   const blockAreas = place.length < collection.maxDepth ? block.areas : []
@@ -60,8 +60,8 @@ export const BlockContent = ({
         <ManagerFormField
           key={field.name}
           form={form}
-          name={path}
-          field={buildFieldConfig(field)}
+          basePath={path}
+          config={buildFieldConfig(field)}
         />
       ))}
       {sections.map((section, sectionIndex) => (
@@ -80,20 +80,20 @@ export const BlockContent = ({
           />
           <FormLayout
             form={form}
-            name={path}
+            basePath={path}
             layout={section.layout}
             items={block.fields}
             renderItem={(field) => (
               <ManagerFormField
                 form={form}
-                name={path}
-                field={buildFieldConfig(field)}
+                basePath={path}
+                config={buildFieldConfig(field)}
               />
             )}
             renderComponent={(node, nodeFields) => (
               <ComponentNode
                 form={form}
-                name={path}
+                basePath={path}
                 node={node}
                 fields={nodeFields}
               />

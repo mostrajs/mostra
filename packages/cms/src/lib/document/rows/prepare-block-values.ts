@@ -16,7 +16,11 @@ export const prepareBlockValues = (
   block: SubmittedBlock
 ): Record<string, unknown> => {
   const areaNames = type.areas.map(({ name }) => name)
-  const values = omitKeys(block, ["id", "mostra_block_type", ...areaNames])
+  const columnValues = omitKeys(block, [
+    "id",
+    "mostra_block_type",
+    ...areaNames,
+  ])
 
-  return prepareStoredValues(type.fields, values)
+  return prepareStoredValues(type.fields, columnValues)
 }

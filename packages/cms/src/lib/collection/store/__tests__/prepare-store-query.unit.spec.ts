@@ -5,13 +5,14 @@ import {
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import type { Field } from "../../../field/admin-shared/types/field"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
-import { listStoreColumns } from "../list-store-columns"
+import { buildStoreColumns } from "../build-store-columns"
 import { prepareStoreQuery } from "../prepare-store-query"
 import type {
   StoreQueryInput,
   StoreRouteQuery,
 } from "../../admin-shared/types/store-query"
 import type { Config } from "../../../config/types/config"
+import { FieldType } from "../../../config/admin-shared/constants/field-type"
 
 /**
  * Builds a field as the registry projects it.
@@ -22,11 +23,12 @@ import type { Config } from "../../../config/types/config"
  */
 const buildField = (name: string, hidden?: true): Field => ({
   name,
-  kind: "text",
+  kind: FieldType.TEXT,
   label: name,
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
   ...(hidden && { store: { hidden } }),
 })
 
@@ -43,7 +45,7 @@ const FIELDS = [
  */
 const INPUT: StoreQueryInput = {
   fields: FIELDS,
-  columns: listStoreColumns(FIELDS, true),
+  storeColumns: buildStoreColumns(FIELDS, true),
   areas: [
     {
       name: "sections",
@@ -61,7 +63,7 @@ const INPUT: StoreQueryInput = {
     card: { slug: "card", fields: [buildField("title")], areas: [] },
   },
   maxDepth: 2,
-  relations: {},
+  relationFilterFields: {},
 }
 
 /**
@@ -216,7 +218,7 @@ describe("prepareStoreQuery", () => {
           ...INPUT.fields,
           {
             ...buildField("featured"),
-            kind: "boolean",
+            kind: FieldType.BOOLEAN,
             store: { filterable: true },
           },
         ],
@@ -243,12 +245,12 @@ describe("prepareStoreQuery", () => {
           ...INPUT.fields,
           {
             ...buildField("featured"),
-            kind: "boolean",
+            kind: FieldType.BOOLEAN,
             store: { filterable: true },
           },
           {
             ...buildField("published_on"),
-            kind: "date",
+            kind: FieldType.DATE,
             store: { filterable: true },
           },
         ],
@@ -302,15 +304,18 @@ describe("prepareStoreQuery", () => {
   })
 
   it.each<[string, Partial<Field>]>([
-    ["a relationship on a belongsTo", { kind: "relationship" }],
+    ["a relationship on a belongsTo", { kind: FieldType.RELATIONSHIP }],
     [
       "a relationship on a manyToMany",
-      { kind: "relationship", multiple: true },
+      { kind: FieldType.RELATIONSHIP, multiple: true },
     ],
-    ["a select", { kind: "select" }],
-    ["a combobox", { kind: "combobox" }],
-    ["a combobox of several values", { kind: "combobox", multiple: true }],
-    ["a text_list", { kind: "text_list" }],
+    ["a select", { kind: FieldType.SELECT }],
+    ["a combobox", { kind: FieldType.COMBOBOX }],
+    [
+      "a combobox of several values",
+      { kind: FieldType.COMBOBOX, multiple: true },
+    ],
+    ["a text_list", { kind: FieldType.TEXT_LIST }],
   ])(
     "takes a filterable %s as one value or a list, and refuses an empty value",
     (_label, field) => {
@@ -353,7 +358,7 @@ describe("prepareStoreQuery", () => {
         fields: [
           {
             ...buildField("featured"),
-            kind: "boolean" as const,
+            kind: FieldType.BOOLEAN as const,
             store: { hidden: true as const, filterable: true as const },
           },
         ],
@@ -505,7 +510,7 @@ describe("prepareStoreQuery", () => {
   it("still builds the query of a collection kept out of the store", () => {
     const registry = prepareRegistry(buildConfigWithStore(false))
 
-    expect(registry.collections.post.store).toBe(false)
+    expect(registry.collections.post.inStore).toBe(false)
     expect(registry.collections.post.storeQuery.list.config.isList).toBe(true)
   })
 })

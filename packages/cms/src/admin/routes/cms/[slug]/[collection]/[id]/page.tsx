@@ -30,9 +30,9 @@ const DocumentPage = () => {
   const { slug, collection: name, id } = useParams()
   const isSingleton = id === SINGLETON_ID
   // How many times the form asked to open anew, part of its key.
-  const [reopened, setReopened] = useState(0)
-  const route = useRoute(slug!)
-  const collection = route.data?.collections.find(
+  const [reopenCount, setReopenCount] = useState(0)
+  const routeQuery = useRoute(slug!)
+  const collection = routeQuery.data?.collections.find(
     (candidate) =>
       candidate.slug === name &&
       (isSingleton
@@ -41,23 +41,27 @@ const DocumentPage = () => {
         : !candidate.singleton)
   )
   // The same array across renders, as the form builds its schema and defaults from it.
-  const sharedSections = useMemo(
+  const sharedSectionKeys = useMemo(
     () =>
       (collection?.admin.sections ?? [])
         .filter(({ sharesPage }) => sharesPage)
         .map(({ key }) => key),
     [collection]
   )
-  const list = useDocument(name!, id!, {
+  const documentQuery = useDocument(name!, id!, {
     enabled: Boolean(collection) && !isSingleton,
   })
-  const read = useFreshRead(id, list.data, list.isFetchedAfterMount)
+  const read = useFreshRead(
+    id,
+    documentQuery.data,
+    documentQuery.isFetchedAfterMount
+  )
 
-  if (route.isError) {
-    throw route.error
+  if (routeQuery.isError) {
+    throw routeQuery.error
   }
 
-  if (route.isSuccess && !collection) {
+  if (routeQuery.isSuccess && !collection) {
     throw new Error(
       isSingleton
         ? `Page "${slug}" holds no singleton "${name}" edited on its page`
@@ -65,13 +69,16 @@ const DocumentPage = () => {
     )
   }
 
-  if (list.isError && !read) {
-    throw list.error
+  if (documentQuery.isError && !read) {
+    throw documentQuery.error
   }
 
   if (collection && isSingleton) {
     return (
-      <SingletonEditForm collection={collection} sections={sharedSections} />
+      <SingletonEditForm
+        collection={collection}
+        sectionKeys={sharedSectionKeys}
+      />
     )
   }
 
@@ -84,11 +91,11 @@ const DocumentPage = () => {
   return (
     <DocumentEditForm
       // Without the version's number, as a save and a publish keep the form open.
-      key={`${document.id}-${reopened}`}
+      key={`${document.id}-${reopenCount}`}
       collection={collection}
       document={document}
       latestVersion={latest_version}
-      onReopen={() => setReopened((count) => count + 1)}
+      onReopen={() => setReopenCount((count) => count + 1)}
       aside={
         <DocumentDetailsSection
           document={document}

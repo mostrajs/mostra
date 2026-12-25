@@ -20,7 +20,10 @@ import {
 } from "./models"
 import type { Route } from "../../../src/lib/config/admin-shared/types/route"
 import type { Config } from "../../../src/lib/config/types/config"
-import { ColumnPosition, MediaStore } from "../../../src/lib"
+import { ColumnPosition, MediaReference } from "../../../src/lib"
+import { EditMode } from "../../../src/lib/config/admin-shared/constants/edit-mode"
+import { FieldType } from "../../../src/lib/config/admin-shared/constants/field-type"
+import { LayoutNodeType } from "../../../src/shared/layout/constants/layout-node-type"
 
 /** The image types a hero and a page's sharing image take. */
 const IMAGE_MIME_TYPES = ["image/png", "image/jpeg"]
@@ -148,7 +151,7 @@ export const buildTestConfig = (): Config => ({
       store: { retrieve: { storeRelationsLimit: 4 } },
       fields: {
         title: {
-          type: "text",
+          type: FieldType.TEXT,
           label: "Title",
           serverValidation: z
             .string()
@@ -156,24 +159,24 @@ export const buildTestConfig = (): Config => ({
             .nullish(),
           serverPublishValidation: z.string(),
         },
-        slug: { type: "slug", label: "Slug", from: "title" },
+        slug: { type: FieldType.SLUG, label: "Slug", from: "title" },
         reading_time: {
-          type: "number",
+          type: FieldType.NUMBER,
           label: ({ t }) => t("post.readingTime"),
         },
         featured: {
-          type: "boolean",
+          type: FieldType.BOOLEAN,
           label: "Featured",
           store: { filterable: true },
         },
         published_on: {
-          type: "date",
+          type: FieldType.DATE,
           label: ({ t }) =>
             t("fields.publishedOn", { ns: "translation", context: "short" }),
           store: { filterable: true },
         },
         layout: {
-          type: "select",
+          type: FieldType.SELECT,
           label: "Layout",
           options: [
             { value: "standard", label: "Standard" },
@@ -183,7 +186,7 @@ export const buildTestConfig = (): Config => ({
           defaultValue: "standard",
         },
         status: {
-          type: "select",
+          type: FieldType.SELECT,
           label: "Editorial status",
           options: [
             { value: "reviewed", label: "Reviewed" },
@@ -192,47 +195,47 @@ export const buildTestConfig = (): Config => ({
           store: { filterable: true },
         },
         keywords: {
-          type: "text_list",
+          type: FieldType.TEXT_LIST,
           label: "Keywords",
           store: { filterable: true },
         },
-        cover: { type: "media", label: "Cover", stores: MediaStore.ID },
+        cover: { type: FieldType.MEDIA, label: "Cover", stores: MediaReference.ID },
         gallery: {
-          type: "media",
+          type: FieldType.MEDIA,
           label: "Gallery",
-          stores: MediaStore.ID,
+          stores: MediaReference.ID,
           multiple: true,
           max: 3,
           admin: { mimeTypes: ["image/png", "application/pdf"] },
         },
         notes: {
-          type: "textarea",
+          type: FieldType.TEXTAREA,
           label: "Notes",
           serverValidation: z.string(),
           store: { hidden: true },
         },
-        body: { type: "richtext", label: "Body" },
+        body: { type: FieldType.RICHTEXT, label: "Body" },
         related_post_id: {
-          type: "relationship",
+          type: FieldType.RELATIONSHIP,
           relationTo: "post",
           label: "Related post",
           store: { filterable: true },
         },
         // The ids of the post's tags, through the `tags` manyToMany.
         tag_ids: {
-          type: "relationship",
+          type: FieldType.RELATIONSHIP,
           relationTo: "post_tag",
           label: "Tags",
           store: { filterable: true },
         },
         // A relationship without an options hook, as the test app registers none.
         author_id: {
-          type: "relationship",
+          type: FieldType.RELATIONSHIP,
           relationTo: "post_author",
           label: "Author",
         },
         excerpt: {
-          type: "textarea",
+          type: FieldType.TEXTAREA,
           label: "Excerpt",
           serverValidation: z
             .string()
@@ -241,7 +244,7 @@ export const buildTestConfig = (): Config => ({
           admin: { recommendedLength: 160 },
         },
         product_ids: {
-          type: "combobox",
+          type: FieldType.COMBOBOX,
           label: "Products",
           multiple: true,
           max: 4,
@@ -266,11 +269,15 @@ export const buildTestConfig = (): Config => ({
         ],
       },
       fields: {
-        name: { type: "text", label: "Name", serverValidation: z.string() },
-        slug: { type: "slug", label: "Slug", from: "name" },
+        name: {
+          type: FieldType.TEXT,
+          label: "Name",
+          serverValidation: z.string(),
+        },
+        slug: { type: FieldType.SLUG, label: "Slug", from: "name" },
         // A rule a publish needs, so a create without drafts shows it is checked.
         description: {
-          type: "text",
+          type: FieldType.TEXT,
           label: "Description",
           serverPublishValidation: z.string(),
         },
@@ -307,14 +314,18 @@ export const buildTestConfig = (): Config => ({
         ),
       fields: {
         // A first save of the announcement alone stores it.
-        title: { type: "text", label: "Title", defaultValue: "Our shop" },
+        title: {
+          type: FieldType.TEXT,
+          label: "Title",
+          defaultValue: "Our shop",
+        },
         announcement: {
-          type: "textarea",
+          type: FieldType.TEXTAREA,
           label: "Announcement",
           serverPublishValidation: z.string(),
         },
         featured_post_id: {
-          type: "relationship",
+          type: FieldType.RELATIONSHIP,
           relationTo: "post",
           label: "Featured post",
         },
@@ -328,7 +339,7 @@ export const buildTestConfig = (): Config => ({
       labels: { singular: "Footer", plural: "Footer" },
       admin: {
         useAsTitle: "title",
-        edit: "page",
+        edit: EditMode.PAGE,
         sections: [
           {
             key: "footer",
@@ -339,7 +350,11 @@ export const buildTestConfig = (): Config => ({
         ],
       },
       fields: {
-        title: { type: "text", label: "Title", serverValidation: z.string() },
+        title: {
+          type: FieldType.TEXT,
+          label: "Title",
+          serverValidation: z.string(),
+        },
       },
       areas: {
         columns: { label: "Columns", blocks: ["card"] },
@@ -352,7 +367,7 @@ export const buildTestConfig = (): Config => ({
       labels: { singular: "Link", plural: "Links" },
       admin: {
         useAsTitle: "label",
-        edit: "drawer",
+        edit: EditMode.DRAWER,
         table: {
           columns: [
             { field: "label" },
@@ -366,12 +381,12 @@ export const buildTestConfig = (): Config => ({
       fields: {
         // Required at every save, so a create that leaves it out passes by its default alone.
         label: {
-          type: "text",
+          type: FieldType.TEXT,
           label: "Label",
           serverValidation: z.string(),
           defaultValue: "Learn more",
         },
-        url: { type: "url", label: "URL" },
+        url: { type: FieldType.URL, label: "URL" },
       },
     },
     {
@@ -395,7 +410,7 @@ export const buildTestConfig = (): Config => ({
             label: "Page",
             fields: [
               {
-                type: "tabs",
+                type: LayoutNodeType.TABS,
                 tabs: [
                   { label: "General", fields: ["title"] },
                   // Checked apart from the General tab: a page saves its title without a description.
@@ -406,7 +421,7 @@ export const buildTestConfig = (): Config => ({
                       "seo_title",
                       "seo_description",
                       {
-                        type: "collapsible",
+                        type: LayoutNodeType.COLLAPSIBLE,
                         label: "Sharing",
                         fields: ["og_image"],
                       },
@@ -426,27 +441,31 @@ export const buildTestConfig = (): Config => ({
         ],
       },
       fields: {
-        title: { type: "text", label: "Title", serverValidation: z.string() },
+        title: {
+          type: FieldType.TEXT,
+          label: "Title",
+          serverValidation: z.string(),
+        },
         slug: {
-          type: "slug",
+          type: FieldType.SLUG,
           label: "Slug",
           from: "title",
           serverPublishValidation: z.string(),
         },
         seo_title: {
-          type: "text",
+          type: FieldType.TEXT,
           label: "SEO title",
           admin: { placeholderFrom: "title" },
         },
         seo_description: {
-          type: "textarea",
+          type: FieldType.TEXTAREA,
           label: "SEO description",
           serverValidation: z.string(),
         },
         og_image: {
-          type: "media",
+          type: FieldType.MEDIA,
           label: "Sharing image",
-          stores: MediaStore.ID,
+          stores: MediaReference.ID,
           admin: { mimeTypes: IMAGE_MIME_TYPES },
         },
       },
@@ -477,21 +496,27 @@ export const buildTestConfig = (): Config => ({
             label: "Product",
             fields: [
               {
-                type: "tabs",
+                type: LayoutNodeType.TABS,
                 tabs: [
                   { label: "Product", fields: ["product_id"] },
                   {
                     label: "Specification",
                     fields: [
                       "origin",
-                      { type: "row", fields: ["weight", "finish"] },
+                      {
+                        type: LayoutNodeType.ROW,
+                        fields: ["weight", "finish"],
+                      },
                       "materials",
                       {
-                        type: "group",
+                        type: LayoutNodeType.GROUP,
                         label: "Ratings",
                         description: "From 1, low, to 5, high",
                         fields: [
-                          { type: "row", fields: ["durability", "comfort"] },
+                          {
+                            type: LayoutNodeType.ROW,
+                            fields: ["durability", "comfort"],
+                          },
                         ],
                       },
                     ],
@@ -505,33 +530,33 @@ export const buildTestConfig = (): Config => ({
       },
       fields: {
         product_id: {
-          type: "combobox",
+          type: FieldType.COMBOBOX,
           label: "Product",
           options: { hook: "mostra:products" },
           serverValidation: z.string(),
         },
-        origin: { type: "text", label: "Origin" },
+        origin: { type: FieldType.TEXT, label: "Origin" },
         weight: {
-          type: "number",
+          type: FieldType.NUMBER,
           label: "Weight in grams",
           serverValidation: z.number().int().min(0).max(100000).nullish(),
         },
         finish: {
-          type: "select",
+          type: FieldType.SELECT,
           label: "Finish",
           options: [
             { value: "matte", label: "Matte" },
             { value: "gloss", label: "Gloss" },
           ],
         },
-        materials: { type: "text_list", label: "Materials" },
+        materials: { type: FieldType.TEXT_LIST, label: "Materials" },
         durability: {
-          type: "number",
+          type: FieldType.NUMBER,
           label: "Durability",
           serverValidation: RATING_SCORE,
         },
         comfort: {
-          type: "number",
+          type: FieldType.NUMBER,
           label: "Comfort",
           serverValidation: RATING_SCORE,
         },
@@ -558,7 +583,7 @@ export const buildTestConfig = (): Config => ({
       },
       fields: {
         shipping_returns: {
-          type: "richtext",
+          type: FieldType.RICHTEXT,
           label: "Shipping and returns",
           serverValidation: z.looseObject({}),
         },
@@ -573,7 +598,7 @@ export const buildTestConfig = (): Config => ({
       labels: { singular: "Author", plural: "Authors" },
       admin: {
         useAsTitle: "name",
-        edit: "drawer",
+        edit: EditMode.DRAWER,
         table: {
           columns: [
             { field: "name" },
@@ -587,13 +612,17 @@ export const buildTestConfig = (): Config => ({
         ],
       },
       fields: {
-        name: { type: "text", label: "Name", serverValidation: z.string() },
+        name: {
+          type: FieldType.TEXT,
+          label: "Name",
+          serverValidation: z.string(),
+        },
         role: {
-          type: "text",
+          type: FieldType.TEXT,
           label: "Role",
           admin: { description: "What the author does, such as Editor" },
         },
-        bio: { type: "textarea", label: "Bio" },
+        bio: { type: FieldType.TEXTAREA, label: "Bio" },
       },
     },
   ],
@@ -604,7 +633,7 @@ export const buildTestConfig = (): Config => ({
       labels: { singular: "Card grid", plural: "Card grids" },
       fields: {
         title: {
-          type: "text",
+          type: FieldType.TEXT,
           label: "Title",
           serverPublishValidation: z.string(),
         },
@@ -618,8 +647,8 @@ export const buildTestConfig = (): Config => ({
       model: TestImageText,
       labels: { singular: "Image with text", plural: "Images with text" },
       fields: {
-        body: { type: "richtext", label: "Body" },
-        image: { type: "media", label: "Image", stores: MediaStore.ID },
+        body: { type: FieldType.RICHTEXT, label: "Body" },
+        image: { type: FieldType.MEDIA, label: "Image", stores: MediaReference.ID },
       },
     },
     {
@@ -628,11 +657,11 @@ export const buildTestConfig = (): Config => ({
       labels: { singular: "Card", plural: "Cards" },
       fields: {
         title: {
-          type: "text",
+          type: FieldType.TEXT,
           label: "Title",
           serverPublishValidation: z.string(),
         },
-        block_type: { type: "text", label: "Own block type" },
+        block_type: { type: FieldType.TEXT, label: "Own block type" },
       },
     },
     {
@@ -641,19 +670,19 @@ export const buildTestConfig = (): Config => ({
       labels: { singular: "Hero", plural: "Heroes" },
       fields: {
         title: {
-          type: "text",
+          type: FieldType.TEXT,
           label: "Title",
           serverPublishValidation: z.string(),
         },
-        subtitle: { type: "textarea", label: "Subtitle" },
+        subtitle: { type: FieldType.TEXTAREA, label: "Subtitle" },
         image: {
-          type: "media",
+          type: FieldType.MEDIA,
           label: "Image",
-          stores: MediaStore.ID,
+          stores: MediaReference.ID,
           admin: { mimeTypes: IMAGE_MIME_TYPES },
         },
-        cta_label: { type: "text", label: "Button label" },
-        cta_href: { type: "url", label: "Button link" },
+        cta_label: { type: FieldType.TEXT, label: "Button label" },
+        cta_href: { type: FieldType.URL, label: "Button link" },
       },
     },
     {
@@ -661,8 +690,8 @@ export const buildTestConfig = (): Config => ({
       model: TestText,
       labels: { singular: "Text", plural: "Texts" },
       fields: {
-        title: { type: "text", label: "Title" },
-        body: { type: "richtext", label: "Body" },
+        title: { type: FieldType.TEXT, label: "Title" },
+        body: { type: FieldType.RICHTEXT, label: "Body" },
       },
     },
     {
@@ -671,11 +700,11 @@ export const buildTestConfig = (): Config => ({
       labels: { singular: "Question", plural: "Questions" },
       fields: {
         title: {
-          type: "text",
+          type: FieldType.TEXT,
           label: "Question",
           serverPublishValidation: z.string(),
         },
-        body: { type: "richtext", label: "Answer" },
+        body: { type: FieldType.RICHTEXT, label: "Answer" },
       },
     },
   ],

@@ -75,12 +75,12 @@ describe("prepareCmsCacheTagsStep", () => {
 
     const tags = await runStep(
       {
-        create: [{ key: "TestCardGrid", rows: [{ id: "tcgrid_new" }] }],
+        create: [{ serviceKey: "TestCardGrid", rows: [{ id: "tcgrid_new" }] }],
         update: [
-          { key: "TestPost", rows: [{ id: "tpost_1", title: "Soup" }] },
-          { key: "TestImageText", rows: [{ id: "timgtx_1" }] },
+          { serviceKey: "TestPost", rows: [{ id: "tpost_1", title: "Soup" }] },
+          { serviceKey: "TestImageText", rows: [{ id: "timgtx_1" }] },
         ],
-        delete: [{ key: "TestCard", ids: ["tcard_1"] }],
+        delete: [{ serviceKey: "TestCard", ids: ["tcard_1"] }],
       },
       caching
     )
@@ -118,7 +118,7 @@ describe("prepareCmsCacheTagsStep", () => {
     const tags = await runStep(
       {
         create: [],
-        update: [{ key: "TestPostTag", rows: [{ id: "tptag_1" }] }],
+        update: [{ serviceKey: "TestPostTag", rows: [{ id: "tptag_1" }] }],
         delete: [],
       },
       caching,
@@ -141,7 +141,7 @@ describe("prepareCmsCacheTagsStep", () => {
     const tags = await runStep(
       {
         create: [],
-        update: [{ key: "TestFooter", rows: [{ id: "tfoot_1" }] }],
+        update: [{ serviceKey: "TestFooter", rows: [{ id: "tfoot_1" }] }],
         delete: [],
       },
       caching,
@@ -159,8 +159,8 @@ describe("prepareCmsCacheTagsStep", () => {
     await runStep(
       {
         create: [],
-        update: [{ key: "TestPost", rows: [{ id: "tpost_1" }] }],
-        delete: [{ key: "TestCard", ids: [] }],
+        update: [{ serviceKey: "TestPost", rows: [{ id: "tpost_1" }] }],
+        delete: [{ serviceKey: "TestCard", ids: [] }],
       },
       caching
     )
@@ -176,7 +176,7 @@ describe("prepareCmsCacheTagsStep", () => {
       runStep(
         {
           create: [],
-          update: [{ key: "TestPost", rows: [{ id: "tpost_1" }] }],
+          update: [{ serviceKey: "TestPost", rows: [{ id: "tpost_1" }] }],
           delete: [],
         },
         undefined

@@ -10,10 +10,10 @@ export type SubmittedBlock = {
 }
 
 /** Ids per model, each model named after its service key. */
-export type RowIds = { key: string; ids: string[] }[]
+export type RowIds = { serviceKey: string; ids: string[] }[]
 
 /** The create or the update calls of a write: the rows of each model, the model named after its service key. */
-export type RowCalls = { key: string; rows: Record<string, unknown>[] }[]
+export type RowCalls = { serviceKey: string; rows: Record<string, unknown>[] }[]
 
 /** The calls a save makes, grouped by model and named after its service key. */
 export type DocumentWrite = {
@@ -26,7 +26,7 @@ export type DocumentWrite = {
 
 /** What a save submits: the document's own values, its authorship and the areas the body has. */
 export type DocumentSubmission = {
-  values: Record<string, unknown>
+  ownValues: Record<string, unknown>
   /** Set for a new document only, as an edit keeps the stored author. */
   mostra_created_by?: string
   /** Left out by a write that keeps the stored editor, as a publish does. */

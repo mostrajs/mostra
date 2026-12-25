@@ -1,6 +1,7 @@
 import { SINGLETON_ID } from "../../../../admin-extensions/constants/singleton-id"
 import { buildPath } from "../../common/route/utils/build-path"
 import type { SectionCard } from "../types/section-card"
+import { EditMode } from "../../../../lib/config/admin-shared"
 
 /**
  * Builds the path a section's card opens. It is the section's drawer over the route's page, the singleton's
@@ -16,7 +17,7 @@ export const buildSectionEditPath = (
   singleton: string,
   section: Pick<SectionCard, "key" | "edit" | "sharesPage">
 ): string => {
-  if (section.edit === "drawer") {
+  if (section.edit === EditMode.DRAWER) {
     return buildPath(route, "sections", singleton, section.key, "edit")
   }
 

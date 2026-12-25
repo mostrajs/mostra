@@ -37,7 +37,7 @@ medusaIntegrationTestRunner({
     ) => {
       await getContainer()
         .resolve<CmsModuleService>(CMS_MODULE)
-        .createCmsVersion({
+        .createNextCmsVersion({
           collection: "post",
           document_id: id,
           locale: "de-DE",

@@ -5,7 +5,7 @@ import type { ManagerFormFieldConfig } from "./types/field-config"
 export type ManagerFormFieldsProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>
   /** The form path the fields sit under; each field's own name follows it. */
-  name: string
+  basePath: string
   fields: ManagerFormFieldConfig[]
 }
 
@@ -17,7 +17,7 @@ export type ManagerFormFieldsProps<TValues extends FieldValues> = {
  */
 export const ManagerFormFields = <TValues extends FieldValues>({
   form,
-  name,
+  basePath,
   fields,
 }: ManagerFormFieldsProps<TValues>) => (
   <div className="flex flex-col gap-y-4">
@@ -25,8 +25,8 @@ export const ManagerFormFields = <TValues extends FieldValues>({
       <ManagerFormField
         key={field.name}
         form={form}
-        name={name}
-        field={field}
+        basePath={basePath}
+        config={field}
       />
     ))}
   </div>

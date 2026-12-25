@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "../../../../src/lib/config/admin-shared/types/collection"
 import { ColumnPosition } from "../../../../src/lib"
+import { EditMode } from "../../../../src/lib/config/admin-shared/constants/edit-mode"
 
 /**
  * Edits each field of the site settings in a section of its own, each in its own way. The title is in a
@@ -14,20 +15,20 @@ export const buildSiteSettingsWithEdits = (
   ...siteSettings,
   admin: {
     ...siteSettings.admin,
-    edit: "page",
+    edit: EditMode.PAGE,
     sections: [
       {
         key: "main",
         label: "Site settings",
         fields: ["title"],
-        edit: "drawer",
+        edit: EditMode.DRAWER,
       },
       {
         key: "announcement",
         label: "Announcement",
         fields: ["announcement"],
         position: ColumnPosition.SIDE,
-        edit: "page",
+        edit: EditMode.PAGE,
       },
       { key: "post", label: "Post", fields: ["featured_post_id"] },
     ],

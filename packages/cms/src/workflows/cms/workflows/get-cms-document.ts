@@ -41,14 +41,14 @@ export type GetCmsDocumentWorkflowInput = {
 export const getCmsDocumentWorkflow = createWorkflow(
   "get-cms-document",
   (input: GetCmsDocumentWorkflowInput) => {
-    const [options, document] = parallelize(
+    const [collectionFlags, document] = parallelize(
       getCmsCollectionStep({ collection: input.collection }),
       getCmsDocumentStep(input)
     )
-    const latest = when(
+    const latestVersion = when(
       "get-cms-read-version",
-      { options },
-      ({ options }) => options.drafts
+      { collectionFlags },
+      ({ collectionFlags }) => collectionFlags.drafts
     ).then(() =>
       findCmsLatestVersionStep({
         collection: input.collection,
@@ -57,8 +57,10 @@ export const getCmsDocumentWorkflow = createWorkflow(
         with_snapshot: true,
       })
     )
-    const read = transform({ document, latest }, ({ document, latest }) =>
-      buildAdminDocumentRead(document, latest)
+    const read = transform(
+      { document, latestVersion },
+      ({ document, latestVersion }) =>
+        buildAdminDocumentRead(document, latestVersion)
     )
 
     const readMedia = listCmsDocumentMediaStep({
@@ -67,10 +69,11 @@ export const getCmsDocumentWorkflow = createWorkflow(
         listAdminReadDocuments(read)
       ),
     }).config({ name: "list-cms-read-media" })
-    const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
-      buildAdminReadWithMedia(read, readMedia)
+    const adminDocumentRead = transform(
+      { read, readMedia },
+      ({ read, readMedia }) => buildAdminReadWithMedia(read, readMedia)
     )
 
-    return new WorkflowResponse(answer)
+    return new WorkflowResponse(adminDocumentRead)
   }
 )

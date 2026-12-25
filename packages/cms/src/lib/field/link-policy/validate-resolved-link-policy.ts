@@ -7,25 +7,25 @@ import { validateLinkPolicy } from "../../../shared/sanitize/validate-link-polic
  * and some link allowed.
  *
  * @param policy - The policy, each key resolved over the fallback's.
- * @param path - Where the `linkPolicy` sits, for error messages.
+ * @param place - Where the `linkPolicy` sits, for error messages.
  * @throws At the first problem.
  */
 export const validateResolvedLinkPolicy = (
   policy: LinkPolicy,
-  path: string
+  place: string
 ): void => {
   if (
     !Array.isArray(policy.protocols) ||
     typeof policy.relative !== "boolean"
   ) {
     throw buildConfigError(
-      `${path}: linkPolicy takes "protocols" as a list and "relative" as true or false`
+      `${place}: linkPolicy takes "protocols" as a list and "relative" as true or false`
     )
   }
 
   const problem = validateLinkPolicy(policy)
 
   if (problem) {
-    throw buildConfigError(`${path}: linkPolicy ${problem}`)
+    throw buildConfigError(`${place}: linkPolicy ${problem}`)
   }
 }

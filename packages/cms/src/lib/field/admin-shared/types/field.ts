@@ -5,23 +5,14 @@ import type {
   OptionsHookSource,
   ClientText,
 } from "../../../config/admin-shared"
-import type { MediaStore } from "../../../media-provider/admin-shared"
+import type { MediaReference } from "../../../media-provider/admin-shared"
 import type { FieldRequired } from "../../../../shared/field/constants/field-required"
 import type { LinkPolicy } from "../../../../shared/sanitize/types/link-policy"
+import type { FieldType } from "../../../config/admin-shared"
+import type { TransformSource } from "../constants/transform-source"
 
-export type FieldKind =
-  | "text"
-  | "number"
-  | "boolean"
-  | "date"
-  | "select"
-  | "combobox"
-  | "text_list"
-  | "slug"
-  | "media"
-  | "url"
-  | "richtext"
-  | "relationship"
+/** The kind of a field the Admin reads: its config's type, with `TEXTAREA` read as `TEXT` and `multiline`. */
+export type FieldKind = Exclude<FieldType, FieldType.TEXTAREA>
 
 /**
  * A field as the Admin reads it. The registry holds its texts as `ClientText`; a screen reads them as
@@ -49,7 +40,8 @@ export type Field<TText = string> = {
   nullable: boolean
   /** The config's `defaultValue`, which a new document or a new block gets when it leaves the field out. */
   defaultValue?: string | number | boolean | string[]
-  input?: "textarea"
+  /** Whether a text field takes several lines: true for a `textarea` field. */
+  multiline: boolean
   /** The length past which a text field's counter warns. */
   recommendedLength?: number
   /** The text field whose value a text field shows as its placeholder while it is empty. */
@@ -65,15 +57,12 @@ export type Field<TText = string> = {
   from?: string
   /** The collection whose documents a relationship's ids name. */
   relationTo?: string
-  /**
-   * How a slug is built from its source: `default` is `normalizeSlug`, which the Admin can run too;
-   * `custom` is the config's own `serverTransform`, which runs on the server only.
-   */
-  transform?: "default" | "custom"
+  /** How a slug is built from its source. */
+  transformSource?: TransformSource
   /** Whether the document page shows a slug locked until the editor unlocks it. */
   lockOnEdit?: boolean
   /** What a media field's column holds for a record: its id or its URL. */
-  stores?: MediaStore
+  stores?: MediaReference
   /** The MIME types a media field's picker offers and takes, exact or `type/*`. */
   mimeTypes?: string[]
   /**

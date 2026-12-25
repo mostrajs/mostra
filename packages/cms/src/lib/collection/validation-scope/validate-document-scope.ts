@@ -19,12 +19,12 @@ export const validateDocumentScope = (
   places: string[][],
   path: string
 ): void => {
-  const needed = [
+  const requiredNames = [
     ...fields.filter(({ required }) => required === FieldRequired.ALWAYS),
     ...areas.filter(({ minRows }) => minRows),
   ].map(({ name }) => name)
   const neededPlaces = places.filter((names) =>
-    names.some((name) => needed.includes(name))
+    names.some((name) => requiredNames.includes(name))
   )
 
   if (neededPlaces.length > 1) {

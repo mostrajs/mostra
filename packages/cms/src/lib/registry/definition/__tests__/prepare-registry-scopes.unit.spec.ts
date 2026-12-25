@@ -6,6 +6,10 @@ import type { LayoutItemConfig } from "../../../config/admin-shared/types/layout
 import { prepareRegistry } from "../prepare-registry"
 import { buildChangedConfig } from "../../../__tests__/utils/build-changed-config"
 import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
+import { EditMode } from "../../../config/admin-shared/constants/edit-mode"
+import { FieldType } from "../../../config/admin-shared/constants/field-type"
+import { LayoutNodeType } from "../../../../shared/layout/constants/layout-node-type"
+import { ValidationScopeMode } from "../../../config/admin-shared/constants/validation-scope-mode"
 
 /**
  * Builds the test config with the post's title, notes, reading time and featured flag laid out in its first section.
@@ -83,7 +87,7 @@ describe("prepareRegistry, on validation scopes", () => {
   it("makes the whole document one scope with document", () => {
     const { post } = prepareRegistry(
       buildChangedConfig("post", (collection) => {
-        collection.validationScope = "document"
+        collection.validationScope = ValidationScopeMode.DOCUMENT
       })
     ).collections
 
@@ -98,7 +102,7 @@ describe("prepareRegistry, on validation scopes", () => {
     const [section, tab, collapsible] = listScopeNames(
       buildConfigWithLayout([
         {
-          type: "tabs",
+          type: LayoutNodeType.TABS,
           tabs: [
             { label: "Basics", fields: ["title"] },
             {
@@ -107,7 +111,7 @@ describe("prepareRegistry, on validation scopes", () => {
               fields: [
                 "reading_time",
                 {
-                  type: "collapsible",
+                  type: LayoutNodeType.COLLAPSIBLE,
                   label: "More",
                   validationScope: true,
                   fields: ["notes"],
@@ -130,13 +134,13 @@ describe("prepareRegistry, on validation scopes", () => {
       buildConfigWithLayout([
         "title",
         {
-          type: "group",
+          type: LayoutNodeType.GROUP,
           label: "Numbers",
           validationScope: true,
           fields: ["reading_time", "featured"],
         },
         {
-          type: "group",
+          type: LayoutNodeType.GROUP,
           label: "Notes",
           validationScope: true,
           fields: ["notes"],
@@ -156,12 +160,16 @@ describe("prepareRegistry, on validation scopes", () => {
       buildConfigWithLayout([
         "title",
         {
-          type: "group",
+          type: LayoutNodeType.GROUP,
           label: "Details",
           validationScope: true,
           fields: [
-            { type: "row", fields: ["reading_time", "featured"] },
-            { type: "component", component: "note", fields: { text: "notes" } },
+            { type: LayoutNodeType.ROW, fields: ["reading_time", "featured"] },
+            {
+              type: LayoutNodeType.COMPONENT,
+              component: "note",
+              fields: { text: "notes" },
+            },
           ],
         },
       ])
@@ -175,9 +183,9 @@ describe("prepareRegistry, on validation scopes", () => {
     expect(
       listScopeNames(
         buildConfigWithLayout([
-          { type: "row", fields: ["title", "reading_time"] },
+          { type: LayoutNodeType.ROW, fields: ["title", "reading_time"] },
           {
-            type: "component",
+            type: LayoutNodeType.COMPONENT,
             component: "pair",
             fields: ["notes", "featured"],
           },
@@ -188,7 +196,7 @@ describe("prepareRegistry, on validation scopes", () => {
       listScopeNames(
         buildConfigWithLayout([
           {
-            type: "group",
+            type: LayoutNodeType.GROUP,
             label: "All",
             validationScope: true,
             fields: ["title", "notes", "reading_time", "featured"],
@@ -207,7 +215,7 @@ describe("prepareRegistry, on validation scopes", () => {
       "title",
       "notes",
       {
-        type: "group",
+        type: LayoutNodeType.GROUP,
         label: "Listing",
         validationScope: true,
         fields: ["slug", "reading_time", "featured"],
@@ -239,7 +247,7 @@ describe("prepareRegistry, on validation scopes", () => {
   })
 
   const rest = ["title", "notes", "reading_time", "featured"]
-  const group = { type: "group", label: "Details", fields: rest }
+  const group = { type: LayoutNodeType.GROUP, label: "Details", fields: rest }
 
   it.each<[string, Config, string]>([
     [
@@ -258,7 +266,7 @@ describe("prepareRegistry, on validation scopes", () => {
       "false on a tab",
       buildConfigWithLayout([
         {
-          type: "tabs",
+          type: LayoutNodeType.TABS,
           tabs: [
             { label: "Basics", fields: ["title", "notes"] },
             buildScopedNode(
@@ -273,7 +281,7 @@ describe("prepareRegistry, on validation scopes", () => {
     [
       "the key on a part of a collection with document",
       buildConfigWithLayout([buildScopedNode(group)], (post) => {
-        post.validationScope = "document"
+        post.validationScope = ValidationScopeMode.DOCUMENT
       }),
       'collection "post": a group "Details" takes no "validationScope", as the collection checks the whole document',
     ],
@@ -286,13 +294,19 @@ describe("prepareRegistry, on validation scopes", () => {
     ],
     [
       "the key on a row",
-      buildConfigWithLayout([buildScopedNode({ type: "row", fields: rest })]),
+      buildConfigWithLayout([
+        buildScopedNode({ type: LayoutNodeType.ROW, fields: rest }),
+      ]),
       'collection "post": a row takes no "validationScope"',
     ],
     [
       "the key on a component node",
       buildConfigWithLayout([
-        buildScopedNode({ type: "component", component: "all", fields: rest }),
+        buildScopedNode({
+          type: LayoutNodeType.COMPONENT,
+          component: "all",
+          fields: rest,
+        }),
       ]),
       'collection "post": a component takes no "validationScope"',
     ],
@@ -300,7 +314,7 @@ describe("prepareRegistry, on validation scopes", () => {
       "the key on tabs in place of a tab",
       buildConfigWithLayout([
         buildScopedNode({
-          type: "tabs",
+          type: LayoutNodeType.TABS,
           tabs: [
             { label: "One", fields: ["title", "notes"] },
             { label: "Two", fields: ["reading_time", "featured"] },
@@ -321,7 +335,7 @@ describe("prepareRegistry, on validation scopes", () => {
           label: "Main",
           fields: [
             buildScopedNode({
-              type: "group",
+              type: LayoutNodeType.GROUP,
               label: "Texts",
               fields: ["title"],
             }),
@@ -425,7 +439,7 @@ describe("prepareRegistry, on a singleton's rules over several scopes", () => {
     expect(
       findRegistryError(
         buildConfigWithRule(shape, (siteSettings) => {
-          siteSettings.validationScope = "document"
+          siteSettings.validationScope = ValidationScopeMode.DOCUMENT
         })
       )
     ).toBe("")
@@ -454,9 +468,9 @@ describe("prepareRegistry, on a singleton checked whole", () => {
     change: (siteSettings: CollectionConfig) => void = () => undefined
   ) =>
     buildChangedConfig("site_settings", (siteSettings) => {
-      siteSettings.validationScope = "document"
+      siteSettings.validationScope = ValidationScopeMode.DOCUMENT
       siteSettings.fields!.title = {
-        type: "text",
+        type: FieldType.TEXT,
         label: "Title",
         serverValidation: z.string(),
       }
@@ -485,7 +499,7 @@ describe("prepareRegistry, on a singleton checked whole", () => {
     expect(
       findRegistryError(
         buildWholeSiteSettingsConfig((siteSettings) => {
-          siteSettings.admin.edit = "page"
+          siteSettings.admin.edit = EditMode.PAGE
         })
       )
     ).toBe("")

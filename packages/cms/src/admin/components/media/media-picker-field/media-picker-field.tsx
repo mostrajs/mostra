@@ -17,7 +17,7 @@ export type MediaPickerFieldProps = {
   /** The largest file the media source takes, in bytes. */
   maxFileSize: number
   /** Keeps a chosen file until the form's save uploads it, and answers the record that previews it. */
-  holdFile: (file: File) => MediaRecord
+  addPendingFile: (file: File) => MediaRecord
   /** Whether the source can be searched; without it the field offers upload only. */
   searchable: boolean
   /** Opens the library stacked on the route modal the field sits in; leave it out anywhere else. */
@@ -40,7 +40,7 @@ export const MediaPickerField = ({
   onChange,
   accept,
   maxFileSize,
-  holdFile,
+  addPendingFile,
   searchable,
   stackedModalId,
   disabled,
@@ -49,7 +49,7 @@ export const MediaPickerField = ({
   const replaceInputRef = useRef<HTMLInputElement>(null)
   const [libraryOpen, setLibraryOpen] = useState(false)
   const { handleChosen } = useMediaFileCheck(accept, maxFileSize, (file) =>
-    onChange(holdFile(file))
+    onChange(addPendingFile(file))
   )
 
   return (

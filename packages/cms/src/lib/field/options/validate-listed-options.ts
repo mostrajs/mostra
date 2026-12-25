@@ -7,41 +7,41 @@ import type { OptionsFieldConfig } from "../types/field-config"
  * empty, as that is a field without one. On an enum column they are only values the enum holds.
  *
  * @param column - The field's column.
- * @param override - The field's config, with its options listed.
+ * @param fieldConfig - The field's config, with its options listed.
  * @param name - The field's name.
  * @param path - Where the config sits, for error messages.
  * @throws At the first option that does not fit.
  */
 export const validateListedOptions = (
   column: ModelColumn,
-  override: OptionsFieldConfig & { options: FieldOption[] },
+  fieldConfig: OptionsFieldConfig & { options: FieldOption[] },
   name: string,
   path: string
 ): void => {
-  const field = `${override.type} "${name}"`
-  const values = (override.options ?? []).map(({ value }) => value)
+  const fieldPlace = `${fieldConfig.type} "${name}"`
+  const optionValues = (fieldConfig.options ?? []).map(({ value }) => value)
 
-  if (!values.length) {
-    throw buildConfigError(`${path}: ${field} needs options`)
+  if (!optionValues.length) {
+    throw buildConfigError(`${path}: ${fieldPlace} needs options`)
   }
 
-  if (values.some((value) => !value)) {
+  if (optionValues.some((value) => !value)) {
     throw buildConfigError(
-      `${path}: ${field} has an option with an empty value; admin.clearable lets the editor empty the field`
+      `${path}: ${fieldPlace} has an option with an empty value; admin.clearable lets the editor empty the field`
     )
   }
 
-  if (new Set(values).size !== values.length) {
-    throw buildConfigError(`${path}: ${field} repeats an option`)
+  if (new Set(optionValues).size !== optionValues.length) {
+    throw buildConfigError(`${path}: ${fieldPlace} repeats an option`)
   }
 
-  const outside = values.find(
+  const refusedValue = optionValues.find(
     (value) => !(column.choices ?? [value]).includes(value)
   )
 
-  if (outside !== undefined) {
+  if (refusedValue !== undefined) {
     throw buildConfigError(
-      `${path}: ${field} offers "${outside}", which its column does not allow`
+      `${path}: ${fieldPlace} offers "${refusedValue}", which its column does not allow`
     )
   }
 }

@@ -34,12 +34,15 @@ const translateValue = (value: unknown, t: TranslateText): unknown => {
   }
 
   if (Array.isArray(value)) {
-    return value.map((item) => translateValue(item, t))
+    return value.map((element) => translateValue(element, t))
   }
 
   if (typeof value === "object" && value !== null) {
     return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, translateValue(item, t)])
+      Object.entries(value).map(([key, nestedValue]) => [
+        key,
+        translateValue(nestedValue, t),
+      ])
     )
   }
 

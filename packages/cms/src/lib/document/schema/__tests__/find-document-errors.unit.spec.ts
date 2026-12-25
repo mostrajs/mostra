@@ -4,6 +4,7 @@ import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { findDocumentErrors } from "../find-document-errors"
 import type { Config } from "../../../config/types/config"
 import type { DocumentSchemaOptions } from "../../admin-shared/schema/build-document-schema"
+import { DocumentSchemaMode } from "../../admin-shared/constants/document-schema-mode"
 
 /** An image with text's body: a rich text document of one paragraph. */
 const STIR = {
@@ -88,9 +89,9 @@ describe("findDocumentErrors, on the rules of a model", () => {
     }
 
     expect(findPostErrors(config, document)).toEqual([])
-    expect(findPostErrors(config, document, { mode: "publish" })).toEqual([
-      { path: "sections.0.body", message: "Describe the image" },
-    ])
+    expect(
+      findPostErrors(config, document, { mode: DocumentSchemaMode.PUBLISH })
+    ).toEqual([{ path: "sections.0.body", message: "Describe the image" }])
   })
 
   it("leaves a rule out while one of its model's fields fails its own check", () => {

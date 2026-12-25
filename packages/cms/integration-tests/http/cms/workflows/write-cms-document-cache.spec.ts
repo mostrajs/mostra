@@ -5,7 +5,7 @@ import {
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
-import { buildCollectionCacheTag } from "../../../../src/lib/cache/build-collection-cache-tag"
+import { formatCollectionCacheTag } from "../../../../src/lib/cache/format-collection-cache-tag"
 import { getCmsDocumentStep } from "../../../../src/workflows/cms/steps/get-cms-document"
 import { listCmsDocumentsStep } from "../../../../src/workflows/cms/steps/list-cms-documents"
 import {
@@ -71,7 +71,7 @@ const readWorkflow = createWorkflow(
 )
 
 // Each write below runs inside one workflow with the cached read after it. Module events wait for the
-// end of that workflow, so the read sees the write only through `clear-cms-cache`.
+// end of that workflow, so the read sees the write only through `delete-cms-cache`.
 
 /** Creates a post, then lists every post through the cache. */
 const createThenListWorkflow = createWorkflow(
@@ -135,7 +135,7 @@ const deleteThenListWorkflow = createWorkflow(
 )
 
 /**
- * `clear-cms-cache` in the write workflows: after `create-`, `update-` (a draft's save), `publish-`,
+ * `delete-cms-cache` in the write workflows: after `create-`, `update-` (a draft's save), `publish-`,
  * `unpublish-` and `delete-cms-document`, a read through the cache in the same workflow answers the
  * write, an empty cached list included.
  *
@@ -147,7 +147,7 @@ medusaIntegrationTestRunner({
       // The database is emptied between tests without events, so the cache is cleared by hand.
       await getContainer()
         .resolve<ICachingModuleService>(Modules.CACHING)
-        .clear({ tags: [buildCollectionCacheTag({ key: "TestPost" })] })
+        .clear({ tags: [formatCollectionCacheTag({ key: "TestPost" })] })
     })
 
     /**

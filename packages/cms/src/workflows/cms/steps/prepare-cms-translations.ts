@@ -20,12 +20,12 @@ export type PrepareCmsTranslationsInput = {
   /** The snapshot of the language's latest version when it is a draft; `null` when a draft starts. */
   draft_snapshot: DocumentTranslations | null
   /** The translations a save sends; none for a read. */
-  submitted?: DocumentTranslations
+  submitted_translations?: DocumentTranslations
 }
 
 export type CmsPreparedTranslations = {
   /** What a draft starts from: the latest draft, or the live translations. */
-  start: DocumentTranslations
+  start_translations: DocumentTranslations
   /** The start with the save's translations laid over it; the start itself without a save. */
   translations: DocumentTranslations
 }
@@ -45,16 +45,22 @@ export const prepareCmsTranslationsStep = createStep(
       .resolve<CmsModuleService>(CMS_MODULE)
       .getCollection(input.collection)
     const rowModels = buildRowModels(registry, collection, input.rows)
-    const start = normalizeTranslations(
+    const startTranslations = normalizeTranslations(
       input.draft_snapshot ?? buildLiveValues(input.live),
       rowModels
     )
     const translations = normalizeTranslations(
-      buildDraftTranslations(start, input.submitted ?? {}),
+      buildDraftTranslations(
+        startTranslations,
+        input.submitted_translations ?? {}
+      ),
       rowModels
     )
 
-    return new StepResponse<CmsPreparedTranslations>({ start, translations })
+    return new StepResponse<CmsPreparedTranslations>({
+      start_translations: startTranslations,
+      translations,
+    })
   }
 )
 

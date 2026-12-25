@@ -4,7 +4,7 @@ import { pushError } from "./push-error"
 import type { ValidationContext } from "./types/validation-context"
 import type { RichTextNode } from "../types/document"
 import type { RichTextFeatureDefinition } from "../types/feature-definition"
-import type { Path } from "./types/validation-error"
+import type { NodePath } from "./types/validation-error"
 
 /**
  * Runs the check of each of the field's features owning a node against the feature's options: a
@@ -18,7 +18,7 @@ import type { Path } from "./types/validation-error"
 export const validateFeatureNodes = (
   context: ValidationContext,
   node: RichTextNode,
-  path: Path,
+  path: NodePath,
   features: readonly ResolvedRichTextFeature[]
 ): void => {
   for (const feature of features) {

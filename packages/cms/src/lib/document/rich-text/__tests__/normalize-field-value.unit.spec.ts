@@ -1,6 +1,7 @@
 import { buildRichText } from "../../../__tests__/utils/build-rich-text"
 import type { AnyField, FieldKind } from "../../../field"
 import { normalizeFieldValue } from "../normalize-field-value"
+import { FieldType } from "../../../config/admin-shared/constants/field-type"
 
 /**
  * Builds a field of a kind.
@@ -15,6 +16,7 @@ const buildField = (kind: FieldKind): AnyField => ({
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
 })
 
 describe("normalizeFieldValue", () => {
@@ -22,17 +24,20 @@ describe("normalizeFieldValue", () => {
     const document = buildRichText("Warm")
 
     expect(
-      normalizeFieldValue(buildField("richtext"), JSON.stringify(document))
+      normalizeFieldValue(
+        buildField(FieldType.RICHTEXT),
+        JSON.stringify(document)
+      )
     ).toEqual(document)
   })
 
   it("gives null for a richtext document without text", () => {
     expect(
-      normalizeFieldValue(buildField("richtext"), buildRichText(""))
+      normalizeFieldValue(buildField(FieldType.RICHTEXT), buildRichText(""))
     ).toBeNull()
   })
 
   it("keeps the value of any other field as it was", () => {
-    expect(normalizeFieldValue(buildField("text"), "")).toBe("")
+    expect(normalizeFieldValue(buildField(FieldType.TEXT), "")).toBe("")
   })
 })

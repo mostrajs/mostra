@@ -1,13 +1,12 @@
 import {
   buildConfigError,
   type CollectionConfig,
-  type EditMode,
+  EditMode,
   validateAllowedValue,
 } from "../../config"
-import { EDIT_MODES } from "../constants/edit-mode"
 
 /**
- * Checks how a collection's document is edited: on a `"page"` or in a `"drawer"`. A singleton takes no
+ * Checks how a collection's document is edited: on a `PAGE` or in a `DRAWER`. A singleton takes no
  * `admin.table`, as it has no table. A drawer, saved live with no status, publish or blocks, takes no drafts,
  * and no areas of a list. A singleton's section with areas opens on a page whatever the mode.
  *
@@ -27,9 +26,9 @@ export const validateEditMode = (
     )
   }
 
-  validateAllowedValue(edit, EDIT_MODES, `${path}: admin "edit"`)
+  validateAllowedValue(edit, Object.values(EditMode), `${path}: admin "edit"`)
 
-  if (edit !== "drawer") {
+  if (edit !== EditMode.DRAWER) {
     return
   }
 

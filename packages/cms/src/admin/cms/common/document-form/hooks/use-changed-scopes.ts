@@ -32,9 +32,9 @@ export const useChangedScopes = (
   collection: ClientCollection,
   defaults: Record<string, unknown>
 ) => {
-  const savedValues = useRef(defaults)
+  const savedValuesRef = useRef(defaults)
   // Per field, the value the form wrote itself last, so the editor's own typing can be told apart.
-  const autoFilled = useRef<Record<string, string>>({})
+  const autoFilledRef = useRef<Record<string, string>>({})
 
   // The schema checks only the keys it gets, so one schema serves every choice of scopes. The fields a
   // publish needs are checked at publish, so a save checks the shape alone.
@@ -47,8 +47,8 @@ export const useChangedScopes = (
           document: pickChangedScopes(
             collection,
             document,
-            savedValues.current,
-            autoFilled.current
+            savedValuesRef.current,
+            autoFilledRef.current
           ),
         },
         context,
@@ -64,12 +64,13 @@ export const useChangedScopes = (
    */
   const pickCheckedFields = useCallback(
     (fields: Record<string, unknown>) =>
-      listChangedNames(fields, savedValues.current, autoFilled.current).length
+      listChangedNames(fields, savedValuesRef.current, autoFilledRef.current)
+        .length
         ? pickChangedScopes(
             collection,
             fields,
-            savedValues.current,
-            autoFilled.current
+            savedValuesRef.current,
+            autoFilledRef.current
           )
         : undefined,
     [collection]
@@ -93,36 +94,40 @@ export const useChangedScopes = (
     sent: Record<string, unknown> = {}
   ) => {
     const answered = buildEditedDocument(document, latest_version?.snapshot)
-    const saved = buildSavedValues(savedValues.current, submitted, sent)
-    const filled = pickFilledSlugs(collection.fields, saved, answered)
-    const newIds = listNewBlockIds(collection, saved, answered)
+    const nextSavedValues = buildSavedValues(
+      savedValuesRef.current,
+      submitted,
+      sent
+    )
+    const filled = pickFilledSlugs(collection.fields, nextSavedValues, answered)
+    const newIds = listNewBlockIds(collection, nextSavedValues, answered)
 
     for (const [name, slug] of Object.entries(filled)) {
       const path = `document.${name}` as const
       const current = form.getValues(path)
 
-      if (!current || current === autoFilled.current[name]) {
+      if (!current || current === autoFilledRef.current[name]) {
         form.setValue(path, slug)
       }
     }
 
     applyNewBlockIds(form, newIds)
 
-    savedValues.current = {
-      ...mapDocumentBlocks(collection, saved, (block, { path }) => {
+    savedValuesRef.current = {
+      ...mapDocumentBlocks(collection, nextSavedValues, (block, { path }) => {
         const added = newIds.find((newId) => newId.path === path)
 
         return added ? { ...block, id: added.id } : block
       }),
       ...filled,
     }
-    autoFilled.current = Object.fromEntries(
-      Object.entries(autoFilled.current).filter(
-        ([name]) => !savedValues.current[name]
+    autoFilledRef.current = Object.fromEntries(
+      Object.entries(autoFilledRef.current).filter(
+        ([name]) => !savedValuesRef.current[name]
       )
     )
-    form.reset({ document: savedValues.current }, { keepValues: true })
+    form.reset({ document: savedValuesRef.current }, { keepValues: true })
   }
 
-  return { resolver, autoFilled, pickCheckedFields, applyAnswer }
+  return { resolver, autoFilledRef, pickCheckedFields, applyAnswer }
 }

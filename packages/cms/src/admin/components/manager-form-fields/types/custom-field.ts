@@ -1,5 +1,6 @@
 import type { ReactNode, RefCallback } from "react"
-import { FieldRequired } from "../../../../shared/field/constants/field-required"
+import type { FieldRequired } from "../../../../shared/field/constants/field-required"
+
 /** What a component reads of a field it edits. */
 export type ComponentFieldConfig = {
   label: string
@@ -10,17 +11,25 @@ export type ComponentFieldConfig = {
   max?: number
 }
 
-/** What a component gets: the values and configs of the fields it edits, each under its key, nothing else of the form. */
+/**
+ * What a component gets: the values and configs of the fields it edits, each under its key - the field's
+ * name, or the component's own key a layout node maps to it - nothing else of the form. `TKey` names the
+ * keys the component reads, so a typo fails the typecheck.
+ */
 export type CustomFieldProps<TKey extends string = string> = {
-  /** Each field's stored value, by its key. */
+  /** Each field's stored value, as its type holds it: a text, a list of texts, a number... */
   values: Record<TKey, unknown>
+  /** Writes one of its fields. */
   onChange: (key: TKey, value: unknown) => void
   onBlur: (key: TKey) => void
   /** Each field's config. */
-  fields: Record<TKey, ComponentFieldConfig>
-  /** Each field's error message. */
+  fieldConfigs: Record<TKey, ComponentFieldConfig>
+  /** Each field's error message; the form also draws it around a node of one field. */
   errors: Record<TKey, string | undefined>
-  /** Spread on each field's main input, so that the label, the hint and the error point at it. */
+  /**
+   * Spread on each field's main input: the label, the hint and the error point at it, and a failed save
+   * focuses it.
+   */
   inputProps: Record<
     TKey,
     {
@@ -32,6 +41,7 @@ export type CustomFieldProps<TKey extends string = string> = {
       ref: RefCallback<HTMLElement>
     }
   >
+  /** Whether to draw the inputs disabled: a field of the component is disabled, or the form is locked. */
   disabled: boolean
 }
 

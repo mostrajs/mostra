@@ -35,7 +35,12 @@ import type { Config } from "../../../config/types/config"
 import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
 import { FieldRequired } from "../../../../shared/field/constants/field-required"
 import { ColumnPosition } from "../../../../shared/layout/constants/column-position"
-import { MediaStore } from "../../../../shared/media/constants/media-store"
+import { MediaReference } from "../../../../shared/media/constants/media-reference"
+import { ActionType } from "../../../config/admin-shared/constants/action-type"
+import { EditMode } from "../../../config/admin-shared/constants/edit-mode"
+import { FieldType } from "../../../config/admin-shared/constants/field-type"
+import { LayoutNodeType } from "../../../../shared/layout/constants/layout-node-type"
+import { TransformSource } from "../../../field/admin-shared/constants/transform-source"
 
 /**
  * Defines a document model holding every column the plugin writes, for configs a test breaks.
@@ -88,7 +93,7 @@ const buildConfigWithModel = (
     slug: "post",
     model: documentModel,
     labels: { singular: "Post", plural: "Posts" },
-    fields: { title: { type: "text", label: "Title" } },
+    fields: { title: { type: FieldType.TEXT, label: "Title" } },
     admin: {
       sections: [{ key: "post", label: "Post", fields: ["title"] }],
     },
@@ -130,7 +135,7 @@ const buildPostSingletonConfig = (): Config => {
   const post = config.collections[0]
   post.singleton = true
   post.drafts = false
-  post.admin = { ...post.admin, table: undefined, edit: "page" }
+  post.admin = { ...post.admin, table: undefined, edit: EditMode.PAGE }
 
   return config
 }
@@ -177,7 +182,7 @@ describe("prepareRegistry", () => {
     expect(registry.module).toBe("testContent")
     expect(registry.collections.post).toMatchObject({
       key: "TestPost",
-      store: true,
+      inStore: true,
     })
   })
 
@@ -236,7 +241,7 @@ describe("prepareRegistry", () => {
     )
   })
 
-  it.each(["page" as const, "drawer" as const])(
+  it.each([EditMode.PAGE, EditMode.DRAWER])(
     "refuses a section without a label in a singleton edited in %s mode",
     (edit) => {
       const config = buildTestConfig()
@@ -283,7 +288,7 @@ describe("prepareRegistry", () => {
     config.collections[0].drafts = false
     config.collections[0].admin = {
       ...config.collections[0].admin,
-      edit: "drawer",
+      edit: EditMode.DRAWER,
     }
 
     expect(findRegistryError(config)).toContain(
@@ -303,7 +308,7 @@ describe("prepareRegistry", () => {
     )
   })
 
-  it.each([undefined, "page" as const, "drawer" as const])(
+  it.each([undefined, EditMode.PAGE, EditMode.DRAWER])(
     "refuses a singleton with a table, its edit mode %s",
     (edit) => {
       const config = buildTestConfig()
@@ -322,7 +327,7 @@ describe("prepareRegistry", () => {
     }
   )
 
-  it.each(["page" as const, "drawer" as const])(
+  it.each([EditMode.PAGE, EditMode.DRAWER])(
     "edits a singleton in %s mode when its config names it",
     (edit) => {
       const config = buildTestConfig()
@@ -448,7 +453,7 @@ describe("prepareRegistry", () => {
   it("makes a field required always when its every-save schema refuses an empty value", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.title = {
-      type: "text",
+      type: FieldType.TEXT,
       label: "Title",
       serverValidation: z.string(),
       serverPublishValidation: z.string(),
@@ -462,7 +467,7 @@ describe("prepareRegistry", () => {
   it("leaves a field optional when its schema lets an empty value through", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.title = {
-      type: "text",
+      type: FieldType.TEXT,
       label: "Title",
       serverValidation: z.string().max(70).nullish(),
     }
@@ -477,7 +482,7 @@ describe("prepareRegistry", () => {
   it("accepts a validation that transforms a value of its field's type", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.notes = {
-      type: "textarea",
+      type: FieldType.TEXTAREA,
       label: "Notes",
       serverValidation: z.string().transform((value) => value.trim()),
     }
@@ -488,7 +493,7 @@ describe("prepareRegistry", () => {
   it("makes a nullable column required always when its field's schema says so", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.reading_time = {
-      type: "number",
+      type: FieldType.NUMBER,
       label: "Reading time",
       serverValidation: z.number(),
     }
@@ -505,12 +510,12 @@ describe("prepareRegistry", () => {
     const findSlugTransform = () =>
       prepareRegistry(config).collections.post.fields.find(
         ({ name }) => name === "slug"
-      )?.transform
+      )?.transformSource
 
-    expect(findSlugTransform()).toBe("default")
+    expect(findSlugTransform()).toBe(TransformSource.DEFAULT)
 
     config.collections[0].fields!.slug = {
-      type: "slug",
+      type: FieldType.SLUG,
       label: "Slug",
       from: "title",
       serverTransform: (text) => text,
@@ -578,15 +583,15 @@ describe("prepareRegistry", () => {
       fields.find((each) => each.name === name)
 
     expect(findField("cover")).toMatchObject({
-      kind: "media",
+      kind: FieldType.MEDIA,
       label: "Cover",
     })
     expect(findField("notes")).toMatchObject({
-      kind: "text",
-      input: "textarea",
+      kind: FieldType.TEXT,
+      multiline: true,
     })
     expect(findField("layout")).toMatchObject({
-      kind: "select",
+      kind: FieldType.SELECT,
       options: [
         { value: "standard", label: "Standard" },
         { value: "wide", label: "Wide" },
@@ -597,7 +602,7 @@ describe("prepareRegistry", () => {
   it("lets a select or a combobox be emptied when its column takes null", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.cover = {
-      type: "combobox",
+      type: FieldType.COMBOBOX,
       label: "Cover",
       options: { hook: "covers" },
     }
@@ -606,11 +611,11 @@ describe("prepareRegistry", () => {
       fields.find((each) => each.name === name)
 
     expect(findField("status")).toMatchObject({
-      kind: "select",
+      kind: FieldType.SELECT,
       clearable: true,
     })
     expect(findField("cover")).toMatchObject({
-      kind: "combobox",
+      kind: FieldType.COMBOBOX,
       clearable: true,
     })
     expect(findField("layout")).toMatchObject({ clearable: false })
@@ -619,7 +624,7 @@ describe("prepareRegistry", () => {
   it("takes from the config that a field cannot be emptied", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.cover = {
-      type: "combobox",
+      type: FieldType.COMBOBOX,
       label: "Cover",
       options: { hook: "covers" },
       admin: { clearable: false },
@@ -635,7 +640,7 @@ describe("prepareRegistry", () => {
   it("keeps the hook a combobox on a text column takes its options from", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.cover = {
-      type: "combobox",
+      type: FieldType.COMBOBOX,
       label: "Cover",
       options: { hook: "covers" },
     }
@@ -644,13 +649,13 @@ describe("prepareRegistry", () => {
       prepareRegistry(config).collections.post.fields.find(
         ({ name }) => name === "cover"
       )
-    ).toMatchObject({ kind: "combobox", options: { hook: "covers" } })
+    ).toMatchObject({ kind: FieldType.COMBOBOX, options: { hook: "covers" } })
   })
 
   it("keeps a built-in hook the plugin ships", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.cover = {
-      type: "combobox",
+      type: FieldType.COMBOBOX,
       label: "Cover",
       options: { hook: "mostra:products" },
     }
@@ -659,13 +664,16 @@ describe("prepareRegistry", () => {
       prepareRegistry(config).collections.post.fields.find(
         ({ name }) => name === "cover"
       )
-    ).toMatchObject({ kind: "combobox", options: { hook: "mostra:products" } })
+    ).toMatchObject({
+      kind: FieldType.COMBOBOX,
+      options: { hook: "mostra:products" },
+    })
   })
 
   it("keeps a combobox of several values on an array column, with its max", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.keywords = {
-      type: "combobox",
+      type: FieldType.COMBOBOX,
       label: "Keywords",
       multiple: true,
       max: 3,
@@ -679,7 +687,7 @@ describe("prepareRegistry", () => {
       prepareRegistry(config).collections.post.fields.find(
         ({ name }) => name === "keywords"
       )
-    ).toMatchObject({ kind: "combobox", multiple: true, max: 3 })
+    ).toMatchObject({ kind: FieldType.COMBOBOX, multiple: true, max: 3 })
   })
 
   it("takes admin.clearable with multiple on a column that takes no null, as it has no effect there", () => {
@@ -687,7 +695,7 @@ describe("prepareRegistry", () => {
       defineDocumentModel("test_tagged", { columns: { tags: model.array() } })
     )
     config.collections[0].fields!.tags = {
-      type: "combobox",
+      type: FieldType.COMBOBOX,
       label: "Tags",
       multiple: true,
       options: [{ value: "red", label: "Red" }],
@@ -702,7 +710,7 @@ describe("prepareRegistry", () => {
   it("keeps the options a combobox on an enum column lists", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.layout = {
-      type: "combobox",
+      type: FieldType.COMBOBOX,
       label: "Layout",
       options: [{ value: "standard", label: "Standard" }],
       defaultValue: "standard",
@@ -713,7 +721,7 @@ describe("prepareRegistry", () => {
         ({ name }) => name === "layout"
       )
     ).toMatchObject({
-      kind: "combobox",
+      kind: FieldType.COMBOBOX,
       options: [{ value: "standard", label: "Standard" }],
     })
   })
@@ -721,7 +729,7 @@ describe("prepareRegistry", () => {
   it("takes a field's description from its admin hints", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.reading_time = {
-      type: "number",
+      type: FieldType.NUMBER,
       label: "Reading time",
       admin: { description: "How many people it feeds" },
     }
@@ -736,7 +744,7 @@ describe("prepareRegistry", () => {
   it("keeps a text field's recommended length and placeholder source", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.notes = {
-      type: "textarea",
+      type: FieldType.TEXTAREA,
       label: "Notes",
       serverValidation: z.string(),
       admin: { recommendedLength: 160, placeholderFrom: "title" },
@@ -810,7 +818,7 @@ describe("prepareRegistry", () => {
         label: "Writing",
         fields: ["reading_time", "published_on"],
         position: ColumnPosition.MAIN,
-        edit: "page",
+        edit: EditMode.PAGE,
         sharesPage: false,
       },
       {
@@ -818,13 +826,13 @@ describe("prepareRegistry", () => {
         label: "Keywords",
         fields: ["keywords"],
         position: ColumnPosition.SIDE,
-        edit: "page",
+        edit: EditMode.PAGE,
         sharesPage: false,
       },
       {
         ...rest,
         position: ColumnPosition.MAIN,
-        edit: "page",
+        edit: EditMode.PAGE,
         sharesPage: false,
       },
     ])
@@ -833,12 +841,15 @@ describe("prepareRegistry", () => {
   it("records a section's groups and rows as the config writes them", () => {
     const config = buildTestConfig()
     const fields: LayoutItemConfig[] = [
-      { type: "row", fields: ["reading_time", "published_on"] },
+      { type: LayoutNodeType.ROW, fields: ["reading_time", "published_on"] },
       {
-        type: "group",
+        type: LayoutNodeType.GROUP,
         label: "Cover",
         description: "Shown above the post",
-        fields: ["cover", { type: "row", fields: ["featured", "keywords"] }],
+        fields: [
+          "cover",
+          { type: LayoutNodeType.ROW, fields: ["featured", "keywords"] },
+        ],
       },
     ]
     config.collections[0].admin = {
@@ -859,7 +870,7 @@ describe("prepareRegistry", () => {
       label: "Writing",
       fields,
       position: ColumnPosition.MAIN,
-      edit: "page",
+      edit: EditMode.PAGE,
       sharesPage: false,
     })
   })
@@ -868,7 +879,7 @@ describe("prepareRegistry", () => {
     const config = buildTestConfig()
     const fields: LayoutItemConfig[] = [
       {
-        type: "tabs",
+        type: LayoutNodeType.TABS,
         tabs: [
           { label: "Basics", fields: ["reading_time", "published_on"] },
           {
@@ -876,12 +887,15 @@ describe("prepareRegistry", () => {
             description: "Shown above the post",
             fields: [
               {
-                type: "collapsible",
+                type: LayoutNodeType.COLLAPSIBLE,
                 label: "Image",
                 initCollapsed: true,
                 fields: [
                   "cover",
-                  { type: "row", fields: ["featured", "keywords"] },
+                  {
+                    type: LayoutNodeType.ROW,
+                    fields: ["featured", "keywords"],
+                  },
                 ],
               },
             ],
@@ -907,7 +921,7 @@ describe("prepareRegistry", () => {
       label: "Writing",
       fields,
       position: ColumnPosition.MAIN,
-      edit: "page",
+      edit: EditMode.PAGE,
       sharesPage: false,
     })
   })
@@ -916,12 +930,18 @@ describe("prepareRegistry", () => {
     const config = buildTestConfig()
     const fields: LayoutItemConfig[] = [
       {
-        type: "group",
+        type: LayoutNodeType.GROUP,
         label: "Editorial",
-        fields: [{ type: "component", component: "swatch", fields: ["title"] }],
+        fields: [
+          {
+            type: LayoutNodeType.COMPONENT,
+            component: "swatch",
+            fields: ["title"],
+          },
+        ],
       },
       {
-        type: "component",
+        type: LayoutNodeType.COMPONENT,
         component: "pair",
         fields: { minutes: "reading_time", highlight: "featured" },
       },
@@ -938,7 +958,7 @@ describe("prepareRegistry", () => {
       label: "Writing",
       fields,
       position: ColumnPosition.MAIN,
-      edit: "page",
+      edit: EditMode.PAGE,
       sharesPage: false,
     })
   })
@@ -946,11 +966,11 @@ describe("prepareRegistry", () => {
   it("records a component node in a section, a tab and a collapsible as the config writes it", () => {
     const config = buildTestConfig()
     const buildComponentNode = (fields: string[]) =>
-      ({ type: "component", component: "pair", fields }) as const
+      ({ type: LayoutNodeType.COMPONENT, component: "pair", fields }) as const
     const fields: LayoutItemConfig[] = [
       buildComponentNode(["title", "reading_time"]),
       {
-        type: "tabs",
+        type: LayoutNodeType.TABS,
         tabs: [
           {
             label: "Editorial",
@@ -960,7 +980,7 @@ describe("prepareRegistry", () => {
             label: "More",
             fields: [
               {
-                type: "collapsible",
+                type: LayoutNodeType.COLLAPSIBLE,
                 label: "Notes",
                 fields: [buildComponentNode(["notes", "keywords"])],
               },
@@ -988,7 +1008,7 @@ describe("prepareRegistry", () => {
       label: "Writing",
       fields,
       position: ColumnPosition.MAIN,
-      edit: "page",
+      edit: EditMode.PAGE,
       sharesPage: false,
     })
   })
@@ -1003,7 +1023,7 @@ describe("prepareRegistry", () => {
     expect(findLockOnEdit()).toBe(true)
 
     config.collections[0].fields!.slug = {
-      type: "slug",
+      type: FieldType.SLUG,
       label: "Slug",
       from: "title",
       admin: { lockOnEdit: false },
@@ -1016,11 +1036,11 @@ describe("prepareRegistry", () => {
     const config = buildTestConfig()
     config.collections[0].fields = {
       nope: {
-        type: "text",
+        type: FieldType.TEXT,
         label: "Nope",
         serverPublishValidation: z.string(),
       },
-      gone: { type: "text", label: "Gone" },
+      gone: { type: FieldType.TEXT, label: "Gone" },
     }
 
     const message = findRegistryError(config)
@@ -1193,10 +1213,14 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 {
-                  type: "group",
+                  type: LayoutNodeType.GROUP,
                   label: "Outer",
                   fields: [
-                    { type: "group", label: "Inner", fields: ["reading_time"] },
+                    {
+                      type: LayoutNodeType.GROUP,
+                      label: "Inner",
+                      fields: ["reading_time"],
+                    },
                   ],
                 },
               ] as unknown as LayoutItemConfig[],
@@ -1216,10 +1240,14 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 {
-                  type: "row",
+                  type: LayoutNodeType.ROW,
                   fields: [
                     "reading_time",
-                    { type: "group", label: "Inner", fields: ["featured"] },
+                    {
+                      type: LayoutNodeType.GROUP,
+                      label: "Inner",
+                      fields: ["featured"],
+                    },
                   ],
                 },
               ] as unknown as LayoutItemConfig[],
@@ -1237,7 +1265,7 @@ describe("prepareRegistry", () => {
             {
               key: "writing",
               label: "Writing",
-              fields: [{ type: "row", fields: ["reading_time"] }],
+              fields: [{ type: LayoutNodeType.ROW, fields: ["reading_time"] }],
             },
           ],
         }
@@ -1252,7 +1280,9 @@ describe("prepareRegistry", () => {
             {
               key: "writing",
               label: "Writing",
-              fields: [{ type: "group", label: "Cover", fields: [] }],
+              fields: [
+                { type: LayoutNodeType.GROUP, label: "Cover", fields: [] },
+              ],
             },
           ],
         }
@@ -1267,7 +1297,9 @@ describe("prepareRegistry", () => {
             {
               key: "writing",
               label: "Writing",
-              fields: [{ type: "row" }] as unknown as LayoutItemConfig[],
+              fields: [
+                { type: LayoutNodeType.ROW },
+              ] as unknown as LayoutItemConfig[],
             },
           ],
         }
@@ -1283,7 +1315,7 @@ describe("prepareRegistry", () => {
               key: "cover",
               label: "Cover",
               fields: [
-                { type: "group", label: "Image" },
+                { type: LayoutNodeType.GROUP, label: "Image" },
               ] as unknown as LayoutItemConfig[],
             },
           ],
@@ -1301,13 +1333,13 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 {
-                  type: "tabs",
+                  type: LayoutNodeType.TABS,
                   tabs: [
                     {
                       label: "A",
                       fields: [
                         {
-                          type: "tabs",
+                          type: LayoutNodeType.TABS,
                           tabs: [
                             { label: "C", fields: ["reading_time"] },
                             { label: "D", fields: ["featured"] },
@@ -1335,11 +1367,11 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 {
-                  type: "collapsible",
+                  type: LayoutNodeType.COLLAPSIBLE,
                   label: "Outer",
                   fields: [
                     {
-                      type: "collapsible",
+                      type: LayoutNodeType.COLLAPSIBLE,
                       label: "Inner",
                       fields: ["reading_time"],
                     },
@@ -1362,11 +1394,11 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 {
-                  type: "group",
+                  type: LayoutNodeType.GROUP,
                   label: "Cover",
                   fields: [
                     {
-                      type: "tabs",
+                      type: LayoutNodeType.TABS,
                       tabs: [
                         { label: "A", fields: ["reading_time"] },
                         { label: "B", fields: ["featured"] },
@@ -1391,11 +1423,11 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 {
-                  type: "row",
+                  type: LayoutNodeType.ROW,
                   fields: [
                     "title",
                     {
-                      type: "component",
+                      type: LayoutNodeType.COMPONENT,
                       component: "pair",
                       fields: ["reading_time", "featured"],
                     },
@@ -1418,11 +1450,15 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 {
-                  type: "component",
+                  type: LayoutNodeType.COMPONENT,
                   component: "pair",
                   fields: [
                     "reading_time",
-                    { type: "group", label: "Inner", fields: ["featured"] },
+                    {
+                      type: LayoutNodeType.GROUP,
+                      label: "Inner",
+                      fields: ["featured"],
+                    },
                   ],
                 },
               ] as unknown as LayoutItemConfig[],
@@ -1442,12 +1478,12 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 {
-                  type: "component",
+                  type: LayoutNodeType.COMPONENT,
                   component: "pair",
                   fields: [
                     "title",
                     {
-                      type: "component",
+                      type: LayoutNodeType.COMPONENT,
                       component: "inner",
                       fields: ["reading_time", "featured"],
                     },
@@ -1470,7 +1506,7 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 {
-                  type: "component",
+                  type: LayoutNodeType.COMPONENT,
                   component: "pair",
                   fields: { " ": "reading_time" },
                 },
@@ -1491,7 +1527,7 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 {
-                  type: "component",
+                  type: LayoutNodeType.COMPONENT,
                   component: "pair",
                   fields: ["reading_time", "reading_time"],
                 },
@@ -1511,7 +1547,11 @@ describe("prepareRegistry", () => {
               key: "writing",
               label: "Writing",
               fields: [
-                { type: "component", component: "pair", fields: [] },
+                {
+                  type: LayoutNodeType.COMPONENT,
+                  component: "pair",
+                  fields: [],
+                },
               ] as unknown as LayoutItemConfig[],
             },
           ],
@@ -1529,7 +1569,7 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 {
-                  type: "component",
+                  type: LayoutNodeType.COMPONENT,
                   component: "pair",
                   fields: { minutes: "duration" },
                 },
@@ -1550,7 +1590,7 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 {
-                  type: "component",
+                  type: LayoutNodeType.COMPONENT,
                   component: " ",
                   fields: ["reading_time", "featured"],
                 },
@@ -1571,7 +1611,7 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 {
-                  type: "component",
+                  type: LayoutNodeType.COMPONENT,
                   component: "pair",
                   fields: ["title", "slug"],
                 },
@@ -1592,7 +1632,7 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 {
-                  type: "component",
+                  type: LayoutNodeType.COMPONENT,
                   component: "pair",
                   fields: ["title", "cover"],
                 },
@@ -1613,7 +1653,7 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 {
-                  type: "tabs",
+                  type: LayoutNodeType.TABS,
                   tabs: [{ label: "A", fields: ["reading_time"] }],
                 },
               ] as unknown as LayoutItemConfig[],
@@ -1631,7 +1671,9 @@ describe("prepareRegistry", () => {
             {
               key: "writing",
               label: "Writing",
-              fields: [{ type: "tabs" }] as unknown as LayoutItemConfig[],
+              fields: [
+                { type: LayoutNodeType.TABS },
+              ] as unknown as LayoutItemConfig[],
             },
           ],
         }
@@ -1648,7 +1690,7 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 {
-                  type: "tabs",
+                  type: LayoutNodeType.TABS,
                   tabs: [
                     { label: "A", fields: ["reading_time"] },
                     { label: "Empty", fields: [] },
@@ -1670,7 +1712,11 @@ describe("prepareRegistry", () => {
               key: "writing",
               label: "Writing",
               fields: [
-                { type: "collapsible", label: "Image", fields: [] },
+                {
+                  type: LayoutNodeType.COLLAPSIBLE,
+                  label: "Image",
+                  fields: [],
+                },
               ] as unknown as LayoutItemConfig[],
             },
           ],
@@ -1688,7 +1734,7 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 {
-                  type: "tabs",
+                  type: LayoutNodeType.TABS,
                   tabs: [
                     { label: "A", fields: ["reading_time"] },
                     { label: "B", fields: ["extra"] },
@@ -1709,7 +1755,13 @@ describe("prepareRegistry", () => {
             {
               key: "writing",
               label: "Writing",
-              fields: [{ type: "group", label: "Cover", fields: ["extra"] }],
+              fields: [
+                {
+                  type: LayoutNodeType.GROUP,
+                  label: "Cover",
+                  fields: ["extra"],
+                },
+              ],
             },
           ],
         }
@@ -1726,7 +1778,10 @@ describe("prepareRegistry", () => {
               label: "Writing",
               fields: [
                 "reading_time",
-                { type: "row", fields: ["reading_time", "published_on"] },
+                {
+                  type: LayoutNodeType.ROW,
+                  fields: ["reading_time", "published_on"],
+                },
               ],
             },
           ],
@@ -1737,14 +1792,19 @@ describe("prepareRegistry", () => {
     [
       "a json column listed as a field",
       (config) => {
-        config.collections[0].fields!.extra = { type: "text", label: "Extra" }
+        config.collections[0].fields!.extra = {
+          type: FieldType.TEXT,
+          label: "Extra",
+        }
       },
       'field "extra" of type "text" cannot sit on a json column',
     ],
     [
       "a field without a label",
       (config) => {
-        config.collections[0].fields!.reading_time = { type: "number" } as never
+        config.collections[0].fields!.reading_time = {
+          type: FieldType.NUMBER,
+        } as never
       },
       'field "reading_time" needs a label',
     ],
@@ -1762,7 +1822,7 @@ describe("prepareRegistry", () => {
       "a field type on a column of another kind",
       (config) => {
         config.collections[0].fields!.reading_time = {
-          type: "text",
+          type: FieldType.TEXT,
           label: "Reading time",
         }
       },
@@ -1772,7 +1832,7 @@ describe("prepareRegistry", () => {
       "a select without options",
       (config) => {
         config.collections[0].fields!.layout = {
-          type: "select",
+          type: FieldType.SELECT,
           label: "Layout",
           options: [],
         }
@@ -1783,7 +1843,7 @@ describe("prepareRegistry", () => {
       "a select with an option of an empty value",
       (config) => {
         config.collections[0].fields!.status = {
-          type: "select",
+          type: FieldType.SELECT,
           label: "Status",
           options: [
             { value: "", label: "None" },
@@ -1797,7 +1857,7 @@ describe("prepareRegistry", () => {
       "a select repeating an option",
       (config) => {
         config.collections[0].fields!.layout = {
-          type: "select",
+          type: FieldType.SELECT,
           label: "Layout",
           options: [
             { value: "standard", label: "Standard" },
@@ -1811,7 +1871,7 @@ describe("prepareRegistry", () => {
       "a select offering a value its enum column does not allow",
       (config) => {
         config.collections[0].fields!.layout = {
-          type: "select",
+          type: FieldType.SELECT,
           label: "Layout",
           options: [{ value: "medium", label: "Medium" }],
         }
@@ -1822,7 +1882,7 @@ describe("prepareRegistry", () => {
       "a clearable select on a column that takes no null",
       (config) => {
         config.collections[0].fields!.layout = {
-          type: "select",
+          type: FieldType.SELECT,
           label: "Layout",
           options: [{ value: "standard", label: "Standard" }],
           admin: { clearable: true },
@@ -1834,7 +1894,7 @@ describe("prepareRegistry", () => {
       "a select taking its options from a hook",
       (config) => {
         config.collections[0].fields!.cover = {
-          type: "select",
+          type: FieldType.SELECT,
           label: "Cover",
           options: { hook: "covers" },
         } as never
@@ -1845,7 +1905,7 @@ describe("prepareRegistry", () => {
       "a combobox without options",
       (config) => {
         config.collections[0].fields!.cover = {
-          type: "combobox",
+          type: FieldType.COMBOBOX,
           label: "Cover",
           options: [],
         }
@@ -1856,7 +1916,7 @@ describe("prepareRegistry", () => {
       "a combobox naming an empty hook",
       (config) => {
         config.collections[0].fields!.cover = {
-          type: "combobox",
+          type: FieldType.COMBOBOX,
           label: "Cover",
           options: { hook: " " },
         }
@@ -1867,7 +1927,7 @@ describe("prepareRegistry", () => {
       "a combobox naming a built-in hook the plugin does not ship",
       (config) => {
         config.collections[0].fields!.cover = {
-          type: "combobox",
+          type: FieldType.COMBOBOX,
           label: "Cover",
           options: { hook: "mostra:product" },
         }
@@ -1878,7 +1938,7 @@ describe("prepareRegistry", () => {
       "a combobox taking its options from a hook on an enum column",
       (config) => {
         config.collections[0].fields!.layout = {
-          type: "combobox",
+          type: FieldType.COMBOBOX,
           label: "Layout",
           options: { hook: "difficulties" },
         }
@@ -1889,7 +1949,7 @@ describe("prepareRegistry", () => {
       "a combobox of several values on a text column",
       (config) => {
         config.collections[0].fields!.cover = {
-          type: "combobox",
+          type: FieldType.COMBOBOX,
           label: "Cover",
           multiple: true,
           options: { hook: "covers" },
@@ -1901,7 +1961,7 @@ describe("prepareRegistry", () => {
       "a combobox of one value on an array column",
       (config) => {
         config.collections[0].fields!.keywords = {
-          type: "combobox",
+          type: FieldType.COMBOBOX,
           label: "Keywords",
           options: { hook: "keywords" },
         }
@@ -1912,7 +1972,7 @@ describe("prepareRegistry", () => {
       "a combobox with max but not multiple",
       (config) => {
         config.collections[0].fields!.cover = {
-          type: "combobox",
+          type: FieldType.COMBOBOX,
           label: "Cover",
           max: 3,
           options: { hook: "covers" },
@@ -1924,7 +1984,7 @@ describe("prepareRegistry", () => {
       "a combobox with a max that is not a positive whole number",
       (config) => {
         config.collections[0].fields!.keywords = {
-          type: "combobox",
+          type: FieldType.COMBOBOX,
           label: "Keywords",
           multiple: true,
           max: 0,
@@ -1937,7 +1997,7 @@ describe("prepareRegistry", () => {
       "a CMS column listed as a field",
       (config) => {
         config.collections[0].fields!.mostra_status = {
-          type: "text",
+          type: FieldType.TEXT,
           label: "Status",
         }
       },
@@ -1947,7 +2007,10 @@ describe("prepareRegistry", () => {
       (name): [string, (config: Config) => void, string] => [
         `${name} listed as a field`,
         (config) => {
-          config.collections[0].fields![name] = { type: "text", label: "Own" }
+          config.collections[0].fields![name] = {
+            type: FieldType.TEXT,
+            label: "Own",
+          }
         },
         `"${name}" is managed by the CMS, so it cannot be a field`,
       ]
@@ -1956,7 +2019,7 @@ describe("prepareRegistry", () => {
       "a block's rank listed as a field",
       (config) => {
         config.blocks![0].fields!.mostra_rank = {
-          type: "number",
+          type: FieldType.NUMBER,
           label: "Rank",
         }
       },
@@ -1966,7 +2029,7 @@ describe("prepareRegistry", () => {
       "metadata listed as a field",
       (config) => {
         config.collections[0].fields!.metadata = {
-          type: "text",
+          type: FieldType.TEXT,
           label: "Metadata",
         }
       },
@@ -1983,7 +2046,7 @@ describe("prepareRegistry", () => {
       "a slug field on a column that is not text",
       (config) => {
         config.collections[0].fields!.reading_time = {
-          type: "slug",
+          type: FieldType.SLUG,
           label: "Slug",
           from: "title",
         }
@@ -1994,7 +2057,7 @@ describe("prepareRegistry", () => {
       "a slug built from a column that is not text",
       (config) => {
         config.collections[0].fields!.slug = {
-          type: "slug",
+          type: FieldType.SLUG,
           label: "Slug",
           from: "reading_time",
         }
@@ -2005,7 +2068,7 @@ describe("prepareRegistry", () => {
       "a column the database requires with a field required only at a publish",
       (config) => {
         config.collections[0].fields!.notes = {
-          type: "textarea",
+          type: FieldType.TEXTAREA,
           label: "Notes",
           serverPublishValidation: z.string(),
         }
@@ -2016,7 +2079,7 @@ describe("prepareRegistry", () => {
       "a column the database requires with a schema that lets an empty value through",
       (config) => {
         config.collections[0].fields!.notes = {
-          type: "textarea",
+          type: FieldType.TEXTAREA,
           label: "Notes",
           serverValidation: z.string().nullish(),
         }
@@ -2027,7 +2090,7 @@ describe("prepareRegistry", () => {
       "a required key, which the schemas replaced",
       (config) => {
         config.collections[0].fields!.reading_time = {
-          type: "number",
+          type: FieldType.NUMBER,
           label: "Reading time",
           required: FieldRequired.ALWAYS,
         } as never
@@ -2038,7 +2101,7 @@ describe("prepareRegistry", () => {
       "a publish schema that is not a Zod schema",
       (config) => {
         config.collections[0].fields!.reading_time = {
-          type: "number",
+          type: FieldType.NUMBER,
           label: "Reading time",
           serverPublishValidation: { min: 1 } as never,
         }
@@ -2049,7 +2112,7 @@ describe("prepareRegistry", () => {
       "a validation that is not a Zod schema",
       (config) => {
         config.collections[0].fields!.reading_time = {
-          type: "number",
+          type: FieldType.NUMBER,
           label: "Reading time",
           serverValidation: { min: 1 } as never,
         }
@@ -2060,7 +2123,7 @@ describe("prepareRegistry", () => {
       "a validation of another type than its field",
       (config) => {
         config.collections[0].fields!.reading_time = {
-          type: "number",
+          type: FieldType.NUMBER,
           label: "Reading time",
           serverValidation: z.string(),
         }
@@ -2071,7 +2134,7 @@ describe("prepareRegistry", () => {
       "a date's validation describing a Date, which reaches it as text",
       (config) => {
         config.collections[0].fields!.published_on = {
-          type: "date",
+          type: FieldType.DATE,
           label: "Published on",
           serverValidation: z.date(),
         }
@@ -2082,9 +2145,9 @@ describe("prepareRegistry", () => {
       "a list's validation describing one value",
       (config) => {
         config.collections[0].fields!.gallery = {
-          type: "media",
+          type: FieldType.MEDIA,
           label: "Gallery",
-          stores: MediaStore.ID,
+          stores: MediaReference.ID,
           multiple: true,
           serverPublishValidation: z.string(),
         }
@@ -2095,7 +2158,7 @@ describe("prepareRegistry", () => {
       "a validation transforming another type than its field",
       (config) => {
         config.collections[0].fields!.notes = {
-          type: "textarea",
+          type: FieldType.TEXTAREA,
           label: "Notes",
           serverValidation: z.number().transform(String),
         }
@@ -2120,7 +2183,7 @@ describe("prepareRegistry", () => {
       "a transform that is not a function",
       (config) => {
         config.collections[0].fields!.slug = {
-          type: "slug",
+          type: FieldType.SLUG,
           label: "Slug",
           from: "title",
           serverTransform: "kebab" as never,
@@ -2132,7 +2195,7 @@ describe("prepareRegistry", () => {
       "a recommended length that is not a positive whole number",
       (config) => {
         config.collections[0].fields!.notes = {
-          type: "textarea",
+          type: FieldType.TEXTAREA,
           label: "Notes",
           serverValidation: z.string(),
           admin: { recommendedLength: 0 },
@@ -2144,7 +2207,7 @@ describe("prepareRegistry", () => {
       "a placeholder taken from a field that is not text",
       (config) => {
         config.collections[0].fields!.notes = {
-          type: "textarea",
+          type: FieldType.TEXTAREA,
           label: "Notes",
           serverValidation: z.string(),
           admin: { placeholderFrom: "reading_time" },
@@ -2156,7 +2219,7 @@ describe("prepareRegistry", () => {
       "a placeholder taken from the field itself",
       (config) => {
         config.collections[0].fields!.notes = {
-          type: "textarea",
+          type: FieldType.TEXTAREA,
           label: "Notes",
           serverValidation: z.string(),
           admin: { placeholderFrom: "notes" },
@@ -2171,7 +2234,7 @@ describe("prepareRegistry", () => {
           slug: "article",
           model: defineDocumentModel("test_article", { prefix: "tpost" }),
           labels: { singular: "Article", plural: "Articles" },
-          fields: { title: { type: "text", label: "Title" } },
+          fields: { title: { type: FieldType.TEXT, label: "Title" } },
           admin: buildOneSectionAdmin(["title"]),
         })
       },
@@ -2252,7 +2315,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
     })
 
     config.collections[0].fields!.slug = {
-      type: "slug",
+      type: FieldType.SLUG,
       label: "Slug",
       from: "title",
       serverTransform: formatCustomSlug,
@@ -2329,7 +2392,7 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
     const { post } = prepareRegistry(buildTestConfig()).collections
 
     expect(post.idPrefix).toBe("tpost")
-    expect(post.unique).toEqual(["slug"])
+    expect(post.uniqueColumns).toEqual(["slug"])
   })
 
   it("refuses a component node owning a unique field", () => {
@@ -2342,8 +2405,8 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
       })
     )
     config.collections[0].fields = {
-      code: { type: "text", label: "Code" },
-      note: { type: "text", label: "Note" },
+      code: { type: FieldType.TEXT, label: "Code" },
+      note: { type: FieldType.TEXT, label: "Note" },
     }
     config.collections[0].admin = {
       sections: [
@@ -2351,7 +2414,11 @@ describe("prepareRegistry, on the columns the plugin writes", () => {
           key: "main",
           label: "Main",
           fields: [
-            { type: "component", component: "pair", fields: ["code", "note"] },
+            {
+              type: LayoutNodeType.COMPONENT,
+              component: "pair",
+              fields: ["code", "note"],
+            },
           ],
         },
       ],
@@ -2510,7 +2577,7 @@ describe("prepareRegistry, on blocks and areas", () => {
   it("finds the area model through the relations, and records each block type with its relation", () => {
     const registry = prepareRegistry(buildTestConfig())
 
-    expect(registry.area).toEqual({ key: "TestArea", idPrefix: "tarea" })
+    expect(registry.areaModel).toEqual({ key: "TestArea", idPrefix: "tarea" })
     expect(registry.blocks.card_grid).toMatchObject({
       key: "TestCardGrid",
       slug: "card_grid",
@@ -2578,7 +2645,7 @@ describe("prepareRegistry, on blocks and areas", () => {
     delete config.blocks
 
     expect(prepareRegistry(config)).toMatchObject({
-      area: undefined,
+      areaModel: undefined,
       blocks: {},
     })
   })
@@ -2607,7 +2674,7 @@ describe("prepareRegistry, on blocks and areas", () => {
       fields: [],
       areas: ["sections"],
       position: ColumnPosition.MAIN,
-      edit: "page",
+      edit: EditMode.PAGE,
       sharesPage: false,
     })
   })
@@ -2619,7 +2686,7 @@ describe("prepareRegistry, on blocks and areas", () => {
     // `block_type`, as the card's title is translatable and a slug never is.
     card.fields = {
       block_type: {
-        type: "slug",
+        type: FieldType.SLUG,
         label: "Slug",
         from: "block_type",
         serverValidation: validation,
@@ -2638,7 +2705,7 @@ describe("prepareRegistry, on blocks and areas", () => {
   it("records a block section's group as the config writes it", () => {
     const config = buildTestConfig()
     const fields: LayoutItemConfig[] = [
-      { type: "group", label: "Image", fields: ["image", "body"] },
+      { type: LayoutNodeType.GROUP, label: "Image", fields: ["image", "body"] },
     ]
     config.blocks![1].admin = { sections: [{ label: "Media", fields }] }
 
@@ -2726,7 +2793,7 @@ describe("prepareRegistry, on blocks and areas", () => {
       "a block slug field on a column that is not text",
       (config) => {
         config.blocks![0].fields = {
-          mostra_rank: { type: "slug", label: "Slug", from: "title" },
+          mostra_rank: { type: FieldType.SLUG, label: "Slug", from: "title" },
         }
       },
       'block "card_grid": slug "mostra_rank" needs a text column',
@@ -2735,7 +2802,7 @@ describe("prepareRegistry, on blocks and areas", () => {
       "a block slug built from a column that is not text",
       (config) => {
         config.blocks![0].fields = {
-          title: { type: "slug", label: "Slug", from: "mostra_rank" },
+          title: { type: FieldType.SLUG, label: "Slug", from: "mostra_rank" },
         }
       },
       'block "card_grid": slug "title" is built from "mostra_rank", which is not a text column',
@@ -2745,7 +2812,7 @@ describe("prepareRegistry, on blocks and areas", () => {
       (config) => {
         config.blocks![0].fields = {
           title: {
-            type: "text",
+            type: FieldType.TEXT,
             label: "Title",
             serverValidation: z.number(),
           },
@@ -3091,14 +3158,14 @@ describe("prepareRegistry, on media", () => {
       fields.find((each) => each.name === name)
 
     expect(findField("cover")).toMatchObject({
-      kind: "media",
+      kind: FieldType.MEDIA,
       stores: "id",
       mimeTypes: ["image/jpeg", "image/png", "image/webp"],
       multiple: false,
       max: undefined,
     })
     expect(findField("gallery")).toMatchObject({
-      kind: "media",
+      kind: FieldType.MEDIA,
       stores: "id",
       mimeTypes: ["image/png", "application/pdf"],
       multiple: true,
@@ -3109,9 +3176,9 @@ describe("prepareRegistry, on media", () => {
   it("takes a wildcard among a media field's types", () => {
     const config = buildTestConfig()
     config.collections[0].fields!.cover = {
-      type: "media",
+      type: FieldType.MEDIA,
       label: "Cover",
-      stores: MediaStore.ID,
+      stores: MediaReference.ID,
       admin: { mimeTypes: ["image/*"] },
     }
 
@@ -3141,7 +3208,7 @@ describe("prepareRegistry, on media", () => {
   ])("refuses a media field with %s", (_label, settings, message) => {
     const config = buildTestConfig()
     config.collections[0].fields!.cover = {
-      type: "media",
+      type: FieldType.MEDIA,
       label: "Cover",
       stores: "id",
       ...settings,
@@ -3277,7 +3344,7 @@ describe("prepareRegistry, on links", () => {
   const buildLinkConfig = (linkPolicy?: Record<string, unknown>): Config => {
     const config = buildTestConfig()
     config.collections[0].fields!.cover = {
-      type: "url",
+      type: FieldType.URL,
       label: "Link",
       ...(linkPolicy && { linkPolicy }),
     }
@@ -3321,7 +3388,10 @@ describe("prepareRegistry, on links", () => {
 
   it("gives no links to a field of a type other than url", () => {
     const config = buildTestConfig()
-    config.collections[0].fields!.cover = { type: "richtext", label: "Body" }
+    config.collections[0].fields!.cover = {
+      type: FieldType.RICHTEXT,
+      label: "Body",
+    }
     const registry = prepareRegistry(config)
 
     expect(
@@ -3343,7 +3413,7 @@ describe("prepareRegistry, on links", () => {
       "a field's links that allow no link",
       (config: Config) => {
         config.collections[0].fields!.cover = {
-          type: "url",
+          type: FieldType.URL,
           label: "Link",
           linkPolicy: { protocols: [], relative: false },
         }
@@ -3354,7 +3424,7 @@ describe("prepareRegistry, on links", () => {
       "a field's links whose protocols are no list",
       (config: Config) => {
         config.collections[0].fields!.cover = {
-          type: "url",
+          type: FieldType.URL,
           label: "Link",
           linkPolicy: { protocols: "https" as unknown as string[] },
         }
@@ -3365,7 +3435,7 @@ describe("prepareRegistry, on links", () => {
       "a field's protocol that is not a scheme name",
       (config: Config) => {
         config.collections[0].fields!.cover = {
-          type: "url",
+          type: FieldType.URL,
           label: "Link",
           linkPolicy: { protocols: ["https:"] },
         }
@@ -3375,7 +3445,10 @@ describe("prepareRegistry, on links", () => {
     [
       "a url field on a column that is not text",
       (config: Config) => {
-        config.collections[0].fields!.gallery = { type: "url", label: "Links" }
+        config.collections[0].fields!.gallery = {
+          type: FieldType.URL,
+          label: "Links",
+        }
       },
       'field "gallery" of type "url" cannot sit on a array column',
     ],
@@ -3383,7 +3456,7 @@ describe("prepareRegistry, on links", () => {
       "a slug built from a url field",
       (config: Config) => {
         config.collections[0].fields!.title = {
-          type: "url",
+          type: FieldType.URL,
           label: "Link",
         }
       },
@@ -3409,7 +3482,7 @@ describe("prepareRegistry, on rich text", () => {
   ): Config => {
     const config = buildTestConfig()
     config.collections[0].fields!.cover = {
-      type: "richtext",
+      type: FieldType.RICHTEXT,
       label: "Body",
       ...overrides,
     }
@@ -3459,7 +3532,7 @@ describe("prepareRegistry, on rich text", () => {
     const field = findCoverField(buildRichTextConfig())
 
     expect(field).toMatchObject({
-      kind: "richtext",
+      kind: FieldType.RICHTEXT,
       features: DEFAULT_FEATURES,
     })
     expect(field).not.toHaveProperty("headings")
@@ -3699,7 +3772,7 @@ describe("prepareRegistry, on rich text", () => {
       "props that are not an object",
       (config: Config) => {
         config.collections[0].fields!.cover = {
-          type: "richtext",
+          type: FieldType.RICHTEXT,
           label: "Body",
           features: [{ key: "bold", props: [] as unknown as {} }],
         }
@@ -3710,7 +3783,7 @@ describe("prepareRegistry, on rich text", () => {
       "a field's heading level outside h1 to h6",
       (config: Config) => {
         config.collections[0].fields!.cover = {
-          type: "richtext",
+          type: FieldType.RICHTEXT,
           label: "Body",
           features: [HeadingFeature({ enabledHeadingSizes: ["h7" as "h1"] })],
         }
@@ -3721,7 +3794,7 @@ describe("prepareRegistry, on rich text", () => {
       "a link feature's policy with javascript",
       (config: Config) => {
         config.collections[0].fields!.cover = {
-          type: "richtext",
+          type: FieldType.RICHTEXT,
           label: "Body",
           features: [
             LinkFeature({ linkPolicy: { protocols: ["https", "javascript"] } }),
@@ -3734,7 +3807,7 @@ describe("prepareRegistry, on rich text", () => {
       "a features function that throws",
       (config: Config) => {
         config.collections[0].fields!.cover = {
-          type: "richtext",
+          type: FieldType.RICHTEXT,
           label: "Body",
           features: () => {
             throw new Error("boom")
@@ -3747,7 +3820,7 @@ describe("prepareRegistry, on rich text", () => {
       "a features function that returns no list",
       (config: Config) => {
         config.collections[0].fields!.cover = {
-          type: "richtext",
+          type: FieldType.RICHTEXT,
           label: "Body",
           features: () => "bold" as unknown as [],
         }
@@ -3758,7 +3831,7 @@ describe("prepareRegistry, on rich text", () => {
       "a schema of a richtext field describing a text",
       (config: Config) => {
         config.collections[0].fields!.cover = {
-          type: "richtext",
+          type: FieldType.RICHTEXT,
           label: "Body",
           serverPublishValidation: z.string(),
         }
@@ -3769,7 +3842,7 @@ describe("prepareRegistry, on rich text", () => {
       "a richtext field on a column that is not text",
       (config: Config) => {
         config.collections[0].fields!.gallery = {
-          type: "richtext",
+          type: FieldType.RICHTEXT,
           label: "Body",
         }
       },
@@ -3779,7 +3852,7 @@ describe("prepareRegistry, on rich text", () => {
       "a slug built from a richtext field",
       (config: Config) => {
         config.collections[0].fields!.title = {
-          type: "richtext",
+          type: FieldType.RICHTEXT,
           label: "Title",
         }
         config.collections[0].admin = {
@@ -3792,7 +3865,7 @@ describe("prepareRegistry, on rich text", () => {
       "a richtext field as the table's title",
       (config: Config) => {
         config.collections[0].fields!.cover = {
-          type: "richtext",
+          type: FieldType.RICHTEXT,
           label: "Body",
         }
         config.collections[0].admin = {
@@ -3806,7 +3879,7 @@ describe("prepareRegistry, on rich text", () => {
       "a richtext field among the table's columns",
       (config: Config) => {
         config.collections[0].fields!.cover = {
-          type: "richtext",
+          type: FieldType.RICHTEXT,
           label: "Body",
         }
         config.collections[0].admin = {
@@ -3820,7 +3893,7 @@ describe("prepareRegistry, on rich text", () => {
       "a richtext field in a component node",
       (config: Config) => {
         config.collections[0].fields!.cover = {
-          type: "richtext",
+          type: FieldType.RICHTEXT,
           label: "Body",
         }
         config.collections[0].admin = {
@@ -3829,7 +3902,11 @@ describe("prepareRegistry, on rich text", () => {
               key: "main",
               label: "Main",
               fields: [
-                { type: "component", component: "box", fields: ["cover"] },
+                {
+                  type: LayoutNodeType.COMPONENT,
+                  component: "box",
+                  fields: ["cover"],
+                },
               ],
             },
           ],
@@ -3854,8 +3931,8 @@ describe("prepareRegistry, on rich text", () => {
       })
     )
     config.collections[0].fields = {
-      title: { type: "text", label: "Title" },
-      subtitle: { type: "text", label: "Subtitle" },
+      title: { type: FieldType.TEXT, label: "Title" },
+      subtitle: { type: FieldType.TEXT, label: "Subtitle" },
     }
     config.collections[0].admin.sections = [
       { key: "post", label: "Post", fields: ["title", "subtitle"] },
@@ -3875,12 +3952,12 @@ describe("prepareRegistry, on rich text", () => {
     [
       "select",
       {
-        type: "select",
+        type: FieldType.SELECT,
         label: "Layout",
         options: [{ value: "a", label: "A" }],
       },
     ],
-    ["slug", { type: "slug", label: "Slug", from: "title" }],
+    ["slug", { type: FieldType.SLUG, label: "Slug", from: "title" }],
   ])("refuses a %s field on a translatable column", (type, field) => {
     const config = buildConfigWithModel(
       defineDocumentModel("test_translated_key", {
@@ -3888,7 +3965,7 @@ describe("prepareRegistry, on rich text", () => {
       })
     )
     config.collections[0].fields = {
-      title: { type: "text", label: "Title" },
+      title: { type: FieldType.TEXT, label: "Title" },
       kind: field as never,
     }
 
@@ -3906,8 +3983,8 @@ describe("prepareRegistry, on rich text", () => {
         })
       )
       config.collections[0].fields = {
-        title: { type: "text", label: "Title" },
-        body: { type: type as "text", label: "Body" },
+        title: { type: FieldType.TEXT, label: "Title" },
+        body: { type: type as FieldType.TEXT, label: "Body" },
       }
       config.collections[0].admin.sections = [
         { key: "post", label: "Post", fields: ["title", "body"] },
@@ -3977,7 +4054,7 @@ describe("prepareRegistry, on rich text", () => {
       })
     )
     config.collections[0].fields = {
-      body: { type: "richtext", label: "Body" },
+      body: { type: FieldType.RICHTEXT, label: "Body" },
     }
 
     expect(findRegistryError(config)).toContain(
@@ -4068,7 +4145,7 @@ describe("prepareRegistry, on the Admin's texts", () => {
     post.labels = { singular: textOf("post.singular"), plural: "Posts" }
     post.fields!.title.admin = { description: textOf("fields.titleHint") }
     post.fields!.layout = {
-      type: "select",
+      type: FieldType.SELECT,
       label: "Layout",
       options: [
         { value: "standard", label: textOf("layout.standard") },
@@ -4082,7 +4159,7 @@ describe("prepareRegistry, on the Admin's texts", () => {
       description: textOf("post.description"),
       actions: ({ defaultActions }) => [
         ...defaultActions,
-        { type: "link", label: textOf("post.import"), to: "/import" },
+        { type: ActionType.LINK, label: textOf("post.import"), to: "/import" },
       ],
       sections: [
         {
@@ -4090,14 +4167,14 @@ describe("prepareRegistry, on the Admin's texts", () => {
           label: textOf("post.main"),
           fields: [
             {
-              type: "tabs",
+              type: LayoutNodeType.TABS,
               tabs: [
                 { label: textOf("post.tab"), fields: ["title"] },
                 {
                   label: "Other",
                   fields: [
                     {
-                      type: "group",
+                      type: LayoutNodeType.GROUP,
                       label: textOf("post.group"),
                       description: textOf("post.groupHint"),
                       fields: ["slug"],
@@ -4149,14 +4226,14 @@ describe("prepareRegistry, on the Admin's texts", () => {
       label: buildTranslation("post.main"),
       fields: [
         {
-          type: "tabs",
+          type: LayoutNodeType.TABS,
           tabs: [
             { label: buildTranslation("post.tab"), fields: ["title"] },
             {
               label: "Other",
               fields: [
                 {
-                  type: "group",
+                  type: LayoutNodeType.GROUP,
                   label: buildTranslation("post.group"),
                   description: buildTranslation("post.groupHint"),
                   fields: ["slug"],
@@ -4252,12 +4329,12 @@ describe("prepareRegistry, on header actions", () => {
     } = prepareRegistry(config).collections
 
     expect(post.admin.actions).toEqual([
-      { type: "route", route: "post_tags" },
-      { type: "create" },
+      { type: ActionType.ROUTE, route: "post_tags" },
+      { type: ActionType.CREATE },
     ])
-    expect(tag.admin.actions).toEqual([{ type: "create" }])
+    expect(tag.admin.actions).toEqual([{ type: ActionType.CREATE }])
     expect(siteSettings.admin.actions).toEqual([])
-    expect(menuLink.admin.actions).toEqual([{ type: "create" }])
+    expect(menuLink.admin.actions).toEqual([{ type: ActionType.CREATE }])
   })
 
   it("runs an actions function once, on a copy of the defaults, keeping what it returns", () => {
@@ -4265,7 +4342,11 @@ describe("prepareRegistry, on header actions", () => {
     putTagUnderPost(config)
     const actions = jest.fn(
       ({ defaultActions }: { defaultActions: CollectionAction[] }) => {
-        defaultActions.push({ type: "link", label: "Import", to: "/import" })
+        defaultActions.push({
+          type: ActionType.LINK,
+          label: "Import",
+          to: "/import",
+        })
 
         return [defaultActions[2], defaultActions[1]]
       }
@@ -4273,8 +4354,8 @@ describe("prepareRegistry, on header actions", () => {
     config.collections[0].admin = { ...config.collections[0].admin, actions }
 
     expect(prepareRegistry(config).collections.post.admin.actions).toEqual([
-      { type: "link", label: "Import", to: "/import" },
-      { type: "create" },
+      { type: ActionType.LINK, label: "Import", to: "/import" },
+      { type: ActionType.CREATE },
     ])
     expect(actions).toHaveBeenCalledTimes(1)
   })
@@ -4283,11 +4364,11 @@ describe("prepareRegistry, on header actions", () => {
     const config = buildTestConfig()
     config.collections[0].admin = {
       ...config.collections[0].admin,
-      actions: [{ type: "collection", collection: "site_settings" }],
+      actions: [{ type: ActionType.COLLECTION, collection: "site_settings" }],
     }
 
     expect(prepareRegistry(config).collections.post.admin.actions).toEqual([
-      { type: "collection", collection: "site_settings" },
+      { type: ActionType.COLLECTION, collection: "site_settings" },
     ])
   })
 
@@ -4297,7 +4378,7 @@ describe("prepareRegistry, on header actions", () => {
       (config: Config) => {
         config.collections[2].admin = {
           ...config.collections[2].admin,
-          actions: [{ type: "create" }],
+          actions: [{ type: ActionType.CREATE }],
         }
       },
       'collection "site_settings": a singleton takes no admin "actions", as it has no table',
@@ -4332,7 +4413,7 @@ describe("prepareRegistry, on header actions", () => {
       "an action naming no route",
       (config: Config) => {
         config.collections[0].admin!.actions = [
-          { type: "route", route: "gone" },
+          { type: ActionType.ROUTE, route: "gone" },
         ]
       },
       'collection "post": admin "actions" [0]: "route" "gone" is no route',
@@ -4341,8 +4422,8 @@ describe("prepareRegistry, on header actions", () => {
       "an action naming no collection",
       (config: Config) => {
         config.collections[0].admin!.actions = [
-          { type: "create" },
-          { type: "collection", collection: "gone" },
+          { type: ActionType.CREATE },
+          { type: ActionType.COLLECTION, collection: "gone" },
         ]
       },
       'collection "post": admin "actions" [1]: "collection" "gone" is no collection on a route',
@@ -4351,7 +4432,7 @@ describe("prepareRegistry, on header actions", () => {
       "a link without a label",
       (config: Config) => {
         config.collections[0].admin!.actions = [
-          { type: "link", label: " ", to: "/import" },
+          { type: ActionType.LINK, label: " ", to: "/import" },
         ]
       },
       'collection "post": admin "actions" [0]: a link needs a "label" and a "to" starting with "/"',
@@ -4360,7 +4441,7 @@ describe("prepareRegistry, on header actions", () => {
       "a link outside the Admin's paths",
       (config: Config) => {
         config.collections[0].admin!.actions = [
-          { type: "link", label: "Docs", to: "https://example.com" },
+          { type: ActionType.LINK, label: "Docs", to: "https://example.com" },
         ]
       },
       'collection "post": admin "actions" [0]: a link needs a "label" and a "to" starting with "/"',
@@ -4369,8 +4450,8 @@ describe("prepareRegistry, on header actions", () => {
       "create twice",
       (config: Config) => {
         config.collections[0].admin!.actions = [
-          { type: "create" },
-          { type: "create" },
+          { type: ActionType.CREATE },
+          { type: ActionType.CREATE },
         ]
       },
       'collection "post": admin "actions" holds "create" twice',
@@ -4427,7 +4508,7 @@ describe("prepareRegistry, on relationships", () => {
       admin: buildOneSectionAdmin(["target_ids"]),
       fields: {
         target_ids: {
-          type: "relationship",
+          type: FieldType.RELATIONSHIP,
           relationTo: "rel_target",
           label: "Targets",
         },
@@ -4449,7 +4530,7 @@ describe("prepareRegistry, on relationships", () => {
         slug: "rel_target",
         model: RelTarget,
         labels: { singular: "Target", plural: "Targets" },
-        fields: { title: { type: "text", label: "Title" } },
+        fields: { title: { type: FieldType.TEXT, label: "Title" } },
         admin: buildOneSectionAdmin(["title"]),
       },
       {
@@ -4459,7 +4540,7 @@ describe("prepareRegistry, on relationships", () => {
         admin: buildOneSectionAdmin(["target_id"]),
         fields: {
           target_id: {
-            type: "relationship",
+            type: FieldType.RELATIONSHIP,
             relationTo: "rel_target",
             label: "Target",
             options: { hook: "targets" },
@@ -4475,17 +4556,17 @@ describe("prepareRegistry, on relationships", () => {
     const { collections } = prepareRegistry(buildTestConfig())
 
     expect(collections.post.relations).toEqual({
-      author: { type: "belongsTo", target: "post_author" },
-      related_post: { type: "belongsTo", target: "post" },
-      related_by: { type: "hasMany", target: "post" },
-      featured_in: { type: "hasMany", target: "site_settings" },
-      tags: { type: "manyToMany", target: "post_tag" },
+      author: { type: "belongsTo", collection: "post_author" },
+      related_post: { type: "belongsTo", collection: "post" },
+      related_by: { type: "hasMany", collection: "post" },
+      featured_in: { type: "hasMany", collection: "site_settings" },
+      tags: { type: "manyToMany", collection: "post_tag" },
     })
     expect(collections.post_tag.relations).toEqual({
-      posts: { type: "manyToMany", target: "post" },
+      posts: { type: "manyToMany", collection: "post" },
     })
     expect(collections.site_settings.relations).toEqual({
-      featured_post: { type: "belongsTo", target: "post" },
+      featured_post: { type: "belongsTo", collection: "post" },
     })
   })
 
@@ -4494,11 +4575,11 @@ describe("prepareRegistry, on relationships", () => {
     const withManyToMany = prepareRegistry(buildConfigWithManyToMany())
 
     expect(withRelation.collections.rel_target.relations).toEqual({
-      referred_by: { type: "hasMany", target: "rel_referrer" },
+      referred_by: { type: "hasMany", collection: "rel_referrer" },
     })
     expect(withManyToMany.collections.rel_target.relations).toEqual({
-      referred_by: { type: "hasMany", target: "rel_referrer" },
-      tagged_in: { type: "manyToMany", target: "rel_tagged" },
+      referred_by: { type: "hasMany", collection: "rel_referrer" },
+      tagged_in: { type: "manyToMany", collection: "rel_tagged" },
     })
   })
 
@@ -4509,7 +4590,7 @@ describe("prepareRegistry, on relationships", () => {
     expect(referrer.fields).toEqual([
       expect.objectContaining({
         name: "target_id",
-        kind: "relationship",
+        kind: FieldType.RELATIONSHIP,
         relationTo: "rel_target",
         options: { hook: "targets" },
       }),
@@ -4524,7 +4605,7 @@ describe("prepareRegistry, on relationships", () => {
     expect(tagged.fields).toEqual([
       expect.objectContaining({
         name: "target_ids",
-        kind: "relationship",
+        kind: FieldType.RELATIONSHIP,
         relationTo: "rel_target",
         multiple: true,
         nullable: true,
@@ -4574,7 +4655,7 @@ describe("prepareRegistry, on relationships", () => {
       "another field type on a manyToMany's key",
       (config) => {
         config.collections.at(-1)!.fields!.target_ids = {
-          type: "text_list",
+          type: FieldType.TEXT_LIST,
           label: "Targets",
         }
       },
@@ -4584,7 +4665,7 @@ describe("prepareRegistry, on relationships", () => {
       "a manyToMany relationship to a collection of another model",
       (config) => {
         config.collections.at(-1)!.fields!.target_ids = {
-          type: "relationship",
+          type: FieldType.RELATIONSHIP,
           relationTo: "post_tag",
           label: "Targets",
         }
@@ -4595,7 +4676,7 @@ describe("prepareRegistry, on relationships", () => {
       "a key of ids that names no manyToMany",
       (config) => {
         config.collections.at(-1)!.fields!.tag_ids = {
-          type: "relationship",
+          type: FieldType.RELATIONSHIP,
           relationTo: "post_tag",
           label: "Tags",
         }
@@ -4649,7 +4730,7 @@ describe("prepareRegistry, on relationships", () => {
       admin: buildOneSectionAdmin(["target_id"]),
       fields: {
         target_id: {
-          type: "relationship",
+          type: FieldType.RELATIONSHIP,
           relationTo: "rel_target",
           label: "Target",
           serverValidation: z.string(),
@@ -4667,7 +4748,7 @@ describe("prepareRegistry, on relationships", () => {
       "a relationship on a column that is no belongsTo's key",
       (config) => {
         config.collections.at(-1)!.fields!.title = {
-          type: "relationship",
+          type: FieldType.RELATIONSHIP,
           relationTo: "rel_target",
           label: "Title",
         }
@@ -4678,7 +4759,7 @@ describe("prepareRegistry, on relationships", () => {
       "a relationship without its relationTo",
       (config) => {
         config.collections.at(-1)!.fields!.target_id = {
-          type: "relationship",
+          type: FieldType.RELATIONSHIP,
           relationTo: " ",
           label: "Target",
         }
@@ -4689,7 +4770,7 @@ describe("prepareRegistry, on relationships", () => {
       "a relationship to no collection",
       (config) => {
         config.collections.at(-1)!.fields!.target_id = {
-          type: "relationship",
+          type: FieldType.RELATIONSHIP,
           relationTo: "nowhere",
           label: "Target",
         }
@@ -4700,7 +4781,7 @@ describe("prepareRegistry, on relationships", () => {
       "a relationship to a block",
       (config) => {
         config.collections.at(-1)!.fields!.target_id = {
-          type: "relationship",
+          type: FieldType.RELATIONSHIP,
           relationTo: "card_grid",
           label: "Target",
         }
@@ -4711,7 +4792,7 @@ describe("prepareRegistry, on relationships", () => {
       "a relationship to a collection of another model",
       (config) => {
         config.collections.at(-1)!.fields!.target_id = {
-          type: "relationship",
+          type: FieldType.RELATIONSHIP,
           relationTo: "post_tag",
           label: "Target",
         }
@@ -4722,7 +4803,7 @@ describe("prepareRegistry, on relationships", () => {
       "another field type on a belongsTo's key",
       (config) => {
         config.collections.at(-1)!.fields!.target_id = {
-          type: "text",
+          type: FieldType.TEXT,
           label: "Target",
         }
       },
@@ -4732,7 +4813,7 @@ describe("prepareRegistry, on relationships", () => {
       "a relationship naming an empty hook",
       (config) => {
         config.collections.at(-1)!.fields!.target_id = {
-          type: "relationship",
+          type: FieldType.RELATIONSHIP,
           relationTo: "rel_target",
           label: "Target",
           options: { hook: " " },
@@ -4744,7 +4825,7 @@ describe("prepareRegistry, on relationships", () => {
       "a relationship naming a built-in hook",
       (config) => {
         config.collections.at(-1)!.fields!.target_id = {
-          type: "relationship",
+          type: FieldType.RELATIONSHIP,
           relationTo: "rel_target",
           label: "Target",
           options: { hook: "mostra:products" },
@@ -4760,7 +4841,7 @@ describe("prepareRegistry, on relationships", () => {
           model: RelRequired,
           labels: { singular: "Required", plural: "Required" },
           // A field of its own, so the relation's key is the one thing the config leaves out.
-          fields: { title: { type: "text", label: "Title" } },
+          fields: { title: { type: FieldType.TEXT, label: "Title" } },
           admin: buildOneSectionAdmin(["title"]),
         })
       },
@@ -4776,7 +4857,7 @@ describe("prepareRegistry, on relationships", () => {
           admin: buildOneSectionAdmin(["target_id"]),
           fields: {
             target_id: {
-              type: "relationship",
+              type: FieldType.RELATIONSHIP,
               relationTo: "rel_target",
               label: "Target",
             },
@@ -4790,7 +4871,11 @@ describe("prepareRegistry, on relationships", () => {
       (config) => {
         config.blocks![0].fields = {
           ...config.blocks![0].fields,
-          title: { type: "relationship", relationTo: "post", label: "Title" },
+          title: {
+            type: FieldType.RELATIONSHIP,
+            relationTo: "post",
+            label: "Title",
+          },
         }
       },
       'field "title" is a relationship, which a block cannot hold',

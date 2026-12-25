@@ -1,5 +1,6 @@
 import type { Field, FieldKind } from "../../../field/admin-shared/types/field"
 import { buildStoreFilters } from "../build-store-filters"
+import { FieldType } from "../../../config/admin-shared/constants/field-type"
 
 /**
  * Builds a filterable field as the registry projects it.
@@ -16,6 +17,7 @@ const buildField = (name: string, kind: FieldKind, multiple?: true): Field => ({
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
   multiple,
   store: { filterable: true },
 })
@@ -23,25 +25,25 @@ const buildField = (name: string, kind: FieldKind, multiple?: true): Field => ({
 /** A collection with a filterable field of each kind, a `manyToMany` among them, and a title. */
 const COLLECTION = {
   fields: [
-    buildField("featured", "boolean"),
-    buildField("related_post_id", "relationship"),
-    buildField("tag_ids", "relationship", true),
-    buildField("status", "select"),
-    buildField("topic", "combobox"),
-    buildField("audiences", "combobox", true),
-    buildField("keywords", "text_list"),
-    buildField("published_on", "date"),
-    { ...buildField("title", "text"), store: undefined },
+    buildField("featured", FieldType.BOOLEAN),
+    buildField("related_post_id", FieldType.RELATIONSHIP),
+    buildField("tag_ids", FieldType.RELATIONSHIP, true),
+    buildField("status", FieldType.SELECT),
+    buildField("topic", FieldType.COMBOBOX),
+    buildField("audiences", FieldType.COMBOBOX, true),
+    buildField("keywords", FieldType.TEXT_LIST),
+    buildField("published_on", FieldType.DATE),
+    { ...buildField("title", FieldType.TEXT), store: undefined },
   ],
   idsKeyRelations: { tag_ids: "tags" },
-  relations: { tags: { type: "manyToMany" as const, target: "post_tag" } },
+  relations: { tags: { type: "manyToMany" as const, collection: "post_tag" } },
 }
 
 /** A tag with a filterable select, on the other side of the post's tags. */
 const TAG = {
-  fields: [buildField("kind", "select")],
+  fields: [buildField("kind", FieldType.SELECT)],
   idsKeyRelations: {},
-  relations: { posts: { type: "manyToMany" as const, target: "post" } },
+  relations: { posts: { type: "manyToMany" as const, collection: "post" } },
 }
 
 /** The collections a relation's object reaches. */

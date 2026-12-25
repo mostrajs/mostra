@@ -19,5 +19,6 @@ export const ORDERED_LIST_FEATURE_DEFINITION: RichTextFeatureDefinition<"ordered
     nodeTypes: ["list", "listitem"],
     ownsNode: (node) =>
       node.type !== "list" || node.listType === RichTextListType.NUMBER,
-    missingMessage: "Remove the numbered lists: this field does not allow them",
+    notAllowedMessage:
+      "Remove the numbered lists: this field does not allow them",
   }

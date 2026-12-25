@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "../../../../src/lib/config/admin-shared/types/collection"
+import { LayoutNodeType } from "../../../../src/shared/layout/constants/layout-node-type"
 
 /**
  * Puts the tag's slug and its required description in a group that is a validation scope of its own.
@@ -19,7 +20,7 @@ export const buildPostTagWithGroup = (
         label: "Details",
         fields: [
           {
-            type: "group",
+            type: LayoutNodeType.GROUP,
             label: "Listing",
             validationScope: true,
             fields: ["slug", "description"],

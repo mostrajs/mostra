@@ -1,5 +1,6 @@
 import type { DataTableFilter } from "@medusajs/ui"
 import type { Field } from "../../../../lib/field/admin-shared"
+import { FieldType } from "../../../../lib/config/admin-shared"
 
 /** The labels of a boolean filter's two options. */
 export type BooleanFilterLabels = { yes: string; no: string }
@@ -16,7 +17,7 @@ const buildFieldFilter = (
   field: Field,
   labels: BooleanFilterLabels
 ): DataTableFilter =>
-  field.kind === "boolean"
+  field.kind === FieldType.BOOLEAN
     ? {
         id: field.name,
         type: "radio",

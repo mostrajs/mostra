@@ -4,6 +4,7 @@ import { buildTestConfig } from "../../../__tests__/fixtures"
 import type { Config } from "../../../config/types/config"
 import type { FieldConfig } from "../../../config/admin-shared/types/field"
 import { prepareRegistry } from "../prepare-registry"
+import { FieldType } from "../../../config/admin-shared/constants/field-type"
 
 /**
  * Builds the test config with a collection of one field, named `value`, on a column of its own.
@@ -91,7 +92,7 @@ describe("prepareRegistry, on default values", () => {
 
   it("tells the Admin that a column takes null, and gives no default the config does not", () => {
     const [field] = prepareSample(model.number().default(3).nullable(), {
-      type: "number",
+      type: FieldType.NUMBER,
     }).fields
 
     expect(field.nullable).toBe(true)
@@ -100,7 +101,7 @@ describe("prepareRegistry, on default values", () => {
 
   it("needs neither key for a switch on a column that is not nullable", () => {
     expect(
-      prepareSample(model.boolean().default(true), { type: "boolean" })
+      prepareSample(model.boolean().default(true), { type: FieldType.BOOLEAN })
         .requiredColumns
     ).toEqual([])
   })
@@ -117,13 +118,13 @@ describe("prepareRegistry, on default values", () => {
 
   it("needs a listed column's value from the config, whatever the model's default is", () => {
     expect(() =>
-      prepareSample(model.number().default(3), { type: "number" })
+      prepareSample(model.number().default(3), { type: FieldType.NUMBER })
     ).toThrow(
       'collection "sample": "value" is required by its column, so its field needs a "defaultValue", or a "serverValidation" that refuses an empty value'
     )
     expect(() =>
       prepareSample(model.text().default("key"), {
-        type: "media",
+        type: FieldType.MEDIA,
         stores: "id",
       })
     ).toThrow(
@@ -137,26 +138,26 @@ describe("prepareRegistry, on default values", () => {
     [
       "a type that takes none",
       model.text().nullable(),
-      { type: "media", stores: "id", defaultValue: "file_1" },
+      { type: FieldType.MEDIA, stores: "id", defaultValue: "file_1" },
       'field "value" of type "media" takes no "defaultValue"',
     ],
     [
       "a wrong type",
       model.number().nullable(),
-      { type: "number", defaultValue: "three" },
+      { type: FieldType.NUMBER, defaultValue: "three" },
       'field "value" has a "defaultValue" that does not fit it: Invalid input: expected number, received string',
     ],
     [
       "an option the config does not list",
       model.text().nullable(),
-      { type: "select", options, defaultValue: "huge" },
+      { type: FieldType.SELECT, options, defaultValue: "huge" },
       'field "value" has a "defaultValue" that does not fit it: Invalid option',
     ],
     [
       "more values than max",
       model.array().nullable(),
       {
-        type: "combobox",
+        type: FieldType.COMBOBOX,
         options,
         multiple: true,
         max: 1,
@@ -167,19 +168,19 @@ describe("prepareRegistry, on default values", () => {
     [
       "a link outside the linkPolicy",
       model.text().nullable(),
-      { type: "url", defaultValue: "ftp://example.com" },
+      { type: FieldType.URL, defaultValue: "ftp://example.com" },
       'field "value" has a "defaultValue" that does not fit it',
     ],
     [
       "a date without an offset",
       model.dateTime().nullable(),
-      { type: "date", defaultValue: "2026-01-31" },
+      { type: FieldType.DATE, defaultValue: "2026-01-31" },
       "does not fit it: give an ISO date and time with an offset",
     ],
     [
       "a date that is no text",
       model.dateTime().nullable(),
-      { type: "date", defaultValue: new Date(0) },
+      { type: FieldType.DATE, defaultValue: new Date(0) },
       "does not fit it: give an ISO date and time with an offset",
     ],
     ...["", null].map(
@@ -193,7 +194,7 @@ describe("prepareRegistry, on default values", () => {
     [
       "an empty list",
       model.array().nullable(),
-      { type: "text_list", defaultValue: [] },
+      { type: FieldType.TEXT_LIST, defaultValue: [] },
       'field "value" has an empty "defaultValue"',
     ],
     [

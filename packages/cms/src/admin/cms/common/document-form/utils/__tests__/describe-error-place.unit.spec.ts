@@ -1,40 +1,49 @@
 import type { ClientCollection } from "../../../../../../lib/collection/admin-shared/types/collection"
+import { ColumnPosition } from "../../../../../../shared/layout/constants/column-position"
 import { describeErrorPlace } from "../describe-error-place"
+import { LayoutNodeType } from "../../../../../../shared/layout/constants/layout-node-type"
 
 /** A collection with a plain section, one with tabs, one without a label, and one of an area. */
 const collection = {
   admin: {
     sections: [
-      { key: "seo", label: "SEO", position: "side", fields: ["slug"] },
+      {
+        key: "seo",
+        label: "SEO",
+        position: ColumnPosition.SIDE,
+        fields: ["slug"],
+      },
       {
         key: "product",
         label: "Product",
-        position: "main",
+        position: ColumnPosition.MAIN,
         fields: [
           {
-            type: "tabs",
+            type: LayoutNodeType.TABS,
             tabs: [
               { label: "Basics", fields: ["title"] },
               {
                 label: "Delivery",
-                fields: [{ type: "row", fields: ["note", "days"] }],
+                fields: [
+                  { type: LayoutNodeType.ROW, fields: ["note", "days"] },
+                ],
               },
             ],
           },
         ],
       },
-      { key: "plain", position: "main", fields: ["summary"] },
+      { key: "plain", position: ColumnPosition.MAIN, fields: ["summary"] },
       {
         key: "content",
         label: "Content",
-        position: "main",
+        position: ColumnPosition.MAIN,
         fields: [],
         areas: ["sections"],
       },
       {
         key: "faq",
         label: "FAQ",
-        position: "main",
+        position: ColumnPosition.MAIN,
         fields: [],
         areas: ["faq"],
       },

@@ -1,7 +1,7 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
 import type {
   AbstractMediaProvider,
-  MediaStore,
+  MediaReference,
 } from "../../../media-provider/admin-shared"
 /** A media provider class, as the config names it: `FileMediaProvider`, or a project's own. */
 export type MediaProviderClass = {
@@ -10,7 +10,7 @@ export type MediaProviderClass = {
     options: Record<string, unknown>
   ): AbstractMediaProvider
   identifier: string
-  stores: MediaStore[]
+  stores: MediaReference[]
   validateOptions(options: Record<string, unknown>): void
   prototype: AbstractMediaProvider
 }

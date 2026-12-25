@@ -1,5 +1,7 @@
 import { buildHeaderActions } from "../build-header-actions"
 import type { CollectionAction } from "../../../../../../lib/config/admin-shared/types/collection"
+import { ActionType } from "../../../../../../lib/config/admin-shared/constants/action-type"
+import { EditMode } from "../../../../../../lib/config/admin-shared/constants/edit-mode"
 
 /**
  * Builds a collection as far as the util reads it, on a route of its own.
@@ -13,7 +15,7 @@ const buildCollection = (slug: string, route: string, singleton = false) => ({
   slug,
   singleton,
   labels: { singular: `${slug} one`, plural: `${slug} all` },
-  admin: { route, edit: "page" as const, actions: [], sections: [] },
+  admin: { route, edit: EditMode.PAGE as const, actions: [], sections: [] },
 })
 
 /**
@@ -23,7 +25,12 @@ const buildCollection = (slug: string, route: string, singleton = false) => ({
  * @returns The collection.
  */
 const buildCollectionWithActions = (actions: CollectionAction<string>[]) => ({
-  admin: { route: "pages", edit: "page" as const, actions, sections: [] },
+  admin: {
+    route: "pages",
+    edit: EditMode.PAGE as const,
+    actions,
+    sections: [],
+  },
 })
 
 describe("buildHeaderActions", () => {
@@ -40,11 +47,11 @@ describe("buildHeaderActions", () => {
     expect(
       buildHeaderActions(
         buildCollectionWithActions([
-          { type: "link", label: "Import", to: "/import-pages" },
-          { type: "collection", collection: "page_settings" },
-          { type: "collection", collection: "redirect" },
-          { type: "route", route: "site" },
-          { type: "create" },
+          { type: ActionType.LINK, label: "Import", to: "/import-pages" },
+          { type: ActionType.COLLECTION, collection: "page_settings" },
+          { type: ActionType.COLLECTION, collection: "redirect" },
+          { type: ActionType.ROUTE, route: "site" },
+          { type: ActionType.CREATE },
         ]),
         "page",
         targets,
@@ -63,8 +70,8 @@ describe("buildHeaderActions", () => {
     expect(
       buildHeaderActions(
         buildCollectionWithActions([
-          { type: "collection", collection: "gone" },
-          { type: "route", route: "gone" },
+          { type: ActionType.COLLECTION, collection: "gone" },
+          { type: ActionType.ROUTE, route: "gone" },
         ]),
         "page",
         targets,

@@ -7,8 +7,8 @@ describe("buildDraftFields", () => {
       buildDraftFields({
         locale: "de-DE",
         status: DocumentStatus.DRAFT,
-        previous: ["tpost_1.title", "tcard_1.title"],
-        changed: ["tpost_1.title", "tpost_1.excerpt"],
+        previousDraftFields: ["tpost_1.title", "tcard_1.title"],
+        changedFields: ["tpost_1.title", "tpost_1.excerpt"],
       })
     ).toEqual(["tpost_1.title", "tcard_1.title", "tpost_1.excerpt"])
   })
@@ -18,8 +18,8 @@ describe("buildDraftFields", () => {
       buildDraftFields({
         locale: "de-DE",
         status: DocumentStatus.DRAFT,
-        previous: [],
-        changed: ["tpost_1.title"],
+        previousDraftFields: [],
+        changedFields: ["tpost_1.title"],
       })
     ).toEqual(["tpost_1.title"])
   })
@@ -32,8 +32,8 @@ describe("buildDraftFields", () => {
       buildDraftFields({
         locale,
         status,
-        previous: ["tpost_1.title"],
-        changed: ["tpost_1.excerpt"],
+        previousDraftFields: ["tpost_1.title"],
+        changedFields: ["tpost_1.excerpt"],
       })
     ).toEqual([])
   })

@@ -19,16 +19,16 @@ export const LinkFeature = (
 export const LINK_FEATURE_DEFINITION: RichTextFeatureDefinition<"link"> = {
   key: "link",
   nodeTypes: ["link", "autolink"],
-  missingMessage: "Remove the links: this field does not allow them",
+  notAllowedMessage: "Remove the links: this field does not allow them",
   findNodeErrors: (node, { linkPolicy }) => {
     const messages: string[] = []
-    const result =
+    const urlVerdict =
       typeof node.url === "string"
         ? validateUrl(node.url, linkPolicy)
         : UNREADABLE_NODE_MESSAGE
 
-    if (result !== true) {
-      messages.push(result)
+    if (urlVerdict !== true) {
+      messages.push(urlVerdict)
     }
 
     if (![undefined, null, "_blank"].includes(node.target as never)) {

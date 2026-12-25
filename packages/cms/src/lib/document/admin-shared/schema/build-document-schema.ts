@@ -1,12 +1,8 @@
 import type { z as zod } from "@medusajs/framework/zod"
 import type { RegistryArea } from "../../../area/admin-shared"
 import type { ClientCollection } from "../../../collection/admin-shared"
-import type {
-  DocumentSchemaMode,
-  Zod,
-  SchemaBlock,
-  AreaContext,
-} from "../types/document-schema"
+import type { Zod, SchemaBlock, AreaContext } from "../types/document-schema"
+import type { DocumentSchemaMode } from "../constants/document-schema-mode"
 import type { ModelSchemas } from "../../../field/admin-shared"
 import type { ValidationScope } from "../../../layout/admin-shared"
 import { isChecked } from "./utils/is-checked"
@@ -32,7 +28,7 @@ export type DocumentSchemaOptions = {
    * The names of the document's fields and areas to check, every one when left out. A field or an area
    * outside them has no check of its own, not even of its type.
    */
-  checked?: string[]
+  checkedNames?: string[]
   /**
    * The collection's validation scopes, for a save: the fields of an `optional` one are not required
    * while all of them are empty. Left out, as at a publish, every required field is.
@@ -53,7 +49,7 @@ export type DocumentSchemaOptions = {
  * how deep they may nest. Without `maxDepth` only the document's own areas are read.
  */
 type SchemaCollection = Pick<ClientCollection<unknown>, "fields"> & {
-  /** Whether a rule's issue at a field outside `checked` waits for the save that checks the field. */
+  /** Whether a rule's issue at a field outside `checkedNames` waits for the save that checks the field. */
   singleton?: boolean
   areas?: RegistryArea<unknown>[]
   blocks?: SchemaBlock[]
@@ -69,8 +65,8 @@ type SchemaCollection = Pick<ClientCollection<unknown>, "fields"> & {
  * next to the type errors of the other fields. The server runs the fields' schemas, an empty value as `null`
  * with `Required` unless a schema says otherwise. The Admin, which has none, checks a field's word. An area
  * key absent from the body is not checked. A block is checked whole, its areas at any depth down to
- * `maxDepth` included. `partial` and `checked` reach only the document's own keys. Only the fields and areas
- * in `checked` are checked, and the collection's rules still read the others. With `scopes`, an optional
+ * `maxDepth` included. `partial` and `checkedNames` reach only the document's own keys. Only the fields and areas
+ * in `checkedNames` are checked, and the collection's rules still read the others. With `scopes`, an optional
  * validation scope passes empty or complete.
  *
  * @param z - The Zod instance of the caller: the backend's or the Admin's.
@@ -86,18 +82,18 @@ export const buildDocumentSchema = (
     mode,
     beforeFill = false,
     partial = false,
-    checked,
+    checkedNames,
     scopes,
     schemas,
     blockSchemas,
   }: DocumentSchemaOptions
 ): zod.ZodType => {
   const { fields, singleton } = collection
-  const rules = {
+  const checkOptions = {
     mode,
     beforeFill,
     partial,
-    checked,
+    checkedNames,
     skipUnchecked: singleton,
     scopes,
     schemas,
@@ -105,20 +101,25 @@ export const buildDocumentSchema = (
   const context: AreaContext = {
     z,
     blocks: collection.blocks ?? [],
-    rules: { mode, beforeFill, partial },
+    checkOptions: { mode, beforeFill, partial },
     blockSchemas,
     maxDepth: collection.maxDepth ?? 1,
-    built: new Map(),
+    builtBlockSchemas: new Map(),
   }
-  const fieldShape = buildFieldShape(z, fields, checked)
+  const fieldShape = buildFieldShape(z, fields, checkedNames)
   const areaShape = Object.fromEntries(
     (collection.areas ?? []).map((area) => [
       area.name,
-      isChecked(checked, area.name)
+      isChecked(checkedNames, area.name)
         ? buildAreaSchema(context, area, 1).optional()
         : z.unknown().optional(),
     ])
   )
 
-  return buildObjectSchema(z, { ...fieldShape, ...areaShape }, fields, rules)
+  return buildObjectSchema(
+    z,
+    { ...fieldShape, ...areaShape },
+    fields,
+    checkOptions
+  )
 }

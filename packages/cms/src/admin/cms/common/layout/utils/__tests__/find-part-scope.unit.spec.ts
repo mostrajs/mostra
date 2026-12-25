@@ -1,7 +1,8 @@
 import { findPartScope } from "../find-part-scope"
+import { LayoutNodeType } from "../../../../../../shared/layout/constants/layout-node-type"
 
 const pickup = {
-  type: "collapsible" as const,
+  type: LayoutNodeType.COLLAPSIBLE as const,
   label: "Pickup",
   validationScope: true as const,
   fields: ["point", "hours"],
@@ -37,7 +38,7 @@ describe("findPartScope", () => {
   it("finds none for a part without the key, even when it has every field of a scope", () => {
     expect(
       findPartScope(scopes, {
-        type: "group",
+        type: LayoutNodeType.GROUP,
         label: "Times",
         fields: ["note", "days"],
       })

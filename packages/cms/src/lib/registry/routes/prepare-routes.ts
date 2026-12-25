@@ -10,7 +10,7 @@ import {
   type RegistryCollection,
 } from "../../collection"
 import type { RegistryRoute } from "../admin-shared/types/route"
-import { prepareRouteNodes } from "./prepare-route-nodes"
+import { preparePlacedRoutes } from "./prepare-placed-routes"
 import { validateRouteReach } from "./validate-route-reach"
 import { listRegistryRoutes } from "./list-registry-routes"
 
@@ -36,17 +36,17 @@ export const prepareRoutes = (
   collections: Record<string, RegistryCollection>
   routes: RegistryRoute[]
 } => {
-  const ordered = Object.values(collections)
-  const defaults: Route[] = ordered.map(({ slug }) => ({
+  const orderedCollections = Object.values(collections)
+  const defaultRoutes: Route[] = orderedCollections.map(({ slug }) => ({
     slug,
     collections: [slug],
   }))
   // The function gets a copy, so it cannot change the defaults; its result is checked below.
-  const placed = prepareRouteNodes(
+  const placedRoutes = preparePlacedRoutes(
     prepareConfigValue(
-      config.admin?.routes ?? defaults,
+      config.admin?.routes ?? defaultRoutes,
       {
-        defaultRoutes: defaults.map((route) => ({
+        defaultRoutes: defaultRoutes.map((route) => ({
           ...route,
           collections: [...route.collections],
         })),
@@ -57,9 +57,9 @@ export const prepareRoutes = (
   )
   const context = { collections, configs: config.collections, translationNs }
 
-  validateRouteReach(collections, placed)
+  validateRouteReach(collections, placedRoutes)
 
-  const routes = listRegistryRoutes(placed, context)
+  const routes = listRegistryRoutes(placedRoutes, context)
   const targets = {
     collections: routes.flatMap((route) =>
       route.collections.map(({ collection }) => collection)
@@ -70,7 +70,7 @@ export const prepareRoutes = (
   return {
     routes,
     collections: Object.fromEntries(
-      ordered.map((collection) => {
+      orderedCollections.map((collection) => {
         // validateRouteReach has put every collection on a route.
         const route = routes.find((candidate) =>
           candidate.collections.some(

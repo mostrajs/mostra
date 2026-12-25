@@ -1,6 +1,7 @@
 import { prepareLiveFields } from "../prepare-live-fields"
 import type { Field } from "../../admin-shared/types/field"
 import { FieldRequired } from "../../../../shared/field/constants/field-required"
+import { FieldType } from "../../../config/admin-shared/constants/field-type"
 
 /**
  * Builds a text field.
@@ -10,11 +11,12 @@ import { FieldRequired } from "../../../../shared/field/constants/field-required
  */
 const buildField = (overrides: Partial<Field> = {}): Field => ({
   name: "title",
-  kind: "text",
+  kind: FieldType.TEXT,
   label: "Title",
   searchable: false,
   translatable: false,
   nullable: true,
+  multiline: false,
   ...overrides,
 })
 

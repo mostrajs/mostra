@@ -9,7 +9,7 @@ type CreatedVersion = { id: string; previous_latest_id: string | null }
 
 /**
  * Records a new version of a document as the latest of its stream, numbered after the stream's highest
- * one, through the `cms` service's `createCmsVersion`, and returns it.
+ * one, through the `cms` service's `createNextCmsVersion`, and returns it.
  *
  * Before writing it reads the stream's version that is latest now, so the compensation can give the
  * flag back: it deletes the new version, then makes the previous one latest again, in that order, as the
@@ -18,9 +18,9 @@ type CreatedVersion = { id: string; previous_latest_id: string | null }
 export const createCmsVersionStep = createStep(
   "create-cms-version",
   async (input: CreateCmsVersionInput, { container }) => {
-    const service = container.resolve<CmsModuleService>(CMS_MODULE)
-    const previousLatestId = await service.findLatestVersionId(input)
-    const version = await service.createCmsVersion(input)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const previousLatestId = await cmsService.findLatestVersionId(input)
+    const version = await cmsService.createNextCmsVersion(input)
 
     return new StepResponse<CmsVersionRecord, CreatedVersion>(
       version as CmsVersionRecord,
@@ -32,10 +32,10 @@ export const createCmsVersionStep = createStep(
       return
     }
 
-    const service = container.resolve<CmsModuleService>(CMS_MODULE)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
 
-    await service.deleteMostraCmsVersions([created.id])
-    await service.updateLatestVersion({
+    await cmsService.deleteMostraCmsVersions([created.id])
+    await cmsService.updateLatestVersion({
       from: null,
       to: created.previous_latest_id,
     })

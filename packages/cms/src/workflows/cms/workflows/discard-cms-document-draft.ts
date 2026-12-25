@@ -61,7 +61,7 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
   (input: DiscardCmsDocumentDraftWorkflowInput) => {
     validateCmsDraftsStep({ collection: input.collection })
 
-    const [stored, latest, publishedList] = parallelize(
+    const [stored, latestVersion, publishedList] = parallelize(
       getCmsDocumentStep({
         collection: input.collection,
         id: input.id,
@@ -81,12 +81,15 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
       }).config({ name: "list-cms-published-versions" })
     )
 
-    validateCmsBaseVersionStep({ latest, base_version: input.base_version })
+    validateCmsBaseVersionStep({
+      latest_version: latestVersion,
+      base_version: input.base_version,
+    })
 
     const target = validateCmsDiscardStep({
       stored,
-      latest,
-      published: transform(
+      latest_version: latestVersion,
+      published_version: transform(
         { publishedList },
         ({ publishedList }) => publishedList.versions[0]
       ),
@@ -127,10 +130,11 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
         listAdminReadDocuments(read)
       ),
     }).config({ name: "list-cms-read-media" })
-    const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
-      buildAdminReadWithMedia(read, readMedia)
+    const adminDocumentRead = transform(
+      { read, readMedia },
+      ({ read, readMedia }) => buildAdminReadWithMedia(read, readMedia)
     )
 
-    return new WorkflowResponse(answer)
+    return new WorkflowResponse(adminDocumentRead)
   }
 )

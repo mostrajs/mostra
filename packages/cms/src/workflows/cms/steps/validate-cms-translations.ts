@@ -42,7 +42,7 @@ export const validateCmsTranslationsStep = createStep(
     const { registry, collection } = await container
       .resolve<CmsModuleService>(CMS_MODULE)
       .getCollection(input.collection)
-    const translatable = listTranslatableFields(
+    const translatableFields = listTranslatableFields(
       registry,
       collection,
       input.localization.translatable_fields
@@ -51,8 +51,8 @@ export const validateCmsTranslationsStep = createStep(
       registry,
       collection,
       document: input.document,
-      rows: input.rows,
-      translatable,
+      rowReferences: input.rows,
+      translatableFields,
       translations: input.translations,
       mode: input.mode,
     })

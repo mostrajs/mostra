@@ -7,7 +7,7 @@ import { useTranslateCollectionList } from "./use-translate-collection-list"
 
 /**
  * Reads one registered collection from the collection list, which shares its cache with
- * `useCollectionList`, the config's texts translated in the Admin's language.
+ * `useTranslatedCollections`, the config's texts translated in the Admin's language.
  *
  * @param slug - The collection's slug.
  * @returns The query, whose data is the collection, or `undefined` for an unknown slug.

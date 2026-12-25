@@ -6,7 +6,7 @@ const PENDING_PREFIX = "pending:"
  *
  * @returns A value no stored id or URL can take.
  */
-export const createPendingMediaValue = (): string =>
+export const buildPendingMediaValue = (): string =>
   `${PENDING_PREFIX}${crypto.randomUUID()}`
 
 /**

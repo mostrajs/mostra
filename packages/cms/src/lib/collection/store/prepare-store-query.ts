@@ -24,21 +24,21 @@ import { validateStoreConfig } from "./validate-store-config"
  * reads deleted documents, and with its `limit` kept at 100 at most, which Medusa leaves open; and
  * `createSelectParams` for a single document. Both are strict, so any other key answers 400. The list
  * takes a key per field with `store: { filterable: true }` too, through `buildFieldFilter`, as Medusa's
- * store lists take `category_id`: one value or a list, and a date's operators. Each relation in `relations`
- * takes an object of its target's filters, through `buildRelationFilter`, as Medusa's product list takes
+ * store lists take `category_id`: one value or a list, and a date's operators.
+ * Each relation in `relationFilterFields` takes an object of its target's filters, through `buildRelationFilter`, as Medusa's product list takes
  * `variants`. `$and` and `$or` combine them, through Medusa's `applyAndAndOrOperators` on a plain object, so an unknown key inside them is
  * dropped, as Medusa's product list drops it; the list is strict after it, so one at the top level answers
  * 400. Medusa hands them on as `req.filterableFields`.
  *
  * `allowed`, what a client may select with `fields`, is the collection's allowed store columns, as
- * `listStoreColumns` lists them, and each area with the path of every block type and public block field
+ * `buildStoreColumns` lists them, and each area with the path of every block type and public block field
  * under it (main spec D20); it is never empty, so a project's `allowFields` adds to it. `defaults` are the
  * config's, or the default store columns - a single document's with the areas by name. Medusa applies
  * both, `fields`' syntax included.
  *
  * @param input - The collection's fields and store columns, its areas, the block types and the depth
  * they reach, and the filters of its relations.
- * @param config - The collection's `store` config, if any.
+ * @param storeConfig - The collection's `store` config, if any.
  * @param path - Where the config sits, for error messages.
  * @returns The list's and the single document's query.
  * @throws When the `store` config names a field that is not public, or sets a page size out of range,
@@ -46,20 +46,20 @@ import { validateStoreConfig } from "./validate-store-config"
  */
 export const prepareStoreQuery = (
   input: StoreQueryInput,
-  config: CollectionStoreConfig = {},
+  storeConfig: CollectionStoreConfig = {},
   path: string
 ): StoreQuery => {
-  const { columns } = input
+  const { storeColumns } = input
   const allowed = [
-    ...columns.allowed,
+    ...storeColumns.allowed,
     ...listAreaPaths(input.areas, input, "", 1),
   ]
 
-  validateStoreConfig(config, allowed, input.areas, path)
+  validateStoreConfig(storeConfig, allowed, input.areas, path)
 
   const fieldFilters = buildFieldFilters(prepareFilterableFields(input, path))
   const relationFilters = Object.fromEntries(
-    Object.entries(input.relations).map(([name, fields]) => [
+    Object.entries(input.relationFilterFields).map(([name, fields]) => [
       name,
       buildRelationFilter(fields).optional(),
     ])
@@ -68,7 +68,7 @@ export const prepareStoreQuery = (
     z.object({ ...fieldFilters, ...relationFilters })
   )
 
-  const defaultLimit = config.list?.defaultLimit ?? STORE_PAGE_SIZE
+  const defaultLimit = storeConfig.list?.defaultLimit ?? STORE_PAGE_SIZE
   const findParams = createFindParams({ limit: defaultLimit }).omit({
     with_deleted: true,
   })
@@ -84,20 +84,20 @@ export const prepareStoreQuery = (
       config: {
         isList: true,
         defaultLimit,
-        defaults: config.list?.defaults ?? columns.defaults,
+        defaults: storeConfig.list?.defaults ?? storeColumns.defaults,
         allowed,
-        storeRelationsLimit: config.list?.storeRelationsLimit,
+        storeRelationsLimit: storeConfig.list?.storeRelationsLimit,
       },
     },
     retrieve: {
       schema: z.strictObject(createSelectParams().shape),
       config: {
-        defaults: config.retrieve?.defaults ?? [
-          ...columns.defaults,
+        defaults: storeConfig.retrieve?.defaults ?? [
+          ...storeColumns.defaults,
           ...input.areas.map(({ name }) => name),
         ],
         allowed,
-        storeRelationsLimit: config.retrieve?.storeRelationsLimit,
+        storeRelationsLimit: storeConfig.retrieve?.storeRelationsLimit,
       },
     },
   }

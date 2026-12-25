@@ -8,7 +8,7 @@ import {
   type PrepareCmsStoreDocumentsInput,
   prepareCmsStoreDocumentsStep,
 } from "../prepare-cms-store-documents"
-import type { MediaRead } from "../../../../lib/document/types/media-read"
+import type { DocumentRead } from "../../../../lib/document/types/document-read"
 import type { StoreDocument } from "../../types/store-document"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
@@ -22,7 +22,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 
 const registry = prepareRegistry(buildTestConfig())
 
-const media: MediaRead = {
+const media: DocumentRead = {
   placement: buildReadPlacement(registry, registry.collections.post),
   records: { id: [], url: [] },
 }
@@ -61,7 +61,7 @@ const runStep = async (
 
   return (
     await invoke(
-      { collection: "post", documents, media, ...input },
+      { collection: "post", documents, media_read: media, ...input },
       { container }
     )
   ).output

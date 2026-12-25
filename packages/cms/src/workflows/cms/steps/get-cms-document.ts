@@ -21,11 +21,12 @@ import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { Registry } from "../../../lib/registry"
 import type { DocumentRow } from "../types/document"
-import type { DocumentRead } from "../types/document-graph"
+import type { DocumentReadPlan } from "../types/document-read-plan"
 import type { CmsDocumentReadOptions } from "../types/document-read"
 import { buildDocumentGraphConfig } from "../utils/build-document-graph-config"
 import { buildDocumentGraphOptions } from "../utils/build-document-graph-options"
 import { buildSelectedRead } from "../utils/build-selected-read"
+import { FieldType } from "../../../lib/config"
 
 export type GetCmsDocumentInput = CmsDocumentReadOptions & {
   /** The collection's slug. */
@@ -58,7 +59,7 @@ export type GetCmsDocumentInput = CmsDocumentReadOptions & {
  * @throws `NOT_FOUND` when the collection has no slug field.
  */
 const getSlugColumn = (collection: RegistryCollection): string => {
-  const field = collection.fields.find(({ kind }) => kind === "slug")
+  const field = collection.fields.find(({ kind }) => kind === FieldType.SLUG)
 
   if (!field) {
     throw new MedusaError(
@@ -144,7 +145,7 @@ const buildWholeRead = (
   registry: Registry,
   collection: RegistryCollection,
   withAreas: boolean | undefined
-): DocumentRead => {
+): DocumentReadPlan => {
   const readsAreas = withAreas !== false && collection.areas.length > 0
   const fields = listAllFields(registry, collection, readsAreas)
 
@@ -247,10 +248,10 @@ const reportStrayAreaRows = (
     return
   }
 
-  const ids = strayRows.map(({ id }) => id).join(", ")
+  const strayRowIdsText = strayRows.map(({ id }) => id).join(", ")
 
   logger.warn(
-    `${LOG_PREFIX} Document "${document.id}" of "${collection.slug}" has area rows no block it reads holds: ${ids}`
+    `${LOG_PREFIX} Document "${document.id}" of "${collection.slug}" has area rows no block it reads holds: ${strayRowIdsText}`
   )
 }
 
@@ -271,8 +272,10 @@ const reportStrayAreaRows = (
 export const getCmsDocumentStep = createStep(
   "get-cms-document",
   async (input: GetCmsDocumentInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
     const filters = buildDocumentFilters(collection, input)
     const read = input.fields
       ? buildSelectedRead(registry, collection, input.fields)

@@ -7,7 +7,7 @@ export const DOCUMENT_COLUMN_TYPES: Record<string, string> = {
 }
 
 /** The columns the plugin writes on every document, kept out of the fields. */
-export const DOCUMENT_COLUMNS = Object.keys(DOCUMENT_COLUMN_TYPES)
+export const PLUGIN_DOCUMENT_COLUMNS = Object.keys(DOCUMENT_COLUMN_TYPES)
 
 /** The columns every document has and the store answers by default, beside its fields. */
 export const DOCUMENT_STORE_COLUMNS = [
@@ -24,7 +24,7 @@ export const DOCUMENT_AUTHORSHIP_COLUMNS = [
 ]
 
 /** The columns of the plugin's own a table may list. */
-export const DOCUMENT_SYSTEM_COLUMNS = [
+export const TABLE_SYSTEM_COLUMNS = [
   "id",
   "mostra_status",
   "mostra_published_version",

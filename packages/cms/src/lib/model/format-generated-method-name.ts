@@ -1,18 +1,9 @@
 import { pluralize } from "@medusajs/framework/utils"
-
-/** The verbs of the methods Medusa generates on a module service for each of its models. */
-export type GeneratedMethodVerb =
-  | "list"
-  | "listAndCount"
-  | "create"
-  | "update"
-  | "delete"
-  | "softDelete"
-  | "restore"
+import type { GeneratedMethodVerb } from "./constants/generated-method-verb"
 
 /**
  * Names the method Medusa generates on a module service for a model: the verb, then the model's key in the
- * plural, `listTestPosts` for `list` and `TestPost`.
+ * plural, `listTestPosts` for `GeneratedMethodVerb.LIST` and `TestPost`.
  *
  * @param verb - The method's verb.
  * @param key - The model's service key.

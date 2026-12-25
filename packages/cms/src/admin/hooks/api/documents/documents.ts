@@ -10,7 +10,10 @@ import { sdk } from "../../../lib/client"
 import { queryKeysFactory } from "../../../lib/query-key-factory"
 import { collectionsQueryKeys } from "../collections/collections"
 import { DOCUMENT_ACTION_KEY } from "./constants/document-action"
-import type { DocumentError } from "../../../../lib/document/admin-shared"
+import {
+  type DocumentError,
+  DocumentUpdateAction,
+} from "../../../../lib/document/admin-shared"
 import type { CmsVersionRecord } from "../../../../workflows/cms/types/version-record"
 import type {
   AdminDocumentRead,
@@ -77,7 +80,7 @@ export const documentsQueryKeys = queryKeysFactory<
  * @param query - Search, status, order and the page.
  * @returns The query's options for `GET /admin/cms/collections/:collection/documents`.
  */
-export const documentListQuery = (
+export const buildDocumentListQuery = (
   collection: string,
   query: AdminDocumentsQuery
 ) =>
@@ -99,7 +102,7 @@ export const documentListQuery = (
  * @param id - The document's id.
  * @returns The query's options for `GET /admin/cms/collections/:collection/documents/:id`.
  */
-export const documentQuery = (collection: string, id: string) =>
+export const buildDocumentQuery = (collection: string, id: string) =>
   queryOptions({
     queryKey: documentsQueryKeys.detail(id),
     queryFn: () =>
@@ -119,7 +122,7 @@ export const documentQuery = (collection: string, id: string) =>
  */
 export const useDocuments = (collection: string, query: AdminDocumentsQuery) =>
   useQuery({
-    ...documentListQuery(collection, query),
+    ...buildDocumentListQuery(collection, query),
     placeholderData: keepPreviousData,
   })
 
@@ -135,7 +138,8 @@ export const useDocument = (
   collection: string,
   id: string,
   options: { enabled?: boolean } = {}
-) => useQuery({ ...documentQuery(collection, id), enabled: options.enabled })
+) =>
+  useQuery({ ...buildDocumentQuery(collection, id), enabled: options.enabled })
 
 /**
  * Creates a draft document of a collection.
@@ -208,13 +212,13 @@ export const useUpdateDocument = (collection: string, id: string) => {
  *
  * @param collection - The collection's slug.
  * @param id - The document's id.
- * @param action - `publish` or `unpublish`.
+ * @param action - `PUBLISH` or `UNPUBLISH`.
  * @returns The mutation of `POST /admin/cms/collections/:collection/documents/:id/<action>`.
  */
-export const useDocumentStatus = (
+export const useDocumentStatusChange = (
   collection: string,
   id: string,
-  action: "publish" | "unpublish"
+  action: DocumentUpdateAction.PUBLISH | DocumentUpdateAction.UNPUBLISH
 ) => {
   const queryClient = useQueryClient()
 
@@ -366,15 +370,22 @@ export const useDocumentVersion = (
  *
  * @param collection - The collection's slug.
  * @param id - The document's id.
- * @param path - `versions/<version id>/restore` or `discard`.
- * @returns The mutation of `POST /admin/cms/collections/:collection/documents/:id/<path>`.
+ * @param action - `RESTORE` or `DISCARD`.
+ * @param versionId - The version a restore makes the latest; unused by a discard.
+ * @returns The mutation of `POST /admin/cms/collections/:collection/documents/:id/versions/<version id>/restore`,
+ * or of `.../:id/discard`.
  */
 export const useDocumentVersionAction = (
   collection: string,
   id: string,
-  path: string
+  action: DocumentUpdateAction.RESTORE | DocumentUpdateAction.DISCARD,
+  versionId?: string
 ) => {
   const queryClient = useQueryClient()
+  const path =
+    action === DocumentUpdateAction.RESTORE
+      ? `versions/${versionId}/${action}`
+      : action
 
   return useMutation({
     mutationKey: DOCUMENT_ACTION_KEY,

@@ -8,18 +8,18 @@ import { normalizeEmptyValue } from "../../field/utils/normalize-empty-value"
  * A slug the form filled by itself is no change while none is stored, as the server fills it too.
  * Once one is stored, the editor emptied it first, and the new slug has to be sent.
  *
- * @param values - The form's values, or some of them.
+ * @param formValues - The form's values, or some of them.
  * @param savedValues - The values the form opened with or last saved.
  * @param autoFilled - Per field, the value the form wrote itself last.
  * @returns The names, in the values' order, empty when nothing changed.
  */
 export const listChangedNames = (
-  values: Record<string, unknown>,
+  formValues: Record<string, unknown>,
   savedValues: Record<string, unknown>,
   autoFilled: Record<string, string>
 ): string[] =>
-  Object.keys(values).filter((name) => {
-    const value = normalizeEmptyValue(values[name]) ?? null
+  Object.keys(formValues).filter((name) => {
+    const value = normalizeEmptyValue(formValues[name]) ?? null
     const saved = normalizeEmptyValue(savedValues[name]) ?? null
 
     if (saved === null && value !== null && value === autoFilled[name]) {

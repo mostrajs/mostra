@@ -65,20 +65,22 @@ export const getPublishedCmsDocumentWorkflow = createWorkflow(
     }))
     const document = getCmsDocumentStep(readOptions)
     const documents = transform({ document }, ({ document }) => [document])
-    const media = listCmsDocumentMediaStep({
+    const mediaRead = listCmsDocumentMediaStep({
       collection: input.collection,
       documents,
     })
-    const published = prepareCmsStoreDocumentsStep({
+    const storeDocuments = prepareCmsStoreDocumentsStep({
       collection: input.collection,
       documents,
-      media,
+      media_read: mediaRead,
       route: "retrieve",
       fields: input.fields,
     })
 
     return new WorkflowResponse(
-      transform({ published }, ({ published }) => ({ document: published[0] }))
+      transform({ storeDocuments }, ({ storeDocuments }) => ({
+        document: storeDocuments[0],
+      }))
     )
   }
 )

@@ -5,8 +5,8 @@ describe("pickCreatedDocumentId", () => {
     expect(
       pickCreatedDocumentId({
         create: [
-          { key: "testPost", rows: [{ id: "tpost_1" }] },
-          { key: "mostraArea", rows: [{ id: "area_1" }] },
+          { serviceKey: "testPost", rows: [{ id: "tpost_1" }] },
+          { serviceKey: "mostraArea", rows: [{ id: "area_1" }] },
         ],
         update: [],
         delete: [],

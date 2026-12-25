@@ -1,5 +1,5 @@
 import type { RegistryField } from "../../../field"
-import type { MediaRecords } from "../../types/media-read"
+import type { MediaRecords } from "../../types/document-read"
 import { listHeldValues } from "./list-held-values"
 import { findMediaRecord } from "./find-media-record"
 import { listMediaRecords } from "./list-media-records"
@@ -19,7 +19,7 @@ export const mapFieldRecords = (
   fields: RegistryField[],
   records: MediaRecords
 ): Record<string, unknown> => {
-  const copy = { ...owner }
+  const ownerWithRecords = { ...owner }
 
   for (const { name, multiple, stores } of fields) {
     const value = owner[name]
@@ -28,12 +28,12 @@ export const mapFieldRecords = (
       continue
     }
 
-    const values = listHeldValues(value)
+    const heldValues = listHeldValues(value)
 
-    copy[name] = multiple
-      ? listMediaRecords(records, stores!, values)
-      : (findMediaRecord(records, stores!, values[0]) ?? null)
+    ownerWithRecords[name] = multiple
+      ? listMediaRecords(records, stores!, heldValues)
+      : (findMediaRecord(records, stores!, heldValues[0]) ?? null)
   }
 
-  return copy
+  return ownerWithRecords
 }

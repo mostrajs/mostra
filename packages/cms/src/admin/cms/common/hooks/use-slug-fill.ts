@@ -3,6 +3,8 @@ import { type UseFormReturn, useWatch } from "react-hook-form"
 import type { DocumentFormValues } from "../types/document-form"
 import type { Field } from "../../../../lib/field/admin-shared"
 import { normalizeSlug } from "../../../../shared/slug/normalize-slug"
+import { FieldType } from "../../../../lib/config/admin-shared"
+import { TransformSource } from "../../../../lib/field/admin-shared"
 
 /** How long the editor pauses typing the source before the slug follows, in milliseconds. */
 const FILL_DELAY = 400
@@ -12,7 +14,7 @@ type UseSlugFillInput = {
   /** The field; only a slug built by `normalizeSlug` from a source is filled. */
   field: Field
   /** Per field, the value the form wrote itself last, shared with the check of taken values. */
-  autoFilled: MutableRefObject<Record<string, string>>
+  autoFilledRef: MutableRefObject<Record<string, string>>
 }
 
 /**
@@ -21,14 +23,19 @@ type UseSlugFillInput = {
  *
  * The slug counts as changed by the editor when it differs from the value the form wrote last; an
  * emptied slug follows the source again, and so a stored slug counts as the editor's. Only for a slug
- * built by `normalizeSlug`: the config's own `transform` runs on the server, which the browser cannot
+ * built by `normalizeSlug`: the config's own `serverTransform` runs on the server, which the browser cannot
  * reach.
  *
  * @param input - The form, the field, and the values the form wrote.
  */
-export const useSlugFill = ({ form, field, autoFilled }: UseSlugFillInput) => {
+export const useSlugFill = ({
+  form,
+  field,
+  autoFilledRef,
+}: UseSlugFillInput) => {
   const from =
-    field.kind === "slug" && field.transform === "default"
+    field.kind === FieldType.SLUG &&
+    field.transformSource === TransformSource.DEFAULT
       ? field.from
       : undefined
   const source = useWatch({
@@ -50,17 +57,17 @@ export const useSlugFill = ({ form, field, autoFilled }: UseSlugFillInput) => {
       if (
         typeof current === "string" &&
         current &&
-        current !== (autoFilled.current[field.name] ?? "")
+        current !== (autoFilledRef.current[field.name] ?? "")
       ) {
         return
       }
 
-      autoFilled.current[field.name] = normalizeSlug(sourceText)
-      form.setValue(target, autoFilled.current[field.name], {
+      autoFilledRef.current[field.name] = normalizeSlug(sourceText)
+      form.setValue(target, autoFilledRef.current[field.name], {
         shouldValidate: true,
       })
     }, FILL_DELAY)
 
     return () => clearTimeout(timeout)
-  }, [form, field.name, from, sourceText, autoFilled])
+  }, [form, field.name, from, sourceText, autoFilledRef])
 }

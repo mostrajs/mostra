@@ -21,7 +21,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
   }
 })
 
-type StoredRows = { key: string; rows: Record<string, unknown>[] }[]
+type StoredRows = { serviceKey: string; rows: Record<string, unknown>[] }[]
 
 /**
  * Builds the test module's service with the method an update calls.
@@ -39,15 +39,15 @@ const createTestModuleService = () => ({
 /**
  * Builds a container holding the CMS module and the test module.
  *
- * @param service - The test module's service.
+ * @param contentService - The test module's service.
  * @returns The container.
  */
 const buildContainer = (
-  service: ReturnType<typeof createTestModuleService>
+  contentService: ReturnType<typeof createTestModuleService>
 ) => {
   const dependencies: Record<string, unknown> = {
     [CMS_MODULE]: buildTestCmsModule(buildTestConfig()),
-    [TEST_CONTENT_MODULE]: service,
+    [TEST_CONTENT_MODULE]: contentService,
   }
 
   return {
@@ -99,7 +99,7 @@ const catchFailure = async (call: Promise<unknown>) => {
 
 const UPDATE: RowCalls = [
   {
-    key: "TestPost",
+    serviceKey: "TestPost",
     rows: [{ id: "tpost_1", notes: null, mostra_updated_by: "user_2" }],
   },
 ]
@@ -125,7 +125,7 @@ const STORED = {
 }
 
 const CARD_GRID_UPDATE: RowCalls[number] = {
-  key: "TestCardGrid",
+  serviceKey: "TestCardGrid",
   rows: [
     {
       id: "tcgrid_1",
@@ -138,39 +138,39 @@ const CARD_GRID_UPDATE: RowCalls[number] = {
 
 describe("updateCmsDocumentContentStep", () => {
   it("updates the rows through the generated method", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const { invoke } = getInvokeAndCompensate()
 
     await invoke(
       { collection: "post", update: UPDATE, stored: STORED },
-      { container: buildContainer(service) }
+      { container: buildContainer(contentService) }
     )
 
-    expect(service.updateTestPosts).toHaveBeenCalledWith(UPDATE[0].rows)
+    expect(contentService.updateTestPosts).toHaveBeenCalledWith(UPDATE[0].rows)
   })
 
   it("writes the stored values of the updated columns back during compensation", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const { invoke, compensate } = getInvokeAndCompensate()
 
     const response = await invoke(
       { collection: "post", update: UPDATE, stored: STORED },
-      { container: buildContainer(service) }
+      { container: buildContainer(contentService) }
     )
     await compensate(response.compensateInput, {
-      container: buildContainer(service),
+      container: buildContainer(contentService),
     })
 
-    expect(service.updateTestPosts).toHaveBeenLastCalledWith([
+    expect(contentService.updateTestPosts).toHaveBeenLastCalledWith([
       { id: "tpost_1", notes: "Simmer", mostra_updated_by: "user_1" },
     ])
   })
 
   it("writes a manyToMany's stored ids back under its relation during compensation", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const { invoke, compensate } = getInvokeAndCompensate()
     const update: RowCalls = [
-      { key: "TestPost", rows: [{ id: "tpost_1", tags: ["tptag_3"] }] },
+      { serviceKey: "TestPost", rows: [{ id: "tpost_1", tags: ["tptag_3"] }] },
     ]
 
     const response = await invoke(
@@ -179,28 +179,28 @@ describe("updateCmsDocumentContentStep", () => {
         update,
         stored: { ...STORED, tag_ids: ["tptag_1", "tptag_2"] },
       },
-      { container: buildContainer(service) }
+      { container: buildContainer(contentService) }
     )
     await compensate(response.compensateInput, {
-      container: buildContainer(service),
+      container: buildContainer(contentService),
     })
 
-    expect(service.updateTestPosts).toHaveBeenLastCalledWith([
+    expect(contentService.updateTestPosts).toHaveBeenLastCalledWith([
       { id: "tpost_1", tags: ["tptag_1", "tptag_2"] },
     ])
   })
 
   it("does nothing during compensation when the run wrote nothing", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const { compensate } = getInvokeAndCompensate()
 
-    await compensate(undefined, { container: buildContainer(service) })
+    await compensate(undefined, { container: buildContainer(contentService) })
 
-    expect(service.updateTestPosts).not.toHaveBeenCalled()
+    expect(contentService.updateTestPosts).not.toHaveBeenCalled()
   })
 
   it("writes a block's stored values back during compensation", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const { invoke, compensate } = getInvokeAndCompensate()
 
     const response = await invoke(
@@ -209,13 +209,13 @@ describe("updateCmsDocumentContentStep", () => {
         update: [...UPDATE, CARD_GRID_UPDATE],
         stored: STORED,
       },
-      { container: buildContainer(service) }
+      { container: buildContainer(contentService) }
     )
     await compensate(response.compensateInput, {
-      container: buildContainer(service),
+      container: buildContainer(contentService),
     })
 
-    expect(service.updateTestCardGrids).toHaveBeenLastCalledWith([
+    expect(contentService.updateTestCardGrids).toHaveBeenLastCalledWith([
       {
         id: "tcgrid_1",
         title: "Chop",
@@ -226,7 +226,7 @@ describe("updateCmsDocumentContentStep", () => {
   })
 
   it("writes a card's stored values back during compensation, from a card grid's items", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const { invoke, compensate } = getInvokeAndCompensate()
     const stored = {
       ...STORED,
@@ -251,7 +251,7 @@ describe("updateCmsDocumentContentStep", () => {
         collection: "post",
         update: [
           {
-            key: "TestCard",
+            serviceKey: "TestCard",
             rows: [
               {
                 id: "tcard_1",
@@ -264,13 +264,13 @@ describe("updateCmsDocumentContentStep", () => {
         ],
         stored,
       },
-      { container: buildContainer(service) }
+      { container: buildContainer(contentService) }
     )
     await compensate(response.compensateInput, {
-      container: buildContainer(service),
+      container: buildContainer(contentService),
     })
 
-    expect(service.updateTestCards).toHaveBeenLastCalledWith([
+    expect(contentService.updateTestCards).toHaveBeenLastCalledWith([
       {
         id: "tcard_1",
         title: "Sharp",
@@ -281,8 +281,8 @@ describe("updateCmsDocumentContentStep", () => {
   })
 
   it("answers a permanent failure holding the calls made when a later call fails", async () => {
-    const service = createTestModuleService()
-    service.updateTestCardGrids.mockRejectedValueOnce(new Error("Lost"))
+    const contentService = createTestModuleService()
+    contentService.updateTestCardGrids.mockRejectedValueOnce(new Error("Lost"))
     const { invoke } = getInvokeAndCompensate()
 
     const error = await catchFailure(
@@ -292,29 +292,29 @@ describe("updateCmsDocumentContentStep", () => {
           update: [...UPDATE, CARD_GRID_UPDATE],
           stored: STORED,
         },
-        { container: buildContainer(service) }
+        { container: buildContainer(contentService) }
       )
     )
 
     expect(error.message).toBe("Lost")
     expect(error.getStepResponse().output).toEqual([
       {
-        key: "TestPost",
+        serviceKey: "TestPost",
         rows: [{ id: "tpost_1", notes: "Simmer", mostra_updated_by: "user_1" }],
       },
     ])
   })
 
   it("throws a first call's error as it is", async () => {
-    const service = createTestModuleService()
+    const contentService = createTestModuleService()
     const failure = new Error("Lost")
-    service.updateTestPosts.mockRejectedValueOnce(failure)
+    contentService.updateTestPosts.mockRejectedValueOnce(failure)
     const { invoke } = getInvokeAndCompensate()
 
     await expect(
       invoke(
         { collection: "post", update: UPDATE, stored: STORED },
-        { container: buildContainer(service) }
+        { container: buildContainer(contentService) }
       )
     ).rejects.toBe(failure)
   })

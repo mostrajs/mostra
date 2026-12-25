@@ -1,5 +1,5 @@
 import { formatWordList } from "../../../shared/message/format-word-list"
-import { buildConfigError, type FieldConfig } from "../../config"
+import { buildConfigError, type FieldConfig, FieldType } from "../../config"
 import type { ModelColumn } from "../../model"
 import { FIELD_TYPES } from "../constants/field-types"
 import { TRANSLATABLE_FIELD_TYPES } from "../constants/translatable-field-types"
@@ -17,7 +17,7 @@ import { validateOptionsHook } from "../options/validate-options-hook"
  *
  * @param column - The field's column.
  * @param name - The field's name.
- * @param override - The field's config.
+ * @param fieldConfig - The field's config.
  * @param managedColumns - The columns the plugin and Medusa manage on this model.
  * @param path - Where the config sits, for error messages.
  * @throws When the field does not fit its column.
@@ -25,7 +25,7 @@ import { validateOptionsHook } from "../options/validate-options-hook"
 export const validateFieldColumn = (
   column: ModelColumn,
   name: string,
-  override: FieldConfig,
+  fieldConfig: FieldConfig,
   managedColumns: string[],
   path: string
 ): void => {
@@ -35,57 +35,63 @@ export const validateFieldColumn = (
     )
   }
 
-  if (!override.label) {
+  if (!fieldConfig.label) {
     throw buildConfigError(`${path}: field "${name}" needs a label`)
   }
 
-  const fieldType = FIELD_TYPES[override.type]
+  const typeRule = FIELD_TYPES[fieldConfig.type]
 
-  if (!fieldType) {
+  if (!typeRule) {
     throw buildConfigError(
-      `${path}: field "${name}" has the type "${override.type}", which is not a field type`
+      `${path}: field "${name}" has the type "${fieldConfig.type}", which is not a field type`
     )
   }
 
-  if (!fieldType.dataTypes.includes(column.dataType)) {
+  if (!typeRule.dataTypes.includes(column.dataType)) {
     throw buildConfigError(
-      `${path}: field "${name}" of type "${override.type}" cannot sit on a ${column.dataType} column`
+      `${path}: field "${name}" of type "${fieldConfig.type}" cannot sit on a ${column.dataType} column`
     )
   }
 
   // The types refuse it; a config written in JavaScript can still give it.
-  if ("required" in override) {
+  if ("required" in fieldConfig) {
     throw buildConfigError(
       `${path}: field "${name}" takes no "required": its "serverValidation" or "serverPublishValidation" says whether it must be filled`
     )
   }
 
-  if (override.type === "select" || override.type === "combobox") {
-    validateFieldOptions(column, override, name, path)
+  if (
+    fieldConfig.type === FieldType.SELECT ||
+    fieldConfig.type === FieldType.COMBOBOX
+  ) {
+    validateFieldOptions(column, fieldConfig, name, path)
   }
 
-  if (override.type === "combobox") {
-    validateMultipleValues(column, override, name, path, {
+  if (fieldConfig.type === FieldType.COMBOBOX) {
+    validateMultipleValues(column, fieldConfig, name, path, {
       one: "value",
       several: "values",
-      oneOn: "a text or an enum column",
+      singleValueColumn: "a text or an enum column",
     })
   }
 
-  if (override.type === "media") {
-    validateMediaField(column, override, name, path)
+  if (fieldConfig.type === FieldType.MEDIA) {
+    validateMediaField(column, fieldConfig, name, path)
   }
 
-  if (override.type === "relationship" && override.options !== undefined) {
+  if (
+    fieldConfig.type === FieldType.RELATIONSHIP &&
+    fieldConfig.options !== undefined
+  ) {
     validateOptionsHook(
       column,
-      override.options,
-      { name, type: "relationship" },
+      fieldConfig.options,
+      { name, type: FieldType.RELATIONSHIP },
       path
     )
   }
 
-  if (override.type === "richtext" && column.searchable) {
+  if (fieldConfig.type === FieldType.RICHTEXT && column.searchable) {
     throw buildConfigError(
       `${path}: richtext "${name}" cannot sit on a searchable column, as a search would match the JSON of its document`
     )
@@ -93,12 +99,12 @@ export const validateFieldColumn = (
 
   if (
     column.translatable &&
-    !TRANSLATABLE_FIELD_TYPES.includes(override.type)
+    !TRANSLATABLE_FIELD_TYPES.includes(fieldConfig.type)
   ) {
     const translatableTypes = formatWordList(TRANSLATABLE_FIELD_TYPES, "or")
 
     throw buildConfigError(
-      `${path}: field "${name}" of type "${override.type}" cannot be stored in a translatable column. Only a ${translatableTypes} field can be translated`
+      `${path}: field "${name}" of type "${fieldConfig.type}" cannot be stored in a translatable column. Only a ${translatableTypes} field can be translated`
     )
   }
 }

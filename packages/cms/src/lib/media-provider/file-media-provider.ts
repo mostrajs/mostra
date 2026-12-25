@@ -4,7 +4,7 @@ import { isMimeTypeList } from "./utils/is-mime-type-list"
 import { isPublicUrl } from "./utils/is-public-url"
 import { formatPublicUrl, type PublicUrl } from "./utils/format-public-url"
 import { AbstractMediaProvider } from "./admin-shared/abstract-media-provider"
-import { MediaStore } from "../../shared/media/constants/media-store"
+import { MediaReference } from "../../shared/media/constants/media-reference"
 import type { Media, MediaUpload } from "./admin-shared/types/media"
 import { DEFAULT_MAX_FILE_SIZE } from "./constants/file-size"
 
@@ -33,7 +33,7 @@ export type FileMediaProviderOptions = {
  */
 export class FileMediaProvider extends AbstractMediaProvider<FileMediaProviderOptions> {
   static identifier = "file"
-  static stores: MediaStore[] = [MediaStore.ID]
+  static stores: MediaReference[] = [MediaReference.ID]
 
   /**
    * Checks that `maxFileSize`, when given, is a positive number, `mimeTypes` a list of MIME types, and
@@ -92,14 +92,14 @@ export class FileMediaProvider extends AbstractMediaProvider<FileMediaProviderOp
    *
    * Takes no `by`: the registry refuses a field that stores URLs with this provider.
    *
-   * @param values - The file keys media fields hold.
+   * @param keys - The file keys media fields hold.
    * @returns The files found.
    */
-  async retrieve(values: string[]): Promise<Media[]> {
+  async retrieve(keys: string[]): Promise<Media[]> {
     const { publicUrl } = this.options
 
     if (publicUrl) {
-      return values.map((key) => ({
+      return keys.map((key) => ({
         id: key,
         url: formatPublicUrl(publicUrl, key),
       }))
@@ -108,9 +108,9 @@ export class FileMediaProvider extends AbstractMediaProvider<FileMediaProviderOp
     const fileModule = this.container.resolve<IFileModuleService>(Modules.FILE)
 
     const files = await Promise.all(
-      values.map(async (value) => {
+      keys.map(async (key) => {
         try {
-          const { id, url } = await fileModule.retrieveFile(value)
+          const { id, url } = await fileModule.retrieveFile(key)
           return { id, url }
         } catch (error) {
           // Told by Medusa's flag, as an error from another copy of its utils is no instance of this class.

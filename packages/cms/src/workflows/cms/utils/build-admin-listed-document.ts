@@ -34,16 +34,16 @@ export const buildAdminListedDocument = (
   latestVersions: CmsVersionRecord[],
   publishedVersions: CmsVersionRecord[]
 ): AdminListedDocument => {
-  const latest = findDocumentVersion(latestVersions, document.id)
-  const published = findDocumentVersion(publishedVersions, document.id)
-  const hasChanges = hasUnpublishedChanges(document, latest)
-  const publishedVersion = isPublishedRow(document)
-    ? (published?.version ?? null)
+  const latestVersion = findDocumentVersion(latestVersions, document.id)
+  const publishedVersion = findDocumentVersion(publishedVersions, document.id)
+  const hasChanges = hasUnpublishedChanges(document, latestVersion)
+  const publishedNumber = isPublishedRow(document)
+    ? (publishedVersion?.version ?? null)
     : null
 
   return {
     ...document,
     mostra_has_unpublished_changes: hasChanges,
-    mostra_published_version: publishedVersion,
+    mostra_published_version: publishedNumber,
   }
 }

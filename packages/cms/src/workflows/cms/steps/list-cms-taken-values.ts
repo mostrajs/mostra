@@ -1,6 +1,9 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { addFieldDefaults } from "../../../lib/field"
-import { formatGeneratedMethodName } from "../../../lib/model"
+import { buildValuesWithDefaults } from "../../../lib/field"
+import {
+  formatGeneratedMethodName,
+  GeneratedMethodVerb,
+} from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { RegistryCollection } from "../../../lib/collection"
@@ -8,6 +11,7 @@ import type { TakenValues } from "../types/taken-values"
 import { buildSlug } from "../utils/build-slug"
 import { isFilledText } from "../utils/is-filled-text"
 import { formatSuffixedPattern } from "../utils/suffixed-value"
+import { FieldType } from "../../../lib/config"
 
 export type ListCmsTakenValuesInput = {
   /** The collection's slug. */
@@ -18,7 +22,7 @@ export type ListCmsTakenValuesInput = {
   id?: string
 }
 
-type List = (
+type GeneratedListMethod = (
   filters: Record<string, unknown>,
   config: { select: string[] }
 ) => Promise<Record<string, unknown>[]>
@@ -45,7 +49,7 @@ const findWantedValue = (
 
   const field = collection.fields.find(({ name }) => name === column)
 
-  if (field?.kind !== "slug") {
+  if (field?.kind !== FieldType.SLUG) {
     return undefined
   }
 
@@ -79,13 +83,15 @@ const listTextValues = (
 export const listCmsTakenValuesStep = createStep(
   "list-cms-taken-values",
   async (input: ListCmsTakenValuesInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
     // The slug of a new document is built once its defaults are added, a source with one included.
     const document = input.id
       ? input.document
-      : addFieldDefaults(collection.fields, input.document)
-    const conditions = collection.unique.flatMap((column) => {
+      : buildValuesWithDefaults(collection.fields, input.document)
+    const conditions = collection.uniqueColumns.flatMap((column) => {
       const wanted = findWantedValue(collection, column, document)
 
       return wanted
@@ -100,22 +106,24 @@ export const listCmsTakenValuesStep = createStep(
       return new StepResponse<TakenValues>({})
     }
 
-    const service = container.resolve<Record<string, List>>(registry.module)
+    const contentService = container.resolve<
+      Record<string, GeneratedListMethod>
+    >(registry.module)
     const filters: Record<string, unknown> = { $or: conditions }
 
     if (input.id) {
       filters.id = { $ne: input.id }
     }
 
-    const rows = await service[
-      formatGeneratedMethodName("list", collection.key)
+    const rows = await contentService[
+      formatGeneratedMethodName(GeneratedMethodVerb.LIST, collection.key)
     ](filters, {
-      select: collection.unique,
+      select: collection.uniqueColumns,
     })
 
     const taken: TakenValues = {}
 
-    for (const column of collection.unique) {
+    for (const column of collection.uniqueColumns) {
       taken[column] = listTextValues(rows, column)
     }
 

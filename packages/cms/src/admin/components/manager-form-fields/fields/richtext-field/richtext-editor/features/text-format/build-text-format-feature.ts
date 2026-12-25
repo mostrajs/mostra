@@ -1,6 +1,9 @@
 import { createElement } from "react"
 import type { EditorItemProps } from "../../types/editor-item"
-import type { TextFormat, TextFormatKey } from "../../types/text-format"
+import type {
+  TextFormatButtonSpec,
+  TextFormatKey,
+} from "../../types/text-format"
 import type { EditorFeature } from "../types/editor-feature"
 import { TextFormatButton } from "./text-format-button"
 
@@ -15,25 +18,25 @@ type TextFormatFeatureParts<TKey extends TextFormatKey> = Omit<
  * field has the feature or the selection has the format, so a stored format can be removed, and the
  * parts it brings beside it.
  *
- * @param format - The feature's key, and how its button shows the format.
+ * @param formatButton - The feature's key, and how its button shows the format.
  * @param parts - Its theme, styles and Markdown.
  * @returns The entry.
  */
 export const buildTextFormatFeature = <TKey extends TextFormatKey>(
-  format: TextFormat & { key: TKey },
+  formatButton: TextFormatButtonSpec & { key: TKey },
   parts: TextFormatFeatureParts<TKey> = {}
 ): EditorFeature<TKey> => ({
-  key: format.key,
+  key: formatButton.key,
   ...parts,
   items: [
     {
-      key: format.key,
+      key: formatButton.key,
       placement: "toolbar",
       group: "format",
-      isInSelection: (selection) => selection.formats[format.key],
+      isInSelection: (selection) => selection.formats[formatButton.key],
       // The item's component, bound to its format.
       Component: (props: EditorItemProps) =>
-        createElement(TextFormatButton, { ...props, format }),
+        createElement(TextFormatButton, { ...props, formatButton }),
     },
   ],
 })

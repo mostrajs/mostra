@@ -5,6 +5,7 @@ import {
   type ValidateCmsSingletonInput,
   validateCmsSingletonStep,
 } from "../validate-cms-singleton"
+import { SingletonOperation } from "../../constants/singleton-operation"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -40,8 +41,8 @@ const runStep = async (input: ValidateCmsSingletonInput) => {
 
 describe("validateCmsSingletonStep", () => {
   it.each([
-    ["a create", { operation: "create", count: 3 }],
-    ["a delete", { operation: "delete" }],
+    ["a create", { operation: SingletonOperation.CREATE, count: 3 }],
+    ["a delete", { operation: SingletonOperation.DELETE }],
   ] as const)("passes %s in a list collection", async (_name, operation) => {
     await expect(
       runStep({ collection: "post_tag", ...operation })
@@ -50,13 +51,21 @@ describe("validateCmsSingletonStep", () => {
 
   it("passes the first create in a singleton", async () => {
     await expect(
-      runStep({ collection: "site_settings", operation: "create", count: 0 })
+      runStep({
+        collection: "site_settings",
+        operation: SingletonOperation.CREATE,
+        count: 0,
+      })
     ).resolves.toMatchObject({ output: undefined })
   })
 
   it("refuses a create in a singleton that holds its document", async () => {
     await expect(
-      runStep({ collection: "site_settings", operation: "create", count: 1 })
+      runStep({
+        collection: "site_settings",
+        operation: SingletonOperation.CREATE,
+        count: 1,
+      })
     ).rejects.toMatchObject({
       type: "not_allowed",
       message:
@@ -66,7 +75,10 @@ describe("validateCmsSingletonStep", () => {
 
   it("refuses a delete in a singleton", async () => {
     await expect(
-      runStep({ collection: "site_settings", operation: "delete" })
+      runStep({
+        collection: "site_settings",
+        operation: SingletonOperation.DELETE,
+      })
     ).rejects.toMatchObject({
       type: "not_allowed",
       message:

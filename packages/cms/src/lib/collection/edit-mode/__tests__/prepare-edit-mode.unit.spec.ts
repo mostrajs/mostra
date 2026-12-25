@@ -1,5 +1,5 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
-import type { EditMode } from "../../../config/admin-shared/types/edit-mode"
+import { EditMode } from "../../../config/admin-shared/constants/edit-mode"
 import { prepareEditMode } from "../prepare-edit-mode"
 
 const PATH = 'collection "page"'
@@ -25,13 +25,19 @@ const buildConfig = (edit?: EditMode | null, singleton?: true) => {
 
 describe("prepareEditMode", () => {
   it("fills in a page for a list and a drawer for a singleton", () => {
-    expect(prepareEditMode(buildConfig(), PATH)).toBe("page")
-    expect(prepareEditMode(buildConfig(undefined, true), PATH)).toBe("drawer")
+    expect(prepareEditMode(buildConfig(), PATH)).toBe(EditMode.PAGE)
+    expect(prepareEditMode(buildConfig(undefined, true), PATH)).toBe(
+      EditMode.DRAWER
+    )
   })
 
   it("keeps the mode the config gives", () => {
-    expect(prepareEditMode(buildConfig("drawer"), PATH)).toBe("drawer")
-    expect(prepareEditMode(buildConfig("page", true), PATH)).toBe("page")
+    expect(prepareEditMode(buildConfig(EditMode.DRAWER), PATH)).toBe(
+      EditMode.DRAWER
+    )
+    expect(prepareEditMode(buildConfig(EditMode.PAGE, true), PATH)).toBe(
+      EditMode.PAGE
+    )
   })
 
   it("refuses null in place of filling in the default", () => {

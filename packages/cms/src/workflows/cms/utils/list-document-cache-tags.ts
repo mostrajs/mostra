@@ -1,5 +1,5 @@
 import { TRANSLATION_LIST_CACHE_TAG } from "@medusajs/framework/utils"
-import { buildCollectionCacheTag } from "../../../lib/cache"
+import { formatCollectionCacheTag } from "../../../lib/cache"
 import type { RegistryCollection } from "../../../lib/collection"
 
 /**
@@ -15,7 +15,7 @@ export const listDocumentCacheTags = (
   collection: Pick<RegistryCollection, "key">,
   locale: string | undefined
 ): string[] => {
-  const collectionTag = buildCollectionCacheTag(collection)
+  const collectionTag = formatCollectionCacheTag(collection)
 
   return locale ? [collectionTag, TRANSLATION_LIST_CACHE_TAG] : [collectionTag]
 }

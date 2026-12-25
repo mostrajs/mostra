@@ -3,7 +3,7 @@ import { buildPreparedContent } from "../build-prepared-content"
 describe("buildPreparedContent", () => {
   it("puts each area beside the values, without the authorship", () => {
     const prepared = {
-      values: { title: "Soup", notes: null },
+      field_values: { title: "Soup", notes: null },
       areas: { content: [{ mostra_block_type: "text", text: "Simmer" }] },
       mostra_updated_by: "user_1",
     }
@@ -17,7 +17,7 @@ describe("buildPreparedContent", () => {
 
   it("is the values alone when the body holds no area", () => {
     expect(
-      buildPreparedContent({ values: { title: "Soup" }, areas: {} })
+      buildPreparedContent({ field_values: { title: "Soup" }, areas: {} })
     ).toEqual({ title: "Soup" })
   })
 })

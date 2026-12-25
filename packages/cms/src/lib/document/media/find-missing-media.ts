@@ -1,7 +1,7 @@
 import { findMediaRecord } from "./utils/find-media-record"
 import { listMediaSlots } from "./list-media-slots"
 import type { DocumentError } from "../admin-shared/types/document-errors"
-import type { MediaRead } from "../types/media-read"
+import type { DocumentRead } from "../types/document-read"
 
 /**
  * Finds each media value of a document that the provider found no record for, at its field's path.
@@ -12,7 +12,7 @@ import type { MediaRead } from "../types/media-read"
  */
 export const findMissingMedia = (
   document: Record<string, unknown>,
-  { placement, records }: MediaRead
+  { placement, records }: DocumentRead
 ): DocumentError[] =>
   listMediaSlots(document, placement).flatMap(({ field, path, values }) => {
     const missing = values.find(

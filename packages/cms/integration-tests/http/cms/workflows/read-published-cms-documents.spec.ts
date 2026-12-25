@@ -6,7 +6,7 @@ import {
 } from "@medusajs/framework/utils"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import type { Knex } from "knex"
-import { buildCollectionCacheTag } from "../../../../src/lib/cache/build-collection-cache-tag"
+import { formatCollectionCacheTag } from "../../../../src/lib/cache/format-collection-cache-tag"
 import { CMS_MODULE } from "../../../../src/modules/cms"
 import type CmsModuleService from "../../../../src/modules/cms/service"
 import { getPublishedCmsDocumentWorkflow } from "../../../../src/workflows/cms/workflows/get-published-cms-document"
@@ -38,7 +38,7 @@ medusaIntegrationTestRunner({
       // The database is emptied between tests without events, so the cache is cleared by hand.
       await caching.clear({
         tags: [
-          buildCollectionCacheTag({ key: "TestPost" }),
+          formatCollectionCacheTag({ key: "TestPost" }),
           TRANSLATION_LIST_CACHE_TAG,
         ],
       })
@@ -322,15 +322,15 @@ medusaIntegrationTestRunner({
     describe("the collection's cache tag", () => {
       it("is the list tag Medusa computes for the collection's documents", async () => {
         const post = await publishPost("Bean stew")
-        const cms = getContainer().resolve<CmsModuleService>(CMS_MODULE)
-        const { collection } = await cms.getCollection("post")
+        const cmsService = getContainer().resolve<CmsModuleService>(CMS_MODULE)
+        const { collection } = await cmsService.getCollection("post")
 
         const tags = await caching.computeTags(
           { id: post.id },
           { operation: "updated" }
         )
 
-        expect(tags).toContain(buildCollectionCacheTag(collection))
+        expect(tags).toContain(formatCollectionCacheTag(collection))
       })
     })
   },

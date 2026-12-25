@@ -10,8 +10,8 @@ import type { RegistryRoute } from "../../../lib/registry"
 export const listCmsRoutesStep = createStep(
   "list-cms-routes",
   async (_input: void, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { routes } = await cms.getRegistry()
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { routes } = await cmsService.getRegistry()
 
     return new StepResponse<RegistryRoute[]>(routes)
   }

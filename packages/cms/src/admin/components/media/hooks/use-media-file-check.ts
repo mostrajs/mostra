@@ -1,8 +1,8 @@
 import { toast } from "@medusajs/ui"
 import { useManagerFormFieldsTranslation } from "../../manager-form-fields/hooks/use-manager-form-fields-translation"
-import { checkUploadFile } from "../utils/check-upload-file"
+import { validateUploadFile } from "../utils/validate-upload-file"
 import { formatFileSize } from "../utils/format-file-size"
-import { mimeTypesLabel } from "../utils/mime-type-label"
+import { formatMimeTypeLabels } from "../utils/format-mime-type-label"
 
 /**
  * Checks the files chosen in a media field against its types and the source's limit, and explains a
@@ -31,7 +31,7 @@ export const useMediaFileCheck = (
       return
     }
 
-    const check = checkUploadFile(file, accept, maxFileSize)
+    const check = validateUploadFile(file, accept, maxFileSize)
 
     if (check.accepted) {
       onAccepted(file)
@@ -41,7 +41,7 @@ export const useMediaFileCheck = (
     toast.error(
       check.reason === "type"
         ? t("media.picker.wrongType", {
-            formats: mimeTypesLabel(accept),
+            formats: formatMimeTypeLabels(accept),
           })
         : t("media.picker.tooLarge", {
             max: formatFileSize(maxFileSize),

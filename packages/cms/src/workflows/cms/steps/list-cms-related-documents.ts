@@ -1,9 +1,13 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryField } from "../../../lib/field"
-import { formatGeneratedMethodName } from "../../../lib/model"
+import {
+  formatGeneratedMethodName,
+  GeneratedMethodVerb,
+} from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import { listHeldIds, type RelatedDocuments } from "../../../lib/document"
+import { listHeldIds, type LiveRelatedIds } from "../../../lib/document"
+import { FieldType } from "../../../lib/config"
 
 export type ListCmsRelatedDocumentsInput = {
   /** The collection's slug. */
@@ -12,7 +16,7 @@ export type ListCmsRelatedDocumentsInput = {
   document: Record<string, unknown>
 }
 
-type List = (
+type GeneratedListMethod = (
   filters: Record<string, unknown>,
   config: { select: string[] }
 ) => Promise<{ id: string }[]>
@@ -33,7 +37,7 @@ const listHeldRelations = (
   document: Record<string, unknown>
 ): HeldRelation[] =>
   fields
-    .filter(({ kind }) => kind === "relationship")
+    .filter(({ kind }) => kind === FieldType.RELATIONSHIP)
     .flatMap(({ name, relationTo }) =>
       listHeldIds(document[name]).map((id) => ({
         field: name,
@@ -55,22 +59,25 @@ const listTargetIds = (relations: HeldRelation[], target: string): string[] =>
 /**
  * Reads which of the ids the relations hold for one target collection are its live documents.
  *
- * @param cms - The CMS module's service.
- * @param service - The host's module service, with the collections' generated list methods.
+ * @param cmsService - The CMS module's service.
+ * @param contentService - The service of the content module, which holds every registered model.
  * @param relations - The relations the document holds.
  * @param target - The target collection's slug.
  * @returns The live ids.
  */
 const listLiveTargetIds = async (
-  cms: CmsModuleService,
-  service: Record<string, List>,
+  cmsService: CmsModuleService,
+  contentService: Record<string, GeneratedListMethod>,
   relations: HeldRelation[],
   target: string
 ): Promise<string[]> => {
-  const { collection } = await cms.getCollection(target)
+  const { collection } = await cmsService.getCollection(target)
   const ids = listTargetIds(relations, target)
-  const methodName = formatGeneratedMethodName("list", collection.key)
-  const rows = await service[methodName]({ id: ids }, { select: ["id"] })
+  const methodName = formatGeneratedMethodName(
+    GeneratedMethodVerb.LIST,
+    collection.key
+  )
+  const rows = await contentService[methodName]({ id: ids }, { select: ["id"] })
 
   return rows.map(({ id }) => id)
 }
@@ -82,21 +89,21 @@ const listLiveTargetIds = async (
  * @param liveIds - The live ids of each target collection, by its slug.
  * @returns The live ids by field, a field with none included.
  */
-const buildRelatedDocuments = (
+const buildLiveRelatedIds = (
   relations: HeldRelation[],
   liveIds: Record<string, string[]>
-): RelatedDocuments => {
-  const related: RelatedDocuments = {}
+): LiveRelatedIds => {
+  const liveRelatedIds: LiveRelatedIds = {}
 
   for (const { field, target, id } of relations) {
-    related[field] ??= []
+    liveRelatedIds[field] ??= []
 
     if (liveIds[target].includes(id)) {
-      related[field].push(id)
+      liveRelatedIds[field].push(id)
     }
   }
 
-  return related
+  return liveRelatedIds
 }
 
 /**
@@ -107,21 +114,25 @@ const buildRelatedDocuments = (
 export const listCmsRelatedDocumentsStep = createStep(
   "list-cms-related-documents",
   async (input: ListCmsRelatedDocumentsInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
     const relations = listHeldRelations(collection.fields, input.document)
     const targets = [...new Set(relations.map(({ target }) => target))]
-    const service = container.resolve<Record<string, List>>(registry.module)
+    const contentService = container.resolve<
+      Record<string, GeneratedListMethod>
+    >(registry.module)
     const targetIds = await Promise.all(
       targets.map((target) =>
-        listLiveTargetIds(cms, service, relations, target)
+        listLiveTargetIds(cmsService, contentService, relations, target)
       )
     )
     const liveIds = Object.fromEntries(
       targets.map((target, index) => [target, targetIds[index]])
     )
-    const related = buildRelatedDocuments(relations, liveIds)
+    const liveRelatedIds = buildLiveRelatedIds(relations, liveIds)
 
-    return new StepResponse<RelatedDocuments>(related)
+    return new StepResponse<LiveRelatedIds>(liveRelatedIds)
   }
 )

@@ -9,6 +9,7 @@ import { formatFreeValue } from "../utils/format-free-value"
 import type { TakenValues } from "../types/taken-values"
 import type { PreparedDocument } from "../types/prepared-document"
 import { isFilledText } from "../utils/is-filled-text"
+import { FieldType } from "../../../lib/config"
 
 export type PrepareCmsDocumentInputInput = {
   /** The collection's slug. */
@@ -17,7 +18,7 @@ export type PrepareCmsDocumentInputInput = {
   actor_id: string
   /** The submitted values. */
   document: Record<string, unknown>
-  taken: TakenValues
+  taken_values: TakenValues
   /** The document as stored, when an existing one is edited. */
   stored?: Record<string, unknown>
 }
@@ -32,21 +33,21 @@ export type PrepareCmsDocumentInputOutput = PreparedDocument & {
  * stored.
  *
  * @param field - The field.
- * @param values - The values the body holds.
+ * @param fieldValues - The values the body holds.
  * @param stored - The document as stored, or nothing for a new one.
  * @returns Whether it is a slug to fill.
  */
 const isSlugToFill = (
   { name, kind }: RegistryField,
-  values: Record<string, unknown>,
+  fieldValues: Record<string, unknown>,
   stored: Record<string, unknown> | undefined
 ): boolean => {
-  if (kind !== "slug") {
+  if (kind !== FieldType.SLUG) {
     return false
   }
 
-  if (name in values) {
-    return !isFilledText(values[name])
+  if (name in fieldValues) {
+    return !isFilledText(fieldValues[name])
   }
 
   return !stored?.[name]
@@ -58,28 +59,31 @@ const isSlugToFill = (
  * `formatFreeValue` and stays empty when the source gives none.
  *
  * @param collection - The document's collection.
- * @param values - The document's values, which it fills.
+ * @param fieldValues - The document's values, which it fills.
  * @param stored - The document as stored, or nothing for a new one.
- * @param taken - The unique values live documents hold.
+ * @param takenValues - The unique values live documents hold.
  * @returns The names of the slugs it filled.
  */
-const fillSlugs = (
+const addFreeSlugs = (
   collection: RegistryCollection,
-  values: Record<string, unknown>,
+  fieldValues: Record<string, unknown>,
   stored: Record<string, unknown> | undefined,
-  taken: TakenValues
+  takenValues: TakenValues
 ): string[] => {
   const filledSlugs: string[] = []
 
   for (const field of collection.fields) {
-    if (!isSlugToFill(field, values, stored)) {
+    if (!isSlugToFill(field, fieldValues, stored)) {
       continue
     }
 
-    const slug = buildSlug(collection, field, { ...stored, ...values })
+    const slug = buildSlug(collection, field, { ...stored, ...fieldValues })
 
     if (slug) {
-      values[field.name] = formatFreeValue(slug, taken[field.name] ?? [])
+      fieldValues[field.name] = formatFreeValue(
+        slug,
+        takenValues[field.name] ?? []
+      )
       filledSlugs.push(field.name)
     }
   }
@@ -94,7 +98,7 @@ const fillSlugs = (
  *    `null`. So does each new block, in a stored document too. An edit adds nothing to the fields it
  *    leaves out, and a value that is sent stays, `null` included.
  * 2. The areas the body holds are kept apart from the values, as they are written to their own rows.
- * 3. `fillSlugs` fills the empty slugs, and their names are returned as `filled_slugs`. The validation
+ * 3. `addFreeSlugs` fills the empty slugs, and their names are returned as `filled_slugs`. The validation
  *    after this step checks a built slug against the slug format too.
  * 4. Authorship comes from the actor and is kept apart from the values, which hold only what the editor
  *    may write. A new document gets `mostra_created_by` and `mostra_updated_by`, an edit
@@ -103,28 +107,38 @@ const fillSlugs = (
 export const prepareCmsDocumentInputStep = createStep(
   "prepare-cms-document-input",
   async (input: PrepareCmsDocumentInputInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
     const document = addDefaultValues(
       registry,
       collection,
       input.document,
       input.stored
     )
-    const { values, areas } = splitDocumentAreas(collection, document)
-    const filledSlugs = fillSlugs(collection, values, input.stored, input.taken)
+    const { ownValues: fieldValues, areas } = splitDocumentAreas(
+      collection,
+      document
+    )
+    const filledSlugs = addFreeSlugs(
+      collection,
+      fieldValues,
+      input.stored,
+      input.taken_values
+    )
 
-    const output: PrepareCmsDocumentInputOutput = {
-      values,
+    const preparedDocument: PrepareCmsDocumentInputOutput = {
+      field_values: fieldValues,
       areas,
       filled_slugs: filledSlugs,
       mostra_updated_by: input.actor_id,
     }
 
     if (!input.stored) {
-      output.mostra_created_by = input.actor_id
+      preparedDocument.mostra_created_by = input.actor_id
     }
 
-    return new StepResponse<PrepareCmsDocumentInputOutput>(output)
+    return new StepResponse<PrepareCmsDocumentInputOutput>(preparedDocument)
   }
 )

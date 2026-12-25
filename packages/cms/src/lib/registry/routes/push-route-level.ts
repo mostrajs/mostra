@@ -23,14 +23,14 @@ export const pushRouteLevel = (
   validateRouteList(routes, where)
 
   for (const route of routes as Route[]) {
-    const entry = {
+    const placedRoute = {
       route,
       parent,
       entries: validateRoute(route, where, walk),
     }
 
-    walk.placed.push(entry)
-    walk.bySlug[route.slug] = entry
+    walk.placedRoutes.push(placedRoute)
+    walk.bySlug[route.slug] = placedRoute
 
     if (route.children !== undefined) {
       pushRouteLevel(route.children, route.slug, walk)

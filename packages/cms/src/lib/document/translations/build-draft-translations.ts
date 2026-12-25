@@ -14,8 +14,8 @@ export const buildDraftTranslations = (
 ): DocumentTranslations => {
   const draft = { ...start }
 
-  for (const [rowId, values] of Object.entries(submitted)) {
-    draft[rowId] = { ...start[rowId], ...values }
+  for (const [rowId, translatedValues] of Object.entries(submitted)) {
+    draft[rowId] = { ...start[rowId], ...translatedValues }
   }
 
   return draft

@@ -25,9 +25,9 @@ export type BlocksFieldProps<TValues extends FieldValues> = {
   /** The types an item may have, in the order **Add block** offers them. */
   types: BlocksFieldType[]
   /** The label of an item's type the list does not offer; the type's value when left out. */
-  labelOf?: (slug: string) => string
+  formatMissingLabel?: (slug: string) => string
   /** The values a new item of a type starts from, besides its `mostra_block_type`. */
-  newItem: (type: BlocksFieldType) => Record<string, unknown>
+  buildNewItem: (type: BlocksFieldType) => Record<string, unknown>
   /** What draws an open card's content. Keep it stable, as each card re-renders when it changes. */
   renderBlock: BlocksFieldRenderBlock
 }
@@ -38,12 +38,12 @@ export type BlocksFieldProps<TValues extends FieldValues> = {
  * @param slug - The type's value.
  * @returns The value.
  */
-const labelBySlug = (slug: string): string => slug
+const formatTypeLabel = (slug: string): string => slug
 
 /**
  * Edits a list of typed items in a form, as blocks: each item a `BlockCard` in order, which moves and
  * removes it, and **Add block**, which appends an item of a type the list offers with the values
- * `newItem` gives. With one type it adds that type at once; with more, it opens a menu of them.
+ * `buildNewItem` gives. With one type it adds that type at once; with more, it opens a menu of them.
  *
  * Each item holds its type under `mostra_block_type` and, once saved, its id under `id`. An error at the
  * list's path shows under the list, and one at an item's path in its card.
@@ -59,8 +59,8 @@ export const BlocksField = <TValues extends FieldValues>({
   name,
   label,
   types,
-  labelOf = labelBySlug,
-  newItem,
+  formatMissingLabel = formatTypeLabel,
+  buildNewItem,
   renderBlock,
 }: BlocksFieldProps<TValues>) => {
   const { t } = useManagerFormFieldsTranslation()
@@ -77,7 +77,7 @@ export const BlocksField = <TValues extends FieldValues>({
    */
   const addBlock = (type: BlocksFieldType) =>
     append(
-      { ...newItem(type), mostra_block_type: type.slug },
+      { ...buildNewItem(type), mostra_block_type: type.slug },
       { shouldFocus: false }
     )
 
@@ -102,9 +102,9 @@ export const BlocksField = <TValues extends FieldValues>({
             form={form}
             name={name}
             index={index}
-            count={fields.length}
+            blockCount={fields.length}
             types={types}
-            labelOf={labelOf}
+            formatMissingLabel={formatMissingLabel}
             renderBlock={renderBlock}
             onMove={move}
             onRemove={remove}

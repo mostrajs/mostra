@@ -71,11 +71,13 @@ export const validateCmsDocumentWorkflow = createWorkflow(
       id: input.id,
     }))
     const body = transform({ input }, ({ input }) => input.document)
-    const submitted = transform({ body }, ({ body }) => Object.keys(body))
+    const submittedFields = transform({ body }, ({ body }) => Object.keys(body))
 
-    const options = getCmsCollectionStep({ collection: request.collection })
-    const mode = transform({ options }, ({ options }) =>
-      prepareSaveMode(options.drafts)
+    const collectionFlags = getCmsCollectionStep({
+      collection: request.collection,
+    })
+    const mode = transform({ collectionFlags }, ({ collectionFlags }) =>
+      prepareSaveMode(collectionFlags.drafts)
     )
     const stored = when(
       "get-cms-edited-document",
@@ -87,10 +89,11 @@ export const validateCmsDocumentWorkflow = createWorkflow(
         id: request.id as string,
       })
     )
-    const latest = when(
+    const latestVersion = when(
       "get-cms-edited-version",
-      { request, options },
-      ({ request, options }) => request.id !== undefined && options.drafts
+      { request, collectionFlags },
+      ({ request, collectionFlags }) =>
+        request.id !== undefined && collectionFlags.drafts
     ).then(() =>
       findCmsLatestVersionStep({
         collection: request.collection,
@@ -101,29 +104,33 @@ export const validateCmsDocumentWorkflow = createWorkflow(
     )
 
     // The form edits the latest version over the row, so the check starts from it.
-    const base = transform(
-      { stored, latest },
-      ({ stored, latest }) =>
-        stored && buildEditedDocument(stored, latest?.snapshot)
+    const formDocument = transform(
+      { stored, latestVersion },
+      ({ stored, latestVersion }) =>
+        stored && buildEditedDocument(stored, latestVersion?.snapshot)
     )
     const listedTaken = when(
       "check-cms-taken-values",
-      { stored, options },
-      ({ stored, options }) => isSavedToRow(options.drafts, stored)
+      { stored, collectionFlags },
+      ({ stored, collectionFlags }) =>
+        isSavedToRow(collectionFlags.drafts, stored)
     ).then(() => {
       // An empty slug is built from the source the document will have, sent or stored.
-      const current = transform({ body, base }, ({ body, base }) => ({
-        ...base,
-        ...body,
-      }))
+      const editedDocument = transform(
+        { body, formDocument },
+        ({ body, formDocument }) => ({
+          ...formDocument,
+          ...body,
+        })
+      )
 
       return listCmsTakenValuesStep({
         collection: request.collection,
-        document: current,
+        document: editedDocument,
         id: request.id,
       })
     })
-    const taken = transform(
+    const takenValues = transform(
       { listedTaken },
       ({ listedTaken }): TakenValues => listedTaken ?? {}
     )
@@ -132,11 +139,11 @@ export const validateCmsDocumentWorkflow = createWorkflow(
       collection: request.collection,
       actor_id: request.actor_id,
       document: body,
-      taken,
-      stored: base,
+      taken_values: takenValues,
+      stored: formDocument,
     })
 
-    const [media, related] = parallelize(
+    const [mediaRead, related] = parallelize(
       listCmsDocumentMediaStep({
         collection: request.collection,
         documents: transform({ prepared }, ({ prepared }) => [
@@ -145,24 +152,27 @@ export const validateCmsDocumentWorkflow = createWorkflow(
       }),
       listCmsRelatedDocumentsStep({
         collection: request.collection,
-        document: prepared.values,
+        document: prepared.field_values,
       })
     )
 
-    const result = validateCmsDocumentStep({
+    const validation = validateCmsDocumentStep({
       collection: request.collection,
-      document: prepared.values,
+      document: prepared.field_values,
       areas: prepared.areas,
-      submitted,
+      submitted_fields: submittedFields,
       filled_slugs: prepared.filled_slugs,
-      taken,
-      stored: base,
+      taken_values: takenValues,
+      stored: formDocument,
       mode,
       report: true,
-      media,
+      media_read: mediaRead,
       related,
     })
-    const errors = transform({ result }, ({ result }) => result.errors)
+    const errors = transform(
+      { validation },
+      ({ validation }) => validation.errors
+    )
 
     return new WorkflowResponse(errors)
   }

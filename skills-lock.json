@@ -40,16 +40,16 @@
       "sourceType": "github"
     },
     "codee-medusa-backend-conventions": {
-      "commit": "ee94a068ca2244febbddb822619ed531d0d30b82",
-      "computedHash": "47365a3d05f2ba55331b6accd8127695f0612412474e131e5a185bb61b6f7686",
+      "commit": "fc9cf54d8af10bd130ccfc818c99b429cc1caa0d",
+      "computedHash": "d3bd0b5a9d4655250a40769d2848b141fc85f24e7219f0cac5df5e2e545ff125",
       "installMode": "copy",
       "skillPath": "frameworks/medusa/codee-medusa-backend-conventions/SKILL.md",
       "source": "codee-sh/codee-skills",
       "sourceType": "github"
     },
     "codee-medusa-plugin-delivery": {
-      "commit": "f2543a7d7c2410fbfc1b5447d4d66e6d4f1a5999",
-      "computedHash": "ac216f52e96d0bb5735e22bbfc451a9071214be53bf9d6ef1bdd93ccb8d6cb38",
+      "commit": "107f6f155b5477884c2929d275bf2e2dc31a27bd",
+      "computedHash": "31df20bb247537d2e44122c72c7a1e494b387efcf26a5a585d2208068495ae9f",
       "installMode": "copy",
       "skillPath": "frameworks/medusa/codee-medusa-plugin-delivery/SKILL.md",
       "source": "codee-sh/codee-skills",
@@ -120,16 +120,16 @@
       "sourceType": "github"
     },
     "codee-skill-creator": {
-      "commit": "f2543a7d7c2410fbfc1b5447d4d66e6d4f1a5999",
-      "computedHash": "9e8880417bb9bae4b8a3479cc6ad3e249ff6cf5e1da48ce5e456c86da523f1f3",
+      "commit": "107f6f155b5477884c2929d275bf2e2dc31a27bd",
+      "computedHash": "a226420f1ed767e6013afaebf1350eaf355e1fafd2deaa59e2d7dd358f26509f",
       "installMode": "copy",
       "skillPath": "general/codee-skill-creator/SKILL.md",
       "source": "codee-sh/codee-skills",
       "sourceType": "github"
     },
     "codee-spec-notes": {
-      "commit": "7f38fe6c4c3646da219153b88949ff3d879c64b3",
-      "computedHash": "fad931531202f4cdcd8af5b6816e985a41d244bf427fdb1e86535a5c61390552",
+      "commit": "107f6f155b5477884c2929d275bf2e2dc31a27bd",
+      "computedHash": "eb04d8014b7c81160f19ebcf883181990e6ca16c626f09e313535076243fe0e4",
       "installMode": "copy",
       "skillPath": "general/codee-spec-notes/SKILL.md",
       "source": "codee-sh/codee-skills",
@@ -159,8 +159,8 @@
       "sourceType": "github"
     },
     "codee-ts-code-conventions": {
-      "commit": "f2543a7d7c2410fbfc1b5447d4d66e6d4f1a5999",
-      "computedHash": "b047ae5e37a6bb148d5a331cc9f75dd31f88240a8c50416bbe74d73fa86b64d0",
+      "commit": "ec8ad25d8c83c36f0251fede243a96827edf9164",
+      "computedHash": "87038d6222d4075c80621e47633c51199e2d76620426755e8adcdeed045befed",
       "skillPath": "general/codee-ts-code-conventions/SKILL.md",
       "source": "codee-sh/codee-skills",
       "sourceType": "github"

@@ -5,7 +5,7 @@ import {
   buildStoreDocument,
   buildStoreSelection,
   listDocumentBlocks,
-  type MediaRead,
+  type DocumentRead,
 } from "../../../lib/document"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
 import { CMS_MODULE } from "../../../modules/cms"
@@ -19,7 +19,7 @@ export type PrepareCmsStoreDocumentsInput = {
   /** The published documents, as `get-cms-document` or `list-cms-documents` reads them. */
   documents: Record<string, unknown>[]
   /** Where the documents hold media, rich text and blocks, and the records `list-cms-document-media` found. */
-  media: MediaRead
+  media_read: DocumentRead
   /** The store route whose default fields apply when `fields` is left out: a list or one document. */
   route: keyof StoreQuery
   /** The fields Medusa resolved for the request; the route's defaults when left out. */
@@ -39,29 +39,33 @@ export const prepareCmsStoreDocumentsStep = createStep(
   "prepare-cms-store-documents",
   async (input: PrepareCmsStoreDocumentsInput, { container }) => {
     const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
     const { defaults = [] } = collection.storeQuery[input.route].config
     const fields = input.fields ?? defaults.map(String)
     const selection = buildStoreSelection(registry, collection, fields)
 
     for (const document of input.documents) {
       const disallowedBlocks = listDocumentBlocks(
-        input.media.placement,
+        input.media_read.placement,
         document
       ).filter(({ block }) => block.mostra_allowed === false)
 
       if (disallowedBlocks.length) {
-        const ids = disallowedBlocks.map(({ block }) => block.id).join(", ")
+        const disallowedBlockIdsText = disallowedBlocks
+          .map(({ block }) => block.id)
+          .join(", ")
 
         logger.warn(
-          `${LOG_PREFIX} Document "${document.id}" of "${input.collection}" holds blocks of types its areas no longer allow, left out of the store: ${ids}`
+          `${LOG_PREFIX} Document "${document.id}" of "${input.collection}" holds blocks of types its areas no longer allow, left out of the store: ${disallowedBlockIdsText}`
         )
       }
     }
 
     const storeDocuments = input.documents.map((document) => {
-      const readDocument = buildReadDocument(document, input.media)
+      const readDocument = buildReadDocument(document, input.media_read)
 
       return buildStoreDocument(readDocument, selection) as StoreDocument
     })

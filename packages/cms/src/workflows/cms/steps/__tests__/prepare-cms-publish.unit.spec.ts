@@ -87,7 +87,7 @@ describe("prepareCmsPublishStep", () => {
       delete: [],
       update: [
         {
-          key: "TestPost",
+          serviceKey: "TestPost",
           rows: [
             {
               id: "tpost_1",
@@ -183,7 +183,7 @@ describe("prepareCmsPublishStep", () => {
 
     expect(write.create).toEqual([
       {
-        key: "TestImageText",
+        serviceKey: "TestImageText",
         rows: [
           {
             id: expect.stringMatching(/^timgtx_/),
@@ -196,7 +196,7 @@ describe("prepareCmsPublishStep", () => {
     ])
     expect(write.update).toEqual([
       {
-        key: "TestPost",
+        serviceKey: "TestPost",
         rows: [
           {
             id: "tpost_1",
@@ -207,7 +207,7 @@ describe("prepareCmsPublishStep", () => {
         ],
       },
       {
-        key: "TestCardGrid",
+        serviceKey: "TestCardGrid",
         rows: [
           {
             id: "tcgrid_1",
@@ -218,6 +218,8 @@ describe("prepareCmsPublishStep", () => {
         ],
       },
     ])
-    expect(write.delete).toEqual([{ key: "TestCardGrid", ids: ["tcgrid_2"] }])
+    expect(write.delete).toEqual([
+      { serviceKey: "TestCardGrid", ids: ["tcgrid_2"] },
+    ])
   })
 })

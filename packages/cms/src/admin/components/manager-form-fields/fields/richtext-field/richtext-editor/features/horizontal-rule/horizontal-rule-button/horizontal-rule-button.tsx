@@ -5,13 +5,17 @@ import { useManagerFormFieldsTranslation } from "../../../../../../hooks/use-man
 import type { EditorItemProps } from "../../../types/editor-item"
 import { ToolbarButton } from "../../../toolbar-button"
 
+type HorizontalRuleButtonProps = EditorItemProps
+
 /**
  * The button that inserts a horizontal rule below the block the selection sits in, splitting a list
  * or a quote the selection sits in.
  *
  * @param props - What every editor item gets; it reads only `disabled`.
  */
-export const HorizontalRuleButton = ({ disabled }: EditorItemProps) => {
+export const HorizontalRuleButton = ({
+  disabled,
+}: HorizontalRuleButtonProps) => {
   const [editor] = useLexicalComposerContext()
   const { t } = useManagerFormFieldsTranslation()
 

@@ -3,6 +3,7 @@ import type { ClientCollection } from "../../../../../../lib/collection/admin-sh
 import type { LayoutSectionConfig } from "../../../../../../lib/config/admin-shared/types/layout"
 import { prepareRegistry } from "../../../../../../lib/registry/definition/prepare-registry"
 import { pickFormSections } from "../pick-form-sections"
+import { LayoutNodeType } from "../../../../../../shared/layout/constants/layout-node-type"
 
 /**
  * Prepares the test post as the Admin receives it.
@@ -74,15 +75,18 @@ describe("pickFormSections", () => {
         label: "Product",
         fields: [
           {
-            type: "tabs",
+            type: LayoutNodeType.TABS,
             tabs: [
               { label: "Basics", fields: ["title"] },
               {
                 label: "More",
                 fields: [
-                  { type: "row", fields: ["reading_time", "featured"] },
                   {
-                    type: "component",
+                    type: LayoutNodeType.ROW,
+                    fields: ["reading_time", "featured"],
+                  },
+                  {
+                    type: LayoutNodeType.COMPONENT,
                     component: "pair",
                     fields: { text: "notes", tags: "keywords" },
                   },

@@ -1,6 +1,8 @@
 import { Input } from "@medusajs/ui"
 import type { ManagerFormInputProps } from "../types/input-props"
 
+type NumberFieldProps = ManagerFormInputProps
+
 /**
  * The input of a `number` field, bound to the form's value. An emptied input clears the value rather
  * than turning it into 0.
@@ -10,10 +12,10 @@ import type { ManagerFormInputProps } from "../types/input-props"
 export const NumberField = ({
   config,
   field,
-  ...control
-}: ManagerFormInputProps) => (
+  ...controlAttributes
+}: NumberFieldProps) => (
   <Input
-    {...control}
+    {...controlAttributes}
     ref={field.ref}
     name={field.name}
     type="number"

@@ -1,9 +1,10 @@
 import type { Field } from "../../../../../../lib/field/admin-shared/types/field"
 import { pickFilledSlugs } from "../pick-filled-slugs"
+import { FieldType } from "../../../../../../lib/config/admin-shared/constants/field-type"
 
 const fields = [
-  { name: "title", kind: "text" },
-  { name: "slug", kind: "slug" },
+  { name: "title", kind: FieldType.TEXT },
+  { name: "slug", kind: FieldType.SLUG },
 ] as Field[]
 
 describe("pickFilledSlugs", () => {

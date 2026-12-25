@@ -98,23 +98,26 @@ export const createCmsDocumentVersionWorkflow = createWorkflow(
       )
     )
     // One of the two branches always runs, as a stream is the base or a language.
-    const prepared = transform(
+    const versionSnapshot = transform(
       { baseSnapshot, localeSnapshot },
       ({ baseSnapshot, localeSnapshot }) =>
         (baseSnapshot ?? localeSnapshot) as PrepareCmsVersionSnapshotOutput
     )
     const version = createCmsVersionStep(
       transform(
-        { record, prepared },
-        ({ record: { previous_draft_fields, ...fields }, prepared }) => ({
+        { record, versionSnapshot },
+        ({
+          record: { previous_draft_fields, ...fields },
+          versionSnapshot,
+        }) => ({
           ...fields,
-          snapshot: prepared.snapshot,
-          changed_fields: prepared.changed_fields,
+          snapshot: versionSnapshot.snapshot,
+          changed_fields: versionSnapshot.changed_fields,
           draft_fields: buildDraftFields({
             locale: fields.locale,
             status: fields.status,
-            previous: previous_draft_fields,
-            changed: prepared.changed_fields,
+            previousDraftFields: previous_draft_fields,
+            changedFields: versionSnapshot.changed_fields,
           }),
         })
       )
@@ -125,14 +128,17 @@ export const createCmsDocumentVersionWorkflow = createWorkflow(
       { version, limit },
       ({ version, limit }) => version.version > limit
     ).then(() => {
-      const all = listCmsVersionsStep({
+      const streamVersionPage = listCmsVersionsStep({
         collection: record.collection,
         document_id: record.document_id,
         locale: record.locale,
       })
-      const old = prepareCmsOldVersionsStep({ versions: all.versions, limit })
+      const oldVersionIds = prepareCmsOldVersionsStep({
+        versions: streamVersionPage.versions,
+        limit,
+      })
 
-      deleteCmsVersionsStep({ ids: old }).config({
+      deleteCmsVersionsStep({ ids: oldVersionIds }).config({
         name: "delete-cms-old-versions",
         continueOnPermanentFailure: true,
       })

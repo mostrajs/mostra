@@ -23,10 +23,10 @@ export type EditorFeatureContext<TKey extends RichTextFeatureKey> = {
   settings: RichTextSettings
 }
 
-/** What a feature's Lexical extensions read: its context, and the Markdown of the field's features. */
+/** What a feature's Lexical extensions read: its context, and the Markdown transformers of the field's features. */
 export type EditorFeatureExtensionContext<TKey extends RichTextFeatureKey> =
   EditorFeatureContext<TKey> & {
-    markdown: Transformer[]
+    markdownTransformers: Transformer[]
   }
 
 /** What a feature's React plugin gets. */

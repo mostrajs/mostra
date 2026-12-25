@@ -84,8 +84,8 @@ describe("validateCmsDiscardStep", () => {
     expect(
       await runStep({
         stored: buildStored(DocumentStatus.PUBLISHED),
-        latest: draft,
-        published,
+        latest_version: draft,
+        published_version: published,
       })
     ).toEqual(published)
   })
@@ -102,7 +102,11 @@ describe("validateCmsDiscardStep", () => {
     "refuses a document that %s, as it has nothing to discard",
     async (_case, stored, latest) => {
       await expect(
-        runStep({ stored, latest, published: buildVersion() })
+        runStep({
+          stored,
+          latest_version: latest,
+          published_version: buildVersion(),
+        })
       ).rejects.toMatchObject({
         type: "not_allowed",
         message: 'Document "tpost_1" has no unpublished changes to discard',
@@ -112,7 +116,10 @@ describe("validateCmsDiscardStep", () => {
 
   it("refuses a document published before versions, which has none to return to", async () => {
     await expect(
-      runStep({ stored: buildStored(DocumentStatus.PUBLISHED), latest: draft })
+      runStep({
+        stored: buildStored(DocumentStatus.PUBLISHED),
+        latest_version: draft,
+      })
     ).rejects.toMatchObject({
       type: "not_allowed",
       message: 'Document "tpost_1" has no published version to return to',

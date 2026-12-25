@@ -1,10 +1,14 @@
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
+import { ColumnPosition } from "../../../src/shared/layout/constants/column-position"
 import { listCmsCollectionsWorkflow } from "../../../src/workflows/cms/workflows/list-cms-collections"
 import { TEST_CONTENT_MODULE } from "../../modules/test-content"
 import type TestContentModuleService from "../../modules/test-content/service"
 import { createAdminHeaders } from "../../utils/admin"
 import { updateStoreLocales } from "../../utils/store"
 import { updateTranslationSettings } from "../../utils/translations"
+import { ActionType } from "../../../src/lib/config/admin-shared/constants/action-type"
+import { EditMode } from "../../../src/lib/config/admin-shared/constants/edit-mode"
+import { FieldType } from "../../../src/lib/config/admin-shared/constants/field-type"
 
 jest.setTimeout(60 * 1000)
 
@@ -86,7 +90,7 @@ medusaIntegrationTestRunner({
         expect(response.status).toBe(200)
         expect(post).toMatchObject({
           labels: { singular: "Post", plural: "Posts" },
-          store: true,
+          inStore: true,
           count: 0,
         })
         expect(post.fields.map(({ name }: { name: string }) => name)).toEqual(
@@ -116,9 +120,9 @@ medusaIntegrationTestRunner({
           )?.admin.actions
 
         expect(findActions("post")).toEqual([
-          { type: "route", route: "post_author" },
-          { type: "route", route: "post_tag" },
-          { type: "create" },
+          { type: ActionType.ROUTE, route: "post_author" },
+          { type: ActionType.ROUTE, route: "post_tag" },
+          { type: ActionType.CREATE },
         ])
         expect(findActions("site_settings")).toEqual([])
       })
@@ -179,7 +183,7 @@ medusaIntegrationTestRunner({
               {
                 collection: "menu_link",
                 key: "menu_link",
-                position: "main",
+                position: ColumnPosition.MAIN,
                 table: {
                   columns: [
                     { field: "label" },
@@ -226,14 +230,14 @@ medusaIntegrationTestRunner({
           sections: [
             {
               key: "main",
-              position: "main",
-              edit: "drawer",
+              position: ColumnPosition.MAIN,
+              edit: EditMode.DRAWER,
               sharesPage: false,
             },
             {
               key: "announcement",
-              position: "main",
-              edit: "drawer",
+              position: ColumnPosition.MAIN,
+              edit: EditMode.DRAWER,
               sharesPage: false,
             },
           ],
@@ -296,7 +300,7 @@ medusaIntegrationTestRunner({
         expect(
           post.fields.find(({ name }: { name: string }) => name === "gallery")
         ).toMatchObject({
-          kind: "media",
+          kind: FieldType.MEDIA,
           stores: "id",
           mimeTypes: ["image/png", "application/pdf"],
           multiple: true,

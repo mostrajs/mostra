@@ -1,6 +1,8 @@
 import { DatePicker } from "@medusajs/ui"
 import type { ManagerFormInputProps } from "../types/input-props"
 
+type DateFieldProps = ManagerFormInputProps
+
 /**
  * The input of a `date` field, bound to the form's value.
  *
@@ -9,10 +11,10 @@ import type { ManagerFormInputProps } from "../types/input-props"
 export const DateField = ({
   config,
   field,
-  ...control
-}: ManagerFormInputProps) => (
+  ...controlAttributes
+}: DateFieldProps) => (
   <DatePicker
-    {...control}
+    {...controlAttributes}
     ref={field.ref}
     value={(field.value as Date | null) ?? null}
     onChange={field.onChange}

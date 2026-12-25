@@ -28,11 +28,11 @@ export const registerRegistry = async ({
 
     container.register("registry", asValue(registry))
 
-    const collections = Object.keys(registry.collections).length
-    const blocks = Object.keys(registry.blocks).length
+    const collectionCount = Object.keys(registry.collections).length
+    const blockTypeCount = Object.keys(registry.blocks).length
 
     logger?.info(
-      `${LOG_PREFIX} The CMS config is valid: ${collections} collections, ${blocks} block types`
+      `${LOG_PREFIX} The CMS config is valid: ${collectionCount} collections, ${blockTypeCount} block types`
     )
   } catch (error) {
     logger?.error(`${LOG_PREFIX} ${(error as Error).message}`)

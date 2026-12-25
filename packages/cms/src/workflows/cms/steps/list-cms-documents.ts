@@ -17,7 +17,7 @@ import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { Registry } from "../../../lib/registry"
 import type { DocumentRow } from "../types/document"
-import type { DocumentRead } from "../types/document-graph"
+import type { DocumentReadPlan } from "../types/document-read-plan"
 import type { CmsDocumentReadOptions } from "../types/document-read"
 import { buildDocumentGraphConfig } from "../utils/build-document-graph-config"
 import { buildDocumentGraphOptions } from "../utils/build-document-graph-options"
@@ -54,7 +54,7 @@ const DEFAULT_ORDER = "-updated_at"
 const AREAS_PAGE_SIZE_MAX = 50
 
 /** The Admin's read of a page: the columns alone, without areas. */
-const COLUMNS_READ: DocumentRead = { fields: ["*"], withAreas: false }
+const COLUMNS_READ: DocumentReadPlan = { fields: ["*"], withAreas: false }
 
 /** The column a page is ordered by, and the direction. */
 type PageOrder = { column: string; direction: "ASC" | "DESC" }
@@ -109,7 +109,7 @@ const validateOrderColumn = (
  * @param limit - The number of documents asked for.
  * @throws `INVALID_DATA` for a page that reads areas and holds more than 50 documents.
  */
-const validatePageSize = (read: DocumentRead, limit: number): void => {
+const validatePageSize = (read: DocumentReadPlan, limit: number): void => {
   if (read.withAreas && limit > AREAS_PAGE_SIZE_MAX) {
     throw new MedusaError(
       MedusaError.Types.INVALID_DATA,
@@ -157,7 +157,7 @@ const buildListFilters = (
 const buildPageDocument = (
   registry: Registry,
   collection: RegistryCollection,
-  read: DocumentRead,
+  read: DocumentReadPlan,
   row: DocumentRow
 ): DocumentRow => {
   const document = prepareManyToManyRead(
@@ -192,8 +192,10 @@ const buildPageDocument = (
 export const listCmsDocumentsStep = createStep(
   "list-cms-documents",
   async (input: ListCmsDocumentsInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
     const read = input.fields
       ? buildSelectedRead(registry, collection, input.fields)
       : COLUMNS_READ

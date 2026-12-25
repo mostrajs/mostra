@@ -3,12 +3,16 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryCollection } from "../../../lib/collection"
 import {
   formatAreaBlockPath,
-  listLiveRows,
-  listRevivedRows,
+  listLiveRowIds,
+  listRevivedRowIds,
   type RowIds,
-  listModelIds,
+  listAllRowIds,
 } from "../../../lib/document"
-import { formatEntityName, formatGeneratedMethodName } from "../../../lib/model"
+import {
+  formatEntityName,
+  formatGeneratedMethodName,
+  GeneratedMethodVerb,
+} from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { Registry } from "../../../lib/registry"
@@ -28,7 +32,9 @@ type DeletedRows = { deleted: RowIds; live: RowIds }
 /** What a write that deletes nothing hands its compensation: nothing to restore. */
 const NOTHING_DELETED: DeletedRows = { deleted: [], live: [] }
 
-type Write = (ids: string[]) => Promise<Record<string, string[]> | void>
+type GeneratedWriteMethod = (
+  ids: string[]
+) => Promise<Record<string, string[]> | void>
 
 /**
  * Lists the fields that read the ids of a document's live rows: its own and, when its collection has areas,
@@ -67,7 +73,7 @@ const listIdFields = (
  * holding them, so the compensation restores them; a first call that fails is thrown as it is.
  *
  * The compensation restores the deleted rows, then soft-deletes again what the restore brought back and
- * was not live before the delete, as `listRevivedRows` finds it, so a row deleted by an earlier save
+ * was not live before the delete, as `listRevivedRowIds` finds it, so a row deleted by an earlier save
  * stays deleted. Rows the config gives no way to read stay restored: those of a block type it no longer
  * has, and every area row and block of a collection it gives no areas.
  */
@@ -78,9 +84,13 @@ export const deleteCmsDocumentContentStep = createStep(
       return new StepResponse<string[], DeletedRows>([], NOTHING_DELETED)
     }
 
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
-    const service = container.resolve<Record<string, Write>>(registry.module)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
+    const contentService = container.resolve<
+      Record<string, GeneratedWriteMethod>
+    >(registry.module)
     const entity = formatEntityName(collection.key)
     const fields = listIdFields(registry, collection)
 
@@ -88,11 +98,14 @@ export const deleteCmsDocumentContentStep = createStep(
     const { data } = await container
       .resolve(ContainerRegistrationKeys.QUERY)
       .graph({ entity, fields, filters: { id: input.id } })
-    const live = listLiveRows(registry, collection, data[0])
+    const [documentRow] = data
+    const live = listLiveRowIds(registry, collection, documentRow)
 
-    for (const [index, { key, ids }] of input.delete.entries()) {
+    for (const [index, { serviceKey, ids }] of input.delete.entries()) {
       try {
-        await service[formatGeneratedMethodName("softDelete", key)](ids)
+        await contentService[
+          formatGeneratedMethodName(GeneratedMethodVerb.SOFT_DELETE, serviceKey)
+        ](ids)
       } catch (error) {
         if (index === 0) {
           throw error
@@ -105,7 +118,7 @@ export const deleteCmsDocumentContentStep = createStep(
       }
     }
 
-    const liveIds = listModelIds(live)
+    const liveIds = listAllRowIds(live)
 
     return new StepResponse<string[], DeletedRows>(liveIds, {
       deleted: input.delete,
@@ -117,18 +130,24 @@ export const deleteCmsDocumentContentStep = createStep(
       return
     }
 
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { module } = await cms.getRegistry()
-    const service = container.resolve<Record<string, Write>>(module)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { module } = await cmsService.getRegistry()
+    const contentService =
+      container.resolve<Record<string, GeneratedWriteMethod>>(module)
 
-    for (const { key, ids } of deletedRows.deleted) {
+    for (const { serviceKey, ids } of deletedRows.deleted) {
       const restored =
-        (await service[formatGeneratedMethodName("restore", key)](ids)) ?? {}
+        (await contentService[
+          formatGeneratedMethodName(GeneratedMethodVerb.RESTORE, serviceKey)
+        ](ids)) ?? {}
 
-      for (const revived of listRevivedRows(restored, deletedRows.live)) {
-        await service[formatGeneratedMethodName("softDelete", revived.key)](
-          revived.ids
-        )
+      for (const revived of listRevivedRowIds(restored, deletedRows.live)) {
+        await contentService[
+          formatGeneratedMethodName(
+            GeneratedMethodVerb.SOFT_DELETE,
+            revived.serviceKey
+          )
+        ](revived.ids)
       }
     }
   }

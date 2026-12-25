@@ -6,20 +6,20 @@ import { prepareColumnLabel } from "./prepare-column-label"
  *
  * @param table - The table: a collection's `admin.table`, or a `table` entry's.
  * @param translationNs - The config's `admin.translationNs`, which a label's `t` takes.
- * @param where - The table's place, for error messages: `collection "page": admin "table"`.
+ * @param place - The table's place, for error messages: `collection "page": admin "table"`.
  * @returns The table, its labels prepared.
  */
 export const prepareTableLabels = (
   table: TableConfig,
   translationNs: string | undefined,
-  where: string
+  place: string
 ): TableConfig<ClientText> => ({
   ...table,
   columns: table.columns.map((column, index) =>
     prepareColumnLabel(
       column,
       translationNs,
-      `${where} column [${index}] label`
+      `${place} column [${index}] label`
     )
   ),
 })

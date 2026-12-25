@@ -2,7 +2,7 @@ import { Component, type ReactNode } from "react"
 
 type ExtensionErrorBoundaryProps = {
   /** The name of the host's extension, for the logged error. */
-  source?: string
+  extensionName?: string
   /** What shows in place of the extension once it threw. */
   fallback: ReactNode
   children: ReactNode
@@ -39,7 +39,7 @@ export class ExtensionErrorBoundary extends Component<
    */
   componentDidCatch(error: unknown): void {
     console.error(
-      `The extension "${this.props.source}" threw while rendering`,
+      `The extension "${this.props.extensionName}" threw while rendering`,
       error
     )
   }

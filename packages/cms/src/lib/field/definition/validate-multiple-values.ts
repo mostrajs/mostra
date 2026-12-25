@@ -3,11 +3,11 @@ import type { ModelColumn } from "../../model"
 import type { MultipleValuesFieldConfig } from "../types/field-config"
 
 /** What a field holding one value or several holds, as its messages name it. */
-type HeldValues = {
+type HeldValueWords = {
   one: string
   several: string
   /** The columns one value sits on. */
-  oneOn: string
+  singleValueColumn: string
 }
 
 /**
@@ -15,7 +15,7 @@ type HeldValues = {
  * array column with `multiple`, and `max` a positive whole number, only with `multiple`.
  *
  * @param column - The field's column.
- * @param override - The field's config.
+ * @param fieldConfig - The field's config.
  * @param name - The field's name.
  * @param path - Where the config sits, for error messages.
  * @param held - What the field holds, for its messages.
@@ -23,25 +23,25 @@ type HeldValues = {
  */
 export const validateMultipleValues = (
   column: ModelColumn,
-  override: MultipleValuesFieldConfig,
+  fieldConfig: MultipleValuesFieldConfig,
   name: string,
   path: string,
-  held: HeldValues
+  held: HeldValueWords
 ): void => {
-  const field = `${override.type} "${name}"`
+  const fieldPlace = `${fieldConfig.type} "${name}"`
 
-  if (Boolean(override.multiple) !== (column.dataType === "array")) {
+  if (Boolean(fieldConfig.multiple) !== (column.dataType === "array")) {
     throw buildConfigError(
-      `${path}: ${field} holds several ${held.several} only on an array column, with multiple: true, and one ${held.one} on ${held.oneOn}`
+      `${path}: ${fieldPlace} holds several ${held.several} only on an array column, with multiple: true, and one ${held.one} on ${held.singleValueColumn}`
     )
   }
 
   if (
-    override.max !== undefined &&
-    (!override.multiple || !isPositiveWholeNumber(override.max))
+    fieldConfig.max !== undefined &&
+    (!fieldConfig.multiple || !isPositiveWholeNumber(fieldConfig.max))
   ) {
     throw buildConfigError(
-      `${path}: ${field} takes max as a positive whole number, only with multiple: true`
+      `${path}: ${fieldPlace} takes max as a positive whole number, only with multiple: true`
     )
   }
 }

@@ -13,7 +13,7 @@ import { MarkdownView } from "./markdown-view"
 import { EditablePlugin } from "./editable-plugin"
 import { buildFieldEditorExtension } from "./extensions/build-field-editor-extension"
 import { listEditorStyles } from "./features/utils/list-editor-styles"
-import { listFeatureMarkdown } from "./features/utils/list-feature-markdown"
+import { listFeatureMarkdownTransformers } from "./features/utils/list-feature-markdown-transformers"
 import { listFieldFeatureParts } from "./features/utils/list-field-feature-parts"
 import { FullScreenContext } from "./hooks/use-full-screen"
 import { useFullScreenState } from "./hooks/use-full-screen-state"
@@ -21,6 +21,8 @@ import { EditorViewContext } from "./hooks/use-editor-view"
 import { useEditorViewState } from "./hooks/use-editor-view-state"
 import { Toolbar } from "./toolbar"
 import type { RichTextDocument } from "../../../../../../shared/rich-text/types/document"
+
+type RichTextEditorProps = ManagerFormInputProps
 
 /**
  * A Lexical editor bound to a form's value, a serialized document: the toolbar of the field's features,
@@ -46,11 +48,11 @@ import type { RichTextDocument } from "../../../../../../shared/rich-text/types/
 const RichTextEditor = ({
   config,
   field,
-  ...control
-}: ManagerFormInputProps) => {
+  ...controlAttributes
+}: RichTextEditorProps) => {
   const settings = config.richText ?? { features: DEFAULT_FEATURES }
-  const wrapper = useRef<HTMLDivElement>(null)
-  const fullScreen = useFullScreenState(wrapper)
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const fullScreen = useFullScreenState(wrapperRef)
   const { isFullScreen } = fullScreen
   const editorView = useEditorViewState()
   const isMarkdownView = editorView.view === "markdown"
@@ -82,10 +84,10 @@ const RichTextEditor = ({
    *
    * @param editorState - The editor's state after a change.
    */
-  const onChange = (editorState: EditorState) => {
-    const document = editorState.toJSON() as RichTextDocument
+  const handleChange = (editorState: EditorState) => {
+    const richTextDocument = editorState.toJSON() as RichTextDocument
 
-    field.onChange(isDocumentEmpty(document) ? null : document)
+    field.onChange(isDocumentEmpty(richTextDocument) ? null : richTextDocument)
   }
 
   return (
@@ -94,7 +96,7 @@ const RichTextEditor = ({
         <EditorViewContext.Provider value={editorView}>
           {/* One element in both states, so React keeps the editor; its children keep their places too. */}
           <div
-            ref={wrapper}
+            ref={wrapperRef}
             role={isFullScreen ? "dialog" : undefined}
             aria-modal={isFullScreen ? true : undefined}
             aria-label={isFullScreen ? config.label : undefined}
@@ -128,7 +130,7 @@ const RichTextEditor = ({
               >
                 {/* Hidden, not unmounted, in the Markdown view, so React keeps the editor. */}
                 <ContentEditable
-                  {...(isMarkdownView ? {} : control)}
+                  {...(isMarkdownView ? {} : controlAttributes)}
                   onBlur={field.onBlur}
                   className={clx(
                     "txt-small text-ui-fg-base py-2 pl-3 pr-3 outline-none",
@@ -141,8 +143,8 @@ const RichTextEditor = ({
                 />
                 {isMarkdownView && (
                   <MarkdownView
-                    {...control}
-                    transformers={listFeatureMarkdown(settings)}
+                    {...controlAttributes}
+                    transformers={listFeatureMarkdownTransformers(settings)}
                     disabled={config.disabled}
                     onBlur={field.onBlur}
                   />
@@ -154,7 +156,7 @@ const RichTextEditor = ({
               plugins.map((Plugin, index) => (
                 <Plugin key={index} anchorElem={anchor} />
               ))}
-            <OnChangePlugin ignoreSelectionChange onChange={onChange} />
+            <OnChangePlugin ignoreSelectionChange onChange={handleChange} />
             <EditablePlugin disabled={config.disabled} />
             <style>{listEditorStyles().join("\n")}</style>
           </div>

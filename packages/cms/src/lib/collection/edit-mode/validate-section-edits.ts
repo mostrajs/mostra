@@ -1,10 +1,10 @@
 import {
   buildConfigError,
   type CollectionConfig,
+  EditMode,
   validateAllowedValue,
 } from "../../config"
-import { EDIT_MODES } from "../constants/edit-mode"
-import { SINGLETON_SECTION_KEY } from "../admin-shared/constants/singleton"
+import { SINGLETON_SECTION_KEY_FORMAT } from "../admin-shared/constants/singleton"
 
 /**
  * Checks how each section of a collection is edited. A list's section names no `edit`. A singleton's names a
@@ -32,15 +32,15 @@ export const validateSectionEdits = (
       return
     }
 
-    if (!SINGLETON_SECTION_KEY.test(key)) {
+    if (!SINGLETON_SECTION_KEY_FORMAT.test(key)) {
       throw buildConfigError(
         `${path}: admin section key "${key}" takes lowercase letters, digits, "_" and "-" only, as it is part of an address`
       )
     }
 
-    validateAllowedValue(edit, EDIT_MODES, `${where}: "edit"`)
+    validateAllowedValue(edit, Object.values(EditMode), `${where}: "edit"`)
 
-    if (edit === "drawer" && areas?.length) {
+    if (edit === EditMode.DRAWER && areas?.length) {
       throw buildConfigError(
         `${where} has areas, so it takes no "edit" "drawer", as a drawer has no blocks`
       )

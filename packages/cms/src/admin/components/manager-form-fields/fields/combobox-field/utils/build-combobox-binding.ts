@@ -4,9 +4,9 @@ import type { FieldBinding } from "../../types/input-props"
 /** A combobox bound to the form: one value as a text, several as a list of texts. */
 export type ComboboxBinding = {
   /** The values held, as a list for both: what the options are limited by. */
-  chosen: string[]
+  heldValues: string[]
   /** What the hook gets: a text or `null` for one value, a list for several. */
-  stored: string | string[] | null
+  hookValue: string | string[] | null
   /**
    * The `Combobox`'s own props for the value. An empty field passes an empty text or list: given
    * `undefined`, the `Combobox` shows the value it remembers itself. A disabled field passes no `onChange`
@@ -14,7 +14,7 @@ export type ComboboxBinding = {
    */
   props: {
     value: string | string[]
-    onChange?: (next?: string | string[]) => void
+    onChange?: (pickedValue?: string | string[]) => void
     displayMode?: "chips"
     allowClear?: boolean
   }
@@ -36,34 +36,36 @@ export const buildComboboxBinding = (
   const changeValue = config.disabled ? undefined : field.onChange
 
   if (config.multiple) {
-    const values = Array.isArray(field.value)
+    const heldValues = Array.isArray(field.value)
       ? field.value.filter((held): held is string => typeof held === "string")
       : []
 
     return {
-      chosen: values,
-      stored: values,
+      heldValues,
+      hookValue: heldValues,
       props: {
-        value: values,
+        value: heldValues,
         onChange:
           changeValue &&
-          ((next) => changeValue(Array.isArray(next) ? next : [])),
+          ((pickedValue) =>
+            changeValue(Array.isArray(pickedValue) ? pickedValue : [])),
         displayMode: "chips",
       },
     }
   }
 
-  const value =
+  const heldValue =
     typeof field.value === "string" && field.value ? field.value : null
 
   return {
-    chosen: value ? [value] : [],
-    stored: value,
+    heldValues: heldValue ? [heldValue] : [],
+    hookValue: heldValue,
     props: {
-      value: value ?? "",
+      value: heldValue ?? "",
       onChange:
         changeValue &&
-        ((next) => changeValue(typeof next === "string" ? next : "")),
+        ((pickedValue) =>
+          changeValue(typeof pickedValue === "string" ? pickedValue : "")),
       allowClear: !config.disabled && config.clearable !== false,
     },
   }

@@ -17,8 +17,8 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
 
 describe("prepareCmsRemovedRowsStep", () => {
   it("lists the rows the write removed by the collection's registry", async () => {
-    const cms = buildTestCmsModule(buildTestConfig())
-    const container = buildTestCmsContainer(cms)
+    const cmsService = buildTestCmsModule(buildTestConfig())
+    const container = buildTestCmsContainer(cmsService)
     const invoke = prepareCmsRemovedRowsStep as unknown as (
       stepInput: PrepareCmsRemovedRowsInput,
       context: { container: typeof container }

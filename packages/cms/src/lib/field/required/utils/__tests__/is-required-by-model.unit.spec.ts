@@ -1,5 +1,6 @@
 import type { ModelColumn } from "../../../../model/admin-shared/types/model-description"
 import { isRequiredByModel } from "../is-required-by-model"
+import { FieldType } from "../../../../config/admin-shared/constants/field-type"
 
 /**
  * Builds a column that is not nullable and has no default.
@@ -27,12 +28,12 @@ describe("isRequiredByModel", () => {
   it("takes the config's default alone of a listed column", () => {
     const column = buildColumn({ hasDefault: true })
 
-    expect(isRequiredByModel(column, { type: "number", label: "Days" })).toBe(
-      true
-    )
+    expect(
+      isRequiredByModel(column, { type: FieldType.NUMBER, label: "Days" })
+    ).toBe(true)
     expect(
       isRequiredByModel(column, {
-        type: "number",
+        type: FieldType.NUMBER,
         label: "Days",
         defaultValue: 0,
       })
@@ -41,11 +42,14 @@ describe("isRequiredByModel", () => {
 
   it("needs nothing for a switch, whose empty value is false, and for a nullable column", () => {
     expect(
-      isRequiredByModel(buildColumn(), { type: "boolean", label: "Visible" })
+      isRequiredByModel(buildColumn(), {
+        type: FieldType.BOOLEAN,
+        label: "Visible",
+      })
     ).toBe(false)
     expect(
       isRequiredByModel(buildColumn({ nullable: true }), {
-        type: "number",
+        type: FieldType.NUMBER,
         label: "Days",
       })
     ).toBe(false)

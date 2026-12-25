@@ -4,10 +4,12 @@ import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fi
 import { ExtensionErrorBoundary } from "../../extension-error-boundary"
 import type { ManagerFormInputProps } from "../types/input-props"
 import { buildComboboxBinding } from "./utils/build-combobox-binding"
-import { limitOptions } from "./utils/limit-options"
-import { toComboboxOptions } from "./utils/to-combobox-options"
-import { withStoredOptions } from "./utils/with-stored-options"
+import { prepareLimitedOptions } from "./utils/prepare-limited-options"
+import { buildComboboxOptions } from "./utils/build-combobox-options"
+import { prepareHeldValueOptions } from "./utils/prepare-held-value-options"
 import type { FieldOptionsHook } from "../../types/options-hook"
+
+type ComboboxFieldProps = ManagerFormInputProps
 
 /**
  * The class every combobox takes. `isolate` gives it a stacking context of its own, so its clear button,
@@ -34,20 +36,20 @@ const UnavailableCombobox = ({
   config,
   field,
   message,
-  ...control
+  ...controlAttributes
 }: UnavailableComboboxProps) => {
   const binding = buildComboboxBinding(config, field)
 
   return (
     <div className="flex flex-col gap-y-2">
       <Combobox
-        {...control}
+        {...controlAttributes}
         value={binding.props.value}
         displayMode={binding.props.displayMode}
         ref={field.ref}
         className={COMBOBOX_CLASS_NAME}
         name={field.name}
-        options={withStoredOptions([], binding.chosen)}
+        options={prepareHeldValueOptions([], binding.heldValues)}
         disabled
       />
       <Text size="small" leading="compact" className="text-ui-fg-subtle">
@@ -68,7 +70,7 @@ const HookCombobox = ({
   config,
   field,
   useOptions,
-  ...control
+  ...controlAttributes
 }: HookComboboxProps) => {
   const { t } = useManagerFormFieldsTranslation()
   const binding = buildComboboxBinding(config, field)
@@ -79,12 +81,12 @@ const HookCombobox = ({
     onSearchValueChange,
     fetchNextPage,
     isFetchingNextPage,
-  } = useOptions({ value: binding.stored })
+  } = useOptions({ value: binding.hookValue })
 
   if (isError) {
     return (
       <UnavailableCombobox
-        {...control}
+        {...controlAttributes}
         config={config}
         field={field}
         message={t("combobox.loadFailed")}
@@ -92,19 +94,23 @@ const HookCombobox = ({
     )
   }
 
-  const shown = searchValue
+  const shownOptions = searchValue
     ? options
-    : withStoredOptions(options, binding.chosen)
+    : prepareHeldValueOptions(options, binding.heldValues)
 
   return (
     <Combobox
-      {...control}
+      {...controlAttributes}
       {...binding.props}
       ref={field.ref}
       className={COMBOBOX_CLASS_NAME}
       name={field.name}
       onBlur={field.onBlur}
-      options={limitOptions(shown, binding.chosen, config.maxItems)}
+      options={prepareLimitedOptions(
+        shownOptions,
+        binding.heldValues,
+        config.maxItems
+      )}
       searchValue={searchValue}
       onSearchValueChange={onSearchValueChange}
       fetchNextPage={fetchNextPage}
@@ -128,18 +134,18 @@ const HookCombobox = ({
 export const ComboboxField = ({
   config,
   field,
-  ...control
-}: ManagerFormInputProps) => {
+  ...controlAttributes
+}: ComboboxFieldProps) => {
   const { t } = useManagerFormFieldsTranslation()
 
   if (config.optionsHook) {
     return (
       <ExtensionErrorBoundary
-        key={config.optionsSource}
-        source={config.optionsSource}
+        key={config.optionsHookName}
+        extensionName={config.optionsHookName}
         fallback={
           <UnavailableCombobox
-            {...control}
+            {...controlAttributes}
             config={config}
             field={field}
             message={t("combobox.loadFailed")}
@@ -147,7 +153,7 @@ export const ComboboxField = ({
         }
       >
         <HookCombobox
-          {...control}
+          {...controlAttributes}
           config={config}
           field={field}
           useOptions={config.optionsHook}
@@ -156,35 +162,39 @@ export const ComboboxField = ({
     )
   }
 
-  if (config.optionsSource) {
+  if (config.optionsHookName) {
     return (
       <UnavailableCombobox
-        {...control}
+        {...controlAttributes}
         config={config}
         field={field}
         message={t("combobox.unavailable", {
-          name: config.optionsSource,
+          name: config.optionsHookName,
         })}
       />
     )
   }
 
   const binding = buildComboboxBinding(config, field)
-  const listed = withStoredOptions(
-    toComboboxOptions(config.options),
-    binding.chosen,
+  const listedOptions = prepareHeldValueOptions(
+    buildComboboxOptions(config.options),
+    binding.heldValues,
     (value) => t("combobox.unknownValue", { value })
   )
 
   return (
     <Combobox
-      {...control}
+      {...controlAttributes}
       {...binding.props}
       ref={field.ref}
       className={COMBOBOX_CLASS_NAME}
       name={field.name}
       onBlur={field.onBlur}
-      options={limitOptions(listed, binding.chosen, config.maxItems)}
+      options={prepareLimitedOptions(
+        listedOptions,
+        binding.heldValues,
+        config.maxItems
+      )}
       disabled={config.disabled}
     />
   )

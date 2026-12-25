@@ -2,9 +2,7 @@ import type { z as zod } from "@medusajs/framework/zod"
 import type { ClientBlock } from "../../../block/admin-shared"
 import type { ValidationScope } from "../../../layout/admin-shared"
 import type { ModelSchemas } from "../../../field/admin-shared"
-
-/** `shape` checks every write. `publish` also requires the fields a publish needs. */
-export type DocumentSchemaMode = "shape" | "publish"
+import type { DocumentSchemaMode } from "../constants/document-schema-mode"
 
 export type Zod = typeof zod
 
@@ -20,13 +18,13 @@ export type SchemaBlock = Pick<
 >
 
 /** How the fields of a document or a block are checked. */
-export type FieldRules = {
+export type FieldCheckOptions = {
   mode: DocumentSchemaMode
   beforeFill: boolean
   partial: boolean
   /** The fields to check, by name. All are checked when it is left out, as a block's are. */
-  checked?: string[]
-  /** Whether a model's rule is left out at a field outside `checked`. */
+  checkedNames?: string[]
+  /** Whether a model's rule is left out at a field outside `checkedNames`. */
   skipUnchecked?: boolean
   /** The document's validation scopes, whose `optional` ones may be left empty. */
   scopes?: ValidationScope[]
@@ -40,11 +38,11 @@ export type AreaContext = {
   /** The block types the areas may have. */
   blocks: SchemaBlock[]
   /** How the blocks' fields are checked, without their own schemas. */
-  rules: FieldRules
+  checkOptions: FieldCheckOptions
   /** Per block type, its schemas. Left out in the Admin. */
   blockSchemas: Record<string, ModelSchemas> | undefined
   /** The deepest level an area may be at. A document's own areas are level 1. */
   maxDepth: number
   /** Each block type's schema per level, so a type listed by several areas is built once. */
-  built: Map<string, ObjectSchema>
+  builtBlockSchemas: Map<string, ObjectSchema>
 }

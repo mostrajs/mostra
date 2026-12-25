@@ -3,7 +3,7 @@ import { useWatch } from "react-hook-form"
 import { useDocumentErrors } from "../../../hooks/api/documents/documents"
 import { useDocumentForm } from "../document-form-provider"
 import { isEmptyValue } from "../field/utils/is-empty-value"
-import { omitPendingMedia } from "./utils/omit-pending-media"
+import { pickUploadedMedia } from "./utils/pick-uploaded-media"
 
 /** How long the editor pauses before the document is checked, in milliseconds. */
 const CHECK_DELAY = 400
@@ -41,56 +41,58 @@ export const DocumentValidation = () => {
     [collection.fields]
   )
   // A field the form does not hold, as the create modal leaves some out, is undefined and not sent.
-  const values = useWatch({
+  const watchedValues = useWatch({
     control: form.control,
     name: names.map((name) => `document.${name}` as const),
     exact: true,
   })
-  const [checked, setChecked] = useState<Record<string, unknown>>()
+  const [checkedValues, setCheckedValues] = useState<Record<string, unknown>>()
   // The fields this component marked, so the next answer can clear the ones that pass now.
-  const marked = useRef<string[]>([])
+  const markedRef = useRef<string[]>([])
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      const fields = Object.fromEntries(
-        names.map((name, index) => [name, values[index]])
+      const fieldValues = Object.fromEntries(
+        names.map((name, index) => [name, watchedValues[index]])
       )
-      const picked = pickCheckedFields ? pickCheckedFields(fields) : fields
+      const picked = pickCheckedFields
+        ? pickCheckedFields(fieldValues)
+        : fieldValues
 
-      setChecked(
+      setCheckedValues(
         picked &&
           Object.fromEntries(
             Object.entries(picked).map(([name, value]) => [
               name,
-              omitPendingMedia(value),
+              pickUploadedMedia(value),
             ])
           )
       )
     }, CHECK_DELAY)
 
     return () => clearTimeout(timeout)
-  }, [names, values, pickCheckedFields])
+  }, [names, watchedValues, pickCheckedFields])
 
   const { data, isError } = useDocumentErrors(
     collection.slug,
-    checked,
+    checkedValues,
     documentId
   )
 
   useEffect(() => {
     // The answer is on its way.
-    if (checked && !data && !isError) {
+    if (checkedValues && !data && !isError) {
       return
     }
 
-    const shown = (checked && data ? data.errors : []).filter(
+    const shown = (checkedValues && data ? data.errors : []).filter(
       ({ path }) =>
         path &&
-        !collection.unique.includes(path) &&
-        !isEmptyValue(checked![path])
+        !collection.uniqueColumns.includes(path) &&
+        !isEmptyValue(checkedValues![path])
     )
 
-    for (const path of marked.current) {
+    for (const path of markedRef.current) {
       const name = `document.${path}` as const
 
       if (form.getFieldState(name).error?.type === "server") {
@@ -102,9 +104,16 @@ export const DocumentValidation = () => {
       form.setError(`document.${path}`, { type: "server", message })
     }
 
-    marked.current = shown.map(({ path }) => path)
+    markedRef.current = shown.map(({ path }) => path)
     onServerErrorsChange(shown)
-  }, [data, isError, checked, collection.unique, form, onServerErrorsChange])
+  }, [
+    data,
+    isError,
+    checkedValues,
+    collection.uniqueColumns,
+    form,
+    onServerErrorsChange,
+  ])
 
   return null
 }

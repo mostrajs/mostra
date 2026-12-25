@@ -1,5 +1,5 @@
 export * from "./admin-shared"
-export * from "./default-value/add-field-defaults"
+export * from "./default-value/build-values-with-defaults"
 export * from "./definition/list-public-fields"
 export * from "./definition/prepare-fields"
 export * from "./definition/prepare-live-fields"

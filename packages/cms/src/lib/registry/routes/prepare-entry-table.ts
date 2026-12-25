@@ -25,7 +25,7 @@ export type EntryTableContext = {
  * @param collection - The slug of the collection the table shows.
  * @param settings - The `columns`, `defaultSort`, `pageSize` and `filters` given, as the config wrote
  * them.
- * @param where - The table's place, for error messages.
+ * @param place - The table's place, for error messages.
  * @param context - The collections, their configs and the namespace.
  * @returns The table, its column labels prepared.
  * @throws When it names no collection or a singleton, or its table does not fit.
@@ -33,14 +33,14 @@ export type EntryTableContext = {
 export const prepareEntryTable = (
   collection: string,
   settings: Partial<TableConfig>,
-  where: string,
+  place: string,
   { collections, configs, translationNs }: EntryTableContext
 ): TableConfig<ClientText> => {
   const { target, targetConfig, table } = validateEntryCollection(
     collection,
     collections,
     configs,
-    where
+    place
   )
 
   // The checks read no label, so the resolved table stands in for the config's.
@@ -48,7 +48,7 @@ export const prepareEntryTable = (
     buildEntryTable(table as TableConfig, settings),
     target.columns,
     targetConfig,
-    where,
+    place,
     "table"
   )
 
@@ -58,7 +58,7 @@ export const prepareEntryTable = (
       prepareTableLabels(
         { columns: settings.columns },
         translationNs,
-        `${where} table`
+        `${place} table`
       ).columns,
     defaultSort: settings.defaultSort,
     pageSize: settings.pageSize,

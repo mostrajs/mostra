@@ -11,9 +11,9 @@ import { useEffect, useRef } from "react"
  */
 export const useLinkShortcut = (onShortcut: () => boolean): void => {
   const [editor] = useLexicalComposerContext()
-  const handler = useRef(onShortcut)
+  const handlerRef = useRef(onShortcut)
 
-  handler.current = onShortcut
+  handlerRef.current = onShortcut
 
   useEffect(
     () =>
@@ -23,7 +23,7 @@ export const useLinkShortcut = (onShortcut: () => boolean): void => {
           const isShortcut =
             event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)
 
-          if (!isShortcut || !handler.current()) {
+          if (!isShortcut || !handlerRef.current()) {
             return false
           }
 

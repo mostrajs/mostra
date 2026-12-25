@@ -3,6 +3,7 @@ import { SINGLETON_ID } from "../../../../../../../admin-extensions/constants/si
 import { SingletonEditForm } from "../../../../../../cms/singleton-edit-form"
 import { useSingletonSection } from "../../../../../../cms/common/hooks/use-singleton-section"
 import { PageLoader } from "../../../../../../cms/common/page-loader"
+import { EditMode } from "../../../../../../../lib/config/admin-shared"
 
 /**
  * The page of one section of a singleton, at `/cms/<route>/<collection>/singleton/<section>`: the section
@@ -14,11 +15,11 @@ import { PageLoader } from "../../../../../../cms/common/page-loader"
  */
 const SingletonSectionPage = () => {
   const { slug, collection: name, id, section: key } = useParams()
-  const { collection, sections, isMissing } = useSingletonSection({
+  const { collection, sectionKeys, isMissing } = useSingletonSection({
     route: slug!,
     singleton: id === SINGLETON_ID ? name : undefined,
     section: key!,
-    edit: "page",
+    edit: EditMode.PAGE,
   })
 
   if (isMissing) {
@@ -34,7 +35,7 @@ const SingletonSectionPage = () => {
   return (
     <SingletonEditForm
       collection={collection}
-      sections={sections}
+      sectionKeys={sectionKeys}
       inMainColumn
     />
   )

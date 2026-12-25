@@ -1,1 +1,1 @@
-export * from "./route-page"
+export * from "./route-content"

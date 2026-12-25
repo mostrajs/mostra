@@ -2,15 +2,15 @@ import { formatWordList } from "../message/format-word-list"
 import { findUrlScheme } from "./find-url-scheme"
 import { hasControlCharacters } from "./has-control-characters"
 import type { LinkPolicy } from "./types/link-policy"
-import { HOST, HOST_SCHEMES } from "./constants/url"
+import { HOST_PATTERN, HOST_SCHEMES } from "./constants/url"
 
 /**
- * Writes the forms of link a policy allows, for the message of a refused one.
+ * Formats the forms of link a policy allows, for the message of a refused one.
  *
  * @param policy - The policy.
  * @returns The message.
  */
-const describePolicy = ({ protocols, relative }: LinkPolicy): string => {
+const formatPolicyMessage = ({ protocols, relative }: LinkPolicy): string => {
   const forms = [
     ...protocols.map((protocol) =>
       HOST_SCHEMES.includes(protocol) ? `${protocol}://` : `${protocol}:`
@@ -31,7 +31,7 @@ const describePolicy = ({ protocols, relative }: LinkPolicy): string => {
  * @returns `true` for a link the policy allows, otherwise the message naming the forms it allows.
  */
 export const validateUrl = (url: string, policy: LinkPolicy): true | string => {
-  const refused = describePolicy(policy)
+  const refusalMessage = formatPolicyMessage(policy)
 
   // A browser reads `\` as `/`, so `/\evil.example` would leave the site as `//evil.example` does.
   if (
@@ -39,24 +39,24 @@ export const validateUrl = (url: string, policy: LinkPolicy): true | string => {
     /[\s\\]/.test(url) ||
     hasControlCharacters(url, { multiline: false })
   ) {
-    return refused
+    return refusalMessage
   }
 
   if (/^[/#?]/.test(url)) {
-    return policy.relative && !url.startsWith("//") ? true : refused
+    return policy.relative && !url.startsWith("//") ? true : refusalMessage
   }
 
   const scheme = findUrlScheme(url)
 
   if (!scheme || !policy.protocols.includes(scheme)) {
-    return refused
+    return refusalMessage
   }
 
-  const rest = url.slice(scheme.length + 1)
+  const afterScheme = url.slice(scheme.length + 1)
 
   if (HOST_SCHEMES.includes(scheme)) {
-    return HOST.test(rest) ? true : refused
+    return HOST_PATTERN.test(afterScheme) ? true : refusalMessage
   }
 
-  return rest ? true : refused
+  return afterScheme ? true : refusalMessage
 }

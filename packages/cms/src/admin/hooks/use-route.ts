@@ -7,7 +7,7 @@ import { useTranslateCollectionList } from "./use-translate-collection-list"
 
 /**
  * Reads one route of the Admin and the collections its page shows from the collection list, which
- * shares its cache with `useCollectionList`, the config's texts translated in the Admin's language.
+ * shares its cache with `useTranslatedCollections`, the config's texts translated in the Admin's language.
  *
  * @param slug - The route's slug, from the URL.
  * @returns The query, whose data is the route and its collections in the route's order, or `undefined`
@@ -17,14 +17,16 @@ export const useRoute = (slug: string) => {
   const translate = useTranslateCollectionList()
   const select = useCallback(
     (response: AdminCollectionsResponse) => {
-      const list = translate(response)
-      const route = list.routes.find((candidate) => candidate.slug === slug)
+      const collectionList = translate(response)
+      const route = collectionList.routes.find(
+        (candidate) => candidate.slug === slug
+      )
 
       return (
         route && {
           route,
           collections: route.collections.flatMap(({ collection }) =>
-            list.collections.filter(({ slug }) => slug === collection)
+            collectionList.collections.filter(({ slug }) => slug === collection)
           ),
         }
       )

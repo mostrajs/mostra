@@ -56,15 +56,15 @@ describe("the plugin's extensions", () => {
     const { registry } = loadRegistration()
 
     for (const name of BUILT_IN_OPTIONS_HOOKS) {
-      expect(registry.getOptionsHook(name)).toEqual(expect.any(Function))
+      expect(registry.findOptionsHook(name)).toEqual(expect.any(Function))
     }
   })
 
   it("registers the products hook and the product categories hook under their names", () => {
     const { registry, hooks } = loadRegistration()
 
-    expect(registry.getOptionsHook("mostra:products")).toBe(hooks.products)
-    expect(registry.getOptionsHook("mostra:product-categories")).toBe(
+    expect(registry.findOptionsHook("mostra:products")).toBe(hooks.products)
+    expect(registry.findOptionsHook("mostra:product-categories")).toBe(
       hooks.productCategories
     )
   })

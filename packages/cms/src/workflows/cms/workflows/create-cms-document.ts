@@ -7,7 +7,7 @@ import {
   when,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
-import { clearCmsCacheStep } from "../steps/clear-cms-cache"
+import { deleteCmsCacheStep } from "../steps/delete-cms-cache"
 import { prepareCmsCacheTagsStep } from "../steps/prepare-cms-cache-tags"
 import { createCmsDocumentContentStep } from "../steps/create-cms-document-content"
 import { getCmsCollectionStep } from "../steps/get-cms-collection"
@@ -33,6 +33,7 @@ import {
 import { prepareSaveMode } from "../utils/prepare-save-mode"
 import { pickCreatedDocumentId } from "../utils/pick-created-document-id"
 import { DocumentStatus } from "../../../lib/collection"
+import { SingletonOperation } from "../constants/singleton-operation"
 
 export type CreateCmsDocumentWorkflowInput = {
   /** The collection's slug. */
@@ -65,7 +66,7 @@ export type CreateCmsDocumentWorkflowInput = {
  *   9. the `validate` hook - a host's handler, given the input, the collection and `document: null`,
  *      refuses the create by throwing; a no-op without one
  *   10. createCmsDocumentContentStep - writes the document, its area rows and its blocks
- *   11. prepareCmsCacheTagsStep -> clearCmsCacheStep, which clears the cached store reads the write
+ *   11. prepareCmsCacheTagsStep -> deleteCmsCacheStep, which clears the cached store reads the write
  *       changes, the collection's lists among them
  *   12. getCmsDocumentStep - reads the document back with its areas
  *   13. when("record-cms-first-version"), with drafts: createCmsDocumentVersionWorkflow - records
@@ -86,13 +87,15 @@ export const createCmsDocumentWorkflow = createWorkflow(
       actor_id: input.actor_id,
     }))
     const body = transform({ input }, ({ input }) => input.document)
-    const submitted = transform({ body }, ({ body }) => Object.keys(body))
-    const options = getCmsCollectionStep({ collection: request.collection })
+    const submittedFields = transform({ body }, ({ body }) => Object.keys(body))
+    const collectionFlags = getCmsCollectionStep({
+      collection: request.collection,
+    })
 
     when(
       "validate-cms-singleton-create",
-      { options },
-      ({ options }) => options.singleton
+      { collectionFlags },
+      ({ collectionFlags }) => collectionFlags.singleton
     ).then(() => {
       const existing = listCmsDocumentsStep({
         collection: request.collection,
@@ -102,12 +105,12 @@ export const createCmsDocumentWorkflow = createWorkflow(
 
       validateCmsSingletonStep({
         collection: request.collection,
-        operation: "create",
+        operation: SingletonOperation.CREATE,
         count: existing.count,
       })
     })
 
-    const taken = listCmsTakenValuesStep({
+    const takenValues = listCmsTakenValuesStep({
       collection: request.collection,
       document: body,
     })
@@ -115,10 +118,10 @@ export const createCmsDocumentWorkflow = createWorkflow(
       collection: request.collection,
       actor_id: request.actor_id,
       document: body,
-      taken,
+      taken_values: takenValues,
     })
 
-    const [media, related] = parallelize(
+    const [mediaRead, related] = parallelize(
       listCmsDocumentMediaStep({
         collection: request.collection,
         documents: transform({ prepared }, ({ prepared }) => [
@@ -127,21 +130,21 @@ export const createCmsDocumentWorkflow = createWorkflow(
       }),
       listCmsRelatedDocumentsStep({
         collection: request.collection,
-        document: prepared.values,
+        document: prepared.field_values,
       })
     )
 
     validateCmsDocumentStep({
       collection: request.collection,
-      document: prepared.values,
+      document: prepared.field_values,
       areas: prepared.areas,
-      submitted,
+      submitted_fields: submittedFields,
       filled_slugs: prepared.filled_slugs,
-      taken,
-      mode: transform({ options }, ({ options }) =>
-        prepareSaveMode(options.drafts)
+      taken_values: takenValues,
+      mode: transform({ collectionFlags }, ({ collectionFlags }) =>
+        prepareSaveMode(collectionFlags.drafts)
       ),
-      media,
+      media_read: mediaRead,
       related,
     })
 
@@ -164,7 +167,7 @@ export const createCmsDocumentWorkflow = createWorkflow(
       collection: request.collection,
       write,
     })
-    clearCmsCacheStep({ tags: cacheTags })
+    deleteCmsCacheStep({ tags: cacheTags })
 
     const document = getCmsDocumentStep({
       collection: request.collection,
@@ -172,8 +175,8 @@ export const createCmsDocumentWorkflow = createWorkflow(
     }).config({ name: "get-cms-created-document" })
     const version = when(
       "record-cms-first-version",
-      { options },
-      ({ options }) => options.drafts
+      { collectionFlags },
+      ({ collectionFlags }) => collectionFlags.drafts
     ).then(() =>
       createCmsDocumentVersionWorkflow.runAsStep({
         input: transform({ request, document }, ({ request, document }) => ({
@@ -211,10 +214,11 @@ export const createCmsDocumentWorkflow = createWorkflow(
         listAdminReadDocuments(read)
       ),
     }).config({ name: "list-cms-read-media" })
-    const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
-      buildAdminReadWithMedia(read, readMedia)
+    const adminDocumentRead = transform(
+      { read, readMedia },
+      ({ read, readMedia }) => buildAdminReadWithMedia(read, readMedia)
     )
 
-    return new WorkflowResponse(answer, { hooks: [validate] })
+    return new WorkflowResponse(adminDocumentRead, { hooks: [validate] })
   }
 )

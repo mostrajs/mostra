@@ -24,13 +24,13 @@ export const validateSingleton = (
   }
 
   // A JS config can leave `admin` or its sections out, which the sections' own check refuses.
-  const index = (config.admin?.sections ?? []).findIndex(
+  const unlabeledIndex = (config.admin?.sections ?? []).findIndex(
     ({ label }) => label === undefined
   )
 
-  if (index !== -1) {
+  if (unlabeledIndex !== -1) {
     throw buildConfigError(
-      `${path}: a singleton's admin section [${index}] needs a "label", which titles the section`
+      `${path}: a singleton's admin section [${unlabeledIndex}] needs a "label", which titles the section`
     )
   }
 }

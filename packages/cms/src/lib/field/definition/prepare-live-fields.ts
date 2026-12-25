@@ -8,9 +8,9 @@ import { FieldRequired } from "../../../shared/field/constants/field-required"
  * @param fields - The fields, as their schemas describe them.
  * @returns The fields, each one required at a publish now required always.
  */
-export const prepareLiveFields = <Field extends AnyField>(
-  fields: Field[]
-): Field[] =>
+export const prepareLiveFields = <TField extends AnyField>(
+  fields: TField[]
+): TField[] =>
   fields.map((field) =>
     field.required === FieldRequired.PUBLISH
       ? { ...field, required: FieldRequired.ALWAYS }

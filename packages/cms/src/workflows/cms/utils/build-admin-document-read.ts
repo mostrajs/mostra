@@ -20,17 +20,17 @@ const omitAreaRows = ({
  * serves; the version is what the editor edits, so the form takes its fields from the snapshot.
  *
  * @param row - The document's row, with its areas when the read holds them.
- * @param latest - Its latest version, with its snapshot, if it has one.
+ * @param latestVersion - Its latest version, with its snapshot, if it has one.
  * @returns The row with its flag and without its area rows, and the latest version, `null` for a document
  * without versions.
  */
 export const buildAdminDocumentRead = (
   row: DocumentRow,
-  latest?: CmsVersionRecord | null
+  latestVersion?: CmsVersionRecord | null
 ): AdminDocumentRead => ({
   document: {
     ...omitAreaRows(row),
-    mostra_has_unpublished_changes: hasUnpublishedChanges(row, latest),
+    mostra_has_unpublished_changes: hasUnpublishedChanges(row, latestVersion),
   },
-  latest_version: buildAdminLatestVersion(latest),
+  latest_version: buildAdminLatestVersion(latestVersion),
 })

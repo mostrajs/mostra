@@ -9,12 +9,12 @@ import { LayoutPartHint } from "../layout-part-hint"
 import { LayoutPartMark } from "../layout-part-mark"
 import type { LayoutCollapsibleConfig } from "../types/layout-config"
 import type { LayoutPartStateHook } from "../types/layout-part"
-import { collectLayoutNames } from "../utils/collect-layout-names"
+import { listLayoutNames } from "../utils/list-layout-names"
 
 type LayoutCollapsibleProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>
   /** The form path the collapsible's items sit under. */
-  name: string
+  basePath: string
   collapsible: LayoutCollapsibleConfig
   /** The form's hook that describes the collapsible. */
   usePartState: LayoutPartStateHook
@@ -33,18 +33,18 @@ type LayoutCollapsibleProps<TValues extends FieldValues> = {
  */
 export const LayoutCollapsible = <TValues extends FieldValues>({
   form,
-  name,
+  basePath,
   collapsible,
   usePartState,
   children,
 }: LayoutCollapsibleProps<TValues>) => {
   const [open, setOpen] = useState(!collapsible.initCollapsed)
   const contentId = useId()
-  const names = useMemo(
-    () => collectLayoutNames(collapsible.fields),
+  const itemNames = useMemo(
+    () => listLayoutNames(collapsible.fields),
     [collapsible]
   )
-  const errorCount = useLayoutErrorCount(form, name, names)
+  const errorCount = useLayoutErrorCount(form, basePath, itemNames)
 
   return (
     <div className="border-ui-border-base rounded-md border">

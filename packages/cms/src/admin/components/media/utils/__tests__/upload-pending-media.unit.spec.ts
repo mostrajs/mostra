@@ -38,7 +38,7 @@ describe("uploadPendingMedia", () => {
       upload
     )
 
-    expect(result.values).toEqual({
+    expect(result.documentValues).toEqual({
       title: "Soup",
       cover: "key-of-pending:a",
       gallery: ["kept.png", "key-of-pending:b"],
@@ -76,7 +76,7 @@ describe("uploadPendingMedia", () => {
       buildUpload(["pending:a", "pending:c"])
     )
 
-    expect(result.values).toEqual({
+    expect(result.documentValues).toEqual({
       cover: "pending:a",
       gallery: ["key-of-pending:b", "pending:c"],
     })
@@ -92,7 +92,7 @@ describe("uploadPendingMedia", () => {
 
     const result = await uploadPendingMedia(values, upload)
 
-    expect(result).toEqual({ values, uploaded: [], failed: [] })
+    expect(result).toEqual({ documentValues: values, uploaded: [], failed: [] })
     expect(upload).not.toHaveBeenCalled()
   })
 })

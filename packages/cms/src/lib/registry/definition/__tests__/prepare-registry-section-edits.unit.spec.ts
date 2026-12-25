@@ -1,10 +1,10 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import type { CollectionConfig } from "../../../config/admin-shared/types/collection"
 import type { Config } from "../../../config/types/config"
-import type { EditMode } from "../../../config/admin-shared/types/edit-mode"
 import { prepareRegistry } from "../prepare-registry"
 import { buildChangedConfig } from "../../../__tests__/utils/build-changed-config"
 import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
+import { EditMode } from "../../../config/admin-shared/constants/edit-mode"
 
 /**
  * Builds a singleton's config with its edit mode and the one of its first section.
@@ -26,13 +26,13 @@ const buildConfigWithEdits = (
 
 describe("prepareRegistry, on how a section is edited", () => {
   it.each<[EditMode | undefined, EditMode | undefined, EditMode, boolean]>([
-    [undefined, undefined, "drawer", false],
-    ["drawer", undefined, "drawer", false],
-    ["drawer", "drawer", "drawer", false],
-    ["drawer", "page", "page", false],
-    ["page", undefined, "page", true],
-    ["page", "drawer", "drawer", false],
-    ["page", "page", "page", false],
+    [undefined, undefined, EditMode.DRAWER, false],
+    [EditMode.DRAWER, undefined, EditMode.DRAWER, false],
+    [EditMode.DRAWER, EditMode.DRAWER, EditMode.DRAWER, false],
+    [EditMode.DRAWER, EditMode.PAGE, EditMode.PAGE, false],
+    [EditMode.PAGE, undefined, EditMode.PAGE, true],
+    [EditMode.PAGE, EditMode.DRAWER, EditMode.DRAWER, false],
+    [EditMode.PAGE, EditMode.PAGE, EditMode.PAGE, false],
   ])(
     "without areas, under the singleton's %s and its own %s: %s, the shared page %s",
     (edit, sectionEdit, expected, sharesPage) => {
@@ -46,33 +46,33 @@ describe("prepareRegistry, on how a section is edited", () => {
 
   it.each<[EditMode | undefined, EditMode | undefined, boolean]>([
     [undefined, undefined, false],
-    ["drawer", undefined, false],
-    ["drawer", "page", false],
-    ["page", undefined, true],
-    ["page", "page", false],
+    [EditMode.DRAWER, undefined, false],
+    [EditMode.DRAWER, EditMode.PAGE, false],
+    [EditMode.PAGE, undefined, true],
+    [EditMode.PAGE, EditMode.PAGE, false],
   ])(
     "with areas, under the singleton's %s and its own %s: a page, shared %s",
     (edit, sectionEdit, sharesPage) => {
       expect(
         prepareRegistry(buildConfigWithEdits("footer", edit, sectionEdit))
           .collections.footer.admin.sections[0]
-      ).toMatchObject({ edit: "page", sharesPage })
+      ).toMatchObject({ edit: EditMode.PAGE, sharesPage })
     }
   )
 
   it("leaves the other sections in the singleton's mode", () => {
     const { sections } = prepareRegistry(
-      buildConfigWithEdits("site_settings", "page", "drawer")
+      buildConfigWithEdits("site_settings", EditMode.PAGE, EditMode.DRAWER)
     ).collections.site_settings.admin
 
-    expect(sections[1]).toMatchObject({ edit: "page", sharesPage: true })
+    expect(sections[1]).toMatchObject({ edit: EditMode.PAGE, sharesPage: true })
   })
 
-  it.each(["page", "drawer"] as const)(
+  it.each(Object.values(EditMode))(
     "refuses a drawer for a section with areas, under the singleton's %s",
     (edit) => {
       expect(
-        findRegistryError(buildConfigWithEdits("footer", edit, "drawer"))
+        findRegistryError(buildConfigWithEdits("footer", edit, EditMode.DRAWER))
       ).toContain(
         'collection "footer": admin section [0] has areas, so it takes no "edit" "drawer", as a drawer has no blocks'
       )
@@ -93,7 +93,7 @@ describe("prepareRegistry, on how a section is edited", () => {
     expect(
       findRegistryError(
         buildChangedConfig("post_tag", ({ admin }) => {
-          admin.sections[1].edit = "page"
+          admin.sections[1].edit = EditMode.PAGE
         })
       )
     ).toContain(
@@ -183,7 +183,7 @@ describe("prepareRegistry, on a column the model requires", () => {
     expect(
       findRegistryError(
         buildSplitFooterConfig(({ admin }) => {
-          admin.sections[1].edit = "page"
+          admin.sections[1].edit = EditMode.PAGE
         })
       )
     ).toContain(message)

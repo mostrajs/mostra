@@ -34,11 +34,13 @@ export type PrepareCmsPublishInput = {
 export const prepareCmsPublishStep = createStep(
   "prepare-cms-publish",
   async (input: PrepareCmsPublishInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
-    const { values, areas } = splitDocumentAreas(collection, input.content)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
+    const { ownValues, areas } = splitDocumentAreas(collection, input.content)
     const publishedValues = {
-      ...values,
+      ...ownValues,
       mostra_status: DocumentStatus.PUBLISHED,
       mostra_published_at: new Date(),
     }
@@ -48,7 +50,7 @@ export const prepareCmsPublishStep = createStep(
       collection,
       input.stored.id,
       input.stored,
-      { values: publishedValues, areas }
+      { ownValues: publishedValues, areas }
     )
 
     return new StepResponse<DocumentWrite>(write)

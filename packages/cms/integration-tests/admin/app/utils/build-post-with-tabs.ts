@@ -1,5 +1,7 @@
 import { z } from "@medusajs/framework/zod"
 import type { CollectionConfig } from "../../../../src/lib/config/admin-shared/types/collection"
+import { FieldType } from "../../../../src/lib/config/admin-shared/constants/field-type"
+import { LayoutNodeType } from "../../../../src/shared/layout/constants/layout-node-type"
 
 /** The post's fields outside its first tab. */
 const OTHER_TABS_FIELDS = ["notes", "reading_time", "layout", "status"]
@@ -25,7 +27,7 @@ export const buildPostWithTabs = (post: CollectionConfig): CollectionConfig => {
           ...section,
           fields: [
             {
-              type: "tabs",
+              type: LayoutNodeType.TABS,
               tabs: [
                 {
                   label: "Basics",
@@ -48,9 +50,9 @@ export const buildPostWithTabs = (post: CollectionConfig): CollectionConfig => {
     },
     fields: {
       ...post.fields,
-      reading_time: { type: "number", label: "Reading time" },
+      reading_time: { type: FieldType.NUMBER, label: "Reading time" },
       status: {
-        type: "select",
+        type: FieldType.SELECT,
         label: "Editorial status",
         options: [
           { value: "reviewed", label: "Reviewed" },
@@ -62,7 +64,7 @@ export const buildPostWithTabs = (post: CollectionConfig): CollectionConfig => {
       // The shared config lists no field for the post's own combobox columns, so these take two that no
       // scenario uses.
       cover: {
-        type: "combobox",
+        type: FieldType.COMBOBOX,
         label: "Topic",
         options: [
           { value: "news", label: "News" },
@@ -70,7 +72,7 @@ export const buildPostWithTabs = (post: CollectionConfig): CollectionConfig => {
         ],
       },
       keywords: {
-        type: "combobox",
+        type: FieldType.COMBOBOX,
         label: "Audience",
         multiple: true,
         options: [

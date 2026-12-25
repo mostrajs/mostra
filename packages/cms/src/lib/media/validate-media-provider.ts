@@ -1,7 +1,7 @@
 import { type MediaProviderClass, buildConfigError } from "../config"
 import { PROVIDER_METHODS } from "./constants/provider-methods"
 import { MEDIA_PROVIDER_PATH } from "./constants/config-path"
-import { MEDIA_STORES } from "../media-provider"
+import { MEDIA_REFERENCES } from "../media-provider"
 
 /**
  * Checks the config's media provider: a media provider class - one with `retrieve`, `upload`, `delete`
@@ -41,7 +41,10 @@ export const validateMediaProvider = (
 
   const stores = resolve.stores ?? []
 
-  if (!stores.length || stores.some((store) => !MEDIA_STORES.includes(store))) {
+  if (
+    !stores.length ||
+    stores.some((store) => !MEDIA_REFERENCES.includes(store))
+  ) {
     throw buildConfigError(
       `${MEDIA_PROVIDER_PATH}: ${resolve.identifier} needs static stores of "id", "url" or both`
     )

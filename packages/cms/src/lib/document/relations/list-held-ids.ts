@@ -6,9 +6,9 @@
  * @returns The ids, empty for a field left out, `null` or empty.
  */
 export const listHeldIds = (value: unknown): string[] => {
-  const values = Array.isArray(value) ? value : [value]
+  const candidateIds = Array.isArray(value) ? value : [value]
 
-  return values.filter(
+  return candidateIds.filter(
     (id): id is string => typeof id === "string" && id !== ""
   )
 }

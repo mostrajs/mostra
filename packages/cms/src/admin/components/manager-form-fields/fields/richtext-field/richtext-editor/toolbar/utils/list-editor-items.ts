@@ -2,7 +2,7 @@ import { EDITOR_FEATURES } from "../../features/editor-features"
 import type { EditorItem, EditorItemContext } from "../../types/editor-item"
 import { BlockTypeMenu } from "../block-type-menu"
 import { HistoryButtons } from "../history-buttons"
-import { listBlockTypeOptions } from "./list-block-type-options"
+import { buildBlockTypeOptions } from "./build-block-type-options"
 
 /** The core's items, which every field's toolbar starts with: undo and redo, and the block type menu. */
 const CORE_ITEMS: EditorItem[] = [
@@ -15,7 +15,7 @@ const CORE_ITEMS: EditorItem[] = [
     key: "blockType",
     placement: "toolbar",
     isShown: ({ settings, selection }) =>
-      listBlockTypeOptions(settings, selection.block).visible,
+      buildBlockTypeOptions(settings, selection.block).visible,
     Component: BlockTypeMenu,
   },
 ]

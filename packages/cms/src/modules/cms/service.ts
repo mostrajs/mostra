@@ -153,12 +153,12 @@ export default class CmsModuleService extends MedusaService({
     locale,
   }: CmsVersionStream): Promise<string | null> {
     // The stream's keys alone, as a caller may pass a whole version input.
-    const [latest] = await this.listMostraCmsVersions(
+    const [latestVersion] = await this.listMostraCmsVersions(
       { collection, document_id, locale, latest: true },
       { select: ["id"], take: 1 }
     )
 
-    return latest?.id ?? null
+    return latestVersion?.id ?? null
   }
 
   /**
@@ -191,11 +191,11 @@ export default class CmsModuleService extends MedusaService({
    * @returns The new version.
    */
   @InjectManager()
-  async createCmsVersion(
+  async createNextCmsVersion(
     input: CreateCmsVersionInput,
     @MedusaContext() sharedContext: Context = {}
   ) {
-    return await this.createCmsVersion_(input, sharedContext)
+    return await this.createNextCmsVersion_(input, sharedContext)
   }
 
   /**
@@ -206,7 +206,7 @@ export default class CmsModuleService extends MedusaService({
    * @returns The new version.
    */
   @InjectTransactionManager()
-  protected async createCmsVersion_(
+  protected async createNextCmsVersion_(
     input: CreateCmsVersionInput,
     @MedusaContext() sharedContext: Context = {}
   ) {

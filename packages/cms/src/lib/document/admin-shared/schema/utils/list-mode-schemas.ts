@@ -1,5 +1,6 @@
-import type { FieldRules } from "../../types/document-schema"
+import type { FieldCheckOptions } from "../../types/document-schema"
 import type { FieldSchemas } from "../../../../field/admin-shared"
+import { DocumentSchemaMode } from "../../constants/document-schema-mode"
 
 /**
  * Lists the schemas a mode checks: the one of every save, and at a publish the one of a publish after
@@ -10,11 +11,13 @@ import type { FieldSchemas } from "../../../../field/admin-shared"
  * @returns The schemas, in the order they run, empty when the config gives none.
  */
 export const listModeSchemas = <TSchema>(
-  mode: FieldRules["mode"],
+  mode: FieldCheckOptions["mode"],
   schemas: FieldSchemas<TSchema> | undefined
 ): TSchema[] => {
   const modeSchemas =
-    mode === "publish" ? [schemas?.save, schemas?.publish] : [schemas?.save]
+    mode === DocumentSchemaMode.PUBLISH
+      ? [schemas?.save, schemas?.publish]
+      : [schemas?.save]
 
   return modeSchemas.filter((schema): schema is TSchema => schema !== undefined)
 }

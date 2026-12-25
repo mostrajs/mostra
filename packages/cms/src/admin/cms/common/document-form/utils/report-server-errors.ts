@@ -11,7 +11,7 @@ type ReportServerErrorsInput = {
   /** The error's message, one `<path>: <message>` per line. */
   message: string
   /** The names of the fields and areas the form shows. */
-  fields: string[]
+  shownNames: string[]
   /** The whole collection, which names the place of an error outside the form. */
   collection: ClientCollection
   /** What failed, as the toast's title. */
@@ -27,14 +27,14 @@ type ReportServerErrorsInput = {
 export const reportServerErrors = ({
   form,
   message,
-  fields,
+  shownNames,
   collection,
   title,
 }: ReportServerErrorsInput): void => {
   const errors = parseDocumentErrors(message)
-  const lines = listErrorLines(errors, fields, collection)
+  const lines = listErrorLines(errors, shownNames, collection)
 
-  applyServerErrors(form, errors, fields)
+  applyServerErrors(form, errors, shownNames)
 
   toast.error(title, {
     description: lines.length ? lines.join("\n") : undefined,

@@ -59,7 +59,7 @@ export const restoreCmsDocumentVersionWorkflow = createWorkflow(
         locale: version.locale,
       })),
     })
-    const restored = prepareCmsVersionSnapshotStep({
+    const restoredSnapshot = prepareCmsVersionSnapshotStep({
       collection: input.collection,
       document: transform(
         { version },
@@ -69,12 +69,12 @@ export const restoreCmsDocumentVersionWorkflow = createWorkflow(
     })
     const read = updateCmsDocumentWorkflow.runAsStep({
       input: transform(
-        { input, version, restored },
-        ({ input, version, restored }) => ({
+        { input, version, restoredSnapshot },
+        ({ input, version, restoredSnapshot }) => ({
           collection: input.collection,
           id: input.id,
           actor_id: input.actor_id,
-          document: restored.snapshot,
+          document: restoredSnapshot.snapshot,
           base_version: input.base_version,
           change_type: DocumentUpdateAction.RESTORE as const,
           restored_from: version.version,

@@ -1,4 +1,5 @@
 import { toast } from "@medusajs/ui"
+import { ColumnPosition } from "../../../../../../shared/layout/constants/column-position"
 import type { UseFormReturn } from "react-hook-form"
 import type { ClientCollection } from "../../../../../../lib/collection/admin-shared/types/collection"
 import type { DocumentFormValues } from "../../../types/document-form"
@@ -9,7 +10,12 @@ jest.mock("@medusajs/ui", () => ({ toast: { error: jest.fn() } }))
 const collection = {
   admin: {
     sections: [
-      { key: "seo", label: "SEO", position: "side", fields: ["slug"] },
+      {
+        key: "seo",
+        label: "SEO",
+        position: ColumnPosition.SIDE,
+        fields: ["slug"],
+      },
     ],
   },
   fields: [{ name: "slug", label: "Address" }],
@@ -28,7 +34,7 @@ const reportErrors = (message: string) => {
   reportServerErrors({
     form: { setError } as unknown as UseFormReturn<DocumentFormValues>,
     message,
-    fields: ["title"],
+    shownNames: ["title"],
     collection,
     title: "Could not save the document",
   })

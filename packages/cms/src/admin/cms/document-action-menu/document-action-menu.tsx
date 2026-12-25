@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom"
 import {
   isPublishedRow,
   isStaleVersionMessage,
+  DocumentUpdateAction,
 } from "../../../lib/document/admin-shared"
 import type { ClientCollection } from "../../../lib/collection/admin-shared"
 import { buildPath } from "../common/route/utils/build-path"
@@ -51,10 +52,10 @@ export const DocumentActionMenu = ({
   const prompt = usePrompt()
   const navigate = useNavigate()
   const { mutateAsync } = useDeleteDocument(collection.slug)
-  const discard = useDocumentVersionAction(
+  const discardMutation = useDocumentVersionAction(
     collection.slug,
     document.id,
-    "discard"
+    DocumentUpdateAction.DISCARD
   )
 
   /**
@@ -79,7 +80,7 @@ export const DocumentActionMenu = ({
     // The toast follows the promise, as the mutation's own callbacks do not run once the editor left the
     // page.
     try {
-      await discard.mutateAsync(
+      await discardMutation.mutateAsync(
         { mostra_base_version: baseVersion },
         { onSuccess: onDiscarded }
       )

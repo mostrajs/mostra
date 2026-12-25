@@ -4,11 +4,12 @@ import type { SubmittedBlock } from "../admin-shared/types/document-write"
 import { prepareBlockValues } from "./prepare-block-values"
 import { isStoredBlock } from "./utils/is-stored-block"
 import { generateEntityId } from "@medusajs/framework/utils"
+import { BlockRowAction } from "../constants/block-row-action"
 
 /** How one submitted block is written: created, or updated in place. */
 type BlockRowWrite = {
-  action: "create" | "update"
-  key: string
+  action: BlockRowAction
+  serviceKey: string
   row: Record<string, unknown>
 }
 
@@ -19,7 +20,7 @@ type BlockRowWrite = {
  * only where it is stored. Any other block is new, with an id from its model's prefix, so a changed type
  * makes a new block. Its areas are no columns, and are left out.
  *
- * @param context - The write so far, with the stored blocks.
+ * @param areasWrite - The write so far, with the stored blocks.
  * @param area - The area the block is submitted in.
  * @param areaId - The id of that area's row.
  * @param block - The submitted block.
@@ -35,17 +36,17 @@ export const prepareBlockRow = (
 ): BlockRowWrite => {
   const { id, mostra_block_type } = block
   const type = registry.blocks[mostra_block_type]
-  const { key } = type
-  const values = prepareBlockValues(type, block)
-  const known = id === undefined ? undefined : storedBlocks.get(id)
+  const serviceKey = type.key
+  const columnValues = prepareBlockValues(type, block)
+  const storedBlock = id === undefined ? undefined : storedBlocks.get(id)
 
-  if (!known || !isStoredBlock(block, known.block)) {
+  if (!storedBlock || !isStoredBlock(block, storedBlock.block)) {
     return {
-      action: "create",
-      key,
+      action: BlockRowAction.CREATE,
+      serviceKey,
       row: {
         id: generateEntityId(undefined, type.idPrefix),
-        ...values,
+        ...columnValues,
         mostra_rank: rank,
         mostra_area_id: areaId,
       },
@@ -53,12 +54,16 @@ export const prepareBlockRow = (
   }
 
   if (!isAllowedInArea(area, mostra_block_type)) {
-    return { action: "update", key, row: { id, mostra_rank: rank } }
+    return {
+      action: BlockRowAction.UPDATE,
+      serviceKey,
+      row: { id, mostra_rank: rank },
+    }
   }
 
   return {
-    action: "update",
-    key,
-    row: { id, ...values, mostra_rank: rank, mostra_area_id: areaId },
+    action: BlockRowAction.UPDATE,
+    serviceKey,
+    row: { id, ...columnValues, mostra_rank: rank, mostra_area_id: areaId },
   }
 }

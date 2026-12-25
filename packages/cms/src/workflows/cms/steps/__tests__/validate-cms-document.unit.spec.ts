@@ -14,6 +14,11 @@ import type { LayoutTabConfig } from "../../../../lib/config/admin-shared/types/
 import type { DocumentError } from "../../../../lib/document/admin-shared/types/document-errors"
 import type { TakenValues } from "../../types/taken-values"
 import { prepareSaveMode } from "../../utils/prepare-save-mode"
+import { DocumentSchemaMode } from "../../../../lib/document/admin-shared/constants/document-schema-mode"
+import { EditMode } from "../../../../lib/config/admin-shared/constants/edit-mode"
+import { FieldType } from "../../../../lib/config/admin-shared/constants/field-type"
+import { LayoutNodeType } from "../../../../shared/layout/constants/layout-node-type"
+import { ValidationScopeMode } from "../../../../lib/config/admin-shared/constants/validation-scope-mode"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -83,12 +88,20 @@ const runStep = async (
   config?: Config,
   report?: boolean,
   stored?: Record<string, unknown>,
-  mode: "shape" | "publish" = "shape",
+  mode: DocumentSchemaMode = DocumentSchemaMode.SHAPE,
   areas?: ValidateCmsDocumentInput["areas"],
   collection = "post"
 ) =>
   invokeStep(
-    { collection, document, taken, report, stored, mode, areas },
+    {
+      collection,
+      document,
+      taken_values: taken,
+      report,
+      stored,
+      mode,
+      areas,
+    },
     config
   )
 
@@ -101,7 +114,7 @@ describe("validateCmsDocumentStep", () => {
         undefined,
         undefined,
         undefined,
-        "publish",
+        DocumentSchemaMode.PUBLISH,
         undefined,
         "post_tag"
       )
@@ -119,7 +132,7 @@ describe("validateCmsDocumentStep", () => {
         undefined,
         undefined,
         { id: "tptag_1", name: "Spicy", mostra_status: "draft" },
-        "publish",
+        DocumentSchemaMode.PUBLISH,
         undefined,
         "post_tag"
       )
@@ -183,7 +196,7 @@ describe("validateCmsDocumentStep", () => {
   it("requires a slug that its source could not fill", async () => {
     const config = buildTestConfig()
     config.collections[0].fields!.slug = {
-      type: "slug",
+      type: FieldType.SLUG,
       label: "Slug",
       from: "title",
       serverValidation: z.string(),
@@ -243,7 +256,10 @@ describe("validateCmsDocumentStep", () => {
 
   it("checks an edit over a stored rich text as its document, plain text included", async () => {
     const config = buildTestConfig()
-    config.collections[0].fields!.cover = { type: "richtext", label: "Body" }
+    config.collections[0].fields!.cover = {
+      type: FieldType.RICHTEXT,
+      label: "Body",
+    }
     const document = {
       root: {
         type: "root",
@@ -271,7 +287,7 @@ describe("validateCmsDocumentStep", () => {
     const stored = { id: "tpost_1", mostra_status: "draft", notes: "Simmer" }
 
     await expect(
-      runStep({}, {}, undefined, false, stored, "publish")
+      runStep({}, {}, undefined, false, stored, DocumentSchemaMode.PUBLISH)
     ).rejects.toMatchObject({
       type: "invalid_data",
       message: "title: Required",
@@ -287,7 +303,7 @@ describe("validateCmsDocumentStep", () => {
   it("refuses an empty field with the message its schema gives", async () => {
     const config = buildTestConfig()
     config.collections[0].fields!.notes = {
-      type: "textarea",
+      type: FieldType.TEXTAREA,
       label: "Notes",
       serverValidation: z.string({ error: "Add the notes" }),
     }
@@ -307,10 +323,24 @@ describe("validateCmsDocumentStep", () => {
     }
 
     await expect(
-      runStep({ title: null }, {}, undefined, false, stored, "publish")
+      runStep(
+        { title: null },
+        {},
+        undefined,
+        false,
+        stored,
+        DocumentSchemaMode.PUBLISH
+      )
     ).rejects.toMatchObject({ message: "title: Required" })
     await expect(
-      runStep({ title: null }, {}, undefined, false, stored, "shape")
+      runStep(
+        { title: null },
+        {},
+        undefined,
+        false,
+        stored,
+        DocumentSchemaMode.SHAPE
+      )
     ).resolves.toMatchObject({ output: { errors: [] } })
   })
 
@@ -372,10 +402,26 @@ describe("validateCmsDocumentStep", () => {
       }
 
       await expect(
-        runStep({ title: "Soup" }, {}, config, false, stored, "shape", areas)
+        runStep(
+          { title: "Soup" },
+          {},
+          config,
+          false,
+          stored,
+          DocumentSchemaMode.SHAPE,
+          areas
+        )
       ).resolves.toMatchObject({ output: { errors: [] } })
       await expect(
-        runStep({ title: "Soup" }, {}, config, false, stored, "publish", areas)
+        runStep(
+          { title: "Soup" },
+          {},
+          config,
+          false,
+          stored,
+          DocumentSchemaMode.PUBLISH,
+          areas
+        )
       ).rejects.toMatchObject({
         type: "invalid_data",
         message: "sections.0.body: Describe the image",
@@ -428,7 +474,7 @@ describe("validateCmsDocumentStep", () => {
       cardGrid.areas = { sections: cardGrid.areas!.items }
 
       await expect(
-        runStep({}, {}, config, false, stored, "shape", {
+        runStep({}, {}, config, false, stored, DocumentSchemaMode.SHAPE, {
           sections: [
             {
               mostra_block_type: "card_grid",
@@ -576,7 +622,7 @@ describe("validateCmsDocumentStep", () => {
           buildConfigWithoutImageTexts(),
           false,
           stored,
-          "shape"
+          DocumentSchemaMode.SHAPE
         )
       ).rejects.toMatchObject({
         message: "sections.0: This block type is not allowed here",
@@ -612,10 +658,10 @@ describe("validateCmsDocumentStep, on media", () => {
     return invoke(
       {
         collection: "post",
-        taken: {},
-        mode: "shape",
+        taken_values: {},
+        mode: DocumentSchemaMode.SHAPE,
         ...input,
-        media: {
+        media_read: {
           placement: buildReadPlacement(registry, registry.collections.post),
           records: {
             id: [{ id: "cover.jpg", url: "http://localhost/static/cover.jpg" }],
@@ -686,9 +732,9 @@ describe("validateCmsDocumentStep, on relationships", () => {
     return invoke(
       {
         collection: "site_settings",
-        taken: {},
-        mode: "publish",
-        submitted: Object.keys(input.document),
+        taken_values: {},
+        mode: DocumentSchemaMode.PUBLISH,
+        submitted_fields: Object.keys(input.document),
         stored: { id: "tsset_1", announcement: "Free delivery" },
         ...input,
       },
@@ -755,8 +801,8 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     const { output } = await invokeStep(
       {
         collection,
-        taken: {},
-        submitted: Object.keys({ ...input.document, ...input.areas }),
+        taken_values: {},
+        submitted_fields: Object.keys({ ...input.document, ...input.areas }),
         report: true,
         mode: prepareSaveMode(drafts),
         ...input,
@@ -790,14 +836,14 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     post.drafts = false
     Object.assign(post.fields!.status, { serverValidation: z.string() })
     post.admin = {
-      edit: "page",
+      edit: EditMode.PAGE,
       sections: [
         {
           key: "product",
           label: "Product",
           fields: [
             {
-              type: "tabs",
+              type: LayoutNodeType.TABS,
               tabs: [{ label: "Basics", fields: ["title"] }, delivery],
             },
           ],
@@ -964,7 +1010,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
       await listSaveErrors("post", config, {
         document: { slug: "soup", status: null },
         stored: { ...stored, slug: "soup" },
-        submitted: ["slug", "status"],
+        submitted_fields: ["slug", "status"],
         filled_slugs: ["slug"],
       })
     ).toEqual([])
@@ -1015,7 +1061,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
       await listSaveErrors("post", buildPostConfig(), {
         document: {},
         stored: incomplete,
-        submitted: undefined,
+        submitted_fields: undefined,
       })
     ).toEqual(["status: Required"])
   })
@@ -1042,7 +1088,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     "checks the whole document at a save of %s with the document as one scope",
     async (_name, document) => {
       const config = buildPostConfig((post, delivery) => {
-        post.validationScope = "document"
+        post.validationScope = ValidationScopeMode.DOCUMENT
         delete delivery.validationScope
       })
 
@@ -1101,7 +1147,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
   it("checks a slug the server filled by its own field, without the rest of its scope", async () => {
     const config = buildPostConfig((post) => {
       post.fields!.featured = {
-        type: "boolean",
+        type: FieldType.BOOLEAN,
         label: "Featured",
         serverValidation: z.boolean(),
       }
@@ -1112,7 +1158,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     expect(
       await listSaveErrors("post", config, {
         document: { title: "Soup", slug: "soup" },
-        submitted,
+        submitted_fields: submitted,
         filled_slugs,
         stored,
       })
@@ -1120,7 +1166,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     expect(
       await listSaveErrors("post", config, {
         document: { title: "Soup", slug: "Not a slug" },
-        submitted,
+        submitted_fields: submitted,
         filled_slugs,
         stored,
       })
@@ -1130,7 +1176,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
   it("checks no value the server added outside the scopes of a singleton's first save", async () => {
     const config = buildPostConfig((post) => {
       post.fields!.notes = {
-        type: "textarea",
+        type: FieldType.TEXTAREA,
         label: "Notes",
         defaultValue: "Simmer",
       }
@@ -1146,19 +1192,19 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
     expect(
       await listSaveErrors("post", config, {
         document,
-        submitted: ["title"],
+        submitted_fields: ["title"],
       })
     ).toEqual([])
     expect(
       await listSaveErrors("post", config, {
         document,
-        submitted: ["title", "status", "reading_time"],
+        submitted_fields: ["title", "status", "reading_time"],
       })
     ).toEqual([])
     expect(
       await listSaveErrors("post", config, {
         document: { ...document, reading_time: 2 },
-        submitted: ["reading_time"],
+        submitted_fields: ["reading_time"],
       })
     ).toEqual(["status: Required"])
   })
@@ -1180,7 +1226,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
           announcement: "Free delivery",
           featured_post_id: null,
         },
-        submitted: ["announcement"],
+        submitted_fields: ["announcement"],
       })
     ).toEqual(["announcement: Name the shop first"])
   })
@@ -1204,7 +1250,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
       expect(
         await listSaveErrors("post", config, {
           document: { ...document, notes: "Simmer" },
-          submitted: ["layout"],
+          submitted_fields: ["layout"],
         })
       ).toEqual(["sections: Add at least 1 block"])
       expect(
@@ -1399,7 +1445,7 @@ describe("validateCmsDocumentStep, on validation scopes", () => {
             "removed",
             (post) => {
               post.fields!.status = {
-                type: "text",
+                type: FieldType.TEXT,
                 label: "Status",
                 serverValidation: z.string(),
               }

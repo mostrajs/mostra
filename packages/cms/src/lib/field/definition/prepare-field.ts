@@ -2,6 +2,7 @@ import {
   prepareConfigText,
   type FieldConfig,
   type FieldDefaults,
+  FieldType,
 } from "../../config"
 import type { ModelColumn } from "../../model"
 import { FIELD_TYPES } from "../constants/field-types"
@@ -11,13 +12,14 @@ import { DEFAULT_FEATURES } from "../../../shared/rich-text/features/constants/d
 import type { RegistryField } from "../admin-shared/types/field"
 import { DEFAULT_MEDIA_MIME_TYPES } from "../constants/media-field"
 import { prepareFieldOptions } from "./prepare-field-options"
+import { TransformSource } from "../admin-shared/constants/transform-source"
 
 /**
  * Describes a column as a field, its texts prepared.
  *
  * @param column - The column.
- * @param override - The field's config.
- * @param defaults - What the config gives every field.
+ * @param fieldConfig - The field's config.
+ * @param fieldDefaults - What the config gives every field.
  * @param translationNs - The config's `admin.translationNs`.
  * @param path - Where the config sits, for error messages.
  * @returns The field.
@@ -26,88 +28,95 @@ import { prepareFieldOptions } from "./prepare-field-options"
  */
 export const prepareField = (
   column: ModelColumn,
-  override: FieldConfig,
-  defaults: FieldDefaults,
+  fieldConfig: FieldConfig,
+  fieldDefaults: FieldDefaults,
   translationNs: string | undefined,
   path: string
 ): RegistryField => ({
   name: column.name,
-  kind: FIELD_TYPES[override.type].kind,
+  kind: FIELD_TYPES[fieldConfig.type].kind,
   label: prepareConfigText(
-    override.label,
+    fieldConfig.label,
     translationNs,
     `${path}: field "${column.name}" label`
   ),
-  ...(override.store && { store: override.store }),
+  ...(fieldConfig.store && { store: fieldConfig.store }),
   description:
-    override.admin?.description === undefined
+    fieldConfig.admin?.description === undefined
       ? undefined
       : prepareConfigText(
-          override.admin.description,
+          fieldConfig.admin.description,
           translationNs,
           `${path}: field "${column.name}" description`
         ),
   searchable: column.searchable,
   translatable: column.translatable,
   nullable: column.nullable,
-  ...("defaultValue" in override && { defaultValue: override.defaultValue }),
-  input: override.type === "textarea" ? "textarea" : undefined,
-  ...((override.type === "text" || override.type === "textarea") && {
-    recommendedLength: override.admin?.recommendedLength,
-    placeholderFrom: override.admin?.placeholderFrom,
+  ...("defaultValue" in fieldConfig && {
+    defaultValue: fieldConfig.defaultValue,
+  }),
+  multiline: fieldConfig.type === FieldType.TEXTAREA,
+  ...((fieldConfig.type === FieldType.TEXT ||
+    fieldConfig.type === FieldType.TEXTAREA) && {
+    recommendedLength: fieldConfig.admin?.recommendedLength,
+    placeholderFrom: fieldConfig.admin?.placeholderFrom,
   }),
   options:
-    override.type === "select" || override.type === "combobox"
+    fieldConfig.type === FieldType.SELECT ||
+    fieldConfig.type === FieldType.COMBOBOX
       ? prepareFieldOptions(
-          override.options,
+          fieldConfig.options,
           translationNs,
           `${path}: field "${column.name}"`
         )
-      : override.type === "relationship"
-        ? override.options
+      : fieldConfig.type === FieldType.RELATIONSHIP
+        ? fieldConfig.options
         : undefined,
-  ...((override.type === "select" || override.type === "combobox") && {
-    clearable: override.admin?.clearable ?? column.nullable,
+  ...((fieldConfig.type === FieldType.SELECT ||
+    fieldConfig.type === FieldType.COMBOBOX) && {
+    clearable: fieldConfig.admin?.clearable ?? column.nullable,
   }),
-  ...(override.type === "relationship" && {
-    relationTo: override.relationTo,
+  ...(fieldConfig.type === FieldType.RELATIONSHIP && {
+    relationTo: fieldConfig.relationTo,
     // A `manyToMany`'s key of ids is the one array column a relationship takes.
     multiple: column.dataType === "array",
   }),
-  from: override.type === "slug" ? override.from : undefined,
-  transform:
-    override.type === "slug"
-      ? override.serverTransform
-        ? "custom"
-        : "default"
+  from: fieldConfig.type === FieldType.SLUG ? fieldConfig.from : undefined,
+  transformSource:
+    fieldConfig.type === FieldType.SLUG
+      ? fieldConfig.serverTransform
+        ? TransformSource.CUSTOM
+        : TransformSource.DEFAULT
       : undefined,
   lockOnEdit:
-    override.type === "slug" ? override.admin?.lockOnEdit !== false : undefined,
-  ...(override.type === "media" && {
-    stores: override.stores,
-    mimeTypes: override.admin?.mimeTypes ?? DEFAULT_MEDIA_MIME_TYPES,
-    multiple: Boolean(override.multiple),
-    max: override.max,
+    fieldConfig.type === FieldType.SLUG
+      ? fieldConfig.admin?.lockOnEdit !== false
+      : undefined,
+  ...(fieldConfig.type === FieldType.MEDIA && {
+    stores: fieldConfig.stores,
+    mimeTypes: fieldConfig.admin?.mimeTypes ?? DEFAULT_MEDIA_MIME_TYPES,
+    multiple: Boolean(fieldConfig.multiple),
+    max: fieldConfig.max,
   }),
-  ...(override.type === "combobox" && {
-    multiple: Boolean(override.multiple),
-    max: override.max,
+  ...(fieldConfig.type === FieldType.COMBOBOX && {
+    multiple: Boolean(fieldConfig.multiple),
+    max: fieldConfig.max,
   }),
-  ...(override.type === "url" && {
+  ...(fieldConfig.type === FieldType.URL && {
     linkPolicy: prepareLinkPolicy(
-      override.linkPolicy,
-      defaults.linkPolicy,
+      fieldConfig.linkPolicy,
+      fieldDefaults.linkPolicy,
       `${path}: field "${column.name}"`
     ),
   }),
-  ...(override.type === "richtext" && {
+  ...(fieldConfig.type === FieldType.RICHTEXT && {
     features: prepareRichTextFeatures(
-      override.features,
+      fieldConfig.features,
       {
         defaultFeatures: DEFAULT_FEATURES,
-        rootFeatures: defaults.richTextFeatures,
+        rootFeatures: fieldDefaults.richTextFeatures,
       },
-      defaults.richTextFeatures,
+      fieldDefaults.richTextFeatures,
       `${path}: field "${column.name}"`
     ),
   }),

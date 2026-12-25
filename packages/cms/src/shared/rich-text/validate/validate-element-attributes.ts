@@ -3,7 +3,7 @@ import type { ValidationContext } from "./types/validation-context"
 import { validateTextFormat } from "./validate-text-format"
 import { validateTextStyle } from "./validate-text-style"
 import type { RichTextNode } from "../types/document"
-import type { Path } from "./types/validation-error"
+import type { NodePath } from "./types/validation-error"
 
 /**
  * Checks what every element carries: no alignment, no indent outside a list item, whose indent nests a
@@ -16,7 +16,7 @@ import type { Path } from "./types/validation-error"
 export const validateElementAttributes = (
   context: ValidationContext,
   node: RichTextNode,
-  path: Path
+  path: NodePath
 ): void => {
   if (node.format !== undefined && node.format !== "") {
     pushError(context, path, "Remove the text alignment")
