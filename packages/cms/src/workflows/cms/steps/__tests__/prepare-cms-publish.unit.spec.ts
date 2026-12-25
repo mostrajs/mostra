@@ -218,6 +218,8 @@ describe("prepareCmsPublishStep", () => {
         ],
       },
     ])
-    expect(write.delete).toEqual([{ serviceKey: "TestCardGrid", ids: ["tcgrid_2"] }])
+    expect(write.delete).toEqual([
+      { serviceKey: "TestCardGrid", ids: ["tcgrid_2"] },
+    ])
   })
 })
