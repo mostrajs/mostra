@@ -3,7 +3,7 @@ import { pickShownLayout } from "./pick-shown-layout"
 import type {
   LayoutItemConfig,
   LayoutSectionConfig,
-} from "../types/layout-config"
+} from "./types/layout-config"
 
 /** A section with what the form shows in it. */
 export type FormFieldSection<

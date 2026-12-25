@@ -1,5 +1,5 @@
 export * from "./blocks-field"
-export * from "./constants/manager-form-field-type"
+export * from "../shared/field/constants/manager-form-field-type"
 export * from "./field-inputs-provider"
 export * from "./hooks/use-form-lock"
 export * from "./layout"

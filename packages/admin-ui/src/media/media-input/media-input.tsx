@@ -1,7 +1,7 @@
 import { useMediaFields } from "../media-fields-provider"
 import { MediaListField } from "../media-list-field"
 import { MediaPickerField } from "../media-picker-field"
-import { isPendingMediaValue } from "../utils/pending-media-value"
+import { isPendingMediaValue } from "../../shared/media/pending-media-value"
 import type { MediaReference } from "../types/media-reference"
 import type { MediaRecord } from "../types/media-record"
 

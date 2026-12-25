@@ -9,7 +9,7 @@ import type { OptionsHook } from "../../../../../../admin-extensions/types/optio
 import { FieldRequired } from "../../../../../../shared/field/constants/field-required"
 import { MediaReference } from "../../../../../../shared/media/constants/media-reference"
 import { FieldType } from "../../../../../../lib/config/admin-shared/constants/field-type"
-import { ManagerFormFieldType } from "../../../../../components/manager-form-fields/constants/manager-form-field-type"
+import { ManagerFormFieldType } from "@mostrajs/admin-ui/shared"
 
 afterEach(() => {
   delete (globalThis as unknown as Record<symbol, unknown>)[

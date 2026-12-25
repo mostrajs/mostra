@@ -1,5 +1,5 @@
-import type { ManagerFormFieldConfig } from "../../../../components/manager-form-fields"
-import { ManagerFormFieldType } from "../../../../components/manager-form-fields/constants/manager-form-field-type"
+import type { ManagerFormFieldConfig } from "@mostrajs/admin-ui"
+import { ManagerFormFieldType } from "@mostrajs/admin-ui/shared"
 import { findOptionsHook } from "../../../../../admin-extensions/registry"
 import {
   isOptionsHookSource,

@@ -7,9 +7,9 @@ import { LayoutHeading } from "../layout-heading"
 import { LayoutItems } from "../layout-items"
 import { LayoutPartHint } from "../layout-part-hint"
 import { LayoutPartMark } from "../layout-part-mark"
-import type { LayoutCollapsibleConfig } from "../types/layout-config"
-import type { LayoutPartStateHook } from "../types/layout-part"
-import { listLayoutNames } from "../utils/list-layout-names"
+import type { LayoutCollapsibleConfig } from "../../../shared/layout/types/layout-config"
+import type { LayoutPartStateHook } from "../../../shared/layout/types/layout-part"
+import { listLayoutNames } from "../../../shared/layout/list-layout-names"
 
 type LayoutCollapsibleProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>

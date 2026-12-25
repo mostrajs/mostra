@@ -28,7 +28,7 @@ import {
 import { useFieldInputs } from "../field-inputs-provider"
 import { LengthCounter } from "./length-counter"
 import type { ManagerFormFieldConfig } from "../types/field-config"
-import { ManagerFormFieldType } from "../constants/manager-form-field-type"
+import { ManagerFormFieldType } from "../../shared/field/constants/manager-form-field-type"
 import { findFieldInput } from "./utils/find-field-input"
 
 export type ManagerFormFieldProps<TValues extends FieldValues> = {

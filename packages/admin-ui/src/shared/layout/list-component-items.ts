@@ -1,4 +1,4 @@
-import type { LayoutComponentConfig } from "../types/layout-config"
+import type { LayoutComponentConfig } from "./types/layout-config"
 
 /** The name of an item a component node hands its component, and the key the component reads it under. */
 export type ComponentItemName = {

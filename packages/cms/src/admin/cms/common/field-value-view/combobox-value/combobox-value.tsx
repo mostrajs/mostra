@@ -1,6 +1,6 @@
 import { findOptionsHook } from "../../../../../admin-extensions/registry"
 import { isOptionsHookSource } from "../../../../../lib/field/admin-shared"
-import { ExtensionErrorBoundary } from "../../../../components/manager-form-fields/extension-error-boundary"
+import { ExtensionErrorBoundary } from "@mostrajs/admin-ui"
 import { formatOptionLabels } from "../utils/format-option-labels"
 import { HookOptionLabels } from "./hook-option-labels"
 import type { FieldValueViewProps } from "../types/field-value-view-props"

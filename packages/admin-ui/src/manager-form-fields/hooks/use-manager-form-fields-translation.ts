@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { MANAGER_FORM_FIELDS_I18N_NS } from "../../../../shared/i18n/constants/i18n-namespaces"
+import { MANAGER_FORM_FIELDS_I18N_NS } from "../../shared/i18n/constants/i18n-namespace"
 
 /**
  * Gives the form toolkit's `t`: a key is looked up in the toolkit's namespace, then in the dashboard's

@@ -11,7 +11,7 @@ import {
   buildEditedDocument,
   isStaleVersionMessage,
 } from "../../../lib/document/admin-shared"
-import { MediaFieldsProvider } from "../../components/media"
+import { MediaFieldsProvider } from "@mostrajs/admin-ui"
 import {
   type AdminDocumentResponse,
   useRefreshDocument,

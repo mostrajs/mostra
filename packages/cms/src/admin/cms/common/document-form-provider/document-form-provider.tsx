@@ -7,10 +7,7 @@ import {
 } from "react"
 import type { UseFormReturn } from "react-hook-form"
 import { getDocumentSourceContext } from "../../../../admin-extensions/registry"
-import {
-  FieldInputsProvider,
-  FormLockContext,
-} from "../../../components/manager-form-fields"
+import { FieldInputsProvider, FormLockContext } from "@mostrajs/admin-ui"
 import { RichTextField } from "../../../components/manager-form-fields/fields/richtext-field"
 import { FieldType } from "../../../../lib/config/admin-shared"
 import { useIsDocumentBusy } from "../../../hooks/use-is-document-busy"

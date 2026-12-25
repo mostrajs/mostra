@@ -21,6 +21,16 @@ module.exports = {
   },
   // Lexical ships ES modules only, so its packages are compiled for the rich text editor's tests too.
   transformIgnorePatterns: ["/node_modules/(?!(lexical|@lexical)/)"],
+  // The Admin's Vite sets these constants. The rich text editor's tests load the dashboard through
+  // @mostrajs/admin-ui, and the dashboard reads them as it loads.
+  globals: {
+    __AUTH_TYPE__: "session",
+    __BACKEND_URL__: "/",
+    __BASE__: "/app",
+    __JWT_TOKEN_STORAGE_KEY__: "",
+    __MAX_UPLOAD_FILE_SIZE__: 1024 * 1024,
+    __STOREFRONT_URL__: "",
+  },
   testEnvironment: "node",
   moduleFileExtensions: ["js", "ts", "tsx", "json"],
   modulePathIgnorePatterns: ["dist/", "<rootDir>/.medusa/"],

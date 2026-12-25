@@ -1,9 +1,9 @@
-// The layout helpers' own files, not the toolkit's index, which pulls its components in.
-import type { LayoutItemConfig } from "../../../../components/manager-form-fields/layout/types/layout-config"
+// The toolkit's shared entry, as its main one pulls its components in.
 import {
+  type LayoutItemConfig,
   type FormFieldSection,
   splitFormFieldsBySection,
-} from "../../../../components/manager-form-fields/layout/utils/split-form-fields-by-section"
+} from "@mostrajs/admin-ui/shared"
 import type { RegistryArea } from "../../../../../lib/area/admin-shared"
 import type { ClientCollection } from "../../../../../lib/collection/admin-shared"
 import type { Field } from "../../../../../lib/field/admin-shared"

@@ -1,8 +1,10 @@
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
 import type { ClientCollection } from "../../../../lib/collection/admin-shared/types/collection"
 import { prepareRegistry } from "../../../../lib/registry/definition/prepare-registry"
-import { listLayoutNames } from "../../../components/manager-form-fields/layout/utils/list-layout-names"
-import type { LayoutItemConfig } from "../../../components/manager-form-fields/layout/types/layout-config"
+import {
+  listLayoutNames,
+  type LayoutItemConfig,
+} from "@mostrajs/admin-ui/shared"
 import {
   buildCreateDefaults,
   buildCreateSchema,

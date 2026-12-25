@@ -10,7 +10,7 @@ import {
   LayoutComponent,
   ManagerFormField,
   ManagerFormFieldType,
-} from "../../../components/manager-form-fields"
+} from "@mostrajs/admin-ui"
 import { buildFieldConfig } from "../field/utils/build-field-config"
 
 type ComponentNodeProps<TValues extends FieldValues> = {

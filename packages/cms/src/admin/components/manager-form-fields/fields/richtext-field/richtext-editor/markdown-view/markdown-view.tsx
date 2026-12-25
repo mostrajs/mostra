@@ -3,7 +3,7 @@ import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext
 import { HISTORY_MERGE_TAG } from "lexical"
 import { useEffect, useRef } from "react"
 import { EDITOR_MIN_HEIGHT } from "../../constants/editor-height"
-import type { FormControlAttributes } from "../../../types/input-props"
+import type { FormControlAttributes } from "@mostrajs/admin-ui"
 import { useEditorView } from "../hooks/use-editor-view"
 import { useTextAreaHeight } from "./hooks/use-text-area-height"
 import { applyMarkdown } from "./utils/apply-markdown"

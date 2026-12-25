@@ -1,5 +1,5 @@
 import { isPlainObject } from "../../../../../shared/object/is-plain-object"
-import { isPendingMediaValue } from "../../../../components/media/utils/pending-media-value"
+import { isPendingMediaValue } from "@mostrajs/admin-ui/shared"
 
 /**
  * Puts the stored value of each uploaded file in place of the chosen one, at any depth.

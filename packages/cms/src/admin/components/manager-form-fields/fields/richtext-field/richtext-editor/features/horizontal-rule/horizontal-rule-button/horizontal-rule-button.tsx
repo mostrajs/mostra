@@ -1,7 +1,7 @@
 import { INSERT_HORIZONTAL_RULE_COMMAND } from "@lexical/extension"
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext"
 import { Minus } from "@medusajs/icons"
-import { useManagerFormFieldsTranslation } from "../../../../../../hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "@mostrajs/admin-ui"
 import type { EditorItemProps } from "../../../types/editor-item"
 import { ToolbarButton } from "../../../toolbar-button"
 

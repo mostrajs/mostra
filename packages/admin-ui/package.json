@@ -54,7 +54,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\"",
-    "test:unit": "jest --silent --runInBand --passWithNoTests",
+    "test:unit": "jest --silent --runInBand",
     "prepublishOnly": "yarn build",
     "pack:check": "bash ../../scripts/check-pack.sh dist/cjs/index.js dist/esm/index.js dist/cjs/shared/index.js dist/esm/shared/index.js dist/cjs/i18n/index.js dist/esm/i18n/index.js"
   },

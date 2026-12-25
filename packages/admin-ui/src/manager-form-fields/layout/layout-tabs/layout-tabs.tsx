@@ -4,8 +4,8 @@ import type { FieldValues, UseFormReturn } from "react-hook-form"
 import { LayoutItems } from "../layout-items"
 import { LayoutPartHint } from "../layout-part-hint"
 import { LayoutTabTrigger } from "./layout-tab-trigger"
-import type { LayoutTabConfig } from "../types/layout-config"
-import type { LayoutPartStateHook } from "../types/layout-part"
+import type { LayoutTabConfig } from "../../../shared/layout/types/layout-config"
+import type { LayoutPartStateHook } from "../../../shared/layout/types/layout-part"
 
 type LayoutTabsProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>

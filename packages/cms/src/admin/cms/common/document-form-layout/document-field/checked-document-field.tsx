@@ -1,10 +1,7 @@
 import { Button, Text } from "@medusajs/ui"
 import { useState } from "react"
 import { useAdminTranslation } from "../../../../hooks/use-admin-translation"
-import {
-  ManagerFormField,
-  useFormLock,
-} from "../../../../components/manager-form-fields"
+import { ManagerFormField, useFormLock } from "@mostrajs/admin-ui"
 import { useSlugFill } from "../../hooks/use-slug-fill"
 import { useTakenValueCheck } from "../../hooks/use-taken-value-check"
 import { buildFieldConfig } from "../../field/utils/build-field-config"

@@ -1,5 +1,5 @@
-import formFieldsEn from "../../components/manager-form-fields/i18n/json/en.json"
-import formFieldsPl from "../../components/manager-form-fields/i18n/json/pl.json"
+import richTextFieldEn from "../../components/manager-form-fields/i18n/json/en.json"
+import richTextFieldPl from "../../components/manager-form-fields/i18n/json/pl.json"
 import en from "../json/en.json"
 import pl from "../json/pl.json"
 
@@ -15,7 +15,7 @@ const INTERPOLATION = /{{\s*([^}\s]+)\s*}}/g
 /** Each namespace of the plugin, by language. */
 const NAMESPACES: { name: string; en: object; pl: object }[] = [
   { name: "the CMS screens", en, pl },
-  { name: "the form toolkit", en: formFieldsEn, pl: formFieldsPl },
+  { name: "the rich text field", en: richTextFieldEn, pl: richTextFieldPl },
 ]
 
 /**

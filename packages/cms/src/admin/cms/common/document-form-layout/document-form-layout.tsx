@@ -1,8 +1,5 @@
 import type { Field } from "../../../../lib/field/admin-shared"
-import {
-  FormLayout,
-  type LayoutItemConfig,
-} from "../../../components/manager-form-fields"
+import { FormLayout, type LayoutItemConfig } from "@mostrajs/admin-ui"
 import { useDocumentForm } from "../document-form-provider"
 import { usePartState } from "../hooks/use-part-state"
 import { DocumentComponentNode } from "./document-component-node"

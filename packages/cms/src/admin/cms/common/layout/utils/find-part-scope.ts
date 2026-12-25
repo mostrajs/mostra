@@ -1,4 +1,4 @@
-import type { LayoutPart } from "../../../../components/manager-form-fields/layout/types/layout-part"
+import type { LayoutPart } from "@mostrajs/admin-ui/shared"
 import { findOptionalScope } from "../../../../../lib/document/admin-shared"
 import {
   listValidationScopes,

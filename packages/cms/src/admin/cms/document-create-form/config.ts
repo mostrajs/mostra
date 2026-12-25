@@ -8,8 +8,7 @@ import { buildFieldDefaults } from "../common/field/utils/build-field-defaults"
 import { normalizeEmptyValue } from "../common/field/utils/normalize-empty-value"
 import type { DocumentFormValues } from "../common/types/document-form"
 import type { Field } from "../../../lib/field/admin-shared"
-import { listLayoutNames } from "../../components/manager-form-fields/layout/utils/list-layout-names"
-import { pickShownLayout } from "../../components/manager-form-fields/layout/utils/pick-shown-layout"
+import { listLayoutNames, pickShownLayout } from "@mostrajs/admin-ui/shared"
 
 /**
  * Lists the fields the create form shows: the editable ones required always or at publish, and the other

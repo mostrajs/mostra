@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import { buildPendingMediaValue } from "../utils/pending-media-value"
+import { buildPendingMediaValue } from "../../shared/media/pending-media-value"
 import type { MediaReference } from "../types/media-reference"
 import type { MediaRecord } from "../types/media-record"
 

@@ -1,4 +1,4 @@
-import type { LayoutPartStateHook } from "../types/layout-part"
+import type { LayoutPartStateHook } from "../../../shared/layout/types/layout-part"
 
 /**
  * Describes no part, for a form that gives no hook of its own.

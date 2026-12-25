@@ -3,7 +3,7 @@ import {
   buildComponentProps,
   type ComponentFieldBinding,
 } from "../build-component-props"
-import { ManagerFormFieldType } from "../../constants/manager-form-field-type"
+import { ManagerFormFieldType } from "../../../shared/field/constants/manager-form-field-type"
 
 /**
  * Binds a field of the given name to mock handlers.

@@ -1,7 +1,7 @@
 import type { FieldErrors } from "react-hook-form"
-import { listLayoutNames } from "../list-layout-names"
+import { listLayoutNames } from "../../../../shared/layout/list-layout-names"
 import { countLayoutErrors } from "../count-layout-errors"
-import { ManagerFormFieldType } from "../../../constants/manager-form-field-type"
+import { ManagerFormFieldType } from "../../../../shared/field/constants/manager-form-field-type"
 
 /**
  * Types plain test objects as the form's errors, which react-hook-form builds at runtime.

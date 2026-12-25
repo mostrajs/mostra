@@ -1,7 +1,7 @@
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext"
 import { ArrowsPointingOut, ArrowsReduceDiagonal } from "@medusajs/icons"
 import { useEffect, useRef } from "react"
-import { useManagerFormFieldsTranslation } from "../../../../../../hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "@mostrajs/admin-ui"
 import { useFullScreen } from "../../../hooks/use-full-screen"
 import { ToolbarButton } from "../../../toolbar-button"
 import type { EditorItemProps } from "../../../types/editor-item"

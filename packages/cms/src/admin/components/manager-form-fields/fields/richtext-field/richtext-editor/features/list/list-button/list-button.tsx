@@ -5,7 +5,7 @@ import {
 } from "@lexical/list"
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext"
 import { ListBullet } from "@medusajs/icons"
-import { useManagerFormFieldsTranslation } from "../../../../../../hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "@mostrajs/admin-ui"
 import type { EditorItemProps } from "../../../types/editor-item"
 import { ToolbarButton } from "../../../toolbar-button"
 import { RichTextListType } from "../../../../../../../../../shared/rich-text/constants/list-type"

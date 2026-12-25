@@ -1,4 +1,5 @@
-import { createContext, type ReactNode, useContext, useMemo } from "react"
+import { type ReactNode, useContext, useMemo } from "react"
+import { getOrCreateContext } from "../../store/get-or-create-context"
 import type { MediaRecordStore } from "../hooks/use-media-record-store"
 import type { MediaSource } from "../types/media-source"
 
@@ -16,7 +17,10 @@ type MediaFieldsProviderProps = MediaFieldsContextValue & {
   children: ReactNode
 }
 
-const MediaFieldsContext = createContext<MediaFieldsContextValue | null>(null)
+const MediaFieldsContext = getOrCreateContext<MediaFieldsContextValue | null>(
+  "mediaFields",
+  null
+)
 
 /**
  * Hands a form's media fields where their files come from, the form's record store, and whether the

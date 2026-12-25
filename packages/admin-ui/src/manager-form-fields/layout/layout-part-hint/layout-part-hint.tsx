@@ -1,6 +1,9 @@
 import { Text } from "@medusajs/ui"
 import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fields-translation"
-import type { LayoutPart, LayoutPartStateHook } from "../types/layout-part"
+import type {
+  LayoutPart,
+  LayoutPartStateHook,
+} from "../../../shared/layout/types/layout-part"
 
 type LayoutPartHintProps = {
   part: LayoutPart

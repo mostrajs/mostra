@@ -2,7 +2,7 @@ import type { FieldOptionsHook } from "./options-hook"
 import type { CustomFieldComponent, CustomFieldLoader } from "./custom-field"
 import type { FieldRequired } from "./field-required"
 import type { MediaReference } from "../../media/types/media-reference"
-import type { ManagerFormFieldType } from "../constants/manager-form-field-type"
+import type { ManagerFormFieldType } from "../../shared/field/constants/manager-form-field-type"
 
 export type SelectOption = {
   value: string

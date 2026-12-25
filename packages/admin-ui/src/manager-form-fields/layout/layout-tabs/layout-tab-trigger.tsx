@@ -4,9 +4,9 @@ import type { FieldValues, UseFormReturn } from "react-hook-form"
 import { useLayoutErrorCount } from "../hooks/use-layout-error-count"
 import { LayoutErrorBadge } from "../layout-error-badge"
 import { LayoutPartMark } from "../layout-part-mark"
-import type { LayoutTabConfig } from "../types/layout-config"
-import type { LayoutPartStateHook } from "../types/layout-part"
-import { listLayoutNames } from "../utils/list-layout-names"
+import type { LayoutTabConfig } from "../../../shared/layout/types/layout-config"
+import type { LayoutPartStateHook } from "../../../shared/layout/types/layout-part"
+import { listLayoutNames } from "../../../shared/layout/list-layout-names"
 
 type LayoutTabTriggerProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>

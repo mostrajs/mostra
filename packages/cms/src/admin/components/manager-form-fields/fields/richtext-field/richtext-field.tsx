@@ -1,7 +1,9 @@
 import { lazy, Suspense } from "react"
-import { ExtensionErrorBoundary } from "../../extension-error-boundary"
-import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fields-translation"
-import type { ManagerFormInputProps } from "../types/input-props"
+import {
+  ExtensionErrorBoundary,
+  useManagerFormFieldsTranslation,
+  type ManagerFormInputProps,
+} from "@mostrajs/admin-ui"
 import { EditorPlaceholder } from "./editor-placeholder"
 
 type RichTextFieldProps = ManagerFormInputProps

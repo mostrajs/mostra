@@ -1,4 +1,4 @@
-import { matchesMimeType } from "../../../../shared/media/matches-mime-type"
+import { matchesMimeType } from "../../shared/media/matches-mime-type"
 
 /** Why a file was refused before upload: a type the field does not accept, or over the size limit. */
 export type UploadRejection = "type" | "size"

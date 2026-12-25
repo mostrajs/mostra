@@ -6,13 +6,13 @@ import { LayoutGroup } from "../layout-group"
 import { LayoutPartHint } from "../layout-part-hint"
 import { LayoutRow } from "../layout-row"
 import { LayoutTabs } from "../layout-tabs"
-import { listComponentItems } from "../utils/list-component-items"
+import { listComponentItems } from "../../../shared/layout/list-component-items"
 import type {
   LayoutComponentConfig,
   LayoutItemConfig,
-} from "../types/layout-config"
+} from "../../../shared/layout/types/layout-config"
 import type { KeyedItem } from "../types/keyed-item"
-import type { LayoutPartStateHook } from "../types/layout-part"
+import type { LayoutPartStateHook } from "../../../shared/layout/types/layout-part"
 
 type FormLayoutProps<
   TItem extends { name: string },
