@@ -152,7 +152,7 @@ export const ContentPage = model
 The collection's config lists its areas under `areas`, each with a `label` and the `blocks` it takes. You place each area in one of the collection's `admin.sections`, where it shows after the section's fields:
 
 ```ts
-// src/cms/config.ts, in collections
+// src/cms/config.ts, in collections, with FieldType from "@mostrajs/cms"
 {
   slug: "page",
   model: ContentPage,
@@ -172,11 +172,11 @@ The collection's config lists its areas under `areas`, each with a `label` and t
   },
   fields: {
     title: {
-      type: "text",
+      type: FieldType.TEXT,
       label: "Title",
       serverValidation: z.string(),
     },
-    slug: { type: "slug", label: "Slug", from: "title" },
+    slug: { type: FieldType.SLUG, label: "Slug", from: "title" },
   },
   areas: {
     sections: { label: "Sections", blocks: ["hero", "grid"] },
@@ -276,7 +276,7 @@ You write `ContentGrid` and `ContentGridItem` the same way. Each has its own pre
 The config lists each block type under `blocks`, at the root of the config:
 
 ```ts
-// src/cms/config.ts, at the config's root
+// src/cms/config.ts, at the config's root, with FieldType from "@mostrajs/cms"
 blocks: [
   {
     slug: "hero",
@@ -284,11 +284,11 @@ blocks: [
     labels: { singular: "Hero", plural: "Heroes" },
     fields: {
       title: {
-        type: "text",
+        type: FieldType.TEXT,
         label: "Title",
         serverPublishValidation: z.string(),
       },
-      image: { type: "text", label: "Image URL" },
+      image: { type: FieldType.TEXT, label: "Image URL" },
     },
   },
 ],
@@ -310,12 +310,12 @@ In the Admin, a block's card can divide the block's fields into `admin.sections`
 A block type holds its own areas through `areas` in its config. Each area takes the same keys as an area of a collection:
 
 ```ts
-// src/cms/config.ts, in blocks
+// src/cms/config.ts, in blocks, with FieldType from "@mostrajs/cms"
 {
   slug: "grid",
   model: ContentGrid,
   labels: { singular: "Grid", plural: "Grids" },
-  fields: { title: { type: "text", label: "Title" } },
+  fields: { title: { type: FieldType.TEXT, label: "Title" } },
   areas: {
     items: {
       label: "Items",
@@ -333,8 +333,8 @@ A block type holds its own areas through `areas` in its config. Each area takes 
     sections: [{ label: "Item", fields: ["label", "value"] }],
   },
   fields: {
-    label: { type: "text", label: "Label" },
-    value: { type: "text", label: "Value" },
+    label: { type: FieldType.TEXT, label: "Label" },
+    value: { type: FieldType.TEXT, label: "Value" },
   },
 },
 ```
@@ -450,7 +450,7 @@ The plugin refuses the config in these cases, and the message names the model or
 - an area's `minRows` or `maxRows` that is not a whole number from 1, with `area "<name>" takes <key> as a positive whole number`
 - an area whose `minRows` is larger than its `maxRows`, with `area "<name>" takes a minRows no larger than its maxRows`
 - a block type's areas written under `repeaters`, the earlier name of the key, with `"repeaters" is now "areas"`
-- a list with areas that is edited in a drawer, or a singleton's section with areas and `edit: "drawer"`, because a drawer has no blocks
+- a list with areas that is edited in a drawer, or a singleton's section with areas and `edit: EditMode.DRAWER`, because a drawer has no blocks
 
 ## Deleting
 

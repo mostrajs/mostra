@@ -224,6 +224,36 @@ Medusa counts each level of a path against the [store relations limit](https://d
 
 By default, a client cannot select a path the plugin does not know, such as a module link of your own. A relation to another collection is a [related document](#related-documents) instead. Your own middleware on `/store/cms/*` can add the path to `req.allowed`, as for Medusa's own store routes. The plugin then reads that data with the document and answers it under the name of the path.
 
+## Languages
+
+Every route answers in the language a request names in the `locale` query parameter, or in the `x-medusa-locale` header. The translations cover the document, its blocks, and its related documents. Without a language, a route answers the original values.
+
+> [!NOTE]
+> [Localization](https://docs.medusajs.com/learn/fundamentals/api-routes/localization#how-to-pass-locale-in-api-requests) in Medusa's docs explains the parameter and the header.
+
+```ts tab="JS SDK"
+const { documents } = await sdk.client.fetch<{
+  documents: { id: string; title: string }[]
+}>("/store/cms/page", {
+  query: {
+    fields: "title",
+    locale: "pl-PL",
+  },
+})
+```
+
+```bash tab="cURL"
+curl -G "http://localhost:9000/store/cms/page" \
+  -d "fields=title" \
+  -d "locale=pl-PL" \
+  -H "x-publishable-api-key: pk_..."
+```
+
+A field without a translation answers its original value.
+
+> [!WARNING]
+> Write the code with a hyphen, `pl-PL`, not with an underscore, `pl_PL`. A code Medusa does not find gives no error: the route answers `200` with the original values. The case does not matter, so `pl-pl` works too.
+
 ## Pagination
 
 The list route pages as Medusa's lists do, with `limit`, `offset`, and `count`.

@@ -7,8 +7,8 @@ A rich text field holds formatted text, which an editor writes in the Admin with
 The field's type is `richtext`, and the editor is built on [Lexical](https://lexical.dev):
 
 ```ts
-// src/cms/config.ts, in a collection's or a block's fields
-summary: { type: "richtext", label: "Summary" },
+// src/cms/config.ts, in a collection's or a block's fields, with FieldType from "@mostrajs/cms"
+summary: { type: FieldType.RICHTEXT, label: "Summary" },
 ```
 
 - **The column.** It is a text column (`model.text()`, not `.searchable()`) that holds the document as JSON, in [the plugin's rich text format](./rendering.md#rich-text-format).
@@ -84,15 +84,15 @@ export const cmsConfig = defineConfig({
 ```
 
 ```ts
-// in a collection's or a block's fields
+// in a collection's or a block's fields, with FieldType from "@mostrajs/cms"
 summary: {
-  type: "richtext",
+  type: FieldType.RICHTEXT,
   label: "Summary",
   // a list replaces the config's features
   features: [BoldFeature(), ItalicFeature(), LinkFeature()],
 },
 body: {
-  type: "richtext",
+  type: FieldType.RICHTEXT,
   label: "Body",
   // the config's features, with two heading levels
   features: ({ rootFeatures }) => [
@@ -143,9 +143,9 @@ A control also shows in a field without its feature while the selection sits in 
 The Markdown view is off by default. Turn it on with `MarkdownViewFeature()` in `features`, for one field as below, or for every rich text field in the config's `richText.features`:
 
 ```ts
-// in a collection's or a block's fields
+// in a collection's or a block's fields, with FieldType from "@mostrajs/cms"
 body: {
-  type: "richtext",
+  type: FieldType.RICHTEXT,
   label: "Body",
   // the config's features, with the Markdown view
   features: ({ rootFeatures }) => [
@@ -159,7 +159,7 @@ The server checks nothing for the Markdown view, as it changes nothing a documen
 
 ## Converting a text field
 
-You can change a field's `type` from `"text"` or `"textarea"` to `"richtext"` with no change to the model. The stored text still loads, as one paragraph per line.
+You can change a field's `type` from `FieldType.TEXT` or `FieldType.TEXTAREA` to `FieldType.RICHTEXT` with no change to the model. The stored text still loads, as one paragraph per line.
 
 > [!WARNING]
 > The change breaks the storefront code that reads the field. The Store API returns the field as an object, where it returned a string. Update that code in the same release, for example with [the plugin's renderers](./rendering.md).

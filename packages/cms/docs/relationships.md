@@ -26,10 +26,10 @@ export const PageSettings = model.define("page_settings", {
 ```
 
 ```ts
-// src/cms/config.ts, in the page_settings collection
+// src/cms/config.ts, in the page_settings collection, with FieldType from "@mostrajs/cms"
 fields: {
   homepage_id: {
-    type: "relationship",
+    type: FieldType.RELATIONSHIP,
     relationTo: "page",
     label: "Homepage",
     options: { hook: "pages" },
@@ -85,10 +85,10 @@ Medusa keeps the relation in a pivot table, which your migration creates. [Manag
 The field key is the singular of the relation's name with `_ids`. The relation `tags` gives `tag_ids`, and `relatedTags` gives `related_tag_ids`:
 
 ```ts
-// src/cms/config.ts, in the post collection
+// src/cms/config.ts, in the post collection, with FieldType from "@mostrajs/cms"
 fields: {
   tag_ids: {
-    type: "relationship",
+    type: FieldType.RELATIONSHIP,
     relationTo: "tag",
     label: "Tags",
   },

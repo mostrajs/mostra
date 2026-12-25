@@ -13,7 +13,7 @@ Each text that your config gives the Admin takes one of two forms:
 
 ```ts
 // src/cms/config.ts
-import { defineConfig, translationKey } from "@mostrajs/cms"
+import { defineConfig, FieldType, translationKey } from "@mostrajs/cms"
 
 export const cmsConfig = defineConfig({
   // ...module
@@ -28,12 +28,12 @@ export const cmsConfig = defineConfig({
       },
       fields: {
         title: {
-          type: "text",
+          type: FieldType.TEXT,
           label: translationKey("page.fields.title"),
         },
         // Medusa's own text, in its short form.
         created: {
-          type: "date",
+          type: FieldType.DATE,
           label: translationKey("fields.createdAt", {
             ns: "translation",
             context: "short",

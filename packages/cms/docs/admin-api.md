@@ -310,8 +310,9 @@ type CmsVersionRecord = {
   collection: string
   document_id: string
   version: number
-  status: "draft" | "published"
-  change_type: "save" | "publish" | "unpublish" | "restore"
+  status: DocumentStatus
+  // every DocumentUpdateAction but DISCARD
+  change_type: DocumentUpdateAction
   restored_from: number | null
   latest: boolean
   changed_fields: string[]
@@ -1103,7 +1104,7 @@ curl -X POST "http://localhost:9000/admin/cms/collections/page/validate" \
 
 `GET /admin/cms/collections/:collection/taken-values`
 
-Tells whether a live document already holds a value of a unique column. Workflow: `checkCmsTakenValueWorkflow`.
+Tells whether a live document already holds a value of a unique column. Workflow: `validateCmsTakenValueWorkflow`.
 
 **Path parameters**
 
