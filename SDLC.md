@@ -155,6 +155,13 @@ release, as the docs site builds from `develop` ([Docs](#docs)).
 4. The workflow comments "Ready to merge" on each open docs PR whose feature or fix is now released
    ([Docs](#docs)). The maintainer merges them, and each merge rebuilds the docs site.
 
+**The text of the GitHub release.** The `CHANGELOG.md` section is the full list, and the GitHub release says what matters in it. The agent drafts that text before the release PR is merged, the maintainer approves it, and after the publish it replaces the body the workflow wrote. It has these parts, each only when it has something to say:
+
+1. **Run migrations**, with the command.
+2. **Highlights**, the changes a host notices, from breaking to small. Each says whom it affects and what to do, with code where there is code to change, and links its PR.
+3. **Features**, **Fixes** and **Other changes**, one line per change with its PR.
+4. **Full changelog**, a link to the comparison with the previous tag.
+
 A push to `develop` with no changesets runs the same job, which builds and checks every package and
 publishes nothing, as every version is already on npm.
 
