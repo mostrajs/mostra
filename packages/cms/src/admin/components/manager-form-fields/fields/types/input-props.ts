@@ -1,3 +1,4 @@
+import type { ComponentType } from "react"
 import type { ControllerRenderProps } from "react-hook-form"
 import type { ManagerFormFieldConfig } from "../../types/field-config"
 
@@ -20,3 +21,6 @@ export type ManagerFormInputProps = FormControlAttributes & {
   config: ManagerFormFieldConfig
   field: FieldBinding
 }
+
+/** Inputs by the field type each one draws. */
+export type FieldInputs = Record<string, ComponentType<ManagerFormInputProps>>

@@ -18,17 +18,18 @@ import {
   type ManagerFormInputProps,
   MediaField,
   NumberField,
-  RichTextField,
   SelectField,
   SwitchField,
   TextareaField,
   TextField,
+  UnavailableField,
   UrlField,
 } from "../fields"
+import { useFieldInputs } from "../field-inputs-provider"
 import { LengthCounter } from "./length-counter"
 import type { ManagerFormFieldConfig } from "../types/field-config"
 import { ManagerFormFieldType } from "../constants/manager-form-field-type"
-import { FieldRequired } from "../../../../shared/field/constants/field-required"
+import { findFieldInput } from "./utils/find-field-input"
 
 export type ManagerFormFieldProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>
@@ -37,14 +38,13 @@ export type ManagerFormFieldProps<TValues extends FieldValues> = {
   config: ManagerFormFieldConfig
 }
 
-/** The input of each field type, one file each in `fields/`. */
+/** The input of each built-in field type, one file each in `fields/`. */
 const FIELD_INPUTS: Record<
   ManagerFormFieldType,
   ComponentType<ManagerFormInputProps>
 > = {
   [ManagerFormFieldType.TEXT]: TextField,
   [ManagerFormFieldType.TEXTAREA]: TextareaField,
-  [ManagerFormFieldType.RICHTEXT]: RichTextField,
   [ManagerFormFieldType.URL]: UrlField,
   [ManagerFormFieldType.NUMBER]: NumberField,
   [ManagerFormFieldType.SELECT]: SelectField,
@@ -58,7 +58,7 @@ const FIELD_INPUTS: Record<
 }
 
 /** The types whose control sits beside its label rather than under it. */
-const TOGGLE_TYPES: ManagerFormFieldType[] = [
+const TOGGLE_TYPES: ManagerFormFieldConfig["type"][] = [
   ManagerFormFieldType.CHECKBOX,
   ManagerFormFieldType.SWITCH,
 ]
@@ -70,7 +70,8 @@ const TOGGLE_TYPES: ManagerFormFieldType[] = [
  * input, the inputs of a row of fields start at one height whether or not each field has a description.
  * A checkbox and a switch sit beside their label and its description, and show neither mark, as they
  * always hold a value.
- * The input comes from the field's type, each in its own file in `fields/`.
+ * The input comes from the field's type: a built-in one, each in its own file in `fields/`, or one the form
+ * adds through `FieldInputsProvider`. With no input for the type, a message shows in its place.
  *
  * Its value lives at `<name>.<field name>`. It sits inside the dashboard's `Form` or a route modal's
  * `Form`, which give the parts the form. The form's schema validates it; `required` only sets the label.
@@ -91,7 +92,10 @@ export const ManagerFormField = <TValues extends FieldValues>({
 }: ManagerFormFieldProps<TValues>) => {
   const { t } = useManagerFormFieldsTranslation()
   const isLocked = useFormLock()
-  const FieldInput = FIELD_INPUTS[fieldConfig.type]
+  const addedInputs = useFieldInputs()
+  const FieldInput =
+    findFieldInput(fieldConfig.type, FIELD_INPUTS, addedInputs) ??
+    UnavailableField
   const ownsInput = fieldConfig.type !== ManagerFormFieldType.CUSTOM
   const placeholderSource = useWatch({
     control: form.control,
@@ -134,14 +138,14 @@ export const ManagerFormField = <TValues extends FieldValues>({
               // The toolkit's own mark, from its translations, in the slot of the dashboard's
               // "(Optional)"; a field required at every save has none.
               icon={
-                config.required !== FieldRequired.ALWAYS && (
+                config.required !== "always" && (
                   <Text
                     size="small"
                     leading="compact"
                     className="text-ui-fg-muted"
                   >
                     {t(
-                      config.required === FieldRequired.PUBLISH
+                      config.required === "publish"
                         ? "requiredToPublish"
                         : "optional"
                     )}

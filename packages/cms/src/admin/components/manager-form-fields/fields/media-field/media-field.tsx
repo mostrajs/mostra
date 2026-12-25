@@ -1,6 +1,5 @@
 import { MediaInput } from "../../../media/media-input"
 import type { ManagerFormInputProps } from "../types/input-props"
-import { MediaReference } from "../../../../../shared/media/constants/media-reference"
 
 type MediaFieldProps = ManagerFormInputProps
 
@@ -15,7 +14,7 @@ export const MediaField = ({ config, field }: MediaFieldProps) => (
     name={field.name}
     value={field.value}
     onChange={field.onChange}
-    reference={config.media?.reference ?? MediaReference.ID}
+    reference={config.media?.reference ?? "id"}
     accept={config.media?.accept ?? []}
     multiple={config.media?.multiple}
     max={config.media?.max}

@@ -3,7 +3,6 @@ import {
   buildComponentProps,
   type ComponentFieldBinding,
 } from "../build-component-props"
-import { FieldRequired } from "../../../../../shared/field/constants/field-required"
 import { ManagerFormFieldType } from "../../constants/manager-form-field-type"
 
 /**
@@ -46,7 +45,7 @@ describe("buildComponentProps", () => {
         name: "cta_href",
         label: "Link",
         type: ManagerFormFieldType.CUSTOM,
-        required: FieldRequired.PUBLISH,
+        required: "publish",
         options: [{ value: "/offer", label: "Offer" }],
         multiple: true,
         maxItems: 3,

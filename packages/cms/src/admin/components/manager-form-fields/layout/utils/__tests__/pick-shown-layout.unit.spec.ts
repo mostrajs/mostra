@@ -1,5 +1,4 @@
 import { pickShownLayout } from "../pick-shown-layout"
-import { LayoutNodeType } from "../../../../../../shared/layout/constants/layout-node-type"
 
 describe("pickShownLayout", () => {
   it("keeps the names the form shows inside their nodes", () => {
@@ -8,12 +7,9 @@ describe("pickShownLayout", () => {
         [
           "title",
           {
-            type: LayoutNodeType.GROUP,
+            type: "group",
             label: "Image",
-            fields: [
-              "image",
-              { type: LayoutNodeType.ROW, fields: ["alt", "position"] },
-            ],
+            fields: ["image", { type: "row", fields: ["alt", "position"] }],
           },
         ],
         (name) => name !== "position"
@@ -21,9 +17,9 @@ describe("pickShownLayout", () => {
     ).toEqual([
       "title",
       {
-        type: LayoutNodeType.GROUP,
+        type: "group",
         label: "Image",
-        fields: ["image", { type: LayoutNodeType.ROW, fields: ["alt"] }],
+        fields: ["image", { type: "row", fields: ["alt"] }],
       },
     ])
   })
@@ -33,8 +29,8 @@ describe("pickShownLayout", () => {
       pickShownLayout(
         [
           "title",
-          { type: LayoutNodeType.GROUP, label: "Image", fields: ["image"] },
-          { type: LayoutNodeType.ROW, fields: ["cta_label", "cta_href"] },
+          { type: "group", label: "Image", fields: ["image"] },
+          { type: "row", fields: ["cta_label", "cta_href"] },
         ],
         (name) => name === "title"
       )
@@ -46,14 +42,14 @@ describe("pickShownLayout", () => {
       pickShownLayout(
         [
           {
-            type: LayoutNodeType.TABS,
+            type: "tabs",
             tabs: [
               { label: "Text", fields: ["title"] },
               {
                 label: "Image",
                 fields: [
                   {
-                    type: LayoutNodeType.COLLAPSIBLE,
+                    type: "collapsible",
                     label: "Image",
                     fields: ["image"],
                   },
@@ -66,7 +62,7 @@ describe("pickShownLayout", () => {
       )
     ).toEqual([
       {
-        type: LayoutNodeType.TABS,
+        type: "tabs",
         tabs: [{ label: "Text", fields: ["title"] }],
       },
     ])
@@ -78,7 +74,7 @@ describe("pickShownLayout", () => {
         [
           "title",
           {
-            type: LayoutNodeType.TABS,
+            type: "tabs",
             tabs: [
               { label: "A", fields: ["a"] },
               { label: "B", fields: ["b"] },
@@ -92,7 +88,7 @@ describe("pickShownLayout", () => {
 
   it("keeps a component node whole while it shows any of its items", () => {
     const node = {
-      type: LayoutNodeType.COMPONENT as const,
+      type: "component" as const,
       component: "link",
       fields: { href: "cta_href", external: "cta_external" },
     }

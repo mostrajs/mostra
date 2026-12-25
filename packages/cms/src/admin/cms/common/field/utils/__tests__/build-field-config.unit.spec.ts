@@ -274,12 +274,12 @@ describe("buildFieldConfig", () => {
     expect(
       buildFieldConfig(buildField({ kind: FieldType.RICHTEXT, features }))
     ).toMatchObject({
-      type: ManagerFormFieldType.RICHTEXT,
-      richText: { features },
+      type: FieldType.RICHTEXT,
+      settings: { features },
     })
   })
 
-  it("gives no rich text settings to another kind", () => {
-    expect(buildFieldConfig(buildField({})).richText).toBeUndefined()
+  it("gives no settings to another kind", () => {
+    expect(buildFieldConfig(buildField({})).settings).toBeUndefined()
   })
 })

@@ -1,8 +1,7 @@
-import type { RichTextSettings } from "../../../../shared/rich-text/types/settings"
 import type { FieldOptionsHook } from "./options-hook"
 import type { CustomFieldComponent, CustomFieldLoader } from "./custom-field"
-import type { FieldRequired } from "../../../../shared/field/constants/field-required"
-import type { MediaReference } from "../../../../shared/media/constants/media-reference"
+import type { FieldRequired } from "./field-required"
+import type { MediaReference } from "../../media/types/media-reference"
 import type { ManagerFormFieldType } from "../constants/manager-form-field-type"
 
 export type SelectOption = {
@@ -17,7 +16,9 @@ export type SelectGroupOption = {
 
 /** One field `ManagerFormField` renders, under the form path its caller gives. */
 export type ManagerFormFieldConfig = {
-  type: ManagerFormFieldType
+  /** A built-in type, or the name of an input the form adds through `FieldInputsProvider`. */
+  // `string & {}` keeps the built-in types in the editor's suggestions, where `string` would hide them.
+  type: ManagerFormFieldType | (string & {})
   /** The field's name under the caller's form path, unique in its list. */
   name: string
   label: string
@@ -73,6 +74,6 @@ export type ManagerFormFieldConfig = {
     /** With `multiple`, the most files the field holds. */
     max?: number
   }
-  /** With `richtext`: the features its editor offers, each with its options. */
-  richText?: RichTextSettings
+  /** With an input the form adds: what that input needs. Only that input reads it. */
+  settings?: unknown
 }

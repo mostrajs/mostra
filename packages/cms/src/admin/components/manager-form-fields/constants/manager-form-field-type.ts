@@ -1,8 +1,7 @@
-/** The input `ManagerFormField` draws for a field. */
+/** The inputs `ManagerFormField` has of its own. A form adds others through `FieldInputsProvider`. */
 export enum ManagerFormFieldType {
   TEXT = "text",
   TEXTAREA = "textarea",
-  RICHTEXT = "richtext",
   URL = "url",
   NUMBER = "number",
   SELECT = "select",

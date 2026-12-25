@@ -1,5 +1,4 @@
 import { listLayoutNames } from "../list-layout-names"
-import { LayoutNodeType } from "../../../../../../shared/layout/constants/layout-node-type"
 
 describe("listLayoutNames", () => {
   it("lists the names through groups and rows in the order shown", () => {
@@ -7,14 +6,11 @@ describe("listLayoutNames", () => {
       listLayoutNames([
         "title",
         {
-          type: LayoutNodeType.GROUP,
+          type: "group",
           label: "Image",
-          fields: [
-            "image",
-            { type: LayoutNodeType.ROW, fields: ["alt", "position"] },
-          ],
+          fields: ["image", { type: "row", fields: ["alt", "position"] }],
         },
-        { type: LayoutNodeType.ROW, fields: ["cta_label", "cta_href"] },
+        { type: "row", fields: ["cta_label", "cta_href"] },
       ])
     ).toEqual(["title", "image", "alt", "position", "cta_label", "cta_href"])
   })
@@ -23,18 +19,18 @@ describe("listLayoutNames", () => {
     expect(
       listLayoutNames([
         {
-          type: LayoutNodeType.TABS,
+          type: "tabs",
           tabs: [
             { label: "Text", fields: ["title"] },
             {
               label: "Image",
               fields: [
                 {
-                  type: LayoutNodeType.COLLAPSIBLE,
+                  type: "collapsible",
                   label: "Image",
                   fields: [
                     "image",
-                    { type: LayoutNodeType.ROW, fields: ["alt", "position"] },
+                    { type: "row", fields: ["alt", "position"] },
                   ],
                 },
               ],
@@ -50,12 +46,12 @@ describe("listLayoutNames", () => {
     expect(
       listLayoutNames([
         {
-          type: LayoutNodeType.COMPONENT,
+          type: "component",
           component: "pair",
           fields: ["cta_href", "cta_external"],
         },
         {
-          type: LayoutNodeType.COMPONENT,
+          type: "component",
           component: "swatch",
           fields: { color: "brand_color" },
         },

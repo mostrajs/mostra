@@ -1,7 +1,6 @@
 import type { FieldErrors } from "react-hook-form"
 import { listLayoutNames } from "../list-layout-names"
 import { countLayoutErrors } from "../count-layout-errors"
-import { LayoutNodeType } from "../../../../../../shared/layout/constants/layout-node-type"
 import { ManagerFormFieldType } from "../../../constants/manager-form-field-type"
 
 /**
@@ -89,7 +88,7 @@ describe("countLayoutErrors", () => {
     }
     const names = listLayoutNames([
       {
-        type: LayoutNodeType.COMPONENT,
+        type: "component",
         component: "link",
         fields: { href: "cta_href", external: "cta_external" },
       },

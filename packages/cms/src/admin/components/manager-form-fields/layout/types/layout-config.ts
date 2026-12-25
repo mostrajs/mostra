@@ -1,16 +1,13 @@
-import type { ColumnPosition } from "../../../../../shared/layout/constants/column-position"
-import type { LayoutNodeType } from "../../../../../shared/layout/constants/layout-node-type"
-
 /** Items side by side in a form. */
 export type LayoutRowConfig = {
-  type: LayoutNodeType.ROW
+  type: "row"
   /** The names of the items, in the order shown. */
   fields: string[]
 }
 
 /** Items under one label in a form. */
 export type LayoutGroupConfig = {
-  type: LayoutNodeType.GROUP
+  type: "group"
   label: string
   description?: string
   fields: (string | LayoutRowConfig | LayoutComponentConfig)[]
@@ -18,7 +15,7 @@ export type LayoutGroupConfig = {
 
 /** Items a component edits together, named by the form's caller; a header over it when it has a label. */
 export type LayoutComponentConfig = {
-  type: LayoutNodeType.COMPONENT
+  type: "component"
   /** The component's name, which the form's caller resolves. */
   component: string
   /** The items: a list of names, each handed under its name, or the component's keys mapped to names. */
@@ -30,7 +27,7 @@ export type LayoutComponentConfig = {
 
 /** Items under a header the editor opens and closes in a form. */
 export type LayoutCollapsibleConfig = {
-  type: LayoutNodeType.COLLAPSIBLE
+  type: "collapsible"
   label: string
   description?: string
   /** Closed when the form opens; open when left out. */
@@ -55,7 +52,7 @@ export type LayoutTabConfig = {
 
 /** Tabs inside a form section, showing one tab's items at a time. */
 export type LayoutTabsConfig = {
-  type: LayoutNodeType.TABS
+  type: "tabs"
   tabs: LayoutTabConfig[]
 }
 
@@ -75,5 +72,5 @@ export type LayoutSectionConfig = {
   /** The names of the items the section shows and the nodes that hold them, in the order shown. */
   fields: LayoutItemConfig[]
   /** The column the section sits in; `main` when left out. */
-  position?: ColumnPosition
+  position?: "main" | "side"
 }

@@ -1,5 +1,5 @@
 import type { ReactNode, RefCallback } from "react"
-import type { FieldRequired } from "../../../../shared/field/constants/field-required"
+import type { FieldRequired } from "./field-required"
 
 /** What a component reads of a field it edits. */
 export type ComponentFieldConfig = {

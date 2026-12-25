@@ -51,6 +51,9 @@
     "loadFailed": "Nie udało się wczytać opcji",
     "unknownValue": "Nieznana wartość: {{value}}"
   },
+  "field": {
+    "unavailable": "Niedostępne: nie zarejestrowano pola typu „{{type}}”"
+  },
   "custom": {
     "loading": "Wczytywanie",
     "unavailable": "Niedostępne: nie zarejestrowano komponentu o nazwie „{{name}}”",

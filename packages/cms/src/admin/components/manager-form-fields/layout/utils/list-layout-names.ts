@@ -1,6 +1,5 @@
 import type { LayoutItemConfig } from "../types/layout-config"
 import { listComponentItems } from "./list-component-items"
-import { LayoutNodeType } from "../../../../../shared/layout/constants/layout-node-type"
 
 /**
  * Lists the item names a layout holds, through its nodes and their tabs, a component node's whether listed
@@ -15,11 +14,11 @@ export const listLayoutNames = (items: LayoutItemConfig[]): string[] =>
       return [item]
     }
 
-    if (item.type === LayoutNodeType.COMPONENT) {
+    if (item.type === "component") {
       return listComponentItems(item).map(({ name }) => name)
     }
 
-    return item.type === LayoutNodeType.TABS
+    return item.type === "tabs"
       ? item.tabs.flatMap((tab) => listLayoutNames(tab.fields))
       : listLayoutNames(item.fields)
   })

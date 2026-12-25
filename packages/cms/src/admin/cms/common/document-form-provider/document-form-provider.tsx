@@ -7,7 +7,12 @@ import {
 } from "react"
 import type { UseFormReturn } from "react-hook-form"
 import { getDocumentSourceContext } from "../../../../admin-extensions/registry"
-import { FormLockContext } from "../../../components/manager-form-fields"
+import {
+  FieldInputsProvider,
+  FormLockContext,
+} from "../../../components/manager-form-fields"
+import { RichTextField } from "../../../components/manager-form-fields/fields/richtext-field"
+import { FieldType } from "../../../../lib/config/admin-shared"
 import { useIsDocumentBusy } from "../../../hooks/use-is-document-busy"
 import type { ClientCollection } from "../../../../lib/collection/admin-shared"
 import { useScopeRecheck } from "../hooks/use-scope-recheck"
@@ -16,6 +21,9 @@ import { buildDocumentValue } from "../document-form/utils/build-document-value"
 import type { ValidationScope } from "../../../../lib/layout/admin-shared"
 import type { DocumentError } from "../../../../lib/document/admin-shared"
 import type { DocumentSource } from "../../../../admin-extensions/types/document-source"
+
+/** The inputs a document form adds to the toolkit's. */
+const ADDED_INPUTS = { [FieldType.RICHTEXT]: RichTextField }
 
 /** What the fields of one document form share. */
 type DocumentFormContextValue = {
@@ -70,6 +78,8 @@ const DocumentFormContext = createContext<DocumentFormContextValue | null>(null)
  * scope changes. It also hands a host's components the whole document, the form's values over the stored
  * ones. They read it through the context of `useDocumentValue`, which every copy of `admin-extensions`
  * shares.
+ *
+ * It adds the input of a `richtext` field, which the toolkit does not have.
  *
  * It locks the fields and the blocks while an action on a document runs, such as a save or a publish. So
  * nothing the editor does meets the answer halfway.
@@ -141,7 +151,9 @@ export const DocumentFormProvider = ({
     <DocumentFormContext.Provider value={contextValue}>
       <DocumentSourceContext.Provider value={documentSource}>
         <FormLockContext.Provider value={isBusy}>
-          {children}
+          <FieldInputsProvider inputs={ADDED_INPUTS}>
+            {children}
+          </FieldInputsProvider>
         </FormLockContext.Provider>
       </DocumentSourceContext.Provider>
     </DocumentFormContext.Provider>

@@ -2,7 +2,7 @@ import { useMediaFields } from "../media-fields-provider"
 import { MediaListField } from "../media-list-field"
 import { MediaPickerField } from "../media-picker-field"
 import { isPendingMediaValue } from "../utils/pending-media-value"
-import { MediaReference } from "../../../../shared/media/constants/media-reference"
+import type { MediaReference } from "../types/media-reference"
 import type { MediaRecord } from "../types/media-record"
 
 type MediaInputProps = {
@@ -42,7 +42,7 @@ const prepareShownRecord = (
 ): MediaRecord =>
   findRecord(reference, value) ?? {
     id: value,
-    url: reference === MediaReference.URL ? value : "",
+    url: reference === "url" ? value : "",
     filename: value,
   }
 

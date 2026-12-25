@@ -1,6 +1,4 @@
 import { splitFormFieldsBySection } from "../split-form-fields-by-section"
-import { ColumnPosition } from "../../../../../../shared/layout/constants/column-position"
-import { LayoutNodeType } from "../../../../../../shared/layout/constants/layout-node-type"
 
 const items = ["title", "slug", "seo_title", "seo_description", "intro"].map(
   (name) => ({ name })
@@ -22,7 +20,7 @@ describe("splitFormFieldsBySection", () => {
         label: "SEO",
         description: "How search engines show the page",
         fields: ["seo_description", "seo_title"],
-        position: ColumnPosition.SIDE,
+        position: "side",
       },
     ])
 
@@ -31,7 +29,7 @@ describe("splitFormFieldsBySection", () => {
       {
         label: "SEO",
         description: "How search engines show the page",
-        position: ColumnPosition.SIDE,
+        position: "side",
         layout: ["seo_description", "seo_title"],
       },
     ])
@@ -43,11 +41,11 @@ describe("splitFormFieldsBySection", () => {
         label: "SEO",
         fields: [
           {
-            type: LayoutNodeType.GROUP,
+            type: "group",
             label: "Search",
             fields: [
               {
-                type: LayoutNodeType.ROW,
+                type: "row",
                 fields: ["seo_title", "seo_description"],
               },
               "missing",
@@ -67,11 +65,11 @@ describe("splitFormFieldsBySection", () => {
         label: "SEO",
         layout: [
           {
-            type: LayoutNodeType.GROUP,
+            type: "group",
             label: "Search",
             fields: [
               {
-                type: LayoutNodeType.ROW,
+                type: "row",
                 fields: ["seo_title", "seo_description"],
               },
             ],
@@ -89,7 +87,7 @@ describe("splitFormFieldsBySection", () => {
           label: "Empty group",
           fields: [
             {
-              type: LayoutNodeType.GROUP,
+              type: "group",
               label: "Missing",
               fields: ["missing"],
             },

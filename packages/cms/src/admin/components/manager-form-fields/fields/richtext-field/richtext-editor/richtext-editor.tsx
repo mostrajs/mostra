@@ -21,6 +21,7 @@ import { EditorViewContext } from "./hooks/use-editor-view"
 import { useEditorViewState } from "./hooks/use-editor-view-state"
 import { Toolbar } from "./toolbar"
 import type { RichTextDocument } from "../../../../../../shared/rich-text/types/document"
+import type { RichTextSettings } from "../../../../../../shared/rich-text/types/settings"
 
 type RichTextEditorProps = ManagerFormInputProps
 
@@ -50,7 +51,10 @@ const RichTextEditor = ({
   field,
   ...controlAttributes
 }: RichTextEditorProps) => {
-  const settings = config.richText ?? { features: DEFAULT_FEATURES }
+  // Only this input reads the settings, which the form that adds it sets.
+  const settings = (config.settings as RichTextSettings | undefined) ?? {
+    features: DEFAULT_FEATURES,
+  }
   const wrapperRef = useRef<HTMLDivElement>(null)
   const fullScreen = useFullScreenState(wrapperRef)
   const { isFullScreen } = fullScreen

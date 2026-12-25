@@ -47,6 +47,9 @@
     "loadFailed": "Could not load the options",
     "unknownValue": "Unknown value: {{value}}"
   },
+  "field": {
+    "unavailable": "Unavailable: no input for the type \"{{type}}\" is registered"
+  },
   "custom": {
     "loading": "Loading",
     "unavailable": "Unavailable: no component named \"{{name}}\" is registered",

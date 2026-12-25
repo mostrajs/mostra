@@ -1,4 +1,4 @@
-import { isPlainObject } from "../../../../shared/object/is-plain-object"
+import { isPlainObject } from "./is-plain-object"
 import { isPendingMediaValue } from "./pending-media-value"
 
 /** A media field whose chosen files a save uploaded: its path under the document, and its new value. */
