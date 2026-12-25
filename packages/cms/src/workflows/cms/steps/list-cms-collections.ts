@@ -10,7 +10,10 @@ import type {
 } from "../../../lib/collection"
 import type { ReferenceFields } from "../../../lib/document"
 import { prepareLiveFields } from "../../../lib/field"
-import { formatGeneratedMethodName } from "../../../lib/model"
+import {
+  formatGeneratedMethodName,
+  GeneratedMethodVerb,
+} from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { ClientText } from "../../../lib/config"
@@ -129,7 +132,7 @@ const countDocuments = async (
   key: string
 ): Promise<number> => {
   const [, count] = await contentService[
-    formatGeneratedMethodName("listAndCount", key)
+    formatGeneratedMethodName(GeneratedMethodVerb.LIST_AND_COUNT, key)
   ]({}, { take: 1, select: ["id"] })
 
   return count

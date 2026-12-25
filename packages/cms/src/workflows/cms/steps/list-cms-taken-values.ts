@@ -1,6 +1,9 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { addFieldDefaults } from "../../../lib/field"
-import { formatGeneratedMethodName } from "../../../lib/model"
+import {
+  formatGeneratedMethodName,
+  GeneratedMethodVerb,
+} from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { RegistryCollection } from "../../../lib/collection"
@@ -113,7 +116,7 @@ export const listCmsTakenValuesStep = createStep(
     }
 
     const rows = await contentService[
-      formatGeneratedMethodName("list", collection.key)
+      formatGeneratedMethodName(GeneratedMethodVerb.LIST, collection.key)
     ](filters, {
       select: collection.uniqueColumns,
     })

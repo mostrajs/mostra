@@ -3,6 +3,7 @@ import type { AreasWrite } from "../types/areas-write"
 import type { SubmittedBlock } from "../admin-shared/types/document-write"
 import { prepareBlockRow } from "./prepare-block-row"
 import { pushRow } from "./utils/push-row"
+import { BlockRowAction } from "../constants/block-row-action"
 
 /**
  * Adds the row of a submitted block to the write: to the updates when the document stores the block, which
@@ -31,7 +32,7 @@ export const addBlockRow = (
   )
   const blockId = row.id as string
 
-  if (action === "create") {
+  if (action === BlockRowAction.CREATE) {
     pushRow(areasWrite.blockCreates, key, row)
   } else {
     areasWrite.keptBlockIds.add(blockId)

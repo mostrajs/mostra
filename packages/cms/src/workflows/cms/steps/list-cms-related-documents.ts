@@ -1,6 +1,9 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryField } from "../../../lib/field"
-import { formatGeneratedMethodName } from "../../../lib/model"
+import {
+  formatGeneratedMethodName,
+  GeneratedMethodVerb,
+} from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import { listHeldIds, type LiveRelatedIds } from "../../../lib/document"
@@ -70,7 +73,10 @@ const listLiveTargetIds = async (
 ): Promise<string[]> => {
   const { collection } = await cmsService.getCollection(target)
   const ids = listTargetIds(relations, target)
-  const methodName = formatGeneratedMethodName("list", collection.key)
+  const methodName = formatGeneratedMethodName(
+    GeneratedMethodVerb.LIST,
+    collection.key
+  )
   const rows = await contentService[methodName]({ id: ids }, { select: ["id"] })
 
   return rows.map(({ id }) => id)

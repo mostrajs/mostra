@@ -1,4 +1,5 @@
 export * from "./admin-shared"
+export * from "./constants/generated-method-verb"
 export * from "./describe-model"
 export * from "./format-entity-name"
 export * from "./format-generated-method-name"

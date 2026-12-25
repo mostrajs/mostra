@@ -4,6 +4,7 @@ import type { DocumentFormValues } from "../types/document-form"
 import type { Field } from "../../../../lib/field/admin-shared"
 import { normalizeSlug } from "../../../../shared/slug/normalize-slug"
 import { FieldType } from "../../../../lib/config/admin-shared"
+import { TransformSource } from "../../../../lib/field/admin-shared"
 
 /** How long the editor pauses typing the source before the slug follows, in milliseconds. */
 const FILL_DELAY = 400
@@ -29,7 +30,8 @@ type UseSlugFillInput = {
  */
 export const useSlugFill = ({ form, field, autoFilled }: UseSlugFillInput) => {
   const from =
-    field.kind === FieldType.SLUG && field.transformSource === "default"
+    field.kind === FieldType.SLUG &&
+    field.transformSource === TransformSource.DEFAULT
       ? field.from
       : undefined
   const source = useWatch({

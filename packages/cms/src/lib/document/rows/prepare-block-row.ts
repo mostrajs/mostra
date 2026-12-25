@@ -4,10 +4,11 @@ import type { SubmittedBlock } from "../admin-shared/types/document-write"
 import { prepareBlockValues } from "./prepare-block-values"
 import { isStoredBlock } from "./utils/is-stored-block"
 import { generateEntityId } from "@medusajs/framework/utils"
+import { BlockRowAction } from "../constants/block-row-action"
 
 /** How one submitted block is written: created, or updated in place. */
 type BlockRowWrite = {
-  action: "create" | "update"
+  action: BlockRowAction
   key: string
   row: Record<string, unknown>
 }
@@ -41,7 +42,7 @@ export const prepareBlockRow = (
 
   if (!storedBlock || !isStoredBlock(block, storedBlock.block)) {
     return {
-      action: "create",
+      action: BlockRowAction.CREATE,
       key,
       row: {
         id: generateEntityId(undefined, type.idPrefix),
@@ -53,11 +54,15 @@ export const prepareBlockRow = (
   }
 
   if (!isAllowedInArea(area, mostra_block_type)) {
-    return { action: "update", key, row: { id, mostra_rank: rank } }
+    return {
+      action: BlockRowAction.UPDATE,
+      key,
+      row: { id, mostra_rank: rank },
+    }
   }
 
   return {
-    action: "update",
+    action: BlockRowAction.UPDATE,
     key,
     row: { id, ...columnValues, mostra_rank: rank, mostra_area_id: areaId },
   }

@@ -40,6 +40,7 @@ import { ActionType } from "../../../config/admin-shared/constants/action-type"
 import { EditMode } from "../../../config/admin-shared/constants/edit-mode"
 import { FieldType } from "../../../config/admin-shared/constants/field-type"
 import { LayoutNodeType } from "../../../../shared/layout/constants/layout-node-type"
+import { TransformSource } from "../../../field/admin-shared/constants/transform-source"
 
 /**
  * Defines a document model holding every column the plugin writes, for configs a test breaks.
@@ -511,7 +512,7 @@ describe("prepareRegistry", () => {
         ({ name }) => name === "slug"
       )?.transformSource
 
-    expect(findSlugTransform()).toBe("default")
+    expect(findSlugTransform()).toBe(TransformSource.DEFAULT)
 
     config.collections[0].fields!.slug = {
       type: FieldType.SLUG,

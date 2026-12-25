@@ -33,6 +33,7 @@ import {
 import { prepareSaveMode } from "../utils/prepare-save-mode"
 import { pickCreatedDocumentId } from "../utils/pick-created-document-id"
 import { DocumentStatus } from "../../../lib/collection"
+import { SingletonOperation } from "../constants/singleton-operation"
 
 export type CreateCmsDocumentWorkflowInput = {
   /** The collection's slug. */
@@ -104,7 +105,7 @@ export const createCmsDocumentWorkflow = createWorkflow(
 
       validateCmsSingletonStep({
         collection: request.collection,
-        operation: "create",
+        operation: SingletonOperation.CREATE,
         count: existing.count,
       })
     })

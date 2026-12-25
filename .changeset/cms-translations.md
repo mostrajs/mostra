@@ -44,6 +44,7 @@ Content can be translated: the Store API answers a document in the request's loc
 - The input type of every workflow in `@mostrajs/cms/workflows` ends in `WorkflowInput`: `UpdateCmsDocumentInput` is `UpdateCmsDocumentWorkflowInput`, and so are the input types of the create, delete, discard, publish, unpublish, restore, version, taken value and published read workflows.
 - Three more types of `@mostrajs/cms/workflows` are renamed: `CmsVersionSnapshot` is `PrepareCmsVersionSnapshotOutput`, `Reference` is `DocumentReference`, and `CollectionOptions` is `CollectionFlags`.
 - `validateCmsDocumentStep` requires `mode`, `DocumentSchemaMode.SHAPE` or `DocumentSchemaMode.PUBLISH` from `@mostrajs/cms/workflows`, as it no longer picks one. `validateCmsTranslationsStep` takes its `mode` from the same enum.
+- A `Field`, as a `ClientCollection` holds it, gives a slug's `transformSource` as `TransformSource.DEFAULT` or `TransformSource.CUSTOM`, from `@mostrajs/cms`. `validateCmsSingletonStep` takes `operation` as `SingletonOperation.CREATE` or `SingletonOperation.DELETE`, from `@mostrajs/cms/workflows`.
 - These public names are renamed. Where your code uses one, write the new name:
   - A field component of `@mostrajs/cms/admin-extensions` reads each field's config from `fieldConfigs`, which was `fields`, in `FieldComponentProps`.
   - `ClientCollection`, and the collections of `GET /admin/cms/collections`, answer `uniqueColumns`, which was `unique`, and `inStore`, which was `store`.

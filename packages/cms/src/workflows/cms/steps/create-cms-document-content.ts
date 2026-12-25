@@ -1,5 +1,8 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { formatGeneratedMethodName } from "../../../lib/model"
+import {
+  formatGeneratedMethodName,
+  GeneratedMethodVerb,
+} from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { RowIds, RowCalls } from "../../../lib/document"
@@ -48,7 +51,9 @@ export const createCmsDocumentContentStep = createStep(
 
     for (const [index, { key, rows }] of input.create.entries()) {
       try {
-        await contentService[formatGeneratedMethodName("create", key)](rows)
+        await contentService[
+          formatGeneratedMethodName(GeneratedMethodVerb.CREATE, key)
+        ](rows)
       } catch (error) {
         if (index === 0) {
           throw error
@@ -77,7 +82,9 @@ export const createCmsDocumentContentStep = createStep(
       container.resolve<Record<string, GeneratedWriteMethod>>(module)
 
     for (const { key, ids } of [...createdIds].reverse()) {
-      await contentService[formatGeneratedMethodName("delete", key)](ids)
+      await contentService[
+        formatGeneratedMethodName(GeneratedMethodVerb.DELETE, key)
+      ](ids)
     }
   }
 )

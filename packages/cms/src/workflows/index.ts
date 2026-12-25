@@ -1,3 +1,4 @@
+export * from "./cms/constants/singleton-operation"
 export * from "./cms/steps/create-cms-document-content"
 export * from "./cms/steps/create-cms-media"
 export * from "./cms/steps/create-cms-version"

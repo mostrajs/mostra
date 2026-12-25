@@ -3,11 +3,13 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { SINGLETON_EXISTS_MESSAGE } from "../../../lib/collection"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
+import { SingletonOperation } from "../constants/singleton-operation"
 
 export type ValidateCmsSingletonInput = {
   /** The collection's slug. */
   collection: string
-  operation: "create" | "delete"
+  /** The write to check. */
+  operation: SingletonOperation
   /** For a create, how many live documents the collection holds. */
   count?: number
 }
@@ -30,7 +32,7 @@ export const validateCmsSingletonStep = createStep(
       return new StepResponse<void>(undefined)
     }
 
-    if (input.operation === "delete") {
+    if (input.operation === SingletonOperation.DELETE) {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
         "This collection holds one document, which cannot be deleted. Edit it instead."

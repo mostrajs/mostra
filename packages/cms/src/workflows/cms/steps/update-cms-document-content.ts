@@ -6,7 +6,10 @@ import {
   prepareManyToManyWrite,
   type RowCalls,
 } from "../../../lib/document"
-import { formatGeneratedMethodName } from "../../../lib/model"
+import {
+  formatGeneratedMethodName,
+  GeneratedMethodVerb,
+} from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { Registry } from "../../../lib/registry"
@@ -118,7 +121,9 @@ export const updateCmsDocumentContentStep = createStep(
 
     for (const [index, { key, rows }] of input.update.entries()) {
       try {
-        await contentService[formatGeneratedMethodName("update", key)](rows)
+        await contentService[
+          formatGeneratedMethodName(GeneratedMethodVerb.UPDATE, key)
+        ](rows)
       } catch (error) {
         if (index === 0) {
           throw error
@@ -152,7 +157,9 @@ export const updateCmsDocumentContentStep = createStep(
       container.resolve<Record<string, GeneratedWriteMethod>>(module)
 
     for (const { key, rows } of storedRows) {
-      await contentService[formatGeneratedMethodName("update", key)](rows)
+      await contentService[
+        formatGeneratedMethodName(GeneratedMethodVerb.UPDATE, key)
+      ](rows)
     }
   }
 )

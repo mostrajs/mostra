@@ -12,6 +12,7 @@ import { DEFAULT_FEATURES } from "../../../shared/rich-text/features/constants/d
 import type { RegistryField } from "../admin-shared/types/field"
 import { DEFAULT_MEDIA_MIME_TYPES } from "../constants/media-field"
 import { prepareFieldOptions } from "./prepare-field-options"
+import { TransformSource } from "../admin-shared/constants/transform-source"
 
 /**
  * Describes a column as a field, its texts prepared.
@@ -84,8 +85,8 @@ export const prepareField = (
   transformSource:
     fieldConfig.type === FieldType.SLUG
       ? fieldConfig.serverTransform
-        ? "custom"
-        : "default"
+        ? TransformSource.CUSTOM
+        : TransformSource.DEFAULT
       : undefined,
   lockOnEdit:
     fieldConfig.type === FieldType.SLUG

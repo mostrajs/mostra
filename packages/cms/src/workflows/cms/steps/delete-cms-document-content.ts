@@ -8,7 +8,11 @@ import {
   type RowIds,
   listAllRowIds,
 } from "../../../lib/document"
-import { formatEntityName, formatGeneratedMethodName } from "../../../lib/model"
+import {
+  formatEntityName,
+  formatGeneratedMethodName,
+  GeneratedMethodVerb,
+} from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { Registry } from "../../../lib/registry"
@@ -99,7 +103,9 @@ export const deleteCmsDocumentContentStep = createStep(
 
     for (const [index, { key, ids }] of input.delete.entries()) {
       try {
-        await contentService[formatGeneratedMethodName("softDelete", key)](ids)
+        await contentService[
+          formatGeneratedMethodName(GeneratedMethodVerb.SOFT_DELETE, key)
+        ](ids)
       } catch (error) {
         if (index === 0) {
           throw error
@@ -131,13 +137,16 @@ export const deleteCmsDocumentContentStep = createStep(
 
     for (const { key, ids } of deletedRows.deleted) {
       const restored =
-        (await contentService[formatGeneratedMethodName("restore", key)](
-          ids
-        )) ?? {}
+        (await contentService[
+          formatGeneratedMethodName(GeneratedMethodVerb.RESTORE, key)
+        ](ids)) ?? {}
 
       for (const revived of listRevivedRowIds(restored, deletedRows.live)) {
         await contentService[
-          formatGeneratedMethodName("softDelete", revived.key)
+          formatGeneratedMethodName(
+            GeneratedMethodVerb.SOFT_DELETE,
+            revived.key
+          )
         ](revived.ids)
       }
     }

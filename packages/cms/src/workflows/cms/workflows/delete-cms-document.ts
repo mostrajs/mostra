@@ -16,6 +16,7 @@ import { prepareCmsDeleteStep } from "../steps/prepare-cms-delete"
 import { validateCmsSingletonStep } from "../steps/validate-cms-singleton"
 import { DocumentEvents } from "../../../lib/document"
 import { deleteCmsRowTranslationsWorkflow } from "./delete-cms-row-translations"
+import { SingletonOperation } from "../constants/singleton-operation"
 
 export type DeleteCmsDocumentWorkflowInput = {
   /** The collection's slug. */
@@ -50,7 +51,7 @@ export const deleteCmsDocumentWorkflow = createWorkflow(
   (input: DeleteCmsDocumentWorkflowInput) => {
     validateCmsSingletonStep({
       collection: input.collection,
-      operation: "delete",
+      operation: SingletonOperation.DELETE,
     })
 
     const [stored, versionPage] = parallelize(

@@ -77,6 +77,7 @@ export type {
   MediaUpload,
 } from "./media-provider"
 export { validateConfig } from "./registry"
+export { TransformSource } from "./field"
 export type { Field, FieldKind } from "./field"
 export { BlockquoteFeature } from "../shared/rich-text/features/blockquote-feature"
 export { BoldFeature } from "../shared/rich-text/features/bold-feature"
