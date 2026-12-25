@@ -156,7 +156,12 @@ const RichTextEditor = ({
               plugins.map((Plugin, index) => (
                 <Plugin key={index} anchorElem={anchor} />
               ))}
-            <OnChangePlugin ignoreSelectionChange onChange={handleChange} />
+            {/* The Markdown view merges its changes into one history entry, and the form needs them too. */}
+            <OnChangePlugin
+              ignoreHistoryMergeTagChange={false}
+              ignoreSelectionChange
+              onChange={handleChange}
+            />
             <EditablePlugin disabled={config.disabled} />
             <style>{listEditorStyles().join("\n")}</style>
           </div>
