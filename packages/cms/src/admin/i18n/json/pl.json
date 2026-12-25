@@ -45,7 +45,12 @@
       "taken": "Używane już przez inny dokument",
       "useSuggestion": "Użyj {{value}}",
       "slugLocked": "Pole „{{label}}” jest zablokowane. Zmiana tego pola zmieni adres URL dokumentu.",
-      "unlock": "Odblokuj"
+      "unlock": "Odblokuj",
+      "richText": {
+        "loading": "Wczytywanie edytora…",
+        "failed": "Nie udało się wyświetlić tego tekstu w edytorze",
+        "unavailable": "Niedostępne: nie zarejestrowano edytora o nazwie „{{name}}”"
+      }
     },
     "edit": {
       "title": "{{label}}: edycja dokumentu",

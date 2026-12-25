@@ -3,7 +3,7 @@ import {
   type AdminCollectionsResponse,
   useCollections,
 } from "./api/collections/collections"
-import { useTranslateCollectionList } from "./use-translate-collection-list"
+import { usePrepareCollectionList } from "./use-prepare-collection-list"
 
 /**
  * Reads one route of the Admin and the collections its page shows from the collection list, which
@@ -14,10 +14,10 @@ import { useTranslateCollectionList } from "./use-translate-collection-list"
  * for a slug no route has.
  */
 export const useRoute = (slug: string) => {
-  const translate = useTranslateCollectionList()
+  const prepareList = usePrepareCollectionList()
   const select = useCallback(
     (response: AdminCollectionsResponse) => {
-      const collectionList = translate(response)
+      const collectionList = prepareList(response)
       const route = collectionList.routes.find(
         (candidate) => candidate.slug === slug
       )
@@ -31,7 +31,7 @@ export const useRoute = (slug: string) => {
         }
       )
     },
-    [translate, slug]
+    [prepareList, slug]
   )
 
   return useCollections({ select })

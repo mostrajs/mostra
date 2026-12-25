@@ -1,5 +1,5 @@
 import { useCollections } from "./api/collections/collections"
-import { useTranslateCollectionList } from "./use-translate-collection-list"
+import { usePrepareCollectionList } from "./use-prepare-collection-list"
 
 /**
  * Reads the registered collections with their document counts, the config's texts translated in the
@@ -8,7 +8,7 @@ import { useTranslateCollectionList } from "./use-translate-collection-list"
  * @returns The query of `GET /admin/cms/collections`.
  */
 export const useTranslatedCollections = () => {
-  const translate = useTranslateCollectionList()
+  const prepareList = usePrepareCollectionList()
 
-  return useCollections({ select: translate })
+  return useCollections({ select: prepareList })
 }

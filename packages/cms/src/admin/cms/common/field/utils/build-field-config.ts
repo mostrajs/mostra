@@ -7,7 +7,7 @@ import {
   type FieldKind,
 } from "../../../../../lib/field/admin-shared"
 import { FieldType } from "../../../../../lib/config/admin-shared"
-import type { RichTextSettings } from "../../../../../shared/rich-text/types/settings"
+import type { RichTextInputSettings } from "../../rich-text-input/types/rich-text-input-settings"
 
 /**
  * The `ManagerFormField` type of each kind. Rich text has no built-in input: `DocumentFormProvider` adds one
@@ -99,7 +99,10 @@ export const buildFieldConfig = (field: Field): ManagerFormFieldConfig => {
         : undefined,
     settings:
       field.kind === FieldType.RICHTEXT
-        ? ({ features: field.features! } satisfies RichTextSettings)
+        ? ({
+            editor: field.editor!,
+            editorSettings: field.editorSettings,
+          } satisfies RichTextInputSettings)
         : undefined,
   }
 }

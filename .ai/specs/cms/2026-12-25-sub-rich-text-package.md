@@ -295,6 +295,7 @@ The CMS does not compile between P1.1 and P1.5, as the code of the editor has mo
    - **Areas:** `packages/cms/src/admin-extensions/`, `src/admin/hooks/`, `document-form-provider.tsx`, `src/admin/cms/common/field/`, `src/admin/cms/common/rich-text-input/`, `src/admin/i18n/`
    - **Changes:** `defineRichTextEditor`, the format put on the fields of collections and blocks after their texts are translated, the input for `FieldInputsProvider`, and the messages of R12 in both languages. `formatFieldValue` takes the field in place of its kind.
    - **Verification:** the Admin typecheck shows no error in the files of this step.
+   - **Verified:** 2026-12-25, by both typechecks of the CMS, which show no error in its Admin, and ESLint. The unit tests of the registration, of the format on the fields, of `buildFieldConfig` and of `formatFieldValue` are written and pass. 9 of 42 suites of the Admin fail, each on the shared test config without an editor, which P1.4 changes. No browser has shown the input yet, as the CMS builds only after P1.5.
 3. **P1.3 - The package**
    - **Outcome:** `packages/rich-text-lexical/` builds as a Medusa plugin and has the format, the checks of the features, the editor, its texts and the renderer.
    - **Areas:** `packages/rich-text-lexical/`, the root `package.json`
@@ -319,4 +320,5 @@ The CMS does not compile between P1.1 and P1.5, as the code of the editor has mo
 ## Short Tracker
 
 - `done` - Phase 1 / P1.1
-- `pending` - Phase 1 / P1.2: `defineRichTextEditor` and the format on the fields the Admin reads
+- `done` - Phase 1 / P1.2
+- `pending` - Phase 1 / P1.3: the package `packages/rich-text-lexical/`

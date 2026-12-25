@@ -1,1 +1,1 @@
-export { RichTextField } from "./rich-text-input"
+export { RichTextInput } from "./rich-text-input"

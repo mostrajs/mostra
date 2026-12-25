@@ -4,6 +4,7 @@ import type {
   FieldComponentLoader,
 } from "../types/field-component"
 import type { OptionsHook } from "../types/options-hook"
+import type { RichTextEditorRegistration } from "../types/rich-text-editor"
 
 /** A copy of the registry module of its own, as a second bundle would load it. */
 type RegistryModule = typeof import("../registry")
@@ -52,6 +53,22 @@ const buildComponent = (): FieldComponent => (props) =>
  */
 const buildLoader = (): FieldComponentLoader => ({
   load: async () => ({ default: buildComponent() }),
+})
+
+/**
+ * Builds the registration of an editor.
+ *
+ * @returns The registration, with a format that reads nothing.
+ */
+const buildEditor = (): RichTextEditorRegistration => ({
+  format: {
+    parse: () => null,
+    isDocument: () => false,
+    isEmpty: () => true,
+    findError: () => undefined,
+    formatPlainText: () => "",
+  },
+  load: async () => ({ default: () => null }),
 })
 
 afterEach(() => {
@@ -283,5 +300,45 @@ describe("the lazy field component registry", () => {
       first.getDocumentSourceContext()
     )
     expect(second.getBlockPlaceContext()).toBe(first.getBlockPlaceContext())
+  })
+})
+
+describe("the rich text editor registry", () => {
+  it("finds an editor registered through another copy of the module", () => {
+    const editorCopy = loadRegistryCopy()
+    const pluginCopy = loadRegistryCopy()
+    const editor = buildEditor()
+
+    editorCopy.defineRichTextEditor("test-editor", editor)
+
+    expect(pluginCopy.findRichTextEditor("test-editor")).toBe(editor)
+  })
+
+  it("replaces an editor registered again under the same name", () => {
+    const registry = loadRegistryCopy()
+    const later = buildEditor()
+
+    registry.defineRichTextEditor("test-editor", buildEditor())
+    registry.defineRichTextEditor("test-editor", later)
+
+    expect(registry.findRichTextEditor("test-editor")).toBe(later)
+  })
+
+  it("finds nothing under a name no one registered", () => {
+    expect(loadRegistryCopy().findRichTextEditor("test-editor")).toBeUndefined()
+  })
+
+  it("adds editors to a store an older copy created without them", () => {
+    const editor = buildEditor()
+
+    ;(globalThis as unknown as Record<symbol, unknown>)[
+      ADMIN_EXTENSIONS_STORE_KEY
+    ] = { optionsHooks: new Map(), components: new Map() }
+
+    const registry = loadRegistryCopy()
+
+    registry.defineRichTextEditor("test-editor", editor)
+
+    expect(registry.findRichTextEditor("test-editor")).toBe(editor)
   })
 })
