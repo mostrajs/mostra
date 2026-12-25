@@ -1,5 +1,39 @@
 # @mostrajs/cms
 
+## 0.6.0
+
+### Minor Changes
+
+- [#105](https://github.com/mostrajs/mostra/pull/105) [`afa23be`](https://github.com/mostrajs/mostra/commit/afa23bee4d6fc1ba9c8a248f8b82380f38f0f644) Thanks [@kriss145](https://github.com/kriss145)! - The forms of the CMS come from a package of their own, `@mostrajs/admin-ui`, which npm installs with the plugin.
+
+  **Other changes**
+  - The screens of the CMS look and work as before. The texts that your project changes under `manager-form-fields` still apply.
+  - `required` in the `fieldConfigs` of a field component has the type `"always" | "publish"`, with the same values as the enum `FieldRequired`. If your code names the type, write it as `` `${FieldRequired}` ``. Comparisons with the enum work as before.
+
+- [#107](https://github.com/mostrajs/mostra/pull/107) [`c3c740f`](https://github.com/mostrajs/mostra/commit/c3c740f196d430ace646570baaa4ae28326aee74) Thanks [@kriss145](https://github.com/kriss145)! - The config takes plain texts, such as `type: "text"`, beside the members of the enums.
+
+  **Highlight: A config without enums**
+
+  Write a value as a text, with no enum to import. Your editor suggests the values, and TypeScript refuses a wrong one:
+
+  ```ts
+  fields: {
+    title: { type: "text", label: "Title" },
+    cover: { type: "media", label: "Cover", stores: "id" },
+  },
+  admin: { edit: "drawer" },
+  ```
+
+  It works for `type` of a field, a layout node and a table's action, and for `edit`, `position`, `validationScope` and `stores`. A media provider takes texts in `stores` too. A config written with `FieldType.TEXT` and the other enums works as before.
+
+  **Other changes**
+  - The config types, such as `FieldConfig`, hold the texts of the enums. If your code reads a value from one into a variable of an enum type, write the type as `` `${FieldType}` ``.
+
+### Patch Changes
+
+- Updated dependencies [[`afa23be`](https://github.com/mostrajs/mostra/commit/afa23bee4d6fc1ba9c8a248f8b82380f38f0f644)]:
+  - @mostrajs/admin-ui@0.1.0
+
 ## 0.5.0
 
 ### Minor Changes
