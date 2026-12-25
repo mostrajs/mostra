@@ -1,4 +1,5 @@
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
+import { ColumnPosition } from "../../../src/shared/layout/constants/column-position"
 import { listCmsCollectionsWorkflow } from "../../../src/workflows/cms/workflows/list-cms-collections"
 import { TEST_CONTENT_MODULE } from "../../modules/test-content"
 import type TestContentModuleService from "../../modules/test-content/service"
@@ -182,7 +183,7 @@ medusaIntegrationTestRunner({
               {
                 collection: "menu_link",
                 key: "menu_link",
-                position: "main",
+                position: ColumnPosition.MAIN,
                 table: {
                   columns: [
                     { field: "label" },
@@ -229,13 +230,13 @@ medusaIntegrationTestRunner({
           sections: [
             {
               key: "main",
-              position: "main",
+              position: ColumnPosition.MAIN,
               edit: EditMode.DRAWER,
               sharesPage: false,
             },
             {
               key: "announcement",
-              position: "main",
+              position: ColumnPosition.MAIN,
               edit: EditMode.DRAWER,
               sharesPage: false,
             },

@@ -1,4 +1,5 @@
 import type { UseFormReturn } from "react-hook-form"
+import { ColumnPosition } from "../../../../../../shared/layout/constants/column-position"
 import type { ClientCollection } from "../../../../../../lib/collection/admin-shared/types/collection"
 import type { DocumentFormValues } from "../../../types/document-form"
 import { parseDocumentErrors } from "../../../../../../lib/document/admin-shared/schema/document-errors"
@@ -8,8 +9,18 @@ import { listErrorLines } from "../list-error-lines"
 const collection = {
   admin: {
     sections: [
-      { key: "main", label: "Main", position: "main", fields: ["title"] },
-      { key: "seo", label: "SEO", position: "side", fields: ["slug"] },
+      {
+        key: "main",
+        label: "Main",
+        position: ColumnPosition.MAIN,
+        fields: ["title"],
+      },
+      {
+        key: "seo",
+        label: "SEO",
+        position: ColumnPosition.SIDE,
+        fields: ["slug"],
+      },
     ],
   },
   fields: [

@@ -31,7 +31,7 @@ describe("splitFormFieldsBySection", () => {
       {
         label: "SEO",
         description: "How search engines show the page",
-        position: "side",
+        position: ColumnPosition.SIDE,
         layout: ["seo_description", "seo_title"],
       },
     ])

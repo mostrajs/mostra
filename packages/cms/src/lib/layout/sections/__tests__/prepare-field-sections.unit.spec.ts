@@ -1,4 +1,5 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
+import { ColumnPosition } from "../../../../shared/layout/constants/column-position"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import type { LayoutSectionConfig } from "../../../config/admin-shared/types/layout"
 import type { CollectionConfig } from "../../../config/admin-shared/types/collection"
@@ -12,10 +13,10 @@ describe("prepareFieldSections", () => {
       prepareRegistry(buildTestConfig()).collections.post.admin
 
     expect(sections.map(({ key, position }) => ({ key, position }))).toEqual([
-      { key: "post", position: "main" },
-      { key: "media", position: "side" },
-      { key: "content", position: "main" },
-      { key: "details", position: "side" },
+      { key: "post", position: ColumnPosition.MAIN },
+      { key: "media", position: ColumnPosition.SIDE },
+      { key: "content", position: ColumnPosition.MAIN },
+      { key: "details", position: ColumnPosition.SIDE },
     ])
   })
 

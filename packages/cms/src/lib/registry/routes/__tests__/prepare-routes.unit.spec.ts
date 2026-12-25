@@ -336,8 +336,8 @@ describe("prepareRoutes", () => {
         ({ key, position }) => [key, position]
       )
     ).toEqual([
-      ["announcement", "main"],
-      ["title", "side"],
+      ["announcement", ColumnPosition.MAIN],
+      ["title", ColumnPosition.SIDE],
     ])
   })
 

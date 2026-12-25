@@ -1,4 +1,5 @@
 import type { ClientCollection } from "../../../../../../lib/collection/admin-shared/types/collection"
+import { ColumnPosition } from "../../../../../../shared/layout/constants/column-position"
 import { describeErrorPlace } from "../describe-error-place"
 import { LayoutNodeType } from "../../../../../../shared/layout/constants/layout-node-type"
 
@@ -6,11 +7,16 @@ import { LayoutNodeType } from "../../../../../../shared/layout/constants/layout
 const collection = {
   admin: {
     sections: [
-      { key: "seo", label: "SEO", position: "side", fields: ["slug"] },
+      {
+        key: "seo",
+        label: "SEO",
+        position: ColumnPosition.SIDE,
+        fields: ["slug"],
+      },
       {
         key: "product",
         label: "Product",
-        position: "main",
+        position: ColumnPosition.MAIN,
         fields: [
           {
             type: LayoutNodeType.TABS,
@@ -26,18 +32,18 @@ const collection = {
           },
         ],
       },
-      { key: "plain", position: "main", fields: ["summary"] },
+      { key: "plain", position: ColumnPosition.MAIN, fields: ["summary"] },
       {
         key: "content",
         label: "Content",
-        position: "main",
+        position: ColumnPosition.MAIN,
         fields: [],
         areas: ["sections"],
       },
       {
         key: "faq",
         label: "FAQ",
-        position: "main",
+        position: ColumnPosition.MAIN,
         fields: [],
         areas: ["faq"],
       },
