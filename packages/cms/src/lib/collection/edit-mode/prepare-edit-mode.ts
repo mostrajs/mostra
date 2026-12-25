@@ -20,5 +20,5 @@ export const prepareEditMode = (
 
   validateEditMode(config, edit, path)
 
-  return edit
+  return edit as EditMode
 }

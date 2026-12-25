@@ -4,6 +4,7 @@ import {
   type FieldDefaults,
   FieldType,
 } from "../../config"
+import type { MediaReference } from "../../media-provider"
 import type { ModelColumn } from "../../model"
 import { FIELD_TYPES } from "../constants/field-types"
 import { prepareLinkPolicy } from "../link-policy/prepare-link-policy"
@@ -93,7 +94,7 @@ export const prepareField = (
       ? fieldConfig.admin?.lockOnEdit !== false
       : undefined,
   ...(fieldConfig.type === FieldType.MEDIA && {
-    stores: fieldConfig.stores,
+    stores: fieldConfig.stores as MediaReference,
     mimeTypes: fieldConfig.admin?.mimeTypes ?? DEFAULT_MEDIA_MIME_TYPES,
     multiple: Boolean(fieldConfig.multiple),
     max: fieldConfig.max,

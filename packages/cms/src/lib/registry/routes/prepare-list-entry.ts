@@ -29,7 +29,7 @@ export const prepareListEntry = (
   return {
     collection: entry.collection,
     key,
-    position,
+    position: position as ColumnPosition,
     ...(entry.label !== undefined && {
       label: prepareConfigText(
         entry.label,

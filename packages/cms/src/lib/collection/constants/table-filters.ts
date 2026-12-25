@@ -2,7 +2,7 @@ import { FieldType } from "../../config"
 import type { FieldKind } from "../../field"
 
 /** The field types an editor filters a table by. */
-export const TABLE_FILTER_FIELD_TYPES: FieldType[] = [
+export const TABLE_FILTER_FIELD_TYPES: `${FieldType}`[] = [
   FieldType.SELECT,
   FieldType.BOOLEAN,
 ]

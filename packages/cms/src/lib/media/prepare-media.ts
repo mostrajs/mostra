@@ -1,5 +1,6 @@
 import type { RegistryMediaProvider } from "./admin-shared/types/media"
 import type { MediaConfig } from "../config"
+import type { MediaReference } from "../media-provider"
 import { validateMediaProvider } from "./validate-media-provider"
 
 /**
@@ -26,6 +27,6 @@ export const prepareMedia = (
     resolve,
     options,
     identifier: resolve.identifier,
-    stores: resolve.stores,
+    stores: resolve.stores as MediaReference[],
   }
 }

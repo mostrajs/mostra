@@ -9,7 +9,10 @@ const { ROW, GROUP, COMPONENT, COLLAPSIBLE, TABS } = LayoutNodeType
  * hold tabs rather than items, and a row and a component take field names only. A component stands
  * where a field does, a row and another component aside.
  */
-export const CONTAINER_CHILDREN: Record<LayoutContainer, LayoutNodeType[]> = {
+export const CONTAINER_CHILDREN: Record<
+  LayoutContainer,
+  `${LayoutNodeType}`[]
+> = {
   [LayoutFrame.SECTION]: [GROUP, ROW, COLLAPSIBLE, TABS, COMPONENT],
   [LayoutFrame.TAB]: [GROUP, ROW, COLLAPSIBLE, COMPONENT],
   [COLLAPSIBLE]: [GROUP, ROW, COMPONENT],

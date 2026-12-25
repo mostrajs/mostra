@@ -10,7 +10,7 @@ export type MediaProviderClass = {
     options: Record<string, unknown>
   ): AbstractMediaProvider
   identifier: string
-  stores: MediaReference[]
+  stores: `${MediaReference}`[]
   validateOptions(options: Record<string, unknown>): void
   prototype: AbstractMediaProvider
 }

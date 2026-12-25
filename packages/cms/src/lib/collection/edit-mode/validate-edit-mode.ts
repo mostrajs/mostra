@@ -17,7 +17,7 @@ import {
  */
 export const validateEditMode = (
   config: CollectionConfig,
-  edit: EditMode,
+  edit: `${EditMode}`,
   path: string
 ): void => {
   if (config.singleton && config.admin?.table !== undefined) {

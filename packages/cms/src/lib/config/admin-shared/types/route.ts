@@ -19,7 +19,7 @@ export type RouteEntryConfig<TText = ConfigText> = Partial<
    */
   key?: string
   /** A list's column: `main`, by default, or `side`. */
-  position?: ColumnPosition
+  position?: `${ColumnPosition}`
   /** A list's table heading on the page; its collection's plural label when left out. */
   label?: TText
   /** A list's table description on the page; its collection's description when left out. */
