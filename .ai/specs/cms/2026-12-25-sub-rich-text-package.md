@@ -4,7 +4,7 @@
 **Status:** review
 **Task:** MOS-111
 **Area:** cross-cutting
-**Related:** [main-spec](./2026-11-04-main-spec.md) (D31, D33, D36), [sub-admin-ui](../media/2026-12-25-sub-admin-ui.md), [sub-rich-text-blocks](./2026-11-29-sub-rich-text-blocks.md), [sub-storefront-rendering](./ended/2026-11-29-sub-storefront-rendering.md)
+**Related:** [main-spec](./2026-11-04-main-spec.md) (D31, D33, D36), [sub-admin-ui](../media/ended/2026-12-25-sub-admin-ui.md), [sub-rich-text-blocks](./2026-11-29-sub-rich-text-blocks.md), [sub-storefront-rendering](./ended/2026-11-29-sub-storefront-rendering.md)
 
 > Folder: `.ai/specs/cms/`
 > Filename: `2026-12-25-sub-rich-text-package.md`
@@ -203,7 +203,7 @@ The format loads with the Admin and has no Lexical. The editor and Lexical load 
 
 ## Dependencies
 
-- [sub-admin-ui](../media/2026-12-25-sub-admin-ui.md), for `FieldInputsProvider` and the package's inputs.
+- [sub-admin-ui](../media/ended/2026-12-25-sub-admin-ui.md), for `FieldInputsProvider` and the package's inputs.
 - It goes before `sub-rich-text-blocks`, whose feature then is part of the Lexical package and imports the CMS's field configs.
 
 ## Out of Scope
@@ -283,4 +283,4 @@ The format loads with the Admin and has no Lexical. The editor and Lexical load 
 
 ## Short Tracker
 
-- `blocked` - Phase 1 / P1.1: waits for `sub-admin-ui`
+- `pending` - Phase 1 / P1.1: waits for the review of this spec
