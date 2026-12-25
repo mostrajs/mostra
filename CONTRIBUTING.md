@@ -102,6 +102,7 @@ In `packages/cms/`, `yarn dev` runs `medusa plugin:develop`. On every change, it
 - The plugin goes to every project that you linked it into, not only to the one you work on. Link the toolkit into each of them, or remove the plugin there with `npx yalc remove @mostrajs/cms`.
 - Do not run `yarn build` while `yarn dev` runs. `yarn build` replaces `.medusa/server` with a bundled Admin and cuts the link to the source until you start `yarn dev` again.
 - `yarn dev` writes no type declarations. When the project's typecheck must see a change to a config type, run `npx tsc -p tsconfig.json --emitDeclarationOnly`, then `npx yalc publish --push --no-scripts`.
+- `yarn dev` pushes the plugin only when a file changes, not when it starts. To bring a linked project up to date, run `npx yalc publish --push --no-scripts` in `packages/cms/`.
 - When you push to the project, you push what `yarn dev` compiled last. If `yarn dev` is stopped, start it before you push.
 - Vite in the project keeps its own pre-bundled copy of `@mostrajs/cms/admin-extensions`. After you change that entry point, or after `yarn dev` restarts, stop the project, delete `node_modules/.vite` in the project, and start the project again.
 - If the project installs with pnpm, push only what `yarn dev` compiles. A pushed `yarn build` serves the plugin's bundled Admin, and in a pnpm project that bundle cannot find the plugin's own packages, such as Lexical.
