@@ -1,15 +1,15 @@
 ---
-"@mostrajs/cms": patch
+"@mostrajs/cms": minor
 ---
 
 The CMS workflows run independent reads at once, copy less data between steps, and read versions only where an answer uses them.
 
 **Behaviour changes - read before upgrading**
 - A workflow of your own built from the exported steps of `@mostrajs/cms/workflows` changes where it uses these:
-  - `clearCmsCacheStep` takes the tags to clear, which `prepareCmsCacheTagsStep` decides:
+  - `deleteCmsCacheStep`, which was `clearCmsCacheStep`, takes the tags to clear, which `prepareCmsCacheTagsStep` decides:
     ```ts
     const tags = prepareCmsCacheTagsStep({ collection, write })
-    clearCmsCacheStep({ tags })
+    deleteCmsCacheStep({ tags })
     ```
   - `prepareCmsDeleteStep` and `prepareCmsUnpublishStep` take `{ collection, id }` in place of the stored document.
   - `prepareCmsOldVersionsStep` takes `{ versions, limit }`, the limit from `getCmsVersionLimitStep()`.
