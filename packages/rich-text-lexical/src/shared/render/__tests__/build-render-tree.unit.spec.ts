@@ -410,7 +410,7 @@ describe("buildRenderTree", () => {
       ])
     })
 
-    it("warns through console.warn by default, with the plugin's prefix, and not with false", () => {
+    it("warns through console.warn by default, with the package's prefix, and not with false", () => {
       const warn = jest
         .spyOn(console, "warn")
         .mockImplementation(() => undefined)
@@ -421,7 +421,9 @@ describe("buildRenderTree", () => {
         buildRenderTree(document, { onUnknownNode: false })
 
         expect(warn).toHaveBeenCalledTimes(1)
-        expect(warn.mock.calls[0][0]).toMatch(/^\[cms\] .*"mention"/)
+        expect(warn.mock.calls[0][0]).toMatch(
+          /^\[rich-text-lexical\] .*"mention"/
+        )
       } finally {
         warn.mockRestore()
       }

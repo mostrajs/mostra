@@ -41,8 +41,8 @@ type RichTextEditorProps = ManagerFormInputProps
  * plugins, such as the drag handle, do not show. In a disabled field they do not show either.
  *
  * Built from Lexical's extensions under `LexicalExtensionComposer`, which renders no editable area of
- * its own. The entry of the Admin into Lexical, loaded through `RichTextField`; only it imports the
- * `editor/` folder.
+ * its own. The entry of the Admin into Lexical, which `cell-renderers.tsx` gives the CMS to load when a
+ * field first shows.
  *
  * @param props - The field, its binding to the form, and what `Form.Control` hands it.
  */

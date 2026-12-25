@@ -46,8 +46,8 @@ This is a breaking change for a host with a `richtext` field. Stored documents d
 - `lib/field/admin-shared/schema/build-value-schema.ts` and `utils/is-filled.ts` run on the server and in the Admin, by the same code. The contract must give both sides the same functions.
 - `GET /admin/cms/collections` hands the Admin each field as JSON, so a function in the registry does not reach it.
 - `packages/cms/src/admin-extensions/registry.ts` - a host's Admin code is registered by name on `globalThis`, so every copy of the module shares it.
-- `@medusajs/admin-vite-plugin` 2.22.7, `dist/index.js` - a plugin's bundle has its routes, widgets and `src/admin/i18n/index`, and leaves `cell-renderers` empty (`generateVirtualCellRendererModule`). A host registers its code in `cell-renderers.tsx`, which a plugin cannot do.
-- **Inference:** a plugin's `src/admin/i18n/index.ts` loads when the Admin starts, so an import in it registers the editor before a form opens. The code of Medusa supports it, and P1.6 checks it in a host.
+- `@medusajs/admin-vite-plugin` 2.22.7, `dist/index.js` - a plugin's bundle imports `src/admin/cell-renderers.tsx` when the file exists (`generateVirtualCellRendererModule`). Its `cellRendererModule` is an empty object, as the file only has to run. So a plugin registers its code in the same file as a host.
+- **Inference:** a plugin's `src/admin/cell-renderers.tsx` runs when the Admin starts, so it registers the editor before a form opens. The code of Medusa supports it, and P1.6 checks it in a host.
 - `@medusajs/workflows-sdk` - `resolveValue` and `parseStringifyIfNecessary` copy the data between steps, and the data of `transform()`, as JSON. The copy has no functions, so a `format` never reaches a `transform()`. `buildAdminReadWithMedia` parses rich text in one, in six workflows.
 - `packages/cms/src/shared/` imports nothing of `src/lib/`, so the types of the contract cannot be used there.
 - TypeScript refuses an editor's narrower parameter types on a function written as a property, and takes them on a method. So the functions of the contract are methods.
@@ -77,8 +77,8 @@ packages/rich-text-lexical/src/
 │   └── renderers/react/  the React renderer
 └── admin/
     ├── editor/           the editor, from richtext-field/richtext-editor/
-    ├── i18n/             the editor's texts, and the import that registers the editor
-    └── register-editor.ts
+    ├── i18n/             the editor's texts
+    └── cell-renderers.tsx  registers the editor when the Admin starts
 ```
 
 How the parts meet:
@@ -299,8 +299,9 @@ The CMS does not compile between P1.1 and P1.5, as the code of the editor has mo
 3. **P1.3 - The package**
    - **Outcome:** `packages/rich-text-lexical/` builds as a Medusa plugin and has the format, the checks of the features, the editor, its texts and the renderer.
    - **Areas:** `packages/rich-text-lexical/`, the root `package.json`
-   - **Changes:** the manifest with the version `0.0.1`, the configs, `lexicalEditor`, `lexicalFormat`, `register-editor.ts`, and the imports from `@mostrajs/cms/shared`. ESLint refuses React and Medusa in `src/shared/`, and Lexical outside `src/admin/editor/`. The user runs `yarn install`.
+   - **Changes:** the manifest with the version `0.0.1`, the configs, `lexicalEditor`, `lexicalFormat`, `cell-renderers.tsx`, and the imports from `@mostrajs/cms/shared`. ESLint refuses React and Medusa in `src/shared/`, and Lexical outside `src/admin/editor/`. The user runs `yarn install`.
    - **Verification:** a unit test that the entry `./shared` loads no Lexical, and a test that both languages have the same keys. The manifest in the tarball has a version in place of `workspace:^`, in `peerDependencies` too.
+   - **Verified:** 2026-12-25, by both typechecks, ESLint, the unit tests (34 suites) and `yarn pack:check` of the package, and by its build. The built entries `.`, `./shared` and `./shared/renderers/react` load no Lexical and no Medusa, and in the Admin bundle only the chunk of the editor imports Lexical. The tarball has versions in place of `workspace:^`. No host has loaded the plugin yet, which P1.6 checks.
 4. **P1.4 - The tests**
    - **Outcome:** the CMS's unit tests run on a test editor whose format is not Lexical's, and its test app on `lexicalEditor()`.
    - **Areas:** the unit tests of `packages/cms/`, `packages/cms/medusa-config.ts`, `packages/cms/integration-tests/`
@@ -312,7 +313,7 @@ The CMS does not compile between P1.1 and P1.5, as the code of the editor has mo
    - **Changes:** Vite prepares Lexical and `@mostrajs/cms/admin-extensions` at the start. CI runs `yarn build` before the gate in place of `yarn build:admin-ui`. `build:types` is a script of both plugins and of the root. The root `AGENTS.md` gets the exception for the peer. The changeset is called breaking and shows the config and the imports before and after. The maintainer publishes the placeholder `0.0.1` before the merge, as `SDLC.md`, "The first version", says.
    - **Verification:** the gate, `yarn build`, `yarn pack:check`, `yarn lessons:check` and the whole `yarn test:admin`.
 6. **P1.6 - The check in a host and a storefront**
-   - **Outcome:** the packages work linked and installed, and the plugin's `src/admin/i18n/index.ts` registers the editor before a form opens.
+   - **Outcome:** the packages work linked and installed, and the plugin's `src/admin/cell-renderers.tsx` registers the editor before a form opens.
    - **Areas:** a pnpm host and its storefront
    - **Changes:** none in the repository, but a lesson that records the result of the registration. If it fails, this spec takes the fallback.
    - **Verification:** by the user, under `yarn dev` and with the tarballs. A CMS page opened by its address shows the editor. A document saved before the change opens and saves, a page without rich text loads no Lexical, a missing editor stops Medusa with the message, and the storefront renders the document.
@@ -321,4 +322,5 @@ The CMS does not compile between P1.1 and P1.5, as the code of the editor has mo
 
 - `done` - Phase 1 / P1.1
 - `done` - Phase 1 / P1.2
-- `pending` - Phase 1 / P1.3: the package `packages/rich-text-lexical/`
+- `done` - Phase 1 / P1.3
+- `pending` - Phase 1 / P1.4: the tests of the CMS on a test editor, and its test app on `lexicalEditor()`

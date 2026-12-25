@@ -1,6 +1,5 @@
 import type { RichTextHeadingLevel } from "../../shared/types/feature"
 import { HEADINGS } from "../../shared/features/heading-feature"
-import { buildConfigError } from "../../config"
 
 /**
  * Checks the heading feature's `enabledHeadingSizes`: a list of `h1` to `h6`.
@@ -18,7 +17,7 @@ export const validateHeadingSizes = (
     !Array.isArray(sizes) ||
     !sizes.every((size) => HEADINGS.includes(size))
   ) {
-    throw buildConfigError(
+    throw new Error(
       `${place}: "enabledHeadingSizes" must be a list of h1 to h6`
     )
   }

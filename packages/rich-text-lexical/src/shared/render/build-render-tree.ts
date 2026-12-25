@@ -4,7 +4,7 @@ import {
   LIST_TAGS,
   MARKS,
 } from "./constants/elements"
-import { LOG_PREFIX } from "../../message/constants/log-prefix"
+import { LOG_PREFIX } from "../constants/log-prefix"
 import { isRecord } from "../utils/is-record"
 import { isSafeLinkUrl } from "@mostrajs/cms/shared"
 import { validateUrl } from "@mostrajs/cms/shared"
@@ -61,7 +61,7 @@ const isRenderableNode = (value: unknown): value is RichTextNode =>
 const formatUnknownNodeWarning = (reason: string | symbol): string =>
   reason === DEPTH_REASON
     ? `${LOG_PREFIX} A rich text document nests deeper than ${MAX_DEPTH} levels. The nodes below that level are not rendered.`
-    : `${LOG_PREFIX} A rich text node "${String(reason)}" is not one this renderer knows, or breaks the format's shape. Its children render without it. The storefront may hold an older @mostrajs/cms than the backend.`
+    : `${LOG_PREFIX} A rich text node "${String(reason)}" is not one this renderer knows, or breaks the format's shape. Its children render without it. The storefront may hold an older @mostrajs/rich-text-lexical than the backend.`
 
 /**
  * Reports a node once per reason and render: through the host's `onUnknownNode`, or `console.warn` when

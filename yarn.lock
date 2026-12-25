@@ -4575,7 +4575,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@mostrajs/cms@workspace:packages/cms":
+"@mostrajs/cms@workspace:^, @mostrajs/cms@workspace:packages/cms":
   version: 0.0.0-use.local
   resolution: "@mostrajs/cms@workspace:packages/cms"
   dependencies:
@@ -4653,6 +4653,64 @@ __metadata:
     react-hook-form:
       optional: true
     zod:
+      optional: true
+  languageName: unknown
+  linkType: soft
+
+"@mostrajs/rich-text-lexical@workspace:^, @mostrajs/rich-text-lexical@workspace:packages/rich-text-lexical":
+  version: 0.0.0-use.local
+  resolution: "@mostrajs/rich-text-lexical@workspace:packages/rich-text-lexical"
+  dependencies:
+    "@lexical/extension": "npm:0.53.0"
+    "@lexical/history": "npm:0.53.0"
+    "@lexical/link": "npm:0.53.0"
+    "@lexical/list": "npm:0.53.0"
+    "@lexical/markdown": "npm:0.53.0"
+    "@lexical/react": "npm:0.53.0"
+    "@lexical/rich-text": "npm:0.53.0"
+    "@lexical/selection": "npm:0.53.0"
+    "@medusajs/cli": "npm:2.22.7"
+    "@medusajs/dashboard": "npm:2.22.7"
+    "@medusajs/eslint-plugin": "npm:2.22.7"
+    "@medusajs/framework": "npm:2.22.7"
+    "@medusajs/icons": "npm:2.22.7"
+    "@medusajs/medusa": "npm:2.22.7"
+    "@medusajs/ui": "npm:4.2.14"
+    "@mostrajs/admin-ui": "workspace:^"
+    "@mostrajs/cms": "workspace:^"
+    "@swc/core": "npm:^1.15.47"
+    "@swc/jest": "npm:^0.2.39"
+    "@types/jest": "npm:^29.5.14"
+    "@types/node": "npm:^20.0.0"
+    "@types/react": "npm:^18.3.2"
+    "@types/react-dom": "npm:^18.2.25"
+    eslint: "npm:^9.39.5"
+    jest: "npm:^29.7.0"
+    jiti: "npm:^2.0.0"
+    lexical: "npm:0.53.0"
+    prettier: "npm:3.9.10"
+    react: "npm:18.3.1"
+    react-dom: "npm:18.3.1"
+    react-hook-form: "npm:7.83.0"
+    typescript: "npm:^5.9.3"
+    yalc: "npm:^1.0.0-pre.53"
+  peerDependencies:
+    "@medusajs/dashboard": ^2.22.7
+    "@medusajs/icons": ^2.22.7
+    "@medusajs/ui": ^4.2.14
+    "@mostrajs/cms": "workspace:^"
+    react: ^18.3.1 || ^19.0.0
+    react-hook-form: ^7.83.0
+  peerDependenciesMeta:
+    "@medusajs/dashboard":
+      optional: true
+    "@medusajs/icons":
+      optional: true
+    "@medusajs/ui":
+      optional: true
+    react:
+      optional: true
+    react-hook-form:
       optional: true
   languageName: unknown
   linkType: soft
@@ -12572,6 +12630,7 @@ __metadata:
   dependencies:
     "@changesets/changelog-github": "npm:^1.0.1"
     "@changesets/cli": "npm:^3.0.3"
+    "@mostrajs/rich-text-lexical": "workspace:^"
   languageName: unknown
   linkType: soft
 

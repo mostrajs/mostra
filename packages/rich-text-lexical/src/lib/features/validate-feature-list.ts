@@ -1,20 +1,14 @@
-import { buildConfigError } from "../../config"
-
 /**
  * Checks that the features are a list.
  *
- * @param features - The list, as the config or its function gives it.
- * @param path - Where the list sits, for error messages.
+ * @param features - The list, as the options or their function give it.
  * @returns The list.
  * @throws When the value is not a list.
  */
-export const validateFeatureList = (
-  features: unknown,
-  path: string
-): unknown[] => {
+export const validateFeatureList = (features: unknown): unknown[] => {
   if (!Array.isArray(features)) {
-    throw buildConfigError(
-      `${path}: "features" must be a list of features, such as [BoldFeature(), LinkFeature()]`
+    throw new Error(
+      `"features" must be a list of features, such as [BoldFeature(), LinkFeature()]`
     )
   }
 

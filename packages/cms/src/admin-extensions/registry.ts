@@ -203,8 +203,8 @@ export const findFieldComponentLoader = (
 
 /**
  * Registers the Admin's part of a rich text editor, under the name the editor has in the config. A second
- * registration of a name replaces the first. An editor's package calls it from a file the Admin runs at boot,
- * such as the plugin's `src/admin/i18n/index.ts`.
+ * registration of a name replaces the first. An editor's package calls it from the file the Admin runs at boot,
+ * the plugin's `src/admin/cell-renderers.tsx`.
  *
  * @param name - The `name` of the editor the config gets.
  * @param editor - The editor's format, and the loader of its input.
