@@ -147,22 +147,35 @@ release, as the docs site builds from `develop` ([Docs](#docs)).
    package's `package.json`, the new section of its `CHANGELOG.md` - each entry linked to its PR, commit
    and author by `@changesets/changelog-github` - and the consumed changesets. A package without
    changesets keeps its version.
-2. The maintainer reads that PR - the version, and the section as the release note it becomes - and
-   merges it when the release is wanted. GitHub runs no CI on a PR the workflow opened; when branch
+2. The maintainer reads that PR - the version, the section, and the comment with the text of the GitHub
+   release - and merges it when the release is wanted. GitHub runs no CI on a PR the workflow opened; when branch
    protection requires CI, close and reopen the PR.
 3. The merge leaves `develop` without changesets, so the workflow builds every package, checks each
    tarball with `yarn pack:check`, and publishes to npm each version npm does not have yet, through
    trusted publishing (OIDC, with provenance). For each, it tags `@mostrajs/<package>@<version>` and
-   creates the GitHub release of that name, whose body is the version's `CHANGELOG.md` section.
+   creates the GitHub release of that name, with the text the release PR showed.
 4. The workflow comments "Ready to merge" on each open docs PR whose feature or fix is now released
    ([Docs](#docs)). The maintainer merges them, and each merge rebuilds the docs site.
 
-**The text of the GitHub release.** The `CHANGELOG.md` section is the full list, and the GitHub release says what matters in it. The agent drafts that text before the release PR is merged, the maintainer approves it, and after the publish it replaces the body the workflow wrote. It has these parts, each only when it has something to say:
+**The text of the GitHub release.** The `CHANGELOG.md` section is the full list, and the GitHub release says what matters in it. `tools/release-notes/` builds that text from the changesets, so it is written and reviewed in the PR of each change. The release PR shows the whole text in a comment, and its merge approves it. To change the text before that, edit the changeset on `develop`.
 
-1. **Run migrations**, with the command.
-2. **Highlights**, the changes a host notices, from breaking to small. Each says whom it affects and what to do, with code where there is code to change, and links its PR.
-3. **Features**, **Fixes** and **Other changes**, one line per change with its PR.
-4. **Full changelog**, a link to the comparison with the previous tag.
+A changeset opens with one sentence, and these groups follow it. Each group is a bold label on a line of its own, and only the groups that apply are written:
+
+| Label | What it has | Where it shows in the GitHub release |
+|---|---|---|
+| `**Summary**` | One or two sentences on the release as a whole | At the top, with no heading |
+| `**Run migrations**` | The command | **Run migrations** |
+| `**Breaking: <title>**` | A change that asks something of a host: a quote that starts with "Affects" and says whom, then what to do, with the code before and after | **Highlights**, first, marked as breaking |
+| `**Highlight: <title>**` | A change a host notices, with code where there is code to write | **Highlights** |
+| `**Behaviour changes - read before upgrading**` | Every change to make, in full | A link to the changelog. Without a **Breaking** group, the first sentence of the changeset is listed too |
+| `**Features**`, `**Fixes**`, `**Other changes**` | One line per change | The part of the same name, with the link of the PR |
+| `**Details**` | The rest of a highlight, such as each new option | Only in the changelog |
+
+- A group of one-line changes left empty takes the changeset's first sentence. A changeset with no such group and no highlight is listed under **Other changes**.
+- A change is in a highlight or in **Features**, not in both.
+- A label not in the table fails the `version` job, so a typo never loses a text.
+
+To read the text of any version, run `node tools/release-notes/build-release-notes.mjs packages/cms <version>`. When the last step of a release fails, the npm package is out and the GitHub release has the changelog section as its text. Then write the output of that command to it by hand, with `gh release edit`.
 
 A push to `develop` with no changesets runs the same job, which builds and checks every package and
 publishes nothing, as every version is already on npm.

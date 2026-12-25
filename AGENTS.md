@@ -161,7 +161,7 @@ What a package exports and how it is versioned is its public contract, in its `A
 
 ## Validation Commands
 
-Run them at the root. Each runs the script of the same name in every package that has it.
+Run them at the root. Each runs the script of the same name in every package that has it, and `yarn test:unit` runs the tests of `tools/` too.
 
 | Check | Command |
 |------|---------|
@@ -263,5 +263,5 @@ packages/
 .ai/               - specs by module folder, lessons, agent config
 .changeset/        - the changesets of every package
 .github/           - CI, PR labels and the release workflow
-scripts/  tools/   - the PR script, the docs PR comment, the pack check and the lessons check
+scripts/  tools/   - the PR script, the docs PR comment, the pack check, the lessons check and the release text
 ```
