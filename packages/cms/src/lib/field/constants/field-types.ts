@@ -33,7 +33,7 @@ export const FIELD_TYPES: Record<
 }
 
 /** The field types that take a `defaultValue`. */
-export const DEFAULT_VALUE_FIELD_TYPES: FieldType[] = [
+export const DEFAULT_VALUE_FIELD_TYPES: `${FieldType}`[] = [
   FieldType.TEXT,
   FieldType.TEXTAREA,
   FieldType.NUMBER,
@@ -46,7 +46,7 @@ export const DEFAULT_VALUE_FIELD_TYPES: FieldType[] = [
 ]
 
 /** The field types that hold free text and take a recommended length and a placeholder source. */
-export const TEXT_FIELD_TYPES: FieldType[] = [
+export const TEXT_FIELD_TYPES: `${FieldType}`[] = [
   FieldType.TEXT,
   FieldType.TEXTAREA,
 ]

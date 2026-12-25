@@ -13,12 +13,12 @@ import type { AreaConfig } from "./area"
  * collection under its page label, or any Admin path under a label of the config's own.
  */
 export type CollectionAction<TText = ConfigText> =
-  | { type: ActionType.CREATE }
-  | { type: ActionType.COLLECTION; collection: string }
+  | { type: `${ActionType.CREATE}` }
+  | { type: `${ActionType.COLLECTION}`; collection: string }
   /** The page of a route, under the route's label. */
-  | { type: ActionType.ROUTE; route: string }
+  | { type: `${ActionType.ROUTE}`; route: string }
   | {
-      type: ActionType.LINK
+      type: `${ActionType.LINK}`
       /** A text of the config. */
       label: TText
       /** An Admin path, starting with `/`. */
@@ -60,16 +60,16 @@ export type CollectionConfig = ContentTypeConfig & {
   singleton?: true
   /**
    * What a save checks together: the required fields and the areas of each validation scope it changes.
-   * `SECTION`, the default, makes every section a scope, without the tabs, collapsibles and groups
+   * `section`, the default, makes every section a scope, without the tabs, collapsibles and groups
    * that set `validationScope: true`, each of which passes empty or complete. A slug is a scope of its own
-   * in any of them, so it requires nothing around it. `DOCUMENT` makes the whole document one scope, so
+   * in any of them, so it requires nothing around it. `document` makes the whole document one scope, so
    * every save needs all of it. A publish and the create of a list's document check the whole document either
    * way.
    *
    * @example
-   * validationScope: ValidationScopeMode.DOCUMENT
+   * validationScope: "document"
    */
-  validationScope?: ValidationScopeMode
+  validationScope?: `${ValidationScopeMode}`
   /** `false` keeps the collection out of the store API; an object sets its store routes. */
   store?: false | CollectionStoreConfig
   admin: {
@@ -95,17 +95,17 @@ export type CollectionConfig = ContentTypeConfig & {
      */
     table?: TableConfig
     /**
-     * Where a document is edited. A list's rows open on `PAGE` by default, each document's own page. With
-     * `DRAWER` they open over the table and are saved live, which takes no drafts and no areas. For a
+     * Where a document is edited. A list's rows open on `page` by default, each document's own page. With
+     * `drawer` they open over the table and are saved live, which takes no drafts and no areas. For a
      * singleton it is the mode of the sections that name no `edit` of their own. By default each opens in a
-     * `DRAWER` from its card. With `PAGE` they are all together on the singleton's page, with one
-     * **Save**. A section with areas never opens in a drawer: under `DRAWER` it opens on a page of its own.
-     * A collection with `PAGE` needs a route in `admin.routes`, as its documents open a page of their own.
+     * `drawer` from its card. With `page` they are all together on the singleton's page, with one
+     * **Save**. A section with areas never opens in a drawer: under `drawer` it opens on a page of its own.
+     * A collection with `page` needs a route in `admin.routes`, as its documents open a page of their own.
      *
      * @example
-     * edit: EditMode.DRAWER
+     * edit: "drawer"
      */
-    edit?: EditMode
+    edit?: `${EditMode}`
     description?: ConfigText
     /**
      * The buttons in the header of the collection's table. A list replaces the defaults. A function of the
@@ -115,7 +115,7 @@ export type CollectionConfig = ContentTypeConfig & {
      * @example
      * actions: ({ defaultActions }) => [
      *   ...defaultActions,
-     *   { type: ActionType.LINK, label: "Import", to: "/import-pages" },
+     *   { type: "link", label: "Import", to: "/import-pages" },
      * ]
      */
     actions?: DefaultsValue<CollectionAction[], "defaultActions">
@@ -129,7 +129,7 @@ export type CollectionConfig = ContentTypeConfig & {
      * @example
      * sections: [
      *   { key: "content", label: "Content", fields: ["title", "slug"], areas: ["sections"] },
-     *   { key: "seo", label: "SEO", fields: ["seo_title"], position: ColumnPosition.SIDE },
+     *   { key: "seo", label: "SEO", fields: ["seo_title"], position: "side" },
      * ]
      */
     sections: LayoutSectionConfig[]

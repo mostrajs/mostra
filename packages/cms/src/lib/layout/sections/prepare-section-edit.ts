@@ -20,7 +20,7 @@ export const prepareSectionEdit = (
   }
 
   if (section.edit) {
-    return { edit: section.edit, sharesPage: false }
+    return { edit: section.edit as EditMode, sharesPage: false }
   }
 
   if (editing.edit === EditMode.PAGE) {

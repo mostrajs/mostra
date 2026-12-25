@@ -25,5 +25,5 @@ export const prepareScopeMode = (
     `${path}: "validationScope"`
   )
 
-  return mode
+  return mode as ValidationScopeMode
 }

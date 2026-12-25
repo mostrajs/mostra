@@ -58,7 +58,7 @@ export const prepareFieldSections = (
 
   return sectionsWithTexts.map((section) => ({
     ...section,
-    position: section.position ?? ColumnPosition.MAIN,
+    position: (section.position ?? ColumnPosition.MAIN) as ColumnPosition,
     ...prepareSectionEdit(section, editing),
   }))
 }

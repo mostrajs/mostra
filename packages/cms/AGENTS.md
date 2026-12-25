@@ -55,6 +55,7 @@ and the Admin **Content** screens. It owns no content table.
   note in a spec, a changeset or a commit message. The rule above applies from the first project that
   depends on a published version on (user, 2026-12-02). `0.3.0` is the exception: it is called breaking, as
   nobody can tell who uses the package (user, 2026-12-07).
+- **A type that a host fills in takes the texts of an enum, written `` `${FieldType}` ``,** so a host writes `"text"` or `FieldType.TEXT`: the config types, and a media provider's `stores` and `by`. The functions that build the registry convert the value with `as FieldType`, and the registry, the Admin, the API and the plugin's own code keep the enums (user, 2026-12-25).
 - **The agent skills follow the contract and the docs.** The skills in
   [mostrajs/skills](https://github.com/mostrajs/skills) teach a host's coding agent the config, the models,
   the Store API and the workflows, and link to the pages of `docs/`. When a change alters the contract, or

@@ -5,14 +5,14 @@ import type { LayoutNodeType } from "../../../../shared/layout/constants/layout-
 
 /** Fields side by side in the Admin's form; it stores nothing. */
 export type LayoutRowConfig = {
-  type: LayoutNodeType.ROW
+  type: `${LayoutNodeType.ROW}`
   /** At least two field names, in the order shown. */
   fields: string[]
 }
 
 /** Fields under one label in the Admin's form; it only groups them and stores nothing. */
 export type LayoutGroupConfig<TText = ConfigText> = {
-  type: LayoutNodeType.GROUP
+  type: `${LayoutNodeType.GROUP}`
   label: TText
   description?: TText
   /**
@@ -31,7 +31,7 @@ export type LayoutGroupConfig<TText = ConfigText> = {
  * and hands back one value per field, which a save checks by its type. It stores nothing itself.
  */
 export type LayoutComponentConfig<TText = ConfigText> = {
-  type: LayoutNodeType.COMPONENT
+  type: `${LayoutNodeType.COMPONENT}`
   /** The name the component is registered under. */
   component: string
   /**
@@ -46,7 +46,7 @@ export type LayoutComponentConfig<TText = ConfigText> = {
 
 /** Fields under a header the editor opens and closes in the Admin's form; it stores nothing. */
 export type LayoutCollapsibleConfig<TText = ConfigText> = {
-  type: LayoutNodeType.COLLAPSIBLE
+  type: `${LayoutNodeType.COLLAPSIBLE}`
   label: TText
   description?: TText
   /** Closed when the form opens; open when left out. */
@@ -88,7 +88,7 @@ export type LayoutTabConfig<TText = ConfigText> = {
 
 /** Tabs inside a section, showing one tab's fields at a time; it stores nothing. */
 export type LayoutTabsConfig<TText = ConfigText> = {
-  type: LayoutNodeType.TABS
+  type: `${LayoutNodeType.TABS}`
   /** At least two tabs, the first one open. */
   tabs: LayoutTabConfig<TText>[]
 }
@@ -120,18 +120,18 @@ export type LayoutSectionConfig<TText = ConfigText> = {
   /** The areas shown in the section after its fields; a section needs a field or an area. */
   areas?: string[]
   /** `main`, the form's main column, or `side`, the column beside it; `main` when left out. */
-  position?: ColumnPosition
+  position?: `${ColumnPosition}`
   /**
-   * Where a singleton's section is edited, in place of the singleton's `admin.edit`: `DRAWER`, or
-   * `PAGE`, a page of its own with its own **Save**. Left out, the section takes `admin.edit`: its
+   * Where a singleton's section is edited, in place of the singleton's `admin.edit`: `drawer`, or
+   * `page`, a page of its own with its own **Save**. Left out, the section takes `admin.edit`: its
    * drawer, or the singleton's page, which it shares with the other sections that leave it out. A section
-   * with areas takes no `DRAWER`, and left out under a drawer it opens on a page of its own. A list's
+   * with areas takes no `drawer`, and left out under a drawer it opens on a page of its own. A list's
    * section takes none, as a list's document is edited whole.
    *
    * @example
-   * edit: EditMode.PAGE
+   * edit: "page"
    */
-  edit?: EditMode
+  edit?: `${EditMode}`
 }
 
 /** A section of a block's card, under the card's other fields: it holds fields only. */
