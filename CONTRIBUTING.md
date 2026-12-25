@@ -27,19 +27,33 @@ This section shows how to run the plugin linked into a Medusa project while you 
 > [!NOTE]
 > [Create a Plugin](https://docs.medusajs.com/learn/fundamentals/plugins/create) in Medusa's docs explains `plugin:publish`, `plugin:develop`, and `plugin:add`, which link a plugin through yalc.
 
-In the plugin:
+The plugin needs [`@mostrajs/admin-ui`](packages/admin-ui), the form toolkit from this repository, so you link both packages.
+
+In the repository, once:
 
 ```bash
-yarn install                # at the repository's root
-cd packages/cms
-npx medusa plugin:publish   # once, to the local yalc registry
-yarn dev                    # recompiles and pushes on every change
+yarn install                     # at the root
+yarn build:libraries             # at the root: builds packages/admin-ui
+cd packages/admin-ui
+npx yalc publish --no-scripts    # to the local yalc registry
+cd ../cms
+npx yalc publish --no-scripts
 ```
+
+Publish the plugin with `npx yalc publish`, not with `npx medusa plugin:publish`. The plugin's `package.json` names the toolkit's version as `workspace:^`. Only the `yalc` command replaces it with a version that a project can install.
 
 In the project, once:
 
 ```bash
-npx medusa plugin:add @mostrajs/cms
+npx medusa plugin:add @mostrajs/admin-ui @mostrajs/cms
+```
+
+A project that installs with pnpm must list both packages in its `package.json`, as this command does. Otherwise Medusa stops with `Cannot find module '@mostrajs/admin-ui/shared'`.
+
+Then start the plugin in `packages/cms/`:
+
+```bash
+yarn dev                         # recompiles and pushes on every change
 ```
 
 Register the plugin in the project's `medusa-config.ts`, as [Getting started](packages/cms/docs/getting-started.md) shows.
@@ -82,7 +96,15 @@ Then start the project with `medusa develop`.
 - Vite in the project keeps its own pre-bundled copy of `@mostrajs/cms/admin-extensions`. After you change that entry point, or after `yarn dev` restarts, stop the project, delete `node_modules/.vite` in the project, and start the project again.
 - If the project installs with pnpm, push only what `yarn dev` compiles. A pushed `yarn build` serves the plugin's bundled Admin, and in a pnpm project that bundle cannot find the plugin's own packages, such as Lexical.
 
-To try a build in a pnpm project, run `yarn build` and `yarn pack` in `packages/cms/`, then `pnpm add <path-to-the-plugin>/package.tgz` in the project.
+To try a build in a pnpm project, run `yarn build` at the root and `yarn pack` in `packages/admin-ui/` and in `packages/cms/`. Then run `pnpm add <path-to-admin-ui>/package.tgz <path-to-the-plugin>/package.tgz` in the project.
+
+### Changing the form toolkit
+
+The fields, the layouts and the media inputs of the plugin's forms are in `packages/admin-ui/`. The plugin and the project read its build in `dist/`, not its source. Run `yarn dev` in `packages/admin-ui/` beside the plugin's. It rebuilds `dist/` on every change.
+
+- The project's Admin takes the toolkit from this repository, so you see a change when you reload the page.
+- The project's server takes `@mostrajs/admin-ui/shared` from its own copy. After you change `src/shared/`, run `npx yalc publish --push --no-scripts` in `packages/admin-ui/` and restart the project.
+- After a fresh clone or a change of branch, run `yarn build:libraries` at the root. Without the build, the plugin's typecheck fails with `Cannot find module '@mostrajs/admin-ui'`.
 
 ## Testing the CMS
 
@@ -145,6 +167,7 @@ Regenerate the migrations after any change to a `Test*` model. Commit the new mi
 Run the validation gate at the repository's root, as [SDLC.md](SDLC.md) lists it:
 
 ```bash
+yarn build:libraries
 yarn lint
 yarn typecheck
 yarn typecheck:admin

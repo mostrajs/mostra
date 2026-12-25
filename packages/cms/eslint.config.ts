@@ -1,18 +1,11 @@
 import { defineConfig } from "eslint/config"
 import medusa from "@medusajs/eslint-plugin"
 
-const TOOLKIT_FILES = "src/admin/components/**/*.{ts,tsx}"
 const RICH_TEXT_FIELD =
   "src/admin/components/manager-form-fields/fields/richtext-field"
 // The editor's folder, with the parts it is built from, which only the editor imports.
+const RICH_TEXT_FIELD_FILES = `${RICH_TEXT_FIELD}/**/*.{ts,tsx}`
 const RICH_TEXT_EDITOR = [`${RICH_TEXT_FIELD}/richtext-editor/**/*.{ts,tsx}`]
-
-// The form toolkit is the base other plugins take, so it knows nothing of the CMS (main spec D31).
-const TOOLKIT_BOUNDARY = {
-  regex: "^\\.\\.?/.*\\b(lib|api|workflows|cms)/",
-  message:
-    "src/admin/components/ is the form toolkit: it imports nothing of the CMS (lib, api, workflows, the cms feature or hooks/api).",
-}
 
 const EDITOR_PARTS_MESSAGE =
   "The editor's parts load with richtext-editor.tsx alone; import RichTextField."
@@ -52,6 +45,13 @@ const RENDERER_FILES = "src/shared/rich-text/renderers/**/*.{ts,tsx}"
 // holds only ambient declarations, and a domain's own types/ folder shares its name, so it is not listed.
 const SERVER_FOLDERS = "lib|api|workflows|admin|admin-extensions|modules"
 
+// The form toolkit serves the Admin and the server.
+const ADMIN_UI_BOUNDARY = {
+  regex: "^@mostrajs/admin-ui(/.*)?$",
+  message:
+    "src/shared/ loads in a storefront too: it imports nothing of @mostrajs/admin-ui.",
+}
+
 // src/shared/ holds the helpers the plugin and the code outside it - a storefront - both use, so it
 // imports nothing of Medusa or of the plugin's other folders (main spec D36), and no framework.
 const SHARED_BOUNDARY = [
@@ -70,6 +70,7 @@ const SHARED_BOUNDARY = [
     message:
       "src/shared/ runs in a storefront of any framework: it imports no React. The React renderer is src/shared/rich-text/renderers/react/.",
   },
+  ADMIN_UI_BOUNDARY,
   {
     regex: "(^|/)renderers/",
     message:
@@ -90,6 +91,7 @@ const RENDERER_BOUNDARY = [
     message:
       "A rich text renderer builds on src/shared/ alone of the plugin's folders.",
   },
+  ADMIN_UI_BOUNDARY,
 ]
 
 // The plugin's own Admin extensions are written as a host writes its own, so a host can copy one: each
@@ -288,19 +290,13 @@ const ADMIN_SHARED_CONFIGS = listLibDepths(2).map((depth) => ({
 export default defineConfig([
   ...medusa.configs.recommended,
   {
-    files: [TOOLKIT_FILES],
-    ignores: RICH_TEXT_EDITOR,
-    rules: restrictImports([TOOLKIT_BOUNDARY, ...LEXICAL_BOUNDARY]),
-  },
-  {
     files: RICH_TEXT_EDITOR,
-    rules: restrictImports([TOOLKIT_BOUNDARY]),
+    rules: restrictImports([ADMIN_LIB_BOUNDARY]),
   },
   {
     files: [`${RICH_TEXT_FIELD}/*.{ts,tsx}`],
-    ignores: RICH_TEXT_EDITOR,
     rules: restrictImports([
-      TOOLKIT_BOUNDARY,
+      ADMIN_LIB_BOUNDARY,
       ...LEXICAL_BOUNDARY,
       LOCAL_EDITOR_BOUNDARY,
     ]),
@@ -325,7 +321,12 @@ export default defineConfig([
   },
   {
     files: ["src/**/*.{ts,tsx}"],
-    ignores: [TOOLKIT_FILES, SHARED_FILES, RENDERER_FILES, EXTENSION_FILES],
+    ignores: [
+      RICH_TEXT_FIELD_FILES,
+      SHARED_FILES,
+      RENDERER_FILES,
+      EXTENSION_FILES,
+    ],
     rules: restrictImports(LEXICAL_BOUNDARY),
   },
   {
@@ -342,7 +343,7 @@ export default defineConfig([
   },
   {
     files: ["src/admin/**/*.{ts,tsx}", "src/admin-extensions/**/*.{ts,tsx}"],
-    ignores: [TOOLKIT_FILES, EXTENSION_FILES, ...TEST_FILES],
+    ignores: [RICH_TEXT_FIELD_FILES, EXTENSION_FILES, ...TEST_FILES],
     rules: restrictImports([...LEXICAL_BOUNDARY, ADMIN_LIB_BOUNDARY]),
   },
   {

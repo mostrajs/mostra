@@ -88,12 +88,12 @@ packages/admin-ui/
 
 | Entry | Exports | Loaded by |
 |---|---|---|
-| `.` | What the indexes of `manager-form-fields/` and `media/` export today, `StackedModalShell`, `ExtensionErrorBoundary`, `useManagerFormFieldsTranslation`, `FieldInputsProvider` and the type `ManagerFormInputProps` | An Admin |
+| `.` | What the indexes of `manager-form-fields/` and `media/` export today, `StackedModalShell`, `ExtensionErrorBoundary`, `useManagerFormFieldsTranslation`, `FieldInputsProvider` and the types `ManagerFormInputProps` and `FormControlAttributes`, which the rich text editor reads | An Admin |
 | `./shared` | `matchesMimeType`, `ManagerFormFieldType`, `listLayoutNames`, `pickShownLayout`, `splitFormFieldsBySection`, `isPendingMediaValue`, `buildPendingMediaValue`, `MANAGER_FORM_FIELDS_I18N_NS` and the layout types | An Admin, a server, a unit test |
 | `./i18n` | `formFieldsResources`, `{ en, pl }` | An Admin's `i18n/index.ts` |
 | `./package.json` | The manifest, which yalc reads | Tools |
 
-The helpers in `./shared` are those that the CMS's unit-tested `.ts` files import by file today, as the toolkit's index brings the components into a test ([lesson](../../lessons/a-unit-tested-admin-helper-imports-the-toolkit-by-file.md)). `matchesMimeType` moves, and the CMS's step `create-cms-media` imports it from here. The name of the namespace is here and not in `./i18n`, as the CMS's registry reads it on the server. `isPlainObject` stays in the CMS, as code of a storefront uses the folder it is in. `upload-pending-media.ts`, its one user in the toolkit, gets a check of its own.
+The files of `./shared` are in `src/shared/`, and the indexes of `.` export them too. The helpers in `./shared` are those that the CMS's unit-tested `.ts` files import by file today, as the toolkit's index brings the components into a test ([lesson](../../lessons/a-unit-tested-admin-helper-imports-the-toolkit-from-shared.md)). `matchesMimeType` moves, and the CMS's step `create-cms-media` imports it from here. The name of the namespace is here and not in `./i18n`, as the CMS's registry reads it on the server. `isPlainObject` stays in the CMS, as code of a storefront uses the folder it is in. `upload-pending-media.ts`, its one user in the toolkit, gets a check of its own.
 
 ### Build
 
@@ -150,7 +150,7 @@ The namespace `manager-form-fields` stays. Each plugin registers `formFieldsReso
 | Two versions of the package in one Admin | A form's lock and media source reach the fields of both | Unit test: two isolated copies of the store give the same contexts |
 | A field of type `richtext` outside `FieldInputsProvider` | The message in place of the input, and the value stays | Unit test of the function that finds an input |
 | The CMS and media register the texts, and a host changes one | The host's text shows | Check in the host, P2.2 |
-| A pnpm host links the CMS through yalc and does not list `@mostrajs/admin-ui` | Medusa does not start: `Cannot find module '@mostrajs/admin-ui/shared'` | `CONTRIBUTING.md` tells a contributor to link both. P2.2 checks it |
+| A pnpm host links the CMS through yalc and does not list `@mostrajs/admin-ui` | Medusa does not start: `Cannot find module '@mostrajs/admin-ui/shared'` | `CONTRIBUTING.md` tells a contributor to link both, in any host, as `0.0.1` on npm is a placeholder. P2.2 checks it |
 | CI runs without the package's build | The typecheck of the CMS fails | CI builds the libraries before the gate, P1.2 |
 
 ## Risks, Rollout, and Rollback
@@ -158,7 +158,7 @@ The namespace `manager-form-fields` stays. Each plugin registers `formFieldsReso
 | Risk / failure scenario | Severity | Affected area | Mitigation | Residual risk |
 |---|---|---|---|---|
 | A built CMS in a pnpm host cannot find the package | high | Every host | P2.2 installs the tarballs in a pnpm host before the release | None once checked |
-| Vite prepares a new package late and reloads the Admin during a browser test | medium | `yarn test:admin` | P1.3 adds the package's `dist/esm` to `optimizeDeps.entries` | - |
+| Vite prepares a new package late and reloads the Admin during a browser test | medium | `yarn test:admin` | `build-vite-config.ts` adds the package's `dist/esm` to `optimizeDeps.entries` | - |
 | A contributor changes the package and forgets to build it | medium | Development | A `dev` script that runs `tsc --watch`, in `CONTRIBUTING.md` | An old build until the next one |
 | The PR merges before `0.0.1` is on npm, and the release workflow tries to publish the package without a trusted publisher | medium | Release | The maintainer publishes the placeholder before the merge, P2.3 | - |
 | Every export is a public contract | medium | The package | The entries export what the CMS uses, no more. Below 1.0 a breaking change is a minor | - |
@@ -180,11 +180,11 @@ The namespace `manager-form-fields` stays. Each plugin registers `formFieldsReso
 
 ## Acceptance Criteria
 
-- [ ] `packages/cms/src/admin/components/` has only the rich text field and its texts.
-- [ ] `yarn test:admin` passes with no change to a scenario.
+- [x] `packages/cms/src/admin/components/` has only the rich text field and its texts.
+- [x] `yarn test:admin` passes with no change to a scenario.
 - [ ] A pnpm host with the two tarballs builds its Admin and saves a document with a media field.
 - [ ] A host's own text under `manager-form-fields` shows in the Admin.
-- [ ] The package's lint refuses an import of `@mostrajs/cms`.
+- [x] The package's lint refuses an import of `@mostrajs/cms`.
 
 ## Phasing
 
@@ -244,4 +244,4 @@ The namespace `manager-form-fields` stays. Each plugin registers `formFieldsReso
 
 ## Short Tracker
 
-- `pending` - Phase 1 / P1.3: move the toolkit to `packages/admin-ui/`, on the branch `feat/admin-ui`
+- `pending` - Phase 2 / P2.2: the user checks both packages in a pnpm host, linked and from the tarballs, on the branch `feat/admin-ui`
