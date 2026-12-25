@@ -46,6 +46,41 @@ test.describe(
       })
     })
 
+    test("a stored text that is only opened leaves nothing to save", async ({
+      page,
+    }) => {
+      const { id } = await createDocument(page.request, "post", {
+        title: "Ratatouille",
+        notes: "Slice the courgettes",
+        status: "reviewed",
+        body: {
+          root: {
+            type: "root",
+            children: [
+              {
+                type: "paragraph",
+                children: [{ type: "text", text: "Bake it", format: 0 }],
+              },
+            ],
+          },
+        },
+      })
+      const body = page.getByRole("textbox", { name: /^Body/ })
+      const save = page.getByRole("button", { name: "Save", exact: true })
+      await page.goto(`/app/cms/post/post/${id}`)
+
+      await test.step("open the document, and the form has nothing to save", async () => {
+        await expect(body).toHaveText("Bake it")
+        await body.click()
+        await expect(save).toBeDisabled()
+      })
+
+      await test.step("write in the text, and the form can be saved", async () => {
+        await page.keyboard.type("Now ")
+        await expect(save).toBeEnabled()
+      })
+    })
+
     test("a link is added with the keyboard shortcut and removed", async ({
       page,
     }) => {

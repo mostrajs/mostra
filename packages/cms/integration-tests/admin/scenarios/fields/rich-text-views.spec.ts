@@ -55,13 +55,6 @@ test.describe(
     test("a text changed as Markdown is saved as rich text", async ({
       page,
     }) => {
-      /**
-       * A bug: the save sends the text from before the Markdown view. The view changes the document with
-       * `HISTORY_MERGE_TAG`, and `OnChangePlugin` skips such a change unless `ignoreHistoryMergeTagChange` is
-       * off, so the form never gets it. The fix removes this mark.
-       */
-      test.fail()
-
       const { id } = await createDocument(page.request, "post", {
         title: "Shakshuka",
         notes: "Crush the tomatoes",
