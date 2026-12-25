@@ -3,8 +3,9 @@ name: Release
 # Versions and publishes the packages from develop, as SDLC.md "Release" describes.
 # While develop has changesets, the `version` job keeps one "chore: release" PR open; its merge leaves
 # no changesets, and the `publish` job publishes each versioned package to npm, tags it
-# <name>@<version> and creates its GitHub release. npm's trusted publisher of every package names
-# this file: renaming it breaks publication.
+# <name>@<version> and creates its GitHub release. The text of that release is built from the
+# changesets (tools/release-notes/), and the release PR shows it in a comment. npm's trusted publisher
+# of every package names this file: renaming it breaks publication.
 
 on:
   push:
@@ -71,6 +72,7 @@ jobs:
         run: yarn install --immutable
 
       - name: Open or update the release PR
+        id: version
         uses: changesets/action/version@v2
         with:
           commit-message: "chore: release"
@@ -78,6 +80,21 @@ jobs:
         env:
           # @changesets/changelog-github reads it to link each entry's PR, commit and author.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # The release PR has the versions and the changelogs the text is built from.
+      - name: Checkout the release PR
+        uses: actions/checkout@v7
+        with:
+          ref: changeset-release/develop
+          path: release-pr
+          persist-credentials: false
+
+      - name: Preview the text of the GitHub releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_PR: ${{ steps.version.outputs.pr-number }}
+        run: bash scripts/preview-release-notes.sh release-pr
 
   # Builds and publishes in one job: Changesets publishes a Yarn project with `yarn npm publish`, which
   # cannot publish a packed tarball, so the build cannot be split into a job without `id-token`. Yarn
@@ -130,3 +147,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
           PUBLISHED_PACKAGES: ${{ steps.publish.outputs.published-packages }}
         run: bash scripts/comment-ready-docs-prs.sh
+
+      # Last, and on its own: when it fails, the release keeps the changelog section as its text.
+      - name: Write the text of the GitHub releases
+        if: ${{ !cancelled() && steps.publish.outputs.published == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PUBLISHED_PACKAGES: ${{ steps.publish.outputs.published-packages }}
+        run: bash scripts/write-release-notes.sh
