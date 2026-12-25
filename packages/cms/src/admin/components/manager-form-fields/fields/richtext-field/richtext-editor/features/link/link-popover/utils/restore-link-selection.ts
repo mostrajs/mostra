@@ -17,10 +17,10 @@ export const $restoreLinkSelection = (
 ): void => {
   $setSelection(selection?.clone() ?? null)
 
-  const current = $getSelection()
+  const currentSelection = $getSelection()
 
-  if ($isRangeSelection(current) && current.isCollapsed()) {
-    const anchor = current.anchor.getNode()
+  if ($isRangeSelection(currentSelection) && currentSelection.isCollapsed()) {
+    const anchor = currentSelection.anchor.getNode()
     const link = [anchor, ...anchor.getParents()].find($isLinkNode)
 
     link?.select(0, link.getChildrenSize())

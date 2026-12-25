@@ -1,5 +1,6 @@
 import { isRefusedByColumn } from "../is-refused-by-column"
 import type { AnyField } from "../../../types/field"
+import { FieldType } from "../../../../../config/admin-shared/constants/field-type"
 
 /**
  * Builds a text field.
@@ -10,9 +11,11 @@ import type { AnyField } from "../../../types/field"
 const buildField = (nullable: boolean): AnyField => ({
   name: "title",
   label: "Title",
-  kind: "text",
+  kind: FieldType.TEXT,
   searchable: false,
+  translatable: false,
   nullable,
+  multiline: false,
 })
 
 describe("isRefusedByColumn", () => {

@@ -1,6 +1,8 @@
 import { Input } from "@medusajs/ui"
 import type { ManagerFormInputProps } from "../types/input-props"
 
+type TextFieldProps = ManagerFormInputProps
+
 /**
  * The input of a `text` field, bound to the form's value.
  *
@@ -9,10 +11,10 @@ import type { ManagerFormInputProps } from "../types/input-props"
 export const TextField = ({
   config,
   field,
-  ...control
-}: ManagerFormInputProps) => (
+  ...controlAttributes
+}: TextFieldProps) => (
   <Input
-    {...control}
+    {...controlAttributes}
     ref={field.ref}
     name={field.name}
     value={(field.value as string | null) ?? ""}

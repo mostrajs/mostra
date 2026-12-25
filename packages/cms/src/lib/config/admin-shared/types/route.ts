@@ -1,5 +1,6 @@
 import type { ConfigText } from "./text"
 import type { TableConfig } from "./table"
+import { ColumnPosition } from "../../../../shared/layout/constants/column-position"
 /**
  * A collection on a route's page, with its place there: a list as its table, its heading and its
  * settings, the collection's `admin.table` keys, given here for this page; a singleton as its sections,
@@ -18,7 +19,7 @@ export type RouteEntryConfig<TText = ConfigText> = Partial<
    */
   key?: string
   /** A list's column: `main`, by default, or `side`. */
-  position?: "main" | "side"
+  position?: ColumnPosition
   /** A list's table heading on the page; its collection's plural label when left out. */
   label?: TText
   /** A list's table description on the page; its collection's description when left out. */

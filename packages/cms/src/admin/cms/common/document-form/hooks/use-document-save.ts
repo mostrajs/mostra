@@ -25,27 +25,33 @@ export const useDocumentSave = (
   collection: ClientCollection,
   document: AdminDocument | null
 ) => {
-  const create = useCreateDocument(collection.slug)
+  const createMutation = useCreateDocument(collection.slug)
   // After the first save the page still reads the new document, so its id comes from the answer.
-  const saved = document ?? create.data?.document
-  const update = useUpdateDocument(collection.slug, saved?.id ?? "")
+  const saved = document ?? createMutation.data?.document
+  const updateMutation = useUpdateDocument(collection.slug, saved?.id ?? "")
 
   /**
    * Sends the values as a create or an update.
    *
-   * @param values - The values to send, the chosen files uploaded.
+   * @param documentValues - The values to send, the chosen files uploaded.
    * @param baseVersion - The number of the version the form edits, or `null` without versions.
    * @param options - What to do once the save passed or failed.
    * @returns The mutation's promise.
    */
   const save = (
-    values: Record<string, unknown>,
+    documentValues: Record<string, unknown>,
     baseVersion: number | null,
     options: SaveOptions
   ) =>
     saved
-      ? update.mutateAsync(buildUpdatePayload(values, baseVersion), options)
-      : create.mutateAsync(values, options)
+      ? updateMutation.mutateAsync(
+          buildUpdatePayload(documentValues, baseVersion),
+          options
+        )
+      : createMutation.mutateAsync(documentValues, options)
 
-  return { save, isPending: create.isPending || update.isPending }
+  return {
+    save,
+    isPending: createMutation.isPending || updateMutation.isPending,
+  }
 }

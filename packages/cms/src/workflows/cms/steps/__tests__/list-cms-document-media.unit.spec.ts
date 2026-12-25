@@ -6,7 +6,7 @@ import {
   type ListCmsDocumentMediaInput,
   listCmsDocumentMediaStep,
 } from "../list-cms-document-media"
-import type { MediaRead } from "../../../../lib/document/types/media-read"
+import type { DocumentRead } from "../../../../lib/document/types/document-read"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -43,7 +43,7 @@ const runStep = async (documents: ListCmsDocumentMediaInput["documents"]) => {
   const invoke = listCmsDocumentMediaStep as unknown as (
     input: ListCmsDocumentMediaInput,
     context: { container: typeof container }
-  ) => Promise<{ output: MediaRead }>
+  ) => Promise<{ output: DocumentRead }>
 
   const { output } = await invoke(
     { collection: "post", documents },
@@ -116,7 +116,9 @@ describe("listCmsDocumentMediaStep", () => {
       "by.png",
     ])
     expect(
-      output.relations?.related_post.mediaFields.map(({ name }) => name)
+      output.relationPlacements?.related_post.mediaFields.map(
+        ({ name }) => name
+      )
     ).toEqual(["cover", "gallery"])
   })
 

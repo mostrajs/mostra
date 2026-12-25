@@ -5,6 +5,6 @@ import type { RichTextError } from "./validation-error"
 export type ValidationContext = {
   settings: RichTextSettings
   /** The bits of `format` the field's features allow. */
-  allowedFormats: number
+  allowedFormatBits: number
   errors: RichTextError[]
 }

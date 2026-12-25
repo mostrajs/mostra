@@ -1,5 +1,8 @@
 import { formatContentTypePath, type DmlModel, type Config } from "../../config"
-import { AREA_RELATION, AREAS_RELATION } from "../constants/area-relations"
+import {
+  BLOCK_AREA_RELATION,
+  COLLECTION_AREAS_RELATION,
+} from "../constants/area-relations"
 import { getAreaRelation } from "./utils/get-area-relation"
 import { validateAreaTargets } from "./validate-area-targets"
 
@@ -18,7 +21,7 @@ export const findAreaModel = (config: Config): DmlModel | undefined => {
       .map(({ slug, model }) =>
         getAreaRelation(
           model,
-          AREAS_RELATION,
+          COLLECTION_AREAS_RELATION,
           "hasMany",
           formatContentTypePath("collection", slug)
         )
@@ -26,7 +29,7 @@ export const findAreaModel = (config: Config): DmlModel | undefined => {
     ...(config.blocks ?? []).map(({ slug, model }) =>
       getAreaRelation(
         model,
-        AREA_RELATION,
+        BLOCK_AREA_RELATION,
         "belongsTo",
         formatContentTypePath("block", slug)
       )

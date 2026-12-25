@@ -7,6 +7,7 @@ import {
 import type { RegistryField } from "../../field"
 import { validateComponentField } from "../component-node/validate-component-field"
 import { validateLayoutItems } from "./validate-layout-items"
+import { LayoutFrame } from "../constants/layout-frame"
 
 /** The names of the fields and the areas that must each sit in a section. */
 export type RequiredSectionNames = {
@@ -22,7 +23,7 @@ export type RequiredSectionNames = {
  *
  * @param fields - The fields of the collection or block.
  * @param areas - The names of its areas.
- * @param unique - The fields a unique index covers alone, which the Admin checks as the editor types.
+ * @param uniqueFields - The fields a unique index covers alone, which the Admin checks as the editor types.
  * @param sections - Its `admin.sections`, their texts prepared.
  * @param required - The fields and areas no section may leave out.
  * @param path - Where the config sits, for error messages.
@@ -31,7 +32,7 @@ export type RequiredSectionNames = {
 export const validateFieldSections = (
   fields: RegistryField[],
   areas: string[],
-  unique: string[],
+  uniqueFields: string[],
   sections: Pick<
     LayoutSectionConfig<ClientText>,
     "label" | "fields" | "areas"
@@ -54,7 +55,7 @@ export const validateFieldSections = (
 
     validateLayoutItems(
       section.fields,
-      "section",
+      LayoutFrame.SECTION,
       where,
       (name, inComponent) => {
         const field = fields.find((candidate) => candidate.name === name)
@@ -66,7 +67,7 @@ export const validateFieldSections = (
         }
 
         if (inComponent) {
-          validateComponentField(field, unique, where)
+          validateComponentField(field, uniqueFields, where)
         }
 
         if (sectionedFields.has(name)) {

@@ -1,5 +1,6 @@
+import { isAllowedInArea } from "../../area"
 import type { RegistryCollection } from "../../collection"
-import { addFieldDefaults } from "../../field"
+import { buildValuesWithDefaults } from "../../field"
 import type { Registry } from "../../registry"
 import { buildDocumentShape } from "../blocks/build-document-shape"
 import { listDocumentBlocks } from "../admin-shared/blocks/list-document-blocks"
@@ -27,7 +28,7 @@ export const addDefaultValues = (
   const shape = buildDocumentShape(registry, collection)
   const storedBlocks = stored ? listDocumentBlocks(shape, stored) : []
   const filled = mapDocumentBlocks(shape, document, (block, { area, type }) => {
-    if (!type || !area.blocks.includes(type.slug)) {
+    if (!type || !isAllowedInArea(area, type.slug)) {
       return block
     }
 
@@ -35,8 +36,8 @@ export const addDefaultValues = (
       isStoredBlock(block, placed.block)
     )
 
-    return isStored ? block : addFieldDefaults(type.fields, block)
+    return isStored ? block : buildValuesWithDefaults(type.fields, block)
   })
 
-  return stored ? filled : addFieldDefaults(collection.fields, filled)
+  return stored ? filled : buildValuesWithDefaults(collection.fields, filled)
 }

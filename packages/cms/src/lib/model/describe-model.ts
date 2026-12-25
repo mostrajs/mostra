@@ -54,20 +54,21 @@ const describeIdsKeyColumn = (idsKey: string): ModelColumn => ({
   nullable: true,
   hasDefault: false,
   searchable: false,
+  translatable: false,
   unique: false,
 })
 
 /**
  * Describes a DML model in the terms the registry works with.
  *
- * @param entity - The DML model.
+ * @param model - The DML model.
  * @returns Its names, id prefix, columns, relations, cascades and checks; the id and relations are
  * left out of the columns. A `belongsTo`'s foreign key, which Medusa names as it builds the entity, is a
  * column of `foreignKeyColumns` instead, and a `manyToMany`'s key of ids one of `idsKeyColumns`; a check
  * written as a function is left out of the checks.
  */
-export const describeModel = (entity: DmlModel): ModelDescription => {
-  const { name, tableName, schema, indexes, cascades, checks } = entity.parse()
+export const describeModel = (model: DmlModel): ModelDescription => {
+  const { name, tableName, schema, indexes, cascades, checks } = model.parse()
   const uniqueByIndex = (indexes ?? [])
     .filter((index) => index.unique && index.on.length === 1)
     .map((index) => String(index.on[0]))
@@ -94,6 +95,7 @@ export const describeModel = (entity: DmlModel): ModelDescription => {
           nullable: relation.nullable,
           hasDefault: false,
           searchable: false,
+          translatable: false,
           unique: uniqueByIndex.includes(relation.foreignKey),
         })
       }
@@ -115,6 +117,7 @@ export const describeModel = (entity: DmlModel): ModelDescription => {
       nullable: parsed.nullable,
       hasDefault: parsed.defaultValue !== undefined,
       searchable: parsed.dataType.options?.searchable === true,
+      translatable: parsed.dataType.options?.translatable === true,
       unique:
         uniqueByIndex.includes(key) ||
         (parsed.indexes ?? []).some((index) => index.type === "unique"),

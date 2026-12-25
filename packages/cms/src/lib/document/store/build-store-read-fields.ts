@@ -1,9 +1,10 @@
 import { AREA_ROW_FIELDS } from "../constants/tree-columns"
+import { formatAreaBlockPath } from "../utils/format-area-block-path"
 import type { StoreSelection } from "../types/store-selection"
 import type { Registry } from "../../registry"
 import type { RegistryCollection } from "../../collection"
 import { hasSelectedAreas } from "./utils/has-selected-areas"
-import { pushBlockColumns } from "./utils/push-block-columns"
+import { pushSelectedBlockColumns } from "./utils/push-selected-block-columns"
 
 /**
  * Turns what the store answers of a document into the fields `query.graph` reads: the document's columns, the
@@ -33,21 +34,21 @@ export const buildStoreReadFields = (
     ([relation, columns]) => columns.map((column) => `${relation}.${column}`)
   )
   const fields = [...columnFields, ...relationFields, ...selection.paths]
-  const blockColumns = new Map<string, Set<string>>()
+  const selectedBlockColumns = new Map<string, Set<string>>()
 
   if (hasSelectedAreas(selection)) {
     fields.push(...AREA_ROW_FIELDS)
   }
 
   for (const area of Object.values(selection.areas)) {
-    pushBlockColumns(area, blockColumns)
+    pushSelectedBlockColumns(area, selectedBlockColumns)
   }
 
-  for (const [slug, columns] of blockColumns) {
+  for (const [slug, columns] of selectedBlockColumns) {
     const { relation } = registry.blocks[slug]
 
     for (const column of columns) {
-      fields.push(`mostra_areas.${relation}.${column}`)
+      fields.push(formatAreaBlockPath(relation, column))
     }
   }
 

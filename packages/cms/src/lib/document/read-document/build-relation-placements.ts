@@ -17,8 +17,8 @@ export const buildRelationPlacements = (
 ): Record<string, ReadPlacement> => {
   const placements: Record<string, ReadPlacement> = {}
 
-  for (const [name, { target }] of Object.entries(collection.relations)) {
-    const { fields } = registry.collections[target]
+  for (const [name, relation] of Object.entries(collection.relations)) {
+    const { fields } = registry.collections[relation.collection]
 
     placements[name] = {
       mediaFields: fields.filter(isMediaField),

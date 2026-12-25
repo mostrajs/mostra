@@ -1,7 +1,7 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
-import type { CollectionOptions } from "../types/collection"
+import type { CollectionFlags } from "../types/collection"
 
 export type GetCmsCollectionInput = {
   /** The collection's slug. */
@@ -17,10 +17,10 @@ export type GetCmsCollectionInput = {
 export const getCmsCollectionStep = createStep(
   "get-cms-collection",
   async (input: GetCmsCollectionInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { collection } = await cms.getCollection(input.collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { collection } = await cmsService.getCollection(input.collection)
 
-    return new StepResponse<CollectionOptions>({
+    return new StepResponse<CollectionFlags>({
       slug: collection.slug,
       drafts: collection.drafts,
       singleton: collection.singleton,

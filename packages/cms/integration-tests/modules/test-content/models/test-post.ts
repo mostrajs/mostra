@@ -8,7 +8,7 @@ import { TestSiteSettings } from "./test-site-settings"
 export const TestPost = model
   .define("test_post", {
     id: model.id({ prefix: "tpost" }).primaryKey(),
-    title: model.text().searchable().nullable(),
+    title: model.text().searchable().translatable().nullable(),
     slug: model.text().nullable(),
     reading_time: model.number().nullable(),
     featured: model.boolean().default(false),

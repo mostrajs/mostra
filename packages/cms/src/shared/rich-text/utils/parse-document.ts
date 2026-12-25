@@ -68,17 +68,19 @@ const parseDocumentJson = (text: string): RichTextDocument | undefined => {
  * already parsed, or nothing. A text that is not a document's JSON - the column held plain text before
  * the field was rich text - becomes one paragraph per line. The nodes are not checked.
  *
- * @param value - The column's text, a document, or nothing.
+ * @param storedValue - The column's text, a document, or nothing.
  * @returns The document, or `null` for an empty text, `null`, or a value of another kind.
  */
-export const parseDocument = (value: unknown): RichTextDocument | null => {
-  if (isDocument(value)) {
-    return value
+export const parseDocument = (
+  storedValue: unknown
+): RichTextDocument | null => {
+  if (isDocument(storedValue)) {
+    return storedValue
   }
 
-  if (typeof value !== "string" || !value) {
+  if (typeof storedValue !== "string" || !storedValue) {
     return null
   }
 
-  return parseDocumentJson(value) ?? buildPlainTextDocument(value)
+  return parseDocumentJson(storedValue) ?? buildPlainTextDocument(storedValue)
 }

@@ -6,6 +6,8 @@ import type { LayoutSectionConfig } from "../../../config/admin-shared/types/lay
 import type { Route } from "../../../config/admin-shared/types/route"
 import type { Config } from "../../../config/types/config"
 import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
+import { ColumnPosition } from "../../../../shared/layout/constants/column-position"
+import { ActionType } from "../../../config/admin-shared/constants/action-type"
 
 /** The test config's site settings section, holding every field of the singleton. */
 const SITE_SETTINGS_MAIN: LayoutSectionConfig = {
@@ -131,7 +133,7 @@ describe("prepareRoutes", () => {
         {
           collection: "menu_link",
           key: "menu_link",
-          position: "main",
+          position: ColumnPosition.MAIN,
           table: LINKS_TABLE,
         },
       ],
@@ -186,7 +188,7 @@ describe("prepareRoutes", () => {
               key: "articles",
               label: ({ t }) => t("blog.articles"),
               description: "What we write",
-              position: "side",
+              position: ColumnPosition.SIDE,
               pageSize: 5,
             },
             "post_tag",
@@ -207,7 +209,7 @@ describe("prepareRoutes", () => {
           key: "articles",
           label: { type: "translation", key: "blog.articles", ns: "cms-test" },
           description: "What we write",
-          position: "side",
+          position: ColumnPosition.SIDE,
           table: {
             ...registry.collections.post.admin.table,
             pageSize: 5,
@@ -216,7 +218,7 @@ describe("prepareRoutes", () => {
         {
           collection: "post_tag",
           key: "post_tag",
-          position: "main",
+          position: ColumnPosition.MAIN,
           table: registry.collections.post_tag.admin.table,
         },
       ],
@@ -270,11 +272,11 @@ describe("prepareRoutes", () => {
     )
 
     expect(registry.collections.post.admin.actions).toEqual([
-      { type: "route", route: "site_settings" },
-      { type: "create" },
+      { type: ActionType.ROUTE, route: "site_settings" },
+      { type: ActionType.CREATE },
     ])
     expect(registry.collections.post_tag.admin.actions).toEqual([
-      { type: "create" },
+      { type: ActionType.CREATE },
     ])
   })
 
@@ -325,7 +327,7 @@ describe("prepareRoutes", () => {
         key: "title",
         label: "Title",
         fields: ["title", "featured_post_id"],
-        position: "side",
+        position: ColumnPosition.SIDE,
       },
     ])
 
@@ -334,8 +336,8 @@ describe("prepareRoutes", () => {
         ({ key, position }) => [key, position]
       )
     ).toEqual([
-      ["announcement", "main"],
-      ["title", "side"],
+      ["announcement", ColumnPosition.MAIN],
+      ["title", ColumnPosition.SIDE],
     ])
   })
 
@@ -440,7 +442,7 @@ describe("prepareRoutes", () => {
             slug: "site",
             label: "Site",
             collections: [
-              { collection: "post", position: "top" as "main" },
+              { collection: "post", position: "top" as ColumnPosition.MAIN },
               "post_tag",
               "site_settings",
               "menu_link",

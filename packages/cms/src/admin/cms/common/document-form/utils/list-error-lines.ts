@@ -8,17 +8,17 @@ import { isErrorInForm } from "./is-error-in-form"
  * labels, as `describeErrorPlace` does, or by its path when it has none.
  *
  * @param errors - The server's errors.
- * @param fields - The names of the fields and areas the form shows.
+ * @param shownNames - The names of the fields and areas the form shows.
  * @param collection - The whole collection, which names the place of an error outside the form.
  * @returns The lines.
  */
 export const listErrorLines = (
   errors: DocumentError[],
-  fields: string[],
+  shownNames: string[],
   collection: ClientCollection
 ): string[] =>
   errors
-    .filter((error) => !isErrorInForm(error, fields))
+    .filter((error) => !isErrorInForm(error, shownNames))
     .map(({ path, message }) => {
       const place = describeErrorPlace(collection, path) ?? path
 

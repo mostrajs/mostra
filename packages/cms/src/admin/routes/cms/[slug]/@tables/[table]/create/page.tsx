@@ -2,9 +2,10 @@ import { RouteFocusModal } from "@medusajs/dashboard/components"
 import { useParams } from "react-router-dom"
 import { DocumentCreateRouteForm } from "../../../../../../cms/document-create-form"
 import { buildPath } from "../../../../../../cms/common/route/utils/build-path"
-import { findPageTable } from "../../../../../../cms/common/route/utils/find-page-table"
+import { findTableCollectionSlug } from "../../../../../../cms/common/route/utils/find-table-collection-slug"
 import { useCollection } from "../../../../../../hooks/use-collection"
 import { useRoute } from "../../../../../../hooks/use-route"
+import { EditMode } from "../../../../../../../lib/config/admin-shared"
 
 /**
  * The modal over a route's page that creates a document from **Add** of one of the page's tables, named
@@ -16,26 +17,33 @@ import { useRoute } from "../../../../../../hooks/use-route"
  */
 const TableDocumentCreatePage = () => {
   const { slug, table: key } = useParams()
-  const route = useRoute(slug!)
-  const tableSlug =
-    route.data && findPageTable(route.data.route, route.data.collections, key!)
-  const table = useCollection(tableSlug ?? "")
+  const routeQuery = useRoute(slug!)
+  const collectionSlug =
+    routeQuery.data &&
+    findTableCollectionSlug(
+      routeQuery.data.route,
+      routeQuery.data.collections,
+      key!
+    )
+  const collectionQuery = useCollection(collectionSlug ?? "")
 
-  if (route.isError) {
-    throw route.error
+  if (routeQuery.isError) {
+    throw routeQuery.error
   }
 
-  if (route.isSuccess && !tableSlug) {
+  if (routeQuery.isSuccess && !collectionSlug) {
     throw new Error(`"${slug}" shows no table under "${key}"`)
   }
 
   return (
     <RouteFocusModal prev={buildPath(slug)}>
-      {table.data && (
+      {collectionQuery.data && (
         <DocumentCreateRouteForm
-          collection={table.data}
+          collection={collectionQuery.data}
           successPath={
-            table.data.admin.edit === "drawer" ? buildPath(slug) : undefined
+            collectionQuery.data.admin.edit === EditMode.DRAWER
+              ? buildPath(slug)
+              : undefined
           }
         />
       )}

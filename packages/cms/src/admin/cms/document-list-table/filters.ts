@@ -4,13 +4,14 @@ import type { Field } from "../../../lib/field/admin-shared"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import { buildFieldFilters } from "./utils/build-field-filters"
 import type { DocumentRow } from "../../../workflows/cms/types/document"
+import { DocumentStatus } from "../../../lib/collection/admin-shared"
 
 const filterHelper = createDataTableFilterHelper<DocumentRow>()
 
 /** What a table's filters are built from. */
 export type DocumentFiltersInput = {
   /** Whether an editor filters the table by status. */
-  status: boolean
+  hasStatusFilter: boolean
   /** The collection's fields. */
   fields: Field[]
   /** The fields the table's `filters` names. */
@@ -25,7 +26,7 @@ export type DocumentFiltersInput = {
  * @returns The filters, rebuilt when the language or the input changes.
  */
 export const useDocumentFilters = ({
-  status,
+  hasStatusFilter,
   fields,
   names,
 }: DocumentFiltersInput): DataTableFilter[] => {
@@ -33,14 +34,20 @@ export const useDocumentFilters = ({
 
   return useMemo(
     () => [
-      ...(status
+      ...(hasStatusFilter
         ? [
             filterHelper.accessor("mostra_status", {
               type: "radio",
               label: t("fields.status"),
               options: [
-                { label: t("documents.status.draft"), value: "draft" },
-                { label: t("documents.status.published"), value: "published" },
+                {
+                  label: t("documents.status.draft"),
+                  value: DocumentStatus.DRAFT,
+                },
+                {
+                  label: t("documents.status.published"),
+                  value: DocumentStatus.PUBLISHED,
+                },
               ],
             }),
           ]
@@ -50,6 +57,6 @@ export const useDocumentFilters = ({
         no: t("documents.values.no"),
       }),
     ],
-    [t, status, fields, names]
+    [t, hasStatusFilter, fields, names]
   )
 }

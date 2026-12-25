@@ -12,11 +12,11 @@ export const matchesMimeType = (type: string, patterns: string[]): boolean => {
   return (
     subtype !== undefined &&
     patterns.some((pattern) => {
-      const normalized = pattern.toLowerCase()
+      const lowercasePattern = pattern.toLowerCase()
 
       return (
-        normalized === `${mainType}/${subtype}` ||
-        normalized === `${mainType}/*`
+        lowercasePattern === `${mainType}/${subtype}` ||
+        lowercasePattern === `${mainType}/*`
       )
     })
   )

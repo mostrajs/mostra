@@ -7,7 +7,8 @@ import {
   prepareCmsVersionSnapshotStep,
 } from "../prepare-cms-version-snapshot"
 import type { Config } from "../../../../lib/config/types/config"
-import type { CmsVersionSnapshot } from "../../types/version-snapshot"
+import type { PrepareCmsVersionSnapshotOutput } from "../../types/version-snapshot"
+import { FieldType } from "../../../../lib/config/admin-shared/constants/field-type"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -59,7 +60,7 @@ const runStep = async (
   const invoke = prepareCmsVersionSnapshotStep as unknown as (
     stepInput: PrepareCmsVersionSnapshotInput,
     context: { container: typeof container }
-  ) => Promise<{ output: CmsVersionSnapshot }>
+  ) => Promise<{ output: PrepareCmsVersionSnapshotOutput }>
 
   const { output } = await invoke(
     { collection: "post", ...input },
@@ -337,9 +338,12 @@ describe("prepareCmsVersionSnapshotStep", () => {
 
 describe("prepareCmsVersionSnapshotStep, on rich text", () => {
   const config = buildTestConfig()
-  config.collections[0].fields!.cover = { type: "richtext", label: "Body" }
+  config.collections[0].fields!.cover = {
+    type: FieldType.RICHTEXT,
+    label: "Body",
+  }
   config.blocks!.find(({ slug }) => slug === "image_text")!.fields!.body = {
-    type: "richtext",
+    type: FieldType.RICHTEXT,
     label: "Body",
   }
   const document = {

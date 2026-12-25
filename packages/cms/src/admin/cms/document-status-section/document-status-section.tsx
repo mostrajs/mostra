@@ -11,13 +11,17 @@ import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import { useIsDocumentBusy } from "../../hooks/use-is-document-busy"
 import {
   type AdminDocumentResponse,
-  useDocumentStatus,
+  useDocumentStatusChange,
 } from "../../hooks/api/documents/documents"
+import {
+  isPublishedRow,
+  DocumentUpdateAction,
+} from "../../../lib/document/admin-shared"
 import type { AdminDocument } from "../../../workflows/cms/types/admin-document"
 
 type DocumentStatusSectionProps = {
   /** The collection's slug. */
-  collection: string
+  collectionSlug: string
   /** The document's row, with whether a draft waits to be published. */
   document: AdminDocument
   /** The number of the version the form shows, sent with a publish; `null` without versions. */
@@ -49,7 +53,7 @@ type DocumentStatusSectionProps = {
  * callbacks for a publish, a refused one and an unpublish.
  */
 export const DocumentStatusSection = ({
-  collection,
+  collectionSlug,
   document,
   baseVersion,
   hasUnsavedChanges,
@@ -60,9 +64,17 @@ export const DocumentStatusSection = ({
   const { t } = useAdminTranslation()
   const isBusy = useIsDocumentBusy()
   const prompt = usePrompt()
-  const publish = useDocumentStatus(collection, document.id, "publish")
-  const unpublish = useDocumentStatus(collection, document.id, "unpublish")
-  const published = document.mostra_status === "published"
+  const publishMutation = useDocumentStatusChange(
+    collectionSlug,
+    document.id,
+    DocumentUpdateAction.PUBLISH
+  )
+  const unpublishMutation = useDocumentStatusChange(
+    collectionSlug,
+    document.id,
+    DocumentUpdateAction.UNPUBLISH
+  )
+  const published = isPublishedRow(document)
   // A draft publishes as a whole; a published document only when a newer draft waits.
   const canPublish = !published || document.mostra_has_unpublished_changes
 
@@ -81,7 +93,7 @@ export const DocumentStatusSection = ({
       return
     }
 
-    await publish.mutateAsync(
+    await publishMutation.mutateAsync(
       { mostra_base_version: baseVersion },
       {
         onSuccess: (response) => {
@@ -108,7 +120,7 @@ export const DocumentStatusSection = ({
       return
     }
 
-    await unpublish.mutateAsync(undefined, {
+    await unpublishMutation.mutateAsync(undefined, {
       onSuccess: () => {
         toast.success(t("documents.publishing.unpublished"))
         onUnpublished()
@@ -143,7 +155,7 @@ export const DocumentStatusSection = ({
             <Button
               size="small"
               type="button"
-              isLoading={publish.isPending}
+              isLoading={publishMutation.isPending}
               disabled={hasUnsavedChanges || isBusy}
               onClick={onPublish}
             >
@@ -157,7 +169,7 @@ export const DocumentStatusSection = ({
               size="small"
               variant="secondary"
               type="button"
-              isLoading={unpublish.isPending}
+              isLoading={unpublishMutation.isPending}
               disabled={hasUnsavedChanges || isBusy}
               onClick={onUnpublish}
             >

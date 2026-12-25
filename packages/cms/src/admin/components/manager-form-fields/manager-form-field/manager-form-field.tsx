@@ -26,16 +26,15 @@ import {
   UrlField,
 } from "../fields"
 import { LengthCounter } from "./length-counter"
-import type {
-  ManagerFormFieldConfig,
-  ManagerFormFieldType,
-} from "../types/field-config"
+import type { ManagerFormFieldConfig } from "../types/field-config"
+import { ManagerFormFieldType } from "../constants/manager-form-field-type"
+import { FieldRequired } from "../../../../shared/field/constants/field-required"
 
 export type ManagerFormFieldProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>
   /** The form path the field sits under; the field's own name follows it. */
-  name: string
-  field: ManagerFormFieldConfig
+  basePath: string
+  config: ManagerFormFieldConfig
 }
 
 /** The input of each field type, one file each in `fields/`. */
@@ -43,23 +42,26 @@ const FIELD_INPUTS: Record<
   ManagerFormFieldType,
   ComponentType<ManagerFormInputProps>
 > = {
-  text: TextField,
-  textarea: TextareaField,
-  richtext: RichTextField,
-  url: UrlField,
-  number: NumberField,
-  select: SelectField,
-  combobox: ComboboxField,
-  custom: CustomField,
-  "chip-input": ChipInputField,
-  date: DateField,
-  media: MediaField,
-  checkbox: CheckboxField,
-  switch: SwitchField,
+  [ManagerFormFieldType.TEXT]: TextField,
+  [ManagerFormFieldType.TEXTAREA]: TextareaField,
+  [ManagerFormFieldType.RICHTEXT]: RichTextField,
+  [ManagerFormFieldType.URL]: UrlField,
+  [ManagerFormFieldType.NUMBER]: NumberField,
+  [ManagerFormFieldType.SELECT]: SelectField,
+  [ManagerFormFieldType.COMBOBOX]: ComboboxField,
+  [ManagerFormFieldType.CUSTOM]: CustomField,
+  [ManagerFormFieldType.CHIP_INPUT]: ChipInputField,
+  [ManagerFormFieldType.DATE]: DateField,
+  [ManagerFormFieldType.MEDIA]: MediaField,
+  [ManagerFormFieldType.CHECKBOX]: CheckboxField,
+  [ManagerFormFieldType.SWITCH]: SwitchField,
 }
 
 /** The types whose control sits beside its label rather than under it. */
-const TOGGLE_TYPES: ManagerFormFieldType[] = ["checkbox", "switch"]
+const TOGGLE_TYPES: ManagerFormFieldType[] = [
+  ManagerFormFieldType.CHECKBOX,
+  ManagerFormFieldType.SWITCH,
+]
 
 /**
  * Renders one field of a form through the dashboard's `Form` parts, so it looks like any `Form.Field`
@@ -84,17 +86,17 @@ const TOGGLE_TYPES: ManagerFormFieldType[] = ["checkbox", "switch"]
  */
 export const ManagerFormField = <TValues extends FieldValues>({
   form,
-  name,
-  field: fieldConfig,
+  basePath,
+  config: fieldConfig,
 }: ManagerFormFieldProps<TValues>) => {
   const { t } = useManagerFormFieldsTranslation()
   const isLocked = useFormLock()
   const FieldInput = FIELD_INPUTS[fieldConfig.type]
-  const ownsInput = fieldConfig.type !== "custom"
+  const ownsInput = fieldConfig.type !== ManagerFormFieldType.CUSTOM
   const placeholderSource = useWatch({
     control: form.control,
     // The path is built from the field's name at runtime, so its type is only a form path.
-    name: `${name}.${fieldConfig.placeholderFrom}` as FieldPath<TValues>,
+    name: `${basePath}.${fieldConfig.placeholderFrom}` as FieldPath<TValues>,
     disabled: !ownsInput || !fieldConfig.placeholderFrom,
   })
   const config = {
@@ -108,7 +110,7 @@ export const ManagerFormField = <TValues extends FieldValues>({
     <Form.Field
       control={form.control}
       // The path is built from the field's name at runtime, so its type is only a form path.
-      name={`${name}.${config.name}` as FieldPath<TValues>}
+      name={`${basePath}.${config.name}` as FieldPath<TValues>}
       render={({ field }) =>
         TOGGLE_TYPES.includes(config.type) ? (
           <Form.Item>
@@ -132,14 +134,14 @@ export const ManagerFormField = <TValues extends FieldValues>({
               // The toolkit's own mark, from its translations, in the slot of the dashboard's
               // "(Optional)"; a field required at every save has none.
               icon={
-                config.required !== "always" && (
+                config.required !== FieldRequired.ALWAYS && (
                   <Text
                     size="small"
                     leading="compact"
                     className="text-ui-fg-muted"
                   >
                     {t(
-                      config.required === "publish"
+                      config.required === FieldRequired.PUBLISH
                         ? "requiredToPublish"
                         : "optional"
                     )}
@@ -156,7 +158,7 @@ export const ManagerFormField = <TValues extends FieldValues>({
             {ownsInput && config.recommendedLength && (
               <LengthCounter
                 value={field.value}
-                recommended={config.recommendedLength}
+                recommendedLength={config.recommendedLength}
               />
             )}
             <Form.ErrorMessage />

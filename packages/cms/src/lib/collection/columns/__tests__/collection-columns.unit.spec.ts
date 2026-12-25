@@ -2,6 +2,7 @@ import { model } from "@medusajs/framework/utils"
 import type { InferTypeOf } from "@medusajs/framework/types"
 import { collectionColumns } from "../collection-columns"
 import { DOCUMENT_COLUMN_TYPES } from "../../constants/document-columns"
+import { DocumentStatus } from "../.."
 
 /**
  * Parses columns as a model holds them.
@@ -48,7 +49,8 @@ describe("collectionColumns", () => {
       id: model.id({ prefix: "tpage" }).primaryKey(),
       ...collectionColumns(),
     })
-    const status: InferTypeOf<typeof Page>["mostra_status"] = "published"
+    const status: InferTypeOf<typeof Page>["mostra_status"] =
+      DocumentStatus.PUBLISHED
     // @ts-expect-error A status outside the two is refused.
     const other: InferTypeOf<typeof Page>["mostra_status"] = "archived"
 

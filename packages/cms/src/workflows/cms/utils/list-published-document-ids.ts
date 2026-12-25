@@ -1,3 +1,4 @@
+import { isPublishedRow } from "../../../lib/document"
 import type { DocumentRow } from "../types/document"
 
 /**
@@ -8,6 +9,4 @@ import type { DocumentRow } from "../types/document"
  * @returns The ids of the published ones.
  */
 export const listPublishedDocumentIds = (documents: DocumentRow[]): string[] =>
-  documents
-    .filter(({ mostra_status }) => mostra_status === "published")
-    .map(({ id }) => id)
+  documents.filter(isPublishedRow).map(({ id }) => id)

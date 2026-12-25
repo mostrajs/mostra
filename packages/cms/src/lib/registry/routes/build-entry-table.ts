@@ -4,15 +4,15 @@ import type { TableConfig } from "../../config"
  * Builds the table of a list entry, its settings over the collection's table: each of `columns`,
  * `defaultSort`, `pageSize` and `filters` the entry gives in place of the table's.
  *
- * @param base - The shown collection's table.
+ * @param collectionTable - The shown collection's table.
  * @param settings - The entry's settings.
  * @returns The table.
  */
 export const buildEntryTable = <TText>(
-  base: TableConfig<TText>,
+  collectionTable: TableConfig<TText>,
   { columns, defaultSort, pageSize, filters }: Partial<TableConfig<TText>>
 ): TableConfig<TText> => ({
-  ...base,
+  ...collectionTable,
   ...(columns !== undefined && { columns }),
   ...(defaultSort !== undefined && { defaultSort }),
   ...(pageSize !== undefined && { pageSize }),

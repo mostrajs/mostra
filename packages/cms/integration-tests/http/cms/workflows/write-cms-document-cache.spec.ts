@@ -5,36 +5,37 @@ import {
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
-import { buildCollectionCacheTag } from "../../../../src/lib/cache/build-collection-cache-tag"
+import { formatCollectionCacheTag } from "../../../../src/lib/cache/format-collection-cache-tag"
 import { getCmsDocumentStep } from "../../../../src/workflows/cms/steps/get-cms-document"
 import { listCmsDocumentsStep } from "../../../../src/workflows/cms/steps/list-cms-documents"
 import {
-  type CreateCmsDocumentInput,
+  type CreateCmsDocumentWorkflowInput,
   createCmsDocumentWorkflow,
 } from "../../../../src/workflows/cms/workflows/create-cms-document"
 import {
-  type DeleteCmsDocumentInput,
+  type DeleteCmsDocumentWorkflowInput,
   deleteCmsDocumentWorkflow,
 } from "../../../../src/workflows/cms/workflows/delete-cms-document"
 import {
-  type PublishCmsDocumentInput,
+  type PublishCmsDocumentWorkflowInput,
   publishCmsDocumentWorkflow,
 } from "../../../../src/workflows/cms/workflows/publish-cms-document"
 import {
-  type UnpublishCmsDocumentInput,
+  type UnpublishCmsDocumentWorkflowInput,
   unpublishCmsDocumentWorkflow,
 } from "../../../../src/workflows/cms/workflows/unpublish-cms-document"
 import {
-  type UpdateCmsDocumentInput,
+  type UpdateCmsDocumentWorkflowInput,
   updateCmsDocumentWorkflow,
 } from "../../../../src/workflows/cms/workflows/update-cms-document"
+import { DocumentStatus } from "../../../../src/lib"
 
 jest.setTimeout(60 * 1000)
 
 /** The posts the store would list, read through the cache. */
 const LIST_PUBLISHED = {
   collection: "post",
-  status: "published" as const,
+  status: DocumentStatus.PUBLISHED,
   limit: 50,
   offset: 0,
   cache: true,
@@ -70,12 +71,12 @@ const readWorkflow = createWorkflow(
 )
 
 // Each write below runs inside one workflow with the cached read after it. Module events wait for the
-// end of that workflow, so the read sees the write only through `clear-cms-cache`.
+// end of that workflow, so the read sees the write only through `delete-cms-cache`.
 
 /** Creates a post, then lists every post through the cache. */
 const createThenListWorkflow = createWorkflow(
   "test-create-cms-post-then-list-cached",
-  (input: CreateCmsDocumentInput) => {
+  (input: CreateCmsDocumentWorkflowInput) => {
     createCmsDocumentWorkflow.runAsStep({ input })
 
     return new WorkflowResponse(
@@ -87,7 +88,7 @@ const createThenListWorkflow = createWorkflow(
 /** Saves a draft post, then reads it through the cache. */
 const updateThenReadWorkflow = createWorkflow(
   "test-update-cms-post-then-read-cached",
-  (input: UpdateCmsDocumentInput) => {
+  (input: UpdateCmsDocumentWorkflowInput) => {
     updateCmsDocumentWorkflow.runAsStep({ input })
 
     return new WorkflowResponse(
@@ -104,7 +105,7 @@ const updateThenReadWorkflow = createWorkflow(
 /** Publishes a post, then lists the published ones through the cache. */
 const publishThenListWorkflow = createWorkflow(
   "test-publish-cms-post-then-list-cached",
-  (input: PublishCmsDocumentInput) => {
+  (input: PublishCmsDocumentWorkflowInput) => {
     publishCmsDocumentWorkflow.runAsStep({ input })
 
     return new WorkflowResponse(listCmsDocumentsStep(LIST_PUBLISHED))
@@ -114,7 +115,7 @@ const publishThenListWorkflow = createWorkflow(
 /** Unpublishes a post, then lists the published ones through the cache. */
 const unpublishThenListWorkflow = createWorkflow(
   "test-unpublish-cms-post-then-list-cached",
-  (input: UnpublishCmsDocumentInput) => {
+  (input: UnpublishCmsDocumentWorkflowInput) => {
     unpublishCmsDocumentWorkflow.runAsStep({ input })
 
     return new WorkflowResponse(listCmsDocumentsStep(LIST_PUBLISHED))
@@ -124,7 +125,7 @@ const unpublishThenListWorkflow = createWorkflow(
 /** Deletes a post, then lists every post through the cache. */
 const deleteThenListWorkflow = createWorkflow(
   "test-delete-cms-post-then-list-cached",
-  (input: DeleteCmsDocumentInput) => {
+  (input: DeleteCmsDocumentWorkflowInput) => {
     deleteCmsDocumentWorkflow.runAsStep({ input })
 
     return new WorkflowResponse(
@@ -134,7 +135,7 @@ const deleteThenListWorkflow = createWorkflow(
 )
 
 /**
- * `clear-cms-cache` in the write workflows: after `create-`, `update-` (a draft's save), `publish-`,
+ * `delete-cms-cache` in the write workflows: after `create-`, `update-` (a draft's save), `publish-`,
  * `unpublish-` and `delete-cms-document`, a read through the cache in the same workflow answers the
  * write, an empty cached list included.
  *
@@ -146,7 +147,7 @@ medusaIntegrationTestRunner({
       // The database is emptied between tests without events, so the cache is cleared by hand.
       await getContainer()
         .resolve<ICachingModuleService>(Modules.CACHING)
-        .clear({ tags: [buildCollectionCacheTag({ key: "TestPost" })] })
+        .clear({ tags: [formatCollectionCacheTag({ key: "TestPost" })] })
     })
 
     /**

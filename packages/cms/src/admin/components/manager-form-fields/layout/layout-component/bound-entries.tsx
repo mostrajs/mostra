@@ -11,12 +11,12 @@ import type { LayoutComponentEntry } from "./types/layout-component-entry"
 type BoundEntriesProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>
   /** The form path the entries sit under; each entry's own name follows it. */
-  name: string
+  basePath: string
   entries: LayoutComponentEntry[]
   /** The entries bound so far, in order. */
-  bound: ComponentFieldBinding[]
+  boundEntries: ComponentFieldBinding[]
   /** Renders once every entry is bound. */
-  render: (bound: ComponentFieldBinding[]) => ReactNode
+  render: (boundEntries: ComponentFieldBinding[]) => ReactNode
 }
 
 /**
@@ -27,19 +27,19 @@ type BoundEntriesProps<TValues extends FieldValues> = {
  */
 export const BoundEntries = <TValues extends FieldValues>({
   form,
-  name,
+  basePath,
   entries,
-  bound,
+  boundEntries,
   render,
 }: BoundEntriesProps<TValues>) =>
-  bound.length === entries.length ? (
-    <>{render(bound)}</>
+  boundEntries.length === entries.length ? (
+    <>{render(boundEntries)}</>
   ) : (
     <BindNextEntry
       form={form}
-      name={name}
+      basePath={basePath}
       entries={entries}
-      bound={bound}
+      boundEntries={boundEntries}
       render={render}
     />
   )
@@ -51,31 +51,31 @@ export const BoundEntries = <TValues extends FieldValues>({
  */
 const BindNextEntry = <TValues extends FieldValues>({
   form,
-  name,
+  basePath,
   entries,
-  bound,
+  boundEntries,
   render,
 }: BoundEntriesProps<TValues>) => {
-  const entry = entries[bound.length]
+  const entry = entries[boundEntries.length]
   const id = useId()
   const { field, fieldState } = useController({
     control: form.control,
     // The path is built from the entry's name at runtime, so its type is only a form path.
-    name: `${name}.${entry.config.name}` as FieldPath<TValues>,
+    name: `${basePath}.${entry.config.name}` as FieldPath<TValues>,
   })
 
   return (
     <BoundEntries
       form={form}
-      name={name}
+      basePath={basePath}
       entries={entries}
-      bound={[
-        ...bound,
+      boundEntries={[
+        ...boundEntries,
         {
           ...entry,
           field,
           error: fieldState.error?.message,
-          control: { id, "aria-invalid": fieldState.invalid },
+          controlAttributes: { id, "aria-invalid": fieldState.invalid },
         },
       ]}
       render={render}

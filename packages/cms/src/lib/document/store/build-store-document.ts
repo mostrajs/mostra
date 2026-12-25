@@ -14,17 +14,18 @@ const pickRelations = (
   document: Record<string, unknown>,
   relations: StoreSelection["relations"]
 ): Record<string, unknown> => {
-  const answer: Record<string, unknown> = {}
+  const pickedRelations: Record<string, unknown> = {}
 
   for (const [relation, columns] of Object.entries(relations)) {
     if (relation in document) {
-      answer[relation] = mapRelatedDocuments(document[relation], (related) =>
-        pickStoreColumns(related, columns)
+      pickedRelations[relation] = mapRelatedDocuments(
+        document[relation],
+        (related) => pickStoreColumns(related, columns)
       )
     }
   }
 
-  return answer
+  return pickedRelations
 }
 
 /**
@@ -48,7 +49,7 @@ export const buildStoreDocument = (
   selection: StoreSelection
 ): Record<string, unknown> => {
   const pathKeys = selection.paths.map((path) => path.split(".")[0])
-  const columns = pickStoreColumns(document, [
+  const pickedColumns = pickStoreColumns(document, [
     ...selection.columns,
     ...pathKeys,
   ])
@@ -60,5 +61,5 @@ export const buildStoreDocument = (
   )
   const relations = pickRelations(document, selection.relations)
 
-  return { ...columns, ...areas, ...relations }
+  return { ...pickedColumns, ...areas, ...relations }
 }

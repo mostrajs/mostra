@@ -1,4 +1,8 @@
-import { buildConfigError, type ContentTypeConfig } from "../../config"
+import {
+  buildConfigError,
+  type ContentTypeConfig,
+  FieldType,
+} from "../../config"
 import type { ModelDescription } from "../../model"
 
 /**
@@ -21,41 +25,41 @@ export const validateSlugFields = (
    * @param name - The column's name.
    * @returns Whether it is a text column.
    */
-  const isText = (name: string) =>
+  const isTextColumn = (name: string) =>
     model.columns.some(
       (column) => column.name === name && column.dataType === "text"
     )
 
-  for (const [name, override] of Object.entries(config.fields ?? {})) {
-    if (override.type !== "slug") {
+  for (const [name, fieldConfig] of Object.entries(config.fields ?? {})) {
+    if (fieldConfig.type !== FieldType.SLUG) {
       continue
     }
 
-    if (!isText(name)) {
+    if (!isTextColumn(name)) {
       throw buildConfigError(`${path}: slug "${name}" needs a text column`)
     }
 
-    if (!isText(override.from)) {
+    if (!isTextColumn(fieldConfig.from)) {
       throw buildConfigError(
-        `${path}: slug "${name}" is built from "${override.from}", which is not a text column`
+        `${path}: slug "${name}" is built from "${fieldConfig.from}", which is not a text column`
       )
     }
 
-    if (config.fields?.[override.from]?.type === "url") {
+    if (config.fields?.[fieldConfig.from]?.type === FieldType.URL) {
       throw buildConfigError(
-        `${path}: slug "${name}" is built from "${override.from}", a url field, whose links make no slug`
+        `${path}: slug "${name}" is built from "${fieldConfig.from}", a url field, whose links make no slug`
       )
     }
 
-    if (config.fields?.[override.from]?.type === "richtext") {
+    if (config.fields?.[fieldConfig.from]?.type === FieldType.RICHTEXT) {
       throw buildConfigError(
-        `${path}: slug "${name}" is built from "${override.from}", a richtext field, whose document makes no slug`
+        `${path}: slug "${name}" is built from "${fieldConfig.from}", a richtext field, whose document makes no slug`
       )
     }
 
     if (
-      override.serverTransform !== undefined &&
-      typeof override.serverTransform !== "function"
+      fieldConfig.serverTransform !== undefined &&
+      typeof fieldConfig.serverTransform !== "function"
     ) {
       throw buildConfigError(
         `${path}: slug "${name}" has a "serverTransform" that is not a function`

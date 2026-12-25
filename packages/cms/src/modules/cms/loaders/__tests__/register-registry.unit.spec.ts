@@ -6,6 +6,7 @@ import { collectionColumns } from "../../../../lib/collection/columns/collection
 import type { Config } from "../../../../lib/config/types/config"
 import type { Registry } from "../../../../lib/registry"
 import { registerRegistry } from "../register-registry"
+import { FieldType } from "../../../../lib/config/admin-shared/constants/field-type"
 
 /**
  * Runs the loader as Medusa does at start, on a container and a logger a test reads.
@@ -84,7 +85,7 @@ describe("registerRegistry", () => {
             ...collectionColumns(),
           }),
           labels: { singular: "Page", plural: "Pages" },
-          fields: { title: { type: "text", label: "Title" } },
+          fields: { title: { type: FieldType.TEXT, label: "Title" } },
           admin: {
             sections: [{ key: "page", label: "Page", fields: ["title"] }],
           },

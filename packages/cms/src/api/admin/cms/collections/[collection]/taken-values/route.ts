@@ -2,7 +2,7 @@ import type {
   AuthenticatedMedusaRequest,
   MedusaResponse,
 } from "@medusajs/framework/http"
-import { checkCmsTakenValueWorkflow } from "../../../../../../workflows/cms/workflows/check-cms-taken-value"
+import { validateCmsTakenValueWorkflow } from "../../../../../../workflows/cms/workflows/validate-cms-taken-value"
 import type { AdminGetCmsTakenValueParamsType } from "./validators"
 
 /**
@@ -21,7 +21,7 @@ export const GET = async (
   res: MedusaResponse
 ) => {
   const { column, value, id } = req.validatedQuery
-  const { result } = await checkCmsTakenValueWorkflow(req.scope).run({
+  const { result } = await validateCmsTakenValueWorkflow(req.scope).run({
     input: { collection: req.params.collection, column, value, id },
   })
 

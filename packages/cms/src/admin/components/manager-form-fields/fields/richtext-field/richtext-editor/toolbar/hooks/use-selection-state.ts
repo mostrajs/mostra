@@ -10,6 +10,7 @@ import {
   type LexicalNode,
 } from "lexical"
 import { useEffect, useState } from "react"
+import { RichTextListType } from "../../../../../../../../shared/rich-text/constants/list-type"
 import { getTextFormat } from "../../utils/get-text-format"
 import { FEATURE_DEFINITIONS } from "../../../../../../../../shared/rich-text/features/feature-definitions"
 import type { TextFormatKey } from "../../types/text-format"
@@ -78,14 +79,16 @@ const buildSelectionState = (editorState: EditorState): SelectionState =>
     const list = lineage.find($isListNode)
     const link = lineage.find($isLinkNode)
     const listType = list?.getListType()
+    const knownListType =
+      Object.values(RichTextListType).find((known) => known === listType) ??
+      null
 
     return {
       formats: buildFormatStates((key) =>
         selection.hasFormat(getTextFormat(key))
       ),
       block: $describeBlockType(anchor),
-      listType:
-        listType === "bullet" || listType === "number" ? listType : null,
+      listType: knownListType,
       link: link ? { url: link.getURL(), target: link.getTarget() } : null,
       isCollapsed: selection.isCollapsed(),
     }
@@ -113,14 +116,14 @@ const isSameSelectionState = (
  */
 export const useSelectionState = (): SelectionState => {
   const [editor] = useLexicalComposerContext()
-  const [state, setState] = useState(() =>
+  const [selectionState, setSelectionState] = useState(() =>
     buildSelectionState(editor.getEditorState())
   )
 
   useEffect(
     () =>
       editor.registerUpdateListener(({ editorState }) =>
-        setState((previous) => {
+        setSelectionState((previous) => {
           const next = buildSelectionState(editorState)
 
           return isSameSelectionState(previous, next) ? previous : next
@@ -129,5 +132,5 @@ export const useSelectionState = (): SelectionState => {
     [editor]
   )
 
-  return state
+  return selectionState
 }

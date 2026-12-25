@@ -3,12 +3,17 @@ import { createDataTableColumnHelper, StatusBadge } from "@medusajs/ui"
 import { useMemo } from "react"
 import type { ClientCollection } from "../../../lib/collection/admin-shared"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
-import { DocumentFieldValue } from "../common/document-field-value"
+import { FieldValueView } from "../common/field-value-view"
 import { EMPTY_FIELD_VALUE } from "../common/field/utils/format-field-value"
 import type { DocumentRowAction } from "./types/document-row-action"
 import { listPageValues } from "./utils/list-page-values"
-import type { TableColumn, TableConfig } from "../../../lib/config/admin-shared"
+import {
+  type TableColumn,
+  type TableConfig,
+  FieldType,
+} from "../../../lib/config/admin-shared"
 import type { DocumentRow } from "../../../workflows/cms/types/document"
+import { DocumentStatus } from "../../../lib/collection/admin-shared"
 
 const columnHelper = createDataTableColumnHelper<DocumentRow>()
 
@@ -21,14 +26,14 @@ const columnHelper = createDataTableColumnHelper<DocumentRow>()
  * @param collection - The collection the table lists.
  * @param table - The table: a `table` entry's, or the collection's own.
  * @param documents - The page's documents, whose values a column's cells read by.
- * @param rowActions - The actions of a row's menu; no menu when left out.
+ * @param listRowActions - The actions of a row's menu; no menu when left out.
  * @returns The column definitions, rebuilt when the collection, the page or the language changes.
  */
 export const useDocumentColumns = (
   collection: ClientCollection,
   table: TableConfig<string> | undefined,
   documents: DocumentRow[],
-  rowActions?: (document: DocumentRow) => DocumentRowAction[]
+  listRowActions?: (document: DocumentRow) => DocumentRowAction[]
 ) => {
   const { t } = useAdminTranslation()
   const { getFullDate } = useDate()
@@ -47,14 +52,14 @@ export const useDocumentColumns = (
         (candidate) => candidate.name === column.field
       )!
       const header = column.label ?? field.label
-      const isDate = field.kind === "date"
+      const isDate = field.kind === FieldType.DATE
       const pageValues = listPageValues(documents, field.name)
 
       return columnHelper.accessor((document) => document[field.name], {
         id: field.name,
         header,
         cell: ({ getValue }) => (
-          <DocumentFieldValue
+          <FieldValueView
             field={field}
             value={getValue()}
             pageValues={pageValues}
@@ -115,7 +120,7 @@ export const useDocumentColumns = (
           return columnHelper.accessor("mostra_status", {
             header: column.label ?? t("fields.status"),
             cell: ({ getValue, row }) =>
-              getValue() === "published" ? (
+              getValue() === DocumentStatus.PUBLISHED ? (
                 row.original.mostra_has_unpublished_changes ? (
                   <StatusBadge color="orange">
                     {t("documents.status.publishedWithChanges")}
@@ -163,13 +168,13 @@ export const useDocumentColumns = (
       ...(table?.columns ?? []).map((column) =>
         "field" in column ? buildFieldColumn(column) : buildSystemColumn(column)
       ),
-      ...(rowActions
+      ...(listRowActions
         ? [
             columnHelper.action({
-              actions: ({ row }) => rowActions(row.original),
+              actions: ({ row }) => listRowActions(row.original),
             }),
           ]
         : []),
     ]
-  }, [collection, table, documents, rowActions, getFullDate, t])
+  }, [collection, table, documents, listRowActions, getFullDate, t])
 }

@@ -11,8 +11,10 @@ import type { CmsModuleOptions } from "./types/module-options"
 import type { CmsVersionChangeType } from "./types/version-change-type"
 import type { Config } from "../../lib/config"
 import type { RegistryCollection } from "../../lib/collection"
+import type { DocumentStatus } from "../../lib/collection"
 import type { AbstractMediaProvider } from "../../lib/media-provider"
 import type { Registry } from "../../lib/registry"
+import { NEWEST_VERSION_FIRST } from "./constants/newest-version-first"
 
 /** What the module's container gives the service. */
 type InjectedDependencies = {
@@ -21,15 +23,28 @@ type InjectedDependencies = {
 }
 
 /** A new version of a document; its number and `latest` are the service's to set. */
+/** One stream of a document's versions: the base, or one language. */
+export type CmsVersionStream = Pick<
+  CreateCmsVersionInput,
+  "collection" | "document_id" | "locale"
+>
+
+/** A move of a stream's `latest` flag: the version that loses it and the one that gets it. */
+export type CmsLatestVersionMove = { from: string | null; to: string | null }
+
 export type CreateCmsVersionInput = {
   /** The collection's slug. */
   collection: string
   document_id: string
+  /** The version's stream: `null` for the base values and the layout of blocks, or a language's code. */
+  locale: string | null
   /** The whole document as a write body. */
   snapshot: Record<string, unknown>
-  status: "draft" | "published"
+  status: DocumentStatus
   /** The fields whose value differs from the previous version. */
   changed_fields: string[]
+  /** In a language's draft, the fields the draft changed since it began; empty when left out. */
+  draft_fields?: string[]
   /** What made the version, for the history. */
   change_type: CmsVersionChangeType
   /** With a `restore`, the number of the version brought back. */
@@ -127,11 +142,48 @@ export default class CmsModuleService extends MedusaService({
   }
 
   /**
-   * Records a new version of a document as its latest, in one transaction of the module.
+   * Finds the id of a stream's latest live version.
    *
-   * It takes `latest` from the document's current version and numbers the new one after the highest
-   * number the document has used, deleted versions included: a version made latest again moves the
-   * flag back, and a number is never given twice. Two calls at once for one document pass the same
+   * @param stream - The document's stream.
+   * @returns The id, or `null` for a stream without versions.
+   */
+  async findLatestVersionId({
+    collection,
+    document_id,
+    locale,
+  }: CmsVersionStream): Promise<string | null> {
+    // The stream's keys alone, as a caller may pass a whole version input.
+    const [latestVersion] = await this.listMostraCmsVersions(
+      { collection, document_id, locale, latest: true },
+      { select: ["id"], take: 1 }
+    )
+
+    return latestVersion?.id ?? null
+  }
+
+  /**
+   * Moves a stream's `latest` flag: takes it from one version, then gives it to another. Two calls, as
+   * the unique index allows one latest version at a time and one call's updates come in no set order.
+   * Each call is its own transaction.
+   *
+   * @param move - The version that loses the flag and the one that gets it; `null` skips that side.
+   */
+  async updateLatestVersion({ from, to }: CmsLatestVersionMove): Promise<void> {
+    if (from) {
+      await this.updateMostraCmsVersions({ id: from, latest: false })
+    }
+
+    if (to) {
+      await this.updateMostraCmsVersions({ id: to, latest: true })
+    }
+  }
+
+  /**
+   * Records a new version of a document as the latest of its stream, in one transaction of the module.
+   *
+   * It takes `latest` from the stream's current version and numbers the new one after the highest
+   * number the stream has used, deleted versions included: a version made latest again moves the
+   * flag back, and a number is never given twice. Two calls at once for one stream pass the same
    * read, and the unique indexes on `latest` and on the number refuse the second.
    *
    * @param input - The version to record.
@@ -139,34 +191,35 @@ export default class CmsModuleService extends MedusaService({
    * @returns The new version.
    */
   @InjectManager()
-  async createCmsVersion(
+  async createNextCmsVersion(
     input: CreateCmsVersionInput,
     @MedusaContext() sharedContext: Context = {}
   ) {
-    return await this.createCmsVersion_(input, sharedContext)
+    return await this.createNextCmsVersion_(input, sharedContext)
   }
 
   /**
-   * Takes `latest` from the document's current version and records the new one, in one transaction.
+   * Takes `latest` from the stream's current version and records the new one, in one transaction.
    *
    * @param input - The version to record.
    * @param sharedContext - The transaction it runs in, opened here when the caller passes none.
    * @returns The new version.
    */
   @InjectTransactionManager()
-  protected async createCmsVersion_(
+  protected async createNextCmsVersion_(
     input: CreateCmsVersionInput,
     @MedusaContext() sharedContext: Context = {}
   ) {
-    const document = {
+    const stream = {
       collection: input.collection,
       document_id: input.document_id,
+      locale: input.locale,
     }
     const [highest] = await this.listMostraCmsVersions(
-      document,
+      stream,
       {
         select: ["version"],
-        order: { version: "DESC" },
+        order: NEWEST_VERSION_FIRST,
         take: 1,
         withDeleted: true,
       },
@@ -174,7 +227,7 @@ export default class CmsModuleService extends MedusaService({
     )
 
     await this.updateMostraCmsVersions(
-      { selector: { ...document, latest: true }, data: { latest: false } },
+      { selector: { ...stream, latest: true }, data: { latest: false } },
       sharedContext
     )
     // MikroORM writes inserts before updates when the transaction flushes, which would put two latest
@@ -183,8 +236,14 @@ export default class CmsModuleService extends MedusaService({
       sharedContext.transactionManager as { flush: () => Promise<void> }
     ).flush()
 
+    // Set here, as the model's default fills the row at the flush, after the record is answered.
     return await this.createMostraCmsVersions(
-      { ...input, version: (highest?.version ?? 0) + 1, latest: true },
+      {
+        ...input,
+        draft_fields: input.draft_fields ?? [],
+        version: (highest?.version ?? 0) + 1,
+        latest: true,
+      },
       sharedContext
     )
   }

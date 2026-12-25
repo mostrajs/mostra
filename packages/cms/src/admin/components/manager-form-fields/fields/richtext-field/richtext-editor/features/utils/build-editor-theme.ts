@@ -20,17 +20,17 @@ const isThemeGroup = (value: unknown): value is EditorThemeClasses =>
  * @param added - The theme to merge in.
  * @returns The merged theme.
  */
-const mergeThemes = (
+const buildMergedTheme = (
   base: EditorThemeClasses,
   added: EditorThemeClasses
 ): EditorThemeClasses =>
   Object.entries(added).reduce<EditorThemeClasses>(
-    (merged, [key, value]) => ({
+    (merged, [themeKey, classes]) => ({
       ...merged,
-      [key]:
-        isThemeGroup(merged[key]) && isThemeGroup(value)
-          ? mergeThemes(merged[key], value)
-          : value,
+      [themeKey]:
+        isThemeGroup(merged[themeKey]) && isThemeGroup(classes)
+          ? buildMergedTheme(merged[themeKey], classes)
+          : classes,
     }),
     base
   )
@@ -43,6 +43,7 @@ const mergeThemes = (
  */
 export const buildEditorTheme = (): EditorThemeClasses =>
   Object.values(EDITOR_FEATURES).reduce<EditorThemeClasses>(
-    (theme, { theme: added }) => (added ? mergeThemes(theme, added) : theme),
+    (theme, { theme: added }) =>
+      added ? buildMergedTheme(theme, added) : theme,
     CORE_THEME
   )

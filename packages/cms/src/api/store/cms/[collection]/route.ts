@@ -5,7 +5,8 @@ import { listPublishedCmsDocumentsWorkflow } from "../../../../workflows/cms/wor
  * Lists one page of the collection's published documents, of the fields, with the filters and in the
  * order the query asks, newest published first and without their areas by default.
  *
- * @param req - The request, with the collection in its params and the page Medusa read from the query.
+ * @param req - The request, with the collection in its params and the page Medusa read from the query, and the
+ *   language it read from `?locale=` or `x-medusa-locale`.
  * @param res - The response.
  */
 export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
@@ -20,6 +21,7 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
       offset: skip,
       order: req.validatedQuery.order as string | undefined,
       fields: req.queryConfig.fields,
+      locale: req.locale,
       filters: req.filterableFields,
     },
   })

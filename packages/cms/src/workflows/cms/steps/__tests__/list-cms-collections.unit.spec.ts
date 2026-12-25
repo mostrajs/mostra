@@ -6,6 +6,9 @@ import { listCmsCollectionsStep } from "../list-cms-collections"
 import type { LayoutSectionConfig } from "../../../../lib/config/admin-shared/types/layout"
 import type { Config } from "../../../../lib/config/types/config"
 import type { CollectionWithCount } from "../../types/collection"
+import type { ListCmsCollectionsInput } from "../list-cms-collections"
+import { FieldType } from "../../../../lib/config/admin-shared/constants/field-type"
+import { EditMode } from "../../../../lib/config/admin-shared/constants/edit-mode"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -37,17 +40,19 @@ const createTestModuleService = (count: number) => ({
 /**
  * Runs the step with a container holding the CMS module and the test module.
  *
- * @param service - The test module's service.
+ * @param contentService - The test module's service.
  * @param config - The config the CMS module holds; the test config when left out.
+ * @param translatableFields - The fields Medusa's translation settings list per model; none by default.
  * @returns The step's output.
  */
 const runStep = async (
-  service: ReturnType<typeof createTestModuleService>,
-  config?: Config
+  contentService: ReturnType<typeof createTestModuleService>,
+  config?: Config,
+  translatableFields: Record<string, string[]> = {}
 ): Promise<CollectionWithCount[]> => {
   const dependencies: Record<string, unknown> = {
     [CMS_MODULE]: buildTestCmsModule(config ?? buildTestConfig()),
-    [TEST_CONTENT_MODULE]: service,
+    [TEST_CONTENT_MODULE]: contentService,
   }
   const container = {
     resolve: jest.fn((registrationName: string) => {
@@ -58,11 +63,13 @@ const runStep = async (
     }),
   }
   const invoke = listCmsCollectionsStep as unknown as (
-    input: void,
+    input: ListCmsCollectionsInput,
     context: { container: typeof container }
   ) => Promise<{ output: CollectionWithCount[] }>
 
-  return (await invoke(undefined, { container })).output
+  return (
+    await invoke({ translatable_fields: translatableFields }, { container })
+  ).output
 }
 
 describe("listCmsCollectionsStep", () => {
@@ -74,10 +81,10 @@ describe("listCmsCollectionsStep", () => {
       labels: { singular: "Post", plural: "Posts" },
       drafts: true,
       singleton: false,
-      store: true,
+      inStore: true,
       admin: {
         useAsTitle: "title",
-        edit: "page",
+        edit: EditMode.PAGE,
         table: {
           columns: [
             { field: "title" },
@@ -203,7 +210,7 @@ describe("listCmsCollectionsStep", () => {
       ({ slug }) => slug === "site_settings"
     )!
     settingsConfig.fields!.featured_post_id = {
-      type: "relationship",
+      type: FieldType.RELATIONSHIP,
       relationTo: "post",
       label: "Featured post",
       options: { hook: "posts" },
@@ -215,20 +222,43 @@ describe("listCmsCollectionsStep", () => {
     expect(
       settings.fields.find(({ name }) => name === "featured_post_id")
     ).toMatchObject({
-      kind: "relationship",
+      kind: FieldType.RELATIONSHIP,
       relationTo: "post",
       options: { hook: "posts" },
     })
   })
 
   it("counts through the generated method, reading one id", async () => {
-    const service = createTestModuleService(0)
+    const contentService = createTestModuleService(0)
 
-    await runStep(service)
+    await runStep(contentService)
 
-    expect(service.listAndCountTestPosts).toHaveBeenCalledWith(
+    expect(contentService.listAndCountTestPosts).toHaveBeenCalledWith(
       {},
       { take: 1, select: ["id"] }
     )
+  })
+
+  it("marks a field translatable only when its column is and Medusa's settings of its model list it", async () => {
+    const collections = await runStep(createTestModuleService(0), undefined, {
+      test_post: ["title", "slug"],
+      test_card: ["title"],
+    })
+    const post = collections.find(({ slug }) => slug === "post")!
+    const findPostField = (name: string) =>
+      post.fields.find((field) => field.name === name)!
+    const card = post.blocks.find(({ slug }) => slug === "card")!
+    const cardGrid = post.blocks.find(({ slug }) => slug === "card_grid")!
+
+    expect(findPostField("title").translatable).toBe(true)
+    // Listed by the settings, but its column is not marked `.translatable()`.
+    expect(findPostField("slug").translatable).toBe(false)
+    expect(card.fields.find(({ name }) => name === "title")!.translatable).toBe(
+      true
+    )
+    // Marked `.translatable()`, but the settings list no field of its model.
+    expect(
+      cardGrid.fields.find(({ name }) => name === "title")!.translatable
+    ).toBe(false)
   })
 })

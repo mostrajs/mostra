@@ -26,16 +26,16 @@ const LATEST = {
 describe("validateCmsBaseVersionStep", () => {
   it("passes an edit of the latest version, and of a document without versions", async () => {
     await expect(
-      invoke({ latest: LATEST, base_version: 3 })
+      invoke({ latest_version: LATEST, base_version: 3 })
     ).resolves.toBeDefined()
     await expect(
-      invoke({ latest: undefined, base_version: null })
+      invoke({ latest_version: undefined, base_version: null })
     ).resolves.toBeDefined()
   })
 
   it("refuses an edit of an older version, naming the newer one and its author", async () => {
     await expect(
-      invoke({ latest: LATEST, base_version: 2 })
+      invoke({ latest_version: LATEST, base_version: 2 })
     ).rejects.toMatchObject({
       type: "not_allowed",
       message:
@@ -45,7 +45,7 @@ describe("validateCmsBaseVersionStep", () => {
 
   it("refuses an edit without a base where the document has versions", async () => {
     await expect(
-      invoke({ latest: LATEST, base_version: undefined })
+      invoke({ latest_version: LATEST, base_version: undefined })
     ).rejects.toMatchObject({ type: "not_allowed" })
   })
 })

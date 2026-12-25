@@ -13,7 +13,7 @@ import { validatePreparedText } from "./validate-prepared-text"
  *
  * @param text - The text, or its function.
  * @param translationNs - The config's `admin.translationNs`, the namespace `t` takes when it names none.
- * @param where - The text's place, for error messages: `collection "page": field "title" label`.
+ * @param place - The text's place, for error messages: `collection "page": field "title" label`.
  * @returns The text, or the translation.
  * @throws When the text is neither a string nor a function, the function throws or returns anything but
  * a string or a translation, or the translation does not fit.
@@ -21,7 +21,7 @@ import { validatePreparedText } from "./validate-prepared-text"
 export const prepareConfigText = (
   text: ConfigText,
   translationNs: string | undefined,
-  where: string
+  place: string
 ): ClientText => {
   /**
    * Names a translation, in `options.ns` or the config's namespace.
@@ -38,7 +38,7 @@ export const prepareConfigText = (
   })
   return validatePreparedText(
     text,
-    prepareConfigValue(text, { t }, `${where}: the text function`),
-    where
+    prepareConfigValue(text, { t }, `${place}: the text function`),
+    place
   )
 }

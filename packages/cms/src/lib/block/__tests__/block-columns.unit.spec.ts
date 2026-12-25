@@ -1,6 +1,6 @@
 import { model } from "@medusajs/framework/utils"
 import { blockColumns } from "../block-columns"
-import { BLOCK_COLUMN_TYPES } from "../constants/block-columns"
+import { BLOCK_COLUMN_TYPES } from "../constants/block-column-types"
 
 /**
  * Parses columns as a model holds them.

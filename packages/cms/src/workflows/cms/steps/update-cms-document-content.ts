@@ -1,12 +1,15 @@
-import { pluralize } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import type { RegistryCollection } from "../../../lib/collection"
 import {
   listStoredBlocks,
   listAreaRows,
   prepareManyToManyWrite,
-  type DocumentWrite,
+  type RowCalls,
 } from "../../../lib/document"
+import {
+  formatGeneratedMethodName,
+  GeneratedMethodVerb,
+} from "../../../lib/model"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { Registry } from "../../../lib/registry"
@@ -15,7 +18,7 @@ export type UpdateCmsDocumentContentInput = {
   /** The collection's slug. */
   collection: string
   /** The update calls of the write. */
-  update: DocumentWrite["update"]
+  update: RowCalls
   /**
    * The document as `get-cms-document` read it before the save, with its areas, whose values the
    * compensation writes back.
@@ -24,9 +27,9 @@ export type UpdateCmsDocumentContentInput = {
 }
 
 /** What the compensation writes back: per model, each updated row with the stored values of its columns. */
-type StoredRows = DocumentWrite["update"]
+type StoredRows = RowCalls
 
-type Write = (data: unknown) => Promise<unknown>
+type GeneratedWriteMethod = (data: unknown) => Promise<unknown>
 
 /**
  * Builds a map of the rows of a stored document by id: the document itself, its area rows, and its blocks at
@@ -84,13 +87,13 @@ const listStoredRows = (
   registry: Registry,
   collection: RegistryCollection,
   stored: Record<string, unknown>,
-  calls: DocumentWrite["update"]
+  calls: RowCalls
 ): StoredRows => {
-  const storedRows = buildStoredRowMap(registry, collection, stored)
+  const storedRowsById = buildStoredRowMap(registry, collection, stored)
 
-  return calls.map(({ key, rows }) => ({
-    key,
-    rows: rows.map((row) => pickStoredColumns(row, storedRows.get(row.id))),
+  return calls.map(({ serviceKey, rows }) => ({
+    serviceKey,
+    rows: rows.map((row) => pickStoredColumns(row, storedRowsById.get(row.id))),
   }))
 }
 
@@ -108,13 +111,19 @@ const listStoredRows = (
 export const updateCmsDocumentContentStep = createStep(
   "update-cms-document-content",
   async (input: UpdateCmsDocumentContentInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
-    const service = container.resolve<Record<string, Write>>(registry.module)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
+    const contentService = container.resolve<
+      Record<string, GeneratedWriteMethod>
+    >(registry.module)
 
-    for (const [index, { key, rows }] of input.update.entries()) {
+    for (const [index, { serviceKey, rows }] of input.update.entries()) {
       try {
-        await service[`update${pluralize(key)}`](rows)
+        await contentService[
+          formatGeneratedMethodName(GeneratedMethodVerb.UPDATE, serviceKey)
+        ](rows)
       } catch (error) {
         if (index === 0) {
           throw error
@@ -142,12 +151,15 @@ export const updateCmsDocumentContentStep = createStep(
       return
     }
 
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { module } = await cms.getRegistry()
-    const service = container.resolve<Record<string, Write>>(module)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { module } = await cmsService.getRegistry()
+    const contentService =
+      container.resolve<Record<string, GeneratedWriteMethod>>(module)
 
-    for (const { key, rows } of storedRows) {
-      await service[`update${pluralize(key)}`](rows)
+    for (const { serviceKey, rows } of storedRows) {
+      await contentService[
+        formatGeneratedMethodName(GeneratedMethodVerb.UPDATE, serviceKey)
+      ](rows)
     }
   }
 )

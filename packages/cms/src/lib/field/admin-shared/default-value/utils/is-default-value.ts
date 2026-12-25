@@ -1,5 +1,6 @@
 import { isSameValue } from "../../utils/is-same-value"
 import type { AnyField } from "../../types/field"
+import { FieldType } from "../../../../config/admin-shared"
 
 /**
  * Tells whether a field has the config's `defaultValue`, which a new document gets without an editor. A
@@ -16,7 +17,7 @@ export const isDefaultValue = (field: AnyField, value: unknown): boolean => {
     return false
   }
 
-  return kind === "date"
+  return kind === FieldType.DATE
     ? isSameValue(
         new Date(value as string | Date),
         new Date(defaultValue as string)

@@ -5,7 +5,7 @@ import {
   type GetCmsCollectionInput,
   getCmsCollectionStep,
 } from "../get-cms-collection"
-import type { CollectionOptions } from "../../types/collection"
+import type { CollectionFlags } from "../../types/collection"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -22,7 +22,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
  * @param collection - The collection's slug.
  * @returns The step's output.
  */
-const runStep = async (collection: string): Promise<CollectionOptions> => {
+const runStep = async (collection: string): Promise<CollectionFlags> => {
   const container = {
     resolve: jest.fn((registrationName: string) => {
       if (registrationName === CMS_MODULE) {
@@ -34,7 +34,7 @@ const runStep = async (collection: string): Promise<CollectionOptions> => {
   const invoke = getCmsCollectionStep as unknown as (
     input: GetCmsCollectionInput,
     context: { container: typeof container }
-  ) => Promise<{ output: CollectionOptions }>
+  ) => Promise<{ output: CollectionFlags }>
 
   return (await invoke({ collection }, { container })).output
 }

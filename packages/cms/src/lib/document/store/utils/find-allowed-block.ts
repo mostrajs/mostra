@@ -1,5 +1,5 @@
 import type { Registry } from "../../../registry"
-import type { RegistryArea } from "../../../area"
+import { isAllowedInArea, type RegistryArea } from "../../../area"
 import type { RegistryBlock } from "../../../block"
 
 /**
@@ -15,4 +15,4 @@ export const findAllowedBlock = (
   area: RegistryArea,
   slug: string
 ): RegistryBlock | undefined =>
-  area.blocks.includes(slug) ? registry.blocks[slug] : undefined
+  isAllowedInArea(area, slug) ? registry.blocks[slug] : undefined

@@ -2,7 +2,7 @@ import {
   type AreaConfig,
   type BlockConfig,
   buildConfigError,
-  RESERVED_PREFIX,
+  RESERVED_NAME_PREFIX,
   isPositiveWholeNumber,
 } from "../../config"
 import type { ModelDescription } from "../../model"
@@ -21,13 +21,13 @@ const validateAreaRows = (
   { minRows, maxRows }: AreaConfig,
   path: string
 ): void => {
-  for (const [key, value] of [
+  for (const [option, rowCount] of [
     ["minRows", minRows],
     ["maxRows", maxRows],
   ] as const) {
-    if (value !== undefined && !isPositiveWholeNumber(value)) {
+    if (rowCount !== undefined && !isPositiveWholeNumber(rowCount)) {
       throw buildConfigError(
-        `${path}: area "${name}" takes ${key} as a positive whole number`
+        `${path}: area "${name}" takes ${option} as a positive whole number`
       )
     }
   }
@@ -62,9 +62,9 @@ export const validateArea = (
     throw buildConfigError(`${path}: area "${name}" has the name of a column`)
   }
 
-  if (name.startsWith(RESERVED_PREFIX)) {
+  if (name.startsWith(RESERVED_NAME_PREFIX)) {
     throw buildConfigError(
-      `${path}: area "${name}" starts with "${RESERVED_PREFIX}", a prefix that belongs to Mostra. Give it a name of your own`
+      `${path}: area "${name}" starts with "${RESERVED_NAME_PREFIX}", a prefix that belongs to Mostra. Give it a name of your own`
     )
   }
 

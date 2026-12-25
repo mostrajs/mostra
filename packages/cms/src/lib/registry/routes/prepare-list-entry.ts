@@ -3,6 +3,7 @@ import type { EntryTableContext } from "./prepare-entry-table"
 import type { RegistryRouteEntry } from "../admin-shared/types/route"
 import { prepareEntryTable } from "./prepare-entry-table"
 import { validateEntryPosition } from "./validate-entry-position"
+import { ColumnPosition } from "../../../shared/layout/constants/column-position"
 
 /**
  * Resolves a list's entry: its key, its column, `main` by default, its table's heading and description
@@ -21,7 +22,7 @@ export const prepareListEntry = (
   where: string,
   context: EntryTableContext
 ): RegistryRouteEntry => {
-  const position = entry.position ?? "main"
+  const position = entry.position ?? ColumnPosition.MAIN
 
   validateEntryPosition(position, where)
 

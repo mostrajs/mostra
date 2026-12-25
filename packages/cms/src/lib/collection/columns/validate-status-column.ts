@@ -1,6 +1,6 @@
 import { buildConfigError } from "../../config"
 import type { ModelDescription } from "../../model"
-import { STATUSES } from "../constants/document-columns"
+import { DocumentStatus } from "../admin-shared/constants/document-status"
 
 /**
  * Checks the choices of a document's `mostra_status` column: an enum of draft and published.
@@ -13,14 +13,15 @@ export const validateStatusColumn = (
   model: ModelDescription,
   path: string
 ): void => {
+  const statuses = Object.values(DocumentStatus)
   const choices = model.columns.find(
     ({ name }) => name === "mostra_status"
   )?.choices
 
   if (
     choices &&
-    (choices.length !== STATUSES.length ||
-      !STATUSES.every((status) => choices.includes(status)))
+    (choices.length !== statuses.length ||
+      !statuses.every((status) => choices.includes(status)))
   ) {
     throw buildConfigError(
       `${path}: "mostra_status" must be an enum of draft and published`

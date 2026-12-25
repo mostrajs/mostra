@@ -7,6 +7,7 @@ import {
 } from "../prepare-cms-publish"
 import type { DocumentWrite } from "../../../../lib/document/admin-shared/types/document-write"
 import type { DocumentRow } from "../../types/document"
+import { DocumentStatus } from "../../../../lib/collection"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -79,18 +80,18 @@ describe("prepareCmsPublishStep", () => {
   it("updates a draft's status to published, with the time of the publish", async () => {
     const before = Date.now()
 
-    const write = await runStep("draft")
+    const write = await runStep(DocumentStatus.DRAFT)
 
     expect(write).toEqual({
       create: [],
       delete: [],
       update: [
         {
-          key: "TestPost",
+          serviceKey: "TestPost",
           rows: [
             {
               id: "tpost_1",
-              mostra_status: "published",
+              mostra_status: DocumentStatus.PUBLISHED,
               mostra_published_at: expect.any(Date),
             },
           ],
@@ -103,34 +104,36 @@ describe("prepareCmsPublishStep", () => {
   })
 
   it("writes the latest draft's content with the status", async () => {
-    const write = await runStep("published", { title: "Bean stew" })
+    const write = await runStep(DocumentStatus.PUBLISHED, {
+      title: "Bean stew",
+    })
 
     expect(write.update[0].rows[0]).toEqual({
       id: "tpost_1",
       title: "Bean stew",
-      mostra_status: "published",
+      mostra_status: DocumentStatus.PUBLISHED,
       mostra_published_at: expect.any(Date),
     })
   })
 
   it("keeps the project's own status apart from the plugin's", async () => {
-    const write = await runStep("draft", {
+    const write = await runStep(DocumentStatus.DRAFT, {
       title: "Bean stew",
-      status: "draft",
+      status: DocumentStatus.DRAFT,
     })
 
     expect(write.update[0].rows[0]).toEqual({
       id: "tpost_1",
       title: "Bean stew",
-      status: "draft",
-      mostra_status: "published",
+      status: DocumentStatus.DRAFT,
+      mostra_status: DocumentStatus.PUBLISHED,
       mostra_published_at: expect.any(Date),
     })
   })
 
   it("writes the draft's areas: a kept block updated, a new one created, a removed one deleted", async () => {
     const write = await runStep(
-      "published",
+      DocumentStatus.PUBLISHED,
       {
         title: "Soup",
         sections: [
@@ -180,7 +183,7 @@ describe("prepareCmsPublishStep", () => {
 
     expect(write.create).toEqual([
       {
-        key: "TestImageText",
+        serviceKey: "TestImageText",
         rows: [
           {
             id: expect.stringMatching(/^timgtx_/),
@@ -193,18 +196,18 @@ describe("prepareCmsPublishStep", () => {
     ])
     expect(write.update).toEqual([
       {
-        key: "TestPost",
+        serviceKey: "TestPost",
         rows: [
           {
             id: "tpost_1",
             title: "Soup",
-            mostra_status: "published",
+            mostra_status: DocumentStatus.PUBLISHED,
             mostra_published_at: expect.any(Date),
           },
         ],
       },
       {
-        key: "TestCardGrid",
+        serviceKey: "TestCardGrid",
         rows: [
           {
             id: "tcgrid_1",
@@ -215,6 +218,8 @@ describe("prepareCmsPublishStep", () => {
         ],
       },
     ])
-    expect(write.delete).toEqual([{ key: "TestCardGrid", ids: ["tcgrid_2"] }])
+    expect(write.delete).toEqual([
+      { serviceKey: "TestCardGrid", ids: ["tcgrid_2"] },
+    ])
   })
 })

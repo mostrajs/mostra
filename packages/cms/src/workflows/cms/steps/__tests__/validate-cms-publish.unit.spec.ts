@@ -4,6 +4,7 @@ import {
 } from "../validate-cms-publish"
 import type { DocumentRow } from "../../types/document"
 import type { CmsVersionRecord } from "../../types/version-record"
+import { DocumentStatus } from "../../../../lib/collection"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -35,26 +36,40 @@ const runStep = async (
   }
   const latest = latestStatus && ({ status: latestStatus } as CmsVersionRecord)
 
-  return (await invoke({ stored, latest })).output
+  return (await invoke({ stored, latest_version: latest })).output
 }
 
 describe("validateCmsPublishStep", () => {
   it.each([
-    ["a draft without versions", "draft", undefined],
-    ["a draft with a draft version", "draft", "draft"],
-    ["an unpublished document published before", "draft", "published"],
-    ["a published document with a draft over it", "published", "draft"],
+    ["a draft without versions", DocumentStatus.DRAFT, undefined],
+    [
+      "a draft with a draft version",
+      DocumentStatus.DRAFT,
+      DocumentStatus.DRAFT,
+    ],
+    [
+      "an unpublished document published before",
+      DocumentStatus.DRAFT,
+      DocumentStatus.PUBLISHED,
+    ],
+    [
+      "a published document with a draft over it",
+      DocumentStatus.PUBLISHED,
+      DocumentStatus.DRAFT,
+    ],
   ] as const)("lets %s through", async (_case, status, latestStatus) => {
     await expect(runStep(status, latestStatus)).resolves.toBeUndefined()
   })
 
   it.each([
     ["has no versions", undefined],
-    ["has a published version as its latest", "published"],
+    ["has a published version as its latest", DocumentStatus.PUBLISHED],
   ] as const)(
     "refuses a published document that %s",
     async (_case, latestStatus) => {
-      await expect(runStep("published", latestStatus)).rejects.toMatchObject({
+      await expect(
+        runStep(DocumentStatus.PUBLISHED, latestStatus)
+      ).rejects.toMatchObject({
         type: "not_allowed",
         message: 'Document "tpost_1" is already published',
       })

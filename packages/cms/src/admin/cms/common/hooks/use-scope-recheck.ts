@@ -5,7 +5,7 @@ import type { ValidationScope } from "../../../../lib/layout/admin-shared"
 import type { DocumentFormValues } from "../types/document-form"
 
 /** The errors the live checks and a refused save set by hand, which the form's own schema cannot check. */
-const HAND_SET_ERRORS = ["server", "taken"]
+const HAND_SET_ERROR_TYPES = ["server", "taken"]
 
 /**
  * Checks the errors of an optional validation scope again when a field of it changes. A required field of the
@@ -25,18 +25,18 @@ export const useScopeRecheck = (
       form.subscribe({
         formState: { values: true },
         callback: ({ name }) => {
-          const changed = name?.split(".")[1]
+          const changedName = name?.split(".")[1]
           const scope = findOptionalScope(
             optionalScopes,
-            changed === undefined ? [] : [changed]
+            changedName === undefined ? [] : [changedName]
           )
           const paths = (scope?.names ?? [])
-            .filter((other) => other !== changed)
+            .filter((other) => other !== changedName)
             .map((other) => `document.${other}` as const)
             .filter((path) => {
               const { error } = form.getFieldState(path)
 
-              return error && !HAND_SET_ERRORS.includes(String(error.type))
+              return error && !HAND_SET_ERROR_TYPES.includes(String(error.type))
             })
 
           if (paths.length) {

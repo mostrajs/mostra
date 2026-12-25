@@ -2,6 +2,7 @@ import type { FieldKind } from "../../../../../lib/field/admin-shared"
 import { formatPlainText } from "../../../../../shared/rich-text/utils/format-plain-text"
 import type { RichTextDocument } from "../../../../../shared/rich-text/types/document"
 import { isEmptyValue } from "./is-empty-value"
+import { FieldType } from "../../../../../lib/config/admin-shared"
 
 /** What an empty value shows. */
 export const EMPTY_FIELD_VALUE = "—"
@@ -31,11 +32,11 @@ export const formatFieldValue = (
     return EMPTY_FIELD_VALUE
   }
 
-  if (kind === "date") {
+  if (kind === FieldType.DATE) {
     return formatters.date(value as string)
   }
 
-  if (kind === "richtext") {
+  if (kind === FieldType.RICHTEXT) {
     const line = formatPlainText(value as RichTextDocument)
       .split("\n")
       .find((text) => text.trim())
@@ -48,7 +49,7 @@ export const formatFieldValue = (
   }
 
   if (Array.isArray(value)) {
-    return value.map((item) => String(item)).join(", ")
+    return value.map((element) => String(element)).join(", ")
   }
 
   return String(value)

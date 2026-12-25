@@ -1,17 +1,23 @@
-export { DocumentEvents } from "./document"
+export { DocumentEvents, DocumentUpdateAction } from "./document"
 export type {
   DocumentCreatedEventData,
   DocumentDeletedEventData,
-  DocumentUpdateAction,
   DocumentUpdatedEventData,
 } from "./document"
 export { areaColumns } from "./area"
 export { blockColumns } from "./block"
 export type { ClientBlock } from "./block"
-export { collectionColumns } from "./collection"
+export { collectionColumns, DocumentStatus } from "./collection"
 export type { ClientCollection } from "./collection"
 export { MostraService } from "./service"
-export { defineConfig, translationKey } from "./config"
+export {
+  ActionType,
+  defineConfig,
+  EditMode,
+  FieldType,
+  translationKey,
+  ValidationScopeMode,
+} from "./config"
 export type {
   AreaConfig,
   BlockConfig,
@@ -23,7 +29,6 @@ export type {
   ConfigText,
   ContentTypeConfig,
   DmlModel,
-  EditMode,
   FieldAdminConfig,
   FieldConfig,
   FieldOption,
@@ -57,19 +62,22 @@ export type {
   TranslatedText,
   Translate,
   TranslationOptions,
-  ValidationScopeMode,
 } from "./config"
 export { normalizeSlug } from "../shared/slug/normalize-slug"
 export { AbstractMediaProvider, FileMediaProvider } from "./media-provider"
+export { MediaReference } from "../shared/media/constants/media-reference"
+export { FieldRequired } from "../shared/field/constants/field-required"
+export { ColumnPosition } from "../shared/layout/constants/column-position"
+export { LayoutNodeType } from "../shared/layout/constants/layout-node-type"
 export type {
   FileMediaProviderOptions,
   Media,
   MediaList,
   MediaListQuery,
-  MediaStore,
   MediaUpload,
 } from "./media-provider"
 export { validateConfig } from "./registry"
+export { TransformSource } from "./field"
 export type { Field, FieldKind } from "./field"
 export { BlockquoteFeature } from "../shared/rich-text/features/blockquote-feature"
 export { BoldFeature } from "../shared/rich-text/features/bold-feature"
@@ -93,6 +101,6 @@ export type {
   ResolvedRichTextFeature,
   RichTextFeature,
   RichTextFeatureKey,
-  RichTextHeading,
+  RichTextHeadingLevel,
 } from "../shared/rich-text/types/feature"
 export type { RichTextDocument } from "../shared/rich-text/types/document"

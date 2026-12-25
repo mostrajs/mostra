@@ -1,4 +1,5 @@
 import type { AnyField } from "../admin-shared/types/field"
+import { FieldType } from "../../config"
 
 /**
  * Tells whether a field's column is an array: a `text_list`, or a `multiple` media field or combobox.
@@ -8,4 +9,5 @@ import type { AnyField } from "../admin-shared/types/field"
  * @returns Whether its column holds a list of values.
  */
 export const isArrayColumnField = ({ kind, multiple }: AnyField): boolean =>
-  kind === "text_list" || (multiple === true && kind !== "relationship")
+  kind === FieldType.TEXT_LIST ||
+  (multiple === true && kind !== FieldType.RELATIONSHIP)

@@ -2,6 +2,7 @@ import { DEFAULT_FEATURES } from "../../../shared/rich-text/features/constants/d
 import { DEFAULT_LINK_POLICY } from "../../../shared/sanitize/constants/link-policy"
 import type { Config, ConfigContext, FieldDefaults } from "../../config"
 import { prepareLinkPolicy, prepareRichTextFeatures } from "../../field"
+import { prepareDefaultLocale } from "./prepare-default-locale"
 import { prepareMaxDepth } from "./prepare-max-depth"
 import { validateTranslationNs } from "./validate-translation-ns"
 
@@ -32,12 +33,13 @@ const prepareFieldDefaults = (config: Config): FieldDefaults => ({
  *
  * @param config - The project's CMS config.
  * @returns The context.
- * @throws At the first invalid value: the link policy, the rich text features, `maxDepth`, then
- * `admin.translationNs`.
+ * @throws At the first invalid value: the link policy, the rich text features, `maxDepth`,
+ * `localization.defaultLocale`, then `admin.translationNs`.
  */
 export const prepareConfigContext = (config: Config): ConfigContext => {
   const fieldDefaults = prepareFieldDefaults(config)
   const maxDepth = prepareMaxDepth(config.maxDepth)
+  const defaultLocale = prepareDefaultLocale(config.localization)
   const translationNs = validateTranslationNs(config.admin?.translationNs)
 
   return {
@@ -45,6 +47,7 @@ export const prepareConfigContext = (config: Config): ConfigContext => {
     collections: config.collections,
     fieldDefaults,
     maxDepth,
+    defaultLocale,
     translationNs,
   }
 }

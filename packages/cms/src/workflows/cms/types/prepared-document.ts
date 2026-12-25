@@ -4,7 +4,8 @@ import type { SubmittedBlock } from "../../../lib/document"
  * the authorship the plugin stamps.
  */
 export type PreparedDocument = {
-  values: Record<string, unknown>
+  /** The document's own columns, without its areas. */
+  field_values: Record<string, unknown>
   /** Each area the body holds, under its name; an area left out is kept as stored. */
   areas: Record<string, SubmittedBlock[]>
   /** Set for a new document only; an edit keeps the stored author. */

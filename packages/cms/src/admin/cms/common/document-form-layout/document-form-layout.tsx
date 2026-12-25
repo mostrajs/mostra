@@ -31,7 +31,7 @@ export const DocumentFormLayout = ({
   return (
     <FormLayout
       form={form}
-      name="document"
+      basePath="document"
       layout={layout}
       items={fields}
       renderItem={(field) => <DocumentField field={field} />}

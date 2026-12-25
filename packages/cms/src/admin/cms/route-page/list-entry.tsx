@@ -4,11 +4,11 @@ import type {
   RegistryRoute,
   RegistryRouteEntry,
 } from "../../../lib/registry/admin-shared"
-import { useCollectionList } from "../../hooks/use-collection-list"
+import { useTranslatedCollections } from "../../hooks/use-translated-collections"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
 import { buildHeaderActions } from "../common/route/utils/build-header-actions"
 import { DocumentListTable } from "../document-list-table"
-import { useTableRows } from "./hooks/use-table-rows"
+import { useTableRowEditing } from "./hooks/use-table-row-editing"
 
 /** A list among other collections shares the page with them, so it shows fewer rows. */
 const SHARED_LIST_PAGE_SIZE = 10
@@ -39,8 +39,8 @@ export const ListEntry = ({
   alone,
 }: ListEntryProps) => {
   const { t } = useAdminTranslation()
-  const { data } = useCollectionList()
-  const { rowPath, rowActions } = useTableRows(
+  const { data } = useTranslatedCollections()
+  const { buildRowPath, listRowActions } = useTableRowEditing(
     collection,
     route.slug,
     entry.key
@@ -61,10 +61,10 @@ export const ListEntry = ({
       description={alone ? route.description : entry.description}
       table={entry.table}
       headingLevel={alone ? "h1" : "h2"}
-      statusFilter={collection.drafts}
+      hasStatusFilter={collection.drafts}
       actions={actions}
-      rowPath={rowPath}
-      rowActions={rowActions}
+      buildRowPath={buildRowPath}
+      listRowActions={listRowActions}
     />
   )
 }

@@ -1,5 +1,5 @@
 import { model } from "@medusajs/framework/utils"
-import { STATUSES } from "../constants/document-columns"
+import { DocumentStatus } from "../admin-shared/constants/document-status"
 
 /**
  * Gives the columns the plugin writes on every document, for a collection's model to spread beside its
@@ -19,7 +19,7 @@ import { STATUSES } from "../constants/document-columns"
  * })
  */
 export const collectionColumns = () => ({
-  mostra_status: model.enum([...STATUSES]).default("draft"),
+  mostra_status: model.enum(DocumentStatus).default(DocumentStatus.DRAFT),
   mostra_published_at: model.dateTime().nullable(),
   mostra_created_by: model.text().nullable(),
   mostra_updated_by: model.text().nullable(),

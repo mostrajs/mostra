@@ -1,4 +1,4 @@
-import { toComboboxOptions } from "../fields/combobox-field/utils/to-combobox-options"
+import { buildComboboxOptions } from "../fields/combobox-field/utils/build-combobox-options"
 import type {
   FieldBinding,
   FormControlAttributes,
@@ -16,7 +16,7 @@ export type ComponentFieldBinding = {
   field: FieldBinding
   error?: string
   /** What ties the field's input to its label, hint and error. */
-  control: FormControlAttributes
+  controlAttributes: FormControlAttributes
 }
 
 /**
@@ -26,12 +26,12 @@ export type ComponentFieldBinding = {
  * @param config - The field's config.
  * @returns What the component reads of the field.
  */
-const toComponentField = (
+const describeComponentField = (
   config: ManagerFormFieldConfig
 ): ComponentFieldConfig => ({
   label: config.label,
   required: config.required,
-  options: config.options && toComboboxOptions(config.options),
+  options: config.options && buildComboboxOptions(config.options),
   multiple: config.multiple,
   max: config.maxItems,
 })
@@ -53,14 +53,14 @@ export const buildComponentProps = (
     bindings.find((binding) => binding.key === key)?.field.onChange(value),
   onBlur: (key) =>
     bindings.find((binding) => binding.key === key)?.field.onBlur(),
-  fields: Object.fromEntries(
-    bindings.map(({ key, config }) => [key, toComponentField(config)])
+  fieldConfigs: Object.fromEntries(
+    bindings.map(({ key, config }) => [key, describeComponentField(config)])
   ),
   errors: Object.fromEntries(bindings.map(({ key, error }) => [key, error])),
   inputProps: Object.fromEntries(
-    bindings.map(({ key, field, control }) => [
+    bindings.map(({ key, field, controlAttributes }) => [
       key,
-      { ...control, name: field.name, ref: field.ref },
+      { ...controlAttributes, name: field.name, ref: field.ref },
     ])
   ),
   disabled: bindings.some(({ config }) => Boolean(config.disabled)),

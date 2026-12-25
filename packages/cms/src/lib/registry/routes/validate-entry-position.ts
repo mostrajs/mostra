@@ -1,3 +1,4 @@
+import { ColumnPosition } from "../../../shared/layout/constants/column-position"
 import { buildConfigError } from "../../config"
 
 /**
@@ -11,7 +12,10 @@ export const validateEntryPosition = (
   position: string,
   where: string
 ): void => {
-  if (position !== "main" && position !== "side") {
+  const isKnownPosition =
+    Object.values<string>(ColumnPosition).includes(position)
+
+  if (!isKnownPosition) {
     throw buildConfigError(`${where} "position" must be main or side`)
   }
 }

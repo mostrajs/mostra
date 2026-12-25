@@ -1,7 +1,7 @@
 import { Thumbnail } from "@medusajs/dashboard/components"
 import { DocumentText } from "@medusajs/icons"
 import { isImageMedia } from "../utils/is-image-media"
-import { mediaName } from "../utils/media-name"
+import { formatMediaName } from "../utils/format-media-name"
 import type { MediaRecord } from "../types/media-record"
 
 type MediaThumbnailProps = {
@@ -19,7 +19,7 @@ export const MediaThumbnail = ({ media }: MediaThumbnailProps) => {
     return (
       <Thumbnail
         src={media.thumbnail_url ?? media.url}
-        alt={mediaName(media)}
+        alt={formatMediaName(media)}
       />
     )
   }
@@ -28,7 +28,7 @@ export const MediaThumbnail = ({ media }: MediaThumbnailProps) => {
     <div className="bg-ui-bg-component border-ui-border-base flex h-8 w-6 items-center justify-center rounded border">
       <DocumentText
         className="text-ui-fg-subtle"
-        aria-label={mediaName(media)}
+        aria-label={formatMediaName(media)}
       />
     </div>
   )

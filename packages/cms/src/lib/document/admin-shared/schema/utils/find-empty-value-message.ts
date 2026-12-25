@@ -1,4 +1,4 @@
-import type { FieldRules } from "../../types/document-schema"
+import type { FieldCheckOptions } from "../../types/document-schema"
 import {
   type AnyField,
   findDefaultValue,
@@ -7,6 +7,8 @@ import {
 import { REQUIRED_MESSAGE } from "../../constants/document-schema"
 import { findSchemaMessage } from "./find-schema-message"
 import { listModeSchemas } from "./list-mode-schemas"
+import { FieldRequired } from "../../../../../shared/field/constants/field-required"
+import { DocumentSchemaMode } from "../../constants/document-schema-mode"
 
 /**
  * Finds why a field cannot stay empty. The field's schemas get `null`, and an issue they give no message has
@@ -17,13 +19,13 @@ import { listModeSchemas } from "./list-mode-schemas"
  *
  * @param field - The field.
  * @param value - Its empty value, `undefined` for a field left out.
- * @param rules - How the fields are checked.
+ * @param checkOptions - How the fields are checked.
  * @returns The message, or `undefined` when the field may stay empty.
  */
 export const findEmptyValueMessage = (
   field: AnyField,
   value: unknown,
-  { mode, beforeFill, schemas }: FieldRules
+  { mode, beforeFill, schemas }: FieldCheckOptions
 ): string | undefined => {
   const hasDefaultToFill =
     value === undefined && findDefaultValue(field) !== undefined
@@ -44,8 +46,11 @@ export const findEmptyValueMessage = (
     return message ?? (isRefused ? REQUIRED_MESSAGE : undefined)
   }
 
-  const isRequiredAtPublish = mode === "publish" && field.required === "publish"
-  const isRequired = field.required === "always" || isRequiredAtPublish
+  const isRequiredAtPublish =
+    mode === DocumentSchemaMode.PUBLISH &&
+    field.required === FieldRequired.PUBLISH
+  const isRequired =
+    field.required === FieldRequired.ALWAYS || isRequiredAtPublish
 
   return isRefused || isRequired ? REQUIRED_MESSAGE : undefined
 }

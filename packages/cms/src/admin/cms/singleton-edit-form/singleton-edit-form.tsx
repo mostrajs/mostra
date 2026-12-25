@@ -9,7 +9,7 @@ type SingletonEditFormProps = {
   /** The singleton. */
   collection: ClientCollection
   /** The keys of the sections the page edits, the same array across renders. */
-  sections: string[]
+  sectionKeys: string[]
   /** Whether every section is shown in the main column, whatever its `position`. */
   inMainColumn?: boolean
 }
@@ -27,14 +27,14 @@ type SingletonEditFormProps = {
  */
 export const SingletonEditForm = ({
   collection,
-  sections,
+  sectionKeys,
   inMainColumn,
 }: SingletonEditFormProps) => {
   // How many times the form asked to open anew, part of its key.
-  const [reopened, setReopened] = useState(0)
+  const [reopenCount, setReopenCount] = useState(0)
   const { document, isError, error } = useSingletonDocument(
     collection.slug,
-    reopened
+    reopenCount
   )
 
   if (isError && document === undefined) {
@@ -48,13 +48,13 @@ export const SingletonEditForm = ({
   return (
     <DocumentEditForm
       // Without the document's id, as the first save, which gives it, keeps the form open.
-      key={[collection.slug, ...sections, reopened].join("-")}
+      key={[collection.slug, ...sectionKeys, reopenCount].join("-")}
       collection={collection}
-      sections={sections}
+      sectionKeys={sectionKeys}
       inMainColumn={inMainColumn}
       document={document}
       latestVersion={null}
-      onReopen={() => setReopened((count) => count + 1)}
+      onReopen={() => setReopenCount((count) => count + 1)}
       aside={
         document && (
           <DocumentDetailsSection document={document} latestVersion={null} />

@@ -2,7 +2,9 @@ import type { QueryConfig } from "@medusajs/framework/types"
 import type { DefaultsValue } from "./config-value"
 import type { ConfigText } from "./text"
 import type { ContentTypeConfig } from "./content-type"
-import type { EditMode } from "./edit-mode"
+import type { EditMode } from "../constants/edit-mode"
+import type { ActionType } from "../constants/action-type"
+import type { ValidationScopeMode } from "../constants/validation-scope-mode"
 import type { LayoutSectionConfig } from "./layout"
 import type { TableConfig } from "./table"
 import type { AreaConfig } from "./area"
@@ -11,12 +13,12 @@ import type { AreaConfig } from "./area"
  * collection under its page label, or any Admin path under a label of the config's own.
  */
 export type CollectionAction<TText = ConfigText> =
-  | { type: "create" }
-  | { type: "collection"; collection: string }
+  | { type: ActionType.CREATE }
+  | { type: ActionType.COLLECTION; collection: string }
   /** The page of a route, under the route's label. */
-  | { type: "route"; route: string }
+  | { type: ActionType.ROUTE; route: string }
   | {
-      type: "link"
+      type: ActionType.LINK
       /** A text of the config. */
       label: TText
       /** An Admin path, starting with `/`. */
@@ -45,9 +47,6 @@ export type CollectionStoreConfig = {
   retrieve?: Pick<QueryConfig<unknown>, "defaults" | "storeRelationsLimit">
 }
 
-/** How a collection's fields and areas are split into what a save checks together. */
-export type ValidationScopeMode = "section" | "document"
-
 export type CollectionConfig = ContentTypeConfig & {
   /**
    * `true` turns drafts and versions on: a save keeps a draft and records a version, and **Publish**
@@ -61,14 +60,14 @@ export type CollectionConfig = ContentTypeConfig & {
   singleton?: true
   /**
    * What a save checks together: the required fields and the areas of each validation scope it changes.
-   * `"section"`, the default, makes every section a scope, without the tabs, collapsibles and groups
+   * `SECTION`, the default, makes every section a scope, without the tabs, collapsibles and groups
    * that set `validationScope: true`, each of which passes empty or complete. A slug is a scope of its own
-   * in any of them, so it requires nothing around it. `"document"` makes the whole document one scope, so
+   * in any of them, so it requires nothing around it. `DOCUMENT` makes the whole document one scope, so
    * every save needs all of it. A publish and the create of a list's document check the whole document either
    * way.
    *
    * @example
-   * validationScope: "document"
+   * validationScope: ValidationScopeMode.DOCUMENT
    */
   validationScope?: ValidationScopeMode
   /** `false` keeps the collection out of the store API; an object sets its store routes. */
@@ -96,15 +95,15 @@ export type CollectionConfig = ContentTypeConfig & {
      */
     table?: TableConfig
     /**
-     * Where a document is edited. A list's rows open on `"page"` by default, each document's own page. With
-     * `"drawer"` they open over the table and are saved live, which takes no drafts and no areas. For a
+     * Where a document is edited. A list's rows open on `PAGE` by default, each document's own page. With
+     * `DRAWER` they open over the table and are saved live, which takes no drafts and no areas. For a
      * singleton it is the mode of the sections that name no `edit` of their own. By default each opens in a
-     * `"drawer"` from its card. With `"page"` they are all together on the singleton's page, with one
-     * **Save**. A section with areas never opens in a drawer: under `"drawer"` it opens on a page of its own.
-     * A collection with `"page"` needs a route in `admin.routes`, as its documents open a page of their own.
+     * `DRAWER` from its card. With `PAGE` they are all together on the singleton's page, with one
+     * **Save**. A section with areas never opens in a drawer: under `DRAWER` it opens on a page of its own.
+     * A collection with `PAGE` needs a route in `admin.routes`, as its documents open a page of their own.
      *
      * @example
-     * edit: "drawer"
+     * edit: EditMode.DRAWER
      */
     edit?: EditMode
     description?: ConfigText
@@ -116,7 +115,7 @@ export type CollectionConfig = ContentTypeConfig & {
      * @example
      * actions: ({ defaultActions }) => [
      *   ...defaultActions,
-     *   { type: "link", label: "Import", to: "/import-pages" },
+     *   { type: ActionType.LINK, label: "Import", to: "/import-pages" },
      * ]
      */
     actions?: DefaultsValue<CollectionAction[], "defaultActions">
@@ -130,7 +129,7 @@ export type CollectionConfig = ContentTypeConfig & {
      * @example
      * sections: [
      *   { key: "content", label: "Content", fields: ["title", "slug"], areas: ["sections"] },
-     *   { key: "seo", label: "SEO", fields: ["seo_title"], position: "side" },
+     *   { key: "seo", label: "SEO", fields: ["seo_title"], position: ColumnPosition.SIDE },
      * ]
      */
     sections: LayoutSectionConfig[]

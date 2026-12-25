@@ -29,11 +29,11 @@ export const prepareRichTextFeatures = <
     return fallback
   }
 
-  const list: unknown = prepareConfigValue(
+  const returnedFeatures: unknown = prepareConfigValue(
     features,
     structuredClone(params),
     `${path}: the "features" function`
   )
 
-  return prepareRichTextFeatureList(list, path)
+  return prepareRichTextFeatureList(returnedFeatures, path)
 }

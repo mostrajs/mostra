@@ -1,5 +1,8 @@
 import { z } from "@medusajs/framework/zod"
 import type { CollectionConfig } from "../../../../src/lib/config/admin-shared/types/collection"
+import { FieldType } from "../../../../src/lib/config/admin-shared/constants/field-type"
+import { MarkdownViewFeature } from "../../../../src/shared/rich-text/features/markdown-view-feature"
+import { LayoutNodeType } from "../../../../src/shared/layout/constants/layout-node-type"
 
 /** The post's fields outside its first tab. */
 const OTHER_TABS_FIELDS = ["notes", "reading_time", "layout", "status"]
@@ -8,7 +11,7 @@ const OTHER_TABS_FIELDS = ["notes", "reading_time", "layout", "status"]
  * Lays the post's first section out in three tabs. **Basics** is a plain tab, and **Notes** has a required
  * field. **Editorial** is a validation scope of its own with an optional field, a select with a default and a
  * required select. Its cover is a combobox, in the section beside them, and its keywords are one of several
- * values.
+ * values. Its body has the Markdown view, which is off by default.
  *
  * @param post - The post's config.
  * @returns The config with the tabs.
@@ -25,7 +28,7 @@ export const buildPostWithTabs = (post: CollectionConfig): CollectionConfig => {
           ...section,
           fields: [
             {
-              type: "tabs",
+              type: LayoutNodeType.TABS,
               tabs: [
                 {
                   label: "Basics",
@@ -48,9 +51,17 @@ export const buildPostWithTabs = (post: CollectionConfig): CollectionConfig => {
     },
     fields: {
       ...post.fields,
-      reading_time: { type: "number", label: "Reading time" },
+      body: {
+        type: FieldType.RICHTEXT,
+        label: "Body",
+        features: ({ defaultFeatures }) => [
+          ...defaultFeatures,
+          MarkdownViewFeature(),
+        ],
+      },
+      reading_time: { type: FieldType.NUMBER, label: "Reading time" },
       status: {
-        type: "select",
+        type: FieldType.SELECT,
         label: "Editorial status",
         options: [
           { value: "reviewed", label: "Reviewed" },
@@ -62,7 +73,7 @@ export const buildPostWithTabs = (post: CollectionConfig): CollectionConfig => {
       // The shared config lists no field for the post's own combobox columns, so these take two that no
       // scenario uses.
       cover: {
-        type: "combobox",
+        type: FieldType.COMBOBOX,
         label: "Topic",
         options: [
           { value: "news", label: "News" },
@@ -70,7 +81,7 @@ export const buildPostWithTabs = (post: CollectionConfig): CollectionConfig => {
         ],
       },
       keywords: {
-        type: "combobox",
+        type: FieldType.COMBOBOX,
         label: "Audience",
         multiple: true,
         options: [

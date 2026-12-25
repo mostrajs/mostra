@@ -5,7 +5,7 @@ import type { CmsVersionStamp } from "../types/version-record"
 
 export type ValidateCmsBaseVersionInput = {
   /** The document's latest version, or none for a document saved before versions; its snapshot is not read. */
-  latest: CmsVersionStamp | undefined
+  latest_version: CmsVersionStamp | undefined
   /** The number of the version the editor's form shows; `null` for a document without versions. */
   base_version: number | null | undefined
 }
@@ -22,12 +22,15 @@ export type ValidateCmsBaseVersionInput = {
 export const validateCmsBaseVersionStep = createStep(
   "validate-cms-base-version",
   async (input: ValidateCmsBaseVersionInput) => {
-    const latestNumber = input.latest?.version ?? null
+    const latestNumber = input.latest_version?.version ?? null
 
     if ((input.base_version ?? null) !== latestNumber) {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
-        formatStaleVersionMessage(latestNumber, input.latest?.created_by)
+        formatStaleVersionMessage(
+          latestNumber,
+          input.latest_version?.created_by
+        )
       )
     }
 

@@ -75,7 +75,7 @@ and compares `collection` and `document_id` with the route. Any failure answers 
 
 Workflow `get-draft-cms-document` (store):
 
-`get-cms-document` (uncached, any status) -> `get-cms-latest-version` -> `prepare-cms-draft-document` ->
+`get-cms-document` (uncached, any status) -> `find-cms-latest-version` -> `prepare-cms-draft-document` ->
 `prepare-cms-reference-ids` -> `list-cms-reference-targets` (uncached) -> `prepare-cms-store-documents`.
 
 `prepare-cms-draft-document` lays the latest snapshot over the document, or leaves it when there is no
@@ -115,9 +115,9 @@ None. Tokens are stateless.
 
 ### Admin API
 
-| Method and path | Body / query | Answer |
-|---|---|---|
-| `POST /admin/cms/collections/:collection/documents/:id/preview-token` | - | `{ token, expires_at, url }`; `url` is `null` without `admin.previewUrl` |
+| Method and path                                                       | Body / query | Answer                                                                   |
+| --------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------ |
+| `POST /admin/cms/collections/:collection/documents/:id/preview-token` | -            | `{ token, expires_at, url }`; `url` is `null` without `admin.previewUrl` |
 
 A read route with no write, but `POST` because each call issues a credential. It runs a workflow
 `create-cms-preview-token`, per the backend rule. No `policies` until `sub-cms-permissions`: any admin
@@ -125,8 +125,8 @@ can issue one (main spec D12).
 
 ### Store API
 
-| Method and path | Headers / query | Answer |
-|---|---|---|
+| Method and path                        | Headers / query                 | Answer                                               |
+| -------------------------------------- | ------------------------------- | ---------------------------------------------------- |
 | `GET /store/cms/:collection/draft/:id` | `x-cms-preview-token`; `fields` | `{ document }` with areas, `Cache-Control: no-store` |
 
 `document` has the shape of a published read, plus `mostra_status` and
@@ -148,28 +148,28 @@ was issued; `store: false` collections answer 404.
 
 ## Edge Cases and Failure Scenarios
 
-| Scenario | Expected behavior | Verification |
-|---|---|---|
-| No token, a tampered one or an expired one | 401, the same message | HTTP test |
-| A token for another document or collection | 401 | HTTP test |
-| A token used on an Admin route | 401 | HTTP test |
-| An admin auth token used here | 401 | HTTP test |
-| A document with no version | the row is returned | HTTP test |
-| A block added in the draft | returned with `id: null`, in position | step test |
-| A draft naming a deleted asset or unpublished related document | `null`, or left out of a list, as a published read | step test |
-| A public read after a preview | unchanged, and the cache holds no draft | HTTP test |
-| A slug `draft` on a page | `/slug/draft` returns the page | HTTP test |
-| The document deleted after the token was issued | 404 | HTTP test |
-| `previewUrl` without `{token}` | the registry refuses it | unit test |
+| Scenario                                                       | Expected behavior                                  | Verification |
+| -------------------------------------------------------------- | -------------------------------------------------- | ------------ |
+| No token, a tampered one or an expired one                     | 401, the same message                              | HTTP test    |
+| A token for another document or collection                     | 401                                                | HTTP test    |
+| A token used on an Admin route                                 | 401                                                | HTTP test    |
+| An admin auth token used here                                  | 401                                                | HTTP test    |
+| A document with no version                                     | the row is returned                                | HTTP test    |
+| A block added in the draft                                     | returned with `id: null`, in position              | step test    |
+| A draft naming a deleted asset or unpublished related document | `null`, or left out of a list, as a published read | step test    |
+| A public read after a preview                                  | unchanged, and the cache holds no draft            | HTTP test    |
+| A slug `draft` on a page                                       | `/slug/draft` returns the page                     | HTTP test    |
+| The document deleted after the token was issued                | 404                                                | HTTP test    |
+| `previewUrl` without `{token}`                                 | the registry refuses it                            | unit test    |
 
 ## Risks, Rollout, and Rollback
 
-| Risk / failure scenario | Severity | Affected area | Mitigation | Residual risk |
-|---|---|---|---|---|
-| A token leaks through a URL, a log or a shared link. | medium | content | 15 minutes, one document, read only; a storefront swaps it for a cookie. | Unpublished content of one document for 15 minutes. |
-| A draft read lands in a shared cache. | high | content | `Cache-Control: no-store`, no `cache` on the query; a storefront keeps previews dynamic. | A storefront ignoring it. |
-| Any admin can issue a token (main spec D12). | low | access | Accepted until `sub-cms-permissions`. | Open until then. |
-| Changing `jwtSecret` invalidates tokens. | low | operations | Tokens live 15 minutes. | None. |
+| Risk / failure scenario                              | Severity | Affected area | Mitigation                                                                               | Residual risk                                       |
+| ---------------------------------------------------- | -------- | ------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| A token leaks through a URL, a log or a shared link. | medium   | content       | 15 minutes, one document, read only; a storefront swaps it for a cookie.                 | Unpublished content of one document for 15 minutes. |
+| A draft read lands in a shared cache.                | high     | content       | `Cache-Control: no-store`, no `cache` on the query; a storefront keeps previews dynamic. | A storefront ignoring it.                           |
+| Any admin can issue a token (main spec D12).         | low      | access        | Accepted until `sub-cms-permissions`.                                                    | Open until then.                                    |
+| Changing `jwtSecret` invalidates tokens.             | low      | operations    | Tokens live 15 minutes.                                                                  | None.                                               |
 
 **Rollout:** additive: one Admin route, one store route, an optional config key. Nothing changes without
 `admin.previewUrl` and a storefront that uses the route.

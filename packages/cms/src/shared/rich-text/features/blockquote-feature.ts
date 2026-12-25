@@ -16,5 +16,5 @@ export const BLOCKQUOTE_FEATURE_DEFINITION: RichTextFeatureDefinition<"blockquot
   {
     key: "blockquote",
     nodeTypes: ["quote"],
-    missingMessage: "Remove the quotes: this field does not allow them",
+    notAllowedMessage: "Remove the quotes: this field does not allow them",
   }

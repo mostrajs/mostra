@@ -1,5 +1,7 @@
 import { type RegistryField, isArrayColumnField } from "../../field"
 import type { RegistryCollection } from "../admin-shared/types/collection"
+import { DocumentStatus } from "../admin-shared/constants/document-status"
+import { FieldType } from "../../config"
 
 /**
  * Tells whether a filter's value is an operator of the caller's own, an object such as
@@ -45,7 +47,10 @@ const COMBINING_KEYS = ["$and", "$or"]
  * deleted, as Medusa turns off MikroORM's `autoJoinRefsForFilters` and the soft delete filter may not
  * reach a relation in the `where`.
  */
-const RELATED_DOCUMENT_RULE = { mostra_status: "published", deleted_at: null }
+const RELATED_DOCUMENT_RULE = {
+  mostra_status: DocumentStatus.PUBLISHED,
+  deleted_at: null,
+}
 
 /** The fields and relations of a collection that its store filters read. */
 type FilteredCollection = Pick<
@@ -74,15 +79,15 @@ const findRelation = (collection: FilteredCollection, name: string) =>
  *
  * @param collections - Every collection, by slug.
  * @param slug - The slug of the collection the items filter.
- * @param items - The items.
+ * @param combinedFilters - The items.
  * @returns The built items that hold a condition.
  */
 const buildCombinedFilters = (
   collections: FilteredCollections,
   slug: string,
-  items: Record<string, unknown>[]
+  combinedFilters: Record<string, unknown>[]
 ): Record<string, unknown>[] =>
-  items
+  combinedFilters
     .map((item) => buildStoreFilters(collections, slug, item))
     .filter((item) => Object.keys(item).length)
 
@@ -92,15 +97,15 @@ const buildCombinedFilters = (
  *
  * @param collections - Every collection, by slug.
  * @param target - The slug of the relation's target.
- * @param value - The relation's object.
+ * @param relationFilter - The relation's object.
  * @returns The condition.
  */
 const buildRelationCondition = (
   collections: FilteredCollections,
   target: string,
-  value: Record<string, unknown>
+  relationFilter: Record<string, unknown>
 ): Record<string, unknown> => ({
-  ...buildStoreFilters(collections, target, value),
+  ...buildStoreFilters(collections, target, relationFilter),
   ...RELATED_DOCUMENT_RULE,
 })
 
@@ -131,7 +136,7 @@ const buildFilterEntry = (
   if (relation && isOperatorValue(value)) {
     const condition = buildRelationCondition(
       collections,
-      relation.target,
+      relation.collection,
       value as Record<string, unknown>
     )
 
@@ -142,7 +147,7 @@ const buildFilterEntry = (
     ({ name, store }) => name === key && store?.filterable
   )
 
-  if (!field || field.kind === "boolean" || isOperatorValue(value)) {
+  if (!field || field.kind === FieldType.BOOLEAN || isOperatorValue(value)) {
     return [key, value]
   }
 
@@ -171,7 +176,7 @@ const hasCondition = ([key, condition]: [string, unknown]): boolean =>
  * @param entries - The filters' keys and conditions.
  * @returns The filters.
  */
-const mergeFilterEntries = (
+const buildFiltersFromEntries = (
   entries: [string, unknown][]
 ): Record<string, unknown> => {
   const filters: Record<string, unknown> = {}
@@ -187,9 +192,9 @@ const mergeFilterEntries = (
   }
 
   if (repeated.length) {
-    const combined = (filters.$and ?? []) as Record<string, unknown>[]
+    const existingAnd = (filters.$and ?? []) as Record<string, unknown>[]
 
-    filters.$and = [...combined, ...repeated]
+    filters.$and = [...existingAnd, ...repeated]
   }
 
   return filters
@@ -216,5 +221,5 @@ export const buildStoreFilters = (
     .map(([key, value]) => buildFilterEntry(collections, slug, key, value))
     .filter(hasCondition)
 
-  return mergeFilterEntries(entries)
+  return buildFiltersFromEntries(entries)
 }

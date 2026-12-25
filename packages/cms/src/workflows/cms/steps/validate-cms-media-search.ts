@@ -1,5 +1,6 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
+import { isSearchableProvider } from "../../../lib/media-provider"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 
@@ -12,11 +13,11 @@ import type CmsModuleService from "../../../modules/cms/service"
 export const validateCmsMediaSearchStep = createStep(
   "validate-cms-media-search",
   async (_input: void, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const provider = await cms.buildMediaProvider(container)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const provider = await cmsService.buildMediaProvider(container)
 
-    if (!provider.list) {
-      const { media } = await cms.getRegistry()
+    if (!isSearchableProvider(provider)) {
+      const { media } = await cmsService.getRegistry()
 
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,

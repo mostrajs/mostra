@@ -1,8 +1,8 @@
 import type {
-  CheckCmsTakenValueOutput,
+  ValidateCmsTakenValueOutput,
   TakenValues,
 } from "../types/taken-values"
-import { findFreeValue } from "./find-free-value"
+import { formatFreeValue } from "./format-free-value"
 
 /**
  * Tells whether a live document holds a value of a unique column, and when one does, suggests the first
@@ -17,12 +17,12 @@ export const buildTakenValueCheck = (
   takenValues: TakenValues,
   column: string,
   value: string
-): CheckCmsTakenValueOutput => {
-  const values = takenValues[column] ?? []
+): ValidateCmsTakenValueOutput => {
+  const columnTakenValues = takenValues[column] ?? []
 
-  if (!values.includes(value)) {
+  if (!columnTakenValues.includes(value)) {
     return { taken: false }
   }
 
-  return { taken: true, suggestion: findFreeValue(value, values) }
+  return { taken: true, suggestion: formatFreeValue(value, columnTakenValues) }
 }

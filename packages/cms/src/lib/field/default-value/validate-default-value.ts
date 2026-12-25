@@ -1,8 +1,8 @@
 import { z } from "@medusajs/framework/zod"
-import { buildConfigError, type FieldConfig } from "../../config"
+import { buildConfigError, type FieldConfig, FieldType } from "../../config"
 import type { ModelColumn } from "../../model"
 import { buildValueSchema } from "../admin-shared/schema/build-value-schema"
-import { DEFAULT_VALUE_TYPES } from "../constants/field-types"
+import { DEFAULT_VALUE_FIELD_TYPES } from "../constants/field-types"
 import { isFilled } from "../admin-shared/utils/is-filled"
 import type { RegistryField } from "../admin-shared/types/field"
 
@@ -12,14 +12,14 @@ import type { RegistryField } from "../admin-shared/types/field"
  * `serverPublishValidation` is not asked, as a draft may start incomplete.
  *
  * @param column - The field's column.
- * @param override - The field's config, its `serverValidation` checked.
+ * @param fieldConfig - The field's config, its `serverValidation` checked.
  * @param field - The field, prepared.
  * @param path - Where the config sits, for error messages.
  * @throws At the first problem of the value.
  */
 export const validateDefaultValue = (
   column: ModelColumn,
-  override: FieldConfig,
+  fieldConfig: FieldConfig,
   field: RegistryField,
   path: string
 ): void => {
@@ -31,9 +31,9 @@ export const validateDefaultValue = (
   }
 
   // The types refuse it. A config written in JavaScript can still give it.
-  if (!DEFAULT_VALUE_TYPES.includes(override.type)) {
+  if (!DEFAULT_VALUE_FIELD_TYPES.includes(fieldConfig.type)) {
     throw buildConfigError(
-      `${where} of type "${override.type}" takes no "defaultValue"`
+      `${where} of type "${fieldConfig.type}" takes no "defaultValue"`
     )
   }
 
@@ -49,25 +49,29 @@ export const validateDefaultValue = (
     )
   }
 
-  const value = buildValueSchema(z, field).safeParse(defaultValue)
+  const schemaResult = buildValueSchema(z, field).safeParse(defaultValue)
 
   // The schema takes a `Date` too, which a caller of the workflow may send. The config's is a text.
-  if (!value.success || (kind === "date" && typeof defaultValue !== "string")) {
+  if (
+    !schemaResult.success ||
+    (kind === FieldType.DATE && typeof defaultValue !== "string")
+  ) {
     const reason =
-      kind === "date"
+      kind === FieldType.DATE
         ? 'give an ISO date and time with an offset, such as "2026-01-31T10:00:00Z"'
-        : value.error?.issues[0].message
+        : schemaResult.error?.issues[0].message
 
     throw buildConfigError(
       `${where} has a "defaultValue" that does not fit it: ${reason}`
     )
   }
 
-  const validated = override.serverValidation?.safeParse(defaultValue)
+  const serverValidationResult =
+    fieldConfig.serverValidation?.safeParse(defaultValue)
 
-  if (validated && !validated.success) {
+  if (serverValidationResult && !serverValidationResult.success) {
     throw buildConfigError(
-      `${where} has a "defaultValue" its "serverValidation" refuses: ${validated.error.issues[0].message}`
+      `${where} has a "defaultValue" its "serverValidation" refuses: ${serverValidationResult.error.issues[0].message}`
     )
   }
 }

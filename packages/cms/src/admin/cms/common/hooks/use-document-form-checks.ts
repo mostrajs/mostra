@@ -9,26 +9,26 @@ import type { DocumentError } from "../../../../lib/document/admin-shared"
  * unique columns whose value another live document holds. A save asks it first whether to stop.
  *
  * @param form - The document's form.
- * @returns The callbacks the checks report to, and `blockSave`.
+ * @returns The callbacks the checks report to, and `validateSave`.
  */
 export const useDocumentFormChecks = (
   form: UseFormReturn<DocumentFormValues>
 ) => {
   const { t } = useAdminTranslation()
   // The unique columns whose current value another live document holds, as the checks last reported.
-  const takenColumns = useRef(new Set<string>())
+  const takenColumnsRef = useRef(new Set<string>())
   // The server errors on the fields, as the last check reported.
-  const serverErrors = useRef<DocumentError[]>([])
+  const serverErrorsRef = useRef<DocumentError[]>([])
 
   const onServerErrorsChange = useCallback((errors: DocumentError[]) => {
-    serverErrors.current = errors
+    serverErrorsRef.current = errors
   }, [])
 
   const onTakenChange = useCallback((column: string, taken: boolean) => {
     if (taken) {
-      takenColumns.current.add(column)
+      takenColumnsRef.current.add(column)
     } else {
-      takenColumns.current.delete(column)
+      takenColumnsRef.current.delete(column)
     }
   }, [])
 
@@ -38,16 +38,16 @@ export const useDocumentFormChecks = (
    *
    * @returns Whether the save stops.
    */
-  const blockSave = (): boolean => {
-    if (serverErrors.current.length) {
-      for (const { path, message } of serverErrors.current) {
+  const validateSave = (): boolean => {
+    if (serverErrorsRef.current.length) {
+      for (const { path, message } of serverErrorsRef.current) {
         form.setError(`document.${path}`, { type: "server", message })
       }
       return true
     }
 
-    if (takenColumns.current.size) {
-      for (const column of takenColumns.current) {
+    if (takenColumnsRef.current.size) {
+      for (const column of takenColumnsRef.current) {
         form.setError(`document.${column}`, {
           type: "taken",
           message: t("documents.form.taken"),
@@ -59,5 +59,5 @@ export const useDocumentFormChecks = (
     return false
   }
 
-  return { onServerErrorsChange, onTakenChange, blockSave }
+  return { onServerErrorsChange, onTakenChange, validateSave }
 }

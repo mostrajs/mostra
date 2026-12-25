@@ -1,6 +1,8 @@
 import { prepareLayoutTexts } from "../prepare-layout-texts"
 import type { ConfigText } from "../../../config/admin-shared/types/text"
 import type { LayoutSectionConfig } from "../../../config/admin-shared/types/layout"
+import { ColumnPosition } from "../../../../shared/layout/constants/column-position"
+import { LayoutNodeType } from "../../../../shared/layout/constants/layout-node-type"
 
 /**
  * Builds a text of the config that names a key of the config's namespace.
@@ -32,31 +34,31 @@ describe("prepareLayoutTexts", () => {
         key: "main",
         label: textOf("main"),
         description: "Plain",
-        position: "side",
+        position: ColumnPosition.SIDE,
         areas: ["sections"],
         fields: [
           "title",
-          { type: "row", fields: ["title", "slug"] },
+          { type: LayoutNodeType.ROW, fields: ["title", "slug"] },
           {
-            type: "tabs",
+            type: LayoutNodeType.TABS,
             tabs: [
               {
                 label: textOf("tab"),
                 description: textOf("tabHint"),
                 fields: [
                   {
-                    type: "collapsible",
+                    type: LayoutNodeType.COLLAPSIBLE,
                     label: textOf("more"),
                     description: textOf("moreHint"),
                     initCollapsed: true,
                     fields: [
                       {
-                        type: "group",
+                        type: LayoutNodeType.GROUP,
                         label: textOf("group"),
                         description: textOf("groupHint"),
                         fields: [
                           {
-                            type: "component",
+                            type: LayoutNodeType.COMPONENT,
                             component: "box",
                             fields: ["title"],
                             label: textOf("box"),
@@ -80,31 +82,31 @@ describe("prepareLayoutTexts", () => {
         key: "main",
         label: buildTranslation("main"),
         description: "Plain",
-        position: "side",
+        position: ColumnPosition.SIDE,
         areas: ["sections"],
         fields: [
           "title",
-          { type: "row", fields: ["title", "slug"] },
+          { type: LayoutNodeType.ROW, fields: ["title", "slug"] },
           {
-            type: "tabs",
+            type: LayoutNodeType.TABS,
             tabs: [
               {
                 label: buildTranslation("tab"),
                 description: buildTranslation("tabHint"),
                 fields: [
                   {
-                    type: "collapsible",
+                    type: LayoutNodeType.COLLAPSIBLE,
                     label: buildTranslation("more"),
                     description: buildTranslation("moreHint"),
                     initCollapsed: true,
                     fields: [
                       {
-                        type: "group",
+                        type: LayoutNodeType.GROUP,
                         label: buildTranslation("group"),
                         description: buildTranslation("groupHint"),
                         fields: [
                           {
-                            type: "component",
+                            type: LayoutNodeType.COMPONENT,
                             component: "box",
                             fields: ["title"],
                             label: buildTranslation("box"),
@@ -128,7 +130,10 @@ describe("prepareLayoutTexts", () => {
     const sections = [
       {
         label: "Main",
-        fields: [{ type: "tabs" }, { type: "group", label: "Group" }],
+        fields: [
+          { type: LayoutNodeType.TABS },
+          { type: LayoutNodeType.GROUP, label: "Group" },
+        ],
       },
     ] as unknown as LayoutSectionConfig[]
 
@@ -136,8 +141,8 @@ describe("prepareLayoutTexts", () => {
       {
         label: "Main",
         fields: [
-          { type: "tabs", tabs: [] },
-          { type: "group", label: "Group", fields: [] },
+          { type: LayoutNodeType.TABS, tabs: [] },
+          { type: LayoutNodeType.GROUP, label: "Group", fields: [] },
         ],
       },
     ])
@@ -150,7 +155,7 @@ describe("prepareLayoutTexts", () => {
         label: "Main",
         fields: [
           {
-            type: "tabs",
+            type: LayoutNodeType.TABS,
             tabs: [
               { label: "One", fields: ["title"] },
               { label: textOf("two"), fields: ["slug"] },

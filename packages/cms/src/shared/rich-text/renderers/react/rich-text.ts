@@ -38,14 +38,14 @@ export type RichTextProps = RichTextRenderOptions & {
 }
 
 /**
- * Turns a node of the render tree into React: a text as a string, which React escapes, an unknown
+ * Renders a node of the render tree in React: a text as a string, which React escapes, an unknown
  * node as its children, and an element as the host's component for its key or as its tag.
  *
  * @param renderNode - The node.
  * @param components - The host's components, if any.
  * @returns The node in React.
  */
-const buildRenderElement = (
+const renderTreeNode = (
   renderNode: RenderNode,
   components: ReactRichTextComponents | undefined
 ): ReactNode => {
@@ -55,7 +55,7 @@ const buildRenderElement = (
 
   // Children go in as arguments, so React takes them as static and asks for no keys.
   const children = renderNode.children.map((child) =>
-    buildRenderElement(child, components)
+    renderTreeNode(child, components)
   )
 
   if (renderNode.kind === "unknown") {
@@ -89,6 +89,6 @@ export const RichText = ({
     Fragment,
     null,
     ...buildRenderTree(value, { linkPolicy, onUnknownNode }).map((renderNode) =>
-      buildRenderElement(renderNode, components)
+      renderTreeNode(renderNode, components)
     )
   )

@@ -27,7 +27,7 @@ export const useFullScreenEscape = (
      *
      * @param event - The key press.
      */
-    const onKeyDown = (event: KeyboardEvent) => {
+    const handleKeyDown = (event: KeyboardEvent) => {
       if (
         !event.isComposing &&
         isEscapeInside(
@@ -42,8 +42,8 @@ export const useFullScreenEscape = (
       }
     }
 
-    window.addEventListener("keydown", onKeyDown, true)
+    window.addEventListener("keydown", handleKeyDown, true)
 
-    return () => window.removeEventListener("keydown", onKeyDown, true)
+    return () => window.removeEventListener("keydown", handleKeyDown, true)
   }, [isFullScreen, wrapper, close])
 }

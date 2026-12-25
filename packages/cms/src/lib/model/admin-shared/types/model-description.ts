@@ -5,6 +5,8 @@ export type ModelColumn = {
   nullable: boolean
   hasDefault: boolean
   searchable: boolean
+  /** Whether the model marks it `.translatable()`, so Medusa's Translation module may hold its translations. */
+  translatable: boolean
   /** Whether a unique index covers this column alone, from `.unique()` or the model's `indexes`. */
   unique: boolean
   choices?: string[]

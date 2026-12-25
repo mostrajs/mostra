@@ -10,8 +10,9 @@ import {
   listCmsDocumentsStep,
 } from "../steps/list-cms-documents"
 import { listCmsVersionsStep } from "../steps/list-cms-versions"
-import { buildAdminListedDocument } from "../utils/build-admin-document"
+import { buildAdminListedDocument } from "../utils/build-admin-listed-document"
 import { listPublishedDocumentIds } from "../utils/list-published-document-ids"
+import { DocumentStatus } from "../../../lib/collection"
 
 /**
  * Lists one page of a collection's documents for the Admin, with the total count, each marked when a
@@ -20,6 +21,8 @@ import { listPublishedDocumentIds } from "../utils/list-published-document-ids"
  * Only a published document has either, so the versions of the page's published documents alone are read.
  * The published read takes every published version of them and keeps the newest of each, as the
  * module has no read of one version per document.
+ *
+ * It reads only the versions of the base stream, whose `locale` is `null`.
  *
  * Step order:
  *   1. listCmsDocumentsStep - filters by `q` and `status`, orders and pages the documents
@@ -32,42 +35,44 @@ import { listPublishedDocumentIds } from "../utils/list-published-document-ids"
 export const listCmsDocumentsWorkflow = createWorkflow(
   "list-cms-documents",
   (input: ListCmsDocumentsInput) => {
-    const result = listCmsDocumentsStep(input)
-    const publishedIds = transform({ result }, ({ result }) =>
-      listPublishedDocumentIds(result.documents)
+    const page = listCmsDocumentsStep(input)
+    const publishedIds = transform({ page }, ({ page }) =>
+      listPublishedDocumentIds(page.documents)
     )
     const versions = when(
       "list-cms-listed-versions",
       { publishedIds },
       ({ publishedIds }) => publishedIds.length > 0
     ).then(() => {
-      const [latest, published] = parallelize(
+      const [latestPage, publishedPage] = parallelize(
         listCmsVersionsStep({
           collection: input.collection,
           document_id: publishedIds,
+          locale: null,
           latest: true,
         }),
         listCmsVersionsStep({
           collection: input.collection,
           document_id: publishedIds,
-          status: "published",
+          locale: null,
+          status: DocumentStatus.PUBLISHED,
         }).config({ name: "list-cms-published-versions" })
       )
 
-      return { latest, published }
+      return { latestPage, publishedPage }
     })
-    const page = transform({ result, versions }, ({ result, versions }) => {
-      const latestVersions = versions?.latest.versions ?? []
-      const publishedVersions = versions?.published.versions ?? []
+    const documentPage = transform({ page, versions }, ({ page, versions }) => {
+      const latestVersions = versions?.latestPage.versions ?? []
+      const publishedVersions = versions?.publishedPage.versions ?? []
 
       return {
-        ...result,
-        documents: result.documents.map((document) =>
+        ...page,
+        documents: page.documents.map((document) =>
           buildAdminListedDocument(document, latestVersions, publishedVersions)
         ),
       }
     })
 
-    return new WorkflowResponse(page)
+    return new WorkflowResponse(documentPage)
   }
 )

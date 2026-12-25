@@ -1,15 +1,16 @@
-import type { FieldConfig } from "../../config"
+import type { FieldConfig, FieldType } from "../../config"
+
 /** A field's config that takes one of its options: a select or a combobox. */
 export type OptionsFieldConfig = Extract<
   FieldConfig,
-  { type: "select" | "combobox" }
+  { type: FieldType.SELECT | FieldType.COMBOBOX }
 >
 
 /** A `media` field's config. */
-export type MediaFieldConfig = Extract<FieldConfig, { type: "media" }>
+export type MediaFieldConfig = Extract<FieldConfig, { type: FieldType.MEDIA }>
 
 /** A field's config that may hold several values: a media field or a combobox. */
 export type MultipleValuesFieldConfig = Extract<
   FieldConfig,
-  { type: "media" | "combobox" }
+  { type: FieldType.MEDIA | FieldType.COMBOBOX }
 >

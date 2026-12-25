@@ -7,13 +7,13 @@ import {
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import { validateCmsDraftsStep } from "../steps/validate-cms-drafts"
-import { clearCmsCacheStep } from "../steps/clear-cms-cache"
+import { deleteCmsCacheStep } from "../steps/delete-cms-cache"
 import { prepareCmsCacheTagsStep } from "../steps/prepare-cms-cache-tags"
 import { createCmsDocumentContentStep } from "../steps/create-cms-document-content"
 import { deleteCmsDocumentContentStep } from "../steps/delete-cms-document-content"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
+import { findCmsLatestVersionStep } from "../steps/find-cms-latest-version"
 import { listCmsTakenValuesStep } from "../steps/list-cms-taken-values"
-import { listCmsVersionsStep } from "../steps/list-cms-versions"
 import { prepareCmsPublishStep } from "../steps/prepare-cms-publish"
 import { prepareCmsVersionSnapshotStep } from "../steps/prepare-cms-version-snapshot"
 import { updateCmsDocumentContentStep } from "../steps/update-cms-document-content"
@@ -22,16 +22,23 @@ import { validateCmsDocumentStep } from "../steps/validate-cms-document"
 import { validateCmsPublishStep } from "../steps/validate-cms-publish"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
 import { listCmsRelatedDocumentsStep } from "../steps/list-cms-related-documents"
-import {
-  buildAdminDocumentRead,
-  listAdminReadDocuments,
-  completeAdminDocumentRead,
-} from "../utils/build-admin-document"
+import { buildAdminDocumentRead } from "../utils/build-admin-document-read"
+import { listAdminReadDocuments } from "../utils/list-admin-read-documents"
+import { buildAdminReadWithMedia } from "../utils/build-admin-read-with-media"
 import { pickVersionStamp } from "../utils/pick-version-stamp"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
-import { DocumentEvents, buildEditedDocument } from "../../../lib/document"
+import { prepareCmsRemovedRowsStep } from "../steps/prepare-cms-removed-rows"
+import { deleteCmsRowTranslationsWorkflow } from "./delete-cms-row-translations"
+import {
+  buildEditedDocument,
+  DocumentEvents,
+  DocumentUpdateAction,
+  DocumentSchemaMode,
+} from "../../../lib/document"
+import { EMPTY_SNAPSHOT } from "../constants/empty-snapshot"
+import { DocumentStatus } from "../../../lib/collection"
 
-export type PublishCmsDocumentInput = {
+export type PublishCmsDocumentWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The document's id. */
@@ -52,10 +59,13 @@ export type PublishCmsDocumentInput = {
  * The content goes through the current config first. So a draft recorded before a field or an area left the
  * config is published without it. A block whose type its area no longer allows passes only where it is stored.
  *
+ * It reads and records only the versions of the base stream, whose `locale` is `null`. A language's
+ * versions stay as they are.
+ *
  * Step order:
  *   1. validateCmsDraftsStep - refuses a collection without drafts, which has no versions
  *   2. getCmsDocumentStep - reads the stored row, or throws `NOT_FOUND`
- *   3. listCmsVersionsStep - reads the latest version with its snapshot, in one parallelize() with
+ *   3. findCmsLatestVersionStep - reads the latest version with its snapshot, in one parallelize() with
  *      step 2
  *   4. validateCmsBaseVersionStep - refuses a publish from a version that is no longer the latest
  *   5. validateCmsPublishStep - refuses a published document with nothing new to publish
@@ -71,60 +81,63 @@ export type PublishCmsDocumentInput = {
  *   12. createCmsDocumentContentStep - creates the area rows and blocks the draft added
  *   13. updateCmsDocumentContentStep - updates the row and the kept blocks
  *   14. deleteCmsDocumentContentStep - deletes the blocks the draft removed
- *   15. prepareCmsCacheTagsStep -> clearCmsCacheStep, which clears the cached store reads the write
+ *   15. prepareCmsCacheTagsStep -> deleteCmsCacheStep, which clears the cached store reads the write
  *       changes, the collection's lists among them
  *   16. getCmsDocumentStep - reads the published document back
- *   17. createCmsDocumentVersionWorkflow - records it as a published version, a `publish`
- *   18. emitEventStep - `cms.document.updated` with the collection, the id, `publish` and `published`
- *   19. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
+ *   17. prepareCmsRemovedRowsStep - lists the blocks the publish removed
+ *   18. deleteCmsRowTranslationsWorkflow - deletes their translations in every language
+ *   19. createCmsDocumentVersionWorkflow - records it as a published version, a `publish`
+ *   20. emitEventStep - `cms.document.updated` with the collection, the id, `publish` and `published`
+ *   21. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
  *
  * The version is built from the rows as read, so a block added in a draft carries the id the write gave
- * it. On a failure, the write steps undo their calls and the version workflow removes its version.
+ * it. On a failure, the write steps undo their calls, the translations' workflow restores the translations
+ * it deleted, and the version workflow removes its version.
  */
 export const publishCmsDocumentWorkflow = createWorkflow(
   "publish-cms-document",
-  (input: PublishCmsDocumentInput) => {
+  (input: PublishCmsDocumentWorkflowInput) => {
     validateCmsDraftsStep({ collection: input.collection })
 
-    const [stored, latestList] = parallelize(
+    const [stored, latestVersion] = parallelize(
       getCmsDocumentStep({
         collection: input.collection,
         id: input.id,
       }),
-      listCmsVersionsStep({
+      findCmsLatestVersionStep({
         collection: input.collection,
         document_id: input.id,
-        latest: true,
+        locale: null,
         with_snapshot: true,
       })
     )
-    const latest = transform(
-      { latestList },
-      ({ latestList }) => latestList.versions[0]
-    )
 
     // The checks read no snapshot, so they share one copy of the version without it.
-    const latestStamp = transform({ latest }, ({ latest }) =>
-      pickVersionStamp(latest)
+    const latestStamp = transform({ latestVersion }, ({ latestVersion }) =>
+      pickVersionStamp(latestVersion)
     )
 
     validateCmsBaseVersionStep({
-      latest: latestStamp,
+      latest_version: latestStamp,
       base_version: input.base_version,
     })
-    validateCmsPublishStep({ stored, latest: latestStamp })
+    validateCmsPublishStep({ stored, latest_version: latestStamp })
 
     const { snapshot: content } = prepareCmsVersionSnapshotStep({
       collection: input.collection,
-      document: transform({ latest }, ({ latest }) => latest?.snapshot ?? {}),
+      document: transform(
+        { latestVersion },
+        ({ latestVersion }) => latestVersion?.snapshot ?? EMPTY_SNAPSHOT
+      ),
     })
-    const current = transform({ stored, content }, ({ stored, content }) =>
-      buildEditedDocument(stored, content)
+    const editedDocument = transform(
+      { stored, content },
+      ({ stored, content }) => buildEditedDocument(stored, content)
     )
-    const [taken, related] = parallelize(
+    const [takenValues, related] = parallelize(
       listCmsTakenValuesStep({
         collection: input.collection,
-        document: current,
+        document: editedDocument,
         id: input.id,
       }),
       listCmsRelatedDocumentsStep({
@@ -136,9 +149,9 @@ export const publishCmsDocumentWorkflow = createWorkflow(
     validateCmsDocumentStep({
       collection: input.collection,
       document: content,
-      taken,
+      taken_values: takenValues,
       stored,
-      mode: "publish",
+      mode: DocumentSchemaMode.PUBLISH,
       related,
     })
 
@@ -172,22 +185,35 @@ export const publishCmsDocumentWorkflow = createWorkflow(
       collection: input.collection,
       write,
     })
-    clearCmsCacheStep({ tags: cacheTags })
+    deleteCmsCacheStep({ tags: cacheTags })
 
-    const published = getCmsDocumentStep({
+    const publishedRow = getCmsDocumentStep({
       collection: input.collection,
       id: input.id,
     }).config({ name: "get-cms-published-document" })
+
+    const removedRowIds = prepareCmsRemovedRowsStep({
+      collection: input.collection,
+      before: stored,
+      after: publishedRow,
+    })
+
+    deleteCmsRowTranslationsWorkflow.runAsStep({
+      input: transform({ removedRowIds }, ({ removedRowIds }) => ({
+        reference_ids: removedRowIds,
+      })),
+    })
     const version = createCmsDocumentVersionWorkflow.runAsStep({
       input: transform(
-        { input, published, latest, stored },
-        ({ input, published, latest, stored }) => ({
+        { input, publishedRow, latestVersion, stored },
+        ({ input, publishedRow, latestVersion, stored }) => ({
           collection: input.collection,
           document_id: input.id,
-          document: published,
-          previous: latest?.snapshot ?? stored,
-          status: "published" as const,
-          change_type: "publish" as const,
+          locale: null,
+          document: publishedRow,
+          previous: latestVersion?.snapshot ?? stored,
+          status: DocumentStatus.PUBLISHED,
+          change_type: DocumentUpdateAction.PUBLISH as const,
           actor_id: input.actor_id,
         })
       ),
@@ -198,13 +224,15 @@ export const publishCmsDocumentWorkflow = createWorkflow(
       data: {
         collection: input.collection,
         id: input.id,
-        action: "publish",
-        status: "published",
+        action: DocumentUpdateAction.PUBLISH,
+        status: DocumentStatus.PUBLISHED,
       },
     })
 
-    const read = transform({ published, version }, ({ published, version }) =>
-      buildAdminDocumentRead(published, version)
+    const read = transform(
+      { publishedRow, version },
+      ({ publishedRow, version }) =>
+        buildAdminDocumentRead(publishedRow, version)
     )
 
     const readMedia = listCmsDocumentMediaStep({
@@ -213,10 +241,11 @@ export const publishCmsDocumentWorkflow = createWorkflow(
         listAdminReadDocuments(read)
       ),
     }).config({ name: "list-cms-read-media" })
-    const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
-      completeAdminDocumentRead(read, readMedia)
+    const adminDocumentRead = transform(
+      { read, readMedia },
+      ({ read, readMedia }) => buildAdminReadWithMedia(read, readMedia)
     )
 
-    return new WorkflowResponse(answer, { hooks: [validate] })
+    return new WorkflowResponse(adminDocumentRead, { hooks: [validate] })
   }
 )

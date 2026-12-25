@@ -1,6 +1,6 @@
 import { Outlet, type UIMatch, useParams } from "react-router-dom"
 import { RouteBreadcrumb } from "../../../cms/route-breadcrumb"
-import { RoutePage as RouteContent } from "../../../cms/route-page"
+import { RouteContent } from "../../../cms/route-page"
 import { useRoute } from "../../../hooks/use-route"
 import { PageLoader } from "../../../cms/common/page-loader"
 

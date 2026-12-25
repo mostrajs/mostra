@@ -13,7 +13,7 @@ import {
   PASTE_COMMAND,
 } from "lexical"
 import type { ResolvedRichTextFeature } from "../../../../../../../../../../shared/rich-text/types/feature"
-import { listFeatureMarkdown } from "../../../utils/list-feature-markdown"
+import { listFeatureMarkdownTransformers } from "../../../utils/list-feature-markdown-transformers"
 import { MarkdownPasteExtension } from "../markdown-paste-extension"
 
 /**
@@ -36,7 +36,7 @@ const buildEditor = (
       dependencies: [
         ListExtension,
         configExtension(MarkdownPasteExtension, {
-          transformers: listFeatureMarkdown({ features }),
+          transformers: listFeatureMarkdownTransformers({ features }),
         }),
       ],
     })

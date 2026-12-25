@@ -45,7 +45,7 @@ describe("prepareCmsUnpublishStep", () => {
       delete: [],
       update: [
         {
-          key: "TestPost",
+          serviceKey: "TestPost",
           rows: [
             {
               id: "tpost_1",

@@ -1,4 +1,4 @@
-import type { ValidationScopeMode } from "../../../config/admin-shared"
+import { ValidationScopeMode } from "../../../config/admin-shared"
 import type { RegistryLayoutSection } from "../types/layout-section"
 import type { ValidationScope } from "../types/validation-scope"
 import { pushScopeNames } from "./utils/push-scope-names"
@@ -26,17 +26,17 @@ export const listValidationScopes = (
   const scopes: ValidationScope[] = []
 
   for (const { fields, areas = [] } of sections) {
-    const section: ValidationScope = { names: [] }
-    scopes.push(section)
-    pushScopeNames(fields, section, scopes)
-    section.names.push(...areas)
+    const sectionScope: ValidationScope = { names: [] }
+    scopes.push(sectionScope)
+    pushScopeNames(fields, sectionScope, scopes)
+    sectionScope.names.push(...areas)
   }
 
-  if (mode === "document") {
+  if (mode === ValidationScopeMode.DOCUMENT) {
     return [{ names: scopes.flatMap(({ names }) => names) }]
   }
 
-  const parts = scopes
+  const scopesWithoutSlugs = scopes
     .map(({ names, optional }) => ({
       names: names.filter((name) => !slugs.includes(name)),
       optional,
@@ -48,5 +48,5 @@ export const listValidationScopes = (
         : { names }
     )
 
-  return [...parts, ...slugs.map((slug) => ({ names: [slug] }))]
+  return [...scopesWithoutSlugs, ...slugs.map((slug) => ({ names: [slug] }))]
 }

@@ -16,7 +16,7 @@ import { normalizeRuleValue } from "./utils/normalize-rule-value"
  * @param z - The Zod instance of the caller.
  * @param rule - The rule.
  * @param fields - The model's fields.
- * @param values - The model's submitted values.
+ * @param fieldValues - The model's submitted values.
  * @param isSkipped - Tells whether the issues at a field are left out.
  * @returns The values, by field name.
  */
@@ -24,13 +24,13 @@ export const buildRuleValues = (
   z: Zod,
   rule: ModelValidation,
   fields: AnyField[],
-  values: Record<string, unknown>,
+  fieldValues: Record<string, unknown>,
   isSkipped: (name: string) => boolean
 ): Record<string, unknown> =>
   Object.fromEntries(
     fields.map((field) => {
       const { name } = field
-      const value = values[name]
+      const value = fieldValues[name]
 
       if (!isFilled(field, value)) {
         return [name, null]

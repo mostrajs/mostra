@@ -2,14 +2,14 @@ import { ActionMenu, SectionRow } from "@medusajs/dashboard/components"
 import { PencilSquare } from "@medusajs/icons"
 import { Container, Heading, StatusBadge, Text } from "@medusajs/ui"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
-import { DocumentFieldValue } from "../common/document-field-value"
+import { FieldValueView } from "../common/field-value-view"
 import { EMPTY_FIELD_VALUE } from "../common/field/utils/format-field-value"
 import type { SectionCard } from "./types/section-card"
 
 type SingletonSectionCardProps = {
   card: SectionCard
   /** The values shown: the document's, or the defaults of its fields before the first save. */
-  values: Record<string, unknown>
+  shownValues: Record<string, unknown>
   /** Whether the section has all it needs. The card says so when it has not. */
   isComplete: boolean
   /** The Admin path **Edit** opens: the section's drawer or page, or the singleton's page. */
@@ -25,7 +25,7 @@ type SingletonSectionCardProps = {
  */
 export const SingletonSectionCard = ({
   card,
-  values,
+  shownValues,
   isComplete,
   editPath,
 }: SingletonSectionCardProps) => {
@@ -66,12 +66,12 @@ export const SingletonSectionCard = ({
           key={field.name}
           title={field.label}
           value={
-            <DocumentFieldValue field={field} value={values[field.name]} />
+            <FieldValueView field={field} value={shownValues[field.name]} />
           }
         />
       ))}
       {card.areas.map(({ name, label }) => {
-        const count = ((values[name] ?? []) as unknown[]).length
+        const count = ((shownValues[name] ?? []) as unknown[]).length
 
         return (
           <SectionRow

@@ -3,6 +3,7 @@ import {
   type FieldValueFormatters,
   formatFieldValue,
 } from "../format-field-value"
+import { FieldType } from "../../../../../../lib/config/admin-shared/constants/field-type"
 
 const formatters: FieldValueFormatters = {
   date: (value) => `date:${value}`,
@@ -11,29 +12,31 @@ const formatters: FieldValueFormatters = {
 
 describe("formatFieldValue", () => {
   it.each([null, undefined, "", []])("writes %p as a dash", (value) => {
-    expect(formatFieldValue(value, "text", formatters)).toBe(EMPTY_FIELD_VALUE)
+    expect(formatFieldValue(value, FieldType.TEXT, formatters)).toBe(
+      EMPTY_FIELD_VALUE
+    )
   })
 
   it("writes a date through its formatter", () => {
-    expect(formatFieldValue("2026-11-19", "date", formatters)).toBe(
+    expect(formatFieldValue("2026-11-19", FieldType.DATE, formatters)).toBe(
       "date:2026-11-19"
     )
   })
 
   it("writes a boolean through its formatter, false included", () => {
-    expect(formatFieldValue(true, "boolean", formatters)).toBe("Yes")
-    expect(formatFieldValue(false, "boolean", formatters)).toBe("No")
+    expect(formatFieldValue(true, FieldType.BOOLEAN, formatters)).toBe("Yes")
+    expect(formatFieldValue(false, FieldType.BOOLEAN, formatters)).toBe("No")
   })
 
   it("joins a list with commas", () => {
-    expect(formatFieldValue(["vegan", "quick"], "text_list", formatters)).toBe(
-      "vegan, quick"
-    )
+    expect(
+      formatFieldValue(["vegan", "quick"], FieldType.TEXT_LIST, formatters)
+    ).toBe("vegan, quick")
   })
 
   it("writes a number and a text as they are", () => {
-    expect(formatFieldValue(4, "number", formatters)).toBe("4")
-    expect(formatFieldValue("Soup", "text", formatters)).toBe("Soup")
+    expect(formatFieldValue(4, FieldType.NUMBER, formatters)).toBe("4")
+    expect(formatFieldValue("Soup", FieldType.TEXT, formatters)).toBe("Soup")
   })
 
   it("writes rich text as its first line of text, and one without text as a dash", () => {
@@ -48,12 +51,12 @@ describe("formatFieldValue", () => {
     expect(
       formatFieldValue(
         buildDocument("", "Free delivery", "Today"),
-        "richtext",
+        FieldType.RICHTEXT,
         formatters
       )
     ).toBe("Free delivery")
-    expect(formatFieldValue(buildDocument(""), "richtext", formatters)).toBe(
-      EMPTY_FIELD_VALUE
-    )
+    expect(
+      formatFieldValue(buildDocument(""), FieldType.RICHTEXT, formatters)
+    ).toBe(EMPTY_FIELD_VALUE)
   })
 })

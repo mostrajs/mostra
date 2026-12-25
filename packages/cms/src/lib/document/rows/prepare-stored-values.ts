@@ -6,17 +6,17 @@ import { formatStoredRichText } from "./utils/format-stored-rich-text"
  * they are.
  *
  * @param fields - The model's fields.
- * @param values - The submitted values, by field name.
+ * @param fieldValues - The submitted values, by field name.
  * @returns The columns' values.
  */
 export const prepareStoredValues = (
   fields: RegistryField[],
-  values: Record<string, unknown>
+  fieldValues: Record<string, unknown>
 ): Record<string, unknown> => {
   const richTextNames = fields.filter(isRichTextField).map(({ name }) => name)
 
   return Object.fromEntries(
-    Object.entries(values).map(([name, value]) => [
+    Object.entries(fieldValues).map(([name, value]) => [
       name,
       richTextNames.includes(name) ? formatStoredRichText(value) : value,
     ])

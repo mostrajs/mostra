@@ -4,7 +4,7 @@ import {
   describeModel,
   type ModelDescription,
 } from "../../model"
-import { AREA_COLUMN_TYPES } from "../constants/area-columns"
+import { AREA_COLUMN_TYPES } from "../constants/area-column-types"
 import { AREA_PATH } from "../constants/config-path"
 import type { DmlModel } from "../../config"
 import type { RegistryAreaModel } from "../admin-shared/types/area-model"
@@ -22,7 +22,7 @@ import { validateParentColumn } from "./validate-parent-column"
  */
 export const prepareAreaModel = (
   model: DmlModel
-): { description: ModelDescription; area: RegistryAreaModel } => {
+): { description: ModelDescription; areaModel: RegistryAreaModel } => {
   const description = describeModel(model)
 
   validateColumnTypes(description, AREA_COLUMN_TYPES, AREA_PATH)
@@ -35,6 +35,6 @@ export const prepareAreaModel = (
 
   return {
     description,
-    area: { key: description.name, idPrefix: description.idPrefix ?? "" },
+    areaModel: { key: description.name, idPrefix: description.idPrefix ?? "" },
   }
 }

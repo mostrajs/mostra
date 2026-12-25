@@ -87,25 +87,25 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(
     }
 
     const handleRemoveChip = (chip: string) => {
-      onChange?.(chips.filter((v) => v !== chip))
+      onChange?.(chips.filter((heldChip) => heldChip !== chip))
 
       if (!isControlled) {
-        setUncontrolledValue(chips.filter((v) => v !== chip))
+        setUncontrolledValue(chips.filter((heldChip) => heldChip !== chip))
       }
     }
 
-    const handleBlur = (e: FocusEvent<HTMLInputElement>) => {
+    const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
       onBlur?.()
 
-      if (e.target.value) {
-        handleAddChip(e.target.value)
-        e.target.value = ""
+      if (event.target.value) {
+        handleAddChip(event.target.value)
+        event.target.value = ""
       }
     }
 
-    const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === "Enter" || e.key === ",") {
-        e.preventDefault()
+    const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+      if (event.key === "Enter" || event.key === ",") {
+        event.preventDefault()
 
         if (!innerRef.current?.value) {
           return
@@ -116,7 +116,7 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(
         innerRef.current?.focus()
       }
 
-      if (e.key === "Backspace" && innerRef.current?.value === "") {
+      if (event.key === "Backspace" && innerRef.current?.value === "") {
         handleRemoveChip(chips[chips.length - 1])
       }
     }
@@ -143,9 +143,9 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(
         tabIndex={-1}
         onClick={() => innerRef.current?.focus()}
       >
-        {chips.map((v, index) => {
+        {chips.map((chip, index) => {
           return (
-            <AnimatePresence key={`${v}-${index}`}>
+            <AnimatePresence key={`${chip}-${index}`}>
               <Badge
                 size="2xsmall"
                 className={clx("whitespace-nowrap gap-x-0.5 pl-1.5 pr-1.5", {
@@ -157,12 +157,12 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(
                 <motion.div
                   animate={index === duplicateIndex ? shake : undefined}
                 >
-                  {v}
+                  {chip}
                   {showRemove && (
                     <button
                       tabIndex={-1}
                       type="button"
-                      onClick={() => handleRemoveChip(v)}
+                      onClick={() => handleRemoveChip(chip)}
                       className={clx(
                         "text-ui-fg-subtle transition-fg outline-none"
                       )}

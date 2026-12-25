@@ -4,7 +4,7 @@ import type {
   StoreQuery,
   StoreQueryInput,
 } from "../admin-shared/types/store-query"
-import { listRelationFilters } from "./list-relation-filters"
+import { listRelationFilterFields } from "./list-relation-filter-fields"
 import { prepareStoreQuery } from "./prepare-store-query"
 
 /** A collection as `prepareCollection` builds it, before its store routes' query. */
@@ -12,7 +12,7 @@ type DescribedCollection = Omit<PreparedCollection, "storeQuery">
 
 /**
  * Builds a collection's store routes' query through `prepareStoreQuery`, with the filters of its
- * relations from `listRelationFilters`.
+ * relations from `listRelationFilterFields`.
  *
  * @param collection - The collection.
  * @param config - The collection's config, which holds its `store` config.
@@ -27,12 +27,15 @@ const prepareCollectionStoreQuery = (
   collections: Record<string, DescribedCollection>,
   reach: Pick<StoreQueryInput, "blocks" | "maxDepth">
 ): StoreQuery => {
-  const relations = listRelationFilters(collection.relations, collections)
+  const relationFilterFields = listRelationFilterFields(
+    collection.relations,
+    collections
+  )
   const input: StoreQueryInput = {
     fields: collection.fields,
-    columns: collection.storeColumns,
+    storeColumns: collection.storeColumns,
     areas: collection.areas,
-    relations,
+    relationFilterFields,
     ...reach,
   }
 

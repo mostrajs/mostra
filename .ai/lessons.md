@@ -1,6 +1,6 @@
 # Lessons
 
-This catalog indexes 47 focused lessons. Route the task first, then read only
+This catalog indexes 55 focused lessons. Route the task first, then read only
 records whose modules, areas, or topics match the work.
 
 ## How to use this catalog
@@ -34,6 +34,7 @@ durable rule.
 - [A cascading restore brings back rows deleted earlier](lessons/a-cascading-restore-brings-back-rows-deleted-earlier.md) - area:backend; topic:dml,orm,workflows
 - [A generated list method searches with q](lessons/a-generated-list-method-searches-with-q.md) - area:backend; topic:dml,orm
 - [A generated list method puts Query's context into the where](lessons/a-generated-list-method-puts-query-context-into-the-where.md) - area:backend; topic:orm,dml
+- [A translation read drops the fields Medusa's settings hide](lessons/a-translation-read-drops-the-fields-medusa-settings-hide.md) - module:cms; area:backend; topic:workflows,i18n
 - [A unique index violation answers 400, not 422](lessons/a-unique-index-violation-answers-400-not-422.md) - area:backend; topic:orm,validation
 - [A cycle of cascades makes every soft delete throw](lessons/a-cycle-of-cascades-makes-every-soft-delete-throw.md) - area:backend; topic:dml,orm
 - [applyAndAndOrOperators drops strict from the schema it merges](lessons/applyandandoroperators-drops-strict-from-the-schema-it-merges.md) - area:backend; topic:validation,api-routes
@@ -56,6 +57,8 @@ durable rule.
 - [Two conditions on one relation in $and match separate rows](lessons/two-conditions-on-one-relation-in-and-match-separate-rows.md) - module:cms; area:backend; topic:orm
 - [Zod 4 runs an array's max on a text too](lessons/zod-array-max-also-runs-on-a-text.md) - module:cms; area:backend,admin; topic:validation
 - [Zod runs no refine once a field has a wrong type](lessons/zod-runs-no-refine-once-a-field-has-a-wrong-type.md) - module:cms; area:backend; topic:validation
+- [tsc lets a string enum compare with a string it refuses to assign](lessons/tsc-lets-a-string-enum-compare-with-a-string-it-refuses-to-assign.md) - area:backend,admin; topic:typescript
+- [validateAndTransformBody refuses a key its schema does not name](lessons/validateandtransformbody-refuses-a-key-its-schema-does-not-name.md) - module:cms; area:backend; topic:validation,api-routes,middleware
 
 ## tooling
 

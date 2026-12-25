@@ -1,37 +1,47 @@
 import type { Field } from "../../../../../lib/field/admin-shared/types/field"
 import { buildFieldDefaults } from "../../../common/field/utils/build-field-defaults"
 import { isSectionComplete } from "../is-section-complete"
+import { FieldRequired } from "../../../../../shared/field/constants/field-required"
+import { FieldType } from "../../../../../lib/config/admin-shared/constants/field-type"
 
 const title: Field = {
   name: "title",
   label: "Title",
-  kind: "text",
+  kind: FieldType.TEXT,
   searchable: false,
+  translatable: false,
   nullable: true,
-  required: "always",
+  multiline: false,
+  required: FieldRequired.ALWAYS,
 }
 const note: Field = {
   name: "note",
   label: "Note",
-  kind: "text",
+  kind: FieldType.TEXT,
   searchable: false,
+  translatable: false,
   nullable: true,
+  multiline: false,
 }
 const days: Field = {
   name: "days",
   label: "Days",
-  kind: "number",
+  kind: FieldType.NUMBER,
   searchable: false,
+  translatable: false,
   nullable: true,
-  required: "always",
+  multiline: false,
+  required: FieldRequired.ALWAYS,
 }
 const featured: Field = {
   name: "featured",
   label: "Featured",
-  kind: "boolean",
+  kind: FieldType.BOOLEAN,
   searchable: false,
+  translatable: false,
   nullable: true,
-  required: "always",
+  multiline: false,
+  required: FieldRequired.ALWAYS,
 }
 const columns = { name: "columns", label: "Columns", blocks: ["card"] }
 

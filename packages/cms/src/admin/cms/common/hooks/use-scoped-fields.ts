@@ -3,6 +3,7 @@ import { findOptionalScope } from "../../../../lib/document/admin-shared"
 import type { Field } from "../../../../lib/field/admin-shared"
 import { useDocumentForm } from "../document-form-provider"
 import { describeScope } from "../layout/utils/describe-scope"
+import { FieldRequired } from "../../../../shared/field/constants/field-required"
 
 /**
  * Gives a document's fields with `required` as it is now, which their labels show. A field every save
@@ -15,19 +16,19 @@ import { describeScope } from "../layout/utils/describe-scope"
 export const useScopedFields = (fields: Field[]): Field[] => {
   const { form, collection, optionalScopes } = useDocumentForm()
   const scopes = fields.map(({ name, required }) =>
-    required === "always"
+    required === FieldRequired.ALWAYS
       ? findOptionalScope(optionalScopes, [name])
       : undefined
   )
   const isScoped = scopes.some(Boolean)
-  const required = useWatch({
+  const requiredByField = useWatch({
     control: form.control,
     name: "document",
     disabled: !isScoped,
-    compute: (values) =>
+    compute: (formValues) =>
       scopes.map((scope, index) =>
         scope
-          ? describeScope(collection, scope, values).required
+          ? describeScope(collection, scope, formValues).required
           : fields[index].required
       ),
   })
@@ -37,8 +38,8 @@ export const useScopedFields = (fields: Field[]): Field[] => {
   }
 
   return fields.map((field, index) =>
-    field.required === required[index]
+    field.required === requiredByField[index]
       ? field
-      : { ...field, required: required[index] }
+      : { ...field, required: requiredByField[index] }
   )
 }

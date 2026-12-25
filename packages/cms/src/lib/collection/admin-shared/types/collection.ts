@@ -29,10 +29,10 @@ export type ClientCollection<TText = string> = Pick<
   | "labels"
   | "drafts"
   | "singleton"
-  | "store"
+  | "inStore"
   | "admin"
   | "columns"
-  | "unique"
+  | "uniqueColumns"
   | "fields"
   | "areas"
   | "validationScopes"
@@ -54,7 +54,7 @@ type RegistryCollectionPlace<TText = ClientText> = {
 export type CollectionRelation = {
   type: RelationType
   /** The slug of the collection it points at. */
-  target: string
+  collection: string
 }
 
 /** A collection the plugin writes through its module's service, placed in the Admin's routes. */
@@ -77,7 +77,8 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
   drafts: boolean
   /** Whether the collection holds at most one document, which cannot be deleted. */
   singleton: boolean
-  store: boolean
+  /** Whether the store API serves the documents: true unless the config sets `store: false`. */
+  inStore: boolean
   admin: {
     useAsTitle?: string
     /** The documents table, the default filled in; none for a singleton. */
@@ -94,7 +95,7 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
   /** The model's scalar columns, system and CMS ones included: what a list shows and orders by. */
   columns: string[]
   /** The columns a unique index covers alone, which a write must keep free among live documents. */
-  unique: string[]
+  uniqueColumns: string[]
   areas: RegistryArea<TText>[]
   /** What the config's `validationScope` says a save checks together, the default filled in. */
   validationScopeMode: ValidationScopeMode
@@ -112,14 +113,14 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
   idsKeyRelations: Record<string, string>
   /**
    * Each relation of the model to a registered collection, by its name, from `buildCollectionRelations`:
-   * `{ tags: { type: "manyToMany", target: "tag" } }`. A relation to a block, an area or a model no
+   * `{ tags: { type: "manyToMany", collection: "tag" } }`. A relation to a block, an area or a model no
    * collection registers is left out.
    */
   relations: Record<string, CollectionRelation>
   /** How the documents reach their areas; only for a collection with areas. */
   areaLink?: RegistryAreaLink
   /**
-   * The document's columns the store answers, from `listStoreColumns`: by default, and when `fields` names
+   * The document's columns the store answers, from `buildStoreColumns`: by default, and when `fields` names
    * them. What `storeQuery` allows and what a store read selects start from them.
    */
   storeColumns: StoreColumns

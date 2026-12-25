@@ -1,4 +1,5 @@
 import type { DocumentRow } from "./document"
+import type { DocumentTranslations } from "../../../lib/document/admin-shared"
 import type { CmsVersionRecord } from "./version-record"
 /** A document's row as the Admin reads it, with whether a draft waits to be published. */
 export type AdminDocument = DocumentRow & {
@@ -31,4 +32,16 @@ export type AdminLatestVersion = Pick<
 export type AdminDocumentRead = {
   document: AdminDocument
   latest_version: AdminLatestVersion | null
+}
+
+/** What the Admin reads of one language of a document. */
+export type AdminDocumentLocale = {
+  /** The language, as Medusa spells it. */
+  locale: string
+  /** The language's latest draft, or its live translations when it has none, keyed by row id. */
+  translations: DocumentTranslations
+  /** The language's latest version, `null` for a language with no version. */
+  latest_version: AdminLatestVersion | null
+  /** Whether the store answers a translation of the document in the language. */
+  published: boolean
 }

@@ -1,10 +1,11 @@
 import type { z } from "@medusajs/framework/zod"
-import type { MediaStore } from "../../../media-provider/admin-shared"
+import type { MediaReference } from "../../../media-provider/admin-shared"
 import type { LinkPolicy } from "../../../../shared/sanitize/types/link-policy"
 import type {
   ResolvedRichTextFeature,
   RichTextFeature,
 } from "../../../../shared/rich-text/types/feature"
+import type { FieldType } from "../constants/field-type"
 import type { ConfigValue } from "./config-value"
 import type { ConfigText } from "./text"
 
@@ -86,17 +87,19 @@ type WithDefaultValue<TValue> = {
 }
 
 /** A number, on a number column. */
-type NumberField = FieldBase & WithDefaultValue<number> & { type: "number" }
+type NumberField = FieldBase &
+  WithDefaultValue<number> & { type: FieldType.NUMBER }
 
 /** A switch, on a boolean column. */
-type BooleanField = FieldBase & WithDefaultValue<boolean> & { type: "boolean" }
+type BooleanField = FieldBase &
+  WithDefaultValue<boolean> & { type: FieldType.BOOLEAN }
 
 /** A date and time, on such a column. Its default is an ISO text with an offset. */
-type DateField = FieldBase & WithDefaultValue<string> & { type: "date" }
+type DateField = FieldBase & WithDefaultValue<string> & { type: FieldType.DATE }
 
 /** A list of texts, on an array column. */
 type TextListField = FieldBase &
-  WithDefaultValue<string[]> & { type: "text_list" }
+  WithDefaultValue<string[]> & { type: FieldType.TEXT_LIST }
 
 /** The editor's hints of a text field. */
 export type TextFieldAdminConfig = FieldAdminConfig & {
@@ -116,7 +119,7 @@ export type TextFieldAdminConfig = FieldAdminConfig & {
 /** A field of free text on a text column: `text` in one line, `textarea` in several. */
 type TextField = FieldBase &
   WithDefaultValue<string> & {
-    type: "text" | "textarea"
+    type: FieldType.TEXT | FieldType.TEXTAREA
     admin?: TextFieldAdminConfig
   }
 
@@ -151,7 +154,7 @@ export type OptionsFieldAdminConfig = FieldAdminConfig & {
 /** A field that takes one of the few options its config lists, picked from a dropdown. */
 type SelectField = FieldBase &
   WithDefaultValue<string> & {
-    type: "select"
+    type: FieldType.SELECT
     options: FieldOption[]
     admin?: OptionsFieldAdminConfig
   }
@@ -162,7 +165,7 @@ type SelectField = FieldBase &
  * on an array column with `multiple`.
  */
 type ComboboxFieldBase = FieldBase & {
-  type: "combobox"
+  type: FieldType.COMBOBOX
   options: FieldOption[] | OptionsHookSource
   admin?: OptionsFieldAdminConfig
   /** With `multiple`, the most values the field holds; the Admin offers no more once it holds them. */
@@ -194,10 +197,10 @@ export type SlugFieldAdminConfig = FieldAdminConfig & {
 
 /**
  * A slug, which a save checks apart from the fields around it. It can be in a section of its own in the
- * form's side column, with `position: "side"`.
+ * form's side column, with `position: ColumnPosition.SIDE`.
  */
 type SlugField = FieldBase & {
-  type: "slug"
+  type: FieldType.SLUG
   /** The text column the slug is built from. */
   from: string
   /**
@@ -225,9 +228,9 @@ export type MediaFieldAdminConfig = FieldAdminConfig & {
  * `multiple`. A read returns each record in place of its value.
  */
 type MediaField = FieldBase & {
-  type: "media"
+  type: FieldType.MEDIA
   /** What the column holds for a record: its id or its URL. The provider must be able to read it back. */
-  stores: MediaStore
+  stores: MediaReference
   /** Several files, on an array column, in the array's order. */
   multiple?: boolean
   /** With `multiple`, the most files the field holds. */
@@ -241,7 +244,7 @@ type MediaField = FieldBase & {
  */
 type UrlField = FieldBase &
   WithDefaultValue<string> & {
-    type: "url"
+    type: FieldType.URL
     /** The links this field takes, each key replacing the config's `linkPolicy`. */
     linkPolicy?: Partial<LinkPolicy>
   }
@@ -253,7 +256,7 @@ type UrlField = FieldBase &
  * not the config's, which is the `url` fields'.
  */
 type RichTextField = FieldBase & {
-  type: "richtext"
+  type: FieldType.RICHTEXT
   /**
    * The features the field offers and a save accepts, written with the plugin's factories. A list replaces
    * the config's. A function runs once, when the CMS is first used. It gets `defaultFeatures`, the built-in
@@ -276,7 +279,7 @@ type RichTextField = FieldBase & {
  * of `relationTo`, a draft included.
  */
 type RelationshipField = FieldBase & {
-  type: "relationship"
+  type: FieldType.RELATIONSHIP
   /** The slug of the collection the relation's model is registered under. */
   relationTo: string
   /**

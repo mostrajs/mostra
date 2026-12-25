@@ -3,6 +3,7 @@ import type { Field } from "../../../../../../lib/field/admin-shared/types/field
 import { prepareRegistry } from "../../../../../../lib/registry/definition/prepare-registry"
 import { buildFieldDefaults } from "../build-field-defaults"
 import { buildMediaFile } from "../../../../../../lib/__tests__/utils/build-media-file"
+import { FieldType } from "../../../../../../lib/config/admin-shared/constants/field-type"
 
 const registry = prepareRegistry(buildTestConfig())
 const mediaFields = registry.collections.post.fields.filter(
@@ -10,26 +11,37 @@ const mediaFields = registry.collections.post.fields.filter(
 )
 
 describe("buildFieldDefaults, on a field with a default", () => {
-  const base = { label: "Field", searchable: false, nullable: true }
+  const base = {
+    label: "Field",
+    searchable: false,
+    translatable: false,
+    nullable: true,
+    multiline: false,
+  }
   const fields: Field[] = [
-    { ...base, name: "title", kind: "text", defaultValue: "Our shop" },
-    { ...base, name: "days", kind: "number", defaultValue: 0 },
-    { ...base, name: "visible", kind: "boolean", defaultValue: true },
+    { ...base, name: "title", kind: FieldType.TEXT, defaultValue: "Our shop" },
+    { ...base, name: "days", kind: FieldType.NUMBER, defaultValue: 0 },
+    { ...base, name: "visible", kind: FieldType.BOOLEAN, defaultValue: true },
     {
       ...base,
       name: "opens_at",
-      kind: "date",
+      kind: FieldType.DATE,
       defaultValue: "2026-01-31T10:00:00Z",
     },
-    { ...base, name: "keywords", kind: "text_list", defaultValue: ["New"] },
+    {
+      ...base,
+      name: "keywords",
+      kind: FieldType.TEXT_LIST,
+      defaultValue: ["New"],
+    },
     {
       ...base,
       name: "sizes",
-      kind: "combobox",
+      kind: FieldType.COMBOBOX,
       multiple: true,
       defaultValue: ["s", "m"],
     },
-    { ...base, name: "note", kind: "text" },
+    { ...base, name: "note", kind: FieldType.TEXT },
   ]
 
   it("starts a new document or block with the defaults, in the shape each input takes", () => {
@@ -86,10 +98,12 @@ describe("buildFieldDefaults, on a number", () => {
   const numberFields = [
     {
       name: "reading_time",
-      kind: "number" as const,
+      kind: FieldType.NUMBER as const,
       label: "Reading time",
       searchable: false,
+      translatable: false,
       nullable: true,
+      multiline: false,
     },
   ]
 
@@ -104,7 +118,7 @@ describe("buildFieldDefaults, on a number", () => {
 describe("buildFieldDefaults, on a combobox", () => {
   const config = buildTestConfig()
   config.collections[0].fields!.cover = {
-    type: "combobox",
+    type: FieldType.COMBOBOX,
     label: "Cover",
     options: { hook: "covers" },
   }

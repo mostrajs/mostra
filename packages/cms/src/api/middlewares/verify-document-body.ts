@@ -4,9 +4,14 @@ import type {
   MedusaResponse,
 } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
-import { formatDocumentErrors, findDocumentErrors } from "../../lib/document"
+import {
+  DocumentSchemaMode,
+  formatDocumentErrors,
+  findDocumentErrors,
+} from "../../lib/document"
 import { CMS_MODULE } from "../../modules/cms"
 import type CmsModuleService from "../../modules/cms/service"
+import { isTranslationBody } from "./utils/is-translation-body"
 
 /**
  * Lets a document body through only when it fits its collection's shape, its areas included.
@@ -20,8 +25,9 @@ import type CmsModuleService from "../../modules/cms/service"
  * then. The workflow checks the rest of each validation scope the body touches. An empty field of an optional
  * scope passes while the body holds no other value of it, as the stored ones are not read yet. A field whose
  * column is not nullable does not pass. On a route with `:id`, `mostra_base_version`, the version the
- * editor's form showed, travels beside the columns as a whole number or `null`. Runs after
- * `ensureCollection`, so the collection is known.
+ * editor's form showed, travels beside the columns as a whole number or `null`. A body with
+ * `mostra_locale` on a route with `:id` saves a language, so `verifyTranslationBody` checks it and this
+ * middleware lets it through. Runs after `ensureCollection`, so the collection is known.
  *
  * @param req - The request, whose body is checked against the `:collection` param.
  * @param _res - The response; the error handler writes it.
@@ -32,9 +38,14 @@ export const verifyDocumentBody = async (
   _res: MedusaResponse,
   next: MedusaNextFunction
 ) => {
+  if (isTranslationBody(req)) {
+    next()
+    return
+  }
+
   try {
-    const cms = req.scope.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(
+    const cmsService = req.scope.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
       req.params.collection
     )
     const { mostra_base_version: baseVersion, ...document } = (req.body ??
@@ -58,7 +69,9 @@ export const verifyDocumentBody = async (
       collection,
       req.params.id ? document : req.body,
       {
-        mode: collection.drafts ? "shape" : "publish",
+        mode: collection.drafts
+          ? DocumentSchemaMode.SHAPE
+          : DocumentSchemaMode.PUBLISH,
         beforeFill: true,
         partial,
         scopes: partial ? collection.validationScopes : undefined,

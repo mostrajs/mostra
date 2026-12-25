@@ -29,7 +29,7 @@ export const DocumentComponentNode = ({
   return (
     <ComponentNode
       form={form}
-      name="document"
+      basePath="document"
       node={node}
       fields={fields.map(({ key }, index) => ({
         key,

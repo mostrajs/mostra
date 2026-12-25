@@ -8,28 +8,32 @@ import { prepareRouteEntries } from "./prepare-route-entries"
  * Lists the routes of the tree, each with its label, its collections resolved, its parent's slug and
  * its children's slugs.
  *
- * @param placed - The routes, in the tree's order.
+ * @param placedRoutes - The routes, in the tree's order.
  * @param context - The collections, their configs and the namespace.
  * @returns The routes, in the same order.
  * @throws At the first route whose label or entries do not fit.
  */
 export const listRegistryRoutes = (
-  placed: PlacedRoute[],
+  placedRoutes: PlacedRoute[],
   context: EntryTableContext
 ): RegistryRoute[] =>
-  placed.map((entry) => ({
-    slug: entry.route.slug,
-    label: prepareRouteLabel(entry, context.collections, context.translationNs),
-    ...(entry.route.description !== undefined && {
+  placedRoutes.map((placedRoute) => ({
+    slug: placedRoute.route.slug,
+    label: prepareRouteLabel(
+      placedRoute,
+      context.collections,
+      context.translationNs
+    ),
+    ...(placedRoute.route.description !== undefined && {
       description: prepareConfigText(
-        entry.route.description,
+        placedRoute.route.description,
         context.translationNs,
-        `admin "routes" route "${entry.route.slug}" description`
+        `admin "routes" route "${placedRoute.route.slug}" description`
       ),
     }),
-    collections: prepareRouteEntries(entry, context),
-    parent: entry.parent,
-    children: placed
-      .filter((child) => child.parent === entry.route.slug)
+    collections: prepareRouteEntries(placedRoute, context),
+    parent: placedRoute.parent,
+    children: placedRoutes
+      .filter((child) => child.parent === placedRoute.route.slug)
       .map((child) => child.route.slug),
   }))

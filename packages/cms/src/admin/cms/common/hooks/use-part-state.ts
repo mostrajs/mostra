@@ -24,6 +24,7 @@ export const usePartState: LayoutPartStateHook = (part) => {
     control: form.control,
     name: "document",
     disabled: !scope,
-    compute: (values) => scope && describeScope(collection, scope, values),
+    compute: (formValues) =>
+      scope && describeScope(collection, scope, formValues),
   })
 }

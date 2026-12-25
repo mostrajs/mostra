@@ -6,12 +6,12 @@ import { LayoutErrorBadge } from "../layout-error-badge"
 import { LayoutPartMark } from "../layout-part-mark"
 import type { LayoutTabConfig } from "../types/layout-config"
 import type { LayoutPartStateHook } from "../types/layout-part"
-import { collectLayoutNames } from "../utils/collect-layout-names"
+import { listLayoutNames } from "../utils/list-layout-names"
 
 type LayoutTabTriggerProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>
   /** The form path the tab's items sit under. */
-  name: string
+  basePath: string
   /** The tab's value among its tabs. */
   value: string
   tab: LayoutTabConfig
@@ -28,13 +28,13 @@ type LayoutTabTriggerProps<TValues extends FieldValues> = {
  */
 export const LayoutTabTrigger = <TValues extends FieldValues>({
   form,
-  name,
+  basePath,
   value,
   tab,
   usePartState,
 }: LayoutTabTriggerProps<TValues>) => {
-  const names = useMemo(() => collectLayoutNames(tab.fields), [tab])
-  const errorCount = useLayoutErrorCount(form, name, names)
+  const itemNames = useMemo(() => listLayoutNames(tab.fields), [tab])
+  const errorCount = useLayoutErrorCount(form, basePath, itemNames)
 
   return (
     <Tabs.Trigger value={value}>

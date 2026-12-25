@@ -13,17 +13,17 @@ import type {
  * Picks the values of the fields a config lists, of those the form holds.
  *
  * @param fields - The fields the config lists.
- * @param values - The values the form holds.
+ * @param documentValues - The values the form holds.
  * @returns The values, by field name.
  */
-const pickFields = (
+const pickFieldValues = (
   fields: { name: string }[],
-  values: Record<string, unknown>
+  documentValues: Record<string, unknown>
 ): Record<string, unknown> =>
   Object.fromEntries(
     fields
-      .filter(({ name }) => name in values)
-      .map(({ name }) => [name, values[name]])
+      .filter(({ name }) => name in documentValues)
+      .map(({ name }) => [name, documentValues[name]])
   )
 
 /**
@@ -39,7 +39,7 @@ const buildBlockValue = (
   { type }: BlockPlace<ClientBlock>
 ): Record<string, unknown> => ({
   type: block.mostra_block_type,
-  fields: type ? pickFields(type.fields, block) : {},
+  fields: type ? pickFieldValues(type.fields, block) : {},
   areas: Object.fromEntries(
     (type?.areas ?? []).map(({ name }) => [
       name,
@@ -64,15 +64,21 @@ export const buildDocumentValue = (
   document: Record<string, unknown>,
   storedValues: Record<string, unknown> = {}
 ): DocumentValue => {
-  const values = { ...storedValues, ...document }
-  const blocks = mapDocumentBlocks(collection, values, buildBlockValue)
+  const documentValues = { ...storedValues, ...document }
+  const mappedDocument = mapDocumentBlocks(
+    collection,
+    documentValues,
+    buildBlockValue
+  )
 
   return {
-    fields: pickFields(collection.fields, values),
+    fields: pickFieldValues(collection.fields, documentValues),
     areas: Object.fromEntries(
       collection.areas.map(({ name }) => [
         name,
-        (Array.isArray(blocks[name]) ? blocks[name] : []) as BlockValue[],
+        (Array.isArray(mappedDocument[name])
+          ? mappedDocument[name]
+          : []) as BlockValue[],
       ])
     ),
   }

@@ -1,6 +1,6 @@
 import {
-  CONTROL_CHARACTERS,
-  CONTROL_CHARACTERS_BUT_LINE_BREAKS,
+  CONTROL_CHARACTERS_PATTERN,
+  CONTROL_CHARACTERS_BUT_LINE_BREAKS_PATTERN,
 } from "./constants/control-characters"
 /**
  * Tells whether a text holds a control character: `U+0000` to `U+001F` or `U+007F`. PostgreSQL refuses
@@ -15,6 +15,7 @@ export const hasControlCharacters = (
   text: string,
   { multiline }: { multiline: boolean }
 ): boolean =>
-  (multiline ? CONTROL_CHARACTERS_BUT_LINE_BREAKS : CONTROL_CHARACTERS).test(
-    text
-  )
+  (multiline
+    ? CONTROL_CHARACTERS_BUT_LINE_BREAKS_PATTERN
+    : CONTROL_CHARACTERS_PATTERN
+  ).test(text)

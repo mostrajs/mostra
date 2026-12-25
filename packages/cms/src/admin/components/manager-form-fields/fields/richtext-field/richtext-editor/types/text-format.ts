@@ -4,7 +4,7 @@ import type { RichTextTextFormatByKey } from "../../../../../../../shared/rich-t
 export type TextFormatKey = keyof RichTextTextFormatByKey
 
 /** A text format the toolbar toggles, and how its button shows it. */
-export type TextFormat = {
+export type TextFormatButtonSpec = {
   /** The feature that adds it. */
   key: TextFormatKey
   /** The translation key of the button's label. */

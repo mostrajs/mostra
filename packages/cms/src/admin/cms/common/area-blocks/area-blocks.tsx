@@ -68,7 +68,7 @@ export const AreaBlocks = ({
    * @param slug - The type's slug.
    * @returns Its label, or the slug for a type the config no longer has.
    */
-  const labelOf = useCallback(
+  const formatBlockTypeLabel = useCallback(
     (slug: string) => findBlock(slug)?.labels.singular ?? slug,
     [findBlock]
   )
@@ -79,7 +79,7 @@ export const AreaBlocks = ({
    * @param type - The block's type.
    * @returns The values.
    */
-  const newItem = useCallback(
+  const buildNewBlockValues = useCallback(
     ({ slug }: BlocksFieldType) => {
       const block = findBlock(slug)
 
@@ -118,8 +118,8 @@ export const AreaBlocks = ({
       name={name}
       label={showLabel ? area.label : undefined}
       types={types}
-      labelOf={labelOf}
-      newItem={newItem}
+      formatMissingLabel={formatBlockTypeLabel}
+      buildNewItem={buildNewBlockValues}
       renderBlock={renderBlock}
     />
   )

@@ -1,9 +1,14 @@
 import { generateEntityId } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { prepareDocumentWrite, type DocumentWrite } from "../../../lib/document"
+import {
+  isPublishedRow,
+  prepareDocumentWrite,
+  type DocumentWrite,
+} from "../../../lib/document"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
 import type { PreparedDocument } from "../types/prepared-document"
+import { DocumentStatus } from "../../../lib/collection"
 
 export type PrepareCmsWriteInput = {
   /** The collection's slug. */
@@ -32,30 +37,35 @@ export type PrepareCmsWriteInput = {
 export const prepareCmsWriteStep = createStep(
   "prepare-cms-write",
   async (input: PrepareCmsWriteInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const { registry, collection } = await cms.getCollection(input.collection)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const { registry, collection } = await cmsService.getCollection(
+      input.collection
+    )
     const documentId = input.stored
       ? (input.stored.id as string)
       : generateEntityId(undefined, collection.idPrefix)
-    const publishes =
-      !collection.drafts && input.stored?.mostra_status !== "published"
+    const publishes = !collection.drafts && !isPublishedRow(input.stored)
     const now = new Date()
-    const values = { ...input.document.values }
+    const { field_values, ...submission } = input.document
+    const fieldValues = { ...field_values }
 
     if (input.stored) {
-      values.updated_at = now
+      fieldValues.updated_at = now
     }
 
     if (publishes) {
-      values.mostra_status = "published"
-      values.mostra_published_at = now
+      fieldValues.mostra_status = DocumentStatus.PUBLISHED
+      fieldValues.mostra_published_at = now
     }
 
-    return new StepResponse<DocumentWrite>(
-      prepareDocumentWrite(registry, collection, documentId, input.stored, {
-        ...input.document,
-        values,
-      })
+    const write = prepareDocumentWrite(
+      registry,
+      collection,
+      documentId,
+      input.stored,
+      { ...submission, ownValues: fieldValues }
     )
+
+    return new StepResponse<DocumentWrite>(write)
   }
 )

@@ -52,7 +52,7 @@ the rest of its tables. The text here keeps the names it was built with.
   its JSDoc says "a field in none of them shows before them".
 - `src/lib/block/prepare-block.ts` - prepares a block's repeaters through `prepareAreas`, the function a
   collection's areas go through, with the kind `"repeater"` for its messages.
-- `src/lib/block/validate-block-section-keys.ts` - `validateBlockSectionKeys` refuses `position` and `areas`
+- `src/lib/block/validate-block-section-options.ts` - `validateBlockSectionOptions` refuses `position` and `areas`
   on a block's section ("a card has no columns and lays no areas out"). In
   `src/lib/block/prepare-block-sections.ts`, `validateFieldSections` runs with no area names.
 - `src/lib/area/definition/prepare-areas.ts` - one checker for "a collection's areas or a block's
@@ -144,7 +144,7 @@ its test.
 `LayoutBlockSectionConfig` becomes `LayoutSectionConfig` without `position` and `key`: a block's section
 is never a structure entry, so it needs no key ([sub-admin-building-blocks](./ended/2026-11-22-sub-admin-building-blocks.md)
 gives one to a collection's section; if this phase lands first, the `key` is left out where that
-sub-spec adds it). `validateBlockSectionKeys` refuses `position` and `key` and no longer `areas`. `prepareBlockSections` hands the block's area names to `validateFieldSections`, which
+sub-spec adds it). `validateBlockSectionOptions` refuses `position` and `key` and no longer `areas`. `prepareBlockSections` hands the block's area names to `validateFieldSections`, which
 already checks a collection's sections against its areas: each named area exists and sits in one
 section.
 

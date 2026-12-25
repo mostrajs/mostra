@@ -4,7 +4,7 @@ import type {
   DocumentAreas,
   DocumentBlock,
 } from "../types/document-areas"
-import type { RegistryArea } from "../../area"
+import { isAllowedInArea, type RegistryArea } from "../../area"
 import { listAreaRowBlocks } from "./utils/list-area-row-blocks"
 import { findAreaRow } from "../utils/find-area-row"
 
@@ -64,12 +64,12 @@ export const buildAreaBlocks = (
 
   return listAreaRowBlocks(registry, row).map((block) => {
     const blockAreas = buildBlockAreas(registry, rows, block, level + 1)
-    const built: DocumentBlock = { ...block, ...blockAreas }
+    const blockWithAreas: DocumentBlock = { ...block, ...blockAreas }
 
-    if (!area.blocks.includes(block.mostra_block_type)) {
-      built.mostra_allowed = false
+    if (!isAllowedInArea(area, block.mostra_block_type)) {
+      blockWithAreas.mostra_allowed = false
     }
 
-    return built
+    return blockWithAreas
   })
 }

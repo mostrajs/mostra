@@ -11,8 +11,8 @@ import { useMemo, useState } from "react"
 import { useManagerFormFieldsTranslation } from "../../manager-form-fields/hooks/use-manager-form-fields-translation"
 import { useMediaSource } from "../media-fields-provider"
 import { MediaThumbnail } from "../media-thumbnail"
-import { mediaName } from "../utils/media-name"
-import { mimeTypeLabel } from "../utils/mime-type-label"
+import { formatMediaName } from "../utils/format-media-name"
+import { formatMimeTypeLabel } from "../utils/format-mime-type-label"
 import type { MediaRecord } from "../types/media-record"
 
 const columnHelper = createDataTableColumnHelper<MediaRecord>()
@@ -64,7 +64,7 @@ export const MediaSelectTable = ({
         header: t("media.columns.name"),
         cell: ({ row }) => (
           <Text size="small" leading="compact" className="truncate">
-            {mediaName(row.original)}
+            {formatMediaName(row.original)}
           </Text>
         ),
       }),
@@ -72,7 +72,9 @@ export const MediaSelectTable = ({
         id: "type",
         header: t("media.columns.type"),
         cell: ({ row }) =>
-          row.original.mime_type ? mimeTypeLabel(row.original.mime_type) : "-",
+          row.original.mime_type
+            ? formatMimeTypeLabel(row.original.mime_type)
+            : "-",
       }),
     ],
     [t]
@@ -82,10 +84,14 @@ export const MediaSelectTable = ({
    * Keeps one row selected: the one the editor just ticked. The row itself is handed on, so the caller
    * can confirm it after the table has paged away from it.
    *
-   * @param next - The selection the table proposes.
+   * @param proposedSelection - The selection the table proposes.
    */
-  const handleSelectionChange = (next: DataTableRowSelectionState) => {
-    const addedId = Object.keys(next).find((id) => next[id] && !selection[id])
+  const handleSelectionChange = (
+    proposedSelection: DataTableRowSelectionState
+  ) => {
+    const addedId = Object.keys(proposedSelection).find(
+      (id) => proposedSelection[id] && !selection[id]
+    )
 
     setSelection(addedId ? { [addedId]: true } : {})
     onSelectionChange(
@@ -98,10 +104,10 @@ export const MediaSelectTable = ({
   /**
    * Starts again from the first page whenever the search changes.
    *
-   * @param next - The new search text.
+   * @param searchText - The new search text.
    */
-  const handleSearchChange = (next: string) => {
-    onSearchValueChange(next)
+  const handleSearchChange = (searchText: string) => {
+    onSearchValueChange(searchText)
     setPagination((current) => ({ ...current, pageIndex: 0 }))
   }
 

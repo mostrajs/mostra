@@ -1,7 +1,7 @@
 import type { LayoutComponentConfig } from "../types/layout-config"
 
-/** An item a component node hands its component, and the key the component reads it under. */
-export type ComponentItem = {
+/** The name of an item a component node hands its component, and the key the component reads it under. */
+export type ComponentItemName = {
   key: string
   name: string
 }
@@ -15,7 +15,7 @@ export type ComponentItem = {
  */
 export const listComponentItems = (
   node: Pick<LayoutComponentConfig, "fields">
-): ComponentItem[] =>
+): ComponentItemName[] =>
   Array.isArray(node.fields)
     ? node.fields.map((name) => ({ key: name, name }))
     : Object.entries(node.fields).map(([key, name]) => ({ key, name }))

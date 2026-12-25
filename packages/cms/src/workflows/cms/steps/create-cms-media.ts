@@ -25,9 +25,8 @@ export type CreateCmsMediaInput = {
 export const createCmsMediaStep = createStep(
   "create-cms-media",
   async (input: CreateCmsMediaInput, { container }) => {
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const provider = await cms.buildMediaProvider(container)
-    const content = Buffer.from(input.content, "base64")
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const provider = await cmsService.buildMediaProvider(container)
     const { mimeTypes } = provider
 
     if (mimeTypes && !matchesMimeType(input.mimeType, mimeTypes)) {
@@ -36,6 +35,8 @@ export const createCmsMediaStep = createStep(
         `The file type "${input.mimeType}" is not allowed`
       )
     }
+
+    const content = Buffer.from(input.content, "base64")
 
     if (content.length > provider.maxFileSize) {
       throw new MedusaError(
@@ -57,8 +58,8 @@ export const createCmsMediaStep = createStep(
       return
     }
 
-    const cms = container.resolve<CmsModuleService>(CMS_MODULE)
-    const provider = await cms.buildMediaProvider(container)
+    const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
+    const provider = await cmsService.buildMediaProvider(container)
 
     await provider.delete(media)
   }

@@ -1,18 +1,17 @@
 import {
   createWorkflow,
+  parallelize,
   transform,
   when,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import { getCmsDocumentStep } from "../steps/get-cms-document"
 import { getCmsCollectionStep } from "../steps/get-cms-collection"
-import { listCmsVersionsStep } from "../steps/list-cms-versions"
+import { findCmsLatestVersionStep } from "../steps/find-cms-latest-version"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
-import {
-  buildAdminDocumentRead,
-  listAdminReadDocuments,
-  completeAdminDocumentRead,
-} from "../utils/build-admin-document"
+import { buildAdminDocumentRead } from "../utils/build-admin-document-read"
+import { listAdminReadDocuments } from "../utils/list-admin-read-documents"
+import { buildAdminReadWithMedia } from "../utils/build-admin-read-with-media"
 
 export type GetCmsDocumentWorkflowInput = {
   /** The collection's slug. */
@@ -26,10 +25,13 @@ export type GetCmsDocumentWorkflowInput = {
  * without drafts has no version to show: versions left from before drafts were turned off are not read
  * into the answer.
  *
+ * It reads only the versions of the base stream, whose `locale` is `null`.
+ *
  * Step order:
  *   1. getCmsCollectionStep - reads whether the collection has drafts
- *   2. getCmsDocumentStep - reads the live document, or throws `NOT_FOUND`
- *   3. when("get-cms-read-version"), with drafts: listCmsVersionsStep - reads its latest version with
+ *   2. getCmsDocumentStep - reads the live document, or throws `NOT_FOUND`, in one parallelize() with
+ *      step 1
+ *   3. when("get-cms-read-version"), with drafts: findCmsLatestVersionStep - reads its latest version with
  *      the snapshot, if it has one
  *   4. listCmsDocumentMediaStep - reads the media records the row and the snapshot name, which the read
  *      holds in place of their values
@@ -39,22 +41,26 @@ export type GetCmsDocumentWorkflowInput = {
 export const getCmsDocumentWorkflow = createWorkflow(
   "get-cms-document",
   (input: GetCmsDocumentWorkflowInput) => {
-    const options = getCmsCollectionStep({ collection: input.collection })
-    const document = getCmsDocumentStep(input)
-    const latest = when(
+    const [collectionFlags, document] = parallelize(
+      getCmsCollectionStep({ collection: input.collection }),
+      getCmsDocumentStep(input)
+    )
+    const latestVersion = when(
       "get-cms-read-version",
-      { options },
-      ({ options }) => options.drafts
+      { collectionFlags },
+      ({ collectionFlags }) => collectionFlags.drafts
     ).then(() =>
-      listCmsVersionsStep({
+      findCmsLatestVersionStep({
         collection: input.collection,
         document_id: input.id,
-        latest: true,
+        locale: null,
         with_snapshot: true,
       })
     )
-    const read = transform({ document, latest }, ({ document, latest }) =>
-      buildAdminDocumentRead(document, latest?.versions[0])
+    const read = transform(
+      { document, latestVersion },
+      ({ document, latestVersion }) =>
+        buildAdminDocumentRead(document, latestVersion)
     )
 
     const readMedia = listCmsDocumentMediaStep({
@@ -63,10 +69,11 @@ export const getCmsDocumentWorkflow = createWorkflow(
         listAdminReadDocuments(read)
       ),
     }).config({ name: "list-cms-read-media" })
-    const answer = transform({ read, readMedia }, ({ read, readMedia }) =>
-      completeAdminDocumentRead(read, readMedia)
+    const adminDocumentRead = transform(
+      { read, readMedia },
+      ({ read, readMedia }) => buildAdminReadWithMedia(read, readMedia)
     )
 
-    return new WorkflowResponse(answer)
+    return new WorkflowResponse(adminDocumentRead)
   }
 )

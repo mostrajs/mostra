@@ -6,7 +6,7 @@ import {
   useMemo,
 } from "react"
 import type { UseFormReturn } from "react-hook-form"
-import { getDocumentContext } from "../../../../admin-extensions/registry"
+import { getDocumentSourceContext } from "../../../../admin-extensions/registry"
 import { FormLockContext } from "../../../components/manager-form-fields"
 import { useIsDocumentBusy } from "../../../hooks/use-is-document-busy"
 import type { ClientCollection } from "../../../../lib/collection/admin-shared"
@@ -28,7 +28,7 @@ type DocumentFormContextValue = {
    */
   documentId?: string
   /** Per field, the value the form wrote itself last, shared by the slug fill and the check. */
-  autoFilled: MutableRefObject<Record<string, string>>
+  autoFilledRef: MutableRefObject<Record<string, string>>
   /**
    * Picks the fields the live validation checks out of the form's, or `undefined` for none. Left out,
    * as in the create form, it checks every field.
@@ -82,7 +82,7 @@ export const DocumentFormProvider = ({
   form,
   collection,
   documentId,
-  autoFilled,
+  autoFilledRef,
   pickCheckedFields,
   onTakenChange,
   onServerErrorsChange,
@@ -90,12 +90,12 @@ export const DocumentFormProvider = ({
   storedValues,
   children,
 }: DocumentFormProviderProps) => {
-  const value = useMemo(
+  const contextValue = useMemo(
     () => ({
       form,
       collection,
       documentId,
-      autoFilled,
+      autoFilledRef,
       pickCheckedFields,
       // Only a form that checks the changed scopes alone saves a scope apart from the rest.
       optionalScopes: pickCheckedFields
@@ -108,14 +108,14 @@ export const DocumentFormProvider = ({
       form,
       collection,
       documentId,
-      autoFilled,
+      autoFilledRef,
       pickCheckedFields,
       onTakenChange,
       onServerErrorsChange,
     ]
   )
 
-  useScopeRecheck(form, value.optionalScopes)
+  useScopeRecheck(form, contextValue.optionalScopes)
 
   const isBusy = useIsDocumentBusy()
 
@@ -135,15 +135,15 @@ export const DocumentFormProvider = ({
     }),
     [form, wholeCollection, storedValues]
   )
-  const DocumentContext = getDocumentContext()
+  const DocumentSourceContext = getDocumentSourceContext()
 
   return (
-    <DocumentFormContext.Provider value={value}>
-      <DocumentContext.Provider value={documentSource}>
+    <DocumentFormContext.Provider value={contextValue}>
+      <DocumentSourceContext.Provider value={documentSource}>
         <FormLockContext.Provider value={isBusy}>
           {children}
         </FormLockContext.Provider>
-      </DocumentContext.Provider>
+      </DocumentSourceContext.Provider>
     </DocumentFormContext.Provider>
   )
 }

@@ -1,6 +1,8 @@
 import { ChipInput } from "../../inputs/chip-input"
 import type { ManagerFormInputProps } from "../types/input-props"
 
+type ChipInputFieldProps = ManagerFormInputProps
+
 /**
  * The input of a `chip-input` field, a list of texts, bound to the form's value.
  *
@@ -9,10 +11,10 @@ import type { ManagerFormInputProps } from "../types/input-props"
 export const ChipInputField = ({
   config,
   field,
-  ...control
-}: ManagerFormInputProps) => (
+  ...controlAttributes
+}: ChipInputFieldProps) => (
   <ChipInput
-    {...control}
+    {...controlAttributes}
     ref={field.ref}
     name={field.name}
     value={(field.value as string[] | null) ?? []}

@@ -25,10 +25,10 @@ export const Toolbar = ({ settings, disabled }: ToolbarProps) => {
   const selection = useSelectionState()
   const { view } = useEditorView()
   const context = { settings, selection, view }
-  const shown = listEditorItems(context)
-  const actions = shown.filter((item) => item.placement === "actions")
+  const shownItems = listEditorItems(context)
+  const actions = shownItems.filter((item) => item.placement === "actions")
   const controls = [
-    ...shown
+    ...shownItems
       .filter((item) => item.placement === "toolbar")
       .map((item) => ({
         key: item.key,

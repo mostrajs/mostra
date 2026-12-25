@@ -1,5 +1,9 @@
 import { parseEntityName } from "@medusajs/framework/utils"
-import { buildConfigError, RESERVED_PREFIX, type Config } from "../../config"
+import {
+  buildConfigError,
+  RESERVED_NAME_PREFIX,
+  type Config,
+} from "../../config"
 import { listModels } from "./utils/list-models"
 
 /**
@@ -12,11 +16,12 @@ import { listModels } from "./utils/list-models"
  */
 export const validateTableNames = (config: Config): void => {
   for (const { path, model } of listModels(config)) {
-    const { modelName, tableNameWithoutSchema: table } = parseEntityName(model)
+    const { modelName, tableNameWithoutSchema: tableName } =
+      parseEntityName(model)
 
-    if (table.startsWith(RESERVED_PREFIX)) {
+    if (tableName.startsWith(RESERVED_NAME_PREFIX)) {
       throw buildConfigError(
-        `${path}: the table "${table}" of ${modelName} starts with "${RESERVED_PREFIX}", a prefix that belongs to Mostra. Give the table a name of your own`
+        `${path}: the table "${tableName}" of ${modelName} starts with "${RESERVED_NAME_PREFIX}", a prefix that belongs to Mostra. Give the table a name of your own`
       )
     }
   }

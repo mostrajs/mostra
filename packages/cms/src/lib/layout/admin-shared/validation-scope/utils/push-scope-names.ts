@@ -3,44 +3,45 @@ import type {
   ClientText,
 } from "../../../../config/admin-shared"
 import type { ValidationScope } from "../../types/validation-scope"
+import { LayoutNodeType } from "../../../../../shared/layout/constants/layout-node-type"
 
 /**
  * Puts each field name of a layout into the scope of the nearest part around it that has one.
  *
- * @param items - What a section or a node lays out.
+ * @param layoutItems - What a section or a node lays out.
  * @param scope - The scope around the items, which gets their names.
  * @param scopes - Every scope of the form, which gets those of the parts inside.
  */
 export const pushScopeNames = (
-  items: LayoutItemConfig<ClientText>[],
+  layoutItems: LayoutItemConfig<ClientText>[],
   scope: ValidationScope,
   scopes: ValidationScope[]
 ): void => {
-  for (const item of items) {
+  for (const item of layoutItems) {
     if (typeof item === "string") {
       scope.names.push(item)
       continue
     }
 
-    if (item.type === "component") {
+    if (item.type === LayoutNodeType.COMPONENT) {
       scope.names.push(...Object.values(item.fields))
       continue
     }
 
-    if (item.type === "row") {
+    if (item.type === LayoutNodeType.ROW) {
       scope.names.push(...item.fields)
       continue
     }
 
-    for (const part of item.type === "tabs" ? item.tabs : [item]) {
+    for (const part of item.type === LayoutNodeType.TABS ? item.tabs : [item]) {
       if (!part.validationScope) {
         pushScopeNames(part.fields, scope, scopes)
         continue
       }
 
-      const own: ValidationScope = { names: [], optional: true }
-      scopes.push(own)
-      pushScopeNames(part.fields, own, scopes)
+      const partScope: ValidationScope = { names: [], optional: true }
+      scopes.push(partScope)
+      pushScopeNames(part.fields, partScope, scopes)
     }
   }
 }

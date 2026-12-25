@@ -2,8 +2,26 @@ import path from "path"
 import { defineConfig, Modules } from "@medusajs/framework/utils"
 import { CMS_MODULE } from "./src/modules/cms"
 import { buildAdminConfig } from "./integration-tests/admin/app/build-admin-config"
+import { UPLOADS_DIR } from "./integration-tests/admin/app/constants/app"
 import { buildViteConfig } from "./integration-tests/admin/app/build-vite-config"
 import { buildTestConfig } from "./integration-tests/modules/test-content/cms-config"
+
+/**
+ * The File Module of the browser tests, whose uploads go to the output of their run. The HTTP tests delete the
+ * files they upload, so they keep Medusa's own.
+ */
+const ADMIN_TESTS_FILE_MODULE = {
+  resolve: "@medusajs/medusa/file",
+  options: {
+    providers: [
+      {
+        resolve: "@medusajs/medusa/file-local",
+        id: "local",
+        options: { upload_dir: UPLOADS_DIR, private_upload_dir: UPLOADS_DIR },
+      },
+    ],
+  },
+}
 
 /**
  * The app the integration tests run: the plugin's own `src` with the CMS module, a test module holding the
@@ -34,6 +52,9 @@ export default defineConfig({
     },
   ],
   modules: {
+    ...(process.env.MOSTRA_ADMIN_TESTS && {
+      [Modules.FILE]: ADMIN_TESTS_FILE_MODULE,
+    }),
     [Modules.CACHING]: {
       resolve: "@medusajs/medusa/caching",
       options: { in_memory: { enable: true } },

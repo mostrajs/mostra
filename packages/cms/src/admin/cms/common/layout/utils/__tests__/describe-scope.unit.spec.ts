@@ -1,5 +1,7 @@
 import type { Field } from "../../../../../../lib/field/admin-shared/types/field"
 import { describeScope } from "../describe-scope"
+import { FieldRequired } from "../../../../../../shared/field/constants/field-required"
+import { FieldType } from "../../../../../../lib/config/admin-shared/constants/field-type"
 
 /**
  * Builds a field as the Admin gets it.
@@ -11,18 +13,26 @@ import { describeScope } from "../describe-scope"
 const buildField = (name: string, overrides: Partial<Field> = {}): Field => ({
   name,
   label: `The ${name}`,
-  kind: "text",
+  kind: FieldType.TEXT,
   searchable: false,
+  translatable: false,
   nullable: true,
+  multiline: false,
   ...overrides,
 })
 
 const fields = [
-  buildField("title", { required: "always" }),
+  buildField("title", { required: FieldRequired.ALWAYS }),
   buildField("note"),
-  buildField("days", { kind: "number", required: "always" }),
-  buildField("express", { kind: "boolean", required: "always" }),
-  buildField("summary", { required: "publish" }),
+  buildField("days", {
+    kind: FieldType.NUMBER,
+    required: FieldRequired.ALWAYS,
+  }),
+  buildField("express", {
+    kind: FieldType.BOOLEAN,
+    required: FieldRequired.ALWAYS,
+  }),
+  buildField("summary", { required: FieldRequired.PUBLISH }),
 ]
 const scope = {
   names: ["note", "days", "express", "summary"],

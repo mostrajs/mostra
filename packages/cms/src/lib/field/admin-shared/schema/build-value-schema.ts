@@ -9,6 +9,7 @@ import { buildListSchema } from "./build-list-schema"
 import { buildRelationshipSchema } from "./build-relationship-schema"
 import { buildOptionSchema } from "../options/build-option-schema"
 import type { AnyField } from "../types/field"
+import { FieldType } from "../../../config/admin-shared"
 
 /**
  * Builds the schema of a field's value, before it is made optional.
@@ -22,21 +23,21 @@ export const buildValueSchema = (
   field: AnyField
 ): zod.ZodType => {
   switch (field.kind) {
-    case "text":
-      return buildTextSchema(z, { multiline: field.input === "textarea" })
-    case "slug":
+    case FieldType.TEXT:
+      return buildTextSchema(z, { multiline: field.multiline })
+    case FieldType.SLUG:
       return z
         .string()
         .regex(SLUG_FORMAT, "Use lowercase letters, digits and hyphens")
-    case "number":
+    case FieldType.NUMBER:
       return z.number()
-    case "boolean":
+    case FieldType.BOOLEAN:
       return z.boolean()
-    case "date":
+    case FieldType.DATE:
       return z.union([z.date(), z.iso.datetime({ offset: true })])
-    case "select":
+    case FieldType.SELECT:
       return buildOptionSchema(z, field)
-    case "combobox":
+    case FieldType.COMBOBOX:
       return field.multiple
         ? buildListSchema(
             z,
@@ -45,9 +46,9 @@ export const buildValueSchema = (
             `Choose at most ${field.max} options`
           )
         : buildOptionSchema(z, field)
-    case "text_list":
+    case FieldType.TEXT_LIST:
       return z.array(buildTextSchema(z, { multiline: false }))
-    case "media":
+    case FieldType.MEDIA:
       return field.multiple
         ? buildListSchema(
             z,
@@ -56,22 +57,22 @@ export const buildValueSchema = (
             `Keep at most ${field.max} files`
           )
         : buildTextSchema(z, { multiline: false })
-    case "url":
+    case FieldType.URL:
       return buildTextSchema(z, { multiline: false }).superRefine(
         (url, context) => {
-          const result = validateUrl(
+          const urlVerdict = validateUrl(
             url,
             field.linkPolicy ?? DEFAULT_LINK_POLICY
           )
 
-          if (result !== true) {
-            context.addIssue({ code: "custom", message: result })
+          if (urlVerdict !== true) {
+            context.addIssue({ code: "custom", message: urlVerdict })
           }
         }
       )
-    case "relationship":
+    case FieldType.RELATIONSHIP:
       return buildRelationshipSchema(z, field)
-    case "richtext":
+    case FieldType.RICHTEXT:
       return z.unknown().superRefine((document, context) => {
         const [error] = validateDocument(document, {
           features: field.features ?? DEFAULT_FEATURES,

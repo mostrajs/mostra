@@ -9,26 +9,26 @@ import { listPublicFields } from "../../../field"
  * `sections.hero.title`, `sections.grid.items.grid_item.title`.
  *
  * @param areas - The areas of a document or of a block type.
- * @param input - The block types and the depth.
+ * @param reach - The block types and the depth.
  * @param prefix - The path of the block holding the areas, with its dot; empty for a document.
  * @param level - The level of these areas: a document's are 1.
  * @returns The paths.
  */
 export const listAreaPaths = (
   areas: RegistryArea[],
-  input: Pick<StoreQueryInput, "blocks" | "maxDepth">,
+  reach: Pick<StoreQueryInput, "blocks" | "maxDepth">,
   prefix: string,
   level: number
 ): string[] =>
   areas.flatMap((area) => {
     const areaPath = `${prefix}${area.name}`
-    const types = area.blocks.flatMap((slug) =>
-      input.blocks[slug] ? [input.blocks[slug]] : []
+    const allowedBlocks = area.blocks.flatMap((slug) =>
+      reach.blocks[slug] ? [reach.blocks[slug]] : []
     )
 
     return [
       areaPath,
-      ...types.flatMap((block) => {
+      ...allowedBlocks.flatMap((block) => {
         const typePath = `${areaPath}.${block.slug}`
 
         return [
@@ -36,8 +36,8 @@ export const listAreaPaths = (
           ...listPublicFields(block.fields).map(
             (name) => `${typePath}.${name}`
           ),
-          ...(level < input.maxDepth
-            ? listAreaPaths(block.areas, input, `${typePath}.`, level + 1)
+          ...(level < reach.maxDepth
+            ? listAreaPaths(block.areas, reach, `${typePath}.`, level + 1)
             : []),
         ]
       }),

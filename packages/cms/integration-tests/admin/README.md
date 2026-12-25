@@ -46,6 +46,7 @@ Everything goes to `.output/`. Git ignores the folder, and each run replaces the
 | `.output/report/` | the report: every scenario with its steps, its spec, a screenshot and a trace |
 | `.output/results/` | the files the report shows |
 | `.output/session.json` | the signed-in session |
+| `.output/uploads/` | the files the scenarios uploaded, which the next run removes |
 | `.output/vite/` | the packages Vite prepared for the Admin, kept between runs, so the first run is slower |
 
 A trace replays a scenario click by click, with the page and the requests at each moment. Open it from the
@@ -59,6 +60,7 @@ report.
 | `app/` | the test app: its start, its address and user, the config of its forms, and what its Admin adds to Vite |
 | `scenarios/lists/` | how a list is edited: in a drawer, on a page, with drafts, and what its new document starts with |
 | `scenarios/singletons/` | how a singleton is edited: by section, in a drawer or on a page, or on one page, and the addresses of its sections |
+| `scenarios/fields/` | how a field of one type is edited, such as files and rich text |
 | `scenarios/saving/` | the rules of a save that hold in every form: what it sends, the slug, the validation scopes, the check as the editor types |
 | `utils/api/` | what prepares a scenario through the Admin API: a document created or changed |
 | `utils/page/` | what an editor does on a page, and the saves the page sends |
@@ -77,7 +79,7 @@ the layout of some of their forms for these tests alone, so the unit and the HTT
 | a rule that works in another way now | change its scenario |
 | a feature that is gone | delete its scenario or its file |
 
-A subject about one kind of form goes to `lists/` or `singletons/`. A rule that holds in every form goes to
+A subject about one type of field goes to `fields/`, and one about one kind of form to `lists/` or `singletons/`. A rule that holds in every form goes to
 `saving/`. Add a group only when a scenario fits none.
 
 **What it is called.** Names follow what the config and the docs promise, such as `validationScope`, drafts or a
@@ -100,6 +102,8 @@ as a closed sub-spec moves to `ended/`. To find it, search `.ai/specs/` for the 
   the rule is about what is sent.
 - A scenario that expects no save also checks the error the editor sees. Without it, the scenario would pass in a
   form that does nothing at all.
+- The app does not serve the uploaded files, so their previews stay empty. A scenario checks a file's name and the
+  saved id, not its picture.
 - Elements are found by their role and label, as an editor finds them, and never by a class.
 
 ## When the plugin changes

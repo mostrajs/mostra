@@ -1,4 +1,4 @@
-import type { Zod, FieldRules } from "../../types/document-schema"
+import type { Zod, FieldCheckOptions } from "../../types/document-schema"
 import {
   type AnyField,
   isFilled,
@@ -18,24 +18,24 @@ import { normalizeRuleValue } from "./normalize-rule-value"
  * @param z - The Zod instance of the caller.
  * @param field - The field.
  * @param value - Its submitted value.
- * @param rules - How the fields are checked.
+ * @param checkOptions - How the fields are checked.
  * @returns The message, or `undefined` when the value fits.
  */
 export const findFieldMessage = (
   z: Zod,
   field: AnyField,
   value: unknown,
-  rules: FieldRules
+  checkOptions: FieldCheckOptions
 ): string | undefined => {
   if (!isFilled(field, value)) {
-    return findEmptyValueMessage(field, value, rules)
+    return findEmptyValueMessage(field, value, checkOptions)
   }
 
   if (!buildValueSchema(z, field).safeParse(value).success) {
     return undefined
   }
 
-  const { mode, schemas } = rules
+  const { mode, schemas } = checkOptions
   const fieldSchemas = listModeSchemas(mode, schemas?.fields[field.name])
 
   return findSchemaMessage(fieldSchemas, normalizeRuleValue(value))

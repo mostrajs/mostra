@@ -1,27 +1,34 @@
 import type { AnyField } from "../../../../field/admin-shared/types/field"
 import { isInEmptyScope } from "../is-in-empty-scope"
+import { FieldType } from "../../../../config/admin-shared/constants/field-type"
 
 const fields: AnyField[] = [
   {
     name: "title",
     label: "Title",
-    kind: "text",
+    kind: FieldType.TEXT,
     searchable: false,
+    translatable: false,
     nullable: true,
+    multiline: false,
   },
   {
     name: "note",
     label: "Note",
-    kind: "text",
+    kind: FieldType.TEXT,
     searchable: false,
+    translatable: false,
     nullable: true,
+    multiline: false,
   },
   {
     name: "express",
     label: "Express",
-    kind: "boolean",
+    kind: FieldType.BOOLEAN,
     searchable: false,
+    translatable: false,
     nullable: true,
+    multiline: false,
   },
 ]
 const scopes = [
@@ -46,9 +53,11 @@ describe("isInEmptyScope", () => {
     const level: AnyField = {
       name: "level",
       label: "Level",
-      kind: "select",
+      kind: FieldType.SELECT,
       searchable: false,
+      translatable: false,
       nullable: false,
+      multiline: false,
       defaultValue: "easy",
     }
     const withLevel = [{ names: ["note", "level"], optional: true as const }]

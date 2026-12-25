@@ -4,8 +4,14 @@ import {
   prepareLabels,
   type CollectionConfig,
   type ConfigContext,
+  FieldType,
+  ValidationScopeMode,
 } from "../../config"
-import { AREAS_RELATION, prepareAreas, validateAreaLink } from "../../area"
+import {
+  COLLECTION_AREAS_RELATION,
+  prepareAreas,
+  validateAreaLink,
+} from "../../area"
 import { listValidationScopes, prepareFieldSections } from "../../layout"
 import {
   isRequiredByModel,
@@ -34,11 +40,11 @@ import {
 } from "../../model"
 import type { PreparedCollection } from "../admin-shared/types/collection"
 import {
-  DOCUMENT_COLUMNS,
+  PLUGIN_DOCUMENT_COLUMNS,
   DOCUMENT_COLUMN_TYPES,
 } from "../constants/document-columns"
-import { NON_SCALAR_TYPES } from "../constants/table"
-import { listStoreColumns } from "../store/list-store-columns"
+import { NON_SCALAR_DATA_TYPES } from "../constants/table"
+import { buildStoreColumns } from "../store/build-store-columns"
 import { validateFirstSaveColumns } from "../singleton/validate-first-save-columns"
 import { buildIdsKeyRelations } from "./build-ids-key-relations"
 
@@ -48,7 +54,7 @@ import { buildIdsKeyRelations } from "./build-ids-key-relations"
  * `prepareStoreQueries` adds it.
  *
  * @param config - The collection's config.
- * @param areaModel - The area model, `undefined` for a config with no areas.
+ * @param areaModelDescription - The area model, `undefined` for a config with no areas.
  * @param context - The values every content type of the config reads: the block types its areas may
  * allow, every collection's config, which its relationships name, what it gives every field, and its
  * `admin.translationNs`, which a text's `t` takes.
@@ -57,7 +63,7 @@ import { buildIdsKeyRelations } from "./build-ids-key-relations"
  */
 export const prepareCollection = (
   config: CollectionConfig,
-  areaModel: ModelDescription | undefined,
+  areaModelDescription: ModelDescription | undefined,
   context: ConfigContext
 ): Omit<PreparedCollection, "storeQuery"> => {
   const { blocks, collections, fieldDefaults, translationNs } = context
@@ -65,37 +71,44 @@ export const prepareCollection = (
 
   validateDmlModel(config.model, path)
 
-  const description = describeModel(config.model)
+  const modelDescription = describeModel(config.model)
   const admin = config.admin ?? {}
   // A `belongsTo`'s foreign key is a column of the row too, which a table shows and a list orders by.
-  const rowColumns = [...description.columns, ...description.foreignKeyColumns]
+  const rowColumns = [
+    ...modelDescription.columns,
+    ...modelDescription.foreignKeyColumns,
+  ]
   const columns = rowColumns
-    .filter(({ dataType }) => !NON_SCALAR_TYPES.includes(dataType))
+    .filter(({ dataType }) => !NON_SCALAR_DATA_TYPES.includes(dataType))
     .map(({ name }) => name)
 
   validateSingleton(config, path)
   const edit = prepareEditMode(config, path)
   const validationScopeMode = prepareScopeMode(config, path)
-  validateColumnTypes(description, DOCUMENT_COLUMN_TYPES, path)
-  validateStatusColumn(description, path)
-  validateColumnNames(description, [...DOCUMENT_COLUMNS, AREAS_RELATION], path)
+  validateColumnTypes(modelDescription, DOCUMENT_COLUMN_TYPES, path)
+  validateStatusColumn(modelDescription, path)
+  validateColumnNames(
+    modelDescription,
+    [...PLUGIN_DOCUMENT_COLUMNS, COLLECTION_AREAS_RELATION],
+    path
+  )
 
-  const prepared = prepareFields(
-    description,
+  const preparedFields = prepareFields(
+    modelDescription,
     config,
-    DOCUMENT_COLUMNS,
+    PLUGIN_DOCUMENT_COLUMNS,
     path,
     fieldDefaults,
     translationNs
   )
-  const { slugTransforms, schemas } = prepared
+  const { slugTransforms, schemas } = preparedFields
 
   // The table names fields, so it is checked once they are.
   validateTableColumns(columns, config, path)
 
   validateRelationshipTargets(
-    description,
-    prepared.fields,
+    modelDescription,
+    preparedFields.fields,
     collections,
     blocks,
     path
@@ -103,26 +116,26 @@ export const prepareCollection = (
 
   const fields =
     config.drafts === true
-      ? prepared.fields
-      : prepareLiveFields(prepared.fields)
+      ? preparedFields.fields
+      : prepareLiveFields(preparedFields.fields)
   const areas = prepareAreas(
     config.areas,
-    description,
+    modelDescription,
     blocks,
     translationNs,
     path
   )
-  const unique = rowColumns
+  const uniqueColumns = rowColumns
     .filter((column) => column.unique)
     .map(({ name }) => name)
   const areaLink =
-    areas.length && areaModel
-      ? validateAreaLink(description, areaModel, path)
+    areas.length && areaModelDescription
+      ? validateAreaLink(modelDescription, areaModelDescription, path)
       : undefined
   const sections = prepareFieldSections(
     fields,
     areas.map(({ name }) => name),
-    unique,
+    uniqueColumns,
     admin.sections,
     validationScopeMode,
     { edit, singleton: config.singleton === true },
@@ -134,13 +147,15 @@ export const prepareCollection = (
 
   const requiredColumns = rowColumns
     .filter((column) => {
-      const field = config.fields?.[column.name]
+      const fieldConfig = config.fields?.[column.name]
 
-      return field && isRequiredByModel(column, field)
+      return fieldConfig && isRequiredByModel(column, fieldConfig)
     })
     .map(({ name }) => name)
   const validationScopes = listValidationScopes(sections, validationScopeMode, {
-    slugs: fields.filter(({ kind }) => kind === "slug").map(({ name }) => name),
+    slugs: fields
+      .filter(({ kind }) => kind === FieldType.SLUG)
+      .map(({ name }) => name),
     requiredColumns,
   })
 
@@ -149,27 +164,27 @@ export const prepareCollection = (
 
     validateScopeRules(schemas.model, validationScopes, path)
 
-    if (validationScopeMode === "document") {
+    if (validationScopeMode === ValidationScopeMode.DOCUMENT) {
       validateDocumentScope(fields, areas, places, path)
     }
 
     validateFirstSaveColumns(requiredColumns, places, path)
   }
 
-  const storeColumns = listStoreColumns(
+  const storeColumns = buildStoreColumns(
     fields,
-    description.columns.some(({ name }) => name === "metadata")
+    modelDescription.columns.some(({ name }) => name === "metadata")
   )
 
   return {
     // MedusaService names its generated methods after the key, which must be the model's name.
-    key: description.name,
+    key: modelDescription.name,
     slug: config.slug,
-    idPrefix: description.idPrefix ?? "",
+    idPrefix: modelDescription.idPrefix ?? "",
     labels: prepareLabels(config.labels, translationNs, path),
     drafts: config.drafts === true,
     singleton: config.singleton === true,
-    store: config.store !== false,
+    inStore: config.store !== false,
     admin: {
       useAsTitle: admin.useAsTitle,
       table: prepareCollectionTable(config, translationNs, path),
@@ -185,7 +200,7 @@ export const prepareCollection = (
       sections,
     },
     columns,
-    unique,
+    uniqueColumns,
     fields,
     schemas,
     slugTransforms,
@@ -193,8 +208,8 @@ export const prepareCollection = (
     validationScopeMode,
     validationScopes,
     requiredColumns,
-    idsKeyRelations: buildIdsKeyRelations(description, fields),
-    relations: buildCollectionRelations(description, collections),
+    idsKeyRelations: buildIdsKeyRelations(modelDescription, fields),
+    relations: buildCollectionRelations(modelDescription, collections),
     areaLink,
     storeColumns,
     adminListFilters: buildAdminListFilters(fields),

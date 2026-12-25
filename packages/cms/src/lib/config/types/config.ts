@@ -27,6 +27,19 @@ export type Config = {
   linkPolicy?: Partial<LinkPolicy>
   /** The features every `richtext` field allows unless it sets its own. */
   richText?: RichTextConfig
+  /**
+   * The base language of the documents, which their own columns hold. Medusa records no default locale, so
+   * the Admin names the base language after it, and leaves it out of the languages a document is
+   * translated into. Required when a field of a collection or a block is on a `.translatable()` column.
+   * Set it to the language the base values of your products are in.
+   *
+   * @example
+   * localization: { defaultLocale: "en-US" }
+   */
+  localization?: {
+    /** A BCP 47 code, such as `en-US`. */
+    defaultLocale: string
+  }
   versions?: {
     /** How many versions a document keeps, its latest and latest published always among them; 50. */
     maxPerDocument?: number

@@ -6,7 +6,7 @@ import type {
 import type { OptionsHook } from "./types/options-hook"
 import type { DocumentSource } from "./types/document-source"
 import type { BlockPlaceLevel } from "./types/block-place"
-import { PLUGIN_NAME_PREFIX } from "../lib/field/admin-shared"
+import { ADMIN_REGISTRATION_PREFIX } from "../lib/field/admin-shared"
 import { LOG_PREFIX } from "../shared/message/constants/log-prefix"
 
 /**
@@ -47,7 +47,7 @@ type AdminExtensionStore = {
  *
  * @returns The one store every copy of this module shares.
  */
-const getStore = (): AdminExtensionStore => {
+const getOrCreateStore = (): AdminExtensionStore => {
   const holder = globalThis as unknown as Record<
     symbol,
     Partial<AdminExtensionStore> | undefined
@@ -72,7 +72,7 @@ const getStore = (): AdminExtensionStore => {
  * @returns `true` when the name starts with the plugin's prefix.
  */
 const isPluginName = (name: string): boolean =>
-  name.startsWith(PLUGIN_NAME_PREFIX)
+  name.startsWith(ADMIN_REGISTRATION_PREFIX)
 
 /**
  * Logs that a host's registration of one of the plugin's names is ignored. A log, not a throw: a throw
@@ -80,9 +80,9 @@ const isPluginName = (name: string): boolean =>
  *
  * @param name - The name the host tried to register.
  */
-const logPluginName = (name: string): void => {
+const reportReservedName = (name: string): void => {
   console.error(
-    `${LOG_PREFIX} "${name}" is not registered: names starting with "${PLUGIN_NAME_PREFIX}" belong to the plugin. Register your own under a name of your own.`
+    `${LOG_PREFIX} "${name}" is not registered: names starting with "${ADMIN_REGISTRATION_PREFIX}" belong to the plugin. Register your own under a name of your own.`
   )
 }
 
@@ -103,11 +103,11 @@ export const defineOptionsHook = (
   useOptions: OptionsHook
 ): void => {
   if (isPluginName(name)) {
-    logPluginName(name)
+    reportReservedName(name)
     return
   }
 
-  getStore().optionsHooks.set(name, useOptions)
+  getOrCreateStore().optionsHooks.set(name, useOptions)
 }
 
 /**
@@ -122,7 +122,7 @@ export const defineBuiltInOptionsHook = (
   name: string,
   useOptions: OptionsHook
 ): void => {
-  getStore().optionsHooks.set(name, useOptions)
+  getOrCreateStore().optionsHooks.set(name, useOptions)
 }
 
 /**
@@ -131,8 +131,8 @@ export const defineBuiltInOptionsHook = (
  * @param name - The name a field's config gives.
  * @returns The hook, or `undefined` when no one registered the name.
  */
-export const getOptionsHook = (name: string): OptionsHook | undefined =>
-  getStore().optionsHooks.get(name)
+export const findOptionsHook = (name: string): OptionsHook | undefined =>
+  getOrCreateStore().optionsHooks.get(name)
 
 /**
  * Registers a component that edits the fields of every layout node naming it, as
@@ -162,11 +162,11 @@ export const defineFieldComponent = (
   component: AnyFieldComponent | FieldComponentLoader
 ): void => {
   if (isPluginName(name)) {
-    logPluginName(name)
+    reportReservedName(name)
     return
   }
 
-  const store = getStore()
+  const store = getOrCreateStore()
 
   if (typeof component === "function") {
     store.components.set(name, component)
@@ -183,9 +183,9 @@ export const defineFieldComponent = (
  * @param name - The name a layout node gives.
  * @returns The component, or `undefined` when no one registered the name.
  */
-export const getFieldComponent = (
+export const findFieldComponent = (
   name: string
-): AnyFieldComponent | undefined => getStore().components.get(name)
+): AnyFieldComponent | undefined => getOrCreateStore().components.get(name)
 
 /**
  * Finds the loader of the field component registered lazily under a name.
@@ -193,17 +193,18 @@ export const getFieldComponent = (
  * @param name - The name a layout node gives.
  * @returns The loader, or `undefined` when no one registered the name lazily.
  */
-export const getFieldComponentLoader = (
+export const findFieldComponentLoader = (
   name: string
-): FieldComponentLoader | undefined => getStore().lazyComponents.get(name)
+): FieldComponentLoader | undefined =>
+  getOrCreateStore().lazyComponents.get(name)
 
 /**
  * Finds the context that hands a component the document form it sits in.
  *
  * @returns The context every copy of this module shares.
  */
-export const getDocumentContext = (): Context<DocumentSource | null> =>
-  getStore().documentContext
+export const getDocumentSourceContext = (): Context<DocumentSource | null> =>
+  getOrCreateStore().documentContext
 
 /**
  * Finds the context that hands a component the place of the block it sits in.
@@ -212,4 +213,4 @@ export const getDocumentContext = (): Context<DocumentSource | null> =>
  */
 export const getBlockPlaceContext = (): Context<
   BlockPlaceLevel[] | undefined
-> => getStore().blockPlaceContext
+> => getOrCreateStore().blockPlaceContext

@@ -8,6 +8,7 @@ import type { RegistryField } from "../../field"
 import type { CollectionEditing } from "../types/collection-editing"
 import type { RegistryLayoutSection } from "../admin-shared/types/layout-section"
 import { validateOwnSections } from "./validate-own-sections"
+import { ColumnPosition } from "../../../shared/layout/constants/column-position"
 
 /**
  * Prepares a collection's form sections: their texts, then the checks, then each section's position and
@@ -16,7 +17,7 @@ import { validateOwnSections } from "./validate-own-sections"
  *
  * @param fields - The fields of the collection.
  * @param areas - The names of its areas.
- * @param unique - The fields a unique index covers alone.
+ * @param uniqueFields - The fields a unique index covers alone.
  * @param sections - Its `admin.sections`.
  * @param validationScopeMode - What a save of the collection checks together.
  * @param editing - The collection's edit mode, its default filled in, and whether it is a singleton.
@@ -28,7 +29,7 @@ import { validateOwnSections } from "./validate-own-sections"
 export const prepareFieldSections = (
   fields: RegistryField[],
   areas: string[],
-  unique: string[],
+  uniqueFields: string[],
   sections: LayoutSectionConfig[],
   validationScopeMode: ValidationScopeMode,
   editing: CollectionEditing,
@@ -37,22 +38,27 @@ export const prepareFieldSections = (
 ): RegistryLayoutSection[] => {
   validateOwnSections(sections, path)
 
-  const prepared = prepareLayoutTexts(sections, translationNs, path, true)
+  const sectionsWithTexts = prepareLayoutTexts(
+    sections,
+    translationNs,
+    path,
+    true
+  )
 
   validateFieldSections(
     fields,
     areas,
-    unique,
-    prepared,
+    uniqueFields,
+    sectionsWithTexts,
     { fields: fields.map(({ name }) => name), areas },
     path
   )
-  validateSectionKeys(prepared, path)
-  validateSectionScopes(prepared, validationScopeMode, path)
+  validateSectionKeys(sectionsWithTexts, path)
+  validateSectionScopes(sectionsWithTexts, validationScopeMode, path)
 
-  return prepared.map((section) => ({
+  return sectionsWithTexts.map((section) => ({
     ...section,
-    position: section.position ?? "main",
+    position: section.position ?? ColumnPosition.MAIN,
     ...prepareSectionEdit(section, editing),
   }))
 }

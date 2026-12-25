@@ -24,20 +24,22 @@ export const validateScopeRule = (
     return
   }
 
-  const read = Object.keys(rule.shape)
+  const readFieldNames = Object.keys(rule.shape)
   const readScopes = scopes.filter(({ names }) =>
-    names.some((name) => read.includes(name))
+    names.some((name) => readFieldNames.includes(name))
   )
 
   if (readScopes.length < 2) {
     return
   }
 
-  const refused = read.find((name) => !isReadableByRule(z, rule, name, null))
+  const refusedFieldName = readFieldNames.find(
+    (name) => !isReadableByRule(z, rule, name, null)
+  )
 
-  if (refused !== undefined) {
+  if (refusedFieldName !== undefined) {
     throw buildConfigError(
-      `${path}: "${key}" reads "${refused}", which is empty until its validation scope is saved, so the rule must take null for it`
+      `${path}: "${key}" reads "${refusedFieldName}", which is empty until its validation scope is saved, so the rule must take null for it`
     )
   }
 }

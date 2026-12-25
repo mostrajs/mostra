@@ -7,12 +7,14 @@ import { useManagerFormFieldsTranslation } from "../../../../../hooks/use-manage
 import type { EditorItemProps } from "../../types/editor-item"
 import { ToolbarButton } from "../../toolbar-button"
 
+type HistoryButtonsProps = EditorItemProps
+
 /**
  * Undo and redo, each disabled while the history holds nothing to undo or redo.
  *
  * @param props - What every editor item gets; it reads whether the editor is disabled.
  */
-export const HistoryButtons = ({ disabled }: EditorItemProps) => {
+export const HistoryButtons = ({ disabled }: HistoryButtonsProps) => {
   const [editor] = useLexicalComposerContext()
   const { t } = useManagerFormFieldsTranslation()
   const canUndo = useExtensionSignalValue(HistoryExtension, "canUndo")

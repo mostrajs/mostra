@@ -1,6 +1,6 @@
 import type { AnyLexicalExtensionArgument } from "lexical"
 import type { RichTextSettings } from "../../../../../../../../shared/rich-text/types/settings"
-import { listFeatureMarkdown } from "./list-feature-markdown"
+import { listFeatureMarkdownTransformers } from "./list-feature-markdown-transformers"
 import { listFieldFeatureParts } from "./list-field-feature-parts"
 
 /**
@@ -13,9 +13,9 @@ import { listFieldFeatureParts } from "./list-field-feature-parts"
 export const listFeatureExtensions = (
   settings: RichTextSettings
 ): AnyLexicalExtensionArgument[] => {
-  const markdown = listFeatureMarkdown(settings)
+  const markdownTransformers = listFeatureMarkdownTransformers(settings)
 
   return listFieldFeatureParts(settings, (feature, context) =>
-    feature.extensions?.({ ...context, markdown })
+    feature.extensions?.({ ...context, markdownTransformers })
   )
 }

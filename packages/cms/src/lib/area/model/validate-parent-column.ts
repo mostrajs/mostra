@@ -9,11 +9,11 @@ import { AREA_PATH } from "../constants/config-path"
  * @throws When the column is missing, not text or not nullable.
  */
 export const validateParentColumn = (description: ModelDescription): void => {
-  const parent = description.columns.find(
+  const parentColumn = description.columns.find(
     ({ name }) => name === "mostra_parent_id"
   )
 
-  if (parent?.dataType !== "text" || !parent.nullable) {
+  if (parentColumn?.dataType !== "text" || !parentColumn.nullable) {
     throw buildConfigError(
       `${AREA_PATH}: needs a nullable "mostra_parent_id" text column`
     )

@@ -1,4 +1,4 @@
-import { buildConfigError, type FieldConfig } from "../../config"
+import { buildConfigError, type FieldConfig, FieldType } from "../../config"
 import type { ModelDescription } from "../../model"
 
 /**
@@ -8,7 +8,7 @@ import type { ModelDescription } from "../../model"
  *
  * @param model - The field's model.
  * @param name - The field's name.
- * @param override - The field's config.
+ * @param fieldConfig - The field's config.
  * @param path - Where the config sits, for error messages.
  * @throws When a relationship is on no relation's key or names no collection, or another field type is
  * on a relation's key.
@@ -16,14 +16,14 @@ import type { ModelDescription } from "../../model"
 export const validateRelationshipField = (
   model: ModelDescription,
   name: string,
-  override: FieldConfig,
+  fieldConfig: FieldConfig,
   path: string
 ): void => {
   const relation = model.relations.find(
     ({ foreignKey, idsKey }) => foreignKey === name || idsKey === name
   )
 
-  if (override.type !== "relationship") {
+  if (fieldConfig.type !== FieldType.RELATIONSHIP) {
     if (relation) {
       throw buildConfigError(
         `${path}: "${name}" is the key of the relation "${relation.name}", so its field must be a relationship`
@@ -39,7 +39,10 @@ export const validateRelationshipField = (
     )
   }
 
-  if (typeof override.relationTo !== "string" || !override.relationTo.trim()) {
+  if (
+    typeof fieldConfig.relationTo !== "string" ||
+    !fieldConfig.relationTo.trim()
+  ) {
     throw buildConfigError(
       `${path}: relationship "${name}" needs the collection it points at, its "relationTo"`
     )

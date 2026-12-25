@@ -25,8 +25,8 @@ import { DEFAULT_FEATURES } from "../../../../../../../../../shared/rich-text/fe
 import { isDocumentEmpty } from "../../../../../../../../../shared/rich-text/utils/is-document-empty"
 import type { RichTextDocument } from "../../../../../../../../../shared/rich-text/types/document"
 import type { ResolvedRichTextFeature } from "../../../../../../../../../shared/rich-text/types/feature"
-import { listAllFeatureMarkdown } from "../../../features/utils/list-all-feature-markdown"
-import { listFeatureMarkdown } from "../../../features/utils/list-feature-markdown"
+import { listAllFeatureMarkdownTransformers } from "../../../features/utils/list-all-feature-markdown-transformers"
+import { listFeatureMarkdownTransformers } from "../../../features/utils/list-feature-markdown-transformers"
 import { applyMarkdown } from "../apply-markdown"
 import { formatMarkdown } from "../format-markdown"
 
@@ -65,7 +65,7 @@ const buildEditor = (markdown: string): LexicalEditor => {
 
   editor.update(
     () => {
-      $convertFromMarkdownString(markdown, listAllFeatureMarkdown())
+      $convertFromMarkdownString(markdown, listAllFeatureMarkdownTransformers())
       $getRoot().selectEnd()
     },
     { discrete: true }
@@ -111,12 +111,12 @@ const openView = (
   editor: LexicalEditor,
   features: readonly ResolvedRichTextFeature[]
 ): string => {
-  const markdown = formatMarkdown(editor, listAllFeatureMarkdown())
+  const markdown = formatMarkdown(editor, listAllFeatureMarkdownTransformers())
 
   applyMarkdown(
     editor,
     markdown,
-    listFeatureMarkdown({ features }),
+    listFeatureMarkdownTransformers({ features }),
     HISTORY_PUSH_TAG
   )
 
@@ -227,13 +227,13 @@ describe("formatMarkdown and applyMarkdown", () => {
     applyMarkdown(
       withLink,
       "[a](https://example.com)",
-      listFeatureMarkdown({ features: DEFAULT_FEATURES }),
+      listFeatureMarkdownTransformers({ features: DEFAULT_FEATURES }),
       HISTORY_MERGE_TAG
     )
     applyMarkdown(
       withoutLink,
       "[a](https://example.com)",
-      listFeatureMarkdown({ features }),
+      listFeatureMarkdownTransformers({ features }),
       HISTORY_MERGE_TAG
     )
 
@@ -257,7 +257,7 @@ describe("formatMarkdown and applyMarkdown", () => {
     applyMarkdown(
       editor,
       "",
-      listFeatureMarkdown({ features: DEFAULT_FEATURES }),
+      listFeatureMarkdownTransformers({ features: DEFAULT_FEATURES }),
       HISTORY_MERGE_TAG
     )
 
@@ -272,13 +272,13 @@ describe("formatMarkdown and applyMarkdown", () => {
     applyMarkdown(
       editor,
       "Before",
-      listFeatureMarkdown({ features: DEFAULT_FEATURES }),
+      listFeatureMarkdownTransformers({ features: DEFAULT_FEATURES }),
       HISTORY_MERGE_TAG
     )
     applyMarkdown(
       editor,
       "Before the edit",
-      listFeatureMarkdown({ features: DEFAULT_FEATURES }),
+      listFeatureMarkdownTransformers({ features: DEFAULT_FEATURES }),
       HISTORY_MERGE_TAG
     )
 

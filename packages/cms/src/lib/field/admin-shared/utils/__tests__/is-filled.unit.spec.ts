@@ -1,19 +1,24 @@
 import type { AnyField } from "../../types/field"
 import { isFilled } from "../is-filled"
+import { FieldType } from "../../../../config/admin-shared/constants/field-type"
 
 const text: AnyField = {
   name: "note",
   label: "Note",
-  kind: "text",
+  kind: FieldType.TEXT,
   searchable: false,
+  translatable: false,
   nullable: true,
+  multiline: false,
 }
 const richText: AnyField = {
   name: "body",
   label: "Body",
-  kind: "richtext",
+  kind: FieldType.RICHTEXT,
   searchable: false,
+  translatable: false,
   nullable: true,
+  multiline: false,
 }
 
 /**

@@ -30,7 +30,7 @@ export const useSingletonSection = ({
   edit,
 }: SingletonSectionInput) => {
   const { data, isSuccess, isError, error } = useRoute(route)
-  const sections = useMemo(() => [key], [key])
+  const sectionKeys = useMemo(() => [key], [key])
 
   if (isError) {
     throw error
@@ -44,5 +44,5 @@ export const useSingletonSection = ({
       candidate.key === key && candidate.edit === edit && !candidate.sharesPage
   )
 
-  return { collection, section, sections, isMissing: isSuccess && !section }
+  return { collection, section, sectionKeys, isMissing: isSuccess && !section }
 }

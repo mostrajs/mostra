@@ -5,7 +5,7 @@ import {
 } from "../layout"
 import type { RegistryField } from "../field"
 import type { ClientText, LayoutBlockSectionConfig } from "../config"
-import { validateBlockSectionKeys } from "./validate-block-section-keys"
+import { validateBlockSectionOptions } from "./validate-block-section-options"
 
 /**
  * Prepares a block card's sections - their texts, then the checks: fields only, since a card has no
@@ -15,7 +15,7 @@ import { validateBlockSectionKeys } from "./validate-block-section-keys"
  * @param sections - Its `admin.sections`.
  * @param translationNs - The config's `admin.translationNs`.
  * @param path - Where the config sits, for error messages.
- * @returns The sections as the config lists them, their texts prepared.
+ * @returns The sections as the config lists them, their texts sectionsWithTexts.
  * @throws At the first section that does not fit, a JS config's `position` or `areas` included. Also at a
  * `validationScope` inside one, as a block is checked whole.
  */
@@ -26,23 +26,23 @@ export const prepareBlockSections = (
   path: string
 ): LayoutBlockSectionConfig<ClientText>[] => {
   // A block's section keeps its label required, which the texts' walk prepares and checks.
-  const prepared = prepareLayoutTexts(
+  const sectionsWithTexts = prepareLayoutTexts(
     sections,
     translationNs,
     path
   ) as LayoutBlockSectionConfig<ClientText>[]
 
-  validateBlockSectionKeys(prepared, path)
+  validateBlockSectionOptions(sectionsWithTexts, path)
   // A block's fields may stand outside its sections, before them on its card.
   validateFieldSections(
     fields,
     [],
     [],
-    prepared,
+    sectionsWithTexts,
     { fields: [], areas: [] },
     path
   )
-  validateSectionScopes(prepared, "block", path)
+  validateSectionScopes(sectionsWithTexts, null, path)
 
-  return prepared
+  return sectionsWithTexts
 }

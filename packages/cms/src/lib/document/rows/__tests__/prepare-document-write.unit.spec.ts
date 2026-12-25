@@ -8,6 +8,7 @@ import type {
 } from "../../admin-shared/types/document-write"
 import type { LayoutSectionConfig } from "../../../config/admin-shared/types/layout"
 import type { Registry } from "../../../registry/types/registry"
+import { FieldType } from "../../../config/admin-shared/constants/field-type"
 
 const registry = prepareRegistry(buildTestConfig())
 
@@ -122,7 +123,7 @@ const buildStored = (
 const buildEdit = (
   areas?: Record<string, SubmittedBlock[]>
 ): DocumentSubmission => ({
-  values: { title: "Broth" },
+  ownValues: { title: "Broth" },
   mostra_updated_by: "user_2",
   areas,
 })
@@ -151,7 +152,7 @@ const prepareSave = (
 describe("prepareDocumentWrite", () => {
   it("creates a new document's row with its values and authorship", () => {
     const write = prepareSave(undefined, {
-      values: { title: "Soup" },
+      ownValues: { title: "Soup" },
       mostra_created_by: "user_1",
       mostra_updated_by: "user_1",
     })
@@ -159,7 +160,7 @@ describe("prepareDocumentWrite", () => {
     expect(write).toEqual({
       create: [
         {
-          key: "TestPost",
+          serviceKey: "TestPost",
           rows: [
             {
               id: "tpost_1",
@@ -177,7 +178,7 @@ describe("prepareDocumentWrite", () => {
 
   it("writes a manyToMany's ids under its relation, which the generated method takes", () => {
     const write = prepareSave(undefined, {
-      values: { title: "Soup", tag_ids: ["tptag_1", "tptag_2"] },
+      ownValues: { title: "Soup", tag_ids: ["tptag_1", "tptag_2"] },
       mostra_created_by: "user_1",
       mostra_updated_by: "user_1",
     })
@@ -198,7 +199,7 @@ describe("prepareDocumentWrite", () => {
       create: [],
       update: [
         {
-          key: "TestPost",
+          serviceKey: "TestPost",
           rows: [
             { id: "tpost_1", title: "Broth", mostra_updated_by: "user_2" },
           ],
@@ -224,11 +225,11 @@ describe("prepareDocumentWrite", () => {
     expect(write.delete).toEqual([])
     expect(write.update).toEqual([
       {
-        key: "TestPost",
+        serviceKey: "TestPost",
         rows: [{ id: "tpost_1", title: "Broth", mostra_updated_by: "user_2" }],
       },
       {
-        key: "TestCardGrid",
+        serviceKey: "TestCardGrid",
         rows: [
           {
             id: "tcgrid_2",
@@ -245,7 +246,7 @@ describe("prepareDocumentWrite", () => {
         ],
       },
       {
-        key: "TestImageText",
+        serviceKey: "TestImageText",
         rows: [
           {
             id: "timgtx_1",
@@ -272,7 +273,7 @@ describe("prepareDocumentWrite", () => {
 
     expect(write.create).toEqual([
       {
-        key: "TestCardGrid",
+        serviceKey: "TestCardGrid",
         rows: [
           {
             id: expect.stringMatching(/^tcgrid_/),
@@ -283,7 +284,9 @@ describe("prepareDocumentWrite", () => {
         ],
       },
     ])
-    expect(write.delete).toEqual([{ key: "TestImageText", ids: ["timgtx_1"] }])
+    expect(write.delete).toEqual([
+      { serviceKey: "TestImageText", ids: ["timgtx_1"] },
+    ])
   })
 
   it("moves a block to another area of the document by updating its area", () => {
@@ -326,7 +329,7 @@ describe("prepareDocumentWrite", () => {
     expect(write.create).toEqual([])
     expect(write.delete).toEqual([])
     expect(write.update[1]).toEqual({
-      key: "TestImageText",
+      serviceKey: "TestImageText",
       rows: [
         {
           id: "timgtx_1",
@@ -353,7 +356,7 @@ describe("prepareDocumentWrite", () => {
 
     expect(write.create).toEqual([
       {
-        key: "TestCardGrid",
+        serviceKey: "TestCardGrid",
         rows: [
           {
             id: expect.stringMatching(/^tcgrid_/),
@@ -380,15 +383,17 @@ describe("prepareDocumentWrite", () => {
     )
 
     expect(write.create).toEqual([])
-    expect(write.delete).toEqual([{ key: "TestCardGrid", ids: ["tcgrid_2"] }])
+    expect(write.delete).toEqual([
+      { serviceKey: "TestCardGrid", ids: ["tcgrid_2"] },
+    ])
   })
 
   it("deletes every block of an area sent empty", () => {
     const write = prepareSave(buildStored(), buildEdit({ sections: [] }))
 
     expect(write.delete).toEqual([
-      { key: "TestCardGrid", ids: ["tcgrid_1", "tcgrid_2"] },
-      { key: "TestImageText", ids: ["timgtx_1"] },
+      { serviceKey: "TestCardGrid", ids: ["tcgrid_1", "tcgrid_2"] },
+      { serviceKey: "TestImageText", ids: ["timgtx_1"] },
     ])
   })
 
@@ -409,14 +414,14 @@ describe("prepareDocumentWrite", () => {
 
     expect(write.delete).toEqual([])
     expect(write.update).toContainEqual({
-      key: "TestImageText",
+      serviceKey: "TestImageText",
       rows: [{ id: "timgtx_1", mostra_rank: 0 }],
     })
   })
 
   it("creates a new document with blocks, parents first", () => {
     const write = prepareSave(undefined, {
-      values: { title: "Soup" },
+      ownValues: { title: "Soup" },
       mostra_created_by: "user_1",
       mostra_updated_by: "user_1",
       areas: {
@@ -428,7 +433,7 @@ describe("prepareDocumentWrite", () => {
     })
     const areaId = write.create[1].rows[0].id
 
-    expect(write.create.map(({ key }) => key)).toEqual([
+    expect(write.create.map(({ serviceKey }) => serviceKey)).toEqual([
       "TestPost",
       "TestArea",
       "TestCardGrid",
@@ -479,7 +484,7 @@ describe("prepareDocumentWrite", () => {
       withAside
     )
 
-    expect(write.create.map(({ key }) => key)).toEqual([
+    expect(write.create.map(({ serviceKey }) => serviceKey)).toEqual([
       "TestArea",
       "TestCardGrid",
       "TestImageText",
@@ -564,28 +569,30 @@ const buildNestedStored = (): Record<string, unknown> =>
  * Lists the rows one kind of call writes to a model.
  *
  * @param calls - The calls of one kind.
- * @param key - The model's service key.
+ * @param serviceKey - The model's service serviceKey.
  * @returns The rows, or none.
  */
 const listRows = (
-  calls: { key: string; rows: Record<string, unknown>[] }[],
-  key: string
-) => calls.find((call) => call.key === key)?.rows ?? []
+  calls: { serviceKey: string; rows: Record<string, unknown>[] }[],
+  serviceKey: string
+) => calls.find((call) => call.serviceKey === serviceKey)?.rows ?? []
 
 /**
  * Lists the ids the write soft-deletes of a model.
  *
  * @param write - The write.
- * @param key - The model's service key.
+ * @param serviceKey - The model's service serviceKey.
  * @returns The ids, or none.
  */
-const listDeletedIds = (write: ReturnType<typeof prepareSave>, key: string) =>
-  write.delete.find((call) => call.key === key)?.ids ?? []
+const listDeletedIds = (
+  write: ReturnType<typeof prepareSave>,
+  serviceKey: string
+) => write.delete.find((call) => call.serviceKey === serviceKey)?.ids ?? []
 
 describe("prepareDocumentWrite, on areas", () => {
   it("creates a new card grid's items: the card grid's id first, its area's row under it, area rows before blocks", () => {
     const write = prepareSave(undefined, {
-      values: { title: "Soup" },
+      ownValues: { title: "Soup" },
       mostra_created_by: "user_1",
       mostra_updated_by: "user_1",
       areas: {
@@ -621,7 +628,7 @@ describe("prepareDocumentWrite, on areas", () => {
       mostra_rank: 0,
       mostra_area_id: areaRows[1].id,
     })
-    expect(write.create.map(({ key }) => key)).toEqual([
+    expect(write.create.map(({ serviceKey }) => serviceKey)).toEqual([
       "TestPost",
       "TestArea",
       "TestCardGrid",
@@ -746,7 +753,7 @@ describe("prepareDocumentWrite, on areas", () => {
         mostra_parent_id: newCardGrid.id,
       }),
     ])
-    // tcgrid_2 kept its items, whose key the body left out.
+    // tcgrid_2 kept its items, whose serviceKey the body left out.
     expect(listDeletedIds(write, "TestCard")).toEqual(["tcard_1"])
     expect(listDeletedIds(write, "TestArea")).toEqual([])
   })
@@ -755,9 +762,9 @@ describe("prepareDocumentWrite, on areas", () => {
     const write = prepareSave(buildNestedStored(), buildEdit({ sections: [] }))
 
     expect(write.delete).toEqual([
-      { key: "TestCardGrid", ids: ["tcgrid_1", "tcgrid_2"] },
-      { key: "TestCard", ids: ["tcard_1", "tcard_2"] },
-      { key: "TestArea", ids: ["tarea_2", "tarea_3"] },
+      { serviceKey: "TestCardGrid", ids: ["tcgrid_1", "tcgrid_2"] },
+      { serviceKey: "TestCard", ids: ["tcard_1", "tcard_2"] },
+      { serviceKey: "TestArea", ids: ["tarea_2", "tarea_3"] },
     ])
   })
 
@@ -794,8 +801,8 @@ describe("prepareDocumentWrite, on areas", () => {
       },
     ])
     expect(write.delete).toEqual([
-      { key: "TestCardGrid", ids: ["tcgrid_2"] },
-      { key: "TestArea", ids: ["tarea_3"] },
+      { serviceKey: "TestCardGrid", ids: ["tcgrid_2"] },
+      { serviceKey: "TestArea", ids: ["tarea_3"] },
     ])
   })
 
@@ -895,9 +902,12 @@ describe("prepareDocumentWrite, on rich text", () => {
    */
   const buildRichTextRegistry = (): Registry => {
     const config = buildTestConfig()
-    config.collections[0].fields!.cover = { type: "richtext", label: "Body" }
+    config.collections[0].fields!.cover = {
+      type: FieldType.RICHTEXT,
+      label: "Body",
+    }
     config.blocks!.find(({ slug }) => slug === "image_text")!.fields!.body = {
-      type: "richtext",
+      type: FieldType.RICHTEXT,
       label: "Body",
     }
 
@@ -910,13 +920,16 @@ describe("prepareDocumentWrite, on rich text", () => {
     expect(
       prepareSave(
         undefined,
-        { values: { title: "Soup", cover: document } },
+        { ownValues: { title: "Soup", cover: document } },
         richTextRegistry
       ).create[0].rows[0]
     ).toEqual({ id: "tpost_1", title: "Soup", cover: JSON.stringify(document) })
     expect(
-      prepareSave(buildStored(), { values: { cover: empty } }, richTextRegistry)
-        .update[0].rows[0]
+      prepareSave(
+        buildStored(),
+        { ownValues: { cover: empty } },
+        richTextRegistry
+      ).update[0].rows[0]
     ).toEqual({ id: "tpost_1", cover: null })
   })
 
@@ -924,7 +937,7 @@ describe("prepareDocumentWrite, on rich text", () => {
     const write = prepareSave(
       undefined,
       {
-        values: { title: "Soup" },
+        ownValues: { title: "Soup" },
         areas: {
           sections: [
             { mostra_block_type: "image_text", body: document },
@@ -938,7 +951,9 @@ describe("prepareDocumentWrite, on rich text", () => {
       },
       buildRichTextRegistry()
     )
-    const imageTexts = write.create.find(({ key }) => key === "TestImageText")
+    const imageTexts = write.create.find(
+      ({ serviceKey }) => serviceKey === "TestImageText"
+    )
 
     expect(imageTexts?.rows[0]).toMatchObject({
       body: JSON.stringify(document),
@@ -947,8 +962,8 @@ describe("prepareDocumentWrite, on rich text", () => {
 
   it("leaves a value of another field as it is", () => {
     expect(
-      prepareSave(buildStored(), { values: { notes: '{"root":1}' } }).update[0]
-        .rows[0]
+      prepareSave(buildStored(), { ownValues: { notes: '{"root":1}' } })
+        .update[0].rows[0]
     ).toEqual({ id: "tpost_1", notes: '{"root":1}' })
   })
 })

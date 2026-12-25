@@ -1,6 +1,6 @@
 import { pushError } from "./push-error"
 import type { ValidationContext } from "./types/validation-context"
-import type { Path } from "./types/validation-error"
+import type { NodePath } from "./types/validation-error"
 
 /**
  * Checks a `style` or a `textStyle`, which must be empty: a field takes no inline CSS.
@@ -12,7 +12,7 @@ import type { Path } from "./types/validation-error"
 export const validateTextStyle = (
   context: ValidationContext,
   style: unknown,
-  path: Path
+  path: NodePath
 ): void => {
   if (style !== undefined && style !== "") {
     pushError(context, path, "Remove the inline styles from the text")

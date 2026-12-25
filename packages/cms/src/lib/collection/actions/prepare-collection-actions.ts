@@ -4,6 +4,7 @@ import {
   type ClientText,
   type CollectionAction,
   type CollectionConfig,
+  ActionType,
 } from "../../config"
 import type { ActionTargets } from "../types/action-targets"
 import { buildDefaultActions } from "./build-default-actions"
@@ -16,7 +17,7 @@ import { validateActions } from "./validate-actions"
  * the defaults, or a function of them, run once. A singleton has none, as it has no table.
  *
  * @param config - The collection's config.
- * @param children - The slugs of the routes under the collection's, when its route shows it alone.
+ * @param childRouteSlugs - The slugs of the routes under the collection's, when its route shows it alone.
  * @param targets - The collections on a route and the routes, which an action may name.
  * @param translationNs - The config's `admin.translationNs`, which a link's label's `t` takes.
  * @param path - Where the config sits, for error messages.
@@ -27,24 +28,24 @@ import { validateActions } from "./validate-actions"
  */
 export const prepareCollectionActions = (
   config: CollectionConfig,
-  children: string[],
+  childRouteSlugs: string[],
   targets: ActionTargets,
   translationNs: string | undefined,
   path: string
 ): CollectionAction<ClientText>[] => {
-  const configured = config.admin?.actions
+  const configuredActions = config.admin?.actions
 
   if (config.singleton) {
-    validateSingletonActions(configured, path)
+    validateSingletonActions(configuredActions, path)
 
     return []
   }
 
-  const defaults = buildDefaultActions(children)
+  const defaults = buildDefaultActions(childRouteSlugs)
   // The function gets a copy, so it cannot change the defaults; its result is checked below.
   const actions = validateActions(
     prepareConfigValue(
-      configured ?? defaults,
+      configuredActions ?? defaults,
       { defaultActions: [...defaults] },
       `${path}: the admin "actions" function`
     ),
@@ -53,7 +54,7 @@ export const prepareCollectionActions = (
   )
 
   return actions.map((action, index) =>
-    action.type === "link"
+    action.type === ActionType.LINK
       ? {
           ...action,
           label: prepareConfigText(

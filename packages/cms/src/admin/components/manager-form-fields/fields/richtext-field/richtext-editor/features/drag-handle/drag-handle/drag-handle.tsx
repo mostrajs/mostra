@@ -31,18 +31,18 @@ const isOnHandle = (element: HTMLElement): boolean =>
  */
 export const DragHandle = ({ anchorElem }: DragHandleProps) => {
   const { t } = useManagerFormFieldsTranslation()
-  const handle = useRef<HTMLDivElement>(null)
-  const dropLine = useRef<HTMLDivElement>(null)
+  const handleRef = useRef<HTMLDivElement>(null)
+  const dropLineRef = useRef<HTMLDivElement>(null)
 
   return (
     <DraggableBlockPlugin_EXPERIMENTAL
       anchorElem={anchorElem}
-      menuRef={handle}
-      targetLineRef={dropLine}
+      menuRef={handleRef}
+      targetLineRef={dropLineRef}
       isOnMenu={isOnHandle}
       menuComponent={
         <div
-          ref={handle}
+          ref={handleRef}
           title={t("richText.dragHandle")}
           // A handle for the pointer only, which takes no focus.
           aria-hidden
@@ -61,7 +61,7 @@ export const DragHandle = ({ anchorElem }: DragHandleProps) => {
       }
       targetLineComponent={
         <div
-          ref={dropLine}
+          ref={dropLineRef}
           className="bg-ui-fg-interactive pointer-events-none absolute left-0 top-0 h-0.5 opacity-0"
         />
       }

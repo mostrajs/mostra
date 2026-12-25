@@ -5,19 +5,19 @@ import type { InputJsonSchema } from "./describe-input-json-schema"
  * `.nullish()` makes one, describes its type beside `null`: as a list of types for a plain one,
  * `["string", "null"]`, or in `anyOf` for one with constraints.
  *
- * @param json - The schema's JSON Schema, from `describeInputJsonSchema`.
+ * @param jsonSchema - The schema's JSON Schema, from `describeInputJsonSchema`.
  * @returns The type, or `undefined` when the schema has none JSON Schema can describe.
  */
 export const findSchemaValueType = (
-  json: InputJsonSchema | undefined
+  jsonSchema: InputJsonSchema | undefined
 ): unknown => {
-  if (!json) {
+  if (!jsonSchema) {
     return undefined
   }
 
-  const types = json.anyOf
-    ? json.anyOf.map(({ type }) => type)
-    : [json.type].flat()
+  const types = jsonSchema.anyOf
+    ? jsonSchema.anyOf.map(({ type }) => type)
+    : [jsonSchema.type].flat()
   const valueTypes = types.filter((type) => type !== "null")
 
   return valueTypes.length === 1 ? valueTypes[0] : undefined

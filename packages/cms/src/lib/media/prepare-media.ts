@@ -1,4 +1,4 @@
-import type { RegistryMedia } from "./admin-shared/types/media"
+import type { RegistryMediaProvider } from "./admin-shared/types/media"
 import type { MediaConfig } from "../config"
 import { validateMediaProvider } from "./validate-media-provider"
 
@@ -14,7 +14,7 @@ import { validateMediaProvider } from "./validate-media-provider"
  */
 export const prepareMedia = (
   media: MediaConfig | undefined
-): RegistryMedia | undefined => {
+): RegistryMediaProvider | undefined => {
   if (!media) {
     return undefined
   }

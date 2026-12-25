@@ -3,6 +3,8 @@ import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fi
 import type { SelectGroupOption, SelectOption } from "../../types/field-config"
 import type { ManagerFormInputProps } from "../types/input-props"
 
+type SelectFieldProps = ManagerFormInputProps
+
 /**
  * The value of the **Clear** option, as `Select` takes no option with an empty one. It never reaches the
  * form.
@@ -33,14 +35,14 @@ const renderSelectOptions = (options: SelectOption[] | SelectGroupOption[]) =>
           <Select.Label>{group.groupName}</Select.Label>
           {group.options.map((option) => (
             <Select.Item key={option.value} value={option.value}>
-              {option.name}
+              {option.label}
             </Select.Item>
           ))}
         </Select.Group>
       ))
     : options.map((option) => (
         <Select.Item key={option.value} value={option.value}>
-          {option.name}
+          {option.label}
         </Select.Item>
       ))
 
@@ -54,23 +56,29 @@ const renderSelectOptions = (options: SelectOption[] | SelectGroupOption[]) =>
 export const SelectField = ({
   config,
   field,
-  ...control
-}: ManagerFormInputProps) => {
+  ...controlAttributes
+}: SelectFieldProps) => {
   const { t } = useManagerFormFieldsTranslation()
-  const value = (field.value as string | null) ?? ""
+  const selectedValue = (field.value as string | null) ?? ""
 
   return (
     <Select
-      value={value}
-      onValueChange={(next) => field.onChange(next === CLEAR_VALUE ? "" : next)}
+      value={selectedValue}
+      onValueChange={(pickedValue) =>
+        field.onChange(pickedValue === CLEAR_VALUE ? "" : pickedValue)
+      }
       disabled={config.disabled}
     >
-      <Select.Trigger {...control} ref={field.ref} onBlur={field.onBlur}>
+      <Select.Trigger
+        {...controlAttributes}
+        ref={field.ref}
+        onBlur={field.onBlur}
+      >
         <Select.Value placeholder={config.placeholder ?? t("general.select")} />
       </Select.Trigger>
       <Select.Content className="z-50">
         {renderSelectOptions(config.options ?? [])}
-        {config.clearable !== false && value && (
+        {config.clearable !== false && selectedValue && (
           <>
             <Select.Separator />
             <Select.Item value={CLEAR_VALUE}>{t("actions.clear")}</Select.Item>

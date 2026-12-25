@@ -1,9 +1,9 @@
-import type { CollectionConfig, EditMode } from "../../config"
+import { type CollectionConfig, EditMode } from "../../config"
 import { validateEditMode } from "./validate-edit-mode"
 
 /**
- * Prepares how a collection's document is edited: `admin.edit`, by default `"page"` for a list and
- * `"drawer"` for a singleton.
+ * Prepares how a collection's document is edited: `admin.edit`, by default `PAGE` for a list and
+ * `DRAWER` for a singleton.
  *
  * @param config - The collection's config.
  * @param path - Where the config sits, for error messages.
@@ -15,7 +15,8 @@ export const prepareEditMode = (
   path: string
 ): EditMode => {
   // A default of the pattern stands in for a missing mode alone, so a `null` of a JS config is refused.
-  const { edit = config.singleton ? "drawer" : "page" } = config.admin ?? {}
+  const { edit = config.singleton ? EditMode.DRAWER : EditMode.PAGE } =
+    config.admin ?? {}
 
   validateEditMode(config, edit, path)
 

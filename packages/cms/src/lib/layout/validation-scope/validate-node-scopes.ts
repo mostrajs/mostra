@@ -4,6 +4,8 @@ import type {
   LayoutItemConfig,
   ClientText,
 } from "../../config"
+import type { LayoutContainer } from "../types/layout-container"
+import { LayoutFrame } from "../constants/layout-frame"
 import { validateScopeKey } from "./validate-scope-key"
 
 /**
@@ -11,20 +13,21 @@ import { validateScopeKey } from "./validate-scope-key"
  *
  * @param node - The node.
  * @param type - What the node is.
- * @param scope - What is checked together around it.
+ * @param scopeMode - What the collection checks together around it, or `null` in a block, which a save
+ *   checks whole.
  * @param path - Where the config sits, for error messages.
  * @throws At the first key that does not fit.
  */
 export const validateNodeScopes = (
   node: ScopeNode,
-  type: string,
-  scope: ValidationScopeMode | "block",
+  type: LayoutContainer,
+  scopeMode: ValidationScopeMode | null,
   path: string
 ): void => {
-  validateScopeKey(node, type, scope, path)
+  validateScopeKey(node, type, scopeMode, path)
 
   for (const tab of node.tabs ?? []) {
-    validateNodeScopes(tab, "tab", scope, path)
+    validateNodeScopes(tab, LayoutFrame.TAB, scopeMode, path)
   }
 
   // A component node may map its keys to names, and holds no node either way.
@@ -34,7 +37,7 @@ export const validateNodeScopes = (
 
   for (const item of node.fields as LayoutItemConfig<ClientText>[]) {
     if (typeof item !== "string") {
-      validateNodeScopes(item, item.type, scope, path)
+      validateNodeScopes(item, item.type, scopeMode, path)
     }
   }
 }
