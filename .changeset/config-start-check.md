@@ -1,5 +1,5 @@
 ---
-"@mostrajs/cms": patch
+"@mostrajs/cms": minor
 ---
 
 An invalid CMS config, or none, stops Medusa's start, with the error in the log under `[cms]`.
