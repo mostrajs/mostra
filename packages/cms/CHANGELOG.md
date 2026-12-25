@@ -1,5 +1,115 @@
 # @mostrajs/cms
 
+## 0.5.0
+
+### Minor Changes
+
+- [#95](https://github.com/mostrajs/mostra/pull/95) [`2ec6fb5`](https://github.com/mostrajs/mostra/commit/2ec6fb5fb35b40389b29f0eb96155863efffc13c) Thanks [@kriss145](https://github.com/kriss145)! - Content can be translated: the Store API answers a document in the request's locale, and the Admin API reads, saves, publishes and unpublishes a document in each language, with drafts and versions of its own.
+
+  **Behaviour changes - read before upgrading**
+  - Run `npx medusa db:migrate`. The plugin's version table gets the columns `locale` and `draft_fields`, and its unique indexes split between the base language and the other languages.
+  - The values of a closed set are TypeScript enums, exported from `@mostrajs/cms`. Where your code wrote a string, it takes the enum's member. The values sent and stored stay the same strings. In the config, a field's `type` is a `FieldType`, a layout node's `type` a `LayoutNodeType`, an action's `type` an `ActionType`, and `edit`, `validationScope`, `position` and `stores` take `EditMode`, `ValidationScopeMode`, `ColumnPosition` and `MediaReference`.
+
+    ```ts
+    import {
+      ActionType,
+      ColumnPosition,
+      DocumentStatus,
+      DocumentUpdateAction,
+      EditMode,
+      FieldType,
+      LayoutNodeType,
+      MediaReference,
+      ValidationScopeMode,
+    } from "@mostrajs/cms"
+
+    // the config
+    title: { type: FieldType.TEXT, label: "Title" }
+    cover: { type: FieldType.MEDIA, label: "Cover", stores: MediaReference.ID }
+    validationScope: ValidationScopeMode.DOCUMENT
+    admin: { edit: EditMode.DRAWER, actions: [{ type: ActionType.CREATE }] }
+    { key: "seo", fields: ["seo_title"], position: ColumnPosition.SIDE }
+    { key: "content", fields: [{ type: LayoutNodeType.TABS, tabs: [/* ... */] }] }
+
+    // a media provider
+    static stores: MediaReference[] = [MediaReference.ID]
+
+    // a subscriber of cms.document.updated
+    if (data.action === DocumentUpdateAction.PUBLISH) { /* ... */ }
+
+    // a write to a model built on collectionColumns()
+    await contentModule.createContentPages({ title, mostra_status: DocumentStatus.PUBLISHED })
+    ```
+
+    A field component compares `required` with `FieldRequired.ALWAYS` or `FieldRequired.PUBLISH`, from `@mostrajs/cms/admin-extensions`, and a field's `kind` with a member of `FieldType`.
+
+  - `DocumentStatus` moves from `@mostrajs/cms/workflows` to `@mostrajs/cms`.
+  - The input type of every workflow in `@mostrajs/cms/workflows` ends in `WorkflowInput`: `UpdateCmsDocumentInput` is `UpdateCmsDocumentWorkflowInput`, and so are the input types of the create, delete, discard, publish, unpublish, restore, version and published read workflows.
+  - Three more types of `@mostrajs/cms/workflows` are renamed: `CmsVersionSnapshot` is `PrepareCmsVersionSnapshotOutput`, `Reference` is `DocumentReference`, and `CollectionOptions` is `CollectionFlags`.
+  - `validateCmsDocumentStep` requires `mode`, `DocumentSchemaMode.SHAPE` or `DocumentSchemaMode.PUBLISH` from `@mostrajs/cms/workflows`, as it no longer picks one. `validateCmsTranslationsStep` takes its `mode` from the same enum.
+  - A `Field`, as a `ClientCollection` holds it, gives a slug's `transformSource` as `TransformSource.DEFAULT` or `TransformSource.CUSTOM`, from `@mostrajs/cms`. `validateCmsSingletonStep` takes `operation` as `SingletonOperation.CREATE` or `SingletonOperation.DELETE`, from `@mostrajs/cms/workflows`.
+  - These public names are renamed. Where your code uses one, write the new name:
+    - A field component of `@mostrajs/cms/admin-extensions` reads each field's config from `fieldConfigs`, which was `fields`, in `FieldComponentProps`.
+    - `ClientCollection`, and the collections of `GET /admin/cms/collections`, answer `uniqueColumns`, which was `unique`, and `inStore`, which was `store`.
+    - A field of a `ClientCollection` has `multiline: boolean`, which was `input: "textarea"`, and `transformSource`, which was `transform`.
+    - `RelatedDocuments` of `@mostrajs/cms/workflows` is `LiveRelatedIds`.
+    - `RichTextHeading` is `RichTextHeadingLevel`, and the `missingMessage` of a `RichTextFeatureDefinition` is `notAllowedMessage`.
+    - `clearCmsCacheStep` is `deleteCmsCacheStep`, with the step id `delete-cms-cache` and the input type `DeleteCmsCacheInput`.
+    - `checkCmsTakenValueWorkflow` is `validateCmsTakenValueWorkflow`, with the workflow id `validate-cms-taken-value`, the input type `ValidateCmsTakenValueWorkflowInput` and the output type `ValidateCmsTakenValueOutput`, which was `CheckCmsTakenValueOutput`.
+    - `PreparedDocument`, the output of `prepareCmsDocumentInputStep` and the input of `prepareCmsWriteStep`, holds the document's columns in `field_values`, which was `values`.
+    - The step inputs `latest` and `published`, which hold a version, are `latest_version` and `published_version`: `latest` in `validateCmsBaseVersionStep`, `validateCmsPublishStep`, `validateCmsLocalePublishStep`, `validateCmsDiscardStep` and `prepareCmsDraftChangesStep`, `published` in `validateCmsDiscardStep`.
+    - `taken` is `taken_values` in `prepareCmsDocumentInputStep` and `validateCmsDocumentStep`, `submitted` is `submitted_fields` and `media` is `media_read` in `validateCmsDocumentStep`, and `media` is `media_read` in `prepareCmsStoreDocumentsStep`.
+    - `prepareCmsTranslationsStep` takes `submitted_translations`, which was `submitted`, and answers `start_translations`, which was `start`.
+    - The output of `listCmsDocumentMediaStep` holds the placement of each relation in `relationPlacements`, which was `relations`.
+    - The calls of a write name the service of each model in `serviceKey`, which was `key`: in the output of `prepareCmsWriteStep`, `prepareCmsPublishStep`, `prepareCmsUnpublishStep` and `prepareCmsDeleteStep`, and in the input of `createCmsDocumentContentStep`, `updateCmsDocumentContentStep`, `deleteCmsDocumentContentStep` and `prepareCmsCacheTagsStep`.
+
+  **Fixes**
+  - A save no longer moves a stored block into an area that does not allow it, when a new block of the same save has an area of that name.
+
+  **Features**
+  - **Not in the Admin yet.** The document page and the list of the CMS show the base language only. Write translations through the Admin API or, for live content, in **Settings > Translations**.
+  - **Translatable fields.** A field on a `.translatable()` text column is translatable, for a `text`, `textarea`, `richtext` or `url` field. The config key `localization.defaultLocale`, one of Medusa's locales, names the base language, and a config with a translatable field must set it. The other languages are the store's locales from **Settings > Store**.
+  - **The Store API** answers in the locale of `?locale=` or the `x-medusa-locale` header, with the blocks and the related documents translated too. A translation written anywhere shows on the next cached read.
+  - **The Admin API** takes a language on a document's routes. `GET .../documents/:id?locale=` and the history with `?locale=` read a language. `POST .../documents/:id` with `mostra_locale` saves it, as a draft in a collection with drafts and live in one without. `POST .../publish` with `mostra_locale` writes the fields the draft changed over the live translations, so an edit made in **Settings > Translations** to another field stays. `POST .../unpublish` with `mostra_locale` deletes the live translations and keeps them in a draft. `GET /admin/cms/collections` answers `localization`.
+  - **Rules.** A translation passes the field's `serverValidation`, and at a publish its `serverPublishValidation`. A write that would erase a translation Medusa's settings hide is refused, naming the model and its hidden columns. Deleting a document, or removing a block from it, deletes their translations in every language.
+  - **Workflows.** `@mostrajs/cms/workflows` exports `getCmsDocumentLocaleWorkflow`, `updateCmsDocumentLocaleWorkflow`, `publishCmsDocumentLocaleWorkflow`, `unpublishCmsDocumentLocaleWorkflow`, `writeCmsTranslationsWorkflow` and `deleteCmsRowTranslationsWorkflow`, with their steps.
+  - `RichTextListType` of `@mostrajs/cms/shared/rich-text` names the `listType` of a rich text `list`.
+
+- [#87](https://github.com/mostrajs/mostra/pull/87) [`09deb77`](https://github.com/mostrajs/mostra/commit/09deb77b2250f5dad58cebb4ccf54cd0fede7d0d) Thanks [@kriss145](https://github.com/kriss145)! - An invalid CMS config, or none, stops Medusa's start, with the error in the log under `[cms]`.
+
+  **Behaviour changes - read before upgrading**
+  - Medusa no longer starts while the CMS config breaks a rule, or the plugin is registered without a `config`. Until now Medusa started, and the CMS routes answered the error. The log shows `[cms] The CMS config is invalid: <where>: <problem>`: fix the part of the config it names. The same holds for every command that loads the app, such as `medusa exec` and the scripts step of `medusa db:migrate`, which `--skip-scripts` leaves out.
+
+  **Features**
+  - A valid config logs `[cms] The CMS config is valid: <n> collections, <n> block types` when Medusa starts.
+
+- [#90](https://github.com/mostrajs/mostra/pull/90) [`b45134d`](https://github.com/mostrajs/mostra/commit/b45134d08d1f2868da46f1f713f2900031e4f63d) Thanks [@kriss145](https://github.com/kriss145)! - The CMS workflows run independent reads at once, copy less data between steps, and read versions only where an answer uses them.
+
+  **Behaviour changes - read before upgrading**
+  - A workflow of your own built from the exported steps of `@mostrajs/cms/workflows` changes where it uses these:
+    - `deleteCmsCacheStep`, which was `clearCmsCacheStep`, takes the tags to clear, which `prepareCmsCacheTagsStep` decides:
+      ```ts
+      const tags = prepareCmsCacheTagsStep({ collection, write })
+      deleteCmsCacheStep({ tags })
+      ```
+    - `prepareCmsDeleteStep` and `prepareCmsUnpublishStep` take `{ collection, id }` in place of the stored document.
+    - `prepareCmsOldVersionsStep` takes `{ versions, limit }`, the limit from `getCmsVersionLimitStep()`.
+    - `listCmsMediaStep` no longer refuses a provider without search. Run `validateCmsMediaSearchStep()` before it.
+  - A delete in a singleton collection is refused before the document is read, so an unknown id there answers 400 in place of 404.
+
+  **Features**
+  - `getCmsVersionLimitStep`, `prepareCmsCacheTagsStep` and `validateCmsMediaSearchStep` are exported from `@mostrajs/cms/workflows`.
+  - A save reads and prunes old versions only once a document's version number passes `versions.maxPerDocument`.
+  - The Admin's document list reads the versions of a page's published documents only.
+
+### Patch Changes
+
+- [#84](https://github.com/mostrajs/mostra/pull/84) [`98c08ac`](https://github.com/mostrajs/mostra/commit/98c08ac86d41bccd3b9395516f7fdbf3a9073444) Thanks [@kriss145](https://github.com/kriss145)! - The clear button of a `combobox` field stays under the overlay of a confirmation dialog, such as **Publish this document?**, instead of showing above it.
+
+- [#98](https://github.com/mostrajs/mostra/pull/98) [`4a3e31b`](https://github.com/mostrajs/mostra/commit/4a3e31bcf84bde846cdbf38ad49deef2ee5a73c6) Thanks [@kriss145](https://github.com/kriss145)! - A rich text field saves the text you change with **Edit as Markdown**, instead of the text from before the change.
+
+- [#94](https://github.com/mostrajs/mostra/pull/94) [`b8eaf4d`](https://github.com/mostrajs/mostra/commit/b8eaf4d448e7a66737757fb8b601f6c228a747e0) Thanks [@kriss145](https://github.com/kriss145)! - The **Mostra** item of the Admin's sidebar shows the Mostra logo in place of the default extension icon.
+
 ## 0.4.2
 
 ### Patch Changes
