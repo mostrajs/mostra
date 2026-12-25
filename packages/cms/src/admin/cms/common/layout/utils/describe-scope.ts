@@ -2,7 +2,7 @@ import type { ClientCollection } from "../../../../../lib/collection/admin-share
 import { isFilled, type Field } from "../../../../../lib/field/admin-shared"
 import { isEmptyScope } from "../../../../../lib/document/admin-shared"
 import type { ValidationScope } from "../../../../../lib/layout/admin-shared"
-import type { LayoutPartState } from "../../../../components/manager-form-fields/layout/types/layout-part"
+import type { LayoutPartState } from "@mostrajs/admin-ui/shared"
 import { FieldRequired } from "../../../../../shared/field/constants/field-required"
 import { FieldType } from "../../../../../lib/config/admin-shared"
 

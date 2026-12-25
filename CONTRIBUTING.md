@@ -1,8 +1,8 @@
 # Contributing
 
 The packages live in `packages/`, one folder each, in one Yarn workspace. Run `yarn install`, the
-validation gate and `yarn changeset` at the root, and a package's own scripts, such as `yarn dev`, in its
-folder.
+validation gate, `yarn dev` and `yarn changeset` at the root, and a package's own scripts, such as its
+integration tests, in its folder.
 
 - [SDLC.md](SDLC.md) - how a change goes from an idea to a release: specs, branches, changesets, the
   validation gate and the release steps.
@@ -27,19 +27,40 @@ This section shows how to run the plugin linked into a Medusa project while you 
 > [!NOTE]
 > [Create a Plugin](https://docs.medusajs.com/learn/fundamentals/plugins/create) in Medusa's docs explains `plugin:publish`, `plugin:develop`, and `plugin:add`, which link a plugin through yalc.
 
-In the plugin:
+The plugin needs [`@mostrajs/admin-ui`](packages/admin-ui), the form toolkit from this repository, so you link both packages.
+
+In the repository, once:
 
 ```bash
-yarn install                # at the repository's root
-cd packages/cms
-npx medusa plugin:publish   # once, to the local yalc registry
-yarn dev                    # recompiles and pushes on every change
+yarn install                     # at the root
+yarn build:admin-ui             # at the root: builds packages/admin-ui
+cd packages/admin-ui
+npx yalc publish --no-scripts    # to the local yalc registry
+cd ../cms
+npx yalc publish --no-scripts
+```
+
+Publish the plugin with `npx yalc publish`, not with `npx medusa plugin:publish`. The plugin's `package.json` names the toolkit's version as `workspace:^`. Only the `yalc` command replaces it with a version that a project can install.
+
+If the project installs with pnpm, first tell pnpm where the toolkit is. Otherwise pnpm looks for the version that the plugin needs on npm. Add the path from the root of the project, such as this one for a backend in `apps/backend/`, to `pnpm-workspace.yaml`:
+
+```yaml
+overrides:
+  "@mostrajs/admin-ui": "file:./apps/backend/.yalc/@mostrajs/admin-ui"
 ```
 
 In the project, once:
 
 ```bash
-npx medusa plugin:add @mostrajs/cms
+npx medusa plugin:add @mostrajs/admin-ui @mostrajs/cms
+```
+
+Add both packages. Without the toolkit, Medusa stops with `Cannot find module '@mostrajs/admin-ui/shared'`.
+
+Then start both packages at the root of this repository:
+
+```bash
+yarn dev                         # recompiles on every change, and pushes the plugin
 ```
 
 Register the plugin in the project's `medusa-config.ts`, as [Getting started](packages/cms/docs/getting-started.md) shows.
@@ -74,15 +95,27 @@ Then start the project with `medusa develop`.
 
 ### `yarn dev`
 
-`yarn dev` runs `medusa plugin:develop`. On every change, it compiles the backend into `.medusa/server` and pushes the result to the linked project, which restarts on its own. The plugin's Admin is not bundled. The project serves the Admin straight from `src/admin` in the plugin, so you see an Admin change when you reload the page.
+At the root, `yarn dev` builds the form toolkit once. Then it runs the `dev` script of every package at the same time, and each line of the output starts with the name of its package. Stop them all with `Ctrl+C`. To run one package alone, run `yarn dev` in its folder.
 
+In `packages/cms/`, `yarn dev` runs `medusa plugin:develop`. On every change, it compiles the backend into `.medusa/server` and pushes the result to the linked project, which restarts on its own. The plugin's Admin is not bundled. The project serves the Admin straight from `src/admin` in the plugin, so you see an Admin change when you reload the page.
+
+- The plugin goes to every project that you linked it into, not only to the one you work on. Link the toolkit into each of them, or remove the plugin there with `npx yalc remove @mostrajs/cms`.
 - Do not run `yarn build` while `yarn dev` runs. `yarn build` replaces `.medusa/server` with a bundled Admin and cuts the link to the source until you start `yarn dev` again.
 - `yarn dev` writes no type declarations. When the project's typecheck must see a change to a config type, run `npx tsc -p tsconfig.json --emitDeclarationOnly`, then `npx yalc publish --push --no-scripts`.
+- `yarn dev` pushes the plugin only when a file changes, not when it starts. To bring a linked project up to date, run `npx yalc publish --push --no-scripts` in `packages/cms/`.
 - When you push to the project, you push what `yarn dev` compiled last. If `yarn dev` is stopped, start it before you push.
 - Vite in the project keeps its own pre-bundled copy of `@mostrajs/cms/admin-extensions`. After you change that entry point, or after `yarn dev` restarts, stop the project, delete `node_modules/.vite` in the project, and start the project again.
 - If the project installs with pnpm, push only what `yarn dev` compiles. A pushed `yarn build` serves the plugin's bundled Admin, and in a pnpm project that bundle cannot find the plugin's own packages, such as Lexical.
 
-To try a build in a pnpm project, run `yarn build` and `yarn pack` in `packages/cms/`, then `pnpm add <path-to-the-plugin>/package.tgz` in the project.
+To try a build in a pnpm project, run `yarn build` at the root and `yarn pack` in `packages/admin-ui/` and in `packages/cms/`. Then run `pnpm add <path-to-admin-ui>/package.tgz <path-to-the-plugin>/package.tgz` in the project.
+
+### Changing the form toolkit
+
+The fields, the layouts and the media inputs of the plugin's forms are in `packages/admin-ui/`. The plugin and the project read its build in `dist/`, not its source. `yarn dev` at the root rebuilds `dist/` on every change.
+
+- The project's Admin takes the toolkit from this repository, so you see a change when you reload the page.
+- The project's server takes `@mostrajs/admin-ui/shared` from its own copy. After you change `src/shared/`, run `npx yalc publish --push --no-scripts` in `packages/admin-ui/` and restart the project.
+- After a fresh clone or a change of branch, run `yarn build:admin-ui` at the root. Without the build, the plugin's typecheck fails with `Cannot find module '@mostrajs/admin-ui'`.
 
 ## Testing the CMS
 
@@ -145,6 +178,7 @@ Regenerate the migrations after any change to a `Test*` model. Commit the new mi
 Run the validation gate at the repository's root, as [SDLC.md](SDLC.md) lists it:
 
 ```bash
+yarn build:admin-ui
 yarn lint
 yarn typecheck
 yarn typecheck:admin

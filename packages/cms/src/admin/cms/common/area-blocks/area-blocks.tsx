@@ -5,7 +5,7 @@ import {
   BlocksField,
   type BlocksFieldRenderBlock,
   type BlocksFieldType,
-} from "../../../components/manager-form-fields"
+} from "@mostrajs/admin-ui"
 import { useDocumentForm } from "../document-form-provider"
 import { buildFieldDefaults } from "../field/utils/build-field-defaults"
 import { findSummaryField } from "../field/utils/find-summary-field"

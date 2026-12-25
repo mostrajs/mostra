@@ -1,4 +1,4 @@
-import { isPendingMediaValue } from "../../../../components/media/utils/pending-media-value"
+import { isPendingMediaValue } from "@mostrajs/admin-ui/shared"
 
 /**
  * Picks the uploaded files of a field's value: the chosen files not uploaded yet are left out, as the

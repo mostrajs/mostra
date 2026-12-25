@@ -4,7 +4,8 @@ Operational guide for AI agents working in this repository.
 
 The repository holds the Mostra packages, each in a folder of its own under `packages/`, in one Yarn
 workspace. The rules below apply to every package. Each package adds its own in its `AGENTS.md`:
-[packages/cms/AGENTS.md](packages/cms/AGENTS.md) for `@mostrajs/cms`.
+[packages/cms/AGENTS.md](packages/cms/AGENTS.md) for `@mostrajs/cms` and
+[packages/admin-ui/AGENTS.md](packages/admin-ui/AGENTS.md) for `@mostrajs/admin-ui`.
 
 Rules are grouped by the authority they carry: `Always` is the default, `Ask First` needs the user's
 explicit approval, `Never` has no exception. The process around them is in [SDLC.md](SDLC.md), and review
@@ -165,6 +166,7 @@ Run them at the root. Each runs the script of the same name in every package tha
 
 | Check | Command |
 |------|---------|
+| Build of the form toolkit | `yarn build:admin-ui`, before the checks below |
 | Lint | `yarn lint` |
 | Typecheck | `yarn typecheck` |
 | Admin typecheck | `yarn typecheck:admin` |
@@ -176,6 +178,8 @@ Run them at the root. Each runs the script of the same name in every package tha
 
 ### Policy
 
+- The CMS is checked against the built files of `@mostrajs/admin-ui`, so `yarn build:admin-ui` runs first, after
+  every change of that package. It is safe beside the user's `yarn dev`, unlike `yarn build`.
 - Validate changes once after a logical batch of edits.
 - Report warnings separately and resolve all new validation errors introduced by the change.
 - Report what you actually ran and what it returned. Naming a check you did not run, with the reason, is a
@@ -193,7 +197,7 @@ Run them at the root. Each runs the script of the same name in every package tha
 - A change of how a form of the Admin behaves changes, adds or deletes its scenario in
   `packages/cms/integration-tests/admin/` in the same change (user, 2026-12-15). Where a scenario goes and
   what it is called is in its [README](packages/cms/integration-tests/admin/README.md).
-- `yarn test:admin` passes before a PR that changes `packages/cms/src/admin/` is opened (user, 2026-12-15).
+- `yarn test:admin` passes before a PR that changes `packages/cms/src/admin/` or `packages/admin-ui/src/` is opened (user, 2026-12-15).
   CI does not run it, so the agent asks to run it, as above, and reports the result.
 
 ---
@@ -209,7 +213,7 @@ waiting to be asked. `SKILL.md` specifies which references to load for a given s
 | Task | Files | Skills |
 |------|-------|--------|
 | Medusa backend | `packages/*/src/api/**`, `packages/*/src/workflows/**`, `packages/*/src/modules/**`, `packages/*/integration-tests/modules/**` | `codee-medusa-backend` |
-| Medusa Admin UI, including forms, and where a file goes in `src/admin` | `packages/*/src/admin/**`, `packages/*/src/admin-extensions/**` | `codee-medusa-admin-dashboard` |
+| Medusa Admin UI, including forms, and where a file goes in `src/admin` | `packages/*/src/admin/**`, `packages/*/src/admin-extensions/**`, `packages/admin-ui/src/**` | `codee-medusa-admin-dashboard` |
 | Bug report, before proposing or writing a fix | | `codee-root-cause` |
 | TypeScript implementation or review, naming a function or a file, placing a helper | `**/*.ts`, `**/*.tsx` | `codee-ts-code-conventions` |
 | Any Medusa backend file - where it goes, what it is named, its JSDoc, what a step accepts and returns - and the plain functions beside it | `packages/*/src/api/**`, `packages/*/src/workflows/**`, `packages/*/src/modules/**`, `packages/*/src/lib/**`, `packages/*/src/shared/**`, `packages/*/src/types/**` | `codee-medusa-backend-conventions` |
@@ -217,7 +221,7 @@ waiting to be asked. `SKILL.md` specifies which references to load for a given s
 | Plugin tooling, release, npm publication, CI, integration test app, yalc, changeset text | `.changeset/**`, `.github/**`, `scripts/**`, `tools/**`, `package.json`, `packages/*/package.json`, `packages/*/medusa-config.ts`, `docker-compose.test.yml`, `SDLC.md`, `CONTRIBUTING.md` | `codee-medusa-plugin-delivery` |
 | Plugin README, `docs/` pages, package name, description and keywords, GitHub description and topics | `README.md`, `packages/*/README.md`, `packages/*/docs/**`, `packages/*/package.json` | `codee-medusa-plugin-docs`, `codee-technical-writing`, `codee-writing-style` |
 | Any other prose, in English or Polish: a spec, a note, a lesson, a PR description, a brand file | `.ai/**/*.md`, `.changeset/*.md`, `AGENTS.md`, `packages/*/AGENTS.md`, `CODE_REVIEW.md`, `SDLC.md`, `CONTRIBUTING.md` | `codee-writing-style` |
-| User-facing UI text | `packages/*/src/admin/**/i18n/**`, and a message the Admin shows from `packages/*/src/admin/**`, `packages/*/src/shared/**`, `packages/*/src/lib/**` or `packages/*/src/api/**` | `codee-ui-copy` |
+| User-facing UI text | `packages/*/src/admin/**/i18n/**`, `packages/admin-ui/src/i18n/**`, and a message the Admin shows from `packages/*/src/admin/**`, `packages/*/src/shared/**`, `packages/*/src/lib/**` or `packages/*/src/api/**` | `codee-ui-copy` |
 | Write or restructure specifications | `.ai/specs/**` | `codee-spec-writing` |
 | Review a Medusa specification | `.ai/specs/**`, when a spec is reviewed | `codee-spec-review-medusa` |
 | Working notes, including exploration for one spec module | `.ai/notes/**` | `codee-spec-notes` |
@@ -259,6 +263,7 @@ waiting to be asked. `SKILL.md` specifies which references to load for a given s
 
 ```
 packages/
+├── admin-ui/      - @mostrajs/admin-ui, its structure in packages/admin-ui/AGENTS.md
 └── cms/           - @mostrajs/cms, its structure in packages/cms/AGENTS.md
 .ai/               - specs by module folder, lessons, agent config
 .changeset/        - the changesets of every package

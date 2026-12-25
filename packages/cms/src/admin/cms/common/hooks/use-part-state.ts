@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { useWatch } from "react-hook-form"
-import type { LayoutPartStateHook } from "../../../components/manager-form-fields"
+import type { LayoutPartStateHook } from "@mostrajs/admin-ui"
 import { useDocumentForm } from "../document-form-provider"
 import { describeScope } from "../layout/utils/describe-scope"
 import { findPartScope } from "../layout/utils/find-part-scope"

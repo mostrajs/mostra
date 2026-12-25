@@ -1,6 +1,6 @@
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext"
 import { FORMAT_TEXT_COMMAND } from "lexical"
-import { useManagerFormFieldsTranslation } from "../../../../../../hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "@mostrajs/admin-ui"
 import type { EditorItemProps } from "../../../types/editor-item"
 import type { TextFormatButtonSpec } from "../../../types/text-format"
 import { getTextFormat } from "../../../utils/get-text-format"

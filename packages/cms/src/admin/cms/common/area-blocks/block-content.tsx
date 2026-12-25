@@ -8,7 +8,7 @@ import {
   LayoutHeading,
   ManagerFormField,
   splitFormFieldsBySection,
-} from "../../../components/manager-form-fields"
+} from "@mostrajs/admin-ui"
 import { ComponentNode } from "../component-node"
 import { useDocumentForm } from "../document-form-provider"
 import { buildFieldConfig } from "../field/utils/build-field-config"

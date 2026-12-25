@@ -1,6 +1,6 @@
 import { EllipsisHorizontal } from "@medusajs/icons"
 import { DropdownMenu, IconButton } from "@medusajs/ui"
-import { useManagerFormFieldsTranslation } from "../../../../../hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "@mostrajs/admin-ui"
 import type { EditorItem, EditorItemContext } from "../../types/editor-item"
 import { isItemDisabled } from "../utils/is-item-disabled"
 

@@ -1,7 +1,4 @@
-import type {
-  CustomFieldComponent,
-  CustomFieldProps,
-} from "../../admin/components/manager-form-fields/types/custom-field"
+import type { CustomFieldComponent, CustomFieldProps } from "@mostrajs/admin-ui"
 
 /**
  * What the Admin hands a field component: the values and configs of the fields it edits, each under its

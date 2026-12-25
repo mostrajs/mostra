@@ -1,4 +1,4 @@
-import { buildPendingMediaValue } from "../../../../../components/media/utils/pending-media-value"
+import { buildPendingMediaValue } from "@mostrajs/admin-ui/shared"
 import { pickUploadedMedia } from "../pick-uploaded-media"
 
 describe("pickUploadedMedia", () => {

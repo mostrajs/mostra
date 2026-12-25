@@ -1,7 +1,6 @@
-import { MediaThumbnail } from "../../../../components/media/media-thumbnail"
+import { MediaThumbnail, type MediaRecord } from "@mostrajs/admin-ui"
 import { EMPTY_FIELD_VALUE } from "../../field/utils/format-field-value"
 import type { FieldValueViewProps } from "../types/field-value-view-props"
-import type { MediaRecord } from "../../../../components/media/types/media-record"
 
 type MediaValueProps = FieldValueViewProps
 

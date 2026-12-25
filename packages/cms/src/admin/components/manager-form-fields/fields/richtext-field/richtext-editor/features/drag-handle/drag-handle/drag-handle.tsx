@@ -2,7 +2,7 @@ import { DraggableBlockPlugin_EXPERIMENTAL } from "@lexical/react/LexicalDraggab
 import { DotsSix } from "@medusajs/icons"
 import { clx } from "@medusajs/ui"
 import { useRef } from "react"
-import { useManagerFormFieldsTranslation } from "../../../../../../hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "@mostrajs/admin-ui"
 
 /** The class the plugin finds the handle by, to tell a drag of it from a selection in the text. */
 const HANDLE_CLASS = "cms-rich-text-drag-handle"

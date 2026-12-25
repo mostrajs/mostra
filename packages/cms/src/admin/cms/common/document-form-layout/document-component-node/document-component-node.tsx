@@ -1,8 +1,5 @@
 import type { Field } from "../../../../../lib/field/admin-shared"
-import type {
-  KeyedItem,
-  LayoutComponentConfig,
-} from "../../../../components/manager-form-fields"
+import type { KeyedItem, LayoutComponentConfig } from "@mostrajs/admin-ui"
 import { ComponentNode } from "../../component-node"
 import { useDocumentForm } from "../../document-form-provider"
 import { useScopedFields } from "../../hooks/use-scoped-fields"

@@ -207,7 +207,7 @@ shows in the one list again.
 ## Dependencies
 
 - Phases 1 and 2 of [sub-asset-library](./2026-12-06-sub-asset-library.md).
-- For Phase 3: `sub-form-toolkit`, `sub-asset-picker` and `sub-cms-provider`.
+- For Phase 3: `sub-admin-ui`, `sub-asset-picker` and `sub-cms-provider`.
 
 ## Acceptance Criteria
 

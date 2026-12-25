@@ -1,10 +1,14 @@
-import type { LayoutPart } from "../../../../components/manager-form-fields/layout/types/layout-part"
+import type { LayoutPart } from "@mostrajs/admin-ui/shared"
 import { findOptionalScope } from "../../../../../lib/document/admin-shared"
 import {
   listValidationScopes,
   type ValidationScope,
 } from "../../../../../lib/layout/admin-shared"
-import { ValidationScopeMode } from "../../../../../lib/config/admin-shared"
+import {
+  type ClientText,
+  type LayoutItemConfig,
+  ValidationScopeMode,
+} from "../../../../../lib/config/admin-shared"
 
 /**
  * Finds the optional validation scope of a tab, a collapsible or a group with `validationScope`: the one
@@ -22,9 +26,12 @@ export const findPartScope = (
     return undefined
   }
 
+  // The toolkit hands back the layout the CMS gave it, with the node types written as texts.
+  const fields = part.fields as LayoutItemConfig<ClientText>[]
+
   // Laid out as a section, the part's own fields are in the one scope that is not optional.
   const own = listValidationScopes(
-    [{ fields: part.fields }],
+    [{ fields }],
     ValidationScopeMode.SECTION
   ).find(({ optional }) => !optional)
 

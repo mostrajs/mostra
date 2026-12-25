@@ -1,7 +1,7 @@
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext"
 import { ChevronDownMini } from "@medusajs/icons"
 import { Button, DropdownMenu } from "@medusajs/ui"
-import { useManagerFormFieldsTranslation } from "../../../../../hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "@mostrajs/admin-ui"
 import type { EditorItemProps } from "../../types/editor-item"
 import { buildBlockTypeOptions } from "../utils/build-block-type-options"
 import { $applyBlockType } from "./utils/apply-block-type"

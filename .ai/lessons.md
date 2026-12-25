@@ -22,7 +22,7 @@ durable rule.
 - [A shared widget zone shares one saved layout](lessons/a-shared-widget-zone-shares-one-saved-layout.md) - module:cms; area:admin; topic:ui
 - [An Admin i18n namespace of its own survives the merge](lessons/an-admin-i18n-namespace-of-its-own-survives-the-merge.md) - module:cms; area:admin; topic:i18n
 - [A module file the Admin imports cannot import a Node module](lessons/a-module-file-the-admin-imports-cannot-import-node-modules.md) - area:admin,backend; topic:tooling,typescript
-- [A unit-tested Admin helper imports the toolkit by file](lessons/a-unit-tested-admin-helper-imports-the-toolkit-by-file.md) - module:cms; area:admin,testing; topic:testing,tooling
+- [A unit-tested Admin helper imports the toolkit from shared](lessons/a-unit-tested-admin-helper-imports-the-toolkit-from-shared.md) - module:cms; area:admin,testing; topic:testing,tooling
 - [An augmentation of admin-shared needs an import of it](lessons/an-augmentation-of-admin-shared-needs-an-import-of-it.md) - module:cms; area:admin; topic:typescript
 - [DataTable rowHref gets the table row, not the data](lessons/datatable-rowhref-gets-the-table-row-not-the-data.md) - area:admin; topic:typescript
 - [Lexical's history is off where there is no window](lessons/lexical-history-is-off-where-there-is-no-window.md) - module:cms; area:admin,testing; topic:testing

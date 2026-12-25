@@ -6,7 +6,7 @@ import {
   type MediaSource,
   useMediaRecordStore,
   usePendingMediaUpload,
-} from "../../../components/media"
+} from "@mostrajs/admin-ui"
 import { useMediaProvider } from "../../../hooks/api/collections/collections"
 import { useMediaList, useUploadMedia } from "../../../hooks/api/media/media"
 import type { DocumentFormValues } from "../types/document-form"

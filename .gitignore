@@ -21,6 +21,11 @@ packages/*/integration-tests/admin/.output/
 **/build
 **/dist
 
+# Packages tried in a project: yarn pack and yalc
+*.tgz
+.yalc
+yalc.lock
+
 # Misc
 *.pem
 

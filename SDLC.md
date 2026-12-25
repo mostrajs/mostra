@@ -122,6 +122,7 @@ On such a branch, `yarn pr:create` links the paired PR in the body. After a rele
 Every change passes the full gate before it lands, run at the root, which runs each script in every
 package, in this order:
 
+- `yarn build:admin-ui`, as the plugins are checked against the built files of `@mostrajs/admin-ui`
 - `yarn lint`
 - `yarn typecheck`
 - `yarn typecheck:admin`
@@ -129,7 +130,7 @@ package, in this order:
 - `yarn test:unit`
 
 Any non-zero exit fails the gate and blocks the commit. A linked project sees a change through the user's
-`yarn dev`; `yarn build` runs only in the release workflow, per [AGENTS.md](AGENTS.md).
+`yarn dev`; `yarn build`, which builds the plugins too, runs only in the release workflow, per [AGENTS.md](AGENTS.md).
 
 **Integration tests are manual.** They run in the package's folder against its test module and the
 Docker Postgres that `yarn test:db:up` starts at the root, when the risk is real, and the report says so.

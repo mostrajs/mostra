@@ -19,9 +19,12 @@ and the Admin **Content** screens. It owns no content table.
   goes to the server first, and to the client by the same code, never by a copy.
 - **MUST put a helper that code outside the plugin also uses in `src/shared/`,** the shared role of
   `codee-medusa-backend-conventions`, `references/file-layout.md`: sanitising, slugs, media types and rich
-  text, which the server, the Admin, the form toolkit and a storefront (through the `./shared` and `./shared/rich-text` entries) all
+  text, which the server, the Admin and a storefront (through the `./shared` and `./shared/rich-text` entries) all
   import. `eslint.config.ts` holds its boundary. Everything else goes to `src/lib/`, at the level of
   [Architecture](#architecture) where its code runs (main spec D36).
+- **MUST build a form from `@mostrajs/admin-ui`,** the form toolkit in [packages/admin-ui](../admin-ui/AGENTS.md).
+  A `.ts` file imports its helpers from `@mostrajs/admin-ui/shared`, as the main entry loads the dashboard.
+  Code in `src/shared/` imports nothing of it, as a storefront loads that code.
 - **MUST give a check a `validate-` step of its own,** as `validate-cms-publish` is. Two steps check their own
   input instead: `list-cms-documents` its `order` and page size, and `create-cms-media` the file. So no workflow
   can read or store past these checks (user, 2026-12-17).
@@ -30,8 +33,9 @@ and the Admin **Content** screens. It owns no content table.
   files.
 - **MUST add an Admin text in English and Polish at once.** A key goes to `en.json` and `pl.json` of its
   namespace in the same change - `src/admin/i18n/json/` for the Content screens, read through
-  `useAdminTranslation`, and `src/admin/components/manager-form-fields/i18n/json/` for the form toolkit and
-  media, read through `useManagerFormFieldsTranslation`; a count gets every Polish plural form. The
+  `useAdminTranslation`, and `src/admin/components/manager-form-fields/i18n/json/` for the rich text
+  field, read through `useManagerFormFieldsTranslation`; the texts of the other fields are in
+  [`@mostrajs/admin-ui`](../admin-ui/AGENTS.md); a count gets every Polish plural form. The
   translations' unit test fails on a key one language lacks.
 
 ---

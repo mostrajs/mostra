@@ -9,6 +9,7 @@ The docs are at [mostrajs.com](https://mostrajs.com).
 
 | Package | What it does |
 |---|---|
+| [`@mostrajs/admin-ui`](packages/admin-ui) | Form fields, form layouts and media inputs for the Admin, shared by the packages. |
 | [`@mostrajs/cms`](packages/cms) | Content as Medusa data models, edited in the Admin and served by the Store API. [npm](https://www.npmjs.com/package/@mostrajs/cms) |
 
 Each package has its own version, changelog and releases.

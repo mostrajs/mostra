@@ -9,7 +9,7 @@ import type { OptionsHook } from "../../../../../../admin-extensions/types/optio
 import { FieldRequired } from "../../../../../../shared/field/constants/field-required"
 import { MediaReference } from "../../../../../../shared/media/constants/media-reference"
 import { FieldType } from "../../../../../../lib/config/admin-shared/constants/field-type"
-import { ManagerFormFieldType } from "../../../../../components/manager-form-fields/constants/manager-form-field-type"
+import { ManagerFormFieldType } from "@mostrajs/admin-ui/shared"
 
 afterEach(() => {
   delete (globalThis as unknown as Record<symbol, unknown>)[
@@ -274,12 +274,12 @@ describe("buildFieldConfig", () => {
     expect(
       buildFieldConfig(buildField({ kind: FieldType.RICHTEXT, features }))
     ).toMatchObject({
-      type: ManagerFormFieldType.RICHTEXT,
-      richText: { features },
+      type: FieldType.RICHTEXT,
+      settings: { features },
     })
   })
 
-  it("gives no rich text settings to another kind", () => {
-    expect(buildFieldConfig(buildField({})).richText).toBeUndefined()
+  it("gives no settings to another kind", () => {
+    expect(buildFieldConfig(buildField({})).settings).toBeUndefined()
   })
 })

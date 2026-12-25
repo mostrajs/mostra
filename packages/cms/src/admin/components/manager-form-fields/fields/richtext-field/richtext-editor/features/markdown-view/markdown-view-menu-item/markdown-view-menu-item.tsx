@@ -1,7 +1,7 @@
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext"
 import { DropdownMenu } from "@medusajs/ui"
 import { HISTORY_PUSH_TAG } from "lexical"
-import { useManagerFormFieldsTranslation } from "../../../../../../hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "@mostrajs/admin-ui"
 import { useEditorView } from "../../../hooks/use-editor-view"
 import { applyMarkdown } from "../../../markdown-view/utils/apply-markdown"
 import { formatMarkdown } from "../../../markdown-view/utils/format-markdown"

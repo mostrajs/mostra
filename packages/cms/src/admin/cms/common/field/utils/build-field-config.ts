@@ -1,5 +1,5 @@
-import type { ManagerFormFieldConfig } from "../../../../components/manager-form-fields"
-import { ManagerFormFieldType } from "../../../../components/manager-form-fields/constants/manager-form-field-type"
+import type { ManagerFormFieldConfig } from "@mostrajs/admin-ui"
+import { ManagerFormFieldType } from "@mostrajs/admin-ui/shared"
 import { findOptionsHook } from "../../../../../admin-extensions/registry"
 import {
   isOptionsHookSource,
@@ -7,9 +7,13 @@ import {
   type FieldKind,
 } from "../../../../../lib/field/admin-shared"
 import { FieldType } from "../../../../../lib/config/admin-shared"
+import type { RichTextSettings } from "../../../../../shared/rich-text/types/settings"
 
-/** The `ManagerFormField` type of each kind. */
-const FIELD_TYPES: Record<FieldKind, ManagerFormFieldType> = {
+/**
+ * The `ManagerFormField` type of each kind. Rich text has no built-in input: `DocumentFormProvider` adds one
+ * under the kind's own name.
+ */
+const FIELD_TYPES: Record<FieldKind, ManagerFormFieldConfig["type"]> = {
   [FieldType.TEXT]: ManagerFormFieldType.TEXT,
   [FieldType.SLUG]: ManagerFormFieldType.TEXT,
   [FieldType.NUMBER]: ManagerFormFieldType.NUMBER,
@@ -20,7 +24,7 @@ const FIELD_TYPES: Record<FieldKind, ManagerFormFieldType> = {
   [FieldType.TEXT_LIST]: ManagerFormFieldType.CHIP_INPUT,
   [FieldType.MEDIA]: ManagerFormFieldType.MEDIA,
   [FieldType.URL]: ManagerFormFieldType.URL,
-  [FieldType.RICHTEXT]: ManagerFormFieldType.RICHTEXT,
+  [FieldType.RICHTEXT]: FieldType.RICHTEXT,
   [FieldType.RELATIONSHIP]: ManagerFormFieldType.TEXT,
 }
 
@@ -43,7 +47,7 @@ const isMultipleChoice = (field: Field): boolean =>
  * @param field - The field.
  * @returns The input's type.
  */
-const describeInputType = (field: Field): ManagerFormFieldType =>
+const describeInputType = (field: Field): ManagerFormFieldConfig["type"] =>
   field.kind === FieldType.RELATIONSHIP && field.multiple
     ? ManagerFormFieldType.CHIP_INPUT
     : FIELD_TYPES[field.kind]
@@ -93,9 +97,9 @@ export const buildFieldConfig = (field: Field): ManagerFormFieldConfig => {
             max: field.max,
           }
         : undefined,
-    richText:
+    settings:
       field.kind === FieldType.RICHTEXT
-        ? { features: field.features! }
+        ? ({ features: field.features! } satisfies RichTextSettings)
         : undefined,
   }
 }

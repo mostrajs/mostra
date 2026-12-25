@@ -1,6 +1,6 @@
 import { memo } from "react"
 import type { Field } from "../../../../../lib/field/admin-shared"
-import { ManagerFormField } from "../../../../components/manager-form-fields"
+import { ManagerFormField } from "@mostrajs/admin-ui"
 import { useScopedFields } from "../../hooks/use-scoped-fields"
 import { buildFieldConfig } from "../../field/utils/build-field-config"
 import { useDocumentForm } from "../../document-form-provider"
