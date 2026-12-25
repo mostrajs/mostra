@@ -4534,6 +4534,47 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@mostrajs/admin-ui@workspace:^, @mostrajs/admin-ui@workspace:packages/admin-ui":
+  version: 0.0.0-use.local
+  resolution: "@mostrajs/admin-ui@workspace:packages/admin-ui"
+  dependencies:
+    "@medusajs/dashboard": "npm:2.22.7"
+    "@medusajs/eslint-plugin": "npm:2.22.7"
+    "@medusajs/icons": "npm:2.22.7"
+    "@medusajs/ui": "npm:4.2.14"
+    "@swc/core": "npm:^1.15.47"
+    "@swc/jest": "npm:^0.2.39"
+    "@types/jest": "npm:^29.5.14"
+    "@types/node": "npm:^20.0.0"
+    "@types/react": "npm:^18.3.2"
+    eslint: "npm:^9.39.5"
+    jest: "npm:^29.7.0"
+    jiti: "npm:^2.0.0"
+    prettier: "npm:3.9.10"
+    react: "npm:18.3.1"
+    react-dom: "npm:18.3.1"
+    react-hook-form: "npm:7.83.0"
+    typescript: "npm:^5.9.3"
+  peerDependencies:
+    "@medusajs/dashboard": ^2.22.7
+    "@medusajs/icons": ^2.22.7
+    "@medusajs/ui": ^4.2.14
+    react: ^18.3.1 || ^19.0.0
+    react-hook-form: ^7.83.0
+  peerDependenciesMeta:
+    "@medusajs/dashboard":
+      optional: true
+    "@medusajs/icons":
+      optional: true
+    "@medusajs/ui":
+      optional: true
+    react:
+      optional: true
+    react-hook-form:
+      optional: true
+  languageName: unknown
+  linkType: soft
+
 "@mostrajs/cms@workspace:packages/cms":
   version: 0.0.0-use.local
   resolution: "@mostrajs/cms@workspace:packages/cms"
@@ -4556,6 +4597,7 @@ __metadata:
     "@medusajs/medusa": "npm:2.22.7"
     "@medusajs/test-utils": "npm:2.22.7"
     "@medusajs/ui": "npm:4.2.14"
+    "@mostrajs/admin-ui": "workspace:^"
     "@playwright/test": "npm:^1.66.0"
     "@swc/core": "npm:^1.15.47"
     "@swc/jest": "npm:^0.2.39"

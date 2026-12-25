@@ -1,0 +1,107 @@
+{
+  "name": "@mostrajs/admin-ui",
+  "version": "0.0.1",
+  "description": "Form fields, form layouts and media inputs for the Medusa v2 Admin, shared by the Mostra plugins.",
+  "author": "Codee",
+  "license": "MIT",
+  "files": [
+    "dist/**"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/cjs/index.d.ts",
+      "module": "./dist/esm/index.js",
+      "default": "./dist/cjs/index.js"
+    },
+    "./shared": {
+      "types": "./dist/cjs/shared/index.d.ts",
+      "module": "./dist/esm/shared/index.js",
+      "default": "./dist/cjs/shared/index.js"
+    },
+    "./i18n": {
+      "types": "./dist/cjs/i18n/index.d.ts",
+      "module": "./dist/esm/i18n/index.js",
+      "default": "./dist/cjs/i18n/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "keywords": [
+    "medusa",
+    "medusajs",
+    "medusa-v2",
+    "medusa-admin",
+    "admin-ui",
+    "form-fields"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mostrajs/mostra.git",
+    "directory": "packages/admin-ui"
+  },
+  "homepage": "https://github.com/mostrajs/mostra/tree/develop/packages/admin-ui#readme",
+  "bugs": {
+    "url": "https://github.com/mostrajs/mostra/issues"
+  },
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build": "yarn clean && tsc -p tsconfig.cjs.json && tsc -p tsconfig.esm.json",
+    "dev": "tsc --build tsconfig.cjs.json tsconfig.esm.json --watch",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\"",
+    "test:unit": "jest --silent --runInBand --passWithNoTests",
+    "prepublishOnly": "yarn build",
+    "pack:check": "bash ../../scripts/check-pack.sh dist/cjs/index.js dist/esm/index.js dist/cjs/shared/index.js dist/esm/shared/index.js dist/cjs/i18n/index.js dist/esm/i18n/index.js"
+  },
+  "devDependencies": {
+    "@medusajs/dashboard": "2.22.7",
+    "@medusajs/eslint-plugin": "2.22.7",
+    "@medusajs/icons": "2.22.7",
+    "@medusajs/ui": "4.2.14",
+    "@swc/core": "^1.15.47",
+    "@swc/jest": "^0.2.39",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.3.2",
+    "eslint": "^9.39.5",
+    "jest": "^29.7.0",
+    "jiti": "^2.0.0",
+    "prettier": "3.9.10",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-hook-form": "7.83.0",
+    "typescript": "^5.9.3"
+  },
+  "peerDependencies": {
+    "@medusajs/dashboard": "^2.22.7",
+    "@medusajs/icons": "^2.22.7",
+    "@medusajs/ui": "^4.2.14",
+    "react": "^18.3.1 || ^19.0.0",
+    "react-hook-form": "^7.83.0"
+  },
+  "peerDependenciesMeta": {
+    "@medusajs/dashboard": {
+      "optional": true
+    },
+    "@medusajs/icons": {
+      "optional": true
+    },
+    "@medusajs/ui": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-hook-form": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

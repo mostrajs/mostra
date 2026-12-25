@@ -163,6 +163,7 @@
     "@lexical/react": "0.53.0",
     "@lexical/rich-text": "0.53.0",
     "@lexical/selection": "0.53.0",
+    "@mostrajs/admin-ui": "workspace:^",
     "lexical": "0.53.0"
   }
 }
