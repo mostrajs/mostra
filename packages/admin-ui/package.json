@@ -1,6 +1,6 @@
 {
   "name": "@mostrajs/admin-ui",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Form fields, form layouts and media inputs for the Medusa v2 Admin, shared by the Mostra plugins.",
   "author": "Codee",
   "license": "MIT",
