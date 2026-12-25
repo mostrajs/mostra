@@ -1,6 +1,7 @@
 import { z } from "@medusajs/framework/zod"
 import type { CollectionConfig } from "../../../../src/lib/config/admin-shared/types/collection"
 import { FieldType } from "../../../../src/lib/config/admin-shared/constants/field-type"
+import { MarkdownViewFeature } from "../../../../src/shared/rich-text/features/markdown-view-feature"
 import { LayoutNodeType } from "../../../../src/shared/layout/constants/layout-node-type"
 
 /** The post's fields outside its first tab. */
@@ -10,7 +11,7 @@ const OTHER_TABS_FIELDS = ["notes", "reading_time", "layout", "status"]
  * Lays the post's first section out in three tabs. **Basics** is a plain tab, and **Notes** has a required
  * field. **Editorial** is a validation scope of its own with an optional field, a select with a default and a
  * required select. Its cover is a combobox, in the section beside them, and its keywords are one of several
- * values.
+ * values. Its body has the Markdown view, which is off by default.
  *
  * @param post - The post's config.
  * @returns The config with the tabs.
@@ -50,6 +51,14 @@ export const buildPostWithTabs = (post: CollectionConfig): CollectionConfig => {
     },
     fields: {
       ...post.fields,
+      body: {
+        type: FieldType.RICHTEXT,
+        label: "Body",
+        features: ({ defaultFeatures }) => [
+          ...defaultFeatures,
+          MarkdownViewFeature(),
+        ],
+      },
       reading_time: { type: FieldType.NUMBER, label: "Reading time" },
       status: {
         type: FieldType.SELECT,

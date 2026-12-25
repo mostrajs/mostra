@@ -23,6 +23,10 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../../.."
 docker exec "$CONTAINER" dropdb --username postgres --if-exists --force "$DATABASE"
 docker exec "$CONTAINER" createdb --username postgres "$DATABASE"
 
+# The files the last run uploaded, which the new database does not know. The path is UPLOADS_DIR of
+# app/constants/app.ts.
+rm -rf integration-tests/admin/.output/uploads
+
 medusa db:migrate --execute-all-links
 medusa user --email "$ADMIN_EMAIL" --password "$ADMIN_PASSWORD"
 

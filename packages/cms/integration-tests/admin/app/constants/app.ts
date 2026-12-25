@@ -15,5 +15,8 @@ export const ADMIN_USER = {
 /** The folder of what a run writes, which git ignores. */
 export const OUTPUT_DIR = path.join(__dirname, "../../.output")
 
+/** The files a run uploads, which the start of the next run removes. */
+export const UPLOADS_DIR = path.join(OUTPUT_DIR, "uploads")
+
 /** The session of the signed-in user, which every test opens the Admin with. */
 export const SESSION_FILE = path.join(OUTPUT_DIR, "session.json")
