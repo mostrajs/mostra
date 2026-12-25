@@ -1,5 +1,5 @@
 import { type ElementTransformer, HEADING } from "@lexical/markdown"
-import type { RichTextHeadingLevel } from "../../../../../../../../shared/rich-text/types/feature"
+import type { RichTextHeadingLevel } from "../../../../shared/types/feature"
 import type { EditorFeature } from "../types/editor-feature"
 
 /**

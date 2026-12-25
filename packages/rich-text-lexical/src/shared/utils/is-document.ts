@@ -1,4 +1,4 @@
-import { isRecord } from "../../object/is-record"
+import { isRecord } from "./is-record"
 import type { RichTextDocument } from "../types/document"
 
 /**

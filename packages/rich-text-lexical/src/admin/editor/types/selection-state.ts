@@ -1,6 +1,6 @@
 import type { TextFormatKey } from "./text-format"
 import type { CurrentBlockType } from "./block-type"
-import { RichTextListType } from "../../../../../../../shared/rich-text/constants/list-type"
+import { RichTextListType } from "../../../shared/constants/list-type"
 /** What the toolbar shows of the selection. */
 export type SelectionState = {
   /** Per format feature, whether the selection has its format. */

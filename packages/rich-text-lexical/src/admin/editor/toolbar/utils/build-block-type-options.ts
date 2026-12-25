@@ -1,4 +1,4 @@
-import type { RichTextSettings } from "../../../../../../../../shared/rich-text/types/settings"
+import type { RichTextSettings } from "../../../../shared/types/settings"
 import { listFieldFeatureParts } from "../../features/utils/list-field-feature-parts"
 import type {
   CurrentBlockType,

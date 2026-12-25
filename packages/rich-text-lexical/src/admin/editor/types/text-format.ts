@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react"
-import type { RichTextTextFormatByKey } from "../../../../../../../shared/rich-text/types/text-format"
+import type { RichTextTextFormatByKey } from "../../../shared/types/text-format"
 /** The key of a feature that adds a text format, which the toolbar toggles. */
 export type TextFormatKey = keyof RichTextTextFormatByKey
 

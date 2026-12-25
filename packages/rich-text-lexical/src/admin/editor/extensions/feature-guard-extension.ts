@@ -10,8 +10,8 @@ import {
   safeCast,
   type TextFormatType,
 } from "lexical"
-import { FEATURE_DEFINITIONS } from "../../../../../../../shared/rich-text/features/feature-definitions"
-import type { ResolvedRichTextFeature } from "../../../../../../../shared/rich-text/types/feature"
+import { FEATURE_DEFINITIONS } from "../../../shared/features/feature-definitions"
+import type { ResolvedRichTextFeature } from "../../../shared/types/feature"
 
 /** What the guard lets through and what it refuses. */
 export type FeatureGuardConfig = {

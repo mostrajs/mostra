@@ -2,7 +2,7 @@ import { INSERT_ORDERED_LIST_COMMAND } from "@lexical/list"
 import { ORDERED_LIST } from "@lexical/markdown"
 import type { EditorFeature } from "../types/editor-feature"
 import { buildListItem } from "./build-list-item"
-import { RichTextListType } from "../../../../../../../../shared/rich-text/constants/list-type"
+import { RichTextListType } from "../../../../shared/constants/list-type"
 
 /**
  * Numbered lists, which `ListExtension` registers in any field. The dashboard's base styles take every

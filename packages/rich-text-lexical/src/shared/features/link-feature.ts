@@ -1,7 +1,7 @@
-import { hasControlCharacters } from "../../sanitize/has-control-characters"
-import { validateUrl } from "../../sanitize/validate-url"
+import { hasControlCharacters } from "@mostrajs/cms/shared"
+import { validateUrl } from "@mostrajs/cms/shared"
 import type { RichTextFeatureOf, RichTextFeatureProps } from "../types/feature"
-import { CONTROL_CHARACTERS_MESSAGE } from "../../sanitize/constants/control-characters"
+import { CONTROL_CHARACTERS_MESSAGE } from "@mostrajs/cms/shared"
 import { UNREADABLE_NODE_MESSAGE } from "../constants/unreadable-node"
 import type { RichTextFeatureDefinition } from "../types/feature-definition"
 

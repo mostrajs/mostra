@@ -1,5 +1,5 @@
 import type { Transformer } from "@lexical/markdown"
-import type { RichTextSettings } from "../../../../../../../../shared/rich-text/types/settings"
+import type { RichTextSettings } from "../../../../shared/types/settings"
 import { listFieldFeatureParts } from "./list-field-feature-parts"
 
 /**

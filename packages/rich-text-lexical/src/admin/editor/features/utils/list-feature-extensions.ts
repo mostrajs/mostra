@@ -1,5 +1,5 @@
 import type { AnyLexicalExtensionArgument } from "lexical"
-import type { RichTextSettings } from "../../../../../../../../shared/rich-text/types/settings"
+import type { RichTextSettings } from "../../../../shared/types/settings"
 import { listFeatureMarkdownTransformers } from "./list-feature-markdown-transformers"
 import { listFieldFeatureParts } from "./list-field-feature-parts"
 

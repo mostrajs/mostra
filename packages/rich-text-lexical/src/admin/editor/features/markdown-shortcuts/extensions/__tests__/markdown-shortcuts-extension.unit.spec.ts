@@ -12,7 +12,7 @@ import {
   type ElementNode,
   type LexicalEditor,
 } from "lexical"
-import type { ResolvedRichTextFeature } from "../../../../../../../../../../shared/rich-text/types/feature"
+import type { ResolvedRichTextFeature } from "../../../../../../shared/types/feature"
 import { listFeatureMarkdownTransformers } from "../../../utils/list-feature-markdown-transformers"
 import { MarkdownShortcutsExtension } from "../markdown-shortcuts-extension"
 

@@ -21,10 +21,10 @@ import {
   HISTORY_PUSH_TAG,
   UNDO_COMMAND,
 } from "lexical"
-import { DEFAULT_FEATURES } from "../../../../../../../../../shared/rich-text/features/constants/default-features"
-import { isDocumentEmpty } from "../../../../../../../../../shared/rich-text/utils/is-document-empty"
-import type { RichTextDocument } from "../../../../../../../../../shared/rich-text/types/document"
-import type { ResolvedRichTextFeature } from "../../../../../../../../../shared/rich-text/types/feature"
+import { DEFAULT_FEATURES } from "../../../../../shared/features/constants/default-features"
+import { isDocumentEmpty } from "../../../../../shared/utils/is-document-empty"
+import type { RichTextDocument } from "../../../../../shared/types/document"
+import type { ResolvedRichTextFeature } from "../../../../../shared/types/feature"
 import { listAllFeatureMarkdownTransformers } from "../../../features/utils/list-all-feature-markdown-transformers"
 import { listFeatureMarkdownTransformers } from "../../../features/utils/list-feature-markdown-transformers"
 import { applyMarkdown } from "../apply-markdown"

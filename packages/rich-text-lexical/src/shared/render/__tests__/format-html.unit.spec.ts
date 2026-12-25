@@ -1,4 +1,4 @@
-import { escapeHtml } from "../../../sanitize/escape-html"
+import { escapeHtml } from "@mostrajs/cms/shared"
 import { formatHtml } from "../format-html"
 import type { RichTextNode } from "../../types/document"
 

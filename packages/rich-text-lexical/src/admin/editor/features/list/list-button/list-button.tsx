@@ -8,7 +8,7 @@ import { ListBullet } from "@medusajs/icons"
 import { useManagerFormFieldsTranslation } from "@mostrajs/admin-ui"
 import type { EditorItemProps } from "../../../types/editor-item"
 import { ToolbarButton } from "../../../toolbar-button"
-import { RichTextListType } from "../../../../../../../../../shared/rich-text/constants/list-type"
+import { RichTextListType } from "../../../../../shared/constants/list-type"
 
 type ListButtonProps = EditorItemProps & {
   /** The list it makes: bulleted or numbered. */

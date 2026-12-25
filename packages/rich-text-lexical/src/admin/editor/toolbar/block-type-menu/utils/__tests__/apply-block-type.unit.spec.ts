@@ -7,7 +7,7 @@ import {
   $setSelection,
   type LexicalEditor,
 } from "lexical"
-import { DEFAULT_FEATURES } from "../../../../../../../../../../shared/rich-text/features/constants/default-features"
+import { DEFAULT_FEATURES } from "../../../../../../shared/features/constants/default-features"
 import { buildFieldEditorExtension } from "../../../../extensions/build-field-editor-extension"
 import { $applyBlockType } from "../apply-block-type"
 

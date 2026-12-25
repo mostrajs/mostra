@@ -1,5 +1,5 @@
 import { VOID_TAGS } from "./constants/elements"
-import { escapeHtml } from "../../sanitize/escape-html"
+import { escapeHtml } from "@mostrajs/cms/shared"
 import {
   buildRenderTree,
   type RichTextRenderOptions,

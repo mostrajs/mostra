@@ -11,8 +11,8 @@ import {
   STRIKETHROUGH,
   UNORDERED_LIST,
 } from "@lexical/markdown"
-import { DEFAULT_FEATURES } from "../../../../../../../../../shared/rich-text/features/constants/default-features"
-import type { ResolvedRichTextFeature } from "../../../../../../../../../shared/rich-text/types/feature"
+import { DEFAULT_FEATURES } from "../../../../../shared/features/constants/default-features"
+import type { ResolvedRichTextFeature } from "../../../../../shared/types/feature"
 import { listFeatureMarkdownTransformers } from "../list-feature-markdown-transformers"
 
 /**

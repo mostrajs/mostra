@@ -1,7 +1,7 @@
 import { AutoLinkNode, LinkExtension } from "@lexical/link"
 import { LINK } from "@lexical/markdown"
 import { configExtension } from "lexical"
-import { validateUrl } from "../../../../../../../../shared/sanitize/validate-url"
+import { validateUrl } from "@mostrajs/cms/shared"
 import type { EditorFeature } from "../types/editor-feature"
 import { LinkPopover } from "./link-popover"
 

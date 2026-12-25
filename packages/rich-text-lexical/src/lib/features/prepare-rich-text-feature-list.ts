@@ -1,4 +1,4 @@
-import type { ResolvedRichTextFeature } from "../../../shared/rich-text/types/feature"
+import type { ResolvedRichTextFeature } from "../../shared/types/feature"
 import { validateFeatureList } from "./validate-feature-list"
 import { prepareRichTextFeature } from "./prepare-rich-text-feature"
 

@@ -10,8 +10,8 @@ import type { ComponentType } from "react"
 import type {
   ResolvedRichTextFeatureProps,
   RichTextFeatureKey,
-} from "../../../../../../../../shared/rich-text/types/feature"
-import type { RichTextSettings } from "../../../../../../../../shared/rich-text/types/settings"
+} from "../../../../shared/types/feature"
+import type { RichTextSettings } from "../../../../shared/types/settings"
 import type { RichTextBlockType } from "../../types/block-type"
 import type { EditorItem } from "../../types/editor-item"
 

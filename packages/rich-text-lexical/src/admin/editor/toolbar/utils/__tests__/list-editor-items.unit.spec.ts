@@ -1,11 +1,11 @@
-import { DEFAULT_FEATURES } from "../../../../../../../../../shared/rich-text/features/constants/default-features"
-import { FEATURE_DEFINITIONS } from "../../../../../../../../../shared/rich-text/features/feature-definitions"
-import type { ResolvedRichTextFeature } from "../../../../../../../../../shared/rich-text/types/feature"
+import { DEFAULT_FEATURES } from "../../../../../shared/features/constants/default-features"
+import { FEATURE_DEFINITIONS } from "../../../../../shared/features/feature-definitions"
+import type { ResolvedRichTextFeature } from "../../../../../shared/types/feature"
 import type { EditorItemContext } from "../../../types/editor-item"
 import type { SelectionState } from "../../../types/selection-state"
 import type { TextFormatKey } from "../../../types/text-format"
 import { listEditorItems } from "../list-editor-items"
-import { RichTextListType } from "../../../../../../../../../shared/rich-text/constants/list-type"
+import { RichTextListType } from "../../../../../shared/constants/list-type"
 
 /**
  * Builds the formats of text with the given ones.

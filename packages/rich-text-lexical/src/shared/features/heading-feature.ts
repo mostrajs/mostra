@@ -1,4 +1,4 @@
-import { formatWordList } from "../../message/format-word-list"
+import { formatWordList } from "@mostrajs/cms/shared"
 import type {
   RichTextFeatureOf,
   RichTextFeatureProps,

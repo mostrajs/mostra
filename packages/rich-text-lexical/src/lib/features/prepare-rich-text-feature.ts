@@ -1,9 +1,9 @@
-import type { ResolvedRichTextFeature } from "../../../shared/rich-text/types/feature"
+import type { ResolvedRichTextFeature } from "../../shared/types/feature"
 import { validateFeature } from "./validate-feature"
 import { prepareHeadingSizes } from "./prepare-heading-sizes"
 import { prepareLinkPolicy } from "../link-policy/prepare-link-policy"
-import type { LinkPolicy } from "../../../shared/sanitize/types/link-policy"
-import { DEFAULT_LINK_POLICY } from "../../../shared/sanitize/constants/link-policy"
+import type { LinkPolicy } from "@mostrajs/cms/shared"
+import { DEFAULT_LINK_POLICY } from "@mostrajs/cms/shared"
 
 /**
  * Resolves one feature: a known key, props an object, and every option filled with the feature's own

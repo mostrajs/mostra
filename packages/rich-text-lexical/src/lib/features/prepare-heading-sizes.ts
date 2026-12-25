@@ -1,5 +1,5 @@
-import type { RichTextHeadingLevel } from "../../../shared/rich-text/types/feature"
-import { HEADINGS } from "../../../shared/rich-text/features/heading-feature"
+import type { RichTextHeadingLevel } from "../../shared/types/feature"
+import { HEADINGS } from "../../shared/features/heading-feature"
 import { validateHeadingSizes } from "./validate-heading-sizes"
 
 /**

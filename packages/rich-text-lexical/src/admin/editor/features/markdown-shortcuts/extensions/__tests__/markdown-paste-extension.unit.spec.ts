@@ -12,7 +12,7 @@ import {
   type LexicalEditor,
   PASTE_COMMAND,
 } from "lexical"
-import type { ResolvedRichTextFeature } from "../../../../../../../../../../shared/rich-text/types/feature"
+import type { ResolvedRichTextFeature } from "../../../../../../shared/types/feature"
 import { listFeatureMarkdownTransformers } from "../../../utils/list-feature-markdown-transformers"
 import { MarkdownPasteExtension } from "../markdown-paste-extension"
 

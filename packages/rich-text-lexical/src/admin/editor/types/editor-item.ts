@@ -1,5 +1,5 @@
 import type { ComponentType } from "react"
-import type { RichTextSettings } from "../../../../../../../shared/rich-text/types/settings"
+import type { RichTextSettings } from "../../../shared/types/settings"
 import type { EditorView } from "./editor-view"
 import type { SelectionState } from "./selection-state"
 

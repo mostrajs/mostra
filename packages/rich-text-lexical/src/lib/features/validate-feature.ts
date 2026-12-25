@@ -1,6 +1,6 @@
-import { FEATURE_DEFINITIONS } from "../../../shared/rich-text/features/feature-definitions"
-import type { RichTextFeatureKey } from "../../../shared/rich-text/types/feature"
-import { isRecord } from "../../../shared/object/is-record"
+import { FEATURE_DEFINITIONS } from "../../shared/features/feature-definitions"
+import type { RichTextFeatureKey } from "../../shared/types/feature"
+import { isRecord } from "../../shared/utils/is-record"
 import { buildConfigError } from "../../config"
 
 /** Every built-in feature's key. */

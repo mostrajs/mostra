@@ -1,4 +1,4 @@
-import type { RichTextFeatureKey } from "../../../../../../../shared/rich-text/types/feature"
+import type { RichTextFeatureKey } from "../../../shared/types/feature"
 import { BLOCKQUOTE_EDITOR_FEATURE } from "./blockquote/blockquote-editor-feature"
 import { BOLD_EDITOR_FEATURE } from "./bold/bold-editor-feature"
 import { DRAG_HANDLE_EDITOR_FEATURE } from "./drag-handle/drag-handle-editor-feature"

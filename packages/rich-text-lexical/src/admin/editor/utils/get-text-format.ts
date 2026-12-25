@@ -1,5 +1,5 @@
 import type { TextFormatType } from "lexical"
-import { FEATURE_DEFINITIONS } from "../../../../../../../shared/rich-text/features/feature-definitions"
+import { FEATURE_DEFINITIONS } from "../../../shared/features/feature-definitions"
 import type { TextFormatKey } from "../types/text-format"
 
 /**

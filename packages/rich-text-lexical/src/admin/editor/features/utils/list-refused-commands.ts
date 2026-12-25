@@ -1,6 +1,6 @@
 import type { AnyLexicalCommand } from "lexical"
-import { findFeature } from "../../../../../../../../shared/rich-text/utils/find-feature"
-import type { RichTextSettings } from "../../../../../../../../shared/rich-text/types/settings"
+import { findFeature } from "../../../../shared/utils/find-feature"
+import type { RichTextSettings } from "../../../../shared/types/settings"
 import { EDITOR_FEATURES } from "../editor-features"
 
 /**

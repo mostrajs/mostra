@@ -1,4 +1,4 @@
-import type { RichTextHeadingLevel } from "../../../../../../../shared/rich-text/types/feature"
+import type { RichTextHeadingLevel } from "../../../shared/types/feature"
 /** A block type the block type control sets: a paragraph, a heading level or a quote. */
 export type RichTextBlockType = "paragraph" | RichTextHeadingLevel | "quote"
 

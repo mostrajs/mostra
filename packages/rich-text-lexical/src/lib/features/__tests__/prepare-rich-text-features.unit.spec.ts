@@ -1,10 +1,10 @@
-import { BoldFeature } from "../../../../shared/rich-text/features/bold-feature"
-import { DEFAULT_FEATURES } from "../../../../shared/rich-text/features/constants/default-features"
-import { HeadingFeature } from "../../../../shared/rich-text/features/heading-feature"
-import { LinkFeature } from "../../../../shared/rich-text/features/link-feature"
-import type { RichTextFeature } from "../../../../shared/rich-text/types/feature"
+import { BoldFeature } from "../../../shared/features/bold-feature"
+import { DEFAULT_FEATURES } from "../../../shared/features/constants/default-features"
+import { HeadingFeature } from "../../../shared/features/heading-feature"
+import { LinkFeature } from "../../../shared/features/link-feature"
+import type { RichTextFeature } from "../../../shared/types/feature"
 import { prepareRichTextFeatures } from "../prepare-rich-text-features"
-import { DEFAULT_LINK_POLICY } from "../../../../shared/sanitize/constants/link-policy"
+import { DEFAULT_LINK_POLICY } from "@mostrajs/cms/shared"
 
 const PATH = "config: richText"
 

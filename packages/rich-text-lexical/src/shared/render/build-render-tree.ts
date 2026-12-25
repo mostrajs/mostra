@@ -5,9 +5,9 @@ import {
   MARKS,
 } from "./constants/elements"
 import { LOG_PREFIX } from "../../message/constants/log-prefix"
-import { isRecord } from "../../object/is-record"
-import { isSafeLinkUrl } from "../../sanitize/is-safe-link-url"
-import { validateUrl } from "../../sanitize/validate-url"
+import { isRecord } from "../utils/is-record"
+import { isSafeLinkUrl } from "@mostrajs/cms/shared"
+import { validateUrl } from "@mostrajs/cms/shared"
 import { HEADINGS } from "../features/heading-feature"
 import { parseDocument } from "../utils/parse-document"
 import type {
@@ -17,7 +17,7 @@ import type {
 } from "./types/render-tree"
 import { MAX_DEPTH } from "../constants/max-depth"
 import type { RichTextNode } from "../types/document"
-import type { LinkPolicy } from "../../sanitize/types/link-policy"
+import type { LinkPolicy } from "@mostrajs/cms/shared"
 
 /** How the render tree is built. */
 export type RichTextRenderOptions = {

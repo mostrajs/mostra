@@ -2,7 +2,7 @@ import type { Transformer } from "@lexical/markdown"
 import type {
   ResolvedRichTextFeature,
   RichTextFeatureKey,
-} from "../../../../../../../../shared/rich-text/types/feature"
+} from "../../../../shared/types/feature"
 import { WIDEST_FEATURE_PROPS } from "../constants/widest-feature-props"
 import { EDITOR_FEATURES } from "../editor-features"
 import { listFeatureMarkdownTransformers } from "./list-feature-markdown-transformers"

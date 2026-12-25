@@ -1,7 +1,7 @@
 import type {
   ResolvedRichTextFeature,
   RichTextFeature,
-} from "../../../shared/rich-text/types/feature"
+} from "../../shared/types/feature"
 import { prepareConfigValue, type ConfigValue } from "../../config"
 import { prepareRichTextFeatureList } from "./prepare-rich-text-feature-list"
 

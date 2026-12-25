@@ -21,9 +21,9 @@ import {
 import type {
   ResolvedRichTextFeature,
   RichTextFeatureKey,
-} from "../../../../../../../../shared/rich-text/types/feature"
+} from "../../../../shared/types/feature"
 import { buildFieldEditorExtension } from "../build-field-editor-extension"
-import { DEFAULT_LINK_POLICY } from "../../../../../../../../shared/sanitize/constants/link-policy"
+import { DEFAULT_LINK_POLICY } from "@mostrajs/cms/shared"
 
 /**
  * Resolves a feature of a key as the registry would by default: headings `h2`, the default links.

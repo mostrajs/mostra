@@ -1,5 +1,5 @@
 import type { EditorThemeClasses } from "lexical"
-import { isRecord } from "../../../../../../../../shared/object/is-record"
+import { isRecord } from "../../../../shared/utils/is-record"
 import { CORE_THEME } from "../../constants/editor-theme"
 import { EDITOR_FEATURES } from "../editor-features"
 

@@ -1,5 +1,5 @@
 import { FORMAT_NAMES } from "./constants/validation-messages"
-import { formatWordList } from "../../message/format-word-list"
+import { formatWordList } from "@mostrajs/cms/shared"
 import { FORMAT_BITS } from "../constants/format-bits"
 import { pushError } from "./push-error"
 import type { ValidationContext } from "./types/validation-context"

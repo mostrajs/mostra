@@ -1,5 +1,5 @@
 import type { ResolvedRichTextFeature } from "../../types/feature"
-import { DEFAULT_LINK_POLICY } from "../../../sanitize/constants/link-policy"
+import { DEFAULT_LINK_POLICY } from "@mostrajs/cms/shared"
 
 /**
  * The built-in features, a field's `defaultFeatures`, resolved: every feature but the horizontal rule

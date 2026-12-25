@@ -4,7 +4,7 @@ import { isItemDisabled } from "./utils/is-item-disabled"
 import { listEditorItems } from "./utils/list-editor-items"
 import { ActionsMenu } from "./actions-menu"
 import { useEditorView } from "../hooks/use-editor-view"
-import type { RichTextSettings } from "../../../../../../../shared/rich-text/types/settings"
+import type { RichTextSettings } from "../../../shared/types/settings"
 
 type ToolbarProps = {
   settings: RichTextSettings

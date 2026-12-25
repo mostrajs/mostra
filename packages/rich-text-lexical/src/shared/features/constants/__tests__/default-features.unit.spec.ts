@@ -1,5 +1,5 @@
 import { DEFAULT_FEATURES } from "../default-features"
-import { DEFAULT_LINK_POLICY } from "../../../../sanitize/constants/link-policy"
+import { DEFAULT_LINK_POLICY } from "@mostrajs/cms/shared"
 
 describe("DEFAULT_FEATURES", () => {
   it("lists every built-in feature once, in the toolbar's order, but the Markdown view, off by default", () => {

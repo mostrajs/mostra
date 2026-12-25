@@ -1,7 +1,7 @@
 import { createElement } from "react"
 import type { EditorItem, EditorItemProps } from "../../types/editor-item"
 import { ListButton } from "./list-button"
-import { RichTextListType } from "../../../../../../../../shared/rich-text/constants/list-type"
+import { RichTextListType } from "../../../../shared/constants/list-type"
 
 /**
  * Builds the toolbar item of a list, in the toolbar's `list` group: its button, shown when the field

@@ -1,9 +1,9 @@
 import type {
   ResolvedRichTextFeatureProps,
   RichTextFeatureKey,
-} from "../../../../../../../../shared/rich-text/types/feature"
-import type { RichTextSettings } from "../../../../../../../../shared/rich-text/types/settings"
-import { findFeature } from "../../../../../../../../shared/rich-text/utils/find-feature"
+} from "../../../../shared/types/feature"
+import type { RichTextSettings } from "../../../../shared/types/settings"
+import { findFeature } from "../../../../shared/utils/find-feature"
 import { EDITOR_FEATURES } from "../editor-features"
 import type {
   EditorFeature,

@@ -4,7 +4,7 @@ import {
   BOLD_STAR,
   BOLD_UNDERSCORE,
 } from "@lexical/markdown"
-import { findFeature } from "../../../../../../../../shared/rich-text/utils/find-feature"
+import { findFeature } from "../../../../shared/utils/find-feature"
 import { buildTextFormatFeature } from "../text-format/build-text-format-feature"
 
 /**

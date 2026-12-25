@@ -1,6 +1,6 @@
-import { HEADINGS } from "../../../../../../../../shared/rich-text/features/heading-feature"
-import type { ResolvedRichTextFeatureProps } from "../../../../../../../../shared/rich-text/types/feature"
-import { DEFAULT_LINK_POLICY } from "../../../../../../../../shared/sanitize/constants/link-policy"
+import { HEADINGS } from "../../../../shared/features/heading-feature"
+import type { ResolvedRichTextFeatureProps } from "../../../../shared/types/feature"
+import { DEFAULT_LINK_POLICY } from "@mostrajs/cms/shared"
 
 /**
  * Per feature, the options that allow the most: every heading level and the default link policy. The

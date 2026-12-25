@@ -10,9 +10,9 @@ import {
   type LexicalNode,
 } from "lexical"
 import { useEffect, useState } from "react"
-import { RichTextListType } from "../../../../../../../../shared/rich-text/constants/list-type"
+import { RichTextListType } from "../../../../shared/constants/list-type"
 import { getTextFormat } from "../../utils/get-text-format"
-import { FEATURE_DEFINITIONS } from "../../../../../../../../shared/rich-text/features/feature-definitions"
+import { FEATURE_DEFINITIONS } from "../../../../shared/features/feature-definitions"
 import type { TextFormatKey } from "../../types/text-format"
 import type { CurrentBlockType } from "../../types/block-type"
 import type { SelectionState } from "../../types/selection-state"
