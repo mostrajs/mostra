@@ -1,16 +1,19 @@
-import { isDocumentEmpty } from "../../../shared/rich-text/utils/is-document-empty"
-import { parseDocument } from "../../../shared/rich-text/utils/parse-document"
-import type { RichTextDocument } from "../../../shared/rich-text/types/document"
+import { getRichTextFormat, type AnyField } from "../../field"
 
 /**
  * Turns a `richtext` value into the document a write and a version keep. The value is a document, the
- * column's JSON or plain text. Nothing and a document without text become `null`, as the column stores them.
+ * column's JSON or plain text. Nothing and an empty document become `null`, as the column stores them.
  *
+ * @param field - The `richtext` field, whose editor reads the value.
  * @param value - The value.
  * @returns The document, or `null`.
  */
-export const normalizeRichText = (value: unknown): RichTextDocument | null => {
-  const document = parseDocument(value)
+export const normalizeRichText = (
+  field: AnyField,
+  value: unknown
+): object | null => {
+  const format = getRichTextFormat(field)
+  const document = format.parse(value)
 
-  return document && !isDocumentEmpty(document) ? document : null
+  return document && !format.isEmpty(document) ? document : null
 }

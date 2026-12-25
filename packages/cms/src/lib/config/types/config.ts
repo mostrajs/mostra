@@ -4,7 +4,8 @@ import type { Route } from "../admin-shared/types/route"
 import type { CollectionConfig } from "../admin-shared/types/collection"
 import type { BlockConfig } from "./block"
 import type { MediaConfig } from "../admin-shared/types/media"
-import type { RichTextConfig } from "./rich-text"
+import type { RichTextEditor } from "../admin-shared/types/rich-text-editor"
+
 export type Config = {
   /** The module whose service holds every model of the config, so one service writes a document. */
   module: string
@@ -21,12 +22,18 @@ export type Config = {
   /**
    * The links every `url` field takes unless it sets its own: `protocols`, the schemes before `:`, and
    * `relative`, links starting with `/`, `#` or `?`. `http`, `https`, `mailto`, `tel` and relative links
-   * when left out; `javascript`, `data` and `vbscript` are never allowed. Rich text sets its own, in
-   * `LinkFeature({ linkPolicy })`.
+   * when left out; `javascript`, `data` and `vbscript` are never allowed. The links of rich text
+   * follow its editor's options.
    */
   linkPolicy?: Partial<LinkPolicy>
-  /** The features every `richtext` field allows unless it sets its own. */
-  richText?: RichTextConfig
+  /**
+   * The rich text editor of every `richtext` field that sets none of its own. The CMS has no editor, so a
+   * `richtext` field needs one here or on the field. A package gives it, and its plugin is in `plugins` too.
+   *
+   * @example
+   * editor: lexicalEditor() // from @mostrajs/rich-text-lexical
+   */
+  editor?: RichTextEditor
   /**
    * The base language of the documents, which their own columns hold. Medusa records no default locale, so
    * the Admin names the base language after it, and leaves it out of the languages a document is

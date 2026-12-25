@@ -1,11 +1,12 @@
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import {
+  buildDocumentRead,
   buildReadDocument,
   buildStoreDocument,
   buildStoreSelection,
   listDocumentBlocks,
-  type DocumentRead,
+  type MediaRecords,
 } from "../../../lib/document"
 import { LOG_PREFIX } from "../../../shared/message/constants/log-prefix"
 import { CMS_MODULE } from "../../../modules/cms"
@@ -18,8 +19,8 @@ export type PrepareCmsStoreDocumentsInput = {
   collection: string
   /** The published documents, as `get-cms-document` or `list-cms-documents` reads them. */
   documents: Record<string, unknown>[]
-  /** Where the documents hold media, rich text and blocks, and the records `list-cms-document-media` found. */
-  media_read: DocumentRead
+  /** The media records the documents name, as `list-cms-document-media` read them. */
+  media_read: MediaRecords
   /** The store route whose default fields apply when `fields` is left out: a list or one document. */
   route: keyof StoreQuery
   /** The fields Medusa resolved for the request; the route's defaults when left out. */
@@ -46,10 +47,15 @@ export const prepareCmsStoreDocumentsStep = createStep(
     const { defaults = [] } = collection.storeQuery[input.route].config
     const fields = input.fields ?? defaults.map(String)
     const selection = buildStoreSelection(registry, collection, fields)
+    const documentRead = buildDocumentRead(
+      registry,
+      collection,
+      input.media_read
+    )
 
     for (const document of input.documents) {
       const disallowedBlocks = listDocumentBlocks(
-        input.media_read.placement,
+        documentRead.placement,
         document
       ).filter(({ block }) => block.mostra_allowed === false)
 
@@ -65,7 +71,7 @@ export const prepareCmsStoreDocumentsStep = createStep(
     }
 
     const storeDocuments = input.documents.map((document) => {
-      const readDocument = buildReadDocument(document, input.media_read)
+      const readDocument = buildReadDocument(document, documentRead)
 
       return buildStoreDocument(readDocument, selection) as StoreDocument
     })

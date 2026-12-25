@@ -13,9 +13,9 @@ import { validateCmsDiscardStep } from "../steps/validate-cms-discard"
 import { updateCmsLatestVersionStep } from "../steps/update-cms-latest-version"
 import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
+import { prepareCmsAdminDocumentStep } from "../steps/prepare-cms-admin-document"
 import { buildAdminDocumentRead } from "../utils/build-admin-document-read"
 import { listAdminReadDocuments } from "../utils/list-admin-read-documents"
-import { buildAdminReadWithMedia } from "../utils/build-admin-read-with-media"
 import {
   DocumentEvents,
   DocumentUpdateAction,
@@ -52,7 +52,8 @@ export type DiscardCmsDocumentDraftWorkflowInput = {
  *   6. validateCmsDiscardStep - refuses a document with nothing to discard, and returns that version
  *   7. updateCmsLatestVersionStep - makes it the latest
  *   8. emitEventStep - `cms.document.updated` with the collection, the id, `discard` and the row's status
- *   9. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
+ *   9. listCmsDocumentMediaStep - reads the media records of the answer
+ *   10. prepareCmsAdminDocumentStep - puts the records and the rich text documents in place of their values
  *
  * updateCmsLatestVersionStep moves `latest` back during compensation.
  */
@@ -130,10 +131,11 @@ export const discardCmsDocumentDraftWorkflow = createWorkflow(
         listAdminReadDocuments(read)
       ),
     }).config({ name: "list-cms-read-media" })
-    const adminDocumentRead = transform(
-      { read, readMedia },
-      ({ read, readMedia }) => buildAdminReadWithMedia(read, readMedia)
-    )
+    const adminDocumentRead = prepareCmsAdminDocumentStep({
+      collection: input.collection,
+      read,
+      media_read: readMedia,
+    })
 
     return new WorkflowResponse(adminDocumentRead)
   }

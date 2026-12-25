@@ -21,7 +21,6 @@ export const buildReadPlacement = (
   mediaFields: collection.fields.filter(isMediaField),
   richTextFields: collection.fields.filter(isRichTextField),
   areas: collection.areas,
-  // Only the plain keys, as one step passes the placement to another, and a registry block has functions.
   blocks: listReachableBlocks(collection.areas, registry.blocks).map(
     ({ slug, areas, fields }) => ({
       slug,

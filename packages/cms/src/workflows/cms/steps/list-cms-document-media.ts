@@ -3,7 +3,6 @@ import {
   buildReadPlacement,
   buildRelationPlacements,
   listMediaSlots,
-  type DocumentRead,
   type MediaRecords,
   type MediaSlot,
   type ReadPlacement,
@@ -148,8 +147,8 @@ const listMediaRecords = async (
 /**
  * Reads the media records the documents' media fields hold, their blocks' and their related documents'
  * included, through the config's media provider: each value once, one call per kind of stored value, and
- * none without values. Hands on where the documents and their related documents hold media too, so a later
- * transform can place or check the records without the registry.
+ * none without values. A later step puts them in place, or checks them, with a placement it builds from the
+ * registry.
  */
 export const listCmsDocumentMediaStep = createStep(
   "list-cms-document-media",
@@ -170,10 +169,6 @@ export const listCmsDocumentMediaStep = createStep(
       mediaValues
     )
 
-    return new StepResponse<DocumentRead>({
-      placement,
-      records,
-      relationPlacements,
-    })
+    return new StepResponse<MediaRecords>(records)
   }
 )

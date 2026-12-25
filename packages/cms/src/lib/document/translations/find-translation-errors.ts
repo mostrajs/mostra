@@ -1,13 +1,12 @@
 import { z } from "@medusajs/framework/zod"
 import {
   buildValueSchema,
+  isEmptyDocument,
   isRichTextField,
   type RegistryField,
 } from "../../field"
 import type { RegistryCollection } from "../../collection"
 import type { Registry } from "../../registry"
-import { isDocument } from "../../../shared/rich-text/utils/is-document"
-import { isDocumentEmpty } from "../../../shared/rich-text/utils/is-document-empty"
 import { findRuleIssues } from "../admin-shared/schema/find-rule-issues"
 import { findSchemaMessage } from "../admin-shared/schema/utils/find-schema-message"
 import { listModeSchemas } from "../admin-shared/schema/utils/list-mode-schemas"
@@ -277,7 +276,7 @@ const formatIssuePath = (
 
 /**
  * Keeps the translated values a save sends that are filled, as the store answers the base value for an
- * empty one. A `richtext` document without text counts as empty, as `isEmptySentValue` says.
+ * empty one. An empty `richtext` document counts as empty, as `isEmptySentValue` says.
  *
  * @param fields - The fields of the row's model.
  * @param translatedValues - The row's translated values, as the save sends them.
@@ -308,7 +307,7 @@ const isFieldName = (
 
 /**
  * Tells whether a translated value a save sends clears its field: `null`, left out, an empty text, or for
- * a `richtext` field a document without text. Any other value goes to the field's schema, which refuses what is not a
+ * a `richtext` field an empty document. Any other value goes to the field's schema, which refuses what is not a
  * value of the field.
  *
  * @param field - The field.
@@ -316,11 +315,10 @@ const isFieldName = (
  * @returns Whether it is empty.
  */
 const isEmptySentValue = (field: RegistryField, value: unknown): boolean =>
-  isEmptyTranslation(value) ||
-  (isRichTextField(field) && isDocument(value) && isDocumentEmpty(value))
+  isEmptyTranslation(value) || isEmptyDocument(field, value)
 
 /**
- * Tells whether a stored value holds nothing, such as a live original: a `richtext` one without text,
+ * Tells whether a stored value holds nothing, such as a live original: an empty `richtext` one,
  * stored as a document, as its JSON or as text, or any other one empty.
  *
  * @param field - The field.
@@ -329,7 +327,7 @@ const isEmptySentValue = (field: RegistryField, value: unknown): boolean =>
  */
 const isEmptyStoredValue = (field: RegistryField, value: unknown): boolean =>
   isRichTextField(field)
-    ? normalizeRichText(value) === null
+    ? normalizeRichText(field, value) === null
     : isEmptyTranslation(value)
 
 /**

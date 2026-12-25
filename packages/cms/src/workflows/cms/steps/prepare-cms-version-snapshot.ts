@@ -47,7 +47,7 @@ const normalizeJsonValue = (value: unknown): unknown =>
 
 /**
  * Brings a field's value to what a version stores: a `richtext` value as its document, whether a body
- * sent it or a row holds its JSON, and `null` for one without text, so both compare equal.
+ * sent it or a row holds its JSON, and `null` for an empty one, so both compare equal.
  *
  * @param field - The field.
  * @param value - The value.

@@ -3,8 +3,8 @@ import { parseRichTextFields } from "./parse-rich-text-fields"
 import type { ReadPlacement } from "../types/read-placement"
 
 /**
- * Turns each `richtext` value of a document and of its blocks, at any depth, into its document. The column's
- * JSON is parsed, plain text becomes one paragraph per line, and a document stays as it is.
+ * Turns each `richtext` value of a document and of its blocks, at any depth, into its document. The field's
+ * editor parses the column's value.
  *
  * @param document - The document, with its areas under their names: a row or a version's snapshot.
  * @param placement - Where the collection's documents have `richtext` fields.
