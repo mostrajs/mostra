@@ -44,7 +44,9 @@ and public contracts, and the dependencies. For a bug, ready means reproducible.
 ## Landing a change
 
 CI in `.github/workflows/ci.yml` runs the gate on every pull request into `develop`, and
-`.github/workflows/pr-labeler.yml` labels it by its branch prefix (`.github/labeler.yml`).
+`.github/workflows/pr-labeler.yml` labels it by its branch prefix (`.github/labeler.yml`). A pull
+request that changes only `.md` files skips the steps of the gate, which checks no Markdown, and its
+required checks still pass.
 
 Run the validation gate, have the diff looked at while it is still uncommitted, then commit.
 
