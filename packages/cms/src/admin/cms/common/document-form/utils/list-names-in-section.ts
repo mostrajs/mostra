@@ -1,5 +1,5 @@
 import type { ClientCollection } from "../../../../../lib/collection/admin-shared"
-// The layout helper's own file, not the toolkit's index, which pulls its components in.
+// The toolkit's shared entry, as its main one pulls its components in.
 import { listLayoutNames } from "@mostrajs/admin-ui/shared"
 
 /**
