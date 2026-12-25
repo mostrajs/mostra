@@ -3,7 +3,7 @@ import { createDataTableColumnHelper, StatusBadge } from "@medusajs/ui"
 import { useMemo } from "react"
 import type { ClientCollection } from "../../../lib/collection/admin-shared"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
-import { DocumentFieldValue } from "../common/document-field-value"
+import { FieldValueView } from "../common/field-value-view"
 import { EMPTY_FIELD_VALUE } from "../common/field/utils/format-field-value"
 import type { DocumentRowAction } from "./types/document-row-action"
 import { listPageValues } from "./utils/list-page-values"
@@ -59,7 +59,7 @@ export const useDocumentColumns = (
         id: field.name,
         header,
         cell: ({ getValue }) => (
-          <DocumentFieldValue
+          <FieldValueView
             field={field}
             value={getValue()}
             pageValues={pageValues}

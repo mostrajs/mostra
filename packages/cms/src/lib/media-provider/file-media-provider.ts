@@ -4,7 +4,7 @@ import { isMimeTypeList } from "./utils/is-mime-type-list"
 import { isPublicUrl } from "./utils/is-public-url"
 import { formatPublicUrl, type PublicUrl } from "./utils/format-public-url"
 import { AbstractMediaProvider } from "./admin-shared/abstract-media-provider"
-import { MediaStore } from "../../shared/media/constants/media-store"
+import { MediaReference } from "../../shared/media/constants/media-reference"
 import type { Media, MediaUpload } from "./admin-shared/types/media"
 import { DEFAULT_MAX_FILE_SIZE } from "./constants/file-size"
 
@@ -33,7 +33,7 @@ export type FileMediaProviderOptions = {
  */
 export class FileMediaProvider extends AbstractMediaProvider<FileMediaProviderOptions> {
   static identifier = "file"
-  static stores: MediaStore[] = [MediaStore.ID]
+  static stores: MediaReference[] = [MediaReference.ID]
 
   /**
    * Checks that `maxFileSize`, when given, is a positive number, `mimeTypes` a list of MIME types, and

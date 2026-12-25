@@ -7,6 +7,8 @@ import { buildBlockTypeOptions } from "../utils/build-block-type-options"
 import { $applyBlockType } from "./utils/apply-block-type"
 import type { RichTextBlockType } from "../../types/block-type"
 
+type BlockTypeMenuProps = EditorItemProps
+
 /**
  * The menu turning the selected blocks into a paragraph, a heading of one of the field's levels, or a
  * quote. Its button names the current block, one the field does not allow included; it is disabled in a
@@ -19,7 +21,7 @@ export const BlockTypeMenu = ({
   settings,
   selection,
   disabled,
-}: EditorItemProps) => {
+}: BlockTypeMenuProps) => {
   const [editor] = useLexicalComposerContext()
   const { t } = useManagerFormFieldsTranslation()
   const currentBlock = selection.block

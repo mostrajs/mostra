@@ -1,5 +1,5 @@
 import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
-import { addFieldDefaults } from "../../../lib/field"
+import { buildValuesWithDefaults } from "../../../lib/field"
 import {
   formatGeneratedMethodName,
   GeneratedMethodVerb,
@@ -90,7 +90,7 @@ export const listCmsTakenValuesStep = createStep(
     // The slug of a new document is built once its defaults are added, a source with one included.
     const document = input.id
       ? input.document
-      : addFieldDefaults(collection.fields, input.document)
+      : buildValuesWithDefaults(collection.fields, input.document)
     const conditions = collection.uniqueColumns.flatMap((column) => {
       const wanted = findWantedValue(collection, column, document)
 

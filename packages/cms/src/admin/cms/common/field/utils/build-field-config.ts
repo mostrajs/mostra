@@ -87,7 +87,7 @@ export const buildFieldConfig = (field: Field): ManagerFormFieldConfig => {
     media:
       field.kind === FieldType.MEDIA
         ? {
-            store: field.stores!,
+            reference: field.stores!,
             accept: field.mimeTypes,
             multiple: field.multiple,
             max: field.max,

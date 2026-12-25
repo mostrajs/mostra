@@ -1,4 +1,4 @@
-import type { MediaStore } from "../../../media-provider/admin-shared"
+import type { MediaReference } from "../../../media-provider/admin-shared"
 import type { MediaProviderClass } from "../../../config/admin-shared"
 
 /** The config's media provider, checked: what the CMS creates and tells the Admin. */
@@ -7,7 +7,7 @@ export type RegistryMediaProvider = {
   options: Record<string, unknown>
   identifier: string
   /** What the provider's fields may store. */
-  stores: MediaStore[]
+  stores: MediaReference[]
 }
 
 /** What the Admin is told about the media provider; `null` for a config without one. */

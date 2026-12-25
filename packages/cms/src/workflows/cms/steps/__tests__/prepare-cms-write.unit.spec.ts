@@ -56,7 +56,7 @@ describe("prepareCmsWriteStep", () => {
     expect(write).toEqual({
       create: [
         {
-          key: "TestPost",
+          serviceKey: "TestPost",
           rows: [
             {
               id: expect.stringMatching(/^tpost_/),
@@ -151,7 +151,7 @@ describe("prepareCmsWriteStep", () => {
       create: [],
       update: [
         {
-          key: "TestPost",
+          serviceKey: "TestPost",
           rows: [
             {
               id: "tpost_1",

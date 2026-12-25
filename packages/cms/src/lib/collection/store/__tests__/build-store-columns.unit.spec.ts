@@ -1,5 +1,5 @@
 import type { Field } from "../../../field/admin-shared/types/field"
-import { listStoreColumns } from "../list-store-columns"
+import { buildStoreColumns } from "../build-store-columns"
 import { FieldType } from "../../../config/admin-shared/constants/field-type"
 
 /**
@@ -26,9 +26,9 @@ const FIELDS = [
   buildField("slug"),
 ]
 
-describe("listStoreColumns", () => {
+describe("buildStoreColumns", () => {
   it("answers the document's columns, its status, metadata and the public fields by default, for a model with metadata", () => {
-    expect(listStoreColumns(FIELDS, true).defaults).toEqual([
+    expect(buildStoreColumns(FIELDS, true).defaults).toEqual([
       "id",
       "mostra_status",
       "mostra_published_at",
@@ -40,7 +40,7 @@ describe("listStoreColumns", () => {
   })
 
   it("leaves metadata out for a model without it", () => {
-    expect(listStoreColumns(FIELDS, false).defaults).toEqual([
+    expect(buildStoreColumns(FIELDS, false).defaults).toEqual([
       "id",
       "mostra_status",
       "mostra_published_at",
@@ -51,7 +51,7 @@ describe("listStoreColumns", () => {
   })
 
   it("allows the authorship beside the defaults, and never a hidden field", () => {
-    const { defaults, allowed } = listStoreColumns(FIELDS, true)
+    const { defaults, allowed } = buildStoreColumns(FIELDS, true)
 
     expect(allowed).toEqual([
       ...defaults,

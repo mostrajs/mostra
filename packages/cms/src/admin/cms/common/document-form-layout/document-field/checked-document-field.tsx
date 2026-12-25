@@ -27,7 +27,7 @@ export type CheckedDocumentFieldProps = {
  * @param props - The field.
  */
 export const CheckedDocumentField = ({ field }: CheckedDocumentFieldProps) => {
-  const { form, collection, documentId, autoFilled, onTakenChange } =
+  const { form, collection, documentId, autoFilledRef, onTakenChange } =
     useDocumentForm()
   const { t } = useAdminTranslation()
   const isFormLocked = useFormLock()
@@ -38,13 +38,13 @@ export const CheckedDocumentField = ({ field }: CheckedDocumentFieldProps) => {
     field.lockOnEdit === true &&
     !unlocked
 
-  useSlugFill({ form, field, autoFilled })
+  useSlugFill({ form, field, autoFilledRef })
   const { offer, acceptOffer } = useTakenValueCheck({
     form,
     collection,
     field,
     documentId,
-    autoFilled,
+    autoFilledRef,
     onTakenChange,
   })
 

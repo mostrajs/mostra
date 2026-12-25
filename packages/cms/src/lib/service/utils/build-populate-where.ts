@@ -3,15 +3,15 @@ import type { PopulateWhere } from "../types/query-context"
 import type { ReadConfig } from "../types/read-arguments"
 
 /**
- * Adds conditions on the related rows to a read's `config.options.populateWhere`, over what is there: a
- * relation's condition joins the one the config holds, and its own keys win. A `populateWhere` that is no
- * object, such as MikroORM's `"all"`, gives way to the conditions.
+ * Builds a copy of a read's config with conditions on the related rows in `config.options.populateWhere`,
+ * over what is there: a relation's condition joins the one the config holds, and its own keys win. A
+ * `populateWhere` that is no object, such as MikroORM's `"all"`, gives way to the conditions.
  *
  * @param config - The read's config.
  * @param populateWhere - The conditions, by relation.
  * @returns A copy of the config with the conditions.
  */
-export const addPopulateWhere = (
+export const buildPopulateWhere = (
   config: ReadConfig,
   populateWhere: PopulateWhere
 ): ReadConfig => {

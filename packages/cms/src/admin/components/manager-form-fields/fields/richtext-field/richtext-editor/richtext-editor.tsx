@@ -22,6 +22,8 @@ import { useEditorViewState } from "./hooks/use-editor-view-state"
 import { Toolbar } from "./toolbar"
 import type { RichTextDocument } from "../../../../../../shared/rich-text/types/document"
 
+type RichTextEditorProps = ManagerFormInputProps
+
 /**
  * A Lexical editor bound to a form's value, a serialized document: the toolbar of the field's features,
  * its text, and undo and redo. It reads the value once, when it mounts, and writes each change back as
@@ -47,10 +49,10 @@ const RichTextEditor = ({
   config,
   field,
   ...controlAttributes
-}: ManagerFormInputProps) => {
+}: RichTextEditorProps) => {
   const settings = config.richText ?? { features: DEFAULT_FEATURES }
-  const wrapper = useRef<HTMLDivElement>(null)
-  const fullScreen = useFullScreenState(wrapper)
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const fullScreen = useFullScreenState(wrapperRef)
   const { isFullScreen } = fullScreen
   const editorView = useEditorViewState()
   const isMarkdownView = editorView.view === "markdown"
@@ -94,7 +96,7 @@ const RichTextEditor = ({
         <EditorViewContext.Provider value={editorView}>
           {/* One element in both states, so React keeps the editor; its children keep their places too. */}
           <div
-            ref={wrapper}
+            ref={wrapperRef}
             role={isFullScreen ? "dialog" : undefined}
             aria-modal={isFullScreen ? true : undefined}
             aria-label={isFullScreen ? config.label : undefined}

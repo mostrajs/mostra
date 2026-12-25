@@ -12,6 +12,8 @@ import type { EditorItemProps } from "../../../types/editor-item"
 import { $restoreLinkSelection } from "./utils/restore-link-selection"
 import { ToolbarButton } from "../../../toolbar-button"
 
+type LinkPopoverProps = EditorItemProps
+
 /**
  * The link button and its popover: a URL checked against the field's link policy as it is typed, with
  * the message a save would give, a switch opening the link in a new tab, and apply and remove. Cmd+K
@@ -25,7 +27,7 @@ export const LinkPopover = ({
   settings,
   selection,
   disabled,
-}: EditorItemProps) => {
+}: LinkPopoverProps) => {
   const [editor] = useLexicalComposerContext()
   const { link, isCollapsed } = selection
   const linkFeature = findFeature(settings.features, "link")
@@ -35,7 +37,7 @@ export const LinkPopover = ({
   const [open, setOpen] = useState(false)
   const [url, setUrl] = useState("")
   const [newTab, setNewTab] = useState(false)
-  const savedSelection = useRef<BaseSelection | null>(null)
+  const savedSelectionRef = useRef<BaseSelection | null>(null)
   const canOpen = !disabled && (link !== null || (takesLinks && !isCollapsed))
   const urlVerdict =
     url && linkFeature ? validateUrl(url, linkFeature.props.linkPolicy) : true
@@ -44,7 +46,7 @@ export const LinkPopover = ({
    * Opens the popover over the current selection, filled from the link it sits in.
    */
   const openPopover = () => {
-    savedSelection.current = editor
+    savedSelectionRef.current = editor
       .getEditorState()
       .read(() => $getSelection()?.clone() ?? null)
     setUrl(link?.url ?? "")
@@ -62,7 +64,7 @@ export const LinkPopover = ({
     payload: { url: string; target: string | null } | null
   ) => {
     editor.update(() => {
-      $restoreLinkSelection(savedSelection.current)
+      $restoreLinkSelection(savedSelectionRef.current)
       editor.dispatchCommand(TOGGLE_LINK_COMMAND, payload)
     })
     setOpen(false)

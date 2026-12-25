@@ -31,7 +31,7 @@ import { validateStoreConfig } from "./validate-store-config"
  * 400. Medusa hands them on as `req.filterableFields`.
  *
  * `allowed`, what a client may select with `fields`, is the collection's allowed store columns, as
- * `listStoreColumns` lists them, and each area with the path of every block type and public block field
+ * `buildStoreColumns` lists them, and each area with the path of every block type and public block field
  * under it (main spec D20); it is never empty, so a project's `allowFields` adds to it. `defaults` are the
  * config's, or the default store columns - a single document's with the areas by name. Medusa applies
  * both, `fields`' syntax included.

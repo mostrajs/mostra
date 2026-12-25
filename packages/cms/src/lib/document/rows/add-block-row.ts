@@ -23,7 +23,7 @@ export const addBlockRow = (
   block: SubmittedBlock,
   rank: number
 ): string => {
-  const { action, key, row } = prepareBlockRow(
+  const { action, serviceKey, row } = prepareBlockRow(
     areasWrite,
     area,
     areaId,
@@ -33,10 +33,10 @@ export const addBlockRow = (
   const blockId = row.id as string
 
   if (action === BlockRowAction.CREATE) {
-    pushRow(areasWrite.blockCreates, key, row)
+    pushRow(areasWrite.blockCreates, serviceKey, row)
   } else {
     areasWrite.keptBlockIds.add(blockId)
-    pushRow(areasWrite.write.update, key, row)
+    pushRow(areasWrite.write.update, serviceKey, row)
   }
 
   return blockId

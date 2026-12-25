@@ -44,7 +44,7 @@ import {
   DOCUMENT_COLUMN_TYPES,
 } from "../constants/document-columns"
 import { NON_SCALAR_DATA_TYPES } from "../constants/table"
-import { listStoreColumns } from "../store/list-store-columns"
+import { buildStoreColumns } from "../store/build-store-columns"
 import { validateFirstSaveColumns } from "../singleton/validate-first-save-columns"
 import { buildIdsKeyRelations } from "./build-ids-key-relations"
 
@@ -171,7 +171,7 @@ export const prepareCollection = (
     validateFirstSaveColumns(requiredColumns, places, path)
   }
 
-  const storeColumns = listStoreColumns(
+  const storeColumns = buildStoreColumns(
     fields,
     modelDescription.columns.some(({ name }) => name === "metadata")
   )

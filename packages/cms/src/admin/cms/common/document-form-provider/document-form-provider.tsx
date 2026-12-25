@@ -28,7 +28,7 @@ type DocumentFormContextValue = {
    */
   documentId?: string
   /** Per field, the value the form wrote itself last, shared by the slug fill and the check. */
-  autoFilled: MutableRefObject<Record<string, string>>
+  autoFilledRef: MutableRefObject<Record<string, string>>
   /**
    * Picks the fields the live validation checks out of the form's, or `undefined` for none. Left out,
    * as in the create form, it checks every field.
@@ -82,7 +82,7 @@ export const DocumentFormProvider = ({
   form,
   collection,
   documentId,
-  autoFilled,
+  autoFilledRef,
   pickCheckedFields,
   onTakenChange,
   onServerErrorsChange,
@@ -95,7 +95,7 @@ export const DocumentFormProvider = ({
       form,
       collection,
       documentId,
-      autoFilled,
+      autoFilledRef,
       pickCheckedFields,
       // Only a form that checks the changed scopes alone saves a scope apart from the rest.
       optionalScopes: pickCheckedFields
@@ -108,7 +108,7 @@ export const DocumentFormProvider = ({
       form,
       collection,
       documentId,
-      autoFilled,
+      autoFilledRef,
       pickCheckedFields,
       onTakenChange,
       onServerErrorsChange,

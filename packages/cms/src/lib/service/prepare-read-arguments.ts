@@ -3,7 +3,7 @@ import type {
   ReadConfig,
   ReadFilters,
 } from "./types/read-arguments"
-import { addPopulateWhere } from "./utils/add-populate-where"
+import { buildPopulateWhere } from "./utils/build-populate-where"
 import { findMostraContext } from "./utils/find-mostra-context"
 import { omitMostraContext } from "./utils/omit-mostra-context"
 
@@ -29,6 +29,6 @@ export const prepareReadArguments = (
 
   return {
     filters: omitMostraContext(filters),
-    config: addPopulateWhere(config, mostraContext.populateWhere),
+    config: buildPopulateWhere(config, mostraContext.populateWhere),
   }
 }

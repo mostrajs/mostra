@@ -19,8 +19,8 @@ export const pushRemovedBlockDeletes = (
   const removed = listRemovedBlocks(areasWrite, storedPlacedBlocks)
   const removedIds = new Set(removed.map(({ id }) => id))
 
-  for (const { key, id } of removed) {
-    pushDeletedId(write.delete, key, id)
+  for (const { serviceKey, id } of removed) {
+    pushDeletedId(write.delete, serviceKey, id)
   }
 
   for (const { id, mostra_parent_id } of storedAreaRows) {

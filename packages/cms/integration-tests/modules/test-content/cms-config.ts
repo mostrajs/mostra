@@ -20,7 +20,7 @@ import {
 } from "./models"
 import type { Route } from "../../../src/lib/config/admin-shared/types/route"
 import type { Config } from "../../../src/lib/config/types/config"
-import { ColumnPosition, MediaStore } from "../../../src/lib"
+import { ColumnPosition, MediaReference } from "../../../src/lib"
 import { EditMode } from "../../../src/lib/config/admin-shared/constants/edit-mode"
 import { FieldType } from "../../../src/lib/config/admin-shared/constants/field-type"
 import { LayoutNodeType } from "../../../src/shared/layout/constants/layout-node-type"
@@ -199,11 +199,11 @@ export const buildTestConfig = (): Config => ({
           label: "Keywords",
           store: { filterable: true },
         },
-        cover: { type: FieldType.MEDIA, label: "Cover", stores: MediaStore.ID },
+        cover: { type: FieldType.MEDIA, label: "Cover", stores: MediaReference.ID },
         gallery: {
           type: FieldType.MEDIA,
           label: "Gallery",
-          stores: MediaStore.ID,
+          stores: MediaReference.ID,
           multiple: true,
           max: 3,
           admin: { mimeTypes: ["image/png", "application/pdf"] },
@@ -465,7 +465,7 @@ export const buildTestConfig = (): Config => ({
         og_image: {
           type: FieldType.MEDIA,
           label: "Sharing image",
-          stores: MediaStore.ID,
+          stores: MediaReference.ID,
           admin: { mimeTypes: IMAGE_MIME_TYPES },
         },
       },
@@ -648,7 +648,7 @@ export const buildTestConfig = (): Config => ({
       labels: { singular: "Image with text", plural: "Images with text" },
       fields: {
         body: { type: FieldType.RICHTEXT, label: "Body" },
-        image: { type: FieldType.MEDIA, label: "Image", stores: MediaStore.ID },
+        image: { type: FieldType.MEDIA, label: "Image", stores: MediaReference.ID },
       },
     },
     {
@@ -678,7 +678,7 @@ export const buildTestConfig = (): Config => ({
         image: {
           type: FieldType.MEDIA,
           label: "Image",
-          stores: MediaStore.ID,
+          stores: MediaReference.ID,
           admin: { mimeTypes: IMAGE_MIME_TYPES },
         },
         cta_label: { type: FieldType.TEXT, label: "Button label" },

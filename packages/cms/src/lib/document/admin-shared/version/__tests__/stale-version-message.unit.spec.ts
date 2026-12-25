@@ -1,7 +1,7 @@
 import {
   formatStaleVersionMessage,
   isStaleVersionMessage,
-} from "../stale-version"
+} from "../stale-version-message"
 
 describe("formatStaleVersionMessage", () => {
   it("names the newer version and who saved it, and is told apart from other errors", () => {

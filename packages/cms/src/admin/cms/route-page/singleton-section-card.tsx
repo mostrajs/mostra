@@ -2,7 +2,7 @@ import { ActionMenu, SectionRow } from "@medusajs/dashboard/components"
 import { PencilSquare } from "@medusajs/icons"
 import { Container, Heading, StatusBadge, Text } from "@medusajs/ui"
 import { useAdminTranslation } from "../../hooks/use-admin-translation"
-import { DocumentFieldValue } from "../common/document-field-value"
+import { FieldValueView } from "../common/field-value-view"
 import { EMPTY_FIELD_VALUE } from "../common/field/utils/format-field-value"
 import type { SectionCard } from "./types/section-card"
 
@@ -66,7 +66,7 @@ export const SingletonSectionCard = ({
           key={field.name}
           title={field.label}
           value={
-            <DocumentFieldValue field={field} value={shownValues[field.name]} />
+            <FieldValueView field={field} value={shownValues[field.name]} />
           }
         />
       ))}

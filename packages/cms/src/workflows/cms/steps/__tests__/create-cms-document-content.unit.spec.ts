@@ -21,7 +21,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
   }
 })
 
-type CreatedIds = { key: string; ids: string[] }[]
+type CreatedIds = { serviceKey: string; ids: string[] }[]
 
 /**
  * Builds the test module's service with the methods a write calls.
@@ -99,7 +99,7 @@ const catchFailure = async (call: Promise<unknown>) => {
 
 const CREATE: RowCalls = [
   {
-    key: "TestPost",
+    serviceKey: "TestPost",
     rows: [{ id: "tpost_1", title: "Soup", notes: "Simmer" }],
   },
 ]
@@ -130,7 +130,7 @@ describe("createCmsDocumentContentStep", () => {
     })
 
     expect(response.compensateInput).toEqual([
-      { key: "TestPost", ids: ["tpost_1"] },
+      { serviceKey: "TestPost", ids: ["tpost_1"] },
     ])
     expect(contentService.deleteTestPosts).toHaveBeenCalledWith(["tpost_1"])
   })
@@ -155,7 +155,10 @@ describe("createCmsDocumentContentStep", () => {
           collection: "post",
           create: [
             ...CREATE,
-            { key: "TestArea", rows: [{ id: "tarea_1", name: "sections" }] },
+            {
+              serviceKey: "TestArea",
+              rows: [{ id: "tarea_1", name: "sections" }],
+            },
           ],
         },
         { container: buildContainer(contentService) }
@@ -164,7 +167,7 @@ describe("createCmsDocumentContentStep", () => {
 
     expect(error.message).toBe("Lost")
     expect(error.getStepResponse().output).toEqual([
-      { key: "TestPost", ids: ["tpost_1"] },
+      { serviceKey: "TestPost", ids: ["tpost_1"] },
     ])
   })
 

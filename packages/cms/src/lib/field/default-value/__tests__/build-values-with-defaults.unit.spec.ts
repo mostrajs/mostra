@@ -1,4 +1,4 @@
-import { addFieldDefaults } from "../add-field-defaults"
+import { buildValuesWithDefaults } from "../build-values-with-defaults"
 import type { AnyField } from "../../admin-shared/types/field"
 import { FieldType } from "../../../config/admin-shared/constants/field-type"
 
@@ -23,10 +23,10 @@ const buildField = (
   ...overrides,
 })
 
-describe("addFieldDefaults", () => {
+describe("buildValuesWithDefaults", () => {
   it("adds the default of a field left out, false for a switch and null for any other", () => {
     expect(
-      addFieldDefaults(
+      buildValuesWithDefaults(
         [
           buildField("days", { kind: FieldType.NUMBER, defaultValue: 0 }),
           buildField("visible", {
@@ -51,7 +51,7 @@ describe("addFieldDefaults", () => {
     const values = { title: null, visible: false }
 
     expect(
-      addFieldDefaults(
+      buildValuesWithDefaults(
         [
           buildField("title", { defaultValue: "Soup" }),
           buildField("visible", {

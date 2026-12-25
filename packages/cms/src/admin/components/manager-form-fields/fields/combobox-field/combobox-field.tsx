@@ -9,6 +9,8 @@ import { buildComboboxOptions } from "./utils/build-combobox-options"
 import { prepareHeldValueOptions } from "./utils/prepare-held-value-options"
 import type { FieldOptionsHook } from "../../types/options-hook"
 
+type ComboboxFieldProps = ManagerFormInputProps
+
 /**
  * The class every combobox takes. `isolate` gives it a stacking context of its own, so its clear button,
  * which the dashboard lifts with `z-[1]`, stays under a prompt's overlay, which takes no z-index.
@@ -133,7 +135,7 @@ export const ComboboxField = ({
   config,
   field,
   ...controlAttributes
-}: ManagerFormInputProps) => {
+}: ComboboxFieldProps) => {
   const { t } = useManagerFormFieldsTranslation()
 
   if (config.optionsHook) {

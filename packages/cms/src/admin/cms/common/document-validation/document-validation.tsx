@@ -48,7 +48,7 @@ export const DocumentValidation = () => {
   })
   const [checkedValues, setCheckedValues] = useState<Record<string, unknown>>()
   // The fields this component marked, so the next answer can clear the ones that pass now.
-  const marked = useRef<string[]>([])
+  const markedRef = useRef<string[]>([])
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -92,7 +92,7 @@ export const DocumentValidation = () => {
         !isEmptyValue(checkedValues![path])
     )
 
-    for (const path of marked.current) {
+    for (const path of markedRef.current) {
       const name = `document.${path}` as const
 
       if (form.getFieldState(name).error?.type === "server") {
@@ -104,7 +104,7 @@ export const DocumentValidation = () => {
       form.setError(`document.${path}`, { type: "server", message })
     }
 
-    marked.current = shown.map(({ path }) => path)
+    markedRef.current = shown.map(({ path }) => path)
     onServerErrorsChange(shown)
   }, [
     data,

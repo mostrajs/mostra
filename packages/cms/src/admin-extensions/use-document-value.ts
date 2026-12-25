@@ -19,7 +19,7 @@ export const useDocumentValue = <T>(
   select: (document: DocumentValue) => T
 ): T => {
   const source = useContext(getDocumentSourceContext())
-  const lastPick = useRef<{ value: T }>()
+  const lastPickRef = useRef<{ value: T }>()
 
   if (!source) {
     // A browser hook answers no HTTP request, and MedusaError would pull the framework into the Admin.
@@ -36,11 +36,11 @@ export const useDocumentValue = <T>(
   const getSnapshot = (): T => {
     const pick = select(source.getDocument())
 
-    if (lastPick.current && isSameValue(lastPick.current.value, pick)) {
-      return lastPick.current.value
+    if (lastPickRef.current && isSameValue(lastPickRef.current.value, pick)) {
+      return lastPickRef.current.value
     }
 
-    lastPick.current = { value: pick }
+    lastPickRef.current = { value: pick }
 
     return pick
   }

@@ -4,6 +4,8 @@ import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fi
 import type { ManagerFormInputProps } from "../types/input-props"
 import { EditorPlaceholder } from "./editor-placeholder"
 
+type RichTextFieldProps = ManagerFormInputProps
+
 // The only way into Lexical: the editor and Lexical load as their own chunk when a field first shows.
 const RichTextEditor = lazy(() => import("./richtext-editor"))
 
@@ -15,7 +17,7 @@ const RichTextEditor = lazy(() => import("./richtext-editor"))
  *
  * @param props - The field, its binding to the form, and what `Form.Control` hands it.
  */
-export const RichTextField = (props: ManagerFormInputProps) => {
+export const RichTextField = (props: RichTextFieldProps) => {
   const { t } = useManagerFormFieldsTranslation()
 
   return (

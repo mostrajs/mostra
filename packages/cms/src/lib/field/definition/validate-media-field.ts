@@ -1,5 +1,5 @@
 import { buildConfigError } from "../../config"
-import { MEDIA_STORES, isMimeTypeList } from "../../media-provider"
+import { MEDIA_REFERENCES, isMimeTypeList } from "../../media-provider"
 import type { ModelColumn } from "../../model"
 import { validateMultipleValues } from "./validate-multiple-values"
 import type { MediaFieldConfig } from "../types/field-config"
@@ -20,7 +20,7 @@ export const validateMediaField = (
   name: string,
   path: string
 ): void => {
-  if (!MEDIA_STORES.includes(fieldConfig.stores)) {
+  if (!MEDIA_REFERENCES.includes(fieldConfig.stores)) {
     throw buildConfigError(
       `${path}: media "${name}" needs stores: "id" or "url"`
     )

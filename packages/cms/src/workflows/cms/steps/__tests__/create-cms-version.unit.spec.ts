@@ -32,7 +32,7 @@ const createCmsService = (latestId?: string) => ({
   listMostraCmsVersions: jest.fn(async () =>
     latestId ? [{ id: latestId }] : []
   ),
-  createCmsVersion: jest.fn(async (input: CreateCmsVersionInput) => ({
+  createNextCmsVersion: jest.fn(async (input: CreateCmsVersionInput) => ({
     ...input,
     id: "cmsver_new",
     version: 2,
@@ -83,14 +83,14 @@ const INPUT: CreateCmsVersionInput = {
 }
 
 describe("createCmsVersionStep", () => {
-  it("records the version through createCmsVersion, noting the previous latest", async () => {
+  it("records the version through createNextCmsVersion, noting the previous latest", async () => {
     const cmsService = createCmsService("cmsver_old")
 
     const response = await invoke(INPUT, {
       container: buildContainer(cmsService),
     })
 
-    expect(cmsService.createCmsVersion).toHaveBeenCalledWith(INPUT)
+    expect(cmsService.createNextCmsVersion).toHaveBeenCalledWith(INPUT)
     expect(cmsService.listMostraCmsVersions).toHaveBeenCalledWith(
       {
         collection: "post",

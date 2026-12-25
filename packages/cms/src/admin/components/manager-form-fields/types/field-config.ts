@@ -2,7 +2,7 @@ import type { RichTextSettings } from "../../../../shared/rich-text/types/settin
 import type { FieldOptionsHook } from "./options-hook"
 import type { CustomFieldComponent, CustomFieldLoader } from "./custom-field"
 import type { FieldRequired } from "../../../../shared/field/constants/field-required"
-import type { MediaStore } from "../../../../shared/media/constants/media-store"
+import type { MediaReference } from "../../../../shared/media/constants/media-reference"
 import type { ManagerFormFieldType } from "../constants/manager-form-field-type"
 
 export type SelectOption = {
@@ -67,7 +67,7 @@ export type ManagerFormFieldConfig = {
   step?: number
   /** With `media`: what the value names a record by, the MIME types, and how many files it holds. */
   media?: {
-    store: MediaStore
+    reference: MediaReference
     accept?: string[]
     multiple?: boolean
     /** With `multiple`, the most files the field holds. */

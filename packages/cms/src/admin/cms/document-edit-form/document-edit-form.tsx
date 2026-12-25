@@ -169,7 +169,7 @@ export const DocumentEditForm = ({
     () => buildEditDefaults(collection, document && content).document,
     [collection, document, content]
   )
-  const { resolver, autoFilled, pickCheckedFields, applyAnswer } =
+  const { resolver, autoFilledRef, pickCheckedFields, applyAnswer } =
     useChangedScopes(formCollection, defaultValues.document)
   const form = useForm<DocumentFormValues>({ resolver, defaultValues })
   const { mediaRecords, mediaSource, uploadPending, isUploading } =
@@ -295,7 +295,7 @@ export const DocumentEditForm = ({
         wholeCollection={collection}
         storedValues={storedValues}
         documentId={document?.id}
-        autoFilled={autoFilled}
+        autoFilledRef={autoFilledRef}
         pickCheckedFields={pickCheckedFields}
         onTakenChange={onTakenChange}
         onServerErrorsChange={onServerErrorsChange}

@@ -1,7 +1,9 @@
 import { MediaThumbnail } from "../../../../components/media/media-thumbnail"
 import { EMPTY_FIELD_VALUE } from "../../field/utils/format-field-value"
-import type { DocumentFieldValueProps } from "../types/document-field-value-props"
+import type { FieldValueViewProps } from "../types/field-value-view-props"
 import type { MediaRecord } from "../../../../components/media/types/media-record"
+
+type MediaValueProps = FieldValueViewProps
 
 /**
  * The read-only view of a `media` field: a thumbnail per record the read holds. A value that is not a
@@ -9,7 +11,7 @@ import type { MediaRecord } from "../../../../components/media/types/media-recor
  *
  * @param props - The field and its value.
  */
-export const MediaValue = ({ value }: DocumentFieldValueProps) => {
+export const MediaValue = ({ value }: MediaValueProps) => {
   const records = (Array.isArray(value) ? value : [value]).filter(
     (record): record is MediaRecord =>
       typeof record === "object" && record !== null

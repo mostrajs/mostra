@@ -26,7 +26,7 @@ export const prepareCmsUnpublishStep = createStep(
       delete: [],
       update: [
         {
-          key: collection.key,
+          serviceKey: collection.key,
           rows: [
             {
               id: input.id,

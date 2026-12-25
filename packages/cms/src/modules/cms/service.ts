@@ -191,11 +191,11 @@ export default class CmsModuleService extends MedusaService({
    * @returns The new version.
    */
   @InjectManager()
-  async createCmsVersion(
+  async createNextCmsVersion(
     input: CreateCmsVersionInput,
     @MedusaContext() sharedContext: Context = {}
   ) {
-    return await this.createCmsVersion_(input, sharedContext)
+    return await this.createNextCmsVersion_(input, sharedContext)
   }
 
   /**
@@ -206,7 +206,7 @@ export default class CmsModuleService extends MedusaService({
    * @returns The new version.
    */
   @InjectTransactionManager()
-  protected async createCmsVersion_(
+  protected async createNextCmsVersion_(
     input: CreateCmsVersionInput,
     @MedusaContext() sharedContext: Context = {}
   ) {

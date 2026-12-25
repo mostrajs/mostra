@@ -18,7 +18,7 @@ type UseTakenValueCheckInput = {
   /** The document being edited, whose own value is not taken. */
   documentId?: string
   /** Per field, the value the form wrote itself last, shared with the slug fill. */
-  autoFilled: MutableRefObject<Record<string, string>>
+  autoFilledRef: MutableRefObject<Record<string, string>>
   /** Called with whether the current value is taken. */
   onTakenChange: (column: string, taken: boolean) => void
 }
@@ -41,7 +41,7 @@ export const useTakenValueCheck = ({
   collection,
   field,
   documentId,
-  autoFilled,
+  autoFilledRef,
   onTakenChange,
 }: UseTakenValueCheckInput) => {
   const { t } = useAdminTranslation()
@@ -81,10 +81,10 @@ export const useTakenValueCheck = ({
       return
     }
 
-    const typedByEditor = value !== autoFilled.current[column]
+    const typedByEditor = value !== autoFilledRef.current[column]
 
     if (taken && suggestion && !typedByEditor) {
-      autoFilled.current[column] = suggestion
+      autoFilledRef.current[column] = suggestion
       form.setValue(name, suggestion, { shouldValidate: true })
       return
     }
@@ -108,7 +108,7 @@ export const useTakenValueCheck = ({
     column,
     name,
     form,
-    autoFilled,
+    autoFilledRef,
     onTakenChange,
     t,
   ])

@@ -8,6 +8,8 @@ import type { ManagerFormInputProps } from "../types/input-props"
 import { formatStoredValue } from "../../utils/format-stored-value"
 import { addLazyComponent } from "../../utils/add-lazy-component"
 
+type CustomFieldProps = ManagerFormInputProps
+
 type UnavailableCustomFieldProps = ManagerFormInputProps & {
   /** Why the field cannot draw its input. */
   message: string
@@ -54,7 +56,7 @@ export const CustomField = ({
   config,
   field,
   ...controlAttributes
-}: ManagerFormInputProps) => {
+}: CustomFieldProps) => {
   const { t } = useManagerFormFieldsTranslation()
   // Watches this field's error only, so a change elsewhere in the form does not render the component.
   const { errors } = useFormState({ name: field.name })

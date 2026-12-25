@@ -101,10 +101,10 @@ export const deleteCmsDocumentContentStep = createStep(
     const [documentRow] = data
     const live = listLiveRowIds(registry, collection, documentRow)
 
-    for (const [index, { key, ids }] of input.delete.entries()) {
+    for (const [index, { serviceKey, ids }] of input.delete.entries()) {
       try {
         await contentService[
-          formatGeneratedMethodName(GeneratedMethodVerb.SOFT_DELETE, key)
+          formatGeneratedMethodName(GeneratedMethodVerb.SOFT_DELETE, serviceKey)
         ](ids)
       } catch (error) {
         if (index === 0) {
@@ -135,17 +135,17 @@ export const deleteCmsDocumentContentStep = createStep(
     const contentService =
       container.resolve<Record<string, GeneratedWriteMethod>>(module)
 
-    for (const { key, ids } of deletedRows.deleted) {
+    for (const { serviceKey, ids } of deletedRows.deleted) {
       const restored =
         (await contentService[
-          formatGeneratedMethodName(GeneratedMethodVerb.RESTORE, key)
+          formatGeneratedMethodName(GeneratedMethodVerb.RESTORE, serviceKey)
         ](ids)) ?? {}
 
       for (const revived of listRevivedRowIds(restored, deletedRows.live)) {
         await contentService[
           formatGeneratedMethodName(
             GeneratedMethodVerb.SOFT_DELETE,
-            revived.key
+            revived.serviceKey
           )
         ](revived.ids)
       }

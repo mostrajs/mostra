@@ -9,6 +9,8 @@ import type { EditorItemProps } from "../../../types/editor-item"
 import { listAllFeatureMarkdownTransformers } from "../../utils/list-all-feature-markdown-transformers"
 import { listFeatureMarkdownTransformers } from "../../utils/list-feature-markdown-transformers"
 
+type MarkdownViewMenuItemProps = EditorItemProps
+
 /**
  * The "Actions" menu's way into the Markdown view, and back to rich text from it. Opening the view writes
  * the document as Markdown and reads it straight back, so formats Markdown cannot write are dropped
@@ -20,7 +22,7 @@ export const MarkdownViewMenuItem = ({
   settings,
   view,
   disabled,
-}: EditorItemProps) => {
+}: MarkdownViewMenuItemProps) => {
   const [editor] = useLexicalComposerContext()
   const { t } = useManagerFormFieldsTranslation()
   const { setMarkdown } = useEditorView()

@@ -91,8 +91,8 @@ const listStoredRows = (
 ): StoredRows => {
   const storedRowsById = buildStoredRowMap(registry, collection, stored)
 
-  return calls.map(({ key, rows }) => ({
-    key,
+  return calls.map(({ serviceKey, rows }) => ({
+    serviceKey,
     rows: rows.map((row) => pickStoredColumns(row, storedRowsById.get(row.id))),
   }))
 }
@@ -119,10 +119,10 @@ export const updateCmsDocumentContentStep = createStep(
       Record<string, GeneratedWriteMethod>
     >(registry.module)
 
-    for (const [index, { key, rows }] of input.update.entries()) {
+    for (const [index, { serviceKey, rows }] of input.update.entries()) {
       try {
         await contentService[
-          formatGeneratedMethodName(GeneratedMethodVerb.UPDATE, key)
+          formatGeneratedMethodName(GeneratedMethodVerb.UPDATE, serviceKey)
         ](rows)
       } catch (error) {
         if (index === 0) {
@@ -156,9 +156,9 @@ export const updateCmsDocumentContentStep = createStep(
     const contentService =
       container.resolve<Record<string, GeneratedWriteMethod>>(module)
 
-    for (const { key, rows } of storedRows) {
+    for (const { serviceKey, rows } of storedRows) {
       await contentService[
-        formatGeneratedMethodName(GeneratedMethodVerb.UPDATE, key)
+        formatGeneratedMethodName(GeneratedMethodVerb.UPDATE, serviceKey)
       ](rows)
     }
   }

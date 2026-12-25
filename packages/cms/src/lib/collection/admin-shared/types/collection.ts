@@ -120,7 +120,7 @@ export type PreparedCollection<TText = ClientText> = PreparedFields<TText> & {
   /** How the documents reach their areas; only for a collection with areas. */
   areaLink?: RegistryAreaLink
   /**
-   * The document's columns the store answers, from `listStoreColumns`: by default, and when `fields` names
+   * The document's columns the store answers, from `buildStoreColumns`: by default, and when `fields` names
    * them. What `storeQuery` allows and what a store read selects start from them.
    */
   storeColumns: StoreColumns

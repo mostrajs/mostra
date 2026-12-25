@@ -4,7 +4,7 @@ import type { PlacedBlock } from "../../admin-shared/types/document-shape"
 import { formatAreaKey } from "./format-area-key"
 
 /** A stored block a save removes, with its model's service key. */
-type RemovedBlock = { key: string; id: string }
+type RemovedBlock = { serviceKey: string; id: string }
 
 /**
  * Lists the stored blocks a save removes: those of a replaced area that the body no longer has, and those
@@ -33,7 +33,7 @@ export const listRemovedBlocks = (
 
     if (type && isPlaceGone && !keptBlockIds.has(id)) {
       removedIds.add(id)
-      removed.push({ key: type.key, id })
+      removed.push({ serviceKey: type.key, id })
     }
   }
 

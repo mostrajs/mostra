@@ -1,16 +1,17 @@
-import type { Media, MediaStore } from "../../../media-provider"
+import type { Media, MediaReference } from "../../../media-provider"
 import type { MediaRecords } from "../../types/document-read"
 
 /**
  * Finds the record a stored value names.
  *
  * @param records - The records a read found.
- * @param store - What the value is: an id or a URL.
+ * @param reference - What the value is: an id or a URL.
  * @param value - The stored value, or nothing for a field without one.
  * @returns The record, or `undefined` when the read found none.
  */
 export const findMediaRecord = (
   records: MediaRecords,
-  store: MediaStore,
+  reference: MediaReference,
   value: string | undefined
-): Media | undefined => records[store].find((record) => record[store] === value)
+): Media | undefined =>
+  records[reference].find((record) => record[reference] === value)

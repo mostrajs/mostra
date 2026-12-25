@@ -90,7 +90,7 @@ export const DocumentDrawerForm = ({
     () => buildEditDefaults(collection, document).document,
     [collection, document]
   )
-  const { resolver, autoFilled, pickCheckedFields } = useChangedScopes(
+  const { resolver, autoFilledRef, pickCheckedFields } = useChangedScopes(
     formCollection,
     defaultValues.document
   )
@@ -164,7 +164,7 @@ export const DocumentDrawerForm = ({
         wholeCollection={collection}
         storedValues={storedValues}
         documentId={document?.id}
-        autoFilled={autoFilled}
+        autoFilledRef={autoFilledRef}
         pickCheckedFields={pickCheckedFields}
         onTakenChange={onTakenChange}
         onServerErrorsChange={onServerErrorsChange}

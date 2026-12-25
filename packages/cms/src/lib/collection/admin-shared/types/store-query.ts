@@ -16,7 +16,7 @@ export type StoreQuery = {
   retrieve: StoreRouteQuery
 }
 
-/** A collection's columns the store answers, from `listStoreColumns`. */
+/** A collection's columns the store answers, from `buildStoreColumns`. */
 export type StoreColumns = {
   /** What the store answers when `fields` is left out. */
   defaults: string[]
@@ -28,7 +28,7 @@ export type StoreColumns = {
 export type StoreQueryInput = {
   /** The collection's fields, each with whether the store leaves it out. */
   fields: RegistryField[]
-  /** The collection's columns the store answers, from `listStoreColumns`. */
+  /** The collection's columns the store answers, from `buildStoreColumns`. */
   storeColumns: StoreColumns
   /** The collection's areas, with the block types each allows. */
   areas: RegistryArea[]

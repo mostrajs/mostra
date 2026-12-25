@@ -1,6 +1,8 @@
 import { Input } from "@medusajs/ui"
 import type { ManagerFormInputProps } from "../types/input-props"
 
+type UrlFieldProps = ManagerFormInputProps
+
 /**
  * The input of a `url` field, bound to the form's value: a text input with the URL keyboard. The browser
  * checks nothing, so a relative link reaches the form's schema, which checks it against the field's link policy.
@@ -11,7 +13,7 @@ export const UrlField = ({
   config,
   field,
   ...controlAttributes
-}: ManagerFormInputProps) => (
+}: UrlFieldProps) => (
   <Input
     {...controlAttributes}
     ref={field.ref}

@@ -6,6 +6,8 @@ import { useFullScreen } from "../../../hooks/use-full-screen"
 import { ToolbarButton } from "../../../toolbar-button"
 import type { EditorItemProps } from "../../../types/editor-item"
 
+type FullScreenButtonProps = EditorItemProps
+
 /**
  * Opens the editor over the whole Admin and closes it again. It shows in a disabled field too, which
  * can be read at full size. Its name says what a press does, so it carries no pressed state, which
@@ -15,18 +17,18 @@ import type { EditorItemProps } from "../../../types/editor-item"
  * @param props - What every editor item gets; it reads only `disabled`, which the toolbar never sets
  * for it, as it works read-only and in every view.
  */
-export const FullScreenButton = ({ disabled }: EditorItemProps) => {
+export const FullScreenButton = ({ disabled }: FullScreenButtonProps) => {
   const [editor] = useLexicalComposerContext()
   const { t } = useManagerFormFieldsTranslation()
   const { isFullScreen, toggleFullScreen } = useFullScreen()
-  const button = useRef<HTMLButtonElement>(null)
-  const wasFullScreen = useRef(isFullScreen)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const wasFullScreenRef = useRef(isFullScreen)
 
   useEffect(() => {
-    if (wasFullScreen.current && !isFullScreen) {
-      button.current?.focus()
+    if (wasFullScreenRef.current && !isFullScreen) {
+      buttonRef.current?.focus()
     }
-    wasFullScreen.current = isFullScreen
+    wasFullScreenRef.current = isFullScreen
   }, [isFullScreen])
 
   /**
@@ -41,7 +43,7 @@ export const FullScreenButton = ({ disabled }: EditorItemProps) => {
 
   return (
     <ToolbarButton
-      ref={button}
+      ref={buttonRef}
       label={
         isFullScreen
           ? t("richText.closeFullScreen")

@@ -38,14 +38,14 @@ describe("listLiveRowIds", () => {
     })
 
     expect(live).toEqual([
-      { key: "TestPost", ids: ["tpost_1"] },
-      { key: "TestArea", ids: ["tarea_1", "tarea_2"] },
-      { key: "TestCardGrid", ids: ["tcgrid_1", "tcgrid_2", "tcgrid_3"] },
-      { key: "TestImageText", ids: [] },
-      { key: "TestCard", ids: ["tcard_1"] },
-      { key: "TestHero", ids: [] },
-      { key: "TestText", ids: [] },
-      { key: "TestAccordionItem", ids: [] },
+      { serviceKey: "TestPost", ids: ["tpost_1"] },
+      { serviceKey: "TestArea", ids: ["tarea_1", "tarea_2"] },
+      { serviceKey: "TestCardGrid", ids: ["tcgrid_1", "tcgrid_2", "tcgrid_3"] },
+      { serviceKey: "TestImageText", ids: [] },
+      { serviceKey: "TestCard", ids: ["tcard_1"] },
+      { serviceKey: "TestHero", ids: [] },
+      { serviceKey: "TestText", ids: [] },
+      { serviceKey: "TestAccordionItem", ids: [] },
     ])
   })
 
@@ -61,7 +61,10 @@ describe("listLiveRowIds", () => {
       ],
     })
 
-    expect(live).toContainEqual({ key: "TestCardGrid", ids: ["tcgrid_1"] })
+    expect(live).toContainEqual({
+      serviceKey: "TestCardGrid",
+      ids: ["tcgrid_1"],
+    })
   })
 
   it("lists the blocks nested past maxDepth", () => {
@@ -83,7 +86,7 @@ describe("listLiveRowIds", () => {
       ],
     })
 
-    expect(live).toContainEqual({ key: "TestCard", ids: ["tcard_1"] })
+    expect(live).toContainEqual({ serviceKey: "TestCard", ids: ["tcard_1"] })
   })
 
   it("lists the document alone when its collection has no areas, as its area rows are not read", () => {
@@ -91,13 +94,13 @@ describe("listLiveRowIds", () => {
       id: "tmlink_1",
     })
 
-    expect(live).toEqual([{ key: "TestMenuLink", ids: ["tmlink_1"] }])
+    expect(live).toEqual([{ serviceKey: "TestMenuLink", ids: ["tmlink_1"] }])
   })
 
   it("lists no ids when the document is no longer live", () => {
     const live = listLiveRowIds(registry, post, undefined)
 
     expect(live.flatMap(({ ids }) => ids)).toEqual([])
-    expect(live.map(({ key }) => key)).toContain("TestPost")
+    expect(live.map(({ serviceKey }) => serviceKey)).toContain("TestPost")
   })
 })

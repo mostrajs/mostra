@@ -9,7 +9,7 @@ type CreatedVersion = { id: string; previous_latest_id: string | null }
 
 /**
  * Records a new version of a document as the latest of its stream, numbered after the stream's highest
- * one, through the `cms` service's `createCmsVersion`, and returns it.
+ * one, through the `cms` service's `createNextCmsVersion`, and returns it.
  *
  * Before writing it reads the stream's version that is latest now, so the compensation can give the
  * flag back: it deletes the new version, then makes the previous one latest again, in that order, as the
@@ -20,7 +20,7 @@ export const createCmsVersionStep = createStep(
   async (input: CreateCmsVersionInput, { container }) => {
     const cmsService = container.resolve<CmsModuleService>(CMS_MODULE)
     const previousLatestId = await cmsService.findLatestVersionId(input)
-    const version = await cmsService.createCmsVersion(input)
+    const version = await cmsService.createNextCmsVersion(input)
 
     return new StepResponse<CmsVersionRecord, CreatedVersion>(
       version as CmsVersionRecord,

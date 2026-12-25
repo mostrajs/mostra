@@ -42,13 +42,13 @@ export const usePendingMediaUpload = <TValues extends FieldValues>({
    * @returns The record's `id` or `url`, as the field stores.
    */
   const uploadValue = async (value: string): Promise<string> => {
-    const { file, store } = records.findPending(value)!
+    const { file, reference } = records.findPending(value)!
     const media = await upload(file)
 
     records.add(media)
     records.dropPending(value)
 
-    return media[store]
+    return media[reference]
   }
 
   /**

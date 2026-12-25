@@ -33,14 +33,14 @@ export const MarkdownView = ({
 }: MarkdownViewProps) => {
   const [editor] = useLexicalComposerContext()
   const { markdown, setMarkdown } = useEditorView()
-  const textArea = useRef<HTMLTextAreaElement>(null)
+  const textAreaRef = useRef<HTMLTextAreaElement>(null)
   const text = markdown ?? ""
 
-  useTextAreaHeight(textArea, text, EDITOR_MIN_HEIGHT)
+  useTextAreaHeight(textAreaRef, text, EDITOR_MIN_HEIGHT)
 
   // The focus comes in when the view opens, and goes back to the editable area when it closes.
   useEffect(() => {
-    textArea.current?.focus()
+    textAreaRef.current?.focus()
 
     return () => editor.focus()
   }, [editor])
@@ -48,7 +48,7 @@ export const MarkdownView = ({
   return (
     <textarea
       {...controlAttributes}
-      ref={textArea}
+      ref={textAreaRef}
       value={text}
       readOnly={disabled}
       onBlur={onBlur}

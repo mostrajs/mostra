@@ -6,9 +6,9 @@ import {
 import { listCmsTakenValuesStep } from "../steps/list-cms-taken-values"
 import { buildTakenValueCheck } from "../utils/build-taken-value-check"
 
-export type { CheckCmsTakenValueOutput } from "../types/taken-values"
+export type { ValidateCmsTakenValueOutput } from "../types/taken-values"
 
-export type CheckCmsTakenValueWorkflowInput = {
+export type ValidateCmsTakenValueWorkflowInput = {
   /** The collection's slug. */
   collection: string
   /** The unique column the value is meant for. */
@@ -28,9 +28,9 @@ export type CheckCmsTakenValueWorkflowInput = {
  * A column that no unique index covers is never taken. The workflow only reads, so it has nothing to
  * compensate.
  */
-export const checkCmsTakenValueWorkflow = createWorkflow(
-  "check-cms-taken-value",
-  (input: CheckCmsTakenValueWorkflowInput) => {
+export const validateCmsTakenValueWorkflow = createWorkflow(
+  "validate-cms-taken-value",
+  (input: ValidateCmsTakenValueWorkflowInput) => {
     const document = transform({ input }, ({ input }) => ({
       [input.column]: input.value,
     }))

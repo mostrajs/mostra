@@ -1,6 +1,8 @@
 import { Switch } from "@medusajs/ui"
 import type { ManagerFormInputProps } from "../types/input-props"
 
+type SwitchFieldProps = ManagerFormInputProps
+
 /**
  * The control of a `switch` field, bound to the form's value.
  *
@@ -10,7 +12,7 @@ export const SwitchField = ({
   config,
   field,
   ...controlAttributes
-}: ManagerFormInputProps) => (
+}: SwitchFieldProps) => (
   <Switch
     {...controlAttributes}
     ref={field.ref}

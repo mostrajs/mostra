@@ -72,7 +72,7 @@ export const DocumentCreateForm = ({
     useDocumentFormMedia(form, [])
   const isSaving = isPending || isUploading
   // Per field, the value the form wrote itself last, so the editor's own typing can be told apart.
-  const autoFilled = useRef<Record<string, string>>({})
+  const autoFilledRef = useRef<Record<string, string>>({})
   const { onServerErrorsChange, onTakenChange, validateSave } =
     useDocumentFormChecks(form)
 
@@ -121,7 +121,7 @@ export const DocumentCreateForm = ({
         form={form}
         collection={collection}
         wholeCollection={collection}
-        autoFilled={autoFilled}
+        autoFilledRef={autoFilledRef}
         onTakenChange={onTakenChange}
         onServerErrorsChange={onServerErrorsChange}
       >

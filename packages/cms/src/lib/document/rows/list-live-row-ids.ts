@@ -39,7 +39,7 @@ export const listLiveRowIds = (
   document: Record<string, unknown> | undefined
 ): RowIds => {
   const documentIds = document ? [document.id as string] : []
-  const live: RowIds = [{ key: collection.key, ids: documentIds }]
+  const live: RowIds = [{ serviceKey: collection.key, ids: documentIds }]
 
   if (!registry.areaModel || !collection.areas.length) {
     return live
@@ -48,12 +48,12 @@ export const listLiveRowIds = (
   const areaRows = listAreaRows(document)
   const areaIds = areaRows.map(({ id }) => id)
 
-  live.push({ key: registry.areaModel.key, ids: areaIds })
+  live.push({ serviceKey: registry.areaModel.key, ids: areaIds })
 
   for (const { key, relation } of Object.values(registry.blocks)) {
     const blockIds = listBlockIds(areaRows, relation)
 
-    live.push({ key, ids: blockIds })
+    live.push({ serviceKey: key, ids: blockIds })
   }
 
   return live

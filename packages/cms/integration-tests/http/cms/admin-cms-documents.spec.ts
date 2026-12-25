@@ -11,7 +11,7 @@ import {
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { CMS_MODULE } from "../../../src/modules/cms"
 import type CmsModuleService from "../../../src/modules/cms/service"
-import { checkCmsTakenValueWorkflow } from "../../../src/workflows/cms/workflows/check-cms-taken-value"
+import { validateCmsTakenValueWorkflow } from "../../../src/workflows/cms/workflows/validate-cms-taken-value"
 import { deleteCmsDocumentContentStep } from "../../../src/workflows/cms/steps/delete-cms-document-content"
 import { getCmsDocumentStep } from "../../../src/workflows/cms/steps/get-cms-document"
 import { prepareCmsDeleteStep } from "../../../src/workflows/cms/steps/prepare-cms-delete"
@@ -2667,14 +2667,14 @@ medusaIntegrationTestRunner({
       })
     })
 
-    describe("checkCmsTakenValueWorkflow", () => {
+    describe("validateCmsTakenValueWorkflow", () => {
       it("suggests the first free suffixed form of a taken slug", async () => {
         await content.createTestPosts([
           { slug: "soup", notes: "Simmer" },
           { slug: "soup-2", notes: "Boil" },
         ])
 
-        const { result } = await checkCmsTakenValueWorkflow(getContainer()).run(
+        const { result } = await validateCmsTakenValueWorkflow(getContainer()).run(
           {
             input: { collection: "post", column: "slug", value: "soup" },
           }
@@ -2686,7 +2686,7 @@ medusaIntegrationTestRunner({
       it("tells a value of a column without a unique index free", async () => {
         await content.createTestPosts([{ title: "Soup", notes: "Simmer" }])
 
-        const { result } = await checkCmsTakenValueWorkflow(getContainer()).run(
+        const { result } = await validateCmsTakenValueWorkflow(getContainer()).run(
           {
             input: { collection: "post", column: "notes", value: "Simmer" },
           }

@@ -10,8 +10,8 @@ import {
 } from "../../../lib/document"
 import {
   type AbstractMediaProvider,
-  MEDIA_STORES,
-  type MediaStore,
+  MEDIA_REFERENCES,
+  type MediaReference,
 } from "../../../lib/media-provider"
 import { CMS_MODULE } from "../../../modules/cms"
 import type CmsModuleService from "../../../modules/cms/service"
@@ -66,7 +66,7 @@ const listReadSlots = (
 }
 
 /** The values of the documents' media fields, each once, by the kind of value a field stores. */
-type MediaValues = Record<MediaStore, Set<string>>
+type MediaValues = Record<MediaReference, Set<string>>
 
 /**
  * Puts the values of one media field among the values of its kind.
@@ -75,10 +75,10 @@ type MediaValues = Record<MediaStore, Set<string>>
  * @param slot - The media field and its values.
  */
 const pushSlotValues = (mediaValues: MediaValues, slot: MediaSlot): void => {
-  const storeValues = mediaValues[slot.field.stores!]
+  const referenceValues = mediaValues[slot.field.stores!]
 
   for (const value of slot.values) {
-    storeValues.add(value)
+    referenceValues.add(value)
   }
 }
 
@@ -97,7 +97,7 @@ const listMediaValues = (
   relationPlacements: Record<string, ReadPlacement>
 ): MediaValues => {
   const mediaValues = Object.fromEntries(
-    MEDIA_STORES.map((store) => [store, new Set<string>()])
+    MEDIA_REFERENCES.map((reference) => [reference, new Set<string>()])
   ) as MediaValues
   const slots = documents.flatMap((document) =>
     listReadSlots(document, placement, relationPlacements)
@@ -123,18 +123,23 @@ const listMediaRecords = async (
   mediaValues: MediaValues
 ): Promise<MediaRecords> => {
   const records = Object.fromEntries(
-    MEDIA_STORES.map((store) => [store, []])
+    MEDIA_REFERENCES.map((reference) => [reference, []])
   ) as unknown as MediaRecords
-  const stores = MEDIA_STORES.filter((store) => mediaValues[store].size)
+  const references = MEDIA_REFERENCES.filter(
+    (reference) => mediaValues[reference].size
+  )
 
-  if (!stores.length) {
+  if (!references.length) {
     return records
   }
 
   const provider = await buildProvider()
 
-  for (const store of stores) {
-    records[store] = await provider.retrieve([...mediaValues[store]], store)
+  for (const reference of references) {
+    records[reference] = await provider.retrieve(
+      [...mediaValues[reference]],
+      reference
+    )
   }
 
   return records

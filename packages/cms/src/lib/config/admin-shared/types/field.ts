@@ -1,5 +1,5 @@
 import type { z } from "@medusajs/framework/zod"
-import type { MediaStore } from "../../../media-provider/admin-shared"
+import type { MediaReference } from "../../../media-provider/admin-shared"
 import type { LinkPolicy } from "../../../../shared/sanitize/types/link-policy"
 import type {
   ResolvedRichTextFeature,
@@ -230,7 +230,7 @@ export type MediaFieldAdminConfig = FieldAdminConfig & {
 type MediaField = FieldBase & {
   type: FieldType.MEDIA
   /** What the column holds for a record: its id or its URL. The provider must be able to read it back. */
-  stores: MediaStore
+  stores: MediaReference
   /** Several files, on an array column, in the array's order. */
   multiple?: boolean
   /** With `multiple`, the most files the field holds. */

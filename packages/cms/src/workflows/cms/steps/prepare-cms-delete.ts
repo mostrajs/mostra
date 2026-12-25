@@ -23,7 +23,7 @@ export const prepareCmsDeleteStep = createStep(
     return new StepResponse<DocumentWrite>({
       create: [],
       update: [],
-      delete: [{ key: collection.key, ids: [input.id] }],
+      delete: [{ serviceKey: collection.key, ids: [input.id] }],
     })
   }
 )

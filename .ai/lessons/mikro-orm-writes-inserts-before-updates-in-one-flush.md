@@ -10,7 +10,7 @@ values and calls `manager.persist(entity)` (`@medusajs/utils` 2.22.7
 one `@InjectTransactionManager()` method both reach the database at the single flush that ends the
 transaction, and MikroORM's unit of work writes the inserts there before the updates.
 
-Found in the `cms` module's `createCmsVersion`, which takes `latest` from a document's current version
+Found in the `cms` module's `createNextCmsVersion`, which takes `latest` from a document's current version
 and inserts the new one as latest, under a partial unique index (`WHERE latest = true`). The insert ran
 first, so for a moment two rows were latest, and the index refused the second version with
 `Cms version with collection: recipe, document_id: trec_1, already exists.` A partial unique index

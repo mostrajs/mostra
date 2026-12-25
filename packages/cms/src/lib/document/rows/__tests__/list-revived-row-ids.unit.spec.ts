@@ -1,10 +1,10 @@
 import { listRevivedRowIds } from "../list-revived-row-ids"
 
 const LIVE = [
-  { key: "TestPost", ids: ["tpost_1"] },
-  { key: "TestArea", ids: ["tarea_1"] },
-  { key: "TestCardGrid", ids: ["tcgrid_1"] },
-  { key: "TestImageText", ids: [] },
+  { serviceKey: "TestPost", ids: ["tpost_1"] },
+  { serviceKey: "TestArea", ids: ["tarea_1"] },
+  { serviceKey: "TestCardGrid", ids: ["tcgrid_1"] },
+  { serviceKey: "TestImageText", ids: [] },
 ]
 
 describe("listRevivedRowIds", () => {
@@ -20,8 +20,8 @@ describe("listRevivedRowIds", () => {
     )
 
     expect(revived).toEqual([
-      { key: "TestCardGrid", ids: ["tcgrid_old"] },
-      { key: "TestImageText", ids: ["timgtx_old"] },
+      { serviceKey: "TestCardGrid", ids: ["tcgrid_old"] },
+      { serviceKey: "TestImageText", ids: ["timgtx_old"] },
     ])
   })
 

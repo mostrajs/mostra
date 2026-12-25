@@ -4,7 +4,7 @@ import {
 } from "../../../../../lib/field/admin-shared"
 import type {
   Media,
-  MediaStore,
+  MediaReference,
 } from "../../../../../lib/media-provider/admin-shared"
 import { FieldType } from "../../../../../lib/config/admin-shared"
 
@@ -13,16 +13,19 @@ import { FieldType } from "../../../../../lib/config/admin-shared"
  * stores: the record's id or URL.
  *
  * @param value - The record or the stored value.
- * @param store - What the field stores.
+ * @param reference - What the field stores.
  * @returns The stored value, or an empty text for an empty field.
  */
-const normalizeMediaValue = (value: unknown, store: MediaStore): string => {
+const normalizeMediaValue = (
+  value: unknown,
+  reference: MediaReference
+): string => {
   if (typeof value === "string") {
     return value
   }
 
   return value && typeof value === "object"
-    ? ((value as Media)[store] ?? "")
+    ? ((value as Media)[reference] ?? "")
     : ""
 }
 

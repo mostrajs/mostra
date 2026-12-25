@@ -35,7 +35,7 @@ import type { Config } from "../../../config/types/config"
 import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
 import { FieldRequired } from "../../../../shared/field/constants/field-required"
 import { ColumnPosition } from "../../../../shared/layout/constants/column-position"
-import { MediaStore } from "../../../../shared/media/constants/media-store"
+import { MediaReference } from "../../../../shared/media/constants/media-reference"
 import { ActionType } from "../../../config/admin-shared/constants/action-type"
 import { EditMode } from "../../../config/admin-shared/constants/edit-mode"
 import { FieldType } from "../../../config/admin-shared/constants/field-type"
@@ -2147,7 +2147,7 @@ describe("prepareRegistry", () => {
         config.collections[0].fields!.gallery = {
           type: FieldType.MEDIA,
           label: "Gallery",
-          stores: MediaStore.ID,
+          stores: MediaReference.ID,
           multiple: true,
           serverPublishValidation: z.string(),
         }
@@ -3178,7 +3178,7 @@ describe("prepareRegistry, on media", () => {
     config.collections[0].fields!.cover = {
       type: FieldType.MEDIA,
       label: "Cover",
-      stores: MediaStore.ID,
+      stores: MediaReference.ID,
       admin: { mimeTypes: ["image/*"] },
     }
 

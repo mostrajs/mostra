@@ -38,7 +38,7 @@ describe("prepareCmsDeleteStep", () => {
     expect(output).toEqual({
       create: [],
       update: [],
-      delete: [{ key: "TestPost", ids: ["tpost_1"] }],
+      delete: [{ serviceKey: "TestPost", ids: ["tpost_1"] }],
     })
   })
 })

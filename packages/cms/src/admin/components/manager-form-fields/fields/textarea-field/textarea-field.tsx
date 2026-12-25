@@ -1,6 +1,8 @@
 import { Textarea } from "@medusajs/ui"
 import type { ManagerFormInputProps } from "../types/input-props"
 
+type TextareaFieldProps = ManagerFormInputProps
+
 /**
  * The input of a `textarea` field, bound to the form's value.
  *
@@ -10,7 +12,7 @@ export const TextareaField = ({
   config,
   field,
   ...controlAttributes
-}: ManagerFormInputProps) => (
+}: TextareaFieldProps) => (
   <Textarea
     {...controlAttributes}
     ref={field.ref}

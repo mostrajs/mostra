@@ -30,7 +30,7 @@ const buildVersion = (
 })
 
 /**
- * `createCmsVersion` on the CMS module's own table: numbers, the single `latest` version of each stream
+ * `createNextCmsVersion` on the CMS module's own table: numbers, the single `latest` version of each stream
  * of a document, and the unique indexes under two calls at once and per stream.
  *
  * Manual: needs the test database (`yarn test:db:up`). Run with `yarn test:integration:modules`.
@@ -60,10 +60,10 @@ moduleIntegrationTestRunner<CmsModuleService>({
         )
       ).map(({ version, latest }) => ({ version, latest }))
 
-    describe("createCmsVersion", () => {
+    describe("createNextCmsVersion", () => {
       it("numbers a document's versions from 1 and keeps the newest one latest", async () => {
-        await service.createCmsVersion(buildVersion())
-        const second = await service.createCmsVersion(
+        await service.createNextCmsVersion(buildVersion())
+        const second = await service.createNextCmsVersion(
           buildVersion({ changed_fields: ["title"] })
         )
 
@@ -80,8 +80,8 @@ moduleIntegrationTestRunner<CmsModuleService>({
       })
 
       it("numbers each document apart", async () => {
-        await service.createCmsVersion(buildVersion())
-        const other = await service.createCmsVersion(
+        await service.createNextCmsVersion(buildVersion())
+        const other = await service.createNextCmsVersion(
           buildVersion({ document_id: "tpost_2" })
         )
 
@@ -90,11 +90,15 @@ moduleIntegrationTestRunner<CmsModuleService>({
       })
 
       it("keeps one latest version and distinct numbers under two calls at once", async () => {
-        await service.createCmsVersion(buildVersion())
+        await service.createNextCmsVersion(buildVersion())
 
         const results = await Promise.allSettled([
-          service.createCmsVersion(buildVersion({ snapshot: { title: "A" } })),
-          service.createCmsVersion(buildVersion({ snapshot: { title: "B" } })),
+          service.createNextCmsVersion(
+            buildVersion({ snapshot: { title: "A" } })
+          ),
+          service.createNextCmsVersion(
+            buildVersion({ snapshot: { title: "B" } })
+          ),
         ])
         const versions = await listVersions()
         const numbers = versions.map(({ version }) => version)
@@ -107,13 +111,13 @@ moduleIntegrationTestRunner<CmsModuleService>({
       })
 
       it("numbers a version after the highest one, when latest was moved back", async () => {
-        const first = await service.createCmsVersion(buildVersion())
-        const second = await service.createCmsVersion(buildVersion())
+        const first = await service.createNextCmsVersion(buildVersion())
+        const second = await service.createNextCmsVersion(buildVersion())
         // One at a time, as the unique index refuses two latest versions even for a moment.
         await service.updateMostraCmsVersions({ id: second.id, latest: false })
         await service.updateMostraCmsVersions({ id: first.id, latest: true })
 
-        const third = await service.createCmsVersion(buildVersion())
+        const third = await service.createNextCmsVersion(buildVersion())
 
         expect(third).toMatchObject({ version: 3, latest: true })
         expect(await listVersions()).toEqual([
@@ -124,11 +128,11 @@ moduleIntegrationTestRunner<CmsModuleService>({
       })
 
       it("numbers each stream apart and keeps a latest version in each", async () => {
-        await service.createCmsVersion(buildVersion())
-        await service.createCmsVersion(buildVersion())
-        await service.createCmsVersion(buildVersion({ locale: "de-DE" }))
-        await service.createCmsVersion(buildVersion({ locale: "pl-PL" }))
-        const german = await service.createCmsVersion(
+        await service.createNextCmsVersion(buildVersion())
+        await service.createNextCmsVersion(buildVersion())
+        await service.createNextCmsVersion(buildVersion({ locale: "de-DE" }))
+        await service.createNextCmsVersion(buildVersion({ locale: "pl-PL" }))
+        const german = await service.createNextCmsVersion(
           buildVersion({ locale: "de-DE" })
         )
 
@@ -153,7 +157,7 @@ moduleIntegrationTestRunner<CmsModuleService>({
       it.each([null, "de-DE"])(
         "refuses a second latest version in the stream %p",
         async (locale) => {
-          await service.createCmsVersion(buildVersion({ locale }))
+          await service.createNextCmsVersion(buildVersion({ locale }))
 
           await expect(
             service.createMostraCmsVersions({
@@ -168,7 +172,7 @@ moduleIntegrationTestRunner<CmsModuleService>({
       it.each([null, "de-DE"])(
         "refuses a number given twice in the stream %p",
         async (locale) => {
-          await service.createCmsVersion(buildVersion({ locale }))
+          await service.createNextCmsVersion(buildVersion({ locale }))
 
           await expect(
             service.createMostraCmsVersions({
@@ -181,11 +185,11 @@ moduleIntegrationTestRunner<CmsModuleService>({
       )
 
       it("never gives the number of a deleted version again", async () => {
-        await service.createCmsVersion(buildVersion())
-        const second = await service.createCmsVersion(buildVersion())
+        await service.createNextCmsVersion(buildVersion())
+        const second = await service.createNextCmsVersion(buildVersion())
         await service.softDeleteMostraCmsVersions([second.id])
 
-        const third = await service.createCmsVersion(buildVersion())
+        const third = await service.createNextCmsVersion(buildVersion())
 
         expect(third.version).toBe(3)
       })

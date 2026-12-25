@@ -8,7 +8,7 @@ import { buildConfigError, type BlockConfig, FieldType } from "../config"
  * @param path - Where the config sits, for error messages.
  * @throws At the first relationship field.
  */
-export const validateBlockFields = (
+export const validateBlockRelationships = (
   config: BlockConfig,
   path: string
 ): void => {

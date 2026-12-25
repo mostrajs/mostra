@@ -1,7 +1,7 @@
 import type { Field } from "../../../../../lib/field/admin-shared"
 
 /** What the read-only view of one kind of field gets. */
-export type DocumentFieldValueProps = {
+export type FieldValueViewProps = {
   field: Field
   /** The value as the document's read holds it: a media field's records in place of their values. */
   value: unknown

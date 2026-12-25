@@ -19,13 +19,13 @@ export const listRevivedRowIds = (
 ): RowIds => {
   const revived: RowIds = []
 
-  for (const { key, ids } of live) {
+  for (const { serviceKey, ids } of live) {
     // A restore answers by linkable key: `test_card_grid_id` for `TestCardGrid`.
-    const restoredIds = restored[`${formatEntityName(key)}_id`] ?? []
+    const restoredIds = restored[`${formatEntityName(serviceKey)}_id`] ?? []
     const revivedIds = restoredIds.filter((id) => !ids.includes(id))
 
     if (revivedIds.length) {
-      revived.push({ key, ids: revivedIds })
+      revived.push({ serviceKey, ids: revivedIds })
     }
   }
 

@@ -1,7 +1,7 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { normalizeSlug } from "../../../shared/slug/normalize-slug"
 import { FALLBACK_FILENAME } from "./constants/file-name"
-import type { MediaStore } from "../../../shared/media/constants/media-store"
+import type { MediaReference } from "../../../shared/media/constants/media-reference"
 import type { Media, MediaUpload } from "./types/media"
 import type { MediaList, MediaListQuery } from "./types/media-list"
 
@@ -24,7 +24,7 @@ import type { MediaList, MediaListQuery } from "./types/media-list"
  * // In a project with a plugin of its own media library, registered as the `asset` module.
  * export class AssetMediaProvider extends AbstractMediaProvider {
  *   static identifier = "asset"
- *   static stores: MediaStore[] = [MediaStore.ID]
+ *   static stores: MediaReference[] = [MediaReference.ID]
  *
  *   async retrieve(values: string[]): Promise<Media[]> {
  *     const assetModule = this.container.resolve<AssetModuleService>("asset")
@@ -40,7 +40,7 @@ export abstract class AbstractMediaProvider<
   static identifier: string
 
   /** What a media field may hold for this provider: what `retrieve` reads back. */
-  static stores: MediaStore[]
+  static stores: MediaReference[]
 
   protected readonly container: MedusaContainer
   protected readonly options: TOptions
@@ -107,7 +107,7 @@ export abstract class AbstractMediaProvider<
    * @param by - Whether the values are ids or URLs, as the fields' `stores` says.
    * @returns The records found, in any order, without the values it found nothing for.
    */
-  abstract retrieve(values: string[], by: MediaStore): Promise<Media[]>
+  abstract retrieve(values: string[], by: MediaReference): Promise<Media[]>
 
   /**
    * Stores a file.

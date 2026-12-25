@@ -9,7 +9,7 @@ import { BlockRowAction } from "../constants/block-row-action"
 /** How one submitted block is written: created, or updated in place. */
 type BlockRowWrite = {
   action: BlockRowAction
-  key: string
+  serviceKey: string
   row: Record<string, unknown>
 }
 
@@ -36,14 +36,14 @@ export const prepareBlockRow = (
 ): BlockRowWrite => {
   const { id, mostra_block_type } = block
   const type = registry.blocks[mostra_block_type]
-  const { key } = type
+  const serviceKey = type.key
   const columnValues = prepareBlockValues(type, block)
   const storedBlock = id === undefined ? undefined : storedBlocks.get(id)
 
   if (!storedBlock || !isStoredBlock(block, storedBlock.block)) {
     return {
       action: BlockRowAction.CREATE,
-      key,
+      serviceKey,
       row: {
         id: generateEntityId(undefined, type.idPrefix),
         ...columnValues,
@@ -56,14 +56,14 @@ export const prepareBlockRow = (
   if (!isAllowedInArea(area, mostra_block_type)) {
     return {
       action: BlockRowAction.UPDATE,
-      key,
+      serviceKey,
       row: { id, mostra_rank: rank },
     }
   }
 
   return {
     action: BlockRowAction.UPDATE,
-    key,
+    serviceKey,
     row: { id, ...columnValues, mostra_rank: rank, mostra_area_id: areaId },
   }
 }

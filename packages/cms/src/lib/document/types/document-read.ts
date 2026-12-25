@@ -1,8 +1,8 @@
-import type { Media, MediaStore } from "../../media-provider"
+import type { Media, MediaReference } from "../../media-provider"
 import type { ReadPlacement } from "./read-placement"
 
 /** The records a read found, by what the fields store. */
-export type MediaRecords = Record<MediaStore, Media[]>
+export type MediaRecords = Record<MediaReference, Media[]>
 
 /** What a read of documents gives: where they have media, rich text and blocks, and the media records found. */
 export type DocumentRead = {

@@ -20,7 +20,7 @@ import {
 } from "./constants/block-column-types"
 import { prepareBlockSections } from "./prepare-block-sections"
 import { validateBlockAreasKey } from "./validate-block-areas-key"
-import { validateBlockFields } from "./validate-block-fields"
+import { validateBlockRelationships } from "./validate-block-relationships"
 import { validateBlockRelation } from "./validate-block-relation"
 
 /**
@@ -52,7 +52,7 @@ export const prepareBlock = (
     [...BLOCK_COLUMN_NAMES, BLOCK_AREA_RELATION],
     path
   )
-  validateBlockFields(config, path)
+  validateBlockRelationships(config, path)
 
   const { fields, slugTransforms, schemas } = prepareFields(
     description,

@@ -47,7 +47,7 @@ type AdminExtensionStore = {
  *
  * @returns The one store every copy of this module shares.
  */
-const getStore = (): AdminExtensionStore => {
+const getOrCreateStore = (): AdminExtensionStore => {
   const holder = globalThis as unknown as Record<
     symbol,
     Partial<AdminExtensionStore> | undefined
@@ -107,7 +107,7 @@ export const defineOptionsHook = (
     return
   }
 
-  getStore().optionsHooks.set(name, useOptions)
+  getOrCreateStore().optionsHooks.set(name, useOptions)
 }
 
 /**
@@ -122,7 +122,7 @@ export const defineBuiltInOptionsHook = (
   name: string,
   useOptions: OptionsHook
 ): void => {
-  getStore().optionsHooks.set(name, useOptions)
+  getOrCreateStore().optionsHooks.set(name, useOptions)
 }
 
 /**
@@ -132,7 +132,7 @@ export const defineBuiltInOptionsHook = (
  * @returns The hook, or `undefined` when no one registered the name.
  */
 export const findOptionsHook = (name: string): OptionsHook | undefined =>
-  getStore().optionsHooks.get(name)
+  getOrCreateStore().optionsHooks.get(name)
 
 /**
  * Registers a component that edits the fields of every layout node naming it, as
@@ -166,7 +166,7 @@ export const defineFieldComponent = (
     return
   }
 
-  const store = getStore()
+  const store = getOrCreateStore()
 
   if (typeof component === "function") {
     store.components.set(name, component)
@@ -185,7 +185,7 @@ export const defineFieldComponent = (
  */
 export const findFieldComponent = (
   name: string
-): AnyFieldComponent | undefined => getStore().components.get(name)
+): AnyFieldComponent | undefined => getOrCreateStore().components.get(name)
 
 /**
  * Finds the loader of the field component registered lazily under a name.
@@ -195,7 +195,8 @@ export const findFieldComponent = (
  */
 export const findFieldComponentLoader = (
   name: string
-): FieldComponentLoader | undefined => getStore().lazyComponents.get(name)
+): FieldComponentLoader | undefined =>
+  getOrCreateStore().lazyComponents.get(name)
 
 /**
  * Finds the context that hands a component the document form it sits in.
@@ -203,7 +204,7 @@ export const findFieldComponentLoader = (
  * @returns The context every copy of this module shares.
  */
 export const getDocumentSourceContext = (): Context<DocumentSource | null> =>
-  getStore().documentContext
+  getOrCreateStore().documentContext
 
 /**
  * Finds the context that hands a component the place of the block it sits in.
@@ -212,4 +213,4 @@ export const getDocumentSourceContext = (): Context<DocumentSource | null> =>
  */
 export const getBlockPlaceContext = (): Context<
   BlockPlaceLevel[] | undefined
-> => getStore().blockPlaceContext
+> => getOrCreateStore().blockPlaceContext

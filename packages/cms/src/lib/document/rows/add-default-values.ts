@@ -1,6 +1,6 @@
 import { isAllowedInArea } from "../../area"
 import type { RegistryCollection } from "../../collection"
-import { addFieldDefaults } from "../../field"
+import { buildValuesWithDefaults } from "../../field"
 import type { Registry } from "../../registry"
 import { buildDocumentShape } from "../blocks/build-document-shape"
 import { listDocumentBlocks } from "../admin-shared/blocks/list-document-blocks"
@@ -36,8 +36,8 @@ export const addDefaultValues = (
       isStoredBlock(block, placed.block)
     )
 
-    return isStored ? block : addFieldDefaults(type.fields, block)
+    return isStored ? block : buildValuesWithDefaults(type.fields, block)
   })
 
-  return stored ? filled : addFieldDefaults(collection.fields, filled)
+  return stored ? filled : buildValuesWithDefaults(collection.fields, filled)
 }

@@ -24,8 +24,8 @@ type GeneratedWriteMethod = (data: unknown) => Promise<unknown>
  * @returns The ids per model.
  */
 const listCreatedIds = (calls: RowCalls): RowIds =>
-  calls.map(({ key, rows }) => ({
-    key,
+  calls.map(({ serviceKey, rows }) => ({
+    serviceKey,
     ids: rows.map(({ id }) => id as string),
   }))
 
@@ -49,10 +49,10 @@ export const createCmsDocumentContentStep = createStep(
       Record<string, GeneratedWriteMethod>
     >(registry.module)
 
-    for (const [index, { key, rows }] of input.create.entries()) {
+    for (const [index, { serviceKey, rows }] of input.create.entries()) {
       try {
         await contentService[
-          formatGeneratedMethodName(GeneratedMethodVerb.CREATE, key)
+          formatGeneratedMethodName(GeneratedMethodVerb.CREATE, serviceKey)
         ](rows)
       } catch (error) {
         if (index === 0) {
@@ -81,9 +81,9 @@ export const createCmsDocumentContentStep = createStep(
     const contentService =
       container.resolve<Record<string, GeneratedWriteMethod>>(module)
 
-    for (const { key, ids } of [...createdIds].reverse()) {
+    for (const { serviceKey, ids } of [...createdIds].reverse()) {
       await contentService[
-        formatGeneratedMethodName(GeneratedMethodVerb.DELETE, key)
+        formatGeneratedMethodName(GeneratedMethodVerb.DELETE, serviceKey)
       ](ids)
     }
   }

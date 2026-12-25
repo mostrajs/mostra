@@ -7,7 +7,7 @@ import type { ResolvedRichTextFeature } from "../../../../../../shared/rich-text
 import { buildFieldConfig } from "../build-field-config"
 import type { OptionsHook } from "../../../../../../admin-extensions/types/options-hook"
 import { FieldRequired } from "../../../../../../shared/field/constants/field-required"
-import { MediaStore } from "../../../../../../shared/media/constants/media-store"
+import { MediaReference } from "../../../../../../shared/media/constants/media-reference"
 import { FieldType } from "../../../../../../lib/config/admin-shared/constants/field-type"
 import { ManagerFormFieldType } from "../../../../../components/manager-form-fields/constants/manager-form-field-type"
 
@@ -241,7 +241,7 @@ describe("buildFieldConfig", () => {
       buildFieldConfig(
         buildField({
           kind: FieldType.MEDIA,
-          stores: MediaStore.ID,
+          stores: MediaReference.ID,
           mimeTypes: ["image/png"],
           multiple: true,
           max: 3,
@@ -249,7 +249,12 @@ describe("buildFieldConfig", () => {
       )
     ).toMatchObject({
       type: ManagerFormFieldType.MEDIA,
-      media: { store: "id", accept: ["image/png"], multiple: true, max: 3 },
+      media: {
+        reference: MediaReference.ID,
+        accept: ["image/png"],
+        multiple: true,
+        max: 3,
+      },
     })
   })
 

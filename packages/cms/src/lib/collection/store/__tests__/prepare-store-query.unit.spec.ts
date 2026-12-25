@@ -5,7 +5,7 @@ import {
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import type { Field } from "../../../field/admin-shared/types/field"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
-import { listStoreColumns } from "../list-store-columns"
+import { buildStoreColumns } from "../build-store-columns"
 import { prepareStoreQuery } from "../prepare-store-query"
 import type {
   StoreQueryInput,
@@ -45,7 +45,7 @@ const FIELDS = [
  */
 const INPUT: StoreQueryInput = {
   fields: FIELDS,
-  storeColumns: listStoreColumns(FIELDS, true),
+  storeColumns: buildStoreColumns(FIELDS, true),
   areas: [
     {
       name: "sections",

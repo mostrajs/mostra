@@ -65,7 +65,7 @@ export type {
 } from "./config"
 export { normalizeSlug } from "../shared/slug/normalize-slug"
 export { AbstractMediaProvider, FileMediaProvider } from "./media-provider"
-export { MediaStore } from "../shared/media/constants/media-store"
+export { MediaReference } from "../shared/media/constants/media-reference"
 export { FieldRequired } from "../shared/field/constants/field-required"
 export { ColumnPosition } from "../shared/layout/constants/column-position"
 export { LayoutNodeType } from "../shared/layout/constants/layout-node-type"

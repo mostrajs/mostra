@@ -135,8 +135,8 @@ const catchFailure = async (call: Promise<unknown>) => {
 }
 
 const DELETE: RowIds = [
-  { key: "TestCardGrid", ids: ["tcgrid_2"] },
-  { key: "TestImageText", ids: ["timgtx_1"] },
+  { serviceKey: "TestCardGrid", ids: ["tcgrid_2"] },
+  { serviceKey: "TestImageText", ids: ["timgtx_1"] },
 ]
 
 describe("deleteCmsDocumentContentStep", () => {
@@ -173,7 +173,7 @@ describe("deleteCmsDocumentContentStep", () => {
     const response = await invoke(
       {
         collection: "post",
-        delete: [{ key: "TestPost", ids: ["tpost_1"] }],
+        delete: [{ serviceKey: "TestPost", ids: ["tpost_1"] }],
         id: "tpost_1",
       },
       { container: buildContainer(contentService, query) }
@@ -224,7 +224,7 @@ describe("deleteCmsDocumentContentStep", () => {
 
     expect(error.message).toBe("Lost")
     expect(error.getStepResponse().output).toMatchObject({
-      deleted: [{ key: "TestCardGrid", ids: ["tcgrid_2"] }],
+      deleted: [{ serviceKey: "TestCardGrid", ids: ["tcgrid_2"] }],
     })
   })
 
@@ -274,7 +274,7 @@ describe("deleteCmsDocumentContentStep", () => {
     const response = await invoke(
       {
         collection: "post",
-        delete: [{ key: "TestPost", ids: ["tpost_1"] }],
+        delete: [{ serviceKey: "TestPost", ids: ["tpost_1"] }],
         id: "tpost_1",
       },
       { container: buildContainer(contentService) }
@@ -329,7 +329,7 @@ describe("deleteCmsDocumentContentStep", () => {
     await invoke(
       {
         collection: "menu_link",
-        delete: [{ key: "TestMenuLink", ids: ["tmlink_1"] }],
+        delete: [{ serviceKey: "TestMenuLink", ids: ["tmlink_1"] }],
         id: "tmlink_1",
       },
       { container: buildContainer(contentService, query) }
@@ -369,7 +369,7 @@ describe("deleteCmsDocumentContentStep", () => {
     const response = await invoke(
       {
         collection: "post",
-        delete: [{ key: "TestPost", ids: ["tpost_1"] }],
+        delete: [{ serviceKey: "TestPost", ids: ["tpost_1"] }],
         id: "tpost_1",
       },
       { container: buildContainer(contentService, query) }

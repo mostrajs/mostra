@@ -1,5 +1,5 @@
 import type {
-  CheckCmsTakenValueOutput,
+  ValidateCmsTakenValueOutput,
   TakenValues,
 } from "../types/taken-values"
 import { formatFreeValue } from "./format-free-value"
@@ -17,7 +17,7 @@ export const buildTakenValueCheck = (
   takenValues: TakenValues,
   column: string,
   value: string
-): CheckCmsTakenValueOutput => {
+): ValidateCmsTakenValueOutput => {
   const columnTakenValues = takenValues[column] ?? []
 
   if (!columnTakenValues.includes(value)) {

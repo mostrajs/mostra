@@ -14,7 +14,7 @@ type UseSlugFillInput = {
   /** The field; only a slug built by `normalizeSlug` from a source is filled. */
   field: Field
   /** Per field, the value the form wrote itself last, shared with the check of taken values. */
-  autoFilled: MutableRefObject<Record<string, string>>
+  autoFilledRef: MutableRefObject<Record<string, string>>
 }
 
 /**
@@ -28,7 +28,11 @@ type UseSlugFillInput = {
  *
  * @param input - The form, the field, and the values the form wrote.
  */
-export const useSlugFill = ({ form, field, autoFilled }: UseSlugFillInput) => {
+export const useSlugFill = ({
+  form,
+  field,
+  autoFilledRef,
+}: UseSlugFillInput) => {
   const from =
     field.kind === FieldType.SLUG &&
     field.transformSource === TransformSource.DEFAULT
@@ -53,17 +57,17 @@ export const useSlugFill = ({ form, field, autoFilled }: UseSlugFillInput) => {
       if (
         typeof current === "string" &&
         current &&
-        current !== (autoFilled.current[field.name] ?? "")
+        current !== (autoFilledRef.current[field.name] ?? "")
       ) {
         return
       }
 
-      autoFilled.current[field.name] = normalizeSlug(sourceText)
-      form.setValue(target, autoFilled.current[field.name], {
+      autoFilledRef.current[field.name] = normalizeSlug(sourceText)
+      form.setValue(target, autoFilledRef.current[field.name], {
         shouldValidate: true,
       })
     }, FILL_DELAY)
 
     return () => clearTimeout(timeout)
-  }, [form, field.name, from, sourceText, autoFilled])
+  }, [form, field.name, from, sourceText, autoFilledRef])
 }

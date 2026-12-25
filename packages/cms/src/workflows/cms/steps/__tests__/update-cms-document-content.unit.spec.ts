@@ -21,7 +21,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
   }
 })
 
-type StoredRows = { key: string; rows: Record<string, unknown>[] }[]
+type StoredRows = { serviceKey: string; rows: Record<string, unknown>[] }[]
 
 /**
  * Builds the test module's service with the method an update calls.
@@ -99,7 +99,7 @@ const catchFailure = async (call: Promise<unknown>) => {
 
 const UPDATE: RowCalls = [
   {
-    key: "TestPost",
+    serviceKey: "TestPost",
     rows: [{ id: "tpost_1", notes: null, mostra_updated_by: "user_2" }],
   },
 ]
@@ -125,7 +125,7 @@ const STORED = {
 }
 
 const CARD_GRID_UPDATE: RowCalls[number] = {
-  key: "TestCardGrid",
+  serviceKey: "TestCardGrid",
   rows: [
     {
       id: "tcgrid_1",
@@ -170,7 +170,7 @@ describe("updateCmsDocumentContentStep", () => {
     const contentService = createTestModuleService()
     const { invoke, compensate } = getInvokeAndCompensate()
     const update: RowCalls = [
-      { key: "TestPost", rows: [{ id: "tpost_1", tags: ["tptag_3"] }] },
+      { serviceKey: "TestPost", rows: [{ id: "tpost_1", tags: ["tptag_3"] }] },
     ]
 
     const response = await invoke(
@@ -251,7 +251,7 @@ describe("updateCmsDocumentContentStep", () => {
         collection: "post",
         update: [
           {
-            key: "TestCard",
+            serviceKey: "TestCard",
             rows: [
               {
                 id: "tcard_1",
@@ -299,7 +299,7 @@ describe("updateCmsDocumentContentStep", () => {
     expect(error.message).toBe("Lost")
     expect(error.getStepResponse().output).toEqual([
       {
-        key: "TestPost",
+        serviceKey: "TestPost",
         rows: [{ id: "tpost_1", notes: "Simmer", mostra_updated_by: "user_1" }],
       },
     ])

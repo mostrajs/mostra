@@ -1,6 +1,8 @@
 import { MediaInput } from "../../../media/media-input"
 import type { ManagerFormInputProps } from "../types/input-props"
-import { MediaStore } from "../../../../../shared/media/constants/media-store"
+import { MediaReference } from "../../../../../shared/media/constants/media-reference"
+
+type MediaFieldProps = ManagerFormInputProps
 
 /**
  * The input of a `media` field, bound to the form's value: one file or, with `multiple`, a list. It
@@ -8,12 +10,12 @@ import { MediaStore } from "../../../../../shared/media/constants/media-store"
  *
  * @param props - The field and its binding to the form.
  */
-export const MediaField = ({ config, field }: ManagerFormInputProps) => (
+export const MediaField = ({ config, field }: MediaFieldProps) => (
   <MediaInput
     name={field.name}
     value={field.value}
     onChange={field.onChange}
-    store={config.media?.store ?? MediaStore.ID}
+    reference={config.media?.reference ?? MediaReference.ID}
     accept={config.media?.accept ?? []}
     multiple={config.media?.multiple}
     max={config.media?.max}

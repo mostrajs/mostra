@@ -3,6 +3,8 @@ import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fi
 import type { SelectGroupOption, SelectOption } from "../../types/field-config"
 import type { ManagerFormInputProps } from "../types/input-props"
 
+type SelectFieldProps = ManagerFormInputProps
+
 /**
  * The value of the **Clear** option, as `Select` takes no option with an empty one. It never reaches the
  * form.
@@ -55,7 +57,7 @@ export const SelectField = ({
   config,
   field,
   ...controlAttributes
-}: ManagerFormInputProps) => {
+}: SelectFieldProps) => {
   const { t } = useManagerFormFieldsTranslation()
   const selectedValue = (field.value as string | null) ?? ""
 

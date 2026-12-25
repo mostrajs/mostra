@@ -5,7 +5,7 @@ import type {
   OptionsHookSource,
   ClientText,
 } from "../../../config/admin-shared"
-import type { MediaStore } from "../../../media-provider/admin-shared"
+import type { MediaReference } from "../../../media-provider/admin-shared"
 import type { FieldRequired } from "../../../../shared/field/constants/field-required"
 import type { LinkPolicy } from "../../../../shared/sanitize/types/link-policy"
 import type { FieldType } from "../../../config/admin-shared"
@@ -62,7 +62,7 @@ export type Field<TText = string> = {
   /** Whether the document page shows a slug locked until the editor unlocks it. */
   lockOnEdit?: boolean
   /** What a media field's column holds for a record: its id or its URL. */
-  stores?: MediaStore
+  stores?: MediaReference
   /** The MIME types a media field's picker offers and takes, exact or `type/*`. */
   mimeTypes?: string[]
   /**
