@@ -166,7 +166,7 @@ Run them at the root. Each runs the script of the same name in every package tha
 
 | Check | Command |
 |------|---------|
-| Build of the libraries | `yarn build:libraries`, before the checks below |
+| Build of the form toolkit | `yarn build:admin-ui`, before the checks below |
 | Lint | `yarn lint` |
 | Typecheck | `yarn typecheck` |
 | Admin typecheck | `yarn typecheck:admin` |
@@ -178,7 +178,7 @@ Run them at the root. Each runs the script of the same name in every package tha
 
 ### Policy
 
-- The CMS is checked against the built files of `@mostrajs/admin-ui`, so `yarn build:libraries` runs first, after
+- The CMS is checked against the built files of `@mostrajs/admin-ui`, so `yarn build:admin-ui` runs first, after
   every change of that package. It is safe beside the user's `yarn dev`, unlike `yarn build`.
 - Validate changes once after a logical batch of edits.
 - Report warnings separately and resolve all new validation errors introduced by the change.

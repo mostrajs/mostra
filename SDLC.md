@@ -122,7 +122,7 @@ On such a branch, `yarn pr:create` links the paired PR in the body. After a rele
 Every change passes the full gate before it lands, run at the root, which runs each script in every
 package, in this order:
 
-- `yarn build:libraries`, as the plugins are checked against the built files of `@mostrajs/admin-ui`
+- `yarn build:admin-ui`, as the plugins are checked against the built files of `@mostrajs/admin-ui`
 - `yarn lint`
 - `yarn typecheck`
 - `yarn typecheck:admin`

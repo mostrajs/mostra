@@ -7,13 +7,14 @@
     "packages/*"
   ],
   "scripts": {
+    "dev": "yarn build:admin-ui && yarn workspaces foreach --all --no-private --parallel --interlaced --jobs unlimited run dev",
     "lint": "yarn workspaces foreach --all --no-private --topological-dev run lint",
     "typecheck": "yarn workspaces foreach --all --no-private --topological-dev run typecheck",
     "typecheck:admin": "yarn workspaces foreach --all --no-private --topological-dev run typecheck:admin",
     "format:check": "yarn workspaces foreach --all --no-private --topological-dev run format:check",
     "test:unit": "yarn workspaces foreach --all --no-private --topological-dev run test:unit && node --test \"tools/**/*.test.mjs\"",
     "build": "yarn workspaces foreach --all --no-private --topological-dev run build",
-    "build:libraries": "yarn workspaces foreach --all --topological-dev --include @mostrajs/admin-ui run build",
+    "build:admin-ui": "yarn workspace @mostrajs/admin-ui run build",
     "pack:check": "yarn workspaces foreach --all --no-private --topological-dev run pack:check",
     "test:db:up": "docker compose -f docker-compose.test.yml up -d",
     "test:db:down": "docker compose -f docker-compose.test.yml down -v",

@@ -7,7 +7,7 @@
   },
   "validation": {
     "commands": [
-      "yarn build:libraries",
+      "yarn build:admin-ui",
       "yarn lint",
       "yarn typecheck",
       "yarn format:check",

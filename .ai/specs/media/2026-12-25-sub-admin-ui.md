@@ -151,7 +151,7 @@ The namespace `manager-form-fields` stays. Each plugin registers `formFieldsReso
 | A field of type `richtext` outside `FieldInputsProvider` | The message in place of the input, and the value stays | Unit test of the function that finds an input |
 | The CMS and media register the texts, and a host changes one | The host's text shows | Check in the host, P2.2 |
 | A pnpm host links the CMS through yalc and does not list `@mostrajs/admin-ui` | Medusa does not start: `Cannot find module '@mostrajs/admin-ui/shared'` | `CONTRIBUTING.md` tells a contributor to link both, in any host, as `0.0.1` on npm is a placeholder. P2.2 checks it |
-| CI runs without the package's build | The typecheck of the CMS fails | CI builds the libraries before the gate, P1.2 |
+| CI runs without the package's build | The typecheck of the CMS fails | CI builds the package before the gate, P1.2 |
 
 ## Risks, Rollout, and Rollback
 
@@ -216,8 +216,8 @@ The namespace `manager-form-fields` stays. Each plugin registers `formFieldsReso
 2. **P1.2 - The empty package in the workspace**
    - **Outcome:** `packages/admin-ui/` builds, and CI builds it before the gate.
    - **Areas:** `packages/admin-ui/`, the root `package.json`, `.github/workflows/ci.yml`, `.github/labeler.yml`
-   - **Changes:** the manifest with the entries above and the version `0.0.1`, the configs, and the scripts `build`, `dev`, `lint`, `typecheck`, `format:check`, `test:unit` and `pack:check`. A root script `build:libraries`, and a CI step that runs it after the install. `@mostrajs/cms` depends on the package. The user runs `yarn install`.
-   - **Verification:** `yarn build:libraries`, `yarn pack:check` in the package, and the gate.
+   - **Changes:** the manifest with the entries above and the version `0.0.1`, the configs, and the scripts `build`, `dev`, `lint`, `typecheck`, `format:check`, `test:unit` and `pack:check`. A root script `build:admin-ui`, and a CI step that runs it after the install. `@mostrajs/cms` depends on the package. The user runs `yarn install`.
+   - **Verification:** `yarn build:admin-ui`, `yarn pack:check` in the package, and the gate.
 3. **P1.3 - The move**
    - **Outcome:** the toolkit and its test files are in the package, and the CMS imports it.
    - **Areas:** `packages/admin-ui/src/`, every importer in `packages/cms/src/`, `packages/cms/integration-tests/admin/app/build-vite-config.ts`
@@ -229,7 +229,7 @@ The namespace `manager-form-fields` stays. Each plugin registers `formFieldsReso
 1. **P2.1 - The rules and the guide**
    - **Outcome:** the repository's documents describe two packages.
    - **Areas:** `packages/admin-ui/AGENTS.md` and `README.md`, the root `AGENTS.md` (Skill Router, "Validation Commands" and structure), `SDLC.md` ("Validation gate"), `packages/cms/AGENTS.md`, `packages/cms/eslint.config.ts`, `CONTRIBUTING.md`, D31 of the cms main spec
-   - **Changes:** the package's boundary in its ESLint config, and the toolkit's one leaves the CMS's. The CMS's `src/shared/` refuses `@mostrajs/admin-ui`. `yarn build:libraries` runs before the gate, in `SDLC.md` and in the root `AGENTS.md`. In `CONTRIBUTING.md`, `npx yalc publish` takes the place of `npx medusa plugin:publish`, a pnpm host links both packages, and `yarn dev` in the package runs beside the CMS's.
+   - **Changes:** the package's boundary in its ESLint config, and the toolkit's one leaves the CMS's. The CMS's `src/shared/` refuses `@mostrajs/admin-ui`. `yarn build:admin-ui` runs before the gate, in `SDLC.md` and in the root `AGENTS.md`. In `CONTRIBUTING.md`, `npx yalc publish` takes the place of `npx medusa plugin:publish`, a pnpm host links both packages, and `yarn dev` in the package runs beside the CMS's.
    - **Verification:** an import of `@mostrajs/cms` added for the test fails `yarn lint`, then is removed. The gate passes.
 2. **P2.2 - The check in a host**
    - **Outcome:** the package works linked and installed.
