@@ -81,6 +81,7 @@ written from three sources:
 Changesets are not merged before a release, so each PR leaves all of them correct:
 
 - **A pending changeset stays true.** When a PR changes something a changeset on `develop` describes, the PR corrects that changeset too. Before the PR opens, search `.changeset/` for every public name it renames or removes.
+- **The next step of an unreleased feature goes into the feature's own changeset**, not into a new one, so a host reads about the feature once, as it is released.
 - **A changeset with "Behaviour changes" is at least a `minor`.** A `patch` asks nothing of a host.
 - **A feature released in steps says what is missing**, such as a part the Admin does not show yet.
 
@@ -153,6 +154,13 @@ release, as the docs site builds from `develop` ([Docs](#docs)).
    creates the GitHub release of that name, whose body is the version's `CHANGELOG.md` section.
 4. The workflow comments "Ready to merge" on each open docs PR whose feature or fix is now released
    ([Docs](#docs)). The maintainer merges them, and each merge rebuilds the docs site.
+
+**The text of the GitHub release.** The `CHANGELOG.md` section is the full list, and the GitHub release says what matters in it. The agent drafts that text before the release PR is merged, the maintainer approves it, and after the publish it replaces the body the workflow wrote. It has these parts, each only when it has something to say:
+
+1. **Run migrations**, with the command.
+2. **Highlights**, the changes a host notices, from breaking to small. Each says whom it affects and what to do, with code where there is code to change, and links its PR.
+3. **Features**, **Fixes** and **Other changes**, one line per change with its PR.
+4. **Full changelog**, a link to the comparison with the previous tag.
 
 A push to `develop` with no changesets runs the same job, which builds and checks every package and
 publishes nothing, as every version is already on npm.
