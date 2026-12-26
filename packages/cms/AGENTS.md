@@ -18,10 +18,15 @@ and the Admin **Content** screens. It owns no content table.
   check against stored data - reaches the editor through the `validate` route while they type. A new rule
   goes to the server first, and to the client by the same code, never by a copy.
 - **MUST put a helper that code outside the plugin also uses in `src/shared/`,** the shared role of
-  `codee-medusa-backend-conventions`, `references/file-layout.md`: sanitising, slugs, media types and rich
-  text, which the server, the Admin and a storefront (through the `./shared` and `./shared/rich-text` entries) all
-  import. `eslint.config.ts` holds its boundary. Everything else goes to `src/lib/`, at the level of
+  `codee-medusa-backend-conventions`, `references/file-layout.md`: sanitising, slugs and media
+  types, which the server, the Admin and a storefront (through the `./shared` entry) all import. `eslint.config.ts` holds its boundary. Everything else goes to `src/lib/`, at the level of
   [Architecture](#architecture) where its code runs (main spec D36).
+- **MUST name no rich text editor in `src/`,** in a message and an example too (user, 2026-12-26). The CMS reads
+  an editor through `RichTextEditor` and `RichTextFormat`, and its unit tests run on a small editor of their own,
+  `src/lib/__tests__/utils/build-test-editor.ts`. Only the test app uses a real one,
+  [`@mostrajs/rich-text-lexical`](../rich-text-lexical/AGENTS.md).
+- **MUST throw on the server when a `richtext` field has no `format`.** A `null` in its place would delete the
+  content at the next save. Only the Admin handles a field without one.
 - **MUST build a form from `@mostrajs/admin-ui`,** the form toolkit in [packages/admin-ui](../admin-ui/AGENTS.md).
   A `.ts` file imports its helpers from `@mostrajs/admin-ui/shared`, as the main entry loads the dashboard.
   Code in `src/shared/` imports nothing of it, as a storefront loads that code.
@@ -33,9 +38,8 @@ and the Admin **Content** screens. It owns no content table.
   files.
 - **MUST add an Admin text in English and Polish at once.** A key goes to `en.json` and `pl.json` of its
   namespace in the same change - `src/admin/i18n/json/` for the Content screens, read through
-  `useAdminTranslation`, and `src/admin/components/manager-form-fields/i18n/json/` for the rich text
-  field, read through `useManagerFormFieldsTranslation`; the texts of the other fields are in
-  [`@mostrajs/admin-ui`](../admin-ui/AGENTS.md); a count gets every Polish plural form. The
+  `useAdminTranslation`. The texts of the fields are in [`@mostrajs/admin-ui`](../admin-ui/AGENTS.md), and those
+  of the rich text editor in [`@mostrajs/rich-text-lexical`](../rich-text-lexical/AGENTS.md). A count gets every Polish plural form. The
   translations' unit test fails on a key one language lacks.
 
 ---
@@ -45,8 +49,7 @@ and the Admin **Content** screens. It owns no content table.
 - **The public contract** is the config types (`src/lib/config/types/` and
   `src/lib/config/admin-shared/types/`, a file per subject, all exported from the package root but
   `config-value.ts`, `config-context.ts` and `field-defaults.ts`), what the package root, `./workflows`,
-  `./admin-extensions`, `./shared`, `./shared/rich-text` and `./shared/rich-text/renderers/react` export,
-  the rich text format the store routes serve (its node types and their keys), the shapes of the Admin and store routes, the inputs and outputs of the exported
+  `./admin-extensions` and `./shared` export, the contract of a rich text editor among them, the shapes of the Admin and store routes, the inputs and outputs of the exported
   workflows, and the events. From 1.0 an additive change is a minor version and anything else is
   breaking: a major version, stated in its changeset and its commit message. Below 1.0 a breaking change
   is a minor, which its changeset and commit message call breaking; anything else is a patch.
@@ -76,8 +79,6 @@ src/
 ├── lib/           - the domains, each with an entry (see "Architecture"); its index.ts is the package root
 ├── modules/cms/   - the module mostra_cms: holds the project's config, its registry and the versions' table
 ├── shared/        - pure helpers the plugin and a storefront both use; the ./shared entry
-│   ├── rich-text/   - the rich text format: its features, check and render tree; the ./shared/rich-text entry
-│   └── rich-text/renderers/react/ - the React adapter of the rich text renderer, on the rest of shared/; the ./shared/rich-text/renderers/react entry
 └── workflows/cms/ - workflows and steps
 ```
 
@@ -127,7 +128,7 @@ table, not even through a third. A new domain takes its place in the table and j
 | `media-provider/` | `AbstractMediaProvider`, `FileMediaProvider` and the media types | - |
 | `config/` | `defineConfig`, the config types and the checks of their texts | `media-provider` |
 | `model/` | `describeModel` and the checks of a host's data model | `config` |
-| `field/` | the fields, their schemas, defaults and rich text features | `config`, `media-provider`, `model` |
+| `field/` | the fields, their schemas, defaults and rich text editors | `config`, `media-provider`, `model` |
 | `layout/` | the sections of a form, their texts and validation scopes | `config`, `field` |
 | `area/` | the area model, its columns and the areas of a content type | `config`, `model` |
 | `block/` | `prepareBlock`, `blockColumns` and the blocks an area reaches | `area`, `config`, `field`, `layout`, `model` |

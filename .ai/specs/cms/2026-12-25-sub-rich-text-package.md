@@ -313,7 +313,7 @@ The CMS does not compile between P1.1 and P1.5, as the code of the editor has mo
    - **Areas:** `packages/cms/package.json`, `eslint.config.ts` and the Jest config of the CMS, `packages/cms/integration-tests/admin/app/build-vite-config.ts`, `.github/`, `.changeset/`, the `AGENTS.md` and `README.md` files, `CONTRIBUTING.md`, npm, the docs PR and the skills PR
    - **Changes:** Vite prepares Lexical and `@mostrajs/cms/admin-extensions` at the start. CI runs `yarn build` before the gate in place of `yarn build:admin-ui`. `build:types` is a script of both plugins and of the root. The root has no `yarn dev` since 2026-12-26: it runs in the folder of each package that changes, as in Medusa's own repository. The root `AGENTS.md` gets the exception for the peer. The changeset is called breaking and shows the config and the imports before and after. The maintainer publishes the placeholder `0.0.1` before the merge, as `SDLC.md`, "The first version", says.
    - **Verification:** the gate, `yarn build`, `yarn pack:check`, `yarn lessons:check` and the whole `yarn test:admin`.
-   - **Verified:** 2026-12-26, for the code: lint, both typechecks, the format and the unit tests of the CMS (277 suites), `yarn build`, `yarn pack:check` and the whole `yarn test:admin` (62 tests). The built CMS imports no Lexical. The gate at the root runs again once the documents are written.
+   - **Verified:** 2026-12-26, for the code: lint, both typechecks, the format and the unit tests of the CMS (277 suites), `yarn build`, `yarn pack:check` and the whole `yarn test:admin` (62 tests). The built CMS imports no Lexical. With the documents and the changesets written, the gate passed at the root for the three packages, and `yarn build:types` ran. The release text of both changesets builds.
 6. **P1.6 - The check in a host and a storefront**
    - **Outcome:** the packages work linked and installed, and the plugin's `src/admin/cell-renderers.tsx` registers the editor before a form opens.
    - **Areas:** a pnpm host and its storefront
@@ -326,4 +326,5 @@ The CMS does not compile between P1.1 and P1.5, as the code of the editor has mo
 - `done` - Phase 1 / P1.2
 - `done` - Phase 1 / P1.3
 - `done` - Phase 1 / P1.4
-- `in progress` - Phase 1 / P1.5: the code is done, and the documents are next
+- `in progress` - Phase 1 / P1.5: the code and the documents of this PR are done. Left: the docs PR from `docs/feat-rich-text-lexical`, the skills PR, and the placeholder `0.0.1` on npm
+- `pending` - Phase 1 / P1.6: the user's check in a host and a storefront, before the PR opens
