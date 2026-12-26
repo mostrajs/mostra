@@ -13,12 +13,16 @@ export const prepareStoredValues = (
   fields: RegistryField[],
   fieldValues: Record<string, unknown>
 ): Record<string, unknown> => {
-  const richTextNames = fields.filter(isRichTextField).map(({ name }) => name)
+  const storedValues = { ...fieldValues }
 
-  return Object.fromEntries(
-    Object.entries(fieldValues).map(([name, value]) => [
-      name,
-      richTextNames.includes(name) ? formatStoredRichText(value) : value,
-    ])
-  )
+  for (const field of fields.filter(isRichTextField)) {
+    if (field.name in fieldValues) {
+      storedValues[field.name] = formatStoredRichText(
+        field,
+        fieldValues[field.name]
+      )
+    }
+  }
+
+  return storedValues
 }

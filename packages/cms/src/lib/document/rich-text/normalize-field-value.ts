@@ -7,9 +7,9 @@ import { normalizeRichText } from "./normalize-rich-text"
  *
  * @param field - The field.
  * @param value - The value.
- * @returns A `richtext` value as its document, or `null` without text; any other value as it was.
+ * @returns A `richtext` value as its document, or `null` for an empty one; any other value as it was.
  */
 export const normalizeFieldValue = (
   field: AnyField,
   value: unknown
-): unknown => (isRichTextField(field) ? normalizeRichText(value) : value)
+): unknown => (isRichTextField(field) ? normalizeRichText(field, value) : value)

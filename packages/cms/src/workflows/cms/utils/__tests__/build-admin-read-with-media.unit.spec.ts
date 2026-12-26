@@ -8,6 +8,7 @@ import type { CmsVersionRecord } from "../../types/version-record"
 import { DocumentStatus } from "../../../../lib/collection"
 import { DocumentUpdateAction } from "../../../../lib/document"
 import { FieldType } from "../../../../lib/config/admin-shared/constants/field-type"
+import { buildRichText } from "../../../../lib/__tests__/utils/build-rich-text"
 
 /**
  * Builds a post's row.
@@ -134,27 +135,9 @@ describe("buildAdminReadWithMedia, on rich text", () => {
     placement: buildReadPlacement(registry, registry.collections.post),
     records: { id: [], url: [] },
   }
-  const document = {
-    root: {
-      type: "root",
-      children: [
-        { type: "paragraph", children: [{ type: "text", text: "Hot" }] },
-      ],
-    },
-  }
+  const document = buildRichText("Hot")
 
-  /**
-   * Reads the text of each paragraph of a parsed document.
-   *
-   * @param value - The parsed value.
-   * @returns Per paragraph, the texts of its nodes.
-   */
-  const readParagraphs = (value: unknown) =>
-    (
-      value as { root: { children: { children: { text: string }[] }[] } }
-    ).root.children.map(({ children }) => children.map(({ text }) => text))
-
-  it("parses the row's rich text at any depth, and reads plain text as paragraphs", () => {
+  it("parses the row's rich text at any depth, and reads plain text as a document", () => {
     const completed = buildAdminReadWithMedia(
       buildAdminDocumentRead({
         ...buildRow(DocumentStatus.DRAFT),
@@ -180,11 +163,10 @@ describe("buildAdminReadWithMedia, on rich text", () => {
     )
 
     expect(completed.document.cover).toEqual(document)
-    expect(
-      readParagraphs(
-        (completed.document.sections as Record<string, unknown>[])[1].body
-      )
-    ).toEqual([["Hot"], ["Pan"]])
+    expect(completed.document.sections).toMatchObject([
+      { id: "tcgrid_1" },
+      { id: "timgtx_1", body: buildRichText("Hot\nPan") },
+    ])
   })
 
   it("keeps a snapshot's document, and reads an empty value as null", () => {

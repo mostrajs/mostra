@@ -8,6 +8,7 @@ import {
 import type { DocumentWrite } from "../../../../lib/document/admin-shared/types/document-write"
 import type { DocumentRow } from "../../types/document"
 import { DocumentStatus } from "../../../../lib/collection"
+import { buildRichText } from "../../../../lib/__tests__/utils/build-rich-text"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -16,19 +17,6 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
     ...actual,
     createStep: (_nameOrConfig: unknown, invoke: unknown) => invoke,
   }
-})
-
-/**
- * Builds a rich text document of one paragraph, as the body of an image with text holds it.
- *
- * @param text - The paragraph's text.
- * @returns The document.
- */
-const buildRichText = (text: string) => ({
-  root: {
-    type: "root",
-    children: [{ type: "paragraph", children: [{ type: "text", text }] }],
-  },
 })
 
 /**

@@ -1,9 +1,9 @@
-import type { ResolvedRichTextFeature } from "../../../../shared/rich-text/types/feature"
 import type {
   FieldOption,
   FieldStoreConfig,
   OptionsHookSource,
   ClientText,
+  RichTextFormat,
 } from "../../../config/admin-shared"
 import type { MediaReference } from "../../../media-provider/admin-shared"
 import type { FieldRequired } from "../../../../shared/field/constants/field-required"
@@ -74,8 +74,15 @@ export type Field<TText = string> = {
   max?: number
   /** The links a `url` field takes, its own `linkPolicy` resolved over the config's. */
   linkPolicy?: LinkPolicy
-  /** The features a `richtext` field allows, its own or the config's `richText.features`, resolved. */
-  features?: readonly ResolvedRichTextFeature[]
+  /** The name of a `richtext` field's editor, its own or the config's, which the Admin finds it under. */
+  editor?: string
+  /** What the editor's options resolve to, as plain JSON that only the editor reads. */
+  editorSettings?: unknown
+  /**
+   * The functions of a `richtext` field's editor. The registry has them, and the Admin puts back the ones
+   * registered under `editor`, as JSON drops them. Left out in the Admin when it does not have the editor.
+   */
+  format?: RichTextFormat
 }
 
 /** A field of the registry, its texts prepared: strings or translations for the Admin. */

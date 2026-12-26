@@ -15,9 +15,9 @@ import { prepareCmsUnpublishStep } from "../steps/prepare-cms-unpublish"
 import { updateCmsDocumentContentStep } from "../steps/update-cms-document-content"
 import { validateCmsUnpublishStep } from "../steps/validate-cms-unpublish"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
+import { prepareCmsAdminDocumentStep } from "../steps/prepare-cms-admin-document"
 import { buildAdminDocumentRead } from "../utils/build-admin-document-read"
 import { listAdminReadDocuments } from "../utils/list-admin-read-documents"
-import { buildAdminReadWithMedia } from "../utils/build-admin-read-with-media"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { DocumentEvents, DocumentUpdateAction } from "../../../lib/document"
 import { DocumentStatus } from "../../../lib/collection"
@@ -56,7 +56,8 @@ export type UnpublishCmsDocumentWorkflowInput = {
  *   9. getCmsDocumentStep - reads the document back with its areas
  *   10. createCmsDocumentVersionWorkflow - records a draft version, an `unpublish`
  *   11. emitEventStep - `cms.document.updated` with the collection, the id, `unpublish` and `draft`
- *   12. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
+ *   12. listCmsDocumentMediaStep - reads the media records of the answer
+ *   13. prepareCmsAdminDocumentStep - puts the records and the rich text documents in place of their values
  *
  * updateCmsDocumentContentStep writes the stored status back during compensation, and the version
  * workflow removes its version.
@@ -146,10 +147,11 @@ export const unpublishCmsDocumentWorkflow = createWorkflow(
         listAdminReadDocuments(read)
       ),
     }).config({ name: "list-cms-read-media" })
-    const adminDocumentRead = transform(
-      { read, readMedia },
-      ({ read, readMedia }) => buildAdminReadWithMedia(read, readMedia)
-    )
+    const adminDocumentRead = prepareCmsAdminDocumentStep({
+      collection: input.collection,
+      read,
+      media_read: readMedia,
+    })
 
     return new WorkflowResponse(adminDocumentRead, { hooks: [validate] })
   }

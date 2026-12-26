@@ -8,7 +8,7 @@ import {
 import type { UseFormReturn } from "react-hook-form"
 import { getDocumentSourceContext } from "../../../../admin-extensions/registry"
 import { FieldInputsProvider, FormLockContext } from "@mostrajs/admin-ui"
-import { RichTextField } from "../../../components/manager-form-fields/fields/richtext-field"
+import { RichTextInput } from "../rich-text-input"
 import { FieldType } from "../../../../lib/config/admin-shared"
 import { useIsDocumentBusy } from "../../../hooks/use-is-document-busy"
 import type { ClientCollection } from "../../../../lib/collection/admin-shared"
@@ -20,7 +20,7 @@ import type { DocumentError } from "../../../../lib/document/admin-shared"
 import type { DocumentSource } from "../../../../admin-extensions/types/document-source"
 
 /** The inputs a document form adds to the toolkit's. */
-const ADDED_INPUTS = { [FieldType.RICHTEXT]: RichTextField }
+const ADDED_INPUTS = { [FieldType.RICHTEXT]: RichTextInput }
 
 /** What the fields of one document form share. */
 type DocumentFormContextValue = {

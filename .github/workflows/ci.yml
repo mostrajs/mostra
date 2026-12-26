@@ -53,10 +53,10 @@ jobs:
         if: steps.changes.outputs.code == 'true'
         run: yarn install --immutable
 
-      # The CMS typechecks and tests against the built files of the form toolkit.
-      - name: Build the form toolkit
+      # The packages typecheck and test against each other's built files.
+      - name: Build
         if: steps.changes.outputs.code == 'true'
-        run: yarn build:admin-ui
+        run: yarn build
 
       - name: Lint
         if: steps.changes.outputs.code == 'true'

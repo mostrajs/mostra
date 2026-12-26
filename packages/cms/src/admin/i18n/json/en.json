@@ -43,7 +43,12 @@
       "taken": "Already used by another document",
       "useSuggestion": "Use {{value}}",
       "slugLocked": "{{label}} is locked. Changing it changes the document's URL.",
-      "unlock": "Unlock"
+      "unlock": "Unlock",
+      "richText": {
+        "loading": "Loading editor…",
+        "failed": "Could not show this text in the editor",
+        "unavailable": "Unavailable: no editor named \"{{name}}\" is registered"
+      }
     },
     "edit": {
       "title": "{{label}}: edit document",

@@ -3,11 +3,14 @@ import {
   buildDocumentSchema,
   type DocumentSchemaOptions,
 } from "../build-document-schema"
-import { BoldFeature } from "../../../../../shared/rich-text/features/bold-feature"
-import { LinkFeature } from "../../../../../shared/rich-text/features/link-feature"
 import { prepareRegistry } from "../../../../registry/definition/prepare-registry"
 import { buildDocumentErrors } from "../../../schema/build-document-errors"
 import { buildTestConfig } from "../../../../__tests__/fixtures"
+import { buildRichText } from "../../../../__tests__/utils/build-rich-text"
+import {
+  buildTestEditor,
+  TEST_DOCUMENT_MESSAGE,
+} from "../../../../__tests__/utils/build-test-editor"
 import { CONTROL_CHARACTERS_MESSAGE } from "../../../../../shared/sanitize/constants/control-characters"
 import type { Config } from "../../../../config/types/config"
 import type { DocumentError } from "../../types/document-errors"
@@ -18,15 +21,8 @@ import { DocumentSchemaMode } from "../../constants/document-schema-mode"
 import { FieldType } from "../../../../config/admin-shared/constants/field-type"
 import { EditMode } from "../../../../config/admin-shared/constants/edit-mode"
 
-/** An image with text's body: a rich text document of one paragraph. */
-const HOT = {
-  root: {
-    type: "root",
-    children: [
-      { type: "paragraph", children: [{ type: "text", text: "Hot" }] },
-    ],
-  },
-}
+/** The body of an image with text. */
+const HOT = buildRichText("Hot")
 
 // The schema reads a collection's fields only.
 const { fields } = prepareRegistry(buildTestConfig()).collections.post
@@ -658,20 +654,7 @@ describe("buildDocumentSchema, on links", () => {
 })
 
 describe("buildDocumentSchema, on rich text", () => {
-  /**
-   * Builds a document of one paragraph.
-   *
-   * @param children - The paragraph's nodes.
-   * @returns The document.
-   */
-  const buildRichText = (...children: Record<string, unknown>[]) => ({
-    root: {
-      type: "root",
-      children: [{ type: "paragraph", children }],
-    },
-  })
-
-  const EMPTY = buildRichText()
+  const EMPTY = buildRichText("")
 
   /**
    * Validates a post whose cover, a text column, is a `richtext` field, with its schemas, as the
@@ -701,74 +684,35 @@ describe("buildDocumentSchema, on rich text", () => {
     return result.success ? [] : buildDocumentErrors(result.error.issues)
   }
 
-  it("takes a document its features allow, and nothing", () => {
-    expect(
-      findRichTextErrors({
-        cover: buildRichText({ type: "text", text: "Hot", format: 1 }),
-      })
-    ).toEqual([])
+  it("takes a document of the field's editor, and nothing", () => {
+    expect(findRichTextErrors({ cover: buildRichText("Hot") })).toEqual([])
     expect(findRichTextErrors({ cover: null })).toEqual([])
   })
 
   it.each([
-    ["a text", "Hot", "This value is not a rich text document"],
-    [
-      "an unknown node",
-      buildRichText({ type: "image", src: "/a.png" }),
-      'Remove the "image" element: this field does not allow it',
-    ],
-    [
-      "a javascript link",
-      buildRichText({
-        type: "link",
-        url: "javascript:alert(1)",
-        children: [{ type: "text", text: "a" }],
-      }),
-      "Use a link starting with http://, https://, mailto:, tel: or /",
-    ],
-  ])("refuses %s at the field", (_name, cover, message) => {
-    expect(findRichTextErrors({ cover })).toEqual([{ path: "cover", message }])
-  })
-
-  it("refuses a heading the field does not allow", () => {
-    expect(
-      findRichTextErrors(
-        {
-          cover: {
-            root: {
-              type: "root",
-              children: [{ type: "heading", tag: "h2", children: [] }],
-            },
-          },
-        },
-        { features: [BoldFeature()] }
-      )
-    ).toEqual([
-      {
-        path: "cover",
-        message: "Remove the headings: this field does not allow them",
-      },
+    ["a text", "Hot"],
+    ["a document of another editor", { root: { type: "root", children: [] } }],
+  ])("refuses %s at the field, with the editor's message", (_name, cover) => {
+    expect(findRichTextErrors({ cover })).toEqual([
+      { path: "cover", message: TEST_DOCUMENT_MESSAGE },
     ])
   })
 
-  it("refuses a link its link feature's policy refuses, though the config's allows it", () => {
+  it("checks a document by the settings of the field's own editor", () => {
+    const cover = buildRichText("Hot\nWarm")
+
     expect(
       findRichTextErrors(
-        {
-          cover: buildRichText({
-            type: "link",
-            url: "/about",
-            children: [{ type: "text", text: "a" }],
-          }),
-        },
-        { features: [LinkFeature({ linkPolicy: { relative: false } })] }
+        { cover },
+        { editor: buildTestEditor({ maxLines: 1 }) }
       )
-    ).toEqual([
-      {
-        path: "cover",
-        message: "Use a link starting with http://, https://, mailto: or tel:",
-      },
-    ])
+    ).toEqual([{ path: "cover", message: "Use at most 1 lines" }])
+    expect(
+      findRichTextErrors(
+        { cover },
+        { editor: buildTestEditor({ maxLines: 2 }) }
+      )
+    ).toEqual([])
   })
 
   it("counts a document without text as empty: required by a schema refusing null, null to an optional one", () => {
@@ -788,17 +732,9 @@ describe("buildDocumentSchema, on rich text", () => {
 
   it("hands a filled document to the field's schema", () => {
     const serverValidation = z.looseObject({
-      root: z.looseObject({ children: z.array(z.unknown()).max(1) }),
+      lines: z.array(z.string()).max(1),
     })
-    const cover = {
-      root: {
-        type: "root",
-        children: [
-          { type: "paragraph", children: [{ type: "text", text: "a" }] },
-          { type: "paragraph", children: [{ type: "text", text: "b" }] },
-        ],
-      },
-    }
+    const cover = buildRichText("a\nb")
 
     expect(findRichTextErrors({ cover }, { serverValidation })).toHaveLength(1)
   })
@@ -822,35 +758,37 @@ describe("buildDocumentSchema, on rich text", () => {
     ).toEqual([{ path: "cover", message: "Required" }])
   })
 
+  it("takes any value in the Admin without the field's editor, and still requires one", () => {
+    const { fields } =
+      prepareRegistry(buildTestConfig()).collections.product_settings
+    const adminFields = fields.map(({ format: _format, ...field }) => field)
+    const schema = buildDocumentSchema(
+      z,
+      { fields: adminFields },
+      { mode: DocumentSchemaMode.SHAPE }
+    )
+
+    for (const shipping_returns of ["Hot", { root: {} }, EMPTY]) {
+      expect(schema.safeParse({ shipping_returns }).success).toBe(true)
+    }
+    expect(schema.safeParse({ shipping_returns: null }).success).toBe(false)
+  })
+
   it("refuses a block's document at its path", () => {
     expect(
       findAreaErrors(
         {
           notes: "Simmer",
           sections: [
-            {
-              mostra_block_type: "image_text",
-              body: buildRichText({
-                type: "text",
-                text: "a",
-                style: "color: red",
-              }),
-            },
+            { mostra_block_type: "image_text", body: buildRichText("a\nb") },
           ],
         },
         {},
         (config) => {
-          config.blocks!.find(
-            ({ slug }) => slug === "image_text"
-          )!.fields!.body = { type: FieldType.RICHTEXT, label: "Body" }
+          config.editor = buildTestEditor({ maxLines: 1 })
         }
       )
-    ).toEqual([
-      {
-        path: "sections.0.body",
-        message: "Remove the inline styles from the text",
-      },
-    ])
+    ).toEqual([{ path: "sections.0.body", message: "Use at most 1 lines" }])
   })
 })
 

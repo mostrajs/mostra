@@ -21,10 +21,10 @@ import { updateCmsDocumentContentStep } from "../steps/update-cms-document-conte
 import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
 import { validateCmsDocumentStep } from "../steps/validate-cms-document"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
+import { prepareCmsAdminDocumentStep } from "../steps/prepare-cms-admin-document"
 import { listCmsRelatedDocumentsStep } from "../steps/list-cms-related-documents"
 import { buildAdminDocumentRead } from "../utils/build-admin-document-read"
 import { listAdminReadDocuments } from "../utils/list-admin-read-documents"
-import { buildAdminReadWithMedia } from "../utils/build-admin-read-with-media"
 import { buildPreparedContent } from "../utils/build-prepared-content"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { prepareCmsRemovedRowsStep } from "../steps/prepare-cms-removed-rows"
@@ -113,7 +113,8 @@ const NO_TAKEN_VALUES: TakenValues = {}
  *   9. emitEventStep - `cms.document.updated` with the collection, the id, the action - `save`, or
  *      `restore` from the restore workflow; `publish` without drafts, as the save is live - and the
  *      row's status
- *   10. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
+ *   10. listCmsDocumentMediaStep - reads the media records of the answer
+ *   11. prepareCmsAdminDocumentStep - puts the records and the rich text documents in place of their values
  *
  * During compensation createCmsDocumentContentStep deletes what it created, updateCmsDocumentContentStep
  * writes the stored values back, deleteCmsDocumentContentStep restores what it deleted, the translations'
@@ -379,10 +380,11 @@ export const updateCmsDocumentWorkflow = createWorkflow(
         listAdminReadDocuments(read)
       ),
     }).config({ name: "list-cms-read-media" })
-    const adminDocumentRead = transform(
-      { read, readMedia },
-      ({ read, readMedia }) => buildAdminReadWithMedia(read, readMedia)
-    )
+    const adminDocumentRead = prepareCmsAdminDocumentStep({
+      collection: request.collection,
+      read,
+      media_read: readMedia,
+    })
 
     return new WorkflowResponse(adminDocumentRead, { hooks: [validate] })
   }

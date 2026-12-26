@@ -2,16 +2,10 @@ import type { RegistryField } from "../../../field/admin-shared/types/field"
 import { parseDocumentRichText } from "../parse-document-rich-text"
 import type { ReadPlacement } from "../../types/read-placement"
 import { FieldType } from "../../../config/admin-shared/constants/field-type"
+import { buildRichText } from "../../../__tests__/utils/build-rich-text"
+import { TEST_FORMAT } from "../../../__tests__/utils/build-test-editor"
 
-/** A rich text document of one paragraph. */
-const DOCUMENT = {
-  root: {
-    type: "root",
-    children: [
-      { type: "paragraph", children: [{ type: "text", text: "Warm" }] },
-    ],
-  },
-}
+const DOCUMENT = buildRichText("Warm")
 
 /**
  * Builds a `richtext` field.
@@ -20,7 +14,11 @@ const DOCUMENT = {
  * @returns The field.
  */
 const buildRichTextField = (name: string) =>
-  ({ name, kind: FieldType.RICHTEXT }) as RegistryField
+  ({
+    name,
+    kind: FieldType.RICHTEXT,
+    format: TEST_FORMAT,
+  }) as RegistryField
 
 const PLACEMENT: ReadPlacement = {
   areas: [{ name: "sections", label: "Sections", blocks: ["hero"] }],

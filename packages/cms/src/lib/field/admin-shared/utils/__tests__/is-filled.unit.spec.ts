@@ -1,6 +1,8 @@
 import type { AnyField } from "../../types/field"
 import { isFilled } from "../is-filled"
 import { FieldType } from "../../../../config/admin-shared/constants/field-type"
+import { buildRichText } from "../../../../__tests__/utils/build-rich-text"
+import { TEST_FORMAT } from "../../../../__tests__/utils/build-test-editor"
 
 const text: AnyField = {
   name: "note",
@@ -19,25 +21,8 @@ const richText: AnyField = {
   translatable: false,
   nullable: true,
   multiline: false,
+  format: TEST_FORMAT,
 }
-
-/**
- * Builds a rich text document of one paragraph.
- *
- * @param content - The paragraph's text. Without it, the paragraph is empty.
- * @returns The document.
- */
-const buildRichText = (content?: string) => ({
-  root: {
-    type: "root",
-    children: [
-      {
-        type: "paragraph",
-        children: content ? [{ type: "text", text: content }] : [],
-      },
-    ],
-  },
-})
 
 describe("isFilled", () => {
   it.each([undefined, null, "", []])("takes %p as empty", (value) => {
@@ -49,7 +34,19 @@ describe("isFilled", () => {
   })
 
   it("takes a rich text without text as empty", () => {
-    expect(isFilled(richText, buildRichText())).toBe(false)
+    expect(isFilled(richText, buildRichText(""))).toBe(false)
     expect(isFilled(richText, buildRichText("Simmer"))).toBe(true)
   })
+
+  it.each([
+    ["a document without text", buildRichText(""), true],
+    ["null", null, false],
+    ["an empty text", "", false],
+    ["an empty list", [], false],
+  ])(
+    "takes %s by its value alone when the Admin does not have the field's editor",
+    (_name, value, filled) => {
+      expect(isFilled({ ...richText, format: undefined }, value)).toBe(filled)
+    }
+  )
 })

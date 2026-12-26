@@ -1,5 +1,6 @@
 import path from "path"
 import { defineConfig, Modules } from "@medusajs/framework/utils"
+import { lexicalEditor } from "@mostrajs/rich-text-lexical"
 import { CMS_MODULE } from "./src/modules/cms"
 import { buildAdminConfig } from "./integration-tests/admin/app/build-admin-config"
 import { UPLOADS_DIR } from "./integration-tests/admin/app/constants/app"
@@ -23,6 +24,9 @@ const ADMIN_TESTS_FILE_MODULE = {
   },
 }
 
+/** The editor of the test app. The unit tests run on a small editor of their own. */
+const EDITOR = lexicalEditor()
+
 /**
  * The app the integration tests run: the plugin's own `src` with the CMS module, a test module holding the
  * content models, a module of the project's own under the key `cms`, and a plugin that plays a host's
@@ -44,8 +48,10 @@ export default defineConfig({
       cookieSecret: "test",
     },
   },
-  // A host's middleware on the store routes, which adds the relation paths the tests select.
   plugins: [
+    // Registers the editor in the Admin. Medusa loads its build, so a change to it needs a build first.
+    "@mostrajs/rich-text-lexical",
+    // A host's middleware on the store routes, which adds the relation paths the tests select.
     {
       resolve: path.join(__dirname, "integration-tests/plugins/test-host"),
       options: {},
@@ -72,8 +78,8 @@ export default defineConfig({
       options: {
         // The browser tests of the Admin lay out some of the test models' forms their own way.
         config: process.env.MOSTRA_ADMIN_TESTS
-          ? buildAdminConfig()
-          : buildTestConfig(),
+          ? buildAdminConfig(EDITOR)
+          : buildTestConfig(EDITOR),
       },
     },
   },

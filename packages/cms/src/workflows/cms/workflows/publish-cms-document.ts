@@ -21,10 +21,10 @@ import { validateCmsBaseVersionStep } from "../steps/validate-cms-base-version"
 import { validateCmsDocumentStep } from "../steps/validate-cms-document"
 import { validateCmsPublishStep } from "../steps/validate-cms-publish"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
+import { prepareCmsAdminDocumentStep } from "../steps/prepare-cms-admin-document"
 import { listCmsRelatedDocumentsStep } from "../steps/list-cms-related-documents"
 import { buildAdminDocumentRead } from "../utils/build-admin-document-read"
 import { listAdminReadDocuments } from "../utils/list-admin-read-documents"
-import { buildAdminReadWithMedia } from "../utils/build-admin-read-with-media"
 import { pickVersionStamp } from "../utils/pick-version-stamp"
 import { createCmsDocumentVersionWorkflow } from "./create-cms-document-version"
 import { prepareCmsRemovedRowsStep } from "../steps/prepare-cms-removed-rows"
@@ -88,7 +88,8 @@ export type PublishCmsDocumentWorkflowInput = {
  *   18. deleteCmsRowTranslationsWorkflow - deletes their translations in every language
  *   19. createCmsDocumentVersionWorkflow - records it as a published version, a `publish`
  *   20. emitEventStep - `cms.document.updated` with the collection, the id, `publish` and `published`
- *   21. listCmsDocumentMediaStep - reads the media records of the answer, held in place of their values
+ *   21. listCmsDocumentMediaStep - reads the media records of the answer
+ *   22. prepareCmsAdminDocumentStep - puts the records and the rich text documents in place of their values
  *
  * The version is built from the rows as read, so a block added in a draft carries the id the write gave
  * it. On a failure, the write steps undo their calls, the translations' workflow restores the translations
@@ -241,10 +242,11 @@ export const publishCmsDocumentWorkflow = createWorkflow(
         listAdminReadDocuments(read)
       ),
     }).config({ name: "list-cms-read-media" })
-    const adminDocumentRead = transform(
-      { read, readMedia },
-      ({ read, readMedia }) => buildAdminReadWithMedia(read, readMedia)
-    )
+    const adminDocumentRead = prepareCmsAdminDocumentStep({
+      collection: input.collection,
+      read,
+      media_read: readMedia,
+    })
 
     return new WorkflowResponse(adminDocumentRead, { hooks: [validate] })
   }

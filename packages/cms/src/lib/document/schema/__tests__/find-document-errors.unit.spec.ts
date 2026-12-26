@@ -5,16 +5,10 @@ import { findDocumentErrors } from "../find-document-errors"
 import type { Config } from "../../../config/types/config"
 import type { DocumentSchemaOptions } from "../../admin-shared/schema/build-document-schema"
 import { DocumentSchemaMode } from "../../admin-shared/constants/document-schema-mode"
+import { buildRichText } from "../../../__tests__/utils/build-rich-text"
 
-/** An image with text's body: a rich text document of one paragraph. */
-const STIR = {
-  root: {
-    type: "root",
-    children: [
-      { type: "paragraph", children: [{ type: "text", text: "Stir" }] },
-    ],
-  },
-}
+/** The body of an image with text. */
+const STIR = buildRichText("Stir")
 
 /** An image with text's rule: an image needs a body that describes it. */
 const describedImage = z

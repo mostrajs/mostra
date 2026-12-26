@@ -1,12 +1,8 @@
 import type { z } from "@medusajs/framework/zod"
 import type { MediaReference } from "../../../media-provider/admin-shared"
 import type { LinkPolicy } from "../../../../shared/sanitize/types/link-policy"
-import type {
-  ResolvedRichTextFeature,
-  RichTextFeature,
-} from "../../../../shared/rich-text/types/feature"
 import type { FieldType } from "../constants/field-type"
-import type { ConfigValue } from "./config-value"
+import type { RichTextEditor } from "./rich-text-editor"
 import type { ConfigText } from "./text"
 
 /**
@@ -30,7 +26,7 @@ export type FieldAdminConfig = {
 
 /**
  * A field's config. Its top-level keys decide what is saved: the server enforces the data rules -
- * `type`, `options`, `multiple`, `max`, `features`, `defaultValue` - and the Admin mirrors them. A
+ * `type`, `options`, `multiple`, `max`, `editor`, `defaultValue` - and the Admin mirrors them. A
  * function - `serverValidation`, `serverPublishValidation`, `serverTransform` - runs on the server only,
  * and the schemas also say whether the field must be filled. Admin code is named, never written here -
  * `options: { hook }`. `admin` holds hints for the editor only.
@@ -252,26 +248,13 @@ type UrlField = FieldBase &
 
 /**
  * Formatted text on a text column, edited with a rich text editor: the column holds the editor's
- * document as JSON, and a read returns the document as an object. What it allows comes from its own
- * `features`, or the config's `richText.features`; its links follow the link feature's `linkPolicy`,
- * not the config's, which is the `url` fields'.
+ * document as JSON, and a read returns the document as an object. What it allows comes from the options of its
+ * editor, its links included. The config's `linkPolicy` is the `url` fields'.
  */
 type RichTextField = FieldBase & {
   type: `${FieldType.RICHTEXT}`
-  /**
-   * The features the field offers and a save accepts, written with the plugin's factories. A list replaces
-   * the config's. A function runs once, when the CMS is first used. It gets `defaultFeatures`, the built-in
-   * ones, and `rootFeatures`, the config's `richText.features`, e.g. `({ rootFeatures }) =>
-   * [...rootFeatures.filter((feature) => feature.key !== "heading"), HeadingFeature({
-   * enabledHeadingSizes: ["h2"] })]`. Of two features with one key, the last wins.
-   */
-  features?: ConfigValue<
-    RichTextFeature[],
-    {
-      defaultFeatures: readonly ResolvedRichTextFeature[]
-      rootFeatures: readonly ResolvedRichTextFeature[]
-    }
-  >
+  /** The field's own editor, in place of the config's `editor`. Required when the config has none. */
+  editor?: RichTextEditor
 }
 
 /**

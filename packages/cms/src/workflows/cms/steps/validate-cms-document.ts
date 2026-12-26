@@ -9,6 +9,7 @@ import {
   findMissingMedia,
   findMissingRelations,
   parseRichTextFields,
+  buildDocumentRead,
   buildDocumentShape,
   listDocumentBlocks,
   pickKeys,
@@ -18,7 +19,7 @@ import {
   type DocumentError,
   DocumentSchemaMode,
   type SubmittedBlock,
-  type DocumentRead,
+  type MediaRecords,
   type LiveRelatedIds,
 } from "../../../lib/document"
 import { isAllowedInArea } from "../../../lib/area"
@@ -64,7 +65,7 @@ export type ValidateCmsDocumentInput = {
    * The media records the submitted values name, as `list-cms-document-media` read them; a submitted value
    * without a record is refused. Left out, media values are not checked.
    */
-  media_read?: DocumentRead
+  media_read?: MediaRecords
   /**
    * The live documents the submitted relationship fields name, as `list-cms-related-documents` read
    * them; an id that names none is refused. Left out, relationship values are not checked.
@@ -381,7 +382,13 @@ const findWriteErrors = (
   }
 
   if (input.media_read) {
-    errors.push(...findMissingMedia(body, input.media_read))
+    const documentRead = buildDocumentRead(
+      registry,
+      collection,
+      input.media_read
+    )
+
+    errors.push(...findMissingMedia(body, documentRead))
   }
 
   if (input.related) {

@@ -2,15 +2,9 @@ import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { buildTranslationBatch } from "../build-translation-batch"
 import { buildRowModels } from "../build-row-models"
+import { buildRichText } from "../../../__tests__/utils/build-rich-text"
 
-const DOCUMENT = {
-  root: {
-    type: "root",
-    children: [
-      { type: "paragraph", children: [{ type: "text", text: "Hallo" }] },
-    ],
-  },
-}
+const DOCUMENT = buildRichText("Hallo")
 
 describe("buildTranslationBatch", () => {
   const registry = prepareRegistry(buildTestConfig())
@@ -88,14 +82,7 @@ describe("buildTranslationBatch", () => {
   })
 
   it("writes no rich text whose stored JSON holds the same document with its keys in another order", () => {
-    const reordered = {
-      root: {
-        children: [
-          { children: [{ text: "Hallo", type: "text" }], type: "paragraph" },
-        ],
-        type: "root",
-      },
-    }
+    const reordered = { lines: ["Hallo"], type: "lines" }
     const translationBatch = buildTranslationBatch({
       rowReferences: rows,
       rowModels,

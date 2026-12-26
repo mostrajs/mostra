@@ -4,6 +4,7 @@ import { prepareRegistry } from "../../../../../../lib/registry/definition/prepa
 import { buildFieldDefaults } from "../build-field-defaults"
 import { buildMediaFile } from "../../../../../../lib/__tests__/utils/build-media-file"
 import { FieldType } from "../../../../../../lib/config/admin-shared/constants/field-type"
+import { buildRichText } from "../../../../../../lib/__tests__/utils/build-rich-text"
 
 const registry = prepareRegistry(buildTestConfig())
 const mediaFields = registry.collections.post.fields.filter(
@@ -146,14 +147,7 @@ describe("buildFieldDefaults, on rich text", () => {
   const richTextFields = registry.collections.post.fields.filter(
     ({ kind }) => kind === "richtext"
   )
-  const document = {
-    root: {
-      type: "root",
-      children: [
-        { type: "paragraph", children: [{ type: "text", text: "a" }] },
-      ],
-    },
-  }
+  const document = buildRichText("a")
 
   it("keeps a read document, and starts an empty field at null", () => {
     expect(buildFieldDefaults(richTextFields, { body: document })).toEqual({

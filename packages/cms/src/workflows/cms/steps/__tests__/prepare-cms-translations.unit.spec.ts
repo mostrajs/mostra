@@ -6,6 +6,7 @@ import {
   prepareCmsTranslationsStep,
 } from "../prepare-cms-translations"
 import { buildTestCmsModule } from "./utils/build-test-cms-module"
+import { buildRichText } from "../../../../lib/__tests__/utils/build-rich-text"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -16,14 +17,7 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
   }
 })
 
-const DOCUMENT = {
-  root: {
-    type: "root",
-    children: [
-      { type: "paragraph", children: [{ type: "text", text: "Hallo" }] },
-    ],
-  },
-}
+const DOCUMENT = buildRichText("Hallo")
 
 const ROWS = [
   { id: "tpost_1", reference: "test_post" },

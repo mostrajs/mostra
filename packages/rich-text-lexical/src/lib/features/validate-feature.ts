@@ -1,0 +1,40 @@
+import { FEATURE_DEFINITIONS } from "../../shared/features/feature-definitions"
+import type { RichTextFeatureKey } from "../../shared/types/feature"
+import { isRecord } from "../../shared/utils/is-record"
+
+/** Every built-in feature's key. */
+const FEATURE_KEYS = Object.keys(FEATURE_DEFINITIONS) as RichTextFeatureKey[]
+
+/**
+ * Checks one feature: a built-in feature's key, and props that are an object when it gives any.
+ *
+ * @param feature - The feature, as the options give it.
+ * @returns Its key, its props, and its place for the messages of its options.
+ * @throws When the key is not a built-in feature's, or its props are not an object.
+ */
+export const validateFeature = (
+  feature: unknown
+): {
+  key: RichTextFeatureKey
+  props: Record<string, unknown>
+  where: string
+} => {
+  if (
+    !isRecord(feature) ||
+    !FEATURE_KEYS.includes(feature.key as RichTextFeatureKey)
+  ) {
+    throw new Error(
+      `"features" must hold the package's features, such as BoldFeature(); their keys are ${FEATURE_KEYS.join(", ")}`
+    )
+  }
+
+  const key = feature.key as RichTextFeatureKey
+  const where = `the "${key}" feature`
+  const props = feature.props ?? {}
+
+  if (!isRecord(props)) {
+    throw new Error(`${where}: its props must be an object`)
+  }
+
+  return { key, props, where }
+}

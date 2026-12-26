@@ -1,21 +1,10 @@
 import type { RegistryField } from "../../../field/admin-shared/types/field"
 import { parseRichTextFields } from "../parse-rich-text-fields"
 import { FieldType } from "../../../config/admin-shared/constants/field-type"
+import { buildRichText } from "../../../__tests__/utils/build-rich-text"
+import { TEST_FORMAT } from "../../../__tests__/utils/build-test-editor"
 
-/** A rich text document of one paragraph. */
-const DOCUMENT = {
-  root: {
-    type: "root",
-    version: 1,
-    children: [
-      {
-        type: "paragraph",
-        version: 1,
-        children: [{ type: "text", version: 1, text: "Warm", format: 0 }],
-      },
-    ],
-  },
-}
+const DOCUMENT = buildRichText("Warm")
 
 /**
  * Builds a `richtext` field.
@@ -24,7 +13,11 @@ const DOCUMENT = {
  * @returns The field.
  */
 const buildRichTextField = (name: string) =>
-  ({ name, kind: FieldType.RICHTEXT }) as RegistryField
+  ({
+    name,
+    kind: FieldType.RICHTEXT,
+    format: TEST_FORMAT,
+  }) as RegistryField
 
 describe("parseRichTextFields", () => {
   it("parses a held value's stored JSON into its document, and keeps the other keys", () => {

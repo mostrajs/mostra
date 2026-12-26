@@ -1,6 +1,5 @@
 import { z } from "@medusajs/framework/zod"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
-import { buildReadPlacement } from "../../../../lib/document/read-document/build-read-placement"
 import { prepareRegistry } from "../../../../lib/registry/definition/prepare-registry"
 import { CMS_MODULE } from "../../../../modules/cms"
 import { buildTestCmsModule } from "./utils/build-test-cms-module"
@@ -19,6 +18,7 @@ import { EditMode } from "../../../../lib/config/admin-shared/constants/edit-mod
 import { FieldType } from "../../../../lib/config/admin-shared/constants/field-type"
 import { LayoutNodeType } from "../../../../shared/layout/constants/layout-node-type"
 import { ValidationScopeMode } from "../../../../lib/config/admin-shared/constants/validation-scope-mode"
+import { buildRichText } from "../../../../lib/__tests__/utils/build-rich-text"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -27,19 +27,6 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
     ...actual,
     createStep: (_nameOrConfig: unknown, invoke: unknown) => invoke,
   }
-})
-
-/**
- * Builds a rich text document of one paragraph, as the body of an image with text holds it.
- *
- * @param text - The paragraph's text.
- * @returns The document.
- */
-const buildRichText = (text: string) => ({
-  root: {
-    type: "root",
-    children: [{ type: "paragraph", children: [{ type: "text", text }] }],
-  },
 })
 
 /**
@@ -260,14 +247,7 @@ describe("validateCmsDocumentStep", () => {
       type: FieldType.RICHTEXT,
       label: "Body",
     }
-    const document = {
-      root: {
-        type: "root",
-        children: [
-          { type: "paragraph", children: [{ type: "text", text: "a" }] },
-        ],
-      },
-    }
+    const document = buildRichText("a")
 
     for (const cover of [JSON.stringify(document), "Plain\ntext"]) {
       const stored = {
@@ -641,7 +621,6 @@ describe("validateCmsDocumentStep, on media", () => {
   const runMediaStep = (
     input: Pick<ValidateCmsDocumentInput, "document" | "areas" | "report">
   ) => {
-    const registry = prepareRegistry(buildTestConfig())
     const container = {
       resolve: jest.fn((registrationName: string) => {
         if (registrationName === CMS_MODULE) {
@@ -662,11 +641,8 @@ describe("validateCmsDocumentStep, on media", () => {
         mode: DocumentSchemaMode.SHAPE,
         ...input,
         media_read: {
-          placement: buildReadPlacement(registry, registry.collections.post),
-          records: {
-            id: [{ id: "cover.jpg", url: "http://localhost/static/cover.jpg" }],
-            url: [],
-          },
+          id: [{ id: "cover.jpg", url: "http://localhost/static/cover.jpg" }],
+          url: [],
         },
       },
       { container }

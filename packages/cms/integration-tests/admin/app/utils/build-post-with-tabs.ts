@@ -1,7 +1,7 @@
 import { z } from "@medusajs/framework/zod"
+import { lexicalEditor, MarkdownViewFeature } from "@mostrajs/rich-text-lexical"
 import type { CollectionConfig } from "../../../../src/lib/config/admin-shared/types/collection"
 import { FieldType } from "../../../../src/lib/config/admin-shared/constants/field-type"
-import { MarkdownViewFeature } from "../../../../src/shared/rich-text/features/markdown-view-feature"
 import { LayoutNodeType } from "../../../../src/shared/layout/constants/layout-node-type"
 
 /** The post's fields outside its first tab. */
@@ -54,10 +54,12 @@ export const buildPostWithTabs = (post: CollectionConfig): CollectionConfig => {
       body: {
         type: FieldType.RICHTEXT,
         label: "Body",
-        features: ({ defaultFeatures }) => [
-          ...defaultFeatures,
-          MarkdownViewFeature(),
-        ],
+        editor: lexicalEditor({
+          features: ({ defaultFeatures }) => [
+            ...defaultFeatures,
+            MarkdownViewFeature(),
+          ],
+        }),
       },
       reading_time: { type: FieldType.NUMBER, label: "Reading time" },
       status: {

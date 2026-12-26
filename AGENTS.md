@@ -4,8 +4,10 @@ Operational guide for AI agents working in this repository.
 
 The repository holds the Mostra packages, each in a folder of its own under `packages/`, in one Yarn
 workspace. The rules below apply to every package. Each package adds its own in its `AGENTS.md`:
-[packages/cms/AGENTS.md](packages/cms/AGENTS.md) for `@mostrajs/cms` and
-[packages/admin-ui/AGENTS.md](packages/admin-ui/AGENTS.md) for `@mostrajs/admin-ui`.
+[packages/cms/AGENTS.md](packages/cms/AGENTS.md) for `@mostrajs/cms`,
+[packages/rich-text-lexical/AGENTS.md](packages/rich-text-lexical/AGENTS.md) for
+`@mostrajs/rich-text-lexical` and [packages/admin-ui/AGENTS.md](packages/admin-ui/AGENTS.md) for
+`@mostrajs/admin-ui`.
 
 Rules are grouped by the authority they carry: `Always` is the default, `Ask First` needs the user's
 explicit approval, `Never` has no exception. The process around them is in [SDLC.md](SDLC.md), and review
@@ -104,7 +106,7 @@ rules are in [CODE_REVIEW.md](CODE_REVIEW.md).
 - **MUST let the user's `yarn dev` carry a change to a linked project.** Do not run `yarn build` while it
   runs: a build cuts the link `yarn dev` makes to the Admin source until `yarn dev` starts again. To
   refresh the declarations the project typechecks against, run in the package's folder
-  `npx tsc -p tsconfig.json --emitDeclarationOnly`, then `yalc publish --push --no-scripts`. Why:
+  `yarn build:types`, then `yalc publish --push --no-scripts`. Why:
   [yarn-dev-serves-the-plugin-admin-from-its-source](.ai/lessons/yarn-dev-serves-the-plugin-admin-from-its-source.md).
 
 ---
@@ -121,8 +123,11 @@ What a package exports and how it is versioned is its public contract, in its `A
   through Medusa and the dashboard. A storefront installs a package for its storefront entries, such as
   `@mostrajs/cms/shared`, and needs none of them: a required peer would bring Medusa's backend into it.
   `react` takes every major a host may run, the Admin's 18 and a storefront's 19. `dependencies` hold only
-  what no host brings, such as Lexical in the CMS. Why:
-  [sub-storefront-rendering](.ai/specs/cms/ended/2026-11-29-sub-storefront-rendering.md).
+  what no host brings, such as Lexical in `@mostrajs/rich-text-lexical`. Why:
+  [sub-storefront-rendering](.ai/specs/cms/ended/2026-11-29-sub-storefront-rendering.md). The one exception
+  is `@mostrajs/cms` in a package that extends the CMS, such as `@mostrajs/rich-text-lexical`: it is a
+  required peer, as the package does not run without it. The CMS's own peers stay optional, so it brings no
+  Medusa into a storefront.
 - **yarn only.** A pnpm command here moves the dependencies aside. Why:
   [pnpm-in-the-plugin-hides-its-medusa-cli](.ai/lessons/pnpm-in-the-plugin-hides-its-medusa-cli.md).
 
@@ -166,21 +171,27 @@ Run them at the root. Each runs the script of the same name in every package tha
 
 | Check | Command |
 |------|---------|
-| Build of the form toolkit | `yarn build:admin-ui`, before the checks below |
+| Build of the packages | `yarn build`, before the checks below, or `yarn build:types` beside a running `yarn dev` |
 | Lint | `yarn lint` |
 | Typecheck | `yarn typecheck` |
 | Admin typecheck | `yarn typecheck:admin` |
 | Format | `yarn format:check` |
 | Unit tests | `yarn test:unit` |
-| Build | `yarn build` |
 | Tarball holds the build | `yarn pack:check`, after `yarn build` |
 | Lessons catalog | `yarn lessons:check` |
 
 ### Policy
 
-- The CMS is checked against the built files of `@mostrajs/admin-ui`, so `yarn build:admin-ui` runs first, after
-  every change of that package. It is safe beside the user's `yarn dev`, unlike `yarn build`.
+- The packages are checked against each other's built files: the CMS reads those of `@mostrajs/admin-ui`, the
+  editor's package those of both, and the CMS's test app those of the editor. So a build runs first, after every
+  change that another package reads. `yarn build` needs the user's `yarn dev` stopped. `yarn build:types` is safe
+  beside it: it builds `@mostrajs/admin-ui` and writes only the declarations of the two plugins, whose
+  JavaScript `yarn dev` writes.
 - Validate changes once after a logical batch of edits.
+- **MUST run one check at a time,** the next after the one before it ends, as checks run together have slowed the
+  user's computer down (user, 2026-12-26). Run Jest through the package's scripts, which have `--runInBand`: Jest
+  called on its own starts almost as many processes as the computer has cores. To save time, run single test files
+  while you work, and the whole suite once at the end.
 - Report warnings separately and resolve all new validation errors introduced by the change.
 - Report what you actually ran and what it returned. Naming a check you did not run, with the reason, is a
   complete answer.
@@ -197,7 +208,7 @@ Run them at the root. Each runs the script of the same name in every package tha
 - A change of how a form of the Admin behaves changes, adds or deletes its scenario in
   `packages/cms/integration-tests/admin/` in the same change (user, 2026-12-15). Where a scenario goes and
   what it is called is in its [README](packages/cms/integration-tests/admin/README.md).
-- `yarn test:admin` passes before a PR that changes `packages/cms/src/admin/` or `packages/admin-ui/src/` is opened (user, 2026-12-15).
+- `yarn test:admin` passes before a PR that changes `packages/cms/src/admin/`, `packages/rich-text-lexical/src/` or `packages/admin-ui/src/` is opened (user, 2026-12-15).
   CI does not run it, so the agent asks to run it, as above, and reports the result.
 
 ---
@@ -264,7 +275,8 @@ waiting to be asked. `SKILL.md` specifies which references to load for a given s
 ```
 packages/
 ├── admin-ui/      - @mostrajs/admin-ui, its structure in packages/admin-ui/AGENTS.md
-└── cms/           - @mostrajs/cms, its structure in packages/cms/AGENTS.md
+├── cms/           - @mostrajs/cms, its structure in packages/cms/AGENTS.md
+└── rich-text-lexical/ - @mostrajs/rich-text-lexical, its structure in packages/rich-text-lexical/AGENTS.md
 .ai/               - specs by module folder, lessons, agent config
 .changeset/        - the changesets of every package
 .github/           - CI, PR labels and the release workflow

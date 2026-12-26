@@ -1,23 +1,6 @@
 import { model } from "@medusajs/framework/utils"
 import { z } from "@medusajs/framework/zod"
 import { prepareRegistry } from "../prepare-registry"
-import { BoldFeature } from "../../../../shared/rich-text/features/bold-feature"
-import { DragHandleFeature } from "../../../../shared/rich-text/features/drag-handle-feature"
-import { FullScreenFeature } from "../../../../shared/rich-text/features/full-screen-feature"
-import { MarkdownShortcutsFeature } from "../../../../shared/rich-text/features/markdown-shortcuts-feature"
-import { HeadingFeature } from "../../../../shared/rich-text/features/heading-feature"
-import { InlineCodeFeature } from "../../../../shared/rich-text/features/inline-code-feature"
-import { ItalicFeature } from "../../../../shared/rich-text/features/italic-feature"
-import { LinkFeature } from "../../../../shared/rich-text/features/link-feature"
-import { StrikethroughFeature } from "../../../../shared/rich-text/features/strikethrough-feature"
-import { SubscriptFeature } from "../../../../shared/rich-text/features/subscript-feature"
-import { SuperscriptFeature } from "../../../../shared/rich-text/features/superscript-feature"
-import { UnderlineFeature } from "../../../../shared/rich-text/features/underline-feature"
-import type {
-  ResolvedRichTextFeature,
-  RichTextFeature,
-} from "../../../../shared/rich-text/types/feature"
-import { MarkdownViewFeature } from "../../../../shared/rich-text/features/markdown-view-feature"
 import { normalizeSlug } from "../../../../shared/slug/normalize-slug"
 import { FileMediaProvider } from "../../../media-provider/file-media-provider"
 import { buildTestConfig, TestArea } from "../../../__tests__/fixtures"
@@ -32,6 +15,12 @@ import type {
   CollectionConfig,
 } from "../../../config/admin-shared/types/collection"
 import type { Config } from "../../../config/types/config"
+import {
+  buildTestEditor,
+  TEST_EDITOR_NAME,
+  TEST_FORMAT,
+} from "../../../__tests__/utils/build-test-editor"
+import type { RichTextEditor } from "../../../config/admin-shared/types/rich-text-editor"
 import { findRegistryError } from "../../../__tests__/utils/find-registry-error"
 import { FieldRequired } from "../../../../shared/field/constants/field-required"
 import { ColumnPosition } from "../../../../shared/layout/constants/column-position"
@@ -3491,6 +3480,18 @@ describe("prepareRegistry, on rich text", () => {
   }
 
   /**
+   * Builds an editor that refuses its settings.
+   *
+   * @returns The editor.
+   */
+  const buildRefusingEditor = (): RichTextEditor => ({
+    ...buildTestEditor(),
+    prepareSettings: () => {
+      throw new Error("maxLines must be a number")
+    },
+  })
+
+  /**
    * Reads the resolved post's `richtext` field.
    *
    * @param config - The config.
@@ -3501,236 +3502,74 @@ describe("prepareRegistry, on rich text", () => {
       ({ name }) => name === "cover"
     )
 
-  /** The built-in features, resolved over the default link policy. */
-  const DEFAULT_FEATURES = [
-    { key: "bold", props: {} },
-    { key: "italic", props: {} },
-    { key: "underline", props: {} },
-    { key: "strikethrough", props: {} },
-    { key: "inlineCode", props: {} },
-    { key: "subscript", props: {} },
-    { key: "superscript", props: {} },
-    { key: "heading", props: { enabledHeadingSizes: ["h2", "h3", "h4"] } },
-    { key: "unorderedList", props: {} },
-    { key: "orderedList", props: {} },
-    { key: "blockquote", props: {} },
-    {
-      key: "link",
-      props: {
-        linkPolicy: {
-          protocols: ["http", "https", "mailto", "tel"],
-          relative: true,
-        },
-      },
-    },
-    { key: "markdownShortcuts", props: {} },
-    { key: "fullScreen", props: {} },
-    { key: "dragHandle", props: {} },
-  ]
-
-  it("gives a richtext field the built-in features, headings h2 to h4 and the default links", () => {
-    const field = findCoverField(buildRichTextConfig())
-
-    expect(field).toMatchObject({
-      kind: FieldType.RICHTEXT,
-      features: DEFAULT_FEATURES,
-    })
-    expect(field).not.toHaveProperty("headings")
-    expect(field).not.toHaveProperty("linkPolicy")
-  })
-
-  it("gives it the config's features, which its own list replaces whole", () => {
-    const withConfig = buildRichTextConfig()
-    withConfig.richText = {
-      features: [
-        BoldFeature(),
-        LinkFeature({ linkPolicy: { relative: false } }),
-      ],
-    }
-
-    expect(findCoverField(withConfig)?.features).toEqual([
-      { key: "bold", props: {} },
-      {
-        key: "link",
-        props: {
-          linkPolicy: {
-            protocols: ["http", "https", "mailto", "tel"],
-            relative: false,
-          },
-        },
-      },
-    ])
-
-    const withOwn = buildRichTextConfig({ features: [ItalicFeature()] })
-    withOwn.richText = { features: [BoldFeature()] }
-
-    expect(findCoverField(withOwn)?.features).toEqual([
-      { key: "italic", props: {} },
-    ])
-  })
-
-  it("resolves a link feature's policy over the default one, leaving the config's to url fields", () => {
-    const config = buildRichTextConfig({
-      features: [LinkFeature({ linkPolicy: { protocols: ["https"] } })],
-    })
-    config.linkPolicy = { protocols: ["mailto"], relative: false }
-
-    expect(findCoverField(config)?.features).toEqual([
-      {
-        key: "link",
-        props: { linkPolicy: { protocols: ["https"], relative: true } },
-      },
-    ])
-
-    const withoutOwn = buildRichTextConfig()
-    withoutOwn.linkPolicy = { protocols: ["mailto"], relative: false }
-
-    expect(findCoverField(withoutOwn)?.features).toEqual(DEFAULT_FEATURES)
-  })
-
-  it("gives the config's features function the built-in features", () => {
+  it("gives a richtext field the config's editor: its name, its settings and its format", () => {
     const config = buildRichTextConfig()
-    config.richText = {
-      features: ({ defaultFeatures }) =>
-        defaultFeatures.filter((feature) => feature.key !== "link"),
+    config.editor = buildTestEditor({ maxLines: 3 })
+
+    expect(findCoverField(config)).toMatchObject({
+      kind: FieldType.RICHTEXT,
+      editor: TEST_EDITOR_NAME,
+      editorSettings: { maxLines: 3 },
+      format: TEST_FORMAT,
+    })
+  })
+
+  it("gives no editor to a field of another type", () => {
+    const { fields } = prepareRegistry(buildTestConfig()).collections.post
+    const title = fields.find(({ name }) => name === "title")
+
+    expect(title).not.toHaveProperty("editor")
+    expect(title).not.toHaveProperty("editorSettings")
+    expect(title).not.toHaveProperty("format")
+  })
+
+  it("gives two fields with two editors each its own", () => {
+    const noteEditor: RichTextEditor = {
+      ...buildTestEditor({ maxLines: 1 }, "note-editor"),
+      format: { ...TEST_FORMAT },
     }
+    const config = buildRichTextConfig({ editor: noteEditor })
+    config.editor = buildTestEditor({ maxLines: 3 })
 
-    expect(findCoverField(config)?.features).toEqual(
-      DEFAULT_FEATURES.filter((feature) => feature.key !== "link")
-    )
+    const { fields } = prepareRegistry(config).collections.post
+    const cover = fields.find(({ name }) => name === "cover")
+    const body = fields.find(({ name }) => name === "body")
+
+    expect(cover).toMatchObject({
+      editor: "note-editor",
+      editorSettings: { maxLines: 1 },
+    })
+    expect(cover?.format).toBe(noteEditor.format)
+    expect(body).toMatchObject({
+      editor: TEST_EDITOR_NAME,
+      editorSettings: { maxLines: 3 },
+    })
+    expect(body?.format).toBe(TEST_FORMAT)
   })
 
-  it("runs a field's features function once, with a copy of the config's features", () => {
-    const features = jest.fn(
-      ({
-        defaultFeatures,
-        rootFeatures,
-      }: {
-        defaultFeatures: ResolvedRichTextFeature[]
-        rootFeatures: ResolvedRichTextFeature[]
-      }) => {
-        rootFeatures.push(ItalicFeature() as ResolvedRichTextFeature)
+  it("hands a field's editor the settings of the config's only when both have one name", () => {
+    const withSameName = buildRichTextConfig({ editor: buildTestEditor() })
+    withSameName.editor = buildTestEditor({ maxLines: 3 })
 
-        return rootFeatures.filter((feature) => feature.key !== "heading")
-      }
-    )
-    const config = buildRichTextConfig({ features })
-    config.richText = {
-      features: [
-        HeadingFeature({ enabledHeadingSizes: ["h2"] }),
-        BoldFeature(),
-      ],
-    }
-
-    const fields = prepareRegistry(config).collections.post.fields
-
-    expect(fields.find(({ name }) => name === "cover")?.features).toEqual([
-      { key: "bold", props: {} },
-      { key: "italic", props: {} },
-    ])
-    expect(features).toHaveBeenCalledTimes(1)
-    // The body sets no features, so it takes the config's, which the function's push left alone.
-    expect(fields.find(({ name }) => name === "body")?.features).toEqual([
-      { key: "heading", props: { enabledHeadingSizes: ["h2"] } },
-      { key: "bold", props: {} },
-    ])
-  })
-
-  it("keeps the last of two features with one key, at its own position", () => {
-    const config = buildRichTextConfig({
-      features: ({ rootFeatures }: { rootFeatures: RichTextFeature[] }) => [
-        ...rootFeatures,
-        HeadingFeature({ enabledHeadingSizes: ["h3"] }),
-      ],
+    expect(findCoverField(withSameName)?.editorSettings).toEqual({
+      maxLines: 3,
     })
 
-    expect(
-      findCoverField(config)?.features?.map((feature) => feature.key)
-    ).toEqual([
-      "bold",
-      "italic",
-      "underline",
-      "strikethrough",
-      "inlineCode",
-      "subscript",
-      "superscript",
-      "unorderedList",
-      "orderedList",
-      "blockquote",
-      "link",
-      "markdownShortcuts",
-      "fullScreen",
-      "dragHandle",
-      "heading",
-    ])
-    expect(
-      findCoverField(config)?.features?.find(
-        (feature) => feature.key === "heading"
-      )
-    ).toEqual({ key: "heading", props: { enabledHeadingSizes: ["h3"] } })
+    const withOtherName = buildRichTextConfig({
+      editor: buildTestEditor({}, "note-editor"),
+    })
+    withOtherName.editor = buildTestEditor({ maxLines: 3 })
+
+    expect(findCoverField(withOtherName)?.editorSettings).toEqual({})
   })
 
-  it("gives a heading feature without sizes h1 to h6, and sorts the sizes it is given", () => {
-    const all = buildRichTextConfig({ features: [HeadingFeature()] })
-    const some = buildRichTextConfig({
-      features: [HeadingFeature({ enabledHeadingSizes: ["h4", "h2", "h4"] })],
-    })
+  it("prepares the settings of a field's editor once", () => {
+    const editor = buildTestEditor()
+    const prepareSettings = jest.spyOn(editor, "prepareSettings")
 
-    expect(findCoverField(all)?.features).toEqual([
-      {
-        key: "heading",
-        props: { enabledHeadingSizes: ["h1", "h2", "h3", "h4", "h5", "h6"] },
-      },
-    ])
-    expect(findCoverField(some)?.features).toEqual([
-      { key: "heading", props: { enabledHeadingSizes: ["h2", "h4"] } },
-    ])
-  })
+    prepareRegistry(buildRichTextConfig({ editor }))
 
-  it("takes the text format features from their factories", () => {
-    const config = buildRichTextConfig({
-      features: [
-        UnderlineFeature(),
-        StrikethroughFeature(),
-        InlineCodeFeature(),
-        SubscriptFeature(),
-        SuperscriptFeature(),
-      ],
-    })
-
-    expect(findCoverField(config)?.features).toEqual([
-      { key: "underline", props: {} },
-      { key: "strikethrough", props: {} },
-      { key: "inlineCode", props: {} },
-      { key: "subscript", props: {} },
-      { key: "superscript", props: {} },
-    ])
-  })
-
-  it("takes the editor features from their factories", () => {
-    const config = buildRichTextConfig({
-      features: [
-        MarkdownShortcutsFeature(),
-        FullScreenFeature(),
-        DragHandleFeature(),
-      ],
-    })
-
-    expect(findCoverField(config)?.features).toEqual([
-      { key: "markdownShortcuts", props: {} },
-      { key: "fullScreen", props: {} },
-      { key: "dragHandle", props: {} },
-    ])
-  })
-
-  it("takes a heading feature with no size, which offers no heading", () => {
-    const config = buildRichTextConfig({
-      features: [HeadingFeature({ enabledHeadingSizes: [] })],
-    })
-
-    expect(findCoverField(config)?.features).toEqual([
-      { key: "heading", props: { enabledHeadingSizes: [] } },
-    ])
+    expect(prepareSettings).toHaveBeenCalledTimes(1)
   })
 
   it("accepts a schema describing an object, which a richtext field's value is", () => {
@@ -3741,91 +3580,49 @@ describe("prepareRegistry, on rich text", () => {
 
   it.each([
     [
-      "a config's feature that is not built in",
+      "a richtext field without an editor, of its own or in the config",
       (config: Config) => {
-        config.richText = {
-          features: [
-            BoldFeature(),
-            { key: "table" } as unknown as RichTextFeature,
-          ],
+        delete config.editor
+      },
+      'field "body" is a richtext field without an editor. Install the package of an editor, add it to "plugins", and set what its function returns as "editor" in the CMS config or on the field. The docs list the editors: https://mostrajs.com/docs/cms/rich-text',
+    ],
+    [
+      "the function of an editor's package that was not called",
+      (config: Config) => {
+        config.editor = buildTestEditor as unknown as RichTextEditor
+      },
+      'config: "editor" takes what the function of an editor\'s package returns, such as myEditor()',
+    ],
+    [
+      "an editor of a field whose format lacks a function",
+      (config: Config) => {
+        const { parse: _parse, ...format } = TEST_FORMAT
+
+        config.collections[0].fields!.cover = {
+          type: FieldType.RICHTEXT,
+          label: "Body",
+          editor: { ...buildTestEditor(), format } as unknown as RichTextEditor,
         }
       },
-      'config: richText: "features" must hold the plugin\'s features, such as BoldFeature(); their keys are bold, italic, underline, strikethrough, inlineCode, subscript, superscript, heading, unorderedList, orderedList, blockquote, horizontalRule, link, markdownShortcuts, fullScreen, dragHandle',
+      'collection "post": field "cover": "editor" takes what the function of an editor\'s package returns',
     ],
     [
-      "features that are no list",
+      "settings the config's editor cannot use",
       (config: Config) => {
-        config.richText = {
-          features: BoldFeature() as unknown as RichTextFeature[],
-        }
+        config.editor = buildRefusingEditor()
       },
-      'config: richText: "features" must be a list of features, such as [BoldFeature(), LinkFeature()]',
+      "config: maxLines must be a number",
     ],
     [
-      "a word in place of a feature",
-      (config: Config) => {
-        config.richText = { features: ["bold" as unknown as RichTextFeature] }
-      },
-      'config: richText: "features" must hold the plugin\'s features',
-    ],
-    [
-      "props that are not an object",
+      "settings a field's editor cannot use",
       (config: Config) => {
         config.collections[0].fields!.cover = {
           type: FieldType.RICHTEXT,
           label: "Body",
-          features: [{ key: "bold", props: [] as unknown as {} }],
+          editor: buildRefusingEditor(),
         }
       },
-      'collection "post": field "cover": the "bold" feature: its props must be an object',
-    ],
-    [
-      "a field's heading level outside h1 to h6",
-      (config: Config) => {
-        config.collections[0].fields!.cover = {
-          type: FieldType.RICHTEXT,
-          label: "Body",
-          features: [HeadingFeature({ enabledHeadingSizes: ["h7" as "h1"] })],
-        }
-      },
-      'collection "post": field "cover": the "heading" feature: "enabledHeadingSizes" must be a list of h1 to h6',
-    ],
-    [
-      "a link feature's policy with javascript",
-      (config: Config) => {
-        config.collections[0].fields!.cover = {
-          type: FieldType.RICHTEXT,
-          label: "Body",
-          features: [
-            LinkFeature({ linkPolicy: { protocols: ["https", "javascript"] } }),
-          ],
-        }
-      },
-      'collection "post": field "cover": the "link" feature: linkPolicy "javascript" can run code or embed content, so no link may use it',
-    ],
-    [
-      "a features function that throws",
-      (config: Config) => {
-        config.collections[0].fields!.cover = {
-          type: FieldType.RICHTEXT,
-          label: "Body",
-          features: () => {
-            throw new Error("boom")
-          },
-        }
-      },
-      'field "cover": the "features" function threw: boom',
-    ],
-    [
-      "a features function that returns no list",
-      (config: Config) => {
-        config.collections[0].fields!.cover = {
-          type: FieldType.RICHTEXT,
-          label: "Body",
-          features: () => "bold" as unknown as [],
-        }
-      },
-      'field "cover": "features" must be a list of',
+      'collection "post": field "cover": maxLines must be a number',
     ],
     [
       "a schema of a richtext field describing a text",
@@ -4060,30 +3857,6 @@ describe("prepareRegistry, on rich text", () => {
     expect(findRegistryError(config)).toContain(
       'richtext "body" cannot sit on a searchable column, as a search would match the JSON of its document'
     )
-  })
-
-  it("gives a richtext field the Markdown view only when its features hold it, never by default", () => {
-    /**
-     * Lists the keys of the post's `richtext` field's features.
-     *
-     * @param config - The config.
-     * @returns The keys.
-     */
-    const listFeatureKeys = (config: Config) =>
-      findCoverField(config)?.features?.map(({ key }) => key)
-
-    expect(listFeatureKeys(buildRichTextConfig())).not.toContain("markdownView")
-    expect(
-      listFeatureKeys(
-        buildRichTextConfig({
-          features: ({
-            defaultFeatures,
-          }: {
-            defaultFeatures: readonly RichTextFeature[]
-          }) => [...defaultFeatures, MarkdownViewFeature()],
-        })
-      )
-    ).toContain("markdownView")
   })
 })
 

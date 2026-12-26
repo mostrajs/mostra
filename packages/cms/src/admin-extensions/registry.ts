@@ -4,6 +4,7 @@ import type {
   FieldComponentLoader,
 } from "./types/field-component"
 import type { OptionsHook } from "./types/options-hook"
+import type { RichTextEditorRegistration } from "./types/rich-text-editor"
 import type { DocumentSource } from "./types/document-source"
 import type { BlockPlaceLevel } from "./types/block-place"
 import { ADMIN_REGISTRATION_PREFIX } from "../lib/field/admin-shared"
@@ -32,6 +33,7 @@ type AdminExtensionStore = {
   components: Map<string, AnyFieldComponent>
   /** Kept apart from `components`, so a copy of this module that knows no loader never renders one. */
   lazyComponents: Map<string, FieldComponentLoader>
+  richTextEditors: Map<string, RichTextEditorRegistration>
   /**
    * The document form a component sits in, provided by the plugin's Admin. One context object for every
    * copy of this module, as React tells contexts apart by the object.
@@ -57,6 +59,7 @@ const getOrCreateStore = (): AdminExtensionStore => {
   store.optionsHooks ??= new Map()
   store.components ??= new Map()
   store.lazyComponents ??= new Map()
+  store.richTextEditors ??= new Map()
   store.documentContext ??= createContext<DocumentSource | null>(null)
   store.blockPlaceContext ??= createContext<BlockPlaceLevel[] | undefined>(
     undefined
@@ -197,6 +200,38 @@ export const findFieldComponentLoader = (
   name: string
 ): FieldComponentLoader | undefined =>
   getOrCreateStore().lazyComponents.get(name)
+
+/**
+ * Registers the Admin's part of a rich text editor, under the name the editor has in the config. A second
+ * registration of a name replaces the first. An editor's package calls it from the file the Admin runs at boot,
+ * the plugin's `src/admin/cell-renderers.tsx`.
+ *
+ * @param name - The `name` of the editor the config gets.
+ * @param editor - The editor's format, and the loader of its input.
+ *
+ * @example
+ * defineRichTextEditor("my-editor", {
+ *   format: myFormat,
+ *   load: () => import("./editor"),
+ * })
+ */
+export const defineRichTextEditor = (
+  name: string,
+  editor: RichTextEditorRegistration
+): void => {
+  getOrCreateStore().richTextEditors.set(name, editor)
+}
+
+/**
+ * Finds the rich text editor registered under a name.
+ *
+ * @param name - The name a field gives in `editor`.
+ * @returns The editor, or `undefined` when no one registered the name.
+ */
+export const findRichTextEditor = (
+  name: string
+): RichTextEditorRegistration | undefined =>
+  getOrCreateStore().richTextEditors.get(name)
 
 /**
  * Finds the context that hands a component the document form it sits in.

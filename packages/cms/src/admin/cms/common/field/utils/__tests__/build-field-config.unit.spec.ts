@@ -3,7 +3,6 @@ import {
   defineOptionsHook,
 } from "../../../../../../admin-extensions/registry"
 import type { Field } from "../../../../../../lib/field/admin-shared/types/field"
-import type { ResolvedRichTextFeature } from "../../../../../../shared/rich-text/types/feature"
 import { buildFieldConfig } from "../build-field-config"
 import type { OptionsHook } from "../../../../../../admin-extensions/types/options-hook"
 import { FieldRequired } from "../../../../../../shared/field/constants/field-required"
@@ -262,20 +261,16 @@ describe("buildFieldConfig", () => {
     expect(buildFieldConfig(buildField({})).media).toBeUndefined()
   })
 
-  it("gives a richtext field its features, each with its options", () => {
-    const features: ResolvedRichTextFeature[] = [
-      { key: "bold", props: {} },
-      {
-        key: "link",
-        props: { linkPolicy: { protocols: ["https"], relative: false } },
-      },
-    ]
+  it("gives a richtext field its editor's name and settings", () => {
+    const field = buildField({
+      kind: FieldType.RICHTEXT,
+      editor: "test-editor",
+      editorSettings: { maxLength: 10 },
+    })
 
-    expect(
-      buildFieldConfig(buildField({ kind: FieldType.RICHTEXT, features }))
-    ).toMatchObject({
+    expect(buildFieldConfig(field)).toMatchObject({
       type: FieldType.RICHTEXT,
-      settings: { features },
+      settings: { editor: "test-editor", editorSettings: { maxLength: 10 } },
     })
   })
 

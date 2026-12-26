@@ -16,8 +16,8 @@ type ReadShapeBlock = ShapeBlock & {
 
 /**
  * Where a collection's documents have what a read turns: the collection's media and `richtext` fields, and
- * the shape of its documents with the fields of each block type. It is plain data, as one step passes it to
- * another.
+ * the shape of its documents with the fields of each block type. A `richtext` field has the functions of its editor, so the
+ * placement stays in the step that builds it.
  */
 export type ReadPlacement = DocumentShape<ReadShapeBlock> & {
   /** The collection's media fields. */

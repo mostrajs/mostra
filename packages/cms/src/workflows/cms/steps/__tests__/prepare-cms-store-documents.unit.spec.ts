@@ -1,15 +1,15 @@
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
-import { buildReadPlacement } from "../../../../lib/document/read-document/build-read-placement"
-import { prepareRegistry } from "../../../../lib/registry/definition/prepare-registry"
 import { CMS_MODULE } from "../../../../modules/cms"
 import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import {
   type PrepareCmsStoreDocumentsInput,
   prepareCmsStoreDocumentsStep,
 } from "../prepare-cms-store-documents"
-import type { DocumentRead } from "../../../../lib/document/types/document-read"
+import type { MediaRecords } from "../../../../lib/document"
 import type { StoreDocument } from "../../types/store-document"
+import { buildMediaFile } from "../../../../lib/__tests__/utils/build-media-file"
+import { buildRichText } from "../../../../lib/__tests__/utils/build-rich-text"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -20,11 +20,10 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
   }
 })
 
-const registry = prepareRegistry(buildTestConfig())
-
-const media: DocumentRead = {
-  placement: buildReadPlacement(registry, registry.collections.post),
-  records: { id: [], url: [] },
+/** The records of a read that found the cover alone. */
+const mediaRecords: MediaRecords = {
+  id: [buildMediaFile("cover.jpg")],
+  url: [],
 }
 
 /**
@@ -61,7 +60,7 @@ const runStep = async (
 
   return (
     await invoke(
-      { collection: "post", documents, media_read: media, ...input },
+      { collection: "post", documents, media_read: mediaRecords, ...input },
       { container }
     )
   ).output
@@ -98,6 +97,36 @@ describe("prepareCmsStoreDocumentsStep", () => {
     )
 
     expect(documents).toEqual([{ id: "tpost_1", slug: "soup" }])
+  })
+
+  it("puts the media records and the rich text documents in place, of the blocks too", async () => {
+    const [document] = await runStep(
+      [
+        {
+          id: "tpost_1",
+          cover: "cover.jpg",
+          body: JSON.stringify(buildRichText("Warm")),
+          sections: [
+            {
+              id: "timgtx_1",
+              mostra_block_type: "image_text",
+              body: "Hot\nPan",
+            },
+          ],
+        },
+      ],
+      undefined,
+      {
+        route: "retrieve",
+        fields: ["cover", "body", "sections.image_text.body"],
+      }
+    )
+
+    expect(document).toMatchObject({
+      cover: buildMediaFile("cover.jpg"),
+      body: buildRichText("Warm"),
+      sections: [{ id: "timgtx_1", body: buildRichText("Hot\nPan") }],
+    })
   })
 
   it("logs once per document the blocks it left out, naming them", async () => {

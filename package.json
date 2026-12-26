@@ -7,7 +7,6 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "yarn build:admin-ui && yarn workspaces foreach --all --no-private --parallel --interlaced --jobs unlimited run dev",
     "lint": "yarn workspaces foreach --all --no-private --topological-dev run lint",
     "typecheck": "yarn workspaces foreach --all --no-private --topological-dev run typecheck",
     "typecheck:admin": "yarn workspaces foreach --all --no-private --topological-dev run typecheck:admin",
@@ -15,6 +14,7 @@
     "test:unit": "yarn workspaces foreach --all --no-private --topological-dev run test:unit && node --test \"tools/**/*.test.mjs\"",
     "build": "yarn workspaces foreach --all --no-private --topological-dev run build",
     "build:admin-ui": "yarn workspace @mostrajs/admin-ui run build",
+    "build:types": "yarn build:admin-ui && yarn workspaces foreach --all --no-private --topological-dev run build:types",
     "pack:check": "yarn workspaces foreach --all --no-private --topological-dev run pack:check",
     "test:db:up": "docker compose -f docker-compose.test.yml up -d",
     "test:db:down": "docker compose -f docker-compose.test.yml down -v",
@@ -24,7 +24,8 @@
   },
   "devDependencies": {
     "@changesets/changelog-github": "^1.0.1",
-    "@changesets/cli": "^3.0.3"
+    "@changesets/cli": "^3.0.3",
+    "@mostrajs/rich-text-lexical": "workspace:^"
   },
   "engines": {
     "node": ">=22.22.0"

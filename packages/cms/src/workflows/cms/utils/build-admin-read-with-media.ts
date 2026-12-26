@@ -27,12 +27,11 @@ const omitBlockPlaces = (
 /**
  * Builds what the Admin reads, once the media are read: the row without each block's `mostra_rank` and
  * `mostra_area_id`, at any depth, and, in the row and in the latest version's snapshot, which the form edits,
- * the media records in place of their values and each `richtext` value as its document. The media read
- * carries where the document holds its blocks and those fields, which the read before it did not know.
+ * the media records in place of their values and each `richtext` value as its document.
  *
  * @param read - The document's row and latest version.
- * @param mediaRead - Where the documents hold media, rich text and blocks, and the records
- * `list-cms-document-media` found.
+ * @param mediaRead - Where the documents hold media, rich text and blocks, from the registry, and the media
+ * records found.
  * @returns The read the Admin is answered.
  */
 export const buildAdminReadWithMedia = (

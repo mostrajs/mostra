@@ -1,6 +1,4 @@
 import type { z as zod } from "@medusajs/framework/zod"
-import { DEFAULT_FEATURES } from "../../../../shared/rich-text/features/constants/default-features"
-import { validateDocument } from "../../../../shared/rich-text/validate/validate-document"
 import { buildTextSchema } from "../../../../shared/sanitize/build-text-schema"
 import { DEFAULT_LINK_POLICY } from "../../../../shared/sanitize/constants/link-policy"
 import { validateUrl } from "../../../../shared/sanitize/validate-url"
@@ -74,12 +72,11 @@ export const buildValueSchema = (
       return buildRelationshipSchema(z, field)
     case FieldType.RICHTEXT:
       return z.unknown().superRefine((document, context) => {
-        const [error] = validateDocument(document, {
-          features: field.features ?? DEFAULT_FEATURES,
-        })
+        // Without the editor the Admin takes any value, and the server checks it.
+        const message = field.format?.findError(document, field.editorSettings)
 
-        if (error) {
-          context.addIssue({ code: "custom", message: error.message })
+        if (message) {
+          context.addIssue({ code: "custom", message })
         }
       })
   }

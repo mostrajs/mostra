@@ -18,7 +18,7 @@ You don't host a separate CMS, and you don't copy product data between two syste
 - Blocks in areas, ordered and nested, for page builders and repeated content
 - Fields: text, number, boolean, date, select, combobox, text list, slug, URL, rich text, media, and relationships between collections
 - Pickers of the store's products and product categories, built into the plugin, with no Admin code of your own
-- Rich text edited with [Lexical](https://lexical.dev), with the formatting each field allows, and rendered in your storefront with React or as HTML
+- Rich text through an editor package, such as [`@mostrajs/rich-text-lexical`](https://www.npmjs.com/package/@mostrajs/rich-text-lexical), with the formatting each field allows, and rendered in your storefront with React or as HTML
 - Media through Medusa's File Module, or a media provider of your own
 - Server-side validation with Zod schemas, mirrored in the Admin, and your own rules at every write
 - Admin extensions: your own field components, options loaded by a hook, and widgets in the plugin's pages
@@ -38,6 +38,16 @@ npm install @mostrajs/cms
 # or
 yarn add @mostrajs/cms
 ```
+
+The `richtext` fields need an editor, which is a package of its own. Skip it when your content has no rich text:
+
+```bash
+npm install @mostrajs/rich-text-lexical
+# or
+yarn add @mostrajs/rich-text-lexical
+```
+
+The [README of the editor](https://github.com/mostrajs/mostra/tree/develop/packages/rich-text-lexical#readme) shows how to register it.
 
 ## Basic setup
 
@@ -101,12 +111,10 @@ For the people who edit content in the Admin, the [User guide](./docs/user-guide
 
 ## Exports
 
-- **`@mostrajs/cms`** - `defineConfig`, `translationKey`, `validateConfig`, `MostraService` for your module's service, the config types, the media providers (`FileMediaProvider`, `AbstractMediaProvider`), the rich text features, and the document events
+- **`@mostrajs/cms`** - `defineConfig`, `translationKey`, `validateConfig`, `MostraService` for your module's service, the config types, the media providers (`FileMediaProvider`, `AbstractMediaProvider`), the types of a rich text editor, and the document events
 - **`@mostrajs/cms/workflows`** - the plugin's workflows and steps, for your own routes and subscribers
-- **`@mostrajs/cms/admin-extensions`** - `defineFieldComponent`, `defineOptionsHook`, `useDocumentValue`, and `useBlockPlace`, with their types, for your Admin
+- **`@mostrajs/cms/admin-extensions`** - `defineFieldComponent`, `defineOptionsHook`, `defineRichTextEditor`, `useDocumentValue`, and `useBlockPlace`, with their types, for your Admin
 - **`@mostrajs/cms/shared`** - code that runs on the server and in a browser, such as `sanitizeUrl`, `escapeHtml`, and `normalizeSlug`
-- **`@mostrajs/cms/shared/rich-text`** - the rich text helpers, such as `formatHtml`, `parseDocument`, and `validateDocument`, which run on the server and in a browser
-- **`@mostrajs/cms/shared/rich-text/renderers/react`** - `RichText`, which renders a rich text field in React, and its types
 
 ## License
 

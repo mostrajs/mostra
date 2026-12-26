@@ -170,14 +170,14 @@ const prepareStoredTranslationValues = (
  *
  * @param field - The field.
  * @param value - The value.
- * @returns A `richtext` value as its document's JSON, or `null` without text; any other value as it was.
+ * @returns A `richtext` value as its document's JSON, or `null` for an empty one; any other value as it was.
  */
 const formatStoredValue = (field: RegistryField, value: unknown): unknown =>
-  isRichTextField(field) ? formatStoredRichText(value) : value
+  isRichTextField(field) ? formatStoredRichText(field, value) : value
 
 /**
  * Keeps the values of a translation that are not empty, as the store answers the base value for an empty
- * one. A `richtext` value is already its document's JSON, or `null` without text.
+ * one. A `richtext` value is already its document's JSON, or `null` for an empty one.
  *
  * @param translations - The translation's values.
  * @returns The values that are not empty.

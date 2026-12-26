@@ -9,9 +9,9 @@ import { getCmsDocumentStep } from "../steps/get-cms-document"
 import { getCmsCollectionStep } from "../steps/get-cms-collection"
 import { findCmsLatestVersionStep } from "../steps/find-cms-latest-version"
 import { listCmsDocumentMediaStep } from "../steps/list-cms-document-media"
+import { prepareCmsAdminDocumentStep } from "../steps/prepare-cms-admin-document"
 import { buildAdminDocumentRead } from "../utils/build-admin-document-read"
 import { listAdminReadDocuments } from "../utils/list-admin-read-documents"
-import { buildAdminReadWithMedia } from "../utils/build-admin-read-with-media"
 
 export type GetCmsDocumentWorkflowInput = {
   /** The collection's slug. */
@@ -33,8 +33,8 @@ export type GetCmsDocumentWorkflowInput = {
  *      step 1
  *   3. when("get-cms-read-version"), with drafts: findCmsLatestVersionStep - reads its latest version with
  *      the snapshot, if it has one
- *   4. listCmsDocumentMediaStep - reads the media records the row and the snapshot name, which the read
- *      holds in place of their values
+ *   4. listCmsDocumentMediaStep - reads the media records the row and the snapshot name
+ *   5. prepareCmsAdminDocumentStep - puts the records and the rich text documents in place of their values
  *
  * The workflow only reads, so it has nothing to compensate.
  */
@@ -69,10 +69,11 @@ export const getCmsDocumentWorkflow = createWorkflow(
         listAdminReadDocuments(read)
       ),
     }).config({ name: "list-cms-read-media" })
-    const adminDocumentRead = transform(
-      { read, readMedia },
-      ({ read, readMedia }) => buildAdminReadWithMedia(read, readMedia)
-    )
+    const adminDocumentRead = prepareCmsAdminDocumentStep({
+      collection: input.collection,
+      read,
+      media_read: readMedia,
+    })
 
     return new WorkflowResponse(adminDocumentRead)
   }

@@ -38,7 +38,7 @@ type FieldsConfig = Pick<
  * @param cmsColumns - The columns the plugin owns on this model.
  * @param path - Where the config sits, for error messages.
  * @param fieldDefaults - What the config gives every field: the `linkPolicy` a `url` field falls back to, and
- * the features a `richtext` field takes when it sets none.
+ * the editor a `richtext` field takes when it sets none.
  * @param translationNs - The config's `admin.translationNs`, which a field's texts' `t` takes.
  * @returns The fields, per field the slug function of its config, and the schemas of each field and of
  * the model.

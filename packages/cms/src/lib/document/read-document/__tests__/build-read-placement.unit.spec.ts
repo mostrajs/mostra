@@ -1,6 +1,7 @@
 import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { buildReadPlacement } from "../build-read-placement"
+import { TEST_FORMAT } from "../../../__tests__/utils/build-test-editor"
 
 const registry = prepareRegistry(buildTestConfig())
 
@@ -43,9 +44,11 @@ describe("buildReadPlacement", () => {
     ])
   })
 
-  it("holds no functions, as it travels between steps", () => {
+  it("keeps the format of each rich text field's editor, which reads the field", () => {
     const placement = buildReadPlacement(registry, registry.collections.post)
+    const imageText = placement.blocks.find(({ slug }) => slug === "image_text")
 
-    expect(JSON.parse(JSON.stringify(placement))).toEqual(placement)
+    expect(placement.richTextFields[0].format).toBe(TEST_FORMAT)
+    expect(imageText?.richTextFields[0].format).toBe(TEST_FORMAT)
   })
 })

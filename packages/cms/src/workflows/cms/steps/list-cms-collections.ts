@@ -19,6 +19,7 @@ import type CmsModuleService from "../../../modules/cms/service"
 import type { ClientText } from "../../../lib/config"
 import type { Registry } from "../../../lib/registry"
 import type { CollectionWithCount } from "../types/collection"
+import { omitFieldFormats } from "../utils/omit-field-formats"
 import { prepareTranslatableFields } from "../utils/prepare-translatable-fields"
 
 export type ListCmsCollectionsInput = {
@@ -51,7 +52,8 @@ const buildClientBlock = (
     fields,
     translatableFields
   )
-  const clientFields = drafts ? markedFields : prepareLiveFields(markedFields)
+  const requiredFields = drafts ? markedFields : prepareLiveFields(markedFields)
+  const clientFields = omitFieldFormats(requiredFields)
 
   return {
     slug,
@@ -97,6 +99,7 @@ const buildClientCollection = (
     fields,
     translatableFields
   )
+  const clientFields = omitFieldFormats(markedFields)
   const clientBlocks = listReachableBlocks(areas, blocks).map((block) =>
     buildClientBlock(block, drafts, translatableFields)
   )
@@ -111,7 +114,7 @@ const buildClientCollection = (
     admin,
     columns,
     uniqueColumns,
-    fields: markedFields,
+    fields: clientFields,
     areas,
     validationScopes,
     blocks: clientBlocks,

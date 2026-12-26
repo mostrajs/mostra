@@ -13,5 +13,5 @@ type TextValueProps = FieldValueViewProps
 export const TextValue = ({ field, value }: TextValueProps) => {
   const formatters = useFieldValueFormatters()
 
-  return <>{formatFieldValue(value, field.kind, formatters)}</>
+  return <>{formatFieldValue(value, field, formatters)}</>
 }

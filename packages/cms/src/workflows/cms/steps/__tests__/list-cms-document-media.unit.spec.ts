@@ -6,7 +6,7 @@ import {
   type ListCmsDocumentMediaInput,
   listCmsDocumentMediaStep,
 } from "../list-cms-document-media"
-import type { DocumentRead } from "../../../../lib/document/types/document-read"
+import type { MediaRecords } from "../../../../lib/document"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -43,7 +43,7 @@ const runStep = async (documents: ListCmsDocumentMediaInput["documents"]) => {
   const invoke = listCmsDocumentMediaStep as unknown as (
     input: ListCmsDocumentMediaInput,
     context: { container: typeof container }
-  ) => Promise<{ output: DocumentRead }>
+  ) => Promise<{ output: MediaRecords }>
 
   const { output } = await invoke(
     { collection: "post", documents },
@@ -70,16 +70,12 @@ describe("listCmsDocumentMediaStep", () => {
       "a.png",
       "image-text.jpg",
     ])
-    expect(output.records.id.map(({ id }) => id)).toEqual([
+    expect(output.id.map(({ id }) => id)).toEqual([
       "cover.jpg",
       "a.png",
       "image-text.jpg",
     ])
-    expect(output.records.url).toEqual([])
-    expect(output.placement.mediaFields.map(({ name }) => name)).toEqual([
-      "cover",
-      "gallery",
-    ])
+    expect(output.url).toEqual([])
   })
 
   it("reads the record of a media field in a block inside a card grid's items", async () => {
@@ -99,10 +95,10 @@ describe("listCmsDocumentMediaStep", () => {
       },
     ])
 
-    expect(output.records.id.map(({ id }) => id)).toEqual(["deep.jpg"])
+    expect(output.id.map(({ id }) => id)).toEqual(["deep.jpg"])
   })
 
-  it("reads the records of the related documents' media fields, and hands on where they hold media", async () => {
+  it("reads the records of the related documents' media fields", async () => {
     const { output } = await runStep([
       {
         related_post: { id: "tpost_2", cover: "related.jpg" },
@@ -111,15 +107,7 @@ describe("listCmsDocumentMediaStep", () => {
       { related_post: null, related_by: [] },
     ])
 
-    expect(output.records.id.map(({ id }) => id)).toEqual([
-      "related.jpg",
-      "by.png",
-    ])
-    expect(
-      output.relationPlacements?.related_post.mediaFields.map(
-        ({ name }) => name
-      )
-    ).toEqual(["cover", "gallery"])
+    expect(output.id.map(({ id }) => id)).toEqual(["related.jpg", "by.png"])
   })
 
   it("makes no call for documents without media values", async () => {
@@ -128,6 +116,6 @@ describe("listCmsDocumentMediaStep", () => {
     ])
 
     expect(retrieveFile).not.toHaveBeenCalled()
-    expect(output.records).toEqual({ id: [], url: [] })
+    expect(output).toEqual({ id: [], url: [] })
   })
 })
