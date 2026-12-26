@@ -24,3 +24,7 @@
 "package: cms":
   - changed-files:
       - any-glob-to-any-file: ["packages/cms/**"]
+
+"package: rich-text-lexical":
+  - changed-files:
+      - any-glob-to-any-file: ["packages/rich-text-lexical/**"]

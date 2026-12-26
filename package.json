@@ -14,6 +14,7 @@
     "test:unit": "yarn workspaces foreach --all --no-private --topological-dev run test:unit && node --test \"tools/**/*.test.mjs\"",
     "build": "yarn workspaces foreach --all --no-private --topological-dev run build",
     "build:admin-ui": "yarn workspace @mostrajs/admin-ui run build",
+    "build:types": "yarn build:admin-ui && yarn workspaces foreach --all --no-private --topological-dev run build:types",
     "pack:check": "yarn workspaces foreach --all --no-private --topological-dev run pack:check",
     "test:db:up": "docker compose -f docker-compose.test.yml up -d",
     "test:db:down": "docker compose -f docker-compose.test.yml down -v",

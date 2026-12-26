@@ -45,6 +45,7 @@
   },
   "scripts": {
     "build": "medusa plugin:build",
+    "build:types": "tsc -p tsconfig.json --emitDeclarationOnly",
     "dev": "medusa plugin:develop",
     "lint": "medusa lint",
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
