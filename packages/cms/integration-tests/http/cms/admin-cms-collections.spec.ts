@@ -308,7 +308,7 @@ medusaIntegrationTestRunner({
         })
       })
 
-      it("returns a rich text field's resolved built-in features, its links in the link feature", async () => {
+      it("returns a rich text field's editor and its resolved settings, without the editor's functions", async () => {
         const headers = await createAdminHeaders(getContainer())
         const response = await api.get("/admin/cms/collections", headers)
         const post = response.data.collections.find(
@@ -318,7 +318,8 @@ medusaIntegrationTestRunner({
           .find(({ slug }: { slug: string }) => slug === "image_text")
           .fields.find(({ name }: { name: string }) => name === "body")
 
-        expect(body.features).toEqual([
+        expect(body.editor).toBe("lexical")
+        expect(body.editorSettings.features).toEqual([
           { key: "bold", props: {} },
           { key: "italic", props: {} },
           { key: "underline", props: {} },
@@ -346,8 +347,8 @@ medusaIntegrationTestRunner({
           { key: "fullScreen", props: {} },
           { key: "dragHandle", props: {} },
         ])
-        expect(body).not.toHaveProperty("headings")
-        expect(body).not.toHaveProperty("linkPolicy")
+        expect(body).not.toHaveProperty("format")
+        expect(body).not.toHaveProperty("features")
       })
 
       it("refuses a request without an admin session", async () => {

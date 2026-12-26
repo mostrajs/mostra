@@ -9,6 +9,7 @@ import {
 import type { Config } from "../../../../lib/config/types/config"
 import type { PrepareCmsVersionSnapshotOutput } from "../../types/version-snapshot"
 import { FieldType } from "../../../../lib/config/admin-shared/constants/field-type"
+import { buildRichText } from "../../../../lib/__tests__/utils/build-rich-text"
 
 jest.mock("@medusajs/framework/workflows-sdk", () => {
   const actual = jest.requireActual("@medusajs/framework/workflows-sdk")
@@ -17,19 +18,6 @@ jest.mock("@medusajs/framework/workflows-sdk", () => {
     ...actual,
     createStep: (_nameOrConfig: unknown, invoke: unknown) => invoke,
   }
-})
-
-/**
- * Builds a rich text document of one paragraph, as the body of an image with text holds it.
- *
- * @param text - The paragraph's text.
- * @returns The document.
- */
-const buildRichText = (text: string) => ({
-  root: {
-    type: "root",
-    children: [{ type: "paragraph", children: [{ type: "text", text }] }],
-  },
 })
 
 const HOT = buildRichText("Hot")
@@ -346,17 +334,8 @@ describe("prepareCmsVersionSnapshotStep, on rich text", () => {
     type: FieldType.RICHTEXT,
     label: "Body",
   }
-  const document = {
-    root: {
-      type: "root",
-      children: [
-        { type: "paragraph", children: [{ type: "text", text: "Hot" }] },
-      ],
-    },
-  }
-  const empty = {
-    root: { type: "root", children: [{ type: "paragraph", children: [] }] },
-  }
+  const document = buildRichText("Hot")
+  const empty = buildRichText("")
 
   it("stores a rich text as its document, a row's JSON parsed and an empty one as null", async () => {
     const { snapshot } = await runStep(
@@ -432,22 +411,8 @@ describe("prepareCmsVersionSnapshotStep, on rich text", () => {
 
 describe("prepareCmsVersionSnapshotStep, on the order of keys", () => {
   it("counts no change when a previous snapshot holds a document's keys in another order, as jsonb gives them", async () => {
-    const document = {
-      root: {
-        type: "root",
-        children: [
-          { type: "paragraph", children: [{ type: "text", text: "a" }] },
-        ],
-      },
-    }
-    const reordered = {
-      root: {
-        children: [
-          { children: [{ text: "a", type: "text" }], type: "paragraph" },
-        ],
-        type: "root",
-      },
-    }
+    const document = buildRichText("a")
+    const reordered = { lines: ["a"], type: "lines" }
 
     const { changed_fields } = await runStep({
       document: {

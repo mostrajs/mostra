@@ -18,6 +18,8 @@ import {
   TestSiteSettings,
   TestText,
 } from "./models"
+import { buildTestEditor } from "../../../src/lib/__tests__/utils/build-test-editor"
+import type { RichTextEditor } from "../../../src/lib/config/admin-shared/types/rich-text-editor"
 import type { Route } from "../../../src/lib/config/admin-shared/types/route"
 import type { Config } from "../../../src/lib/config/types/config"
 import { ColumnPosition, MediaReference } from "../../../src/lib"
@@ -80,10 +82,15 @@ const placeRoute = (route: Route): Route => {
  * Builds a valid config over the test models, for the unit tests and the test app alike. Its first
  * collections and blocks keep the order the tests read them by index in.
  *
+ * @param editor - The editor of the `richtext` fields. The unit tests leave it out and take the test editor, and
+ * the test app gives the editor of a package.
  * @returns A config a test can break.
  */
-export const buildTestConfig = (): Config => ({
+export const buildTestConfig = (
+  editor: RichTextEditor = buildTestEditor()
+): Config => ({
   module: TEST_CONTENT_MODULE,
+  editor,
   // The post, its tags and three blocks have translatable columns, which need a base language.
   localization: { defaultLocale: "en-US" },
   admin: {

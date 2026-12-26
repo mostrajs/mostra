@@ -1,5 +1,9 @@
 import { TEST_CONTENT_MODULE } from "../../../../../integration-tests/modules/test-content"
 import { buildTestConfig } from "../../../../lib/__tests__/fixtures"
+import {
+  buildTestEditor,
+  TEST_EDITOR_NAME,
+} from "../../../../lib/__tests__/utils/build-test-editor"
 import { CMS_MODULE } from "../../../../modules/cms"
 import { buildTestCmsModule } from "./utils/build-test-cms-module"
 import { listCmsCollectionsStep } from "../list-cms-collections"
@@ -96,6 +100,24 @@ describe("listCmsCollectionsStep", () => {
       count: 3,
     })
     expect(post.fields.map(({ name }) => name)).toContain("title")
+  })
+
+  it("gives a richtext field its editor's name and settings without the format, in a block too", async () => {
+    const config = buildTestConfig()
+    config.editor = buildTestEditor({ maxLines: 3 })
+
+    const [post] = await runStep(createTestModuleService(0), config)
+    const imageText = post.blocks.find(({ slug }) => slug === "image_text")
+
+    for (const { fields } of [post, imageText!]) {
+      const body = fields.find(({ name }) => name === "body")
+
+      expect(body).toMatchObject({
+        editor: TEST_EDITOR_NAME,
+        editorSettings: { maxLines: 3 },
+      })
+      expect(body).not.toHaveProperty("format")
+    }
   })
 
   it("leaves the service key and the area link out of the projection", async () => {

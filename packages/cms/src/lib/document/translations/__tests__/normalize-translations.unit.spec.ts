@@ -2,15 +2,9 @@ import { buildTestConfig } from "../../../__tests__/fixtures"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { buildRowModels } from "../build-row-models"
 import { normalizeTranslations } from "../normalize-translations"
+import { buildRichText } from "../../../__tests__/utils/build-rich-text"
 
-const DOCUMENT = {
-  root: {
-    type: "root",
-    children: [
-      { type: "paragraph", children: [{ type: "text", text: "Hallo" }] },
-    ],
-  },
-}
+const DOCUMENT = buildRichText("Hallo")
 
 describe("normalizeTranslations", () => {
   const registry = prepareRegistry(buildTestConfig())

@@ -20,10 +20,10 @@ describe("listChangedDraftFields", () => {
 
   it("compares a document by its content, whatever the order of its keys", () => {
     const snapshot = {
-      timg_1: { body: { root: { type: "root", children: [] } } },
+      timg_1: { body: { type: "lines", lines: [] } },
     }
     const previous = {
-      timg_1: { body: { root: { children: [], type: "root" } } },
+      timg_1: { body: { lines: [], type: "lines" } },
     }
 
     expect(listChangedDraftFields(snapshot, previous)).toEqual([])

@@ -2,6 +2,7 @@ import { buildRichText } from "../../../__tests__/utils/build-rich-text"
 import type { AnyField, FieldKind } from "../../../field"
 import { normalizeFieldValue } from "../normalize-field-value"
 import { FieldType } from "../../../config/admin-shared/constants/field-type"
+import { TEST_FORMAT } from "../../../__tests__/utils/build-test-editor"
 
 /**
  * Builds a field of a kind.
@@ -17,6 +18,7 @@ const buildField = (kind: FieldKind): AnyField => ({
   translatable: false,
   nullable: true,
   multiline: false,
+  format: kind === FieldType.RICHTEXT ? TEST_FORMAT : undefined,
 })
 
 describe("normalizeFieldValue", () => {

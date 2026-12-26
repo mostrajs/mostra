@@ -5,6 +5,8 @@ import type { Registry } from "../../../registry"
 import { prepareRegistry } from "../../../registry/definition/prepare-registry"
 import { DocumentSchemaMode } from "../../admin-shared/constants/document-schema-mode"
 import { findTranslationErrors } from "../find-translation-errors"
+import { buildRichText } from "../../../__tests__/utils/build-rich-text"
+import { buildTestEditor } from "../../../__tests__/utils/build-test-editor"
 
 describe("findTranslationErrors", () => {
   const registry = prepareRegistry(buildTestConfig())
@@ -86,14 +88,7 @@ describe("findTranslationErrors", () => {
   })
 
   it("refuses a translation of a field whose original is empty, but lets it be cleared", () => {
-    const filled = {
-      root: {
-        type: "root",
-        children: [
-          { type: "paragraph", children: [{ type: "text", text: "Hallo" }] },
-        ],
-      },
-    }
+    const filled = buildRichText("Hallo")
 
     expect(findErrors({ timgtx_1: { body: filled } })).toEqual([
       {
@@ -118,29 +113,26 @@ describe("findTranslationErrors", () => {
     }
   )
 
-  it("refuses a rich text document with a node its field's features do not allow", () => {
-    const body = {
-      root: {
-        type: "root",
-        children: [
-          {
-            type: "youtube",
-            children: [{ type: "text", text: "Hallo" }],
-          },
-        ],
+  it("refuses a rich text document its field's editor refuses, with the editor's message", () => {
+    const config = buildTestConfig()
+    config.editor = buildTestEditor({ maxLines: 1 })
+
+    expect(
+      findErrors(
+        { timgtx_1: { body: buildRichText("Hallo\nWelt") } },
+        DocumentSchemaMode.SHAPE,
+        prepareRegistry(config)
+      )
+    ).toEqual([
+      {
+        path: "mostra_translations.timgtx_1.body",
+        message: "Use at most 1 lines",
       },
-    }
-
-    const [error] = findErrors({ timgtx_1: { body } })
-
-    expect(error.path).toBe("mostra_translations.timgtx_1.body")
-    expect(error.message).toBe(
-      'Remove the "youtube" element: this field does not allow it'
-    )
+    ])
   })
 
   it("lets a rich text document without text clear the field", () => {
-    const empty = { root: { type: "root", children: [] } }
+    const empty = buildRichText("")
 
     expect(findErrors({ timgtx_1: { body: empty } })).toEqual([])
   })

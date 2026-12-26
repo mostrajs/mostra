@@ -9,21 +9,9 @@ import type {
 import type { LayoutSectionConfig } from "../../../config/admin-shared/types/layout"
 import type { Registry } from "../../../registry/types/registry"
 import { FieldType } from "../../../config/admin-shared/constants/field-type"
+import { buildRichText } from "../../../__tests__/utils/build-rich-text"
 
 const registry = prepareRegistry(buildTestConfig())
-
-/**
- * Builds a rich text document of one paragraph, as an image with text's body holds it.
- *
- * @param text - The paragraph's text.
- * @returns The document.
- */
-const buildRichText = (text: string) => ({
-  root: {
-    type: "root",
-    children: [{ type: "paragraph", children: [{ type: "text", text }] }],
-  },
-})
 
 const HOT = buildRichText("Hot")
 const HOT_JSON = JSON.stringify(HOT)
@@ -883,17 +871,8 @@ describe("prepareDocumentWrite, on areas", () => {
 })
 
 describe("prepareDocumentWrite, on rich text", () => {
-  const document = {
-    root: {
-      type: "root",
-      children: [
-        { type: "paragraph", children: [{ type: "text", text: "Hot" }] },
-      ],
-    },
-  }
-  const empty = {
-    root: { type: "root", children: [{ type: "paragraph", children: [] }] },
-  }
+  const document = buildRichText("Hot")
+  const empty = buildRichText("")
 
   /**
    * Builds a registry whose post's cover and image with text's body are `richtext` fields.

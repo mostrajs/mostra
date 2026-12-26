@@ -307,10 +307,11 @@ The CMS does not compile between P1.1 and P1.5, as the code of the editor has mo
    - **Areas:** the unit tests of `packages/cms/`, `packages/cms/medusa-config.ts`, `packages/cms/integration-tests/`
    - **Changes:** the editor is a parameter of the shared test configs, as the unit tests and the test app both use them. Unit tests of the registry, `buildValueSchema`, `isFilled`, `formatFieldValue`, the reads, the translations, the new step, the registration in the Admin and the cases without a `format`.
    - **Verification:** `yarn test:unit`. The HTTP tests of documents and of the collections route, run by hand.
+   - **Verified:** 2026-12-25, by the unit tests of the three packages (277 suites in the CMS), both typechecks of the CMS and ESLint. The test editor stores a list of lines, and the unit tests of Lexical's features are in its package alone. The config of the test app loads with `lexicalEditor()`, and the registry builds from it. The HTTP tests ran on 2026-12-26 and pass: the collections route (16), the documents of the Admin (123) and of the Store (83), and their translations (23).
 5. **P1.5 - The CMS without Lexical, and the documents**
    - **Outcome:** the CMS has no Lexical, `src/admin/components/` is gone, and the PR is ready to merge.
    - **Areas:** `packages/cms/package.json`, `eslint.config.ts` and the Jest config of the CMS, `packages/cms/integration-tests/admin/app/build-vite-config.ts`, `.github/`, `.changeset/`, the `AGENTS.md` and `README.md` files, `CONTRIBUTING.md`, npm, the docs PR and the skills PR
-   - **Changes:** Vite prepares Lexical and `@mostrajs/cms/admin-extensions` at the start. CI runs `yarn build` before the gate in place of `yarn build:admin-ui`. `build:types` is a script of both plugins and of the root. The root `AGENTS.md` gets the exception for the peer. The changeset is called breaking and shows the config and the imports before and after. The maintainer publishes the placeholder `0.0.1` before the merge, as `SDLC.md`, "The first version", says.
+   - **Changes:** Vite prepares Lexical and `@mostrajs/cms/admin-extensions` at the start. CI runs `yarn build` before the gate in place of `yarn build:admin-ui`. `build:types` is a script of both plugins and of the root. The root has no `yarn dev` since 2026-12-26: it runs in the folder of each package that changes, as in Medusa's own repository. The root `AGENTS.md` gets the exception for the peer. The changeset is called breaking and shows the config and the imports before and after. The maintainer publishes the placeholder `0.0.1` before the merge, as `SDLC.md`, "The first version", says.
    - **Verification:** the gate, `yarn build`, `yarn pack:check`, `yarn lessons:check` and the whole `yarn test:admin`.
 6. **P1.6 - The check in a host and a storefront**
    - **Outcome:** the packages work linked and installed, and the plugin's `src/admin/cell-renderers.tsx` registers the editor before a form opens.
@@ -323,4 +324,5 @@ The CMS does not compile between P1.1 and P1.5, as the code of the editor has mo
 - `done` - Phase 1 / P1.1
 - `done` - Phase 1 / P1.2
 - `done` - Phase 1 / P1.3
-- `pending` - Phase 1 / P1.4: the tests of the CMS on a test editor, and its test app on `lexicalEditor()`
+- `done` - Phase 1 / P1.4
+- `pending` - Phase 1 / P1.5: the CMS without Lexical, and the documents

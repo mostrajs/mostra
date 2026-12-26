@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "../../../src/lib/config/admin-shared/types/collection"
+import type { RichTextEditor } from "../../../src/lib/config/admin-shared/types/rich-text-editor"
 import type { Config } from "../../../src/lib/config/types/config"
 import { buildTestConfig } from "../../modules/test-content/cms-config"
 import { buildPostWithTabs } from "./utils/build-post-with-tabs"
@@ -21,10 +22,11 @@ const CHANGES: Record<
  * Builds the config the browser tests of the Admin run on. It is the one of the unit and the HTTP tests, with
  * the forms those tests do not need.
  *
+ * @param editor - The editor of the `richtext` fields.
  * @returns The config.
  */
-export const buildAdminConfig = (): Config => {
-  const config = buildTestConfig()
+export const buildAdminConfig = (editor: RichTextEditor): Config => {
+  const config = buildTestConfig(editor)
 
   return {
     ...config,
