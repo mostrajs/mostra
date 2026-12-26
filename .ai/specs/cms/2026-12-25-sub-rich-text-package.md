@@ -263,10 +263,10 @@ The format loads with the Admin and has no Lexical. The editor and Lexical load 
 ## Acceptance Criteria
 
 - [ ] `packages/cms/` names no Lexical package in its `src/` or its `package.json`, the messages and examples included (user, 2026-12-26). Only its test app uses one.
-- [ ] The CMS's unit tests pass with a test editor whose format is not Lexical's.
-- [ ] `yarn test:admin` passes with `lexicalEditor()` in the test app, with no change to what a scenario expects.
+- [x] The CMS's unit tests pass with a test editor whose format is not Lexical's.
+- [x] `yarn test:admin` passes with `lexicalEditor()` in the test app, with no change to what a scenario expects.
 - [ ] A storefront built from the tarballs renders a document, with no Lexical in its bundle.
-- [ ] A document saved before the change saves and renders the same.
+- [x] A document saved before the change saves and renders the same.
 
 ## Phasing
 
@@ -319,6 +319,7 @@ The CMS does not compile between P1.1 and P1.5, as the code of the editor has mo
    - **Areas:** a pnpm host and its storefront
    - **Changes:** none in the repository, but a lesson that records the result of the registration. If it fails, this spec takes the fallback.
    - **Verification:** by the user, under `yarn dev` and with the tarballs. A CMS page opened by its address shows the editor. A document saved before the change opens and saves, a page without rich text loads no Lexical, a missing editor stops Medusa with the message, and the storefront renders the document.
+   - **Verified:** 2026-12-26, by the user, in a pnpm host with the output of `yarn build` published to yalc and installed by `pnpm install`. A page opened by its address and reloaded shows the editor, so the registration needs no fallback. A document saved before the change opens and saves, the Markdown view works, and the storefront renders the text. The host's typecheck and unit tests pass with the new imports. Not checked: `yarn dev` in the host, the tarballs, the network requests of a page without rich text, and Medusa's start without an editor.
 
 ## Short Tracker
 
@@ -327,4 +328,4 @@ The CMS does not compile between P1.1 and P1.5, as the code of the editor has mo
 - `done` - Phase 1 / P1.3
 - `done` - Phase 1 / P1.4
 - `in progress` - Phase 1 / P1.5: the code and the documents of this PR are done. Left: the docs PR from `docs/feat-rich-text-lexical`, the skills PR, and the placeholder `0.0.1` on npm
-- `pending` - Phase 1 / P1.6: the user's check in a host and a storefront, before the PR opens
+- `in progress` - Phase 1 / P1.6: the editor and the storefront work in a linked host. Left: `yarn dev` in the host, the tarballs, a page without rich text, and the start without an editor
