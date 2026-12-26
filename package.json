@@ -7,7 +7,6 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "yarn build:admin-ui && yarn workspaces foreach --all --no-private --parallel --interlaced --jobs unlimited run dev",
     "lint": "yarn workspaces foreach --all --no-private --topological-dev run lint",
     "typecheck": "yarn workspaces foreach --all --no-private --topological-dev run typecheck",
     "typecheck:admin": "yarn workspaces foreach --all --no-private --topological-dev run typecheck:admin",

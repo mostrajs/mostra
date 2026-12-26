@@ -1,7 +1,7 @@
 # Contributing
 
 The packages live in `packages/`, one folder each, in one Yarn workspace. Run `yarn install`, the
-validation gate, `yarn dev` and `yarn changeset` at the root, and a package's own scripts, such as its
+validation gate and `yarn changeset` at the root, and a package's own scripts, such as `yarn dev` and its
 integration tests, in its folder.
 
 - [SDLC.md](SDLC.md) - how a change goes from an idea to a release: specs, branches, changesets, the
@@ -57,7 +57,7 @@ npx medusa plugin:add @mostrajs/admin-ui @mostrajs/cms
 
 Add both packages. Without the toolkit, Medusa stops with `Cannot find module '@mostrajs/admin-ui/shared'`.
 
-Then start both packages at the root of this repository:
+Then start the plugin in `packages/cms/`:
 
 ```bash
 yarn dev                         # recompiles on every change, and pushes the plugin
@@ -95,7 +95,11 @@ Then start the project with `medusa develop`.
 
 ### `yarn dev`
 
-At the root, `yarn dev` builds the form toolkit once. Then it runs the `dev` script of every package at the same time, and each line of the output starts with the name of its package. Stop them all with `Ctrl+C`. To run one package alone, run `yarn dev` in its folder.
+Run `yarn dev` in the folder of each package you change, each in a terminal of its own. The root has no `yarn dev`.
+
+The packages read each other's built files, so a package needs the build of those it depends on. `@mostrajs/admin-ui` comes first, then `@mostrajs/cms`, then `@mostrajs/rich-text-lexical`. After a fresh clone or a change of branch, run `yarn build` once at the root, which builds them in this order.
+
+When you change several packages, start `yarn dev` in the same order. Start the next package when the one before it shows `watching for file changes`. In `packages/admin-ui/`, that line is `Watching for file changes.` A plugin clears its build when `yarn dev` starts, so a package started too early reports `Cannot find module`. Its JavaScript is still written, and a restart removes the errors.
 
 In `packages/cms/`, `yarn dev` runs `medusa plugin:develop`. On every change, it compiles the backend into `.medusa/server` and pushes the result to the linked project, which restarts on its own. The plugin's Admin is not bundled. The project serves the Admin straight from `src/admin` in the plugin, so you see an Admin change when you reload the page.
 
@@ -111,7 +115,7 @@ To try a build in a pnpm project, run `yarn build` at the root and `yarn pack` i
 
 ### Changing the form toolkit
 
-The fields, the layouts and the media inputs of the plugin's forms are in `packages/admin-ui/`. The plugin and the project read its build in `dist/`, not its source. `yarn dev` at the root rebuilds `dist/` on every change.
+The fields, the layouts and the media inputs of the plugin's forms are in `packages/admin-ui/`. The plugin and the project read its build in `dist/`, not its source. `yarn dev` in `packages/admin-ui/` rebuilds `dist/` on every change.
 
 - The project's Admin takes the toolkit from this repository, so you see a change when you reload the page.
 - The project's server takes `@mostrajs/admin-ui/shared` from its own copy. After you change `src/shared/`, run `npx yalc publish --push --no-scripts` in `packages/admin-ui/` and restart the project.
