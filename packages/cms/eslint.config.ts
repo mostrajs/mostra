@@ -1,45 +1,7 @@
 import { defineConfig } from "eslint/config"
 import medusa from "@medusajs/eslint-plugin"
 
-const RICH_TEXT_FIELD =
-  "src/admin/components/manager-form-fields/fields/richtext-field"
-// The editor's folder, with the parts it is built from, which only the editor imports.
-const RICH_TEXT_FIELD_FILES = `${RICH_TEXT_FIELD}/**/*.{ts,tsx}`
-const RICH_TEXT_EDITOR = [`${RICH_TEXT_FIELD}/richtext-editor/**/*.{ts,tsx}`]
-
-const EDITOR_PARTS_MESSAGE =
-  "The editor's parts load with richtext-editor.tsx alone; import RichTextField."
-
-// Lexical loads in its own chunk when a rich text field first shows; one static import elsewhere would
-// pull it into every Admin page.
-const LEXICAL_BOUNDARY = [
-  {
-    regex: "^(lexical|@lexical/.*)$",
-    message:
-      "Lexical is imported by richtext-editor.tsx alone, which RichTextField loads lazily.",
-  },
-  {
-    regex: "/richtext-editor$",
-    message: "Import RichTextField, which loads the editor lazily.",
-  },
-  {
-    regex: "/richtext-field/richtext-editor/",
-    message: EDITOR_PARTS_MESSAGE,
-  },
-]
-
-// Inside the rich text field, the editor and its parts are `./richtext-editor/`, which RichTextField
-// loads lazily.
-const LOCAL_EDITOR_BOUNDARY = {
-  regex: "^\\./richtext-editor/",
-  message: EDITOR_PARTS_MESSAGE,
-}
-
 const SHARED_FILES = "src/shared/**/*.ts"
-
-// The rich text renderers for a framework, each an entry of its own that builds on the rest of
-// src/shared/: src/shared/rich-text/renderers/<framework>/.
-const RENDERER_FILES = "src/shared/rich-text/renderers/**/*.{ts,tsx}"
 
 // The plugin's folders that code a storefront imports never reaches: all but src/shared/. src/types/
 // holds only ambient declarations, and a domain's own types/ folder shares its name, so it is not listed.
@@ -68,28 +30,7 @@ const SHARED_BOUNDARY = [
   {
     regex: "^react(-dom)?(/.*)?$",
     message:
-      "src/shared/ runs in a storefront of any framework: it imports no React. The React renderer is src/shared/rich-text/renderers/react/.",
-  },
-  ADMIN_UI_BOUNDARY,
-  {
-    regex: "(^|/)renderers/",
-    message:
-      "src/shared/ imports no renderer for a framework: each is an entry of its own that builds on src/shared/.",
-  },
-]
-
-// A rich text renderer for a framework loads in a storefront: it builds on the rest of src/shared/ and its
-// framework alone.
-const RENDERER_BOUNDARY = [
-  {
-    regex: "^@medusajs/",
-    message:
-      "A rich text renderer loads in a storefront: it imports nothing of Medusa, only src/shared/ and its framework.",
-  },
-  {
-    regex: `^(\\.\\./)+(${SERVER_FOLDERS})/`,
-    message:
-      "A rich text renderer builds on src/shared/ alone of the plugin's folders.",
+      "src/shared/ runs in a storefront of any framework: it imports no React.",
   },
   ADMIN_UI_BOUNDARY,
 ]
@@ -271,7 +212,7 @@ const formatDepthGlob = (folder: string, levels: number) =>
 const DOMAIN_CONFIGS = listLibDepths(1).map((depth) => ({
   files: [formatDepthGlob("src/lib/*", depth - 1)],
   ignores: ["src/lib/*/admin-shared/**", ...TEST_FILES],
-  rules: restrictImports([...LEXICAL_BOUNDARY, ...buildDomainBoundary(depth)]),
+  rules: restrictImports(buildDomainBoundary(depth)),
 }))
 
 // The files of each admin-shared/ at each depth.
@@ -280,54 +221,24 @@ const ADMIN_SHARED_CONFIGS = listLibDepths(2).map((depth) => ({
   ignores: TEST_FILES,
   rules: {
     ...MEDUSA_RUNTIME_BOUNDARY,
-    ...restrictImports([
-      ...LEXICAL_BOUNDARY,
-      ...buildAdminSharedBoundary(depth),
-    ]),
+    ...restrictImports(buildAdminSharedBoundary(depth)),
   },
 }))
 
 export default defineConfig([
   ...medusa.configs.recommended,
   {
-    files: RICH_TEXT_EDITOR,
-    rules: restrictImports([ADMIN_LIB_BOUNDARY]),
-  },
-  {
-    files: [`${RICH_TEXT_FIELD}/*.{ts,tsx}`],
-    rules: restrictImports([
-      ADMIN_LIB_BOUNDARY,
-      ...LEXICAL_BOUNDARY,
-      LOCAL_EDITOR_BOUNDARY,
-    ]),
-  },
-  {
     files: [SHARED_FILES],
-    ignores: [RENDERER_FILES],
     rules: {
       // A type from the plain `zod` package, which the build erases, keeps the framework out of a storefront.
       "@medusajs/zod-import-source": "off",
-      ...restrictImports([...LEXICAL_BOUNDARY, ...SHARED_BOUNDARY]),
+      ...restrictImports(SHARED_BOUNDARY),
     },
-  },
-  {
-    files: [RENDERER_FILES],
-    rules: restrictImports([...LEXICAL_BOUNDARY, ...RENDERER_BOUNDARY]),
   },
   {
     files: [EXTENSION_FILES],
     ignores: [EXTENSION_REGISTRATION],
-    rules: restrictImports([...LEXICAL_BOUNDARY, EXTENSION_BOUNDARY]),
-  },
-  {
-    files: ["src/**/*.{ts,tsx}"],
-    ignores: [
-      RICH_TEXT_FIELD_FILES,
-      SHARED_FILES,
-      RENDERER_FILES,
-      EXTENSION_FILES,
-    ],
-    rules: restrictImports(LEXICAL_BOUNDARY),
+    rules: restrictImports([EXTENSION_BOUNDARY]),
   },
   {
     files: ["src/**/*.{ts,tsx}"],
@@ -336,23 +247,22 @@ export default defineConfig([
       "src/admin/**",
       "src/admin-extensions/**",
       SHARED_FILES,
-      RENDERER_FILES,
       ...TEST_FILES,
     ],
-    rules: restrictImports([...LEXICAL_BOUNDARY, ENTRY_BOUNDARY]),
+    rules: restrictImports([ENTRY_BOUNDARY]),
   },
   {
     files: ["src/admin/**/*.{ts,tsx}", "src/admin-extensions/**/*.{ts,tsx}"],
-    ignores: [RICH_TEXT_FIELD_FILES, EXTENSION_FILES, ...TEST_FILES],
-    rules: restrictImports([...LEXICAL_BOUNDARY, ADMIN_LIB_BOUNDARY]),
+    ignores: [EXTENSION_FILES, ...TEST_FILES],
+    rules: restrictImports([ADMIN_LIB_BOUNDARY]),
   },
   {
     files: [EXTENSION_REGISTRATION],
-    rules: restrictImports([...LEXICAL_BOUNDARY, ADMIN_LIB_BOUNDARY]),
+    rules: restrictImports([ADMIN_LIB_BOUNDARY]),
   },
   {
     files: ["src/lib/index.ts"],
-    rules: restrictImports([...LEXICAL_BOUNDARY, ROOT_ENTRY_BOUNDARY]),
+    rules: restrictImports([ROOT_ENTRY_BOUNDARY]),
   },
   ...DOMAIN_CONFIGS,
   ...ADMIN_SHARED_CONFIGS,

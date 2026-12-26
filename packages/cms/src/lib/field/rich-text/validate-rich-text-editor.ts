@@ -23,7 +23,7 @@ export const validateRichTextEditor = (
 
   if (!isEditor) {
     throw buildConfigError(
-      `${place}: "editor" takes what the function of an editor's package returns, such as lexicalEditor()`
+      `${place}: "editor" takes what the function of an editor's package returns, such as myEditor()`
     )
   }
 }

@@ -210,8 +210,8 @@ export const findFieldComponentLoader = (
  * @param editor - The editor's format, and the loader of its input.
  *
  * @example
- * defineRichTextEditor("lexical", {
- *   format: lexicalFormat,
+ * defineRichTextEditor("my-editor", {
+ *   format: myFormat,
  *   load: () => import("./editor"),
  * })
  */

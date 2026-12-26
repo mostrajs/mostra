@@ -56,7 +56,7 @@ This is a breaking change for a host with a `richtext` field. Stored documents d
 ## Target Behavior
 
 - With `lexicalEditor()` in the config, the editor, the checks and the rendered output are the same as today.
-- Medusa does not start when a `richtext` field has no editor. The message names the field and says what to install and set.
+- Medusa does not start when a `richtext` field has no editor. The message names the field and says what to install and set. It names no package, and links to the page on rich text, which lists the editors (user, 2026-12-26).
 - A document saved before the change opens, saves and renders the same.
 - When the Admin has no editor under the name a field gives, the field shows a message, its value stays, and the server still checks it.
 - A page without a rich text field loads no Lexical, and neither does a storefront.
@@ -262,7 +262,7 @@ The format loads with the Admin and has no Lexical. The editor and Lexical load 
 
 ## Acceptance Criteria
 
-- [ ] `packages/cms/` names no Lexical package in its code or its `package.json`, but for the message that says what to install.
+- [ ] `packages/cms/` names no Lexical package in its `src/` or its `package.json`, the messages and examples included (user, 2026-12-26). Only its test app uses one.
 - [ ] The CMS's unit tests pass with a test editor whose format is not Lexical's.
 - [ ] `yarn test:admin` passes with `lexicalEditor()` in the test app, with no change to what a scenario expects.
 - [ ] A storefront built from the tarballs renders a document, with no Lexical in its bundle.
@@ -313,6 +313,7 @@ The CMS does not compile between P1.1 and P1.5, as the code of the editor has mo
    - **Areas:** `packages/cms/package.json`, `eslint.config.ts` and the Jest config of the CMS, `packages/cms/integration-tests/admin/app/build-vite-config.ts`, `.github/`, `.changeset/`, the `AGENTS.md` and `README.md` files, `CONTRIBUTING.md`, npm, the docs PR and the skills PR
    - **Changes:** Vite prepares Lexical and `@mostrajs/cms/admin-extensions` at the start. CI runs `yarn build` before the gate in place of `yarn build:admin-ui`. `build:types` is a script of both plugins and of the root. The root has no `yarn dev` since 2026-12-26: it runs in the folder of each package that changes, as in Medusa's own repository. The root `AGENTS.md` gets the exception for the peer. The changeset is called breaking and shows the config and the imports before and after. The maintainer publishes the placeholder `0.0.1` before the merge, as `SDLC.md`, "The first version", says.
    - **Verification:** the gate, `yarn build`, `yarn pack:check`, `yarn lessons:check` and the whole `yarn test:admin`.
+   - **Verified:** 2026-12-26, for the code: lint, both typechecks, the format and the unit tests of the CMS (277 suites), `yarn build`, `yarn pack:check` and the whole `yarn test:admin` (62 tests). The built CMS imports no Lexical. The gate at the root runs again once the documents are written.
 6. **P1.6 - The check in a host and a storefront**
    - **Outcome:** the packages work linked and installed, and the plugin's `src/admin/cell-renderers.tsx` registers the editor before a form opens.
    - **Areas:** a pnpm host and its storefront
@@ -325,4 +326,4 @@ The CMS does not compile between P1.1 and P1.5, as the code of the editor has mo
 - `done` - Phase 1 / P1.2
 - `done` - Phase 1 / P1.3
 - `done` - Phase 1 / P1.4
-- `pending` - Phase 1 / P1.5: the CMS without Lexical, and the documents
+- `in progress` - Phase 1 / P1.5: the code is done, and the documents are next

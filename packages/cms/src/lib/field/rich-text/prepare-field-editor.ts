@@ -25,7 +25,7 @@ export const prepareFieldEditor = (
 
   if (!rootEditor) {
     throw buildConfigError(
-      `${place} is a richtext field without an editor. Install one, such as @mostrajs/rich-text-lexical, add it to "plugins", and set "editor: lexicalEditor()" in the CMS config or on the field`
+      `${place} is a richtext field without an editor. Install the package of an editor, add it to "plugins", and set what its function returns as "editor" in the CMS config or on the field. The docs list the editors: https://mostrajs.com/docs/cms/rich-text`
     )
   }
 

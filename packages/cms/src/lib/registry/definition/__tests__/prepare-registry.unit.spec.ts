@@ -3584,14 +3584,14 @@ describe("prepareRegistry, on rich text", () => {
       (config: Config) => {
         delete config.editor
       },
-      'field "body" is a richtext field without an editor. Install one, such as @mostrajs/rich-text-lexical, add it to "plugins", and set "editor: lexicalEditor()" in the CMS config or on the field',
+      'field "body" is a richtext field without an editor. Install the package of an editor, add it to "plugins", and set what its function returns as "editor" in the CMS config or on the field. The docs list the editors: https://mostrajs.com/docs/cms/rich-text',
     ],
     [
       "the function of an editor's package that was not called",
       (config: Config) => {
         config.editor = buildTestEditor as unknown as RichTextEditor
       },
-      'config: "editor" takes what the function of an editor\'s package returns, such as lexicalEditor()',
+      'config: "editor" takes what the function of an editor\'s package returns, such as myEditor()',
     ],
     [
       "an editor of a field whose format lacks a function",

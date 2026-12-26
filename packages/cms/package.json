@@ -21,8 +21,6 @@
     "./workflows": "./.medusa/server/src/workflows/index.js",
     "./admin-extensions": "./.medusa/server/src/admin-extensions/index.js",
     "./shared": "./.medusa/server/src/shared/index.js",
-    "./shared/rich-text": "./.medusa/server/src/shared/rich-text/index.js",
-    "./shared/rich-text/renderers/react": "./.medusa/server/src/shared/rich-text/renderers/react/index.js",
     "./.medusa/server/src/modules/*": "./.medusa/server/src/modules/*/index.js",
     "./modules/*": "./.medusa/server/src/modules/*/index.js",
     "./providers/*": "./.medusa/server/src/providers/*/index.js",
@@ -155,15 +153,6 @@
     "node": ">=22.22.0"
   },
   "dependencies": {
-    "@lexical/extension": "0.53.0",
-    "@lexical/history": "0.53.0",
-    "@lexical/link": "0.53.0",
-    "@lexical/list": "0.53.0",
-    "@lexical/markdown": "0.53.0",
-    "@lexical/react": "0.53.0",
-    "@lexical/rich-text": "0.53.0",
-    "@lexical/selection": "0.53.0",
-    "@mostrajs/admin-ui": "workspace:^",
-    "lexical": "0.53.0"
+    "@mostrajs/admin-ui": "workspace:^"
   }
 }

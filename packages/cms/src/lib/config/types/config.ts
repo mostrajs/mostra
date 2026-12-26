@@ -31,7 +31,7 @@ export type Config = {
    * `richtext` field needs one here or on the field. A package gives it, and its plugin is in `plugins` too.
    *
    * @example
-   * editor: lexicalEditor() // from @mostrajs/rich-text-lexical
+   * editor: myEditor() // from the package of the editor
    */
   editor?: RichTextEditor
   /**

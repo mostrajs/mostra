@@ -54,12 +54,12 @@ export type RichTextSettingsInput<TSettings = unknown> = {
 }
 
 /**
- * A rich text editor, as its package gives it to the config: `editor: lexicalEditor()`. Its `format` runs on the
+ * A rich text editor, as its package gives it to the config: `editor: myEditor()`. Its `format` runs on the
  * server and in the Admin, where the package registers the format and the input under the same `name`, with
  * `defineRichTextEditor` from `@mostrajs/cms/admin-extensions`.
  */
 export type RichTextEditor<TSettings = unknown> = {
-  /** The name the Admin registers the editor under, such as `lexical`. */
+  /** The name the Admin registers the editor under, such as `my-editor`. */
   name: string
   format: RichTextFormat<TSettings>
   /**

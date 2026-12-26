@@ -3,6 +3,9 @@ import path from "path"
 /** The package's folder. */
 const PACKAGE_DIR = path.join(__dirname, "../../..")
 
+/** The source of the rich text editor, whose built Admin imports the same packages. */
+const EDITOR_SOURCE_DIR = path.join(PACKAGE_DIR, "../rich-text-lexical/src")
+
 /** The build of the form toolkit, which the Admin imports from the workspace. */
 const ADMIN_UI_BUILD_DIR = path.join(PACKAGE_DIR, "../admin-ui/dist/esm")
 
@@ -11,15 +14,23 @@ const ADMIN_UI_BUILD_DIR = path.join(PACKAGE_DIR, "../admin-ui/dist/esm")
  * it starts. Left to itself, it finds those of a lazy part, such as the rich text editor, when a page first
  * opens it. Then it reloads the page in the middle of a test.
  *
+ * The editor imports the built entries of the CMS. They are CommonJS in the workspace, so Vite converts them
+ * for the browser only when `include` names them. Vite keeps that copy when the build changes, so `force`
+ * makes a new one at each start.
+ *
  * @returns The options, over Medusa's own.
  */
 export const buildViteConfig = () => ({
   // Apart from the cache of any other Vite that runs in the package.
   cacheDir: path.join(PACKAGE_DIR, "integration-tests/admin/.output/vite"),
   optimizeDeps: {
+    force: true,
+    include: ["@mostrajs/cms/admin-extensions", "@mostrajs/cms/shared"],
     entries: [
       path.join(PACKAGE_DIR, "src/admin/**/*.{ts,tsx}"),
       `!${path.join(PACKAGE_DIR, "src/admin/**/__tests__/**")}`,
+      path.join(EDITOR_SOURCE_DIR, "{admin,shared}/**/*.{ts,tsx}"),
+      `!${path.join(EDITOR_SOURCE_DIR, "**/__tests__/**")}`,
       path.join(ADMIN_UI_BUILD_DIR, "**/*.js"),
     ],
   },
