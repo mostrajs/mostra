@@ -680,7 +680,7 @@ Returns one published document by its id. Workflow: `getPublishedCmsDocumentWork
   - **`mostra_published_at`**, **`updated_at`** (string) - When it was first published, and last updated, as ISO text.
   - **`metadata`** (object or `null`) - Whole, when the model has a `metadata` column, and `null` when it is empty.
   - **`mostra_created_by`**, **`mostra_updated_by`** (string or `null`) - Only when `fields` names them, as [Authorship](#authorship) explains.
-  - **each public field** - Under its name. A date comes as ISO text, and a list as an array. A `select` or a `combobox` comes as the stored value. A `richtext` field comes as an object, in [the plugin's rich text format](./rich-text/rendering.md#rich-text-format).
+  - **each public field** - Under its name. A date comes as ISO text, and a list as an array. A `select` or a `combobox` comes as the stored value. A `richtext` field comes as an object, in [the format of its editor](./rich-text/rendering.md#rich-text-format).
   - **each `relationship` field** (string, array of strings, or `null`) - The id of the related document, or a list of ids. Name the relation in `fields` to get the documents too, as [Related documents](#related-documents) explains.
   - **each media field** (object, array of objects, or `null`) - The media record in place of the stored value, or a list of records, as [Media](./media/index.md#media-records) explains.
   - **each area** (array of objects) - The area's blocks in their order. Each block carries `id`, `mostra_block_type`, its public fields, and its own areas, nested to any depth. A block of a type its area no longer allows is left out, and the server logs a warning with its id.
