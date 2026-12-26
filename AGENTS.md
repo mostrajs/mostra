@@ -181,6 +181,10 @@ Run them at the root. Each runs the script of the same name in every package tha
 - The CMS is checked against the built files of `@mostrajs/admin-ui`, so `yarn build:admin-ui` runs first, after
   every change of that package. It is safe beside the user's `yarn dev`, unlike `yarn build`.
 - Validate changes once after a logical batch of edits.
+- **MUST run one check at a time,** the next after the one before it ends, as checks run together have slowed the
+  user's computer down (user, 2026-12-26). Run Jest through the package's scripts, which have `--runInBand`: Jest
+  called on its own starts almost as many processes as the computer has cores. To save time, run single test files
+  while you work, and the whole suite once at the end.
 - Report warnings separately and resolve all new validation errors introduced by the change.
 - Report what you actually ran and what it returned. Naming a check you did not run, with the reason, is a
   complete answer.
