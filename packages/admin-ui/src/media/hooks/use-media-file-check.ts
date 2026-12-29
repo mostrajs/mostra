@@ -9,7 +9,7 @@ import { formatMimeTypeLabels } from "../utils/format-mime-type-label"
  * refused one in a toast. Every way of choosing a file - the drop zone, a browse, a replacement - goes
  * through it. Nothing is uploaded here: the form uploads its chosen files when it is saved.
  *
- * @param accept - The MIME types the field accepts.
+ * @param accept - The MIME types the field accepts, any type when empty.
  * @param maxFileSize - The largest file the media source takes, in bytes.
  * @param onAccepted - Called with each file that passed the checks.
  * @returns The handler for a chosen file.

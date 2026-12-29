@@ -24,6 +24,18 @@ describe("validateUploadFile", () => {
     ).toEqual({ accepted: false, reason: "type" })
   })
 
+  it("accepts any type, an unknown one too, when the field lists none", () => {
+    for (const type of ["image/png", "application/zip", ""]) {
+      expect(validateUploadFile({ type, size: 100 }, [], 100)).toEqual({
+        accepted: true,
+      })
+    }
+    expect(validateUploadFile({ type: "", size: 101 }, [], 100)).toEqual({
+      accepted: false,
+      reason: "size",
+    })
+  })
+
   it("refuses a file over the limit", () => {
     expect(
       validateUploadFile({ type: "application/pdf", size: 101 }, accept, 100)

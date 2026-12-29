@@ -11,7 +11,7 @@ type MediaLibraryModalProps = {
   onOpenChange: (open: boolean) => void
   /** Opens the modal stacked on a route modal; leave it out anywhere else. */
   stackedModalId?: string
-  /** The MIME types the library lists, the field's `accept`. */
+  /** The MIME types the library lists, the field's `accept`. Any type when empty. */
   accept: string[]
   /** Called with the chosen record when the editor confirms; the modal then closes. */
   onSelect: (media: MediaRecord) => void

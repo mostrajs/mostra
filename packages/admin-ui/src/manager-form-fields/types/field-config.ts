@@ -69,6 +69,7 @@ export type ManagerFormFieldConfig = {
   /** With `media`: what the value names a record by, the MIME types, and how many files it holds. */
   media?: {
     reference: MediaReference
+    /** The MIME types, exact or `type/*`. The field takes any type when it is left out or empty. */
     accept?: string[]
     multiple?: boolean
     /** With `multiple`, the most files the field holds. */

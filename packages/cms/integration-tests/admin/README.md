@@ -57,7 +57,7 @@ report.
 | Path | Holds |
 |---|---|
 | `playwright.config.ts` | how the tests run |
-| `app/` | the test app: its start, its address and user, the config of its forms, what its Admin adds to Vite, and in `extensions/` the component it registers as a host does |
+| `app/` | the test app: its start, its address and user, the config of its forms, what its Admin adds to Vite, in `extensions/` the component it registers as a host does, and in `media-provider/` the provider that can be searched |
 | `scenarios/lists/` | how a list is edited: in a drawer, on a page, with drafts, and what its new document starts with |
 | `scenarios/singletons/` | how a singleton is edited: by section, in a drawer or on a page, or on one page, and the addresses of its sections |
 | `scenarios/fields/` | how a field of one type is edited, such as files and rich text, and a component of the host |
@@ -66,7 +66,9 @@ report.
 | `utils/page/` | what an editor does on a page, and the saves the page sends |
 
 The test app runs on the `Test*` models of `integration-tests/modules/test-content/`. `buildAdminConfig` changes
-the layout of some of their forms for these tests alone, so the unit and the HTTP tests keep theirs.
+the layout of some of their forms and the media provider for these tests alone, so the unit and the HTTP tests
+keep theirs. The library lists the files uploaded in the same run, so a scenario of it uploads its own and searches for
+them.
 
 ## Write a scenario
 

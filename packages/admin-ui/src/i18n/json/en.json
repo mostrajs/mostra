@@ -24,6 +24,7 @@
       "dropzoneLabel": "Upload a file",
       "addFile": "Add a file",
       "dropzoneHint": "Drag a file here or click to browse. {{formats}}, up to {{max}}.",
+      "dropzoneHintAnyType": "Drag a file here or click to browse. Any type, up to {{max}}.",
       "chooseFromLibrary": "Choose from library",
       "replace": "Upload a different file",
       "remove": "Remove",
@@ -33,7 +34,8 @@
       "full_other": "This field holds at most {{count}} files. Remove one to add another.",
       "wrongType": "This file type is not accepted. Use {{formats}}.",
       "tooLarge": "Select a file smaller than {{max}}",
-      "uploadFailed": "Could not upload the file. Try again."
+      "uploadFailed": "Could not upload \"{{name}}\". Try again.",
+      "uploadRefused": "Could not upload \"{{name}}\". {{reason}}"
     }
   },
   "layout": {

@@ -11,7 +11,7 @@ export type UploadFileCheck =
  * Checks a chosen file against a field's accepted types and the source's limit, before any request.
  *
  * @param file - The file's MIME type and size, as the browser reports them.
- * @param accept - The MIME types the field accepts, exact or `type/*`.
+ * @param accept - The MIME types the field accepts, exact or `type/*`. An empty list accepts any type.
  * @param maxFileSize - The largest file the source takes, in bytes.
  * @returns Whether the file is accepted, and the reason when it is not.
  */
@@ -20,7 +20,7 @@ export const validateUploadFile = (
   accept: string[],
   maxFileSize: number
 ): UploadFileCheck => {
-  if (!matchesMimeType(file.type, accept)) {
+  if (accept.length > 0 && !matchesMimeType(file.type, accept)) {
     return { accepted: false, reason: "type" }
   }
 
