@@ -6,7 +6,11 @@ import type {
 } from "react-hook-form"
 import { useManagerFormFieldsTranslation } from "../../manager-form-fields/hooks/use-manager-form-fields-translation"
 import type { MediaRecordStore } from "./use-media-record-store"
-import { uploadPendingMedia } from "../utils/upload-pending-media"
+import { formatErrorReason } from "../utils/format-error-reason"
+import {
+  type FailedMediaFile,
+  uploadPendingMedia,
+} from "../utils/upload-pending-media"
 import type { MediaRecord } from "../types/media-record"
 
 type UsePendingMediaUploadInput<TValues extends FieldValues> = {
@@ -21,8 +25,9 @@ type UsePendingMediaUploadInput<TValues extends FieldValues> = {
 
 /**
  * Uploads a form's chosen files when it is saved, before the form sends its values. Each uploaded file's
- * stored value goes into the form, so a save that fails afterwards does not upload it again; a file
- * that fails marks its field and stops the save. The form calls it in its own submit.
+ * stored value goes into the form, so a save that fails afterwards does not upload it again. A file that
+ * fails marks its field with the file's name and the reason, and stops the save. The form calls it in its
+ * own submit.
  *
  * @param input - The form, the path its values sit under, its media store, and the upload.
  * @returns The upload, answering the values to send or `undefined` when a file failed.
@@ -52,6 +57,21 @@ export const usePendingMediaUpload = <TValues extends FieldValues>({
   }
 
   /**
+   * Writes why a chosen file failed to upload, with its name, as a list may hold several files.
+   *
+   * @param failedFile - The file's value and what its upload threw.
+   * @returns The message.
+   */
+  const formatUploadError = ({ value, error }: FailedMediaFile): string => {
+    const name = records.findPending(value)?.file.name
+    const reason = formatErrorReason(error)
+
+    return reason
+      ? t("media.picker.uploadRefused", { name, reason })
+      : t("media.picker.uploadFailed", { name })
+  }
+
+  /**
    * Uploads the chosen files among the values under the form path.
    *
    * @param documentValues - The values, as the form holds them.
@@ -70,10 +90,10 @@ export const usePendingMediaUpload = <TValues extends FieldValues>({
       )
     }
 
-    for (const path of mediaUpload.failed) {
+    for (const { path, files } of mediaUpload.failed) {
       form.setError(`${basePath}.${path}` as FieldPath<TValues>, {
         type: "upload",
-        message: t("media.picker.uploadFailed"),
+        message: files.map(formatUploadError).join(" "),
       })
     }
 

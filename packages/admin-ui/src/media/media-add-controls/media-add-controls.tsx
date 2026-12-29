@@ -6,7 +6,7 @@ import { formatFileSize } from "../utils/format-file-size"
 import { formatMimeTypeLabels } from "../utils/format-mime-type-label"
 
 type MediaAddControlsProps = {
-  /** The MIME types the field accepts. */
+  /** The MIME types the field accepts, any type when empty. */
   accept: string[]
   /** The largest file the media source takes, in bytes. */
   maxFileSize: number
@@ -38,16 +38,20 @@ export const MediaAddControls = ({
   onOpenLibrary,
 }: MediaAddControlsProps) => {
   const { t } = useManagerFormFieldsTranslation()
+  const max = formatFileSize(maxFileSize)
+  const hint = accept.length
+    ? t("media.picker.dropzoneHint", {
+        formats: formatMimeTypeLabels(accept),
+        max,
+      })
+    : t("media.picker.dropzoneHintAnyType", { max })
 
   return (
     <>
       <MediaDropzone
         accept={accept}
         label={label}
-        hint={t("media.picker.dropzoneHint", {
-          formats: formatMimeTypeLabels(accept),
-          max: formatFileSize(maxFileSize),
-        })}
+        hint={hint}
         disabled={disabled}
         onFile={onFile}
       />

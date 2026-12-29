@@ -12,7 +12,7 @@ export type MediaListFieldProps = {
   value: MediaRecord[]
   /** The field's only output: the files in their new order. */
   onChange: (value: MediaRecord[]) => void
-  /** The MIME types the field accepts, for both upload and library. */
+  /** The MIME types the field accepts, for both upload and library. Any type when empty. */
   accept: string[]
   /** The largest file the media source takes, in bytes. */
   maxFileSize: number

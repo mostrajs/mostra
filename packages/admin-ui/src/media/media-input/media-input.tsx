@@ -14,7 +14,7 @@ type MediaInputProps = {
   onChange: (value: string | string[]) => void
   /** What the value names a record by. */
   reference: MediaReference
-  /** The MIME types the field takes. */
+  /** The MIME types the field takes, any type when empty. */
   accept: string[]
   /** Several files, in order. */
   multiple?: boolean

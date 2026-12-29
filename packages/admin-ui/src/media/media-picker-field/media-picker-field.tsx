@@ -12,7 +12,7 @@ export type MediaPickerFieldProps = {
   value: MediaRecord | null
   /** The field's only output: the uploaded or picked record, or `null` when it is removed. */
   onChange: (value: MediaRecord | null) => void
-  /** The MIME types the field accepts, for both upload and library. */
+  /** The MIME types the field accepts, for both upload and library. Any type when empty. */
   accept: string[]
   /** The largest file the media source takes, in bytes. */
   maxFileSize: number

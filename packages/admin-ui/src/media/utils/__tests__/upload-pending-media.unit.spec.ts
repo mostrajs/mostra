@@ -6,6 +6,8 @@ const FILE_B = buildPendingMediaValue()
 const FILE_C = buildPendingMediaValue()
 const FILE_D = buildPendingMediaValue()
 
+const UPLOAD_ERROR = new Error("upload failed")
+
 /**
  * Builds an upload that answers a stored key for each chosen file, and fails for the values given.
  *
@@ -15,7 +17,7 @@ const FILE_D = buildPendingMediaValue()
 const buildUpload = (failing: string[] = []) =>
   jest.fn(async (value: string) => {
     if (failing.includes(value)) {
-      throw new Error("upload failed")
+      throw UPLOAD_ERROR
     }
     return `key-of-${value}`
   })
@@ -76,7 +78,7 @@ describe("uploadPendingMedia", () => {
     expect(upload).toHaveBeenCalledTimes(4)
   })
 
-  it("keeps a failed file's value and reports its field, and uploads the others all the same", async () => {
+  it("keeps a failed file's value and reports its field with the error, and uploads the others all the same", async () => {
     const result = await uploadPendingMedia(
       { cover: FILE_A, gallery: [FILE_B, FILE_C] },
       buildUpload([FILE_A, FILE_C])
@@ -89,7 +91,10 @@ describe("uploadPendingMedia", () => {
     expect(result.uploaded).toEqual([
       { path: "gallery", value: [`key-of-${FILE_B}`, FILE_C] },
     ])
-    expect(result.failed).toEqual(["cover", "gallery"])
+    expect(result.failed).toEqual([
+      { path: "cover", files: [{ value: FILE_A, error: UPLOAD_ERROR }] },
+      { path: "gallery", files: [{ value: FILE_C, error: UPLOAD_ERROR }] },
+    ])
   })
 
   it("uploads nothing and changes nothing without chosen files", async () => {

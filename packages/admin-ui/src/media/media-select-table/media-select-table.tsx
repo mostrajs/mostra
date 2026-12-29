@@ -18,7 +18,7 @@ import type { MediaRecord } from "../types/media-record"
 const columnHelper = createDataTableColumnHelper<MediaRecord>()
 
 type MediaSelectTableProps = {
-  /** The MIME types the library lists, the field's `accept`. */
+  /** The MIME types the library lists, the field's `accept`. Any type when empty. */
   accept: string[]
   /** Called with the row the editor ticks, or `null` when the tick is cleared. */
   onSelectionChange: (media: MediaRecord | null) => void
@@ -46,14 +46,15 @@ export const MediaSelectTable = ({
 
   const { data, isPending, error } = source.useList({
     q: query || undefined,
-    mime_type: accept,
+    mime_type: accept.length ? accept : undefined,
     limit: pagination.pageSize,
     offset: pagination.pageIndex * pagination.pageSize,
   })
 
   const columns = useMemo(
     () => [
-      columnHelper.select(),
+      // One file is chosen, so the header has no "select all".
+      columnHelper.select({ header: () => null }),
       columnHelper.display({
         id: "preview",
         header: t("media.columns.preview"),
@@ -111,6 +112,10 @@ export const MediaSelectTable = ({
     setPagination((current) => ({ ...current, pageIndex: 0 }))
   }
 
+  const failedState = error
+    ? { heading: t("media.modal.loadFailed") }
+    : undefined
+
   const table = useDataTable({
     data: error ? [] : (data?.media ?? []),
     columns,
@@ -134,13 +139,12 @@ export const MediaSelectTable = ({
       </DataTable.Toolbar>
       <DataTable.Table
         emptyState={{
-          empty: error
-            ? { heading: t("media.modal.loadFailed") }
-            : {
-                heading: t("media.modal.emptyTitle"),
-                description: t("media.modal.emptyDescription"),
-              },
-          filtered: {
+          empty: failedState ?? {
+            heading: t("media.modal.emptyTitle"),
+            description: t("media.modal.emptyDescription"),
+          },
+          // The table takes this state whenever there is a search text, a failed search included.
+          filtered: failedState ?? {
             heading: t("media.noResults.title"),
             description: t("media.noResults.description"),
           },

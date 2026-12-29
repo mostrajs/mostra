@@ -3,6 +3,12 @@ import {
   isPendingMediaValue,
 } from "../pending-media-value"
 
+describe("buildPendingMediaValue", () => {
+  it("gives each chosen file a value of its own", () => {
+    expect(buildPendingMediaValue()).not.toBe(buildPendingMediaValue())
+  })
+})
+
 describe("isPendingMediaValue", () => {
   it("accepts the value made for a chosen file", () => {
     expect(isPendingMediaValue(buildPendingMediaValue())).toBe(true)

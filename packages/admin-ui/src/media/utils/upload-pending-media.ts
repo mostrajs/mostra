@@ -7,20 +7,34 @@ export type UploadedMediaField = {
   value: unknown
 }
 
+/** A chosen file that failed to upload. */
+export type FailedMediaFile = {
+  /** The value its field still holds. */
+  value: string
+  /** What the upload threw. */
+  error: unknown
+}
+
+/** A media field with files that failed to upload: its path under the document, and the files. */
+export type FailedMediaField = {
+  path: string
+  files: FailedMediaFile[]
+}
+
 /** What uploading a document's chosen files did. */
 export type MediaUploadOutcome = {
   /** The document's values, each uploaded file's stored value in place of its own. */
   documentValues: Record<string, unknown>
   /** The fields that now hold uploaded values, to keep in the form so a second save does not upload them again. */
   uploaded: UploadedMediaField[]
-  /** The paths of the fields still holding a file that failed to upload. */
-  failed: string[]
+  /** The fields still holding a file that failed to upload, with the reason of each. */
+  failed: FailedMediaField[]
 }
 
 /**
  * Uploads the chosen files of a document's media fields, its blocks' included at any depth, one after
  * another, and puts each file's stored value in place of the value it held in the form. A file that
- * fails keeps its value, and its field is reported; the others are uploaded all the same.
+ * fails keeps its value, and its field is reported with the error. The others are uploaded all the same.
  *
  * A chosen file is found by its value alone, so no config is needed to find the media fields.
  *
@@ -33,19 +47,21 @@ export const uploadPendingMedia = async (
   upload: (value: string) => Promise<string>
 ): Promise<MediaUploadOutcome> => {
   const uploaded: UploadedMediaField[] = []
-  const failed: string[] = []
+  const failed: FailedMediaField[] = []
 
   /**
    * Uploads one chosen file, keeping its value when the upload fails.
    *
    * @param value - The value its field holds.
-   * @returns The stored value, and whether the upload failed.
+   * @returns The value the field holds next, and the file when it failed.
    */
-  const uploadValue = async (value: string) => {
+  const uploadValue = async (
+    value: string
+  ): Promise<{ value: string; failedFile?: FailedMediaFile }> => {
     try {
-      return { value: await upload(value), failed: false }
-    } catch {
-      return { value, failed: true }
+      return { value: await upload(value) }
+    } catch (error) {
+      return { value, failedFile: { value, error } }
     }
   }
 
@@ -69,26 +85,30 @@ export const uploadPendingMedia = async (
         const outcome = await uploadValue(value)
 
         uploadedOwner[key] = outcome.value
-        if (outcome.failed) {
-          failed.push(fieldPath)
+        if (outcome.failedFile) {
+          failed.push({ path: fieldPath, files: [outcome.failedFile] })
         } else {
           uploaded.push({ path: fieldPath, value: outcome.value })
         }
       } else if (Array.isArray(value) && value.some(isPendingMediaValue)) {
-        const outcomes = []
+        const outcomes: { value: unknown; failedFile?: FailedMediaFile }[] = []
 
         for (const item of value) {
           outcomes.push(
             isPendingMediaValue(item)
               ? await uploadValue(item)
-              : { value: item, failed: false }
+              : { value: item }
           )
         }
 
+        const failedFiles = outcomes.flatMap(
+          ({ failedFile }) => failedFile ?? []
+        )
+
         uploadedOwner[key] = outcomes.map((outcome) => outcome.value)
         uploaded.push({ path: fieldPath, value: uploadedOwner[key] })
-        if (outcomes.some((outcome) => outcome.failed)) {
-          failed.push(fieldPath)
+        if (failedFiles.length) {
+          failed.push({ path: fieldPath, files: failedFiles })
         }
       } else if (Array.isArray(value)) {
         const uploadedItems = []
