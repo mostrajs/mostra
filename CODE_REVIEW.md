@@ -50,9 +50,11 @@ A review asks one or more of these questions about its scope. A full review asks
 | Form | `workflows` | Is each workflow composed as Medusa intends? | The Check of `codee-medusa-backend-conventions`, in `references/workflows-and-steps.md` |
 | Behavior | `correctness` | Is the result right in every case? | [Correctness](#correctness) |
 | Behavior | `contract` | Does the change break anyone who uses the code? | The first of the [Review priorities](#review-priorities) |
+| Behavior | `packages` | Do the packages fit together through their exports and dependencies? | [Exports and dependencies](#exports-and-dependencies) |
 | Behavior | `tests` | Does the code have the tests it owes? | The testing skill and the [Review priorities](#review-priorities) |
 | Compliance | `rules` | Does the code follow the rest of the rules, comments and texts included? | [The repository's rules](#the-repositorys-rules), [Repo-specific checks](#repo-specific-checks), and every other rule of the skills the files are routed to |
 | Compliance | `spec` | Does the code do what its spec says? | [Reviewing against a spec](#reviewing-against-a-spec) |
+| Compliance | `docs` | Do the docs say what the code does? | The `README.md` and the pages of `docs/` in scope, compared with the code they describe, and the skills they are routed to |
 
 - **The user picks the questions,** by a question, a group or words of their own, such as "only file names".
   Say in the report which questions the words were taken for.
@@ -64,17 +66,24 @@ A review asks one or more of these questions about its scope. A full review asks
 - **A review of some questions** still reads every file in scope in full. It loads the skills and the
   references its questions need, and reports what they find. A blocker seen on the way is reported too,
   apart from the rest.
+- **A review of `packages` alone** is the exception. It reads each `package.json`, the entry files that its `exports` name, and the places that import from another package.
+- **Only the question `docs` reads the docs.** A review without it leaves out the `README.md` and the pages of `docs/`, and its report says so.
 - **Only a full review says that a change is ready to merge.**
 
 ## Covering every file
+
+A review reads what people write: source code, tests, configuration and docs. It does not read compiled code or other build output, such as `dist`, `.medusa` and `.output`.
 
 List the files in scope before you read the first one, each with the skills it is routed to. Then read each
 file in full, not only its changed lines. A generated file, such as a lock file, is checked only for whether
 the change explains it.
 
-When the scope is too large for one pass, split it by domain. A reviewer who gets a part gets this file, the
-list of the files in the part, and their skills. Check every finding of that reviewer in the code before you
-report it.
+When the scope is a whole package or covers several of its parts, split it by "Project Structure" in the package's `AGENTS.md`: one folder listed there is one part. Join small folders into one part, and split a large one by its own subfolders. When the review asks `docs`, the `README.md` and the pages of `docs/` are a part of their own, as their reviewer also reads the code they describe. Any other file outside the listed folders, such as `package.json`, joins one of the code parts. Give each part to a subagent, at most two at a time. The main session then reads no whole files or diffs and loads no skills for them, as they would fill its context before the review ends.
+
+- **A subagent gets** this file, the root `AGENTS.md` and the one closest to its files, the list of its files, and their skills. It may search the whole repository, and it changes nothing.
+- **A subagent returns** its findings without quoted code, the list of the files it read in full, and what it did not check. When it cannot read its whole part with care, it stops and returns the files it did not read.
+- **After each part,** the main session compares the files read with the list of the part, and gives the missing ones to a new subagent. It confirms every finding in the code, reading only the lines it needs, and adds the confirmed ones to the [note](#keeping-the-findings).
+- **After the last part,** the main session checks what no subagent could see alone: code repeated in two parts, and the question `packages`.
 
 ## Correctness
 
@@ -92,6 +101,26 @@ or a caller does to what is stored and shown, and try these cases:
 
 A finding names the actions that lead to the wrong result. It says whether you reproduced it or found it by
 reading the code.
+
+## Moved code
+
+When code in scope moved to another package or folder, compare it with the state before the move, which the history of its files shows. A file that moved without changes is read in full too, as what it relies on may have changed. Each of these is a finding:
+
+- A part of the code stayed in the old place, or is in both places.
+- A translation, a style, a registration or a React context the code needs did not move with it.
+- A test of the code stayed behind or was lost.
+- A comment, a docs page or a name describes the old place.
+- The code behaves differently than before the move, and no spec or changeset says so.
+
+## Exports and dependencies
+
+For the question `packages`, each of these is a finding:
+
+- An import from another package does not go through an entry in its `exports`.
+- Two packages export the same thing.
+- An export has no use. When it is part of the public contract, [Reuse and redundancy](#reuse-and-redundancy) says who decides.
+- The `dependencies` and `peerDependencies` do not match the imports, or break "Dependencies" in [AGENTS.md](AGENTS.md).
+- An entry for the storefront brings in Medusa's backend or code of the Admin.
 
 ## The repository's rules
 
@@ -200,10 +229,11 @@ is reported apart, as pre-existing.
 
 A review keeps its findings in `.ai/notes/reviews/<branch>/<branch>.md`, so the next session knows
 them. `<branch>` is the reviewed branch without its type: `feat/rich-text` gives
-`reviews/rich-text/rich-text.md`. A request for a review is also the order to write this note.
+`reviews/rich-text/rich-text.md`. For a review of a domain, files or a folder, the name is that of the domain
+or the folder: `packages/admin-ui` gives `reviews/admin-ui/admin-ui.md`. A request for a review is also the order to write this note.
 
 - **Read the note first**, when it exists. Do not report a rejected finding again.
-- **Update the note last.** It has only:
+- **Update the note last,** and after each part when the review is split. It has only:
   - the confirmed findings, each with its file, its failure scenario, the direction of the fix, and its
     status: `open`, `fixed`, or `rejected` with the reason
   - the user's decisions
