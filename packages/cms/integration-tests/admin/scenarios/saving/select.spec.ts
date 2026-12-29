@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test"
 import { createDocument } from "../../utils/api/create-document"
+import { addStoredValues } from "../../utils/page/add-stored-values"
+import { saveDocument } from "../../utils/page/save-document"
 
 test.describe(
   "a select",
@@ -57,6 +59,39 @@ test.describe(
       await layout.click()
       await expect(page.getByRole("option", { name: "Wide" })).toBeVisible()
       await expect(page.getByRole("option", { name: "Clear" })).toBeHidden()
+    })
+
+    test("a value the config no longer lists shows as unknown until another one is picked", async ({
+      page,
+    }) => {
+      const { id } = await createDocument(page.request, "post", {
+        title: "Tahini",
+        notes: "Toast the sesame",
+        status: "reviewed",
+      })
+      const status = page.getByRole("combobox", { name: /^Editorial status/ })
+      const unknown = page.getByRole("option", {
+        name: "Unknown value: retired",
+      })
+      await addStoredValues(page, { status: "retired" })
+      await page.goto(`/app/cms/post/post/${id}`)
+      await page.getByRole("tab", { name: "Editorial" }).click()
+
+      await test.step("the select shows the value it holds", async () => {
+        await expect(status).toHaveText("Unknown value: retired")
+      })
+
+      await test.step("pick another option, and the unknown one is gone", async () => {
+        await status.click()
+        await expect(unknown).toBeVisible()
+        await page.getByRole("option", { name: "First draft" }).click()
+        await expect(status).toHaveText("First draft")
+        await status.click()
+        await expect(unknown).toBeHidden()
+        await page.keyboard.press("Escape")
+
+        expect(await saveDocument(page)).toMatchObject({ status: "draft" })
+      })
     })
   }
 )

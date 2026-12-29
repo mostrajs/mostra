@@ -17,14 +17,15 @@ const DETAILS_FIELDS = [
     component: TEST_FIELD_COMPONENT,
     fields: ["product_ids"],
   },
+  "audiences",
 ]
 
 /**
  * Lays the post's first section out in three tabs. **Basics** is a plain tab, and **Notes** has a required
  * field. **Editorial** is a validation scope of its own with an optional field, a select with a default and a
- * required select. Its cover is a combobox, in the section beside them, and its keywords are one of several
+ * required select, the two selects in a row. Its cover is a combobox, in the section beside them, and its keywords are one of several
  * values. Its body has the Markdown view, which is off by default. A component of the host edits its products,
- * a list, in the section of its details.
+ * a list, in the section of its details, beside a list of texts.
  *
  * @param post - The post's config.
  * @returns The config with the tabs.
@@ -53,7 +54,10 @@ export const buildPostWithTabs = (post: CollectionConfig): CollectionConfig => {
                 {
                   label: "Editorial",
                   validationScope: true,
-                  fields: ["reading_time", "layout", "status"],
+                  fields: [
+                    "reading_time",
+                    { type: LayoutNodeType.ROW, fields: ["layout", "status"] },
+                  ],
                 },
               ],
             },
@@ -78,6 +82,7 @@ export const buildPostWithTabs = (post: CollectionConfig): CollectionConfig => {
           ],
         }),
       },
+      audiences: { type: FieldType.TEXT_LIST, label: "Readers" },
       reading_time: { type: FieldType.NUMBER, label: "Reading time" },
       status: {
         type: FieldType.SELECT,

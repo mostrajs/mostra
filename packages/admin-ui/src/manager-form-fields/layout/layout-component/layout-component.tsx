@@ -1,18 +1,13 @@
-import { Input, Label, Text } from "@medusajs/ui"
 import { Suspense } from "react"
 import type { FieldValues, UseFormReturn } from "react-hook-form"
 import { useFormLock } from "../../hooks/use-form-lock"
 import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fields-translation"
 import { ExtensionErrorBoundary } from "../../extension-error-boundary"
-import { formatStoredValue } from "../../utils/format-stored-value"
 import { addLazyComponent } from "../../utils/add-lazy-component"
-import {
-  buildComponentProps,
-  type ComponentFieldBinding,
-} from "../../utils/build-component-props"
+import { buildComponentProps } from "../../utils/build-component-props"
 import { BoundEntries } from "./bound-entries"
+import { UnavailableEntries } from "./unavailable-entries"
 import { LayoutGroup } from "../layout-group"
-import { LayoutItems } from "../layout-items"
 import type {
   CustomFieldComponent,
   CustomFieldLoader,
@@ -37,50 +32,12 @@ type LayoutComponentProps<TValues extends FieldValues> = {
   componentName: string
 }
 
-type UnavailableEntriesProps = {
-  boundEntries: ComponentFieldBinding[]
-  /** Why the component cannot draw its items. */
-  message: string
-}
-
-/**
- * The items of a component that cannot draw them: each one's stored value disabled under its label, and
- * the reason once. The form keeps the values, so a save sends them unchanged.
- *
- * @param props - The bound entries and the reason.
- */
-const UnavailableEntries = ({
-  boundEntries,
-  message,
-}: UnavailableEntriesProps) => (
-  <LayoutItems>
-    {boundEntries.map(({ key, config, field, controlAttributes }) => (
-      <div key={key} className="flex flex-col gap-y-2">
-        <Label size="small" weight="plus" htmlFor={controlAttributes.id}>
-          {config.label}
-        </Label>
-        <Input
-          id={controlAttributes.id}
-          ref={field.ref}
-          name={field.name}
-          value={formatStoredValue(field.value)}
-          disabled
-          readOnly
-        />
-      </div>
-    ))}
-    <Text size="small" leading="compact" className="text-ui-fg-subtle">
-      {message}
-    </Text>
-  </LayoutItems>
-)
-
 /**
  * A component node of several items. It binds each item to the form and hands the component their values,
  * handlers, configs, errors and input props under their keys. The component draws every input, label and
- * error. Under the node's label when it has one, as a group. Each item's stored value shows disabled with the
- * reason while a loader imports the component. The same happens with no loader, or one that throws or fails
- * to load. The component gets `disabled` while the form is locked.
+ * error. Under the node's label when it has one, as a group. Each item's stored value shows disabled, with
+ * its error and the reason, while a loader imports the component. The same happens with no loader, or one
+ * that throws or fails to load. The component gets `disabled` while the form is locked.
  *
  * @param props - The form, the path, the header, the entries, and the component or its loader.
  */

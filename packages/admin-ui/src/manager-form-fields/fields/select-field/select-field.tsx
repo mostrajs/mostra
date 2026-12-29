@@ -2,6 +2,7 @@ import { Select } from "@medusajs/ui"
 import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fields-translation"
 import type { SelectGroupOption, SelectOption } from "../../types/field-config"
 import type { ManagerFormInputProps } from "../types/input-props"
+import { hasOption } from "./utils/has-option"
 
 type SelectFieldProps = ManagerFormInputProps
 
@@ -49,7 +50,7 @@ const renderSelectOptions = (options: SelectOption[] | SelectGroupOption[]) =>
 /**
  * The input of a `select` field, bound to the form's value. Without a placeholder of its own it shows
  * the dashboard's "Select". While an option is picked, the list ends with **Clear**, unless `clearable` is
- * `false`.
+ * `false`. A held value that the options lack shows as an unknown value, the first in the list.
  *
  * @param props - The field, its binding to the form, and what `Form.Control` hands it.
  */
@@ -60,6 +61,9 @@ export const SelectField = ({
 }: SelectFieldProps) => {
   const { t } = useManagerFormFieldsTranslation()
   const selectedValue = (field.value as string | null) ?? ""
+  const options = config.options ?? []
+  const isUnknownValue =
+    Boolean(selectedValue) && !hasOption(options, selectedValue)
 
   return (
     <Select
@@ -77,7 +81,12 @@ export const SelectField = ({
         <Select.Value placeholder={config.placeholder ?? t("general.select")} />
       </Select.Trigger>
       <Select.Content className="z-50">
-        {renderSelectOptions(config.options ?? [])}
+        {isUnknownValue && (
+          <Select.Item value={selectedValue}>
+            {t("combobox.unknownValue", { value: selectedValue })}
+          </Select.Item>
+        )}
+        {renderSelectOptions(options)}
         {config.clearable !== false && selectedValue && (
           <>
             <Select.Separator />

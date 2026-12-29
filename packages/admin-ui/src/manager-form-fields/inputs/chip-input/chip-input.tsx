@@ -162,6 +162,7 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(
                     <button
                       tabIndex={-1}
                       type="button"
+                      disabled={disabled}
                       onClick={() => handleRemoveChip(chip)}
                       className={clx(
                         "text-ui-fg-subtle transition-fg outline-none"
