@@ -4,6 +4,7 @@ import type { Config } from "../../../src/lib/config/types/config"
 import { buildTestConfig } from "../../modules/test-content/cms-config"
 import { buildPostWithTabs } from "./utils/build-post-with-tabs"
 import { buildFooterWithSections } from "./utils/build-footer-with-sections"
+import { buildProductPageWithComponent } from "./utils/build-product-page-with-component"
 import { buildSiteSettingsWithEdits } from "./utils/build-site-settings-with-edits"
 import { buildPostTagWithGroup } from "./utils/build-post-tag-with-group"
 
@@ -16,6 +17,7 @@ const CHANGES: Record<
   footer: buildFooterWithSections,
   site_settings: buildSiteSettingsWithEdits,
   post_tag: buildPostTagWithGroup,
+  product_page: buildProductPageWithComponent,
 }
 
 /**

@@ -26,6 +26,7 @@ import {
   UrlField,
 } from "../fields"
 import { useFieldInputs } from "../field-inputs-provider"
+import { FieldErrorMessage } from "./field-error-message"
 import { LengthCounter } from "./length-counter"
 import type { ManagerFormFieldConfig } from "../types/field-config"
 import { ManagerFormFieldType } from "../../shared/field/constants/manager-form-field-type"
@@ -129,7 +130,7 @@ export const ManagerFormField = <TValues extends FieldValues>({
                 )}
               </div>
             </div>
-            <Form.ErrorMessage />
+            <FieldErrorMessage name={field.name} />
           </Form.Item>
         ) : (
           <Form.Item>
@@ -165,7 +166,7 @@ export const ManagerFormField = <TValues extends FieldValues>({
                 recommendedLength={config.recommendedLength}
               />
             )}
-            <Form.ErrorMessage />
+            <FieldErrorMessage name={field.name} />
           </Form.Item>
         )
       }

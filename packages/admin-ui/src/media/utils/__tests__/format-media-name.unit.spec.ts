@@ -9,4 +9,8 @@ describe("formatMediaName", () => {
       formatMediaName({ url: "http://localhost/static/my%20photo.png?v=1" })
     ).toBe("my photo.png")
   })
+
+  it("shows the URL's last segment as it is when it cannot be decoded", () => {
+    expect(formatMediaName({ url: "/static/100%.png" })).toBe("100%.png")
+  })
 })

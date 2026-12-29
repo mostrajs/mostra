@@ -115,7 +115,7 @@ export const BlocksField = <TValues extends FieldValues>({
           {t("blocks.empty")}
         </Text>
       )}
-      <OwnError form={form} path={name} />
+      <OwnError form={form} path={name} isList />
       <div>
         {types.length === 1 ? (
           <Button

@@ -3,15 +3,28 @@ import { lexicalEditor, MarkdownViewFeature } from "@mostrajs/rich-text-lexical"
 import type { CollectionConfig } from "../../../../src/lib/config/admin-shared/types/collection"
 import { FieldType } from "../../../../src/lib/config/admin-shared/constants/field-type"
 import { LayoutNodeType } from "../../../../src/shared/layout/constants/layout-node-type"
+import { TEST_FIELD_COMPONENT } from "../constants/extensions"
 
 /** The post's fields outside its first tab. */
 const OTHER_TABS_FIELDS = ["notes", "reading_time", "layout", "status"]
+
+/** The fields of the post's details, its products in a component of the host. */
+const DETAILS_FIELDS = [
+  "author_id",
+  "excerpt",
+  {
+    type: LayoutNodeType.COMPONENT as const,
+    component: TEST_FIELD_COMPONENT,
+    fields: ["product_ids"],
+  },
+]
 
 /**
  * Lays the post's first section out in three tabs. **Basics** is a plain tab, and **Notes** has a required
  * field. **Editorial** is a validation scope of its own with an optional field, a select with a default and a
  * required select. Its cover is a combobox, in the section beside them, and its keywords are one of several
- * values. Its body has the Markdown view, which is off by default.
+ * values. Its body has the Markdown view, which is off by default. A component of the host edits its products,
+ * a list, in the section of its details.
  *
  * @param post - The post's config.
  * @returns The config with the tabs.
@@ -46,7 +59,11 @@ export const buildPostWithTabs = (post: CollectionConfig): CollectionConfig => {
             },
           ],
         },
-        ...sections,
+        ...sections.map((otherSection) =>
+          otherSection.key === "details"
+            ? { ...otherSection, fields: DETAILS_FIELDS }
+            : otherSection
+        ),
       ],
     },
     fields: {

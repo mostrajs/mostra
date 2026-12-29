@@ -5,6 +5,7 @@ import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fi
 import { ExtensionErrorBoundary } from "../../extension-error-boundary"
 import { buildComponentProps } from "../../utils/build-component-props"
 import type { ManagerFormInputProps } from "../types/input-props"
+import { findFieldErrorMessage } from "../../utils/find-field-error-message"
 import { formatStoredValue } from "../../utils/format-stored-value"
 import { addLazyComponent } from "../../utils/add-lazy-component"
 
@@ -106,7 +107,7 @@ export const CustomField = ({
               key: config.componentKey ?? config.name,
               config,
               field,
-              error: get(errors, field.name)?.message,
+              error: findFieldErrorMessage(get(errors, field.name)),
               controlAttributes,
             },
           ])}

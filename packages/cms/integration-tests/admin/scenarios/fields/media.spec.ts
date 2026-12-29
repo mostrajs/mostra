@@ -124,5 +124,26 @@ test.describe(
         await expect(addFile).toBeVisible()
       })
     })
+
+    test("a title that starts like the value of a chosen file is saved as a text", async ({
+      page,
+    }) => {
+      const { id } = await createDocument(page.request, "post", {
+        title: "Contract",
+        notes: "Ask the lawyer",
+        status: "reviewed",
+      })
+      await page.goto(`/app/cms/post/post/${id}`)
+
+      await test.step("type the title and save", async () => {
+        await page
+          .getByRole("textbox", { name: /^Title/ })
+          .fill("pending: legal review")
+
+        expect(await saveDocument(page)).toMatchObject({
+          title: "pending: legal review",
+        })
+      })
+    })
   }
 )
