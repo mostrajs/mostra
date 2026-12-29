@@ -104,6 +104,16 @@ Inside the component, everything is yours: as many inputs as you like, and data 
    }
    ```
 
+   `Form.ErrorMessage` shows only the error of the field itself. In a node of several fields, a field that holds a list, such as a `text_list`, can also have an error on one of its items. Show the error of such a field from `errors` instead:
+
+   ```tsx
+   {errors.keywords && (
+     <Hint variant="error">{errors.keywords}</Hint>
+   )}
+   ```
+
+   `Hint` comes from `@medusajs/ui`.
+
 ### `defineFieldComponent(name, component)`
 
 Registers a component under the name that a layout node gives in `component`. The second argument is either a loader or the component itself:
@@ -141,7 +151,7 @@ What the plugin draws around the component depends on how many fields the node h
 - **`values`** (`Record<key, unknown>`) - The stored value of each field, as the type of the field holds it.
 - **`onChange`**, **`onBlur`** (function) - `onChange(key, value)` writes a field and `onBlur(key)` marks it as touched, for a component that does not use `Form.Field`.
 - **`fieldConfigs`** (`Record<key, object>`) - The config of each field, shaped as below.
-- **`errors`** (`Record<key, string | undefined>`) - The error message of each field.
+- **`errors`** (`Record<key, string | undefined>`) - The error message of each field. For a field that holds a list, it is the message of the list itself, or else the first one of its items.
 - **`inputProps`** (`Record<key, object>`) - The `name` of each field in the form, and the `id`, `aria-*`, and `ref` to spread on the main input of the field. The label and the error then point at that input, and the form focuses it when saving fails.
 - **`disabled`** (boolean) - Whether to draw the inputs disabled. It is `true` when the plugin disabled one of the fields, and while a save, a publish, or another action on a document runs.
 
