@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test"
 import { createDocument } from "../../utils/api/create-document"
+import { DOCUMENT_PATH } from "../../utils/page/constants/document-path"
 import { getComboboxBox } from "../../utils/page/get-combobox-box"
+import { isSaveRequest } from "../../utils/page/is-save-request"
 import { saveDocument } from "../../utils/page/save-document"
 
 test.describe(
@@ -78,6 +80,57 @@ test.describe(
         await buttons.first().click()
         await expect(box).toHaveText("")
         await expect(save).toBeDisabled()
+      })
+    })
+
+    test("a value the config no longer lists stops the save, and the field says why", async ({
+      page,
+    }) => {
+      const { id } = await createDocument(page.request, "post", {
+        title: "Ramen",
+        notes: "Simmer the broth",
+        status: "reviewed",
+      })
+      const field = page
+        .getByRole("combobox", { name: "Audience" })
+        .locator("xpath=ancestor::div[.//label][1]")
+      const error = field.getByText(/^Invalid option/)
+      let saveCount = 0
+
+      page.on("request", (request) => {
+        if (isSaveRequest(request)) {
+          saveCount += 1
+        }
+      })
+      // No route stores such a value, so the read of the document adds it.
+      await page.route(
+        ({ pathname }) => DOCUMENT_PATH.test(pathname),
+        async (route) => {
+          if (route.request().method() !== "GET") {
+            return route.fallback()
+          }
+
+          const response = await route.fetch()
+          const answer = await response.json()
+
+          answer.document.keywords = ["retired"]
+          if (answer.latest_version?.snapshot) {
+            answer.latest_version.snapshot.keywords = ["retired"]
+          }
+
+          return route.fulfill({ response, json: answer })
+        }
+      )
+      await page.goto(`/app/cms/post/post/${id}`)
+
+      await test.step("pick another option and save, and the field shows the error", async () => {
+        await page.getByRole("combobox", { name: "Audience" }).click()
+        await page.getByRole("option", { name: "Beginners" }).click()
+        await page.keyboard.press("Escape")
+        await page.getByRole("button", { name: "Save", exact: true }).click()
+
+        await expect(error).toBeVisible()
+        expect(saveCount).toBe(0)
       })
     })
   }

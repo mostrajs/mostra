@@ -1,3 +1,4 @@
+import { buildPendingMediaValue } from "@mostrajs/admin-ui/shared"
 import { pickChangedScopes } from "../pick-changed-scopes"
 import { buildSavedValues } from "../build-saved-values"
 
@@ -17,9 +18,9 @@ describe("buildSavedValues", () => {
       buildSavedValues(
         {},
         {
-          cover: "pending:1",
-          gallery: ["a.png", "pending:2"],
-          sections: [{ heading: "", image: "pending:3" }],
+          cover: buildPendingMediaValue(),
+          gallery: ["a.png", buildPendingMediaValue()],
+          sections: [{ heading: "", image: buildPendingMediaValue() }],
         },
         {
           cover: "cover.png",

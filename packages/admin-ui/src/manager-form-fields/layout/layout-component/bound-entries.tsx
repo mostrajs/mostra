@@ -2,9 +2,12 @@ import { type ReactNode, useId } from "react"
 import {
   type FieldPath,
   type FieldValues,
+  get,
   type UseFormReturn,
   useController,
+  useFormState,
 } from "react-hook-form"
+import { findFieldErrorMessage } from "../../utils/find-field-error-message"
 import type { ComponentFieldBinding } from "../../utils/build-component-props"
 import type { LayoutComponentEntry } from "./types/layout-component-entry"
 
@@ -58,11 +61,12 @@ const BindNextEntry = <TValues extends FieldValues>({
 }: BoundEntriesProps<TValues>) => {
   const entry = entries[boundEntries.length]
   const id = useId()
-  const { field, fieldState } = useController({
-    control: form.control,
-    // The path is built from the entry's name at runtime, so its type is only a form path.
-    name: `${basePath}.${entry.config.name}` as FieldPath<TValues>,
-  })
+  // The path is built from the entry's name at runtime, so its type is only a form path.
+  const name = `${basePath}.${entry.config.name}` as FieldPath<TValues>
+  const { field } = useController({ control: form.control, name })
+  // `useController` does not re-render when an error is set on an item of a list, and this hook does.
+  const { errors } = useFormState({ control: form.control, name })
+  const error = get(errors, name)
 
   return (
     <BoundEntries
@@ -74,8 +78,8 @@ const BindNextEntry = <TValues extends FieldValues>({
         {
           ...entry,
           field,
-          error: fieldState.error?.message,
-          controlAttributes: { id, "aria-invalid": fieldState.invalid },
+          error: findFieldErrorMessage(error),
+          controlAttributes: { id, "aria-invalid": Boolean(error) },
         },
       ]}
       render={render}

@@ -1,4 +1,10 @@
+import { buildPendingMediaValue } from "../../../shared/media/pending-media-value"
 import { uploadPendingMedia } from "../upload-pending-media"
+
+const FILE_A = buildPendingMediaValue()
+const FILE_B = buildPendingMediaValue()
+const FILE_C = buildPendingMediaValue()
+const FILE_D = buildPendingMediaValue()
 
 /**
  * Builds an upload that answers a stored key for each chosen file, and fails for the values given.
@@ -22,15 +28,15 @@ describe("uploadPendingMedia", () => {
     const result = await uploadPendingMedia(
       {
         title: "Soup",
-        cover: "pending:a",
-        gallery: ["kept.png", "pending:b"],
+        cover: FILE_A,
+        gallery: ["kept.png", FILE_B],
         cooked_at: created,
         sections: [
-          { mostra_block_type: "hero", image: "pending:c" },
+          { mostra_block_type: "hero", image: FILE_C },
           {
             mostra_block_type: "grid",
             items: [
-              { content: [{ mostra_block_type: "hero", image: "pending:d" }] },
+              { content: [{ mostra_block_type: "hero", image: FILE_D }] },
             ],
           },
         ],
@@ -40,17 +46,17 @@ describe("uploadPendingMedia", () => {
 
     expect(result.documentValues).toEqual({
       title: "Soup",
-      cover: "key-of-pending:a",
-      gallery: ["kept.png", "key-of-pending:b"],
+      cover: `key-of-${FILE_A}`,
+      gallery: ["kept.png", `key-of-${FILE_B}`],
       cooked_at: created,
       sections: [
-        { mostra_block_type: "hero", image: "key-of-pending:c" },
+        { mostra_block_type: "hero", image: `key-of-${FILE_C}` },
         {
           mostra_block_type: "grid",
           items: [
             {
               content: [
-                { mostra_block_type: "hero", image: "key-of-pending:d" },
+                { mostra_block_type: "hero", image: `key-of-${FILE_D}` },
               ],
             },
           ],
@@ -58,12 +64,12 @@ describe("uploadPendingMedia", () => {
       ],
     })
     expect(result.uploaded).toEqual([
-      { path: "cover", value: "key-of-pending:a" },
-      { path: "gallery", value: ["kept.png", "key-of-pending:b"] },
-      { path: "sections.0.image", value: "key-of-pending:c" },
+      { path: "cover", value: `key-of-${FILE_A}` },
+      { path: "gallery", value: ["kept.png", `key-of-${FILE_B}`] },
+      { path: "sections.0.image", value: `key-of-${FILE_C}` },
       {
         path: "sections.1.items.0.content.0.image",
-        value: "key-of-pending:d",
+        value: `key-of-${FILE_D}`,
       },
     ])
     expect(result.failed).toEqual([])
@@ -72,16 +78,16 @@ describe("uploadPendingMedia", () => {
 
   it("keeps a failed file's value and reports its field, and uploads the others all the same", async () => {
     const result = await uploadPendingMedia(
-      { cover: "pending:a", gallery: ["pending:b", "pending:c"] },
-      buildUpload(["pending:a", "pending:c"])
+      { cover: FILE_A, gallery: [FILE_B, FILE_C] },
+      buildUpload([FILE_A, FILE_C])
     )
 
     expect(result.documentValues).toEqual({
-      cover: "pending:a",
-      gallery: ["key-of-pending:b", "pending:c"],
+      cover: FILE_A,
+      gallery: [`key-of-${FILE_B}`, FILE_C],
     })
     expect(result.uploaded).toEqual([
-      { path: "gallery", value: ["key-of-pending:b", "pending:c"] },
+      { path: "gallery", value: [`key-of-${FILE_B}`, FILE_C] },
     ])
     expect(result.failed).toEqual(["cover", "gallery"])
   })
@@ -89,6 +95,19 @@ describe("uploadPendingMedia", () => {
   it("uploads nothing and changes nothing without chosen files", async () => {
     const upload = buildUpload()
     const values = { cover: "cover.png", gallery: ["a.png"], sections: [] }
+
+    const result = await uploadPendingMedia(values, upload)
+
+    expect(result).toEqual({ documentValues: values, uploaded: [], failed: [] })
+    expect(upload).not.toHaveBeenCalled()
+  })
+
+  it("leaves a typed text that starts like a chosen file's value as it is", async () => {
+    const upload = buildUpload()
+    const values = {
+      title: "pending: legal review",
+      keywords: ["pending:", "pending:a"],
+    }
 
     const result = await uploadPendingMedia(values, upload)
 

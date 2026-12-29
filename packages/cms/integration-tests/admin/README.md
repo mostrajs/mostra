@@ -57,10 +57,10 @@ report.
 | Path | Holds |
 |---|---|
 | `playwright.config.ts` | how the tests run |
-| `app/` | the test app: its start, its address and user, the config of its forms, and what its Admin adds to Vite |
+| `app/` | the test app: its start, its address and user, the config of its forms, what its Admin adds to Vite, and in `extensions/` the component it registers as a host does |
 | `scenarios/lists/` | how a list is edited: in a drawer, on a page, with drafts, and what its new document starts with |
 | `scenarios/singletons/` | how a singleton is edited: by section, in a drawer or on a page, or on one page, and the addresses of its sections |
-| `scenarios/fields/` | how a field of one type is edited, such as files and rich text |
+| `scenarios/fields/` | how a field of one type is edited, such as files and rich text, and a component of the host |
 | `scenarios/saving/` | the rules of a save that hold in every form: what it sends, the slug, the validation scopes, the check as the editor types |
 | `utils/api/` | what prepares a scenario through the Admin API: a document created or changed |
 | `utils/page/` | what an editor does on a page, and the saves the page sends |
