@@ -160,7 +160,8 @@ The plugin [refuses the config](../getting-started.md#config-errors) when a fiel
 In the Admin:
 
 - **A hook name that no one registered** disables the field and shows `Options unavailable: no hook named "<name>" is registered`.
-- **A hook that reports `isError` or throws** disables the field and shows `Could not load the options`.
+- **A hook that throws, or that reports `isError` before it has any options,** disables the field and shows `Could not load the options`.
+- **A search or a next page that fails** shows the same message under the field. The field keeps working, so the editor can search again.
 - **A stored value that the options lack**, such as a deleted product, shows as its raw value, and the editor can remove it.
 
 In the first two cases, the field still shows its value, and the rest of the form still saves.

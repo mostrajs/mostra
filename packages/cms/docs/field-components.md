@@ -166,7 +166,9 @@ In each of these cases, the rest of the form still works and saves:
 
 - **No component is registered under the name** - the node shows `Unavailable: no component named "<name>" is registered` in place of the component.
 - **The component throws, or its loader fails** - the node shows `Could not show this part of the form`.
-- **The loader is still running** - the node shows the stored values disabled, with `Loading`.
+- **The loader is still running** - the node shows `Loading`.
+
+In all three cases, the node also shows the stored value of each field, disabled, and the error of the field when it has one.
 
 ### Limits
 
