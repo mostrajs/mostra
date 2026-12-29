@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 import { createDocument } from "../../utils/api/create-document"
-import { DOCUMENT_PATH } from "../../utils/page/constants/document-path"
+import { addStoredValues } from "../../utils/page/add-stored-values"
 import { getComboboxBox } from "../../utils/page/get-combobox-box"
 import { isSaveRequest } from "../../utils/page/is-save-request"
 import { saveDocument } from "../../utils/page/save-document"
@@ -102,25 +102,7 @@ test.describe(
           saveCount += 1
         }
       })
-      // No route stores such a value, so the read of the document adds it.
-      await page.route(
-        ({ pathname }) => DOCUMENT_PATH.test(pathname),
-        async (route) => {
-          if (route.request().method() !== "GET") {
-            return route.fallback()
-          }
-
-          const response = await route.fetch()
-          const answer = await response.json()
-
-          answer.document.keywords = ["retired"]
-          if (answer.latest_version?.snapshot) {
-            answer.latest_version.snapshot.keywords = ["retired"]
-          }
-
-          return route.fulfill({ response, json: answer })
-        }
-      )
+      await addStoredValues(page, { keywords: ["retired"] })
       await page.goto(`/app/cms/post/post/${id}`)
 
       await test.step("pick another option and save, and the field shows the error", async () => {
@@ -132,6 +114,75 @@ test.describe(
         await expect(error).toBeVisible()
         expect(saveCount).toBe(0)
       })
+    })
+
+    test("a search that fails leaves the combobox working, and the next one finds an option", async ({
+      page,
+    }) => {
+      const { id } = await createDocument(page.request, "product_page", {
+        product_id: "prod_chair",
+      })
+      const product = page.getByRole("combobox", { name: "Product" })
+      const failure = page.getByText("Could not load the options")
+      // The test app has no products, so the answers to the reads of the options are the test's own.
+      await page.route(
+        ({ pathname }) => pathname === "/admin/products",
+        (route) => {
+          const search = new URL(route.request().url()).searchParams.get("q")
+
+          return search === "broken"
+            ? route.fulfill({ status: 500, json: { message: "Failed" } })
+            : route.fulfill({
+                json: {
+                  products: [
+                    { id: "prod_chair", title: "Chair" },
+                    { id: "prod_table", title: "Table" },
+                  ],
+                  count: 2,
+                  offset: 0,
+                  limit: 10,
+                },
+              })
+        }
+      )
+      await page.goto(`/app/cms/product_page/product_page/${id}`)
+
+      await test.step("search, and the field says that it failed and still takes text", async () => {
+        await product.click()
+        await product.fill("broken")
+        await expect(failure).toBeVisible()
+        await expect(product).toBeEnabled()
+        await expect(product).toHaveValue("broken")
+      })
+
+      await test.step("search again, pick an option and save", async () => {
+        await product.fill("table")
+        await page.getByRole("option", { name: "Table" }).click()
+        await expect(failure).toBeHidden()
+
+        expect(await saveDocument(page)).toMatchObject({
+          product_id: "prod_table",
+        })
+      })
+    })
+
+    test("a combobox whose options never load is disabled and shows what it holds", async ({
+      page,
+    }) => {
+      const { id } = await createDocument(page.request, "product_page", {
+        product_id: "prod_chair",
+      })
+      await page.route(
+        ({ pathname }) => pathname === "/admin/products",
+        (route) => route.fulfill({ status: 500, json: { message: "Failed" } })
+      )
+      await page.goto(`/app/cms/product_page/product_page/${id}`)
+
+      await expect(page.getByText("Could not load the options")).toBeVisible()
+      await expect(
+        page.getByRole("combobox", { name: "Product" })
+      ).toBeDisabled()
+      await expect(getComboboxBox(page, "Product")).toHaveText("prod_chair")
     })
   }
 )

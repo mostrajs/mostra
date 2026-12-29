@@ -26,7 +26,9 @@ test.describe(
         status: "reviewed",
       })
       const title = page.locator('[name="document.title"]')
-      const cardGridTitles = page.locator('[name^="document.sections."][name$=".title"]')
+      const cardGridTitles = page.locator(
+        '[name^="document.sections."][name$=".title"]'
+      )
       const addBlock = page.getByRole("button", { name: "Add block" }).last()
       await page.goto(`/app/cms/post/post/${id}`)
       const openGate = await addRequestGate(page, "POST")
@@ -175,6 +177,42 @@ test.describe(
         await topic.getByRole("button").first().click()
 
         expect(await saveDocument(page)).toMatchObject({ cover: null })
+      })
+    })
+
+    test("a list of texts keeps its chips while a save runs", async ({
+      page,
+    }) => {
+      const { id } = await createDocument(page.request, "post", {
+        title: "Gazpacho",
+        notes: "Chill the bowls",
+        status: "reviewed",
+        audiences: ["Cooks", "Guests"],
+      })
+      const readers = page.getByRole("textbox", { name: /^Readers/ })
+      // Each chip has one button, which removes it, and the field has no other.
+      const removeButtons = readers.locator("xpath=..").getByRole("button")
+      await page.goto(`/app/cms/post/post/${id}`)
+      await expect(removeButtons).toHaveCount(2)
+      await page.getByRole("textbox", { name: /^Title/ }).fill("Cold gazpacho")
+      const openGate = await addRequestGate(page, "POST")
+
+      await test.step("save, and no chip can be removed", async () => {
+        const save = saveDocument(page)
+
+        await expect(readers).toBeDisabled()
+        await expect(removeButtons.first()).toBeDisabled()
+        await expect(removeButtons.last()).toBeDisabled()
+        openGate()
+        await save
+      })
+
+      await test.step("after the save a chip can be removed", async () => {
+        await removeButtons.first().click()
+
+        expect(await saveDocument(page)).toMatchObject({
+          audiences: ["Guests"],
+        })
       })
     })
 

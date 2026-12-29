@@ -72,5 +72,52 @@ test.describe(
         ).toBeVisible()
       })
     })
+
+    test("a component that is missing or fails shows the values of its fields and their errors", async ({
+      page,
+    }) => {
+      const { id } = await createDocument(page.request, "product_page", {
+        product_id: "prod_chair",
+        origin: "Poland",
+        weight: 4200,
+        finish: "matte",
+        durability: 4,
+        comfort: 5,
+      })
+      const weight = page.getByRole("textbox", { name: "Weight in grams" })
+      const durability = page.getByRole("textbox", { name: "Durability" })
+      await page.goto(`/app/cms/product_page/product_page/${id}`)
+
+      await test.step("each field shows its value and cannot be edited, with the reason", async () => {
+        await expect(
+          page.getByText(
+            'Unavailable: no component named "test-missing-inputs" is registered'
+          )
+        ).toBeVisible()
+        await expect(
+          page.getByText("Could not show this part of the form")
+        ).toBeVisible()
+        await expect(weight).toHaveValue("4200")
+        await expect(weight).toBeDisabled()
+        await expect(durability).toHaveValue("4")
+        await expect(durability).toBeDisabled()
+      })
+
+      await test.step("the server refuses two of the fields, and each one shows why", async () => {
+        await refuseSaves(
+          page,
+          "weight: This weight is too high\ndurability: This score needs a review"
+        )
+        await page
+          .getByRole("textbox", { name: "Input of origin" })
+          .fill("Spain")
+        await page.getByRole("button", { name: "Save", exact: true }).click()
+
+        await expect(page.getByText("This weight is too high")).toBeVisible()
+        await expect(weight).toHaveAttribute("aria-invalid", "true")
+        await expect(page.getByText("This score needs a review")).toBeVisible()
+        await expect(durability).toHaveAttribute("aria-invalid", "true")
+      })
+    })
   }
 )
