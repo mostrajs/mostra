@@ -1,0 +1,20 @@
+# Keeps the pinned commits of the workflows' actions current (SDLC.md, "Pinned actions").
+# It has no entry for npm on purpose: PRs for vulnerable npm packages come from the repository's
+# "Dependabot security updates" setting, and need no entry here.
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # A new release waits a week, as a hijacked one is usually found within days.
+    cooldown:
+      default-days: 7
+    groups:
+      changesets:
+        patterns:
+          - "changesets/*"
+      github:
+        patterns:
+          - "actions/*"
