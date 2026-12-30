@@ -2,7 +2,7 @@ import type { ComponentType } from "react"
 import type {
   FieldInputs,
   ManagerFormInputProps,
-} from "../../fields/types/input-props"
+} from "../../types/input-props"
 
 /**
  * Finds the input of a field type. A built-in one comes first, so a form cannot replace it.

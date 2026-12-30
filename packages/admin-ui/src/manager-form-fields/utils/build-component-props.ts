@@ -1,8 +1,5 @@
-import { buildComboboxOptions } from "../fields/combobox-field/utils/build-combobox-options"
-import type {
-  FieldBinding,
-  FormControlAttributes,
-} from "../fields/types/input-props"
+import { buildComboboxOptions } from "./build-combobox-options"
+import type { FieldBinding, FormControlAttributes } from "../types/input-props"
 import type { ManagerFormFieldConfig } from "../types/field-config"
 import type {
   ComponentFieldConfig,
@@ -41,10 +38,12 @@ const describeComponentField = (
  * label and error, or the several fields of a layout node.
  *
  * @param bindings - The fields, bound to the form.
+ * @param isLocked - Whether the form is locked, which disables the component whatever its fields say.
  * @returns The props.
  */
 export const buildComponentProps = (
-  bindings: ComponentFieldBinding[]
+  bindings: ComponentFieldBinding[],
+  isLocked = false
 ): CustomFieldProps => ({
   values: Object.fromEntries(
     bindings.map(({ key, field }) => [key, field.value])
@@ -63,5 +62,5 @@ export const buildComponentProps = (
       { ...controlAttributes, name: field.name, ref: field.ref },
     ])
   ),
-  disabled: bindings.some(({ config }) => Boolean(config.disabled)),
+  disabled: isLocked || bindings.some(({ config }) => Boolean(config.disabled)),
 })

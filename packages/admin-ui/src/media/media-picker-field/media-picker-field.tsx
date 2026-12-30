@@ -1,6 +1,6 @@
 import { ArrowUpTray, Photo, Trash } from "@medusajs/icons"
 import { useRef, useState } from "react"
-import { useManagerFormFieldsTranslation } from "../../manager-form-fields/hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "../../i18n/hooks/use-manager-form-fields-translation"
 import { MediaAddControls } from "../media-add-controls"
 import { MediaFileInput } from "../media-file-input"
 import { MediaLibraryModal } from "../media-library-modal"
@@ -18,9 +18,9 @@ export type MediaPickerFieldProps = {
   maxFileSize: number
   /** Keeps a chosen file until the form's save uploads it, and answers the record that previews it. */
   addPendingFile: (file: File) => MediaRecord
-  /** Whether the source can be searched; without it the field offers upload only. */
+  /** Whether the source can be searched. Without it the field offers upload only. */
   searchable: boolean
-  /** Opens the library stacked on the route modal the field sits in; leave it out anywhere else. */
+  /** Opens the library stacked on the route modal around the field. Leave it out anywhere else. */
   stackedModalId?: string
   disabled?: boolean
 }
@@ -29,8 +29,8 @@ export type MediaPickerFieldProps = {
  * A form field that holds one file from the media source: upload it through a drop zone, or choose
  * one in the library when the source can be searched.
  *
- * Its one output is `onChange`. It writes nothing: a chosen file is held, previewed from the browser,
- * until the form's save uploads it; **Remove** clears the field and deletes no file.
+ * Its one output is `onChange`. It writes nothing. A chosen file is kept, previewed from the browser, until
+ * the form's save uploads it. **Remove** clears the field and deletes no file.
  *
  * @param props - The value and its handler, the accepted types, the source's limit and search, the
  * holder of chosen files, the stacking id and whether it is disabled.
@@ -52,6 +52,24 @@ export const MediaPickerField = ({
     onChange(addPendingFile(file))
   )
 
+  const chooseActions = [
+    {
+      label: t("media.picker.replace"),
+      icon: <ArrowUpTray />,
+      disabled,
+      onClick: () => replaceInputRef.current?.click(),
+    },
+  ]
+
+  if (searchable) {
+    chooseActions.push({
+      label: t("media.picker.chooseFromLibrary"),
+      icon: <Photo />,
+      disabled,
+      onClick: () => setLibraryOpen(true),
+    })
+  }
+
   return (
     <div className="flex flex-col gap-y-2">
       {value ? (
@@ -59,26 +77,7 @@ export const MediaPickerField = ({
           <MediaRow
             media={value}
             groups={[
-              {
-                actions: [
-                  {
-                    label: t("media.picker.replace"),
-                    icon: <ArrowUpTray />,
-                    disabled,
-                    onClick: () => replaceInputRef.current?.click(),
-                  },
-                  ...(searchable
-                    ? [
-                        {
-                          label: t("media.picker.chooseFromLibrary"),
-                          icon: <Photo />,
-                          disabled,
-                          onClick: () => setLibraryOpen(true),
-                        },
-                      ]
-                    : []),
-                ],
-              },
+              { actions: chooseActions },
               {
                 actions: [
                   {

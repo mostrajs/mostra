@@ -1,7 +1,5 @@
-import {
-  type ComboboxOption,
-  prepareLimitedOptions,
-} from "../prepare-limited-options"
+import type { ComboboxOption } from "../../../../types/combobox-option"
+import { prepareLimitedOptions } from "../prepare-limited-options"
 
 const OPTIONS: ComboboxOption[] = [
   { value: "a", label: "A" },

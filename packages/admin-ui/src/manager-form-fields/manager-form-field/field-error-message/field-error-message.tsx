@@ -1,8 +1,8 @@
 import { Form } from "@medusajs/dashboard/components"
 import { Hint } from "@medusajs/ui"
 import { get, useFormState } from "react-hook-form"
-import { findFieldErrorMessage } from "../utils/find-field-error-message"
-import { findOwnErrorMessage } from "../utils/find-own-error-message"
+import { findFieldErrorMessage } from "../../utils/find-field-error-message"
+import { findOwnErrorMessage } from "../../utils/find-own-error-message"
 
 type FieldErrorMessageProps = {
   /** The field's form path. */

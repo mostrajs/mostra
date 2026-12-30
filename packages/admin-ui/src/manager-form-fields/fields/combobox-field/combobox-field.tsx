@@ -1,13 +1,13 @@
 import { Combobox } from "@medusajs/dashboard/components"
-import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "../../../i18n/hooks/use-manager-form-fields-translation"
 import { ExtensionErrorBoundary } from "../../extension-error-boundary"
-import type { ManagerFormInputProps } from "../types/input-props"
+import type { ManagerFormInputProps } from "../../types/input-props"
 import { COMBOBOX_CLASS_NAME } from "./constants/combobox-class-name"
 import { HookCombobox } from "./hook-combobox"
 import { UnavailableCombobox } from "./unavailable-combobox"
 import { buildComboboxBinding } from "./utils/build-combobox-binding"
 import { prepareLimitedOptions } from "./utils/prepare-limited-options"
-import { buildComboboxOptions } from "./utils/build-combobox-options"
+import { buildComboboxOptions } from "../../utils/build-combobox-options"
 import { prepareHeldValueOptions } from "./utils/prepare-held-value-options"
 
 type ComboboxFieldProps = ManagerFormInputProps

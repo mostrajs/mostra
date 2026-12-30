@@ -6,14 +6,11 @@ import { usePendingMediaUpload } from "../use-pending-media-upload"
 import { renderHook } from "./utils/render-hook"
 
 // Writes a text as its key and its values, so a test reads which message a field gets.
-jest.mock(
-  "../../../manager-form-fields/hooks/use-manager-form-fields-translation",
-  () => ({
-    useManagerFormFieldsTranslation: () => ({
-      t: (key: string, values: object) => `${key} ${JSON.stringify(values)}`,
-    }),
-  })
-)
+jest.mock("../../../i18n/hooks/use-manager-form-fields-translation", () => ({
+  useManagerFormFieldsTranslation: () => ({
+    t: (key: string, values: object) => `${key} ${JSON.stringify(values)}`,
+  }),
+}))
 
 type TestValues = { document: Record<string, unknown> }
 

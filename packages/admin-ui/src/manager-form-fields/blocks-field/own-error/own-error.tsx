@@ -5,7 +5,7 @@ import {
   type UseFormReturn,
   useFormState,
 } from "react-hook-form"
-import { findOwnErrorMessage } from "../utils/find-own-error-message"
+import { findOwnErrorMessage } from "../../utils/find-own-error-message"
 
 type OwnErrorProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>

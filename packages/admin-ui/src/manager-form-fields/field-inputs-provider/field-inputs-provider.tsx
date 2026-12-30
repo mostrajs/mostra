@@ -1,6 +1,6 @@
-import { type ReactNode, useContext } from "react"
-import { getOrCreateContext } from "../../store/get-or-create-context"
-import type { FieldInputs } from "../fields/types/input-props"
+import type { ReactNode } from "react"
+import type { FieldInputs } from "../types/input-props"
+import { FieldInputsContext } from "./hooks/use-field-inputs"
 
 type FieldInputsProviderProps = {
   /**
@@ -10,8 +10,6 @@ type FieldInputsProviderProps = {
   inputs: FieldInputs
   children: ReactNode
 }
-
-const FieldInputsContext = getOrCreateContext<FieldInputs>("fieldInputs", {})
 
 /**
  * Adds inputs of the form's own to the ones `ManagerFormField` has, such as a rich text editor. Of nested
@@ -27,10 +25,3 @@ export const FieldInputsProvider = ({
     {children}
   </FieldInputsContext.Provider>
 )
-
-/**
- * Gives the inputs the form around a field adds.
- *
- * @returns The inputs by field type, none outside a `FieldInputsProvider`.
- */
-export const useFieldInputs = (): FieldInputs => useContext(FieldInputsContext)

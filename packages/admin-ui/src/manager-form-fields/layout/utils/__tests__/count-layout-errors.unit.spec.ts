@@ -1,7 +1,6 @@
 import type { FieldErrors } from "react-hook-form"
 import { listLayoutNames } from "../../../../shared/layout/list-layout-names"
 import { countLayoutErrors } from "../count-layout-errors"
-import { ManagerFormFieldType } from "../../../../shared/field/constants/manager-form-field-type"
 
 /**
  * Types plain test objects as the form's errors, which react-hook-form builds at runtime.
@@ -81,7 +80,7 @@ describe("countLayoutErrors", () => {
     const errors = {
       document: {
         cta_href: {
-          type: ManagerFormFieldType.CUSTOM,
+          type: "custom",
           message: "Start the link with / or http",
         },
       },

@@ -1,6 +1,6 @@
 import { Text } from "@medusajs/ui"
-import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fields-translation"
-import type { ManagerFormInputProps } from "../types/input-props"
+import { useManagerFormFieldsTranslation } from "../../../i18n/hooks/use-manager-form-fields-translation"
+import type { ManagerFormInputProps } from "../../types/input-props"
 
 type UnavailableFieldProps = ManagerFormInputProps
 

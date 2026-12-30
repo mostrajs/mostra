@@ -1,11 +1,4 @@
-import { ActionMenu } from "@medusajs/dashboard/components"
-import {
-  ArrowDownMini,
-  ArrowUpMini,
-  Trash,
-  TriangleDownMini,
-  TriangleRightMini,
-} from "@medusajs/icons"
+import { TriangleDownMini, TriangleRightMini } from "@medusajs/icons"
 import { IconButton, Text } from "@medusajs/ui"
 import { memo, useEffect, useState } from "react"
 import {
@@ -15,20 +8,20 @@ import {
   type UseFormReturn,
   useWatch,
 } from "react-hook-form"
-import { useFormLock } from "../hooks/use-form-lock"
-import { useManagerFormFieldsTranslation } from "../hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "../../../i18n/hooks/use-manager-form-fields-translation"
+import { BlockActionMenu } from "./block-action-menu"
 import { BlockSummary } from "./block-summary"
-import { OwnError } from "./own-error"
+import { OwnError } from "../own-error"
 import type {
   BlocksFieldRenderBlock,
   BlocksFieldType,
   BlocksFormValues,
-} from "./types/blocks-field-items"
+} from "../types/blocks-field-items"
 
 type BlockCardProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>
   /** The form path of the list the item sits in. */
-  name: string
+  listPath: string
   index: number
   /** How many items the list holds. */
   blockCount: number
@@ -57,7 +50,7 @@ type BlockCardProps<TValues extends FieldValues> = {
  */
 const BlockCardBase = <TValues extends FieldValues>({
   form,
-  name,
+  listPath,
   index,
   blockCount,
   types,
@@ -67,8 +60,7 @@ const BlockCardBase = <TValues extends FieldValues>({
   onRemove,
 }: BlockCardProps<TValues>) => {
   const { t } = useManagerFormFieldsTranslation()
-  const isLocked = useFormLock()
-  const path = `${name}.${index}`
+  const path = `${listPath}.${index}`
   const blocksForm = form as unknown as UseFormReturn<BlocksFormValues>
   const [id, blockTypeSlug] = useWatch({
     control: blocksForm.control as Control<BlocksFormValues>,
@@ -90,12 +82,12 @@ const BlockCardBase = <TValues extends FieldValues>({
         callback: ({ name: changedPath, errors }) => {
           // A move or a removal in the list also moves its errors, before the cards have their new paths, so
           // an error at this path may be another card's.
-          if (changedPath !== name && get(errors, path)) {
+          if (changedPath !== listPath && get(errors, path)) {
             setIsExpanded(true)
           }
         },
       }),
-    [blocksForm, name, path]
+    [blocksForm, listPath, path]
   )
 
   return (
@@ -121,39 +113,12 @@ const BlockCardBase = <TValues extends FieldValues>({
             <BlockSummary form={form} path={`${path}.${type.summaryField}`} />
           )}
         </div>
-        <ActionMenu
-          groups={[
-            ...(type
-              ? [
-                  {
-                    actions: [
-                      {
-                        icon: <ArrowUpMini />,
-                        label: t("blocks.moveUp"),
-                        disabled: isLocked || index === 0,
-                        onClick: () => onMove(index, index - 1),
-                      },
-                      {
-                        icon: <ArrowDownMini />,
-                        label: t("blocks.moveDown"),
-                        disabled: isLocked || index === blockCount - 1,
-                        onClick: () => onMove(index, index + 1),
-                      },
-                    ],
-                  },
-                ]
-              : []),
-            {
-              actions: [
-                {
-                  icon: <Trash />,
-                  label: t("actions.remove"),
-                  disabled: isLocked,
-                  onClick: () => onRemove(index),
-                },
-              ],
-            },
-          ]}
+        <BlockActionMenu
+          index={index}
+          blockCount={blockCount}
+          canMove={Boolean(type)}
+          onMove={onMove}
+          onRemove={onRemove}
         />
       </div>
       {!type && (

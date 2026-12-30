@@ -7,24 +7,25 @@ import {
   useController,
   useFormState,
 } from "react-hook-form"
-import { findFieldErrorMessage } from "../../utils/find-field-error-message"
-import type { ComponentFieldBinding } from "../../utils/build-component-props"
-import type { LayoutComponentEntry } from "./types/layout-component-entry"
+import { findFieldErrorMessage } from "../../../utils/find-field-error-message"
+import type { ComponentFieldBinding } from "../../../utils/build-component-props"
+import type { LayoutComponentEntry } from "../types/layout-component-entry"
 
 type BoundEntriesProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>
-  /** The form path the entries sit under; each entry's own name follows it. */
+  /** The form path the entries sit under. Each entry's own name follows it. */
   basePath: string
+  /** The entries, at least one. */
   entries: LayoutComponentEntry[]
-  /** The entries bound so far, in order. */
-  boundEntries: ComponentFieldBinding[]
+  /** The entries bound so far, in order. None when left out. */
+  boundEntries?: ComponentFieldBinding[]
   /** Renders once every entry is bound. */
   render: (boundEntries: ComponentFieldBinding[]) => ReactNode
 }
 
 /**
- * Binds the next entry to the form and hands the rest on, so each entry's `useController` runs in a
- * component of its own rather than in a loop; renders `render` once every entry is bound.
+ * Binds the first entry not bound yet to the form and hands the rest on to another `BoundEntries`, so each
+ * entry's `useController` runs in a component of its own and not in a loop. The last one renders `render`.
  *
  * @param props - The form, the path, the entries, those bound so far, and what to render at the end.
  */
@@ -32,31 +33,7 @@ export const BoundEntries = <TValues extends FieldValues>({
   form,
   basePath,
   entries,
-  boundEntries,
-  render,
-}: BoundEntriesProps<TValues>) =>
-  boundEntries.length === entries.length ? (
-    <>{render(boundEntries)}</>
-  ) : (
-    <BindNextEntry
-      form={form}
-      basePath={basePath}
-      entries={entries}
-      boundEntries={boundEntries}
-      render={render}
-    />
-  )
-
-/**
- * Binds one entry, the first not bound yet, with `useController`, then hands the rest on.
- *
- * @param props - The form, the path, the entries, those bound so far, and what to render at the end.
- */
-const BindNextEntry = <TValues extends FieldValues>({
-  form,
-  basePath,
-  entries,
-  boundEntries,
+  boundEntries = [],
   render,
 }: BoundEntriesProps<TValues>) => {
   const entry = entries[boundEntries.length]
@@ -67,21 +44,24 @@ const BindNextEntry = <TValues extends FieldValues>({
   // `useController` does not re-render when an error is set on an item of a list, and this hook does.
   const { errors } = useFormState({ control: form.control, name })
   const error = get(errors, name)
+  const boundEntry: ComponentFieldBinding = {
+    ...entry,
+    field,
+    error: findFieldErrorMessage(error),
+    controlAttributes: { id, "aria-invalid": Boolean(error) },
+  }
+  const nextBoundEntries = [...boundEntries, boundEntry]
+
+  if (nextBoundEntries.length === entries.length) {
+    return <>{render(nextBoundEntries)}</>
+  }
 
   return (
     <BoundEntries
       form={form}
       basePath={basePath}
       entries={entries}
-      boundEntries={[
-        ...boundEntries,
-        {
-          ...entry,
-          field,
-          error: findFieldErrorMessage(error),
-          controlAttributes: { id, "aria-invalid": Boolean(error) },
-        },
-      ]}
+      boundEntries={nextBoundEntries}
       render={render}
     />
   )

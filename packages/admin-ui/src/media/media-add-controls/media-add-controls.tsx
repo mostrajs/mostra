@@ -1,6 +1,6 @@
 import { Photo } from "@medusajs/icons"
 import { Button } from "@medusajs/ui"
-import { useManagerFormFieldsTranslation } from "../../manager-form-fields/hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "../../i18n/hooks/use-manager-form-fields-translation"
 import { MediaDropzone } from "../media-dropzone"
 import { formatFileSize } from "../utils/format-file-size"
 import { formatAcceptedTypes } from "../utils/format-accepted-types"
@@ -12,7 +12,7 @@ type MediaAddControlsProps = {
   maxFileSize: number
   /** The drop zone's label. */
   label: string
-  /** Whether the source can be searched; without it only the drop zone shows. */
+  /** Whether the source can be searched. Without it only the drop zone shows. */
   searchable: boolean
   disabled?: boolean
   /** Called with a file dropped or browsed, before any check. */

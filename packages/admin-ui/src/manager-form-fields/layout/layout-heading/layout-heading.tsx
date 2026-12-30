@@ -9,8 +9,8 @@ type LayoutHeadingProps = {
 }
 
 /**
- * Shows a label with an optional description and hint under it: the heading of a group, of a block
- * card's section and of a collapsible.
+ * Shows a label with an optional description and hint under it, as the heading of a part of a form, such as a
+ * group.
  *
  * @param props - The label, the description and the hint.
  */

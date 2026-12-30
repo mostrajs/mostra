@@ -1,14 +1,13 @@
 import { Badge } from "@medusajs/ui"
-import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "../../../i18n/hooks/use-manager-form-fields-translation"
 
 type LayoutErrorBadgeProps = {
-  /** The number of errors; nothing shows for none. */
+  /** The number of errors. Nothing shows for none. */
   count: number
 }
 
 /**
- * Shows how many errors sit in a part of a form the editor cannot see, such as a closed collapsible or
- * another tab.
+ * Shows how many errors are in a part of a form that may be hidden, such as a collapsible or a tab.
  *
  * @param props - The number of errors.
  */

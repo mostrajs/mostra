@@ -34,6 +34,6 @@ src/
 ├── media/                 - the media inputs, the library and the upload
 ├── stacked-modal-shell/   - a stacked modal with an open prop
 ├── store/                 - the contexts every copy of the package shares
-├── i18n/                  - the texts; the ./i18n entry
+├── i18n/                  - the texts and the hook that reads them; the ./i18n entry has the texts
 └── shared/                - code without React and Medusa; the ./shared entry
 ```

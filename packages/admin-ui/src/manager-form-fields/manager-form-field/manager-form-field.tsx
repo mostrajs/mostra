@@ -1,36 +1,23 @@
 import { Form } from "@medusajs/dashboard/components"
 import { Text } from "@medusajs/ui"
-import type { ComponentType } from "react"
 import { useFormLock } from "../hooks/use-form-lock"
-import { useManagerFormFieldsTranslation } from "../hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "../../i18n/hooks/use-manager-form-fields-translation"
 import {
   type FieldPath,
   type FieldValues,
   type UseFormReturn,
   useWatch,
 } from "react-hook-form"
-import {
-  CheckboxField,
-  ChipInputField,
-  ComboboxField,
-  CustomField,
-  DateField,
-  type ManagerFormInputProps,
-  MediaField,
-  NumberField,
-  SelectField,
-  SwitchField,
-  TextareaField,
-  TextField,
-  UnavailableField,
-  UrlField,
-} from "../fields"
+import { UnavailableField } from "../fields"
 import { useFieldInputs } from "../field-inputs-provider"
 import { FieldErrorMessage } from "./field-error-message"
 import { LengthCounter } from "./length-counter"
 import type { ManagerFormFieldConfig } from "../types/field-config"
 import { ManagerFormFieldType } from "../../shared/field/constants/manager-form-field-type"
+import { TOGGLE_TYPES } from "./constants/toggle-types"
+import { FIELD_INPUTS } from "./field-inputs"
 import { findFieldInput } from "./utils/find-field-input"
+import { prepareShownConfig } from "./utils/prepare-shown-config"
 
 export type ManagerFormFieldProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>
@@ -38,31 +25,6 @@ export type ManagerFormFieldProps<TValues extends FieldValues> = {
   basePath: string
   config: ManagerFormFieldConfig
 }
-
-/** The input of each built-in field type, one file each in `fields/`. */
-const FIELD_INPUTS: Record<
-  ManagerFormFieldType,
-  ComponentType<ManagerFormInputProps>
-> = {
-  [ManagerFormFieldType.TEXT]: TextField,
-  [ManagerFormFieldType.TEXTAREA]: TextareaField,
-  [ManagerFormFieldType.URL]: UrlField,
-  [ManagerFormFieldType.NUMBER]: NumberField,
-  [ManagerFormFieldType.SELECT]: SelectField,
-  [ManagerFormFieldType.COMBOBOX]: ComboboxField,
-  [ManagerFormFieldType.CUSTOM]: CustomField,
-  [ManagerFormFieldType.CHIP_INPUT]: ChipInputField,
-  [ManagerFormFieldType.DATE]: DateField,
-  [ManagerFormFieldType.MEDIA]: MediaField,
-  [ManagerFormFieldType.CHECKBOX]: CheckboxField,
-  [ManagerFormFieldType.SWITCH]: SwitchField,
-}
-
-/** The types whose control sits beside its label rather than under it. */
-const TOGGLE_TYPES: ManagerFormFieldConfig["type"][] = [
-  ManagerFormFieldType.CHECKBOX,
-  ManagerFormFieldType.SWITCH,
-]
 
 /**
  * Renders one field of a form through the dashboard's `Form` parts, so it looks like any `Form.Field`
@@ -98,18 +60,13 @@ export const ManagerFormField = <TValues extends FieldValues>({
     findFieldInput(fieldConfig.type, FIELD_INPUTS, addedInputs) ??
     UnavailableField
   const ownsInput = fieldConfig.type !== ManagerFormFieldType.CUSTOM
-  const placeholderSource = useWatch({
+  const placeholderValue = useWatch({
     control: form.control,
     // The path is built from the field's name at runtime, so its type is only a form path.
     name: `${basePath}.${fieldConfig.placeholderFrom}` as FieldPath<TValues>,
     disabled: !ownsInput || !fieldConfig.placeholderFrom,
   })
-  const config = {
-    ...fieldConfig,
-    ...(typeof placeholderSource === "string" &&
-      placeholderSource && { placeholder: placeholderSource }),
-    disabled: fieldConfig.disabled || isLocked,
-  }
+  const config = prepareShownConfig(fieldConfig, placeholderValue, isLocked)
 
   return (
     <Form.Field

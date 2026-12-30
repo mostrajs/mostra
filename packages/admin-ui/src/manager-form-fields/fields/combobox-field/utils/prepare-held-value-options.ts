@@ -1,4 +1,4 @@
-import type { ComboboxOption } from "./prepare-limited-options"
+import type { ComboboxOption } from "../../../types/combobox-option"
 
 /**
  * Keeps a combobox showing what it holds: every held value no option has is put first as an option of
@@ -7,7 +7,7 @@ import type { ComboboxOption } from "./prepare-limited-options"
  * @param options - The combobox's options.
  * @param heldValues - The values it holds.
  * @param formatMissingLabel - Builds the label of a value no option has. The value itself when left out.
- * @returns The options, with the missing values first; the same list when none is missing.
+ * @returns The options, with the missing values first. The same list when none is missing.
  */
 export const prepareHeldValueOptions = (
   options: ComboboxOption[],

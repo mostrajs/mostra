@@ -1,7 +1,7 @@
 import { Select } from "@medusajs/ui"
-import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fields-translation"
-import type { SelectGroupOption, SelectOption } from "../../types/field-config"
-import type { ManagerFormInputProps } from "../types/input-props"
+import { useManagerFormFieldsTranslation } from "../../../i18n/hooks/use-manager-form-fields-translation"
+import type { ManagerFormInputProps } from "../../types/input-props"
+import { SelectOptions } from "./select-options"
 import { hasOption } from "./utils/has-option"
 
 type SelectFieldProps = ManagerFormInputProps
@@ -11,41 +11,6 @@ type SelectFieldProps = ManagerFormInputProps
  * form.
  */
 const CLEAR_VALUE = "mostra_clear"
-
-/**
- * Tells whether a select's options come in groups.
- *
- * @param options - The select's options.
- * @returns Whether they are groups of options.
- */
-const isGroupedOptions = (
-  options: SelectOption[] | SelectGroupOption[]
-): options is SelectGroupOption[] =>
-  options.length > 0 && "groupName" in options[0]
-
-/**
- * Renders the select options of a field, in groups when its options have them.
- *
- * @param options - The field's options.
- * @returns The select's items.
- */
-const renderSelectOptions = (options: SelectOption[] | SelectGroupOption[]) =>
-  isGroupedOptions(options)
-    ? options.map((group) => (
-        <Select.Group key={group.groupName}>
-          <Select.Label>{group.groupName}</Select.Label>
-          {group.options.map((option) => (
-            <Select.Item key={option.value} value={option.value}>
-              {option.label}
-            </Select.Item>
-          ))}
-        </Select.Group>
-      ))
-    : options.map((option) => (
-        <Select.Item key={option.value} value={option.value}>
-          {option.label}
-        </Select.Item>
-      ))
 
 /**
  * The input of a `select` field, bound to the form's value. Without a placeholder of its own it shows
@@ -86,7 +51,7 @@ export const SelectField = ({
             {t("combobox.unknownValue", { value: selectedValue })}
           </Select.Item>
         )}
-        {renderSelectOptions(options)}
+        <SelectOptions options={options} />
         {config.clearable !== false && selectedValue && (
           <>
             <Select.Separator />

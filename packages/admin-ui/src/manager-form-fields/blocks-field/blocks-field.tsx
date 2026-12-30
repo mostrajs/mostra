@@ -7,7 +7,7 @@ import {
   useFieldArray,
 } from "react-hook-form"
 import { useFormLock } from "../hooks/use-form-lock"
-import { useManagerFormFieldsTranslation } from "../hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "../../i18n/hooks/use-manager-form-fields-translation"
 import { BlockCard } from "./block-card"
 import { OwnError } from "./own-error"
 import type {
@@ -15,6 +15,7 @@ import type {
   BlocksFieldType,
   BlocksFormValues,
 } from "./types/blocks-field-items"
+import { formatTypeLabel } from "./utils/format-type-label"
 
 export type BlocksFieldProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>
@@ -24,7 +25,7 @@ export type BlocksFieldProps<TValues extends FieldValues> = {
   label?: string
   /** The types an item may have, in the order **Add block** offers them. */
   types: BlocksFieldType[]
-  /** The label of an item's type the list does not offer; the type's value when left out. */
+  /** The label of an item's type the list does not offer. The type's value when left out. */
   formatMissingLabel?: (slug: string) => string
   /** The values a new item of a type starts from, besides its `mostra_block_type`. */
   buildNewItem: (type: BlocksFieldType) => Record<string, unknown>
@@ -33,17 +34,9 @@ export type BlocksFieldProps<TValues extends FieldValues> = {
 }
 
 /**
- * Returns a type's value as its label.
- *
- * @param slug - The type's value.
- * @returns The value.
- */
-const formatTypeLabel = (slug: string): string => slug
-
-/**
  * Edits a list of typed items in a form, as blocks: each item a `BlockCard` in order, which moves and
  * removes it, and **Add block**, which appends an item of a type the list offers with the values
- * `buildNewItem` gives. With one type it adds that type at once; with more, it opens a menu of them.
+ * `buildNewItem` gives. With one type it adds that type at once. With more, it opens a menu of them.
  *
  * Each item holds its type under `mostra_block_type` and, once saved, its id under `id`. An error at the
  * list's path shows under the list, and one at an item's path in its card.
@@ -100,7 +93,7 @@ export const BlocksField = <TValues extends FieldValues>({
           <BlockCard
             key={field.id}
             form={form}
-            name={name}
+            listPath={name}
             index={index}
             blockCount={fields.length}
             types={types}
