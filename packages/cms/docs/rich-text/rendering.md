@@ -1,33 +1,33 @@
 # Rendering rich text
 
-This page shows what a rich text field holds when your storefront reads it, and how the plugin's renderers turn it into React or HTML. [Rich text](./index.md) covers how you configure the field and what the server accepts.
+This page shows what a rich text field holds when your storefront reads it, and how the renderers of `@mostrajs/rich-text-lexical` turn it into React or HTML. [Rich text](./index.md) covers how you configure the field and what the server accepts.
 
 ## Installation
 
-Your storefront installs the same package as your backend:
+Your storefront installs the same packages as your backend. The renderers take their link checks from `@mostrajs/cms`:
 
 ```bash tab="npm"
-npm install @mostrajs/cms
+npm install @mostrajs/cms @mostrajs/rich-text-lexical
 ```
 
 ```bash tab="yarn"
-yarn add @mostrajs/cms
+yarn add @mostrajs/cms @mostrajs/rich-text-lexical
 ```
 
 ```bash tab="pnpm"
-pnpm add @mostrajs/cms
+pnpm add @mostrajs/cms @mostrajs/rich-text-lexical
 ```
 
-Every peer dependency of the plugin is optional, so the storefront gets no Medusa package and no Admin library. It does get Lexical, the Admin's rich text editor, in its `node_modules`. Your storefront imports only `@mostrajs/cms/shared/rich-text/renderers/react`, `@mostrajs/cms/shared/rich-text` or `@mostrajs/cms/shared`, so Lexical never reaches its bundle.
+The peer dependencies of both packages on Medusa are optional, so the storefront gets no Medusa package. It does get Lexical, the Admin's rich text editor, in its `node_modules`. Your storefront imports only `@mostrajs/rich-text-lexical/shared/renderers/react`, `@mostrajs/rich-text-lexical/shared` or `@mostrajs/cms/shared`, so Lexical never reaches its bundle.
 
 These entry points need TypeScript 5.0 or later, with `moduleResolution` set to `bundler`, `node16`, or `nodenext`.
 
 ## React
 
-`RichText` from `@mostrajs/cms/shared/rich-text/renderers/react` renders the value of a rich text field. Pass it the value as the Store API returns it:
+`RichText` from `@mostrajs/rich-text-lexical/shared/renderers/react` renders the value of a rich text field. Pass it the value as the Store API returns it:
 
 ```tsx
-import { RichText } from "@mostrajs/cms/shared/rich-text/renderers/react"
+import { RichText } from "@mostrajs/rich-text-lexical/shared/renderers/react"
 
 export default function Page({ page }) {
   return <RichText value={page.body} />
@@ -47,7 +47,7 @@ It takes these props:
 
 `components` replaces an element by its key. The keys are `paragraph`, `heading`, `quote`, `list`, `listitem`, `link`, `linebreak`, `horizontalRule`, `bold`, `italic`, `underline`, `strikethrough`, `subscript`, `superscript`, and `inlineCode`. A component gets these props:
 
-- **`tag`** - The element the plugin renders by default, such as `h2` or `ol`.
+- **`tag`** - The element rendered by default, such as `h2` or `ol`.
 - **`attributes`** - The element's attributes, already checked. A link's hold `href`, `title` when the link has one, and `target` and `rel` when the editor chose a new tab.
 - **`children`** - The element's content.
 - **`node`** - The node as it is stored, for a component that needs more of it.
@@ -56,7 +56,7 @@ React escapes what it renders, so the attributes go in as they are:
 
 ```tsx
 import Link from "next/link"
-import { RichText } from "@mostrajs/cms/shared/rich-text/renderers/react"
+import { RichText } from "@mostrajs/rich-text-lexical/shared/renderers/react"
 
 export default function Page({ page }) {
   return (
@@ -84,10 +84,10 @@ export default function Page({ page }) {
 
 ## HTML
 
-`formatHtml` from `@mostrajs/cms/shared/rich-text` turns the value of a rich text field into HTML, for a storefront that is not built with React. Pass it the value as the Store API returns it, or the column's JSON text:
+`formatHtml` from `@mostrajs/rich-text-lexical/shared` turns the value of a rich text field into HTML, for a storefront that is not built with React. Pass it the value as the Store API returns it, or the column's JSON text:
 
 ```ts
-import { formatHtml } from "@mostrajs/cms/shared/rich-text"
+import { formatHtml } from "@mostrajs/rich-text-lexical/shared"
 
 const html = formatHtml(page.body)
 ```
@@ -114,7 +114,7 @@ The HTML is safe to write as it is. Every text and every attribute is escaped, s
 
 ```ts
 import { escapeHtml } from "@mostrajs/cms/shared"
-import { formatHtml } from "@mostrajs/cms/shared/rich-text"
+import { formatHtml } from "@mostrajs/rich-text-lexical/shared"
 
 const html = formatHtml(page.body, {
   components: {
@@ -127,7 +127,7 @@ const html = formatHtml(page.body, {
 
 A component gets these values:
 
-- **`tag`** - The element the plugin writes by default, such as `h2` or `ol`.
+- **`tag`** - The element written by default, such as `h2` or `ol`.
 - **`attributes`** - The element's attributes as raw text, such as `href`. Escape each one you write with `escapeHtml`.
 - **`children`** - The element's content, already rendered and escaped.
 - **`node`** - The node as it is stored, for a component that needs more of it.
@@ -155,25 +155,25 @@ A link with `target` `_blank` gets `rel="noopener noreferrer"`. The renderers ig
 
 ### Unknown nodes
 
-In practice, a node the renderer does not know comes from a backend on a newer version of the plugin than your storefront. The renderer writes the node's children, and logs a warning like this one:
+In practice, a node the renderer does not know comes from a backend on a newer version of the package than your storefront. The renderer writes the node's children, and logs a warning like this one:
 
 ```text
-[cms] A rich text node "table" is not one this renderer knows, or breaks the format's shape. Its children render without it. The storefront may hold an older @mostrajs/cms than the backend.
+[rich-text-lexical] A rich text node "table" is not one this renderer knows, or breaks the format's shape. Its children render without it. The storefront may hold an older @mostrajs/rich-text-lexical than the backend.
 ```
 
-The renderer warns once for each node type, each time you render a document. Update `@mostrajs/cms` in your storefront to render the new node. To handle the warning yourself, pass `onUnknownNode`. To turn it off, pass `onUnknownNode: false`.
+The renderer warns once for each node type, each time you render a document. Update `@mostrajs/rich-text-lexical` in your storefront to render the new node. To handle the warning yourself, pass `onUnknownNode`. To turn it off, pass `onUnknownNode: false`.
 
 A node that breaks the format's shape, such as a heading whose level HTML does not have, is handled the same way. A text format the renderer does not know, such as highlight, renders as plain text, without a warning.
 
 A document nested more than 64 levels deep is handled differently. The renderer drops the nodes below that level, text included, and warns once:
 
 ```text
-[cms] A rich text document nests deeper than 64 levels. The nodes below that level are not rendered.
+[rich-text-lexical] A rich text document nests deeper than 64 levels. The nodes below that level are not rendered.
 ```
 
 ## Rich text format
 
-The Store API returns the document as an object. Its shape is the plugin's rich text format. The plugin's renderers read it, and so does a renderer of your own:
+The Store API returns the document as an object. Its shape is the format of `@mostrajs/rich-text-lexical`. The package's renderers read it, and so does a renderer of your own:
 
 ```json
 {
@@ -257,9 +257,9 @@ The example shows the keys a renderer reads. Each node also carries keys that th
 | `horizontalrule` | none | `<hr>` |
 | `text` | `text` and `format`, whose bits are the text formats: `1` bold, `2` italic, `4` strikethrough, `8` underline, `16` inline code, `32` subscript, `64` superscript | the text, in `<strong>`, `<em>`, `<u>`, `<s>`, `<sub>` or `<sup>`, and `<code>`, nested in that order from the outside |
 
-The format grows only by addition. Each new node type or text format comes with a new feature of the rich text editor. No node type or key is renamed or removed. A new version of the plugin renders every node it adds, so a renderer is never behind the editor of the same version.
+The format grows only by addition. Each new node type or text format comes with a new feature of the rich text editor. No node type or key is renamed or removed. A new version of the package renders every node it adds, so a renderer is never behind the editor of the same version.
 
-The types `RichTextDocument` and `RichTextNode`, from `@mostrajs/cms/shared/rich-text`, describe a document:
+The types `RichTextDocument` and `RichTextNode`, from `@mostrajs/rich-text-lexical/shared`, describe a document:
 
 ```ts
 type RichTextNode = {
@@ -275,22 +275,22 @@ type RichTextDocument = {
 
 ## Helpers
 
-`@mostrajs/cms/shared/rich-text` holds the helpers below. They run on the server and in a browser.
+`@mostrajs/rich-text-lexical/shared` holds the helpers below. They run on the server and in a browser.
 
 ### `buildRenderTree(value, options)`
 
-Returns the nodes that `formatHtml` writes, as a `RenderNode[]`. Use it to write a renderer of your own, for a framework the plugin has no renderer for. It takes the value and the options `linkPolicy` and `onUnknownNode`, as `formatHtml` does:
+Returns the nodes that `formatHtml` writes, as a `RenderNode[]`. Use it to write a renderer of your own, for a framework the package has no renderer for. It takes the value and the options `linkPolicy` and `onUnknownNode`, as `formatHtml` does:
 
 ```ts
-import { buildRenderTree } from "@mostrajs/cms/shared/rich-text"
+import { buildRenderTree } from "@mostrajs/rich-text-lexical/shared"
 
 const nodes = buildRenderTree(page.body)
 ```
 
-In the tree, the plugin has decided every tag and attribute and checked every link. It keeps every node the renderer does not know, with its children:
+In the tree, every tag and attribute is decided and every link is checked. It keeps every node the renderer does not know, with its children:
 
 ```ts
-// RenderNode, from @mostrajs/cms/shared/rich-text
+// RenderNode, from @mostrajs/rich-text-lexical/shared
 type RenderNode =
   | { kind: "text"; text: string }
   | {
@@ -313,7 +313,7 @@ type RenderNode =
 Returns the document that a field holds:
 
 ```ts
-import { parseDocument } from "@mostrajs/cms/shared/rich-text"
+import { parseDocument } from "@mostrajs/rich-text-lexical/shared"
 
 const summary = parseDocument(page.summary)
 ```

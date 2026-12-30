@@ -27,7 +27,7 @@ A field's `type` sets what the Admin shows and which column type the field needs
 | `"slug"` | `model.text()` | an input that fills from the `from` field as the editor types. On an existing document, it stays locked until the editor unlocks it (see [Slugs](./text-and-links.md#slugs)). |
 | `"media"` | `model.text()` for one file, or `model.array()` with `multiple: true` for several | a picker of the files from the media provider (see [Media](./media/index.md)) |
 | `"url"` | `model.text()` | a link input checked against a link policy (see [Safe text](./text-and-links.md#safe-text)) |
-| `"richtext"` | `model.text()`, not `.searchable()`, holding the document as JSON | a rich text editor (see [Rich text](./rich-text/index.md)) |
+| `"richtext"` | `model.text()`, not `.searchable()`, holding the document as JSON | a rich text editor, from [a package of its own](./rich-text/index.md#editors) |
 | `"relationship"` | the foreign key of a `belongsTo`, such as `category_id` | a text input for the id, or the combobox of your hook (see [Relationships](./relationships.md)) |
 
 A `textarea` is a text field shown on several lines. Everything this page says about text fields applies to it too.
@@ -54,7 +54,7 @@ Each key of a field belongs to one group. Where the key sits in the field config
 
 | Group                             | Keys                                                                                                    | Where it works                                                                                                                  |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Data rules, at the top            | `type`, `label`, `options`, `from`, `multiple`, `max`, `stores`, `linkPolicy`, `features`, `relationTo`, `defaultValue` | The server enforces them on every save, and the Admin mirrors them for the editor.                                              |
+| Data rules, at the top            | `type`, `label`, `options`, `from`, `multiple`, `max`, `stores`, `linkPolicy`, `editor`, `relationTo`, `defaultValue` | The server enforces them on every save, and the Admin mirrors them for the editor.                                              |
 | Server functions, named `server*` | `serverValidation` and `serverPublishValidation` (Zod schemas), `serverTransform` (for a slug)          | The server only. The Admin marks a field as required when the schemas require it, and shows their messages as the editor types. |
 | Admin code, referenced by name    | `options: { hook }`, and a layout node `{ type: "component" }`                                          | Your own Admin code. The server checks only the type of the value.                                                              |
 | Editor hints, under `admin`       | `description`, `recommendedLength`, `placeholderFrom`, `lockOnEdit`, `mimeTypes`, `clearable`           | The Admin only. Nothing here changes what the server accepts on a save.                                                         |
