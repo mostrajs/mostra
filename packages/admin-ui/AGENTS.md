@@ -8,7 +8,7 @@ The rules of `@mostrajs/admin-ui`, in `packages/admin-ui/`. The [root AGENTS.md]
 
 ## Always
 
-- **MUST import nothing of another Mostra package.** What a plugin knows, such as its config or its routes, comes in through props, a provider or a hook the plugin gives. `eslint.config.ts` refuses `@mostrajs/*`.
+- **MUST import nothing of another Mostra package.** What belongs to a plugin, such as its config or its routes, comes in through props, a provider or a hook the plugin gives. `eslint.config.ts` refuses `@mostrajs/*`.
 - **MUST put code without React and Medusa that a server or a unit test needs in `src/shared/`.** `eslint.config.ts` holds its boundary. No storefront imports this package, so a helper a storefront needs goes to the `src/shared/` of the plugin it belongs to.
 - **MUST create a context that crosses the package's entry with `getOrCreateContext`,** of `src/store/`. Two plugins can bring two copies of this package, and a `createContext` of a module would not reach the fields of the other copy. The rules for changing a stored value are in its JSDoc.
 - **MUST add a text in English and Polish at once,** in `src/i18n/json/`, read through `useManagerFormFieldsTranslation`. A count gets every Polish plural form. The translations' unit test fails on a key one language lacks.
