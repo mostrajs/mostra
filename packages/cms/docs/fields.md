@@ -20,7 +20,7 @@ A field's `type` sets what the Admin shows and which column type the field needs
 | `"textarea"` | `model.text()` | a multi-line input |
 | `"number"` | `model.number()`, `model.float()` or `model.bigNumber()` | a number input |
 | `"boolean"` | `model.boolean()` | a switch |
-| `"date"` | `model.dateTime()` | a date input (schemas and the APIs get the value as ISO text) |
+| `"date"` | `model.dateTime()` | a date input (schemas and the APIs get the value as ISO text, at midnight in the editor's time zone, see [Dates](./store-api.md#dates)) |
 | `"select"` | `model.text()` or `model.enum([...])` | a dropdown of the options listed in the config (see [Select and combobox](./options/index.md)) |
 | `"combobox"` | `model.text()` or `model.enum([...])`, or `model.array()` with `multiple: true` | a searchable list of the options from the config or from a hook (see [Select and combobox](./options/index.md)) |
 | `"text_list"` | `model.array()` | a list of texts, entered as chips |
