@@ -88,7 +88,11 @@ test.describe(
       await page.goto(`/app/cms/product_page/product_page/${id}`)
 
       await test.step("each field shows its value and cannot be edited", async () => {
-        await expect(loading).toBeVisible()
+        // The form imports the component that throws too, so its text goes first.
+        await expect(
+          page.getByText("Could not show this part of the form")
+        ).toBeVisible()
+        await expect(loading).toHaveCount(1)
         await expect(origin).toHaveValue("Poland")
         await expect(origin).toBeDisabled()
       })
