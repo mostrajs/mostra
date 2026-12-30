@@ -154,6 +154,14 @@ Dependabot reports known vulnerabilities in the packages of `yarn.lock`, and ope
 - **Do not force a version with `resolutions`.** Yarn reads it only from the root of the installed project, so it never reaches a host, and the tests would run on versions a host does not have.
 - **Read the full list on a Medusa version bump.** On other days, the filter `is:open relationship:direct` shows the alerts of the packages this repository declares itself.
 
+### Pinned actions
+
+Every action in `.github/workflows/` is pinned to a full commit SHA, with its version in a comment: `actions/checkout@<sha> # v7.0.1`. The owner of an action can move a tag or a branch to other code, but never a SHA. This matters most in `release.yml`, whose `publish` job can publish to npm.
+
+- **A new action is pinned the same way**, to the commit of a release.
+- **Dependabot opens a PR when an action has a new release**, as `.github/dependabot.yml` says. Before the merge, check that the SHA is the commit of that release in the action's own repository.
+- **CI does not run `release.yml`.** After a merge that changes it, read the `Release` run on `develop`.
+
 ## Release
 
 `.github/workflows/release.yml` releases from `develop`; nobody versions, tags or publishes by hand.
