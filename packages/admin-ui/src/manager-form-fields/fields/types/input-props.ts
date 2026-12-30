@@ -13,6 +13,7 @@ export type FieldBinding = Pick<
 /** What `Form.Control` hands its input, so the label, the hint and the error point at it. */
 export type FormControlAttributes = {
   id?: string
+  "aria-labelledby"?: string
   "aria-describedby"?: string
   "aria-invalid"?: boolean
 }

@@ -30,6 +30,9 @@ test.describe(
       const useFile = library.getByRole("button", { name: "Use file" })
 
       await test.step("the library lists the files of the field's types, a checkbox for each", async () => {
+        await expect(library).toHaveAccessibleDescription(
+          "Pick a file from the media library"
+        )
         await expect(library.getByText("tagine-almonds.png")).toBeVisible()
         await expect(library.getByText("tagine-apricots.png")).toBeVisible()
         await expect(library.getByText("tagine-lamb.jpg")).toBeHidden()

@@ -135,7 +135,7 @@ export const MediaLibraryModal = ({
 
   return (
     <FocusModal open={open} onOpenChange={onOpenChange}>
-      <FocusModal.Content aria-describedby={undefined}>
+      <FocusModal.Content>
         {open && renderContent(FocusModal)}
       </FocusModal.Content>
     </FocusModal>

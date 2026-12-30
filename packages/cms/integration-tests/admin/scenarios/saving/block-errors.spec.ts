@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import { createDocument } from "../../utils/api/create-document"
 import { addStoredValues } from "../../utils/page/add-stored-values"
+import { openBlockMenu } from "../../utils/page/open-block-menu"
 import { refuseSaves } from "../../utils/page/refuse-saves"
 
 test.describe(
@@ -34,6 +35,55 @@ test.describe(
 
       await test.step("the form still shows the block with what was typed", async () => {
         await expect(blockTitle).toHaveValue("Whisk")
+      })
+    })
+
+    test("removing or moving a block opens no block without an error", async ({
+      page,
+    }) => {
+      const { id } = await createDocument(page.request, "post", {
+        title: "Mille-feuille",
+        notes: "Fold the dough",
+        status: "reviewed",
+        sections: ["Roll", "Chill", "Bake", "Glaze"].map((title) => ({
+          mostra_block_type: "card_grid",
+          title,
+        })),
+      })
+      const toggles = page.getByRole("button", { name: /^(Show|Hide) fields$/ })
+      const openBlock = page.getByRole("button", { name: "Hide fields" })
+      const openTitle = page.locator('[name^="document.sections."]').first()
+      await page.goto(`/app/cms/post/post/${id}`)
+      await refuseSaves(page, "sections.3.title: Too short")
+
+      await test.step("the server refuses the last block, and only that block opens", async () => {
+        await expect(toggles).toHaveCount(4)
+        await page.getByRole("textbox", { name: /^Title/ }).fill("Napoleon")
+        await page.getByRole("button", { name: "Save", exact: true }).click()
+        await expect(openTitle).toHaveValue("Glaze")
+        await expect(openBlock).toHaveCount(1)
+      })
+
+      await test.step("remove the first block, and the others stay as they were", async () => {
+        // The menu's button has no name, so it is found as the last one beside the button that opens the card.
+        await toggles
+          .first()
+          .locator("xpath=..")
+          .getByRole("button")
+          .last()
+          .click()
+        await page.getByRole("menuitem", { name: "Remove" }).click()
+        await expect(toggles).toHaveCount(3)
+        await expect(openBlock).toHaveCount(1)
+        await expect(openTitle).toHaveValue("Glaze")
+      })
+
+      await test.step("move the block with the error up, and the others stay as they were", async () => {
+        await openBlockMenu(page, 0)
+        await page.getByRole("menuitem", { name: "Move up" }).click()
+        await expect(toggles.nth(1)).toHaveAccessibleName("Hide fields")
+        await expect(openBlock).toHaveCount(1)
+        await expect(openTitle).toHaveValue("Glaze")
       })
     })
 

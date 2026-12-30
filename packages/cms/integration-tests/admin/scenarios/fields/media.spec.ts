@@ -154,7 +154,7 @@ test.describe(
           size: MAX_FILE_SIZE + 1,
         })
         await expect(
-          page.getByText("Select a file smaller than 100 KB", { exact: true })
+          page.getByText("Select a file of up to 100 KB", { exact: true })
         ).toBeVisible()
       })
 
@@ -165,7 +165,7 @@ test.describe(
       })
     })
 
-    test("a file the server refuses stops the save, and the field names it with the reason", async ({
+    test("a file the server refuses stops the save, and the field names it with the reason and takes the focus", async ({
       page,
     }) => {
       const { id } = await createDocument(page.request, "post", {
@@ -186,6 +186,15 @@ test.describe(
         })
         await page.getByRole("button", { name: "Save", exact: true }).click()
         await expect(error).toBeVisible()
+      })
+
+      await test.step("the field has the focus, its label and its error", async () => {
+        const field = page.getByRole("group", { name: "Gallery" })
+
+        await expect(field).toBeFocused()
+        await expect(field).toHaveAccessibleDescription(
+          /Could not upload "recipe\.pdf"/
+        )
       })
 
       await test.step("remove the PDF and save, and the error is gone", async () => {

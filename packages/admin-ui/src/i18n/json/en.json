@@ -1,7 +1,16 @@
 {
   "optional": "(Optional)",
   "requiredToPublish": "(Required to publish)",
+  "chipInput": {
+    "remove": "Remove {{name}}"
+  },
   "media": {
+    "types": {
+      "image": "any image",
+      "video": "any video",
+      "audio": "any audio file",
+      "text": "any text file"
+    },
     "columns": {
       "preview": "Preview",
       "name": "Name",
@@ -23,7 +32,7 @@
     "picker": {
       "dropzoneLabel": "Upload a file",
       "addFile": "Add a file",
-      "dropzoneHint": "Drag a file here or click to browse. {{formats}}, up to {{max}}.",
+      "dropzoneHint": "Drag a file here or click to browse. Accepted: {{formats}}, up to {{max}}.",
       "dropzoneHintAnyType": "Drag a file here or click to browse. Any type, up to {{max}}.",
       "chooseFromLibrary": "Choose from library",
       "replace": "Upload a different file",
@@ -33,7 +42,7 @@
       "full_one": "This field holds at most {{count}} file. Remove it to add another.",
       "full_other": "This field holds at most {{count}} files. Remove one to add another.",
       "wrongType": "This file type is not accepted. Use {{formats}}.",
-      "tooLarge": "Select a file smaller than {{max}}",
+      "tooLarge": "Select a file of up to {{max}}",
       "uploadFailed": "Could not upload \"{{name}}\". Try again.",
       "uploadRefused": "Could not upload \"{{name}}\". {{reason}}"
     }

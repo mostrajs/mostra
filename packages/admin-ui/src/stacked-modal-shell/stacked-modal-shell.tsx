@@ -37,9 +37,7 @@ export const StackedModalShell = ({
 
   return (
     <StackedFocusModal id={id} onOpenChangeCallback={onOpenChange}>
-      <StackedFocusModal.Content aria-describedby={undefined}>
-        {open && children}
-      </StackedFocusModal.Content>
+      <StackedFocusModal.Content>{open && children}</StackedFocusModal.Content>
     </StackedFocusModal>
   )
 }

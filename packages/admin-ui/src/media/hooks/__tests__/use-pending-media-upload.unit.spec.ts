@@ -110,7 +110,38 @@ describe("usePendingMediaUpload", () => {
             'media.picker.uploadRefused {"name":"menu.pdf","reason":"The file type \\"application/pdf\\" is not allowed."} ' +
             'media.picker.uploadFailed {"name":"spin.gif"}',
         },
+        { shouldFocus: true },
       ],
+    ])
+  })
+
+  it("keeps a chosen file until its field has the new value", async () => {
+    const { form, records, uploadPending, chooseFile } = buildUpload()
+    const cover = chooseFile("cover.png")
+    const heldNames: (string | undefined)[] = []
+    form.setValue.mockImplementation(() =>
+      heldNames.push(records.find("id", cover)?.filename)
+    )
+
+    await uploadPending({ cover })
+
+    expect(heldNames).toEqual(["cover.png"])
+    expect(records.findPending(cover)).toBeUndefined()
+  })
+
+  it("gives the focus to the first field that failed", async () => {
+    const { form, uploadPending, chooseFile } = buildUpload()
+
+    await uploadPending({
+      cover: chooseFile("menu.pdf"),
+      banner: chooseFile("spin.gif"),
+    })
+
+    expect(
+      form.setError.mock.calls.map(([path, , options]) => [path, options])
+    ).toEqual([
+      ["document.cover", { shouldFocus: true }],
+      ["document.banner", { shouldFocus: false }],
     ])
   })
 

@@ -3,7 +3,7 @@ import { Button } from "@medusajs/ui"
 import { useManagerFormFieldsTranslation } from "../../manager-form-fields/hooks/use-manager-form-fields-translation"
 import { MediaDropzone } from "../media-dropzone"
 import { formatFileSize } from "../utils/format-file-size"
-import { formatMimeTypeLabels } from "../utils/format-mime-type-label"
+import { formatAcceptedTypes } from "../utils/format-accepted-types"
 
 type MediaAddControlsProps = {
   /** The MIME types the field accepts, any type when empty. */
@@ -41,7 +41,7 @@ export const MediaAddControls = ({
   const max = formatFileSize(maxFileSize)
   const hint = accept.length
     ? t("media.picker.dropzoneHint", {
-        formats: formatMimeTypeLabels(accept),
+        formats: formatAcceptedTypes(accept, t),
         max,
       })
     : t("media.picker.dropzoneHintAnyType", { max })
