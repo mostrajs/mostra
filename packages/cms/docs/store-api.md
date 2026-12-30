@@ -357,17 +357,19 @@ To list the documents that hold every value, use `$and`, as the [section on comb
 
 ### Dates
 
-A `date` field takes one value, a list, or an object of operators. A value is a date, `2026-10-01`, or a date and time with an offset, `2026-10-01T18:00:00Z`. A date compares as the start of its day, so to list one day or one month, give a range:
+A `date` field takes one value, a list, or an object of operators. A value is a date, `2026-10-01`, or a date and time with an offset, `2026-10-01T18:00:00Z`. To list one day or one month, give a range from its start to the start of the next one.
+
+The Admin saves a date as midnight in the time zone of the editor's browser, as Medusa's own forms do. 1 October picked in Warsaw is `2026-09-30T22:00:00.000Z`. Write the range with the offset of your editors' time zone:
 
 ```ts tab="JS SDK"
-// the posts published in October
+// the posts published in October, with editors in Warsaw
 const { documents } = await sdk.client.fetch<{
   documents: { id: string }[]
 }>("/store/cms/post", {
   query: {
     published_on: {
-      $gte: "2026-10-01",
-      $lt: "2026-11-01",
+      $gte: "2026-10-01T00:00:00+02:00",
+      $lt: "2026-11-01T00:00:00+01:00",
     },
   },
 })
@@ -375,9 +377,19 @@ const { documents } = await sdk.client.fetch<{
 
 ```bash tab="cURL"
 curl -G 'http://localhost:9000/store/cms/post' \
-  -d 'published_on[$gte]=2026-10-01' \
-  -d 'published_on[$lt]=2026-11-01' \
+  --data-urlencode 'published_on[$gte]=2026-10-01T00:00:00+02:00' \
+  --data-urlencode 'published_on[$lt]=2026-11-01T00:00:00+01:00' \
   -H "x-publishable-api-key: pk_..."
+```
+
+The two offsets differ because the clocks in Warsaw change in October. A date without a time, such as `2026-10-01`, compares as midnight in the time zone of the database connection, which is often UTC.
+
+To show the day the editor picked, format the date in the same time zone. A storefront's server often runs in UTC, where a day picked in Warsaw shows as the day before:
+
+```ts
+new Date(post.published_on).toLocaleDateString("en", {
+  timeZone: "Europe/Warsaw",
+})
 ```
 
 A date takes the date operators in [Operators](#operators), and no other. A value in another format answers `400`.
