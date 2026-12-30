@@ -136,6 +136,22 @@ Any non-zero exit fails the gate and blocks the commit. A linked project sees a 
 Docker Postgres that `yarn test:db:up` starts at the root, when the risk is real, and the report says so.
 The CMS's are in [CONTRIBUTING.md](CONTRIBUTING.md#testing-the-cms).
 
+## Dependency alerts
+
+Dependabot reports known vulnerabilities in the packages of `yarn.lock`, and opens a PR when it can update one. Most of these packages come through Medusa or the development tools, so the list is rarely empty. Where a package comes from decides what to do:
+
+| The vulnerable package is | What to do | Whom the fix reaches |
+|---|---|---|
+| In the `dependencies` of a package, such as Lexical | Update it at once, and release a patch with a changeset | Every host that updates the package |
+| In `devDependencies`, such as `vite` | Merge Dependabot's PR | This repository only |
+| Brought by another package, with the fix in the range that package allows | Merge Dependabot's PR, which changes only `yarn.lock` | This repository only, as a host has its own lockfile |
+| Brought by another package, with the fix outside that range | Wait for a new version of that package | A host, when it updates that package, such as Medusa |
+
+- **A Dependabot PR is merged when CI passes**, one package per PR. A PR that updates `@medusajs/*` is the exception, as those packages move together in a Medusa version bump.
+- **Check a critical alert when it appears**, even for a package another one brings. When the vulnerability can be used through Mostra's code, tell the hosts. Once Medusa ships the fix, raise the lowest Medusa version in `peerDependencies`.
+- **Do not force a version with `resolutions`.** Yarn reads it only from the root of the installed project, so it never reaches a host, and the tests would run on versions a host does not have.
+- **Read the full list on a Medusa version bump.** On other days, the filter `is:open relationship:direct` shows the alerts of the packages this repository declares itself.
+
 ## Release
 
 `.github/workflows/release.yml` releases from `develop`; nobody versions, tags or publishes by hand.
