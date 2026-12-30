@@ -12,7 +12,7 @@ The rules of `@mostrajs/admin-ui`, in `packages/admin-ui/`. The [root AGENTS.md]
 - **MUST put code without React and Medusa that a server or a unit test needs in `src/shared/`.** `eslint.config.ts` holds its boundary. No storefront imports this package, so a helper a storefront needs goes to the `src/shared/` of the plugin it belongs to.
 - **MUST create a context that crosses the package's entry with `getOrCreateContext`,** of `src/store/`. Two plugins can bring two copies of this package, and a `createContext` of a module would not reach the fields of the other copy. The rules for changing a stored value are in its JSDoc.
 - **MUST add a text in English and Polish at once,** in `src/i18n/json/`, read through `useManagerFormFieldsTranslation`. A count gets every Polish plural form. The translations' unit test fails on a key one language lacks.
-- **MUST run `yarn build` after a change, before a check of a plugin.** The plugins typecheck, test and run against `dist/`. `yarn dev` rebuilds it on every change.
+- **MUST run `yarn build:types` at the root after a change, before a check of a plugin.** The plugins typecheck, test and run against `dist/`. `yarn dev` rebuilds it on every change. Why not `yarn build`: the root `AGENTS.md`, "Policy".
 - **MUST run the CMS's `yarn test:admin` for a change of how a field or a form behaves,** as the root `AGENTS.md`, "Validation Commands", says. Its scenarios are the browser tests of this package too.
 
 ---

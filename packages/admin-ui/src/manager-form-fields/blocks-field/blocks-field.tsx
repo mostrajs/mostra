@@ -37,6 +37,7 @@ export type BlocksFieldProps<TValues extends FieldValues> = {
  * Edits a list of typed items in a form, as blocks: each item a `BlockCard` in order, which moves and
  * removes it, and **Add block**, which appends an item of a type the list offers with the values
  * `buildNewItem` gives. With one type it adds that type at once. With more, it opens a menu of them.
+ * With none, the button is disabled.
  *
  * Each item holds its type under `mostra_block_type` and, once saved, its id under `id`. An error at the
  * list's path shows under the list, and one at an item's path in its card.
@@ -127,7 +128,7 @@ export const BlocksField = <TValues extends FieldValues>({
                 size="small"
                 variant="secondary"
                 type="button"
-                disabled={isLocked}
+                disabled={isLocked || !types.length}
               >
                 {addLabel}
               </Button>

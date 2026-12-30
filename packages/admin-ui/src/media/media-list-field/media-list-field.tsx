@@ -1,5 +1,5 @@
 import { ArrowDownMini, ArrowUpMini, Trash } from "@medusajs/icons"
-import { Text } from "@medusajs/ui"
+import { Text, toast } from "@medusajs/ui"
 import { useState } from "react"
 import { useManagerFormFieldsTranslation } from "../../i18n/hooks/use-manager-form-fields-translation"
 import { MediaAddControls } from "../media-add-controls"
@@ -29,8 +29,8 @@ export type MediaListFieldProps = {
 
 /**
  * A form field that holds several files from the media source, in order. Each row moves up or down or is
- * removed. Until the field holds `max`, a drop zone adds a file, and so does the library when the source can
- * be searched.
+ * removed. Until the field holds `max`, a drop zone adds one file or several, and the library adds one when the
+ * source can be searched.
  *
  * Its one output is `onChange`. It writes nothing. A chosen file is kept, previewed from the browser, until
  * the form's save uploads it. Removing a row deletes no file.
@@ -56,9 +56,26 @@ export const MediaListField = ({
   /**
    * Adds a file at the end of the list.
    *
-   * @param media - The uploaded or picked record.
+   * @param media - The record picked in the library.
    */
   const handleAdd = (media: MediaRecord) => onChange([...value, media])
+
+  /**
+   * Adds the chosen files at the end of the list, as many as the field still takes, and says so when some are
+   * left out.
+   *
+   * @param files - The files that passed the checks.
+   */
+  const handleAddFiles = (files: File[]) => {
+    const addedFiles =
+      max === undefined ? files : files.slice(0, max - value.length)
+
+    onChange([...value, ...addedFiles.map(addPendingFile)])
+
+    if (addedFiles.length < files.length) {
+      toast.error(t("media.picker.overLimit", { count: max }))
+    }
+  }
 
   /**
    * Moves a file to another place in the list.
@@ -73,8 +90,10 @@ export const MediaListField = ({
     onChange(reorderedMedia)
   }
 
-  const { handleChosen } = useMediaFileCheck(accept, maxFileSize, (file) =>
-    handleAdd(addPendingFile(file))
+  const { handleChosenFiles } = useMediaFileCheck(
+    accept,
+    maxFileSize,
+    handleAddFiles
   )
 
   return (
@@ -125,7 +144,7 @@ export const MediaListField = ({
           label={t("media.picker.addFile")}
           searchable={searchable}
           disabled={disabled}
-          onFile={handleChosen}
+          onFiles={handleChosenFiles}
           onOpenLibrary={() => setLibraryOpen(true)}
         />
       )}

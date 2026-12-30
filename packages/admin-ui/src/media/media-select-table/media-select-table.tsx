@@ -101,13 +101,16 @@ export const MediaSelectTable = ({
   }
 
   /**
-   * Starts again from the first page whenever the search changes.
+   * Starts again from the first page with nothing ticked whenever the search changes, so the editor never
+   * confirms a file that the new search hides.
    *
    * @param searchText - The new search text.
    */
   const handleSearchChange = (searchText: string) => {
     onSearchValueChange(searchText)
     setPagination((current) => ({ ...current, pageIndex: 0 }))
+    setSelection({})
+    onSelectionChange(null)
   }
 
   const failedState = error

@@ -127,6 +127,73 @@ test.describe(
       })
     })
 
+    test("several files are added at once, as many as the field still takes", async ({
+      page,
+    }) => {
+      const { id } = await createDocument(page.request, "post", {
+        title: "Bouillabaisse",
+        notes: "Clean the mussels",
+        status: "reviewed",
+      })
+      const dropZone = page.getByRole("button", { name: "Add a file" })
+      await page.goto(`/app/cms/post/post/${id}`)
+
+      await test.step("drop two files and one of a wrong type, and the two are added", async () => {
+        const dataTransfer = await page.evaluateHandle(() => {
+          const transfer = new DataTransfer()
+
+          for (const [name, type] of [
+            ["mussels.png", "image/png"],
+            ["fennel.gif", "image/gif"],
+            ["mullet.png", "image/png"],
+          ]) {
+            transfer.items.add(new File([name], name, { type }))
+          }
+
+          return transfer
+        })
+        await dropZone.dispatchEvent("drop", { dataTransfer })
+
+        await expect(page.getByText("mussels.png")).toBeVisible()
+        await expect(page.getByText("mullet.png")).toBeVisible()
+        await expect(page.getByText("fennel.gif")).toBeHidden()
+        await expect(
+          page.getByText("This file type is not accepted. Use PNG, PDF.", {
+            exact: true,
+          })
+        ).toBeVisible()
+      })
+
+      await test.step("choose two more, and only the first fits", async () => {
+        const [fileChooser] = await Promise.all([
+          page.waitForEvent("filechooser"),
+          dropZone.click(),
+        ])
+        await fileChooser.setFiles(
+          ["rouille.png", "croutons.png"].map((name) => buildMediaFile(name))
+        )
+
+        await expect(page.getByText("rouille.png")).toBeVisible()
+        await expect(page.getByText("croutons.png")).toBeHidden()
+        await expect(
+          page.getByText(
+            "This field holds at most 3 files. The other files were not added.",
+            { exact: true }
+          )
+        ).toBeVisible()
+      })
+
+      await test.step("save, and the files are in the order they were added", async () => {
+        expect(await saveDocument(page)).toMatchObject({
+          gallery: [
+            expect.stringMatching(/^\d+-mussels\.png$/),
+            expect.stringMatching(/^\d+-mullet\.png$/),
+            expect.stringMatching(/^\d+-rouille\.png$/),
+          ],
+        })
+      })
+    })
+
     test("a file of a wrong type or over the limit is refused before any upload", async ({
       page,
     }) => {
