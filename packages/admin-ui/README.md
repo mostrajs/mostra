@@ -9,7 +9,7 @@ You get it with [`@mostrajs/cms`](https://www.npmjs.com/package/@mostrajs/cms). 
 ## Features
 
 - One component, `ManagerFormField`, that draws a field from its config: text, number, select, combobox, date, media and others
-- Form layouts with rows, groups, collapsibles and tabs, each with a count of its errors
+- Form layouts with rows, groups, collapsibles and tabs, with a count of errors on each tab and closed collapsible
 - A field for blocks that an editor adds, orders and opens
 - Media inputs with upload and a library, over a source that you give
 - Inputs of your own beside the built-in ones, through `FieldInputsProvider`
