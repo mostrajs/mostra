@@ -51,7 +51,6 @@ export const usePendingMediaUpload = <TValues extends FieldValues>({
     const media = await upload(file)
 
     records.add(media)
-    records.dropPending(value)
 
     return media[reference]
   }
@@ -72,7 +71,9 @@ export const usePendingMediaUpload = <TValues extends FieldValues>({
   }
 
   /**
-   * Uploads the chosen files among the values under the form path.
+   * Uploads the chosen files among the values under the form path. An uploaded file leaves the store only
+   * once the form has its new value, so its field shows its name and its preview until then. The first
+   * field with a failed file gets the focus.
    *
    * @param documentValues - The values, as the form holds them.
    * @returns The values to send, or `undefined` when a file failed.
@@ -80,7 +81,16 @@ export const usePendingMediaUpload = <TValues extends FieldValues>({
   const uploadPending = async (
     documentValues: Record<string, unknown>
   ): Promise<Record<string, unknown> | undefined> => {
-    const mediaUpload = await uploadPendingMedia(documentValues, uploadValue)
+    const uploadedFiles: string[] = []
+    const mediaUpload = await uploadPendingMedia(
+      documentValues,
+      async (value) => {
+        const storedValue = await uploadValue(value)
+        uploadedFiles.push(value)
+
+        return storedValue
+      }
+    )
 
     for (const { path, value } of mediaUpload.uploaded) {
       form.setValue(
@@ -90,11 +100,17 @@ export const usePendingMediaUpload = <TValues extends FieldValues>({
       )
     }
 
-    for (const { path, files } of mediaUpload.failed) {
-      form.setError(`${basePath}.${path}` as FieldPath<TValues>, {
-        type: "upload",
-        message: files.map(formatUploadError).join(" "),
-      })
+    uploadedFiles.forEach(records.dropPending)
+
+    for (const [index, { path, files }] of mediaUpload.failed.entries()) {
+      form.setError(
+        `${basePath}.${path}` as FieldPath<TValues>,
+        {
+          type: "upload",
+          message: files.map(formatUploadError).join(" "),
+        },
+        { shouldFocus: index === 0 }
+      )
     }
 
     return mediaUpload.failed.length ? undefined : mediaUpload.documentValues

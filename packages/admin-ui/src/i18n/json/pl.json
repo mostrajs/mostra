@@ -1,7 +1,16 @@
 {
   "optional": "(Opcjonalny)",
   "requiredToPublish": "(Wymagany do publikacji)",
+  "chipInput": {
+    "remove": "Usuń: {{name}}"
+  },
   "media": {
+    "types": {
+      "image": "dowolny obraz",
+      "video": "dowolne wideo",
+      "audio": "dowolny plik audio",
+      "text": "dowolny plik tekstowy"
+    },
     "columns": {
       "preview": "Podgląd",
       "name": "Nazwa",
@@ -23,7 +32,7 @@
     "picker": {
       "dropzoneLabel": "Prześlij plik",
       "addFile": "Dodaj plik",
-      "dropzoneHint": "Przeciągnij plik tutaj lub kliknij, aby wybrać. {{formats}}, do {{max}}.",
+      "dropzoneHint": "Przeciągnij plik tutaj lub kliknij, aby wybrać. Akceptowane: {{formats}}, do {{max}}.",
       "dropzoneHintAnyType": "Przeciągnij plik tutaj lub kliknij, aby wybrać. Dowolny typ, do {{max}}.",
       "chooseFromLibrary": "Wybierz z biblioteki",
       "replace": "Prześlij inny plik",
@@ -35,7 +44,7 @@
       "full_many": "To pole mieści najwyżej {{count}} plików. Usuń jeden, aby dodać inny.",
       "full_other": "To pole mieści najwyżej {{count}} pliku. Usuń jeden, aby dodać inny.",
       "wrongType": "Ten typ pliku nie jest akceptowany. Użyj: {{formats}}.",
-      "tooLarge": "Wybierz plik mniejszy niż {{max}}",
+      "tooLarge": "Wybierz plik o rozmiarze do {{max}}",
       "uploadFailed": "Nie udało się przesłać pliku „{{name}}”. Spróbuj ponownie.",
       "uploadRefused": "Nie udało się przesłać pliku „{{name}}”. {{reason}}"
     }

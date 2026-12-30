@@ -22,8 +22,5 @@ export const ChipInputField = ({
     onBlur={field.onBlur}
     placeholder={config.placeholder}
     disabled={config.disabled}
-    allowDuplicates={false}
-    showRemove
-    variant="base"
   />
 )

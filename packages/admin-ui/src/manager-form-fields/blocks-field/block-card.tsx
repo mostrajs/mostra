@@ -47,10 +47,10 @@ type BlockCardProps<TValues extends FieldValues> = {
  * moved or removed.
  *
  * The card opens by itself for an item not saved yet and whenever an error lands in it, and the editor
- * can close it again. The item's id comes from the form's values, not from the key `useFieldArray`
- * makes for React. It watches the item's id and type only, and listens to its errors without
- * re-rendering, so typing in a field re-renders that field, not the card, a refused save's
- * revalidation included.
+ * can close it again. An error that a move or a removal takes along opens no card. The item's id comes
+ * from the form's values, not from the key `useFieldArray` makes for React. It watches the item's id and
+ * type only, and listens to its errors without re-rendering, so typing in a field re-renders that field,
+ * not the card, a refused save's revalidation included.
  *
  * @param props - The form, the list's path, the item's index and the list's size, the types, the label
  * of a type not offered, what draws the content, and the callbacks that move and remove the item.
@@ -87,13 +87,15 @@ const BlockCardBase = <TValues extends FieldValues>({
       blocksForm.subscribe({
         name: path,
         formState: { errors: true },
-        callback: ({ errors }) => {
-          if (get(errors, path)) {
+        callback: ({ name: changedPath, errors }) => {
+          // A move or a removal in the list also moves its errors, before the cards have their new paths, so
+          // an error at this path may be another card's.
+          if (changedPath !== name && get(errors, path)) {
             setIsExpanded(true)
           }
         },
       }),
-    [blocksForm, path]
+    [blocksForm, name, path]
   )
 
   return (

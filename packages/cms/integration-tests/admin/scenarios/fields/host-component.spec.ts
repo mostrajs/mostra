@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 import { createDocument } from "../../utils/api/create-document"
+import { addRequestGate } from "../../utils/page/add-request-gate"
 import { refuseSaves } from "../../utils/page/refuse-saves"
 import { saveDocument } from "../../utils/page/save-document"
 
@@ -70,6 +71,34 @@ test.describe(
         await expect(
           page.getByText("This product is gone", { exact: true })
         ).toBeVisible()
+      })
+    })
+
+    test("a component that is still imported shows the values of its fields until it is there", async ({
+      page,
+    }) => {
+      const { id } = await createDocument(page.request, "product_page", {
+        product_id: "prod_chair",
+        origin: "Poland",
+        materials: ["Oak", "Linen"],
+      })
+      const openGate = await addRequestGate(page, "GET", /test-field-inputs/)
+      const loading = page.getByText("Loading", { exact: true })
+      const origin = page.getByRole("textbox", { name: "Origin" })
+      await page.goto(`/app/cms/product_page/product_page/${id}`)
+
+      await test.step("each field shows its value and cannot be edited", async () => {
+        await expect(loading).toBeVisible()
+        await expect(origin).toHaveValue("Poland")
+        await expect(origin).toBeDisabled()
+      })
+
+      await test.step("the import ends, and the component takes their place", async () => {
+        openGate()
+        await expect(
+          page.getByRole("textbox", { name: "Input of origin" })
+        ).toHaveValue("Poland")
+        await expect(loading).toBeHidden()
       })
     })
 

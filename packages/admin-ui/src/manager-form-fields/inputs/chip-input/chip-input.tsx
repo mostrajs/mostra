@@ -2,17 +2,18 @@ import { XMarkMini } from "@medusajs/icons"
 import { Badge, clx } from "@medusajs/ui"
 import { AnimatePresence, motion } from "motion/react"
 import {
-  FocusEvent,
-  KeyboardEvent,
+  type FocusEvent,
+  type KeyboardEvent,
   forwardRef,
   useImperativeHandle,
   useRef,
   useState,
 } from "react"
+import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fields-translation"
 
 type ChipInputProps = {
-  value?: string[]
-  onChange?: (value: string[]) => void
+  value: string[]
+  onChange: (value: string[]) => void
   onBlur?: () => void
   /** Set on the text input, so a label's `htmlFor` focuses it. */
   id?: string
@@ -20,13 +21,25 @@ type ChipInputProps = {
   "aria-invalid"?: boolean
   name?: string
   disabled?: boolean
-  allowDuplicates?: boolean
-  showRemove?: boolean
-  variant?: "base" | "contrast"
   placeholder?: string
-  className?: string
 }
 
+/** The movement of the chip that holds the text an editor tries to add again. */
+const SHAKE = {
+  x: [0, -2, 2, -2, 2, 0],
+  transition: { duration: 0.3 },
+}
+
+/** How long that chip is marked, in milliseconds. */
+const DUPLICATE_MARK_MS = 300
+
+/**
+ * A text input that holds a list of texts as chips, after the dashboard's own component. Enter, a comma or
+ * leaving the input adds the typed text, and a text already in the list is marked instead. Backspace in an
+ * empty input removes the last chip.
+ *
+ * @param props - The list and its handler, what ties the input to its label and its error, and its state.
+ */
 export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(
   (
     {
@@ -38,93 +51,76 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(
       "aria-invalid": ariaInvalid,
       disabled,
       name,
-      showRemove = true,
-      variant = "base",
-      allowDuplicates = false,
       placeholder,
-      className,
     },
     ref
   ) => {
+    const { t } = useManagerFormFieldsTranslation()
     const innerRef = useRef<HTMLInputElement>(null)
-
-    const isControlledRef = useRef(typeof value !== "undefined")
-    const isControlled = isControlledRef.current
-
-    const [uncontrolledValue, setUncontrolledValue] = useState<string[]>([])
+    const [duplicateIndex, setDuplicateIndex] = useState<number | null>(null)
 
     useImperativeHandle<HTMLInputElement | null, HTMLInputElement | null>(
       ref,
       () => innerRef.current
     )
 
-    const [duplicateIndex, setDuplicateIndex] = useState<number | null>(null)
+    /**
+     * Adds a typed text at the end of the list, or marks the chip that holds it already.
+     *
+     * @param text - The typed text.
+     */
+    const addChip = (text: string) => {
+      const chip = text.trim()
 
-    const chips = isControlled ? (value as string[]) : uncontrolledValue
-
-    const handleAddChip = (chip: string) => {
-      const cleanValue = chip.trim()
-
-      if (!cleanValue) {
+      if (!chip) {
         return
       }
 
-      if (!allowDuplicates && chips.includes(cleanValue)) {
-        setDuplicateIndex(chips.indexOf(cleanValue))
-
-        setTimeout(() => {
-          setDuplicateIndex(null)
-        }, 300)
-
+      if (value.includes(chip)) {
+        setDuplicateIndex(value.indexOf(chip))
+        setTimeout(() => setDuplicateIndex(null), DUPLICATE_MARK_MS)
         return
       }
 
-      onChange?.([...chips, cleanValue])
-
-      if (!isControlled) {
-        setUncontrolledValue([...chips, cleanValue])
-      }
+      onChange([...value, chip])
     }
 
-    const handleRemoveChip = (chip: string) => {
-      onChange?.(chips.filter((heldChip) => heldChip !== chip))
+    /**
+     * Removes one chip by its place, as a stored list may hold a text twice.
+     *
+     * @param index - The chip's place.
+     */
+    const handleRemove = (index: number) =>
+      onChange(value.filter((_, position) => position !== index))
 
-      if (!isControlled) {
-        setUncontrolledValue(chips.filter((heldChip) => heldChip !== chip))
-      }
-    }
-
+    /**
+     * Adds what is typed when the editor leaves the input.
+     *
+     * @param event - The blur event.
+     */
     const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
       onBlur?.()
-
-      if (event.target.value) {
-        handleAddChip(event.target.value)
-        event.target.value = ""
-      }
+      addChip(event.target.value)
+      event.target.value = ""
     }
 
+    /**
+     * Adds the typed text on Enter and a comma, and removes the last chip on Backspace in an empty input.
+     *
+     * @param event - The key event.
+     */
     const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+      const input = event.currentTarget
+
       if (event.key === "Enter" || event.key === ",") {
         event.preventDefault()
-
-        if (!innerRef.current?.value) {
-          return
-        }
-
-        handleAddChip(innerRef.current?.value ?? "")
-        innerRef.current.value = ""
-        innerRef.current?.focus()
+        addChip(input.value)
+        input.value = ""
       }
 
-      if (event.key === "Backspace" && innerRef.current?.value === "") {
-        handleRemoveChip(chips[chips.length - 1])
+      if (event.key === "Backspace" && !input.value && value.length) {
+        handleRemove(value.length - 1)
       }
-    }
-
-    // create a shake animation using framer motion
-    const shake = {
-      x: [0, -2, 2, -2, 2, 0],
-      transition: { duration: 0.3 },
     }
 
     return (
@@ -133,49 +129,41 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(
           "shadow-borders-base flex min-h-8 flex-wrap items-center gap-1 rounded-md px-2 py-1.5",
           "transition-fg focus-within:shadow-borders-interactive-with-active",
           "has-[input:disabled]:bg-ui-bg-disabled has-[input:disabled]:text-ui-fg-disabled has-[input:disabled]:cursor-not-allowed",
-          {
-            "bg-ui-bg-field-component hover:bg-ui-bg-field-component-hover":
-              variant === "contrast",
-            "bg-ui-bg-field hover:bg-ui-bg-field-hover": variant === "base",
-          },
-          className
+          "bg-ui-bg-field hover:bg-ui-bg-field-hover"
         )}
         tabIndex={-1}
         onClick={() => innerRef.current?.focus()}
       >
-        {chips.map((chip, index) => {
-          return (
-            <AnimatePresence key={`${chip}-${index}`}>
-              <Badge
-                size="2xsmall"
-                className={clx("whitespace-nowrap gap-x-0.5 pl-1.5 pr-1.5", {
-                  "transition-fg pr-1": showRemove,
-                  "shadow-borders-focus": index === duplicateIndex,
-                })}
-                asChild
+        {value.map((chip, index) => (
+          <AnimatePresence key={`${chip}-${index}`}>
+            <Badge
+              size="2xsmall"
+              className={clx(
+                "transition-fg min-w-0 max-w-full gap-x-0.5 overflow-hidden pl-1.5 pr-1",
+                { "shadow-borders-focus": index === duplicateIndex }
+              )}
+              asChild
+            >
+              <motion.div
+                animate={index === duplicateIndex ? SHAKE : undefined}
               >
-                <motion.div
-                  animate={index === duplicateIndex ? shake : undefined}
-                >
+                <span className="min-w-0 truncate" title={chip}>
                   {chip}
-                  {showRemove && (
-                    <button
-                      tabIndex={-1}
-                      type="button"
-                      disabled={disabled}
-                      onClick={() => handleRemoveChip(chip)}
-                      className={clx(
-                        "text-ui-fg-subtle transition-fg outline-none"
-                      )}
-                    >
-                      <XMarkMini />
-                    </button>
-                  )}
-                </motion.div>
-              </Badge>
-            </AnimatePresence>
-          )
-        })}
+                </span>
+                <button
+                  tabIndex={-1}
+                  type="button"
+                  disabled={disabled}
+                  aria-label={t("chipInput.remove", { name: chip })}
+                  onClick={() => handleRemove(index)}
+                  className="text-ui-fg-subtle transition-fg shrink-0 outline-none"
+                >
+                  <XMarkMini />
+                </button>
+              </motion.div>
+            </Badge>
+          </AnimatePresence>
+        ))}
         <input
           className={clx(
             "caret-ui-fg-base text-ui-fg-base txt-compact-small flex-1 appearance-none bg-transparent",
@@ -191,7 +179,7 @@ export const ChipInput = forwardRef<HTMLInputElement, ChipInputProps>(
           disabled={disabled}
           name={name}
           ref={innerRef}
-          placeholder={chips.length === 0 ? placeholder : undefined}
+          placeholder={value.length === 0 ? placeholder : undefined}
           autoComplete="off"
         />
       </div>
