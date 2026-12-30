@@ -1,5 +1,5 @@
 /** File names a browser shows as an image, for a record without a MIME type. */
-const IMAGE_EXTENSION = /\.(jpe?g|png|webp|gif|svg|avif)(\?.*)?$/i
+const IMAGE_EXTENSION = /\.(jpe?g|png|webp|gif|svg|avif)(\?|$)/i
 
 /**
  * Tells whether a record is an image, by its MIME type or, without one, by its URL.
