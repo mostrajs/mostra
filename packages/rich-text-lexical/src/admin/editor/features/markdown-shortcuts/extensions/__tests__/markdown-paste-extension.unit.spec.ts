@@ -123,6 +123,36 @@ describe("MarkdownPasteExtension", () => {
     expect(readBlocks(editor)).not.toContain("quote")
   })
 
+  it("keeps the # of a heading level the field lacks", () => {
+    const editor = buildEditor([
+      { key: "heading", props: { enabledHeadingSizes: ["h2"] } },
+    ])
+
+    applyPaste(editor, { "text/plain": "# Title\n## Subtitle" })
+
+    expect(readBlocks(editor)).toEqual(["paragraph", "heading:h2"])
+    expect(
+      editor.read(() => $getRoot().getFirstChild()?.getTextContent())
+    ).toBe("# Title")
+  })
+
+  it("keeps the marks of bold in a field with italic alone", () => {
+    const editor = buildEditor([{ key: "italic", props: {} }])
+
+    applyPaste(editor, { "text/plain": "**deal** and *offer*" })
+
+    expect(
+      editor.read(() =>
+        $getRoot()
+          .getAllTextNodes()
+          .map((node) => [node.getTextContent(), node.hasFormat("italic")])
+      )
+    ).toEqual([
+      ["**deal** and ", false],
+      ["offer", true],
+    ])
+  })
+
   it("merges an inline paste into the paragraph, its text formatted", () => {
     const editor = buildEditor([{ key: "bold", props: {} }], "Hot ")
 

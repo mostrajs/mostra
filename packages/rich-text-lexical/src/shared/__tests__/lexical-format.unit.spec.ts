@@ -1,4 +1,5 @@
 import { lexicalFormat } from "../lexical-format"
+import type { RichTextDocument } from "../types/document"
 import type { RichTextSettings } from "../types/settings"
 
 const SETTINGS: RichTextSettings = { features: [] }
@@ -57,5 +58,10 @@ describe("lexicalFormat", () => {
     expect(lexicalFormat.parse(value)).toBeNull()
     expect(lexicalFormat.isDocument(value)).toBe(false)
     expect(lexicalFormat.findError(value, SETTINGS)).toEqual(expect.any(String))
+
+    const document = value as unknown as RichTextDocument
+
+    expect(lexicalFormat.isEmpty(document)).toBe(true)
+    expect(lexicalFormat.formatPlainText(document)).toBe("")
   })
 })

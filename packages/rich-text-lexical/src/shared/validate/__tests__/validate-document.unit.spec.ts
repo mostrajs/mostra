@@ -508,6 +508,26 @@ describe("validateDocument", () => {
     ])
   })
 
+  it("takes a tab in a paragraph and in a link, and checks it as a text", () => {
+    const tab = buildText("\t", { type: "tab", detail: 2 })
+    const link = buildElement("link", [tab], { url: "/about" })
+
+    expect(
+      validateDocument(buildParagraphDocument([tab, link]), {
+        features: FEATURES,
+      })
+    ).toEqual([])
+    expect(
+      validateDocument(
+        buildParagraphDocument([{ ...tab, format: 1 }]),
+        buildSettingsWithout("bold")
+      )
+    ).toEqual([{ path: FIRST_TEXT, message: expect.stringContaining("bold") }])
+    expect(
+      validateDocument(buildParagraphDocument([{ ...tab, text: 5 }]), settings)
+    ).toHaveLength(1)
+  })
+
   it("refuses a node out of its place: a text in the root, a paragraph in a link", () => {
     const document = buildDocument(
       buildText("loose"),

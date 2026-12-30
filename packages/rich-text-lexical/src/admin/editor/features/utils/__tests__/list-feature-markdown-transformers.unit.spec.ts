@@ -86,6 +86,14 @@ describe("listFeatureMarkdownTransformers", () => {
     ).toEqual([BOLD_STAR, BOLD_UNDERSCORE])
   })
 
+  it("lists no heading for a field whose heading feature has no level", () => {
+    expect(
+      listFeatureMarkdownTransformers({
+        features: [{ key: "heading", props: { enabledHeadingSizes: [] } }],
+      })
+    ).toEqual([])
+  })
+
   it("lists nothing for a field without a feature Markdown writes", () => {
     expect(
       listFeatureMarkdownTransformers({

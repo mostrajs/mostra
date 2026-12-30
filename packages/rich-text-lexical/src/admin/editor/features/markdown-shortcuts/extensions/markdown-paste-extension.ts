@@ -11,6 +11,8 @@ import {
   PASTE_COMMAND,
   safeCast,
 } from "lexical"
+import { escapeUnreadMarks } from "../../../utils/escape-unread-marks"
+
 /** What a paste may make: the shortcuts of the field's features. */
 export type MarkdownPasteConfig = {
   transformers: Transformer[]
@@ -84,7 +86,10 @@ const registerMarkdownPaste = (
 
       event.preventDefault()
       selection.insertNodes(
-        $generateNodesFromMarkdownString(text, transformers)
+        $generateNodesFromMarkdownString(
+          escapeUnreadMarks(text, transformers),
+          transformers
+        )
       )
 
       return true

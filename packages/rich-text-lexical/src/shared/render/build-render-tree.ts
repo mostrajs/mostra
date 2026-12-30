@@ -5,7 +5,7 @@ import {
   MARKS,
 } from "./constants/elements"
 import { LOG_PREFIX } from "../constants/log-prefix"
-import { isRecord } from "../utils/is-record"
+import { isRichTextNode } from "../utils/is-rich-text-node"
 import { isSafeLinkUrl } from "@mostrajs/cms/shared"
 import { validateUrl } from "@mostrajs/cms/shared"
 import { HEADINGS } from "../features/heading-feature"
@@ -42,15 +42,6 @@ type BuildContext = {
   /** The reasons already reported, so each is reported once per render. */
   reportedReasons: Set<string | symbol>
 }
-
-/**
- * Tells whether a stored value is a node the tree can read: an object with a text `type`.
- *
- * @param value - The value.
- * @returns Whether it is a node.
- */
-const isRenderableNode = (value: unknown): value is RichTextNode =>
-  isRecord(value) && typeof value.type === "string"
 
 /**
  * Writes the warning of a reason, for a storefront's developer.
@@ -137,9 +128,9 @@ const buildUnknownNodes = (
 }
 
 /**
- * Builds a text node: its text, wrapped in its marks. An empty text renders nothing.
+ * Builds a text or a tab node: its text, wrapped in its marks. An empty text renders nothing.
  *
- * @param node - The text node.
+ * @param node - The text or the tab node.
  * @returns The text, or nothing.
  */
 const buildTextNodes = (node: RichTextNode): RenderNode[] => {
@@ -255,6 +246,103 @@ const buildHeadingNodes = (
     : buildUnknownNodes(node, context, depth)
 
 /**
+ * Reads the number a list's first item has: its `start` when that is a whole number past 1, or else 1.
+ *
+ * @param node - The list node.
+ * @returns The number.
+ */
+const getFirstItemNumber = ({ start }: RichTextNode): number =>
+  typeof start === "number" && Number.isInteger(start) && start > 1 ? start : 1
+
+/**
+ * Tells whether a list's child is an item that holds nested lists alone. Lexical stores a nested list in
+ * such an item, after the item the list belongs to, and gives it no number.
+ *
+ * @param node - The list's child, as stored.
+ * @returns Whether it is such an item.
+ */
+const isNestedListItem = (node: unknown): node is RichTextNode =>
+  isRichTextNode(node) &&
+  node.type === "listitem" &&
+  Array.isArray(node.children) &&
+  node.children.length > 0 &&
+  node.children.every((child) => isRichTextNode(child) && child.type === "list")
+
+/**
+ * Tells whether a render node is a list item.
+ *
+ * @param renderNode - The render node, or nothing.
+ * @returns Whether it is a list item.
+ */
+const isListItemElement = (
+  renderNode: RenderNode | undefined
+): renderNode is RenderElementNode =>
+  renderNode?.kind === "element" && renderNode.key === "listitem"
+
+/**
+ * Builds the items of a list, a nested list inside the item before it. With no item before it, the
+ * nested list keeps an item of its own.
+ *
+ * @param node - The list node.
+ * @param context - The render.
+ * @param depth - The list's depth under the root.
+ * @returns The items.
+ */
+const buildListItemNodes = (
+  node: RichTextNode,
+  context: BuildContext,
+  depth: number
+): RenderNode[] => {
+  const storedItems: unknown[] = Array.isArray(node.children)
+    ? node.children
+    : []
+  const items: RenderNode[] = []
+
+  for (const storedItem of storedItems) {
+    const previousItem = items[items.length - 1]
+
+    if (isNestedListItem(storedItem) && isListItemElement(previousItem)) {
+      previousItem.children.push(
+        ...buildChildNodes(storedItem, context, depth + 1)
+      )
+    } else {
+      items.push(...buildNodes(storedItem, context, depth + 1))
+    }
+  }
+
+  return items
+}
+
+/**
+ * Corrects the numbers of a numbered list after an item that holds nested lists alone. A browser counts
+ * that item and the editor does not, so the next item gets its number as `value`.
+ *
+ * @param items - The list's items, changed in place.
+ * @param firstItemNumber - The number of the list's first item.
+ */
+const correctItemNumbers = (
+  items: RenderNode[],
+  firstItemNumber: number
+): void => {
+  let itemNumber = firstItemNumber
+  let isCountOff = false
+
+  for (const item of items.filter(isListItemElement)) {
+    if (isNestedListItem(item.node)) {
+      isCountOff = true
+      continue
+    }
+
+    if (isCountOff) {
+      item.attributes.value = String(itemNumber)
+      isCountOff = false
+    }
+
+    itemNumber++
+  }
+}
+
+/**
  * Builds a list, `ul` or `ol` by its `listType`; a numbered list starting past 1 keeps its `start`.
  *
  * @param node - The list node.
@@ -274,24 +362,18 @@ const buildListNodes = (
     return buildUnknownNodes(node, context, depth)
   }
 
-  const start = node.start
+  const firstItemNumber = getFirstItemNumber(node)
   const attributes: Record<string, string> =
-    tag === "ol" &&
-    typeof start === "number" &&
-    Number.isInteger(start) &&
-    start > 1
-      ? { start: String(start) }
+    tag === "ol" && firstItemNumber > 1
+      ? { start: String(firstItemNumber) }
       : {}
+  const items = buildListItemNodes(node, context, depth)
 
-  return [
-    buildElement(
-      "list",
-      tag,
-      attributes,
-      buildChildNodes(node, context, depth),
-      node
-    ),
-  ]
+  if (tag === "ol") {
+    correctItemNumbers(items, firstItemNumber)
+  }
+
+  return [buildElement("list", tag, attributes, items, node)]
 }
 
 /**
@@ -308,7 +390,7 @@ const buildNodes = (
   context: BuildContext,
   depth: number
 ): RenderNode[] => {
-  if (!isRenderableNode(storedNode)) {
+  if (!isRichTextNode(storedNode)) {
     return []
   }
 
@@ -319,6 +401,7 @@ const buildNodes = (
 
   switch (storedNode.type) {
     case "text":
+    case "tab":
       return buildTextNodes(storedNode)
     case "heading":
       return buildHeadingNodes(storedNode, context, depth)
