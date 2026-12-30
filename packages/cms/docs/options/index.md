@@ -87,4 +87,4 @@ The plugin [refuses the config](../getting-started.md#config-errors) when a fiel
 - A combobox with `multiple` on a column that is not an array, or one without it on an array column: `combobox "<name>" holds several values only on an array column, with multiple: true, and one value on a text or an enum column`.
 - A `max` without `multiple`, or one that is not a positive whole number: `combobox "<name>" takes max as a positive whole number, only with multiple: true`.
 
-A stored value that the list no longer has, such as after you remove an option from the config, shows in a combobox as `Unknown value: <value>`. The server accepts only listed values, so the document saves once the editor removes or replaces that value.
+A stored value that the list no longer has, such as after you remove an option from the config, shows as `Unknown value: <value>` in a select and in a combobox. The server accepts only listed values, so the document saves once the editor removes or replaces that value.
