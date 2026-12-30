@@ -1,27 +1,31 @@
 import { forwardRef } from "react"
+import type { FileHandlers } from "../types/file-handlers"
+import { callFileHandler } from "../utils/call-file-handler"
 
-type MediaFileInputProps = {
+type MediaFileInputProps = FileHandlers & {
   /** The MIME types the browser's file dialog offers. */
   accept: string[]
-  /** Called with the chosen file, if any. */
-  onFile: (file: File | undefined) => void
 }
 
 /**
- * A hidden file input that a button opens through its ref. It is cleared after each choice, so the
- * same file can be chosen again.
+ * A hidden file input that a button opens through its ref. It takes several files with `onFiles`. It is cleared
+ * after each choice, so the same file can be chosen again.
  *
- * @param props - The accepted types and the handler for the chosen file.
+ * @param props - The accepted types and the handler of the chosen files.
  */
 export const MediaFileInput = forwardRef<HTMLInputElement, MediaFileInputProps>(
-  ({ accept, onFile }, ref) => (
+  ({ accept, onFile, onFiles }, ref) => (
     <input
       hidden
       ref={ref}
       type="file"
+      multiple={Boolean(onFiles)}
       accept={accept.join(",")}
       onChange={(event) => {
-        onFile(event.target.files?.[0])
+        callFileHandler(Array.from(event.target.files ?? []), {
+          onFile,
+          onFiles,
+        })
         event.target.value = ""
       }}
     />

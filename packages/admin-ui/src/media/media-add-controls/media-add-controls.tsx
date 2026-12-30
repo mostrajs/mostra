@@ -2,10 +2,11 @@ import { Photo } from "@medusajs/icons"
 import { Button } from "@medusajs/ui"
 import { useManagerFormFieldsTranslation } from "../../i18n/hooks/use-manager-form-fields-translation"
 import { MediaDropzone } from "../media-dropzone"
+import type { FileHandlers } from "../types/file-handlers"
 import { formatFileSize } from "../utils/format-file-size"
 import { formatAcceptedTypes } from "../utils/format-accepted-types"
 
-type MediaAddControlsProps = {
+type MediaAddControlsProps = FileHandlers & {
   /** The MIME types the field accepts, any type when empty. */
   accept: string[]
   /** The largest file the media source takes, in bytes. */
@@ -15,8 +16,6 @@ type MediaAddControlsProps = {
   /** Whether the source can be searched. Without it only the drop zone shows. */
   searchable: boolean
   disabled?: boolean
-  /** Called with a file dropped or browsed, before any check. */
-  onFile: (file: File | undefined) => void
   /** Opens the library. */
   onOpenLibrary: () => void
 }
@@ -26,7 +25,7 @@ type MediaAddControlsProps = {
  * library** when the source can be searched.
  *
  * @param props - The accepted types and limit, the label, the source's search, whether it is
- * disabled, and the two handlers.
+ * disabled, and the handlers of the files and the library.
  */
 export const MediaAddControls = ({
   accept,
@@ -35,6 +34,7 @@ export const MediaAddControls = ({
   searchable,
   disabled,
   onFile,
+  onFiles,
   onOpenLibrary,
 }: MediaAddControlsProps) => {
   const { t } = useManagerFormFieldsTranslation()
@@ -54,6 +54,7 @@ export const MediaAddControls = ({
         hint={hint}
         disabled={disabled}
         onFile={onFile}
+        onFiles={onFiles}
       />
       {searchable && (
         <div>

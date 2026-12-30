@@ -1,46 +1,35 @@
 import { toast } from "@medusajs/ui"
 import { useManagerFormFieldsTranslation } from "../../i18n/hooks/use-manager-form-fields-translation"
 import { UploadRejection } from "../constants/upload-rejection"
-import { validateUploadFile } from "../utils/validate-upload-file"
+import { splitChosenFiles } from "../utils/split-chosen-files"
 import { formatFileSize } from "../utils/format-file-size"
 import { formatAcceptedTypes } from "../utils/format-accepted-types"
 
 /**
- * Checks the files chosen in a media field against its types and the source's limit, and explains a
- * refused one in a toast. Every way of choosing a file goes through it: the drop zone, a browse and a
- * replacement. Nothing is uploaded here, as the form uploads its chosen files when it is saved.
+ * Checks the files chosen in a media field against its types and the source's limit, and explains
+ * the refused ones in a toast for each reason. Every way of choosing a file goes through it: the drop zone, a
+ * browse and a replacement. Nothing is uploaded here, as the form uploads its chosen files when it is saved.
  *
  * @param accept - The MIME types the field accepts, any type when empty.
  * @param maxFileSize - The largest file the media source takes, in bytes.
- * @param onAccepted - Called with each file that passed the checks.
- * @returns The handler for a chosen file.
+ * @param onAccepted - Called with the files that passed the checks, when there are any.
+ * @returns The handlers for one chosen file and for several.
  */
 export const useMediaFileCheck = (
   accept: string[],
   maxFileSize: number,
-  onAccepted: (file: File) => void
+  onAccepted: (files: File[]) => void
 ) => {
   const { t } = useManagerFormFieldsTranslation()
 
   /**
-   * Hands a chosen file on when it passes the checks, or explains why it was refused.
+   * Explains in a toast why files were refused.
    *
-   * @param file - The chosen file, if any.
+   * @param rejection - The reason.
    */
-  const handleChosen = (file: File | undefined) => {
-    if (!file) {
-      return
-    }
-
-    const check = validateUploadFile(file, accept, maxFileSize)
-
-    if (check.accepted) {
-      onAccepted(file)
-      return
-    }
-
+  const showRejection = (rejection: UploadRejection) =>
     toast.error(
-      check.reason === UploadRejection.TYPE
+      rejection === UploadRejection.TYPE
         ? t("media.picker.wrongType", {
             formats: formatAcceptedTypes(accept, t),
           })
@@ -48,7 +37,33 @@ export const useMediaFileCheck = (
             max: formatFileSize(maxFileSize),
           })
     )
+
+  /**
+   * Hands on the chosen files that pass the checks, and explains why the others were refused.
+   *
+   * @param files - The chosen files, none when the editor closed the dialog.
+   */
+  const handleChosenFiles = (files: File[]) => {
+    const { acceptedFiles, rejections } = splitChosenFiles(
+      files,
+      accept,
+      maxFileSize
+    )
+
+    if (acceptedFiles.length) {
+      onAccepted(acceptedFiles)
+    }
+
+    rejections.forEach(showRejection)
   }
 
-  return { handleChosen }
+  /**
+   * Does the same for the one file of a field that holds one.
+   *
+   * @param file - The chosen file, if any.
+   */
+  const handleChosenFile = (file: File | undefined) =>
+    handleChosenFiles(file ? [file] : [])
+
+  return { handleChosenFile, handleChosenFiles }
 }

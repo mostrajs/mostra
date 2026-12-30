@@ -57,6 +57,40 @@ test.describe(
       })
     })
 
+    test("a new search clears the ticked file", async ({ page }) => {
+      const { id } = await createDocument(page.request, "post", {
+        title: "Ceviche",
+        notes: "Squeeze the limes",
+        status: "reviewed",
+      })
+      await uploadMedia(page.request, "ceviche-limes.png")
+      await uploadMedia(page.request, "ceviche-onions.png")
+      await page.goto(`/app/cms/post/post/${id}`)
+      const library = await openMediaLibrary(page, "ceviche-limes")
+      const search = library.getByPlaceholder("Search by file name")
+      const checkbox = library.getByRole("checkbox")
+      const useFile = library.getByRole("button", { name: "Use file" })
+
+      await test.step("tick a file, and it can be used", async () => {
+        await expect(checkbox).toHaveCount(1)
+        await checkbox.click()
+        await expect(useFile).toBeEnabled()
+      })
+
+      await test.step("search for another file, and nothing can be used", async () => {
+        await search.fill("ceviche-onions")
+        await expect(library.getByText("ceviche-onions.png")).toBeVisible()
+        await expect(library.getByText("ceviche-limes.png")).toBeHidden()
+        await expect(useFile).toBeDisabled()
+      })
+
+      await test.step("search for the first file again, and it is not ticked", async () => {
+        await search.fill("ceviche-limes")
+        await expect(library.getByText("ceviche-limes.png")).toBeVisible()
+        await expect(checkbox).not.toBeChecked()
+      })
+    })
+
     test("a search that fails says so, and one that finds nothing says that", async ({
       page,
     }) => {

@@ -41,6 +41,8 @@
       "moveDown": "Move down",
       "full_one": "This field holds at most {{count}} file. Remove it to add another.",
       "full_other": "This field holds at most {{count}} files. Remove one to add another.",
+      "overLimit_one": "This field holds at most {{count}} file. The other files were not added.",
+      "overLimit_other": "This field holds at most {{count}} files. The other files were not added.",
       "wrongType": "This file type is not accepted. Use {{formats}}.",
       "tooLarge": "Select a file of up to {{max}}",
       "uploadFailed": "Could not upload \"{{name}}\". Try again.",

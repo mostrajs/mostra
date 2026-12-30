@@ -2,22 +2,22 @@ import { ArrowDownTray } from "@medusajs/icons"
 import { clx, Text } from "@medusajs/ui"
 import { type DragEvent, useRef, useState } from "react"
 import { MediaFileInput } from "../media-file-input"
+import type { FileHandlers } from "../types/file-handlers"
+import { callFileHandler } from "../utils/call-file-handler"
 
-type MediaDropzoneProps = {
+type MediaDropzoneProps = FileHandlers & {
   /** The MIME types the browser's file dialog offers. */
   accept: string[]
   label: string
   hint?: string
   disabled?: boolean
-  /** Called with the first file dropped or browsed. The caller checks it. */
-  onFile: (file: File | undefined) => void
 }
 
 /**
- * A drop zone for one file, styled after the dashboard's own `FileUpload`: drag a file onto it or
- * click to browse. It hands the file on unchecked, and the caller checks its type and size.
+ * A drop zone for one file, or for several with `onFiles`, styled after the dashboard's own `FileUpload`:
+ * drag files onto it or click to browse. It hands them on unchecked, and the caller checks their type and size.
  *
- * @param props - The accepted types, the copy, the state, and the file handler.
+ * @param props - The accepted types, the copy, the state, and the handler of the files.
  */
 export const MediaDropzone = ({
   accept,
@@ -25,12 +25,13 @@ export const MediaDropzone = ({
   hint,
   disabled,
   onFile,
+  onFiles,
 }: MediaDropzoneProps) => {
   const inputRef = useRef<HTMLInputElement>(null)
   const [isDragOver, setIsDragOver] = useState(false)
 
   /**
-   * Takes a dropped file, unless the zone is disabled.
+   * Takes the dropped files, unless the zone is disabled.
    *
    * @param event - The drop event.
    */
@@ -38,7 +39,10 @@ export const MediaDropzone = ({
     event.preventDefault()
     setIsDragOver(false)
     if (!disabled) {
-      onFile(event.dataTransfer?.files?.[0])
+      callFileHandler(Array.from(event.dataTransfer?.files ?? []), {
+        onFile,
+        onFiles,
+      })
     }
   }
 
@@ -83,7 +87,12 @@ export const MediaDropzone = ({
           </Text>
         )}
       </button>
-      <MediaFileInput ref={inputRef} accept={accept} onFile={onFile} />
+      <MediaFileInput
+        ref={inputRef}
+        accept={accept}
+        onFile={onFile}
+        onFiles={onFiles}
+      />
     </div>
   )
 }

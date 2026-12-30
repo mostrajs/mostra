@@ -48,8 +48,10 @@ export const MediaPickerField = ({
   const { t } = useManagerFormFieldsTranslation()
   const replaceInputRef = useRef<HTMLInputElement>(null)
   const [libraryOpen, setLibraryOpen] = useState(false)
-  const { handleChosen } = useMediaFileCheck(accept, maxFileSize, (file) =>
-    onChange(addPendingFile(file))
+  const { handleChosenFile } = useMediaFileCheck(
+    accept,
+    maxFileSize,
+    ([file]) => onChange(addPendingFile(file))
   )
 
   const chooseActions = [
@@ -93,7 +95,7 @@ export const MediaPickerField = ({
           <MediaFileInput
             ref={replaceInputRef}
             accept={accept}
-            onFile={handleChosen}
+            onFile={handleChosenFile}
           />
         </>
       ) : (
@@ -103,7 +105,7 @@ export const MediaPickerField = ({
           label={t("media.picker.dropzoneLabel")}
           searchable={searchable}
           disabled={disabled}
-          onFile={handleChosen}
+          onFile={handleChosenFile}
           onOpenLibrary={() => setLibraryOpen(true)}
         />
       )}
