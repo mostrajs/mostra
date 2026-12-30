@@ -1,8 +1,8 @@
 # Admin tests in a browser
 
 These tests open the Admin of the plugin's test app in Chromium and edit documents as an editor does. They
-check what the editor sees and the body of each save. They run by hand, as the HTTP tests do, and CI does not
-run them.
+check what the editor sees and the body of each save. CI runs them on a pull request that
+changes a form.
 
 ## Run them
 
@@ -31,8 +31,9 @@ yarn test:admin:report            # the report of the last run
 
 1. `app/start-app.sh` drops the database `mostra_cms_admin_test`, creates it again, runs the migrations and
    adds one Admin user. It works inside the test container, so it touches no other database.
-2. The script starts the test app at `http://localhost:9200`. Medusa serves the Admin from `src/admin`, so the
-   tests need no build.
+2. The script starts the test app at `http://localhost:9200`. Medusa serves the CMS's Admin from `src/admin`, and
+   loads the other packages and the entries of the CMS from their builds. After a change of one of those, run
+   `yarn build` at the root first, or keep `yarn dev` running.
 3. `scenarios/sign-in.setup.ts` signs in once and keeps the session for every scenario.
 4. The scenarios run one at a time, as they share the database. A failed one is not run again.
 5. Playwright stops the app.
@@ -51,6 +52,16 @@ Everything goes to `.output/`. Git ignores the folder, and each run replaces the
 
 A trace replays a scenario click by click, with the page and the requests at each moment. Open it from the
 report.
+
+## In CI
+
+`.github/workflows/admin-tests.yml` runs every scenario on a pull request that changes the code of
+`@mostrajs/admin-ui` or `@mostrajs/rich-text-lexical`, the Admin of the CMS, or these tests. For any other change,
+such as one of a workflow that saves documents, run it by hand: on GitHub, open **Actions**, **Admin tests** and
+**Run workflow**, and pick the branch.
+
+When a scenario fails, the run keeps the report for 7 days. Download `admin-tests-report` from the page of the run,
+unpack it, and open it in `packages/cms/` with `yarn playwright show-report <folder>`.
 
 ## The folder
 
@@ -106,6 +117,9 @@ as a closed sub-spec moves to `ended/`. To find it, search `.ai/specs/` for the 
   form that does nothing at all.
 - The app does not serve the uploaded files, so their previews stay empty. A scenario checks a file's name and the
   saved id, not its picture.
+- A scenario of a fix fails without the fix. Take the fix out for a moment, run the scenario and see it fail, as one
+  that passes both ways guards nothing.
+- Its documents have titles that no other scenario uses, as the scenarios share the database.
 - Elements are found by their role and label, as an editor finds them, and never by a class.
 
 ## When the plugin changes
