@@ -1,55 +1,16 @@
-import { Input, Text } from "@medusajs/ui"
-import { Suspense } from "react"
 import { get, useFormState } from "react-hook-form"
-import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fields-translation"
-import { ExtensionErrorBoundary } from "../../extension-error-boundary"
+import { HostComponent } from "../../host-component"
+import type { ManagerFormInputProps } from "../../types/input-props"
 import { buildComponentProps } from "../../utils/build-component-props"
-import type { ManagerFormInputProps } from "../types/input-props"
 import { findFieldErrorMessage } from "../../utils/find-field-error-message"
-import { formatStoredValue } from "../../utils/format-stored-value"
-import { addLazyComponent } from "../../utils/add-lazy-component"
-
-type CustomFieldProps = ManagerFormInputProps
-
-type UnavailableCustomFieldProps = ManagerFormInputProps & {
-  /** Why the field cannot draw its input. */
-  message: string
-}
-
-/**
- * A custom field that cannot draw its input: disabled, showing the value it holds as text, with the
- * reason under it. The form keeps the value, so a save sends it unchanged.
- *
- * @param props - The field, its binding to the form, what `Form.Control` hands it, and the reason.
- */
-const UnavailableCustomField = ({
-  config,
-  field,
-  message,
-  ...controlAttributes
-}: UnavailableCustomFieldProps) => (
-  <div className="flex flex-col gap-y-2">
-    <Input
-      {...controlAttributes}
-      ref={field.ref}
-      name={field.name}
-      value={formatStoredValue(field.value)}
-      disabled
-      readOnly
-    />
-    <Text size="small" leading="compact" className="text-ui-fg-subtle">
-      {message}
-    </Text>
-  </div>
-)
+import { UnavailableCustomField } from "./unavailable-custom-field"
 
 /**
  * The input of a `custom` field: the component its config gives, or the one its loader imports when the
- * field is first shown, handed - under its key, the field's name unless a layout node maps another - its
- * value, its handlers, its config, its error, and what ties its input to the label, the hint and the
- * error. While a loader imports it, and with no component, or one that
- * throws or fails to load, the field is disabled, shows what it holds and says why. The component is
- * keyed by its name, so a failure stays with the component that threw.
+ * field is first shown. The component gets the field under its key, which is the field's name unless a layout
+ * node maps another. It reads the field's value, handlers, config and error, and what ties its input to the
+ * label, the hint and the error. When it cannot be drawn, the field is disabled, shows what it holds and says
+ * why.
  *
  * @param props - The field, its binding to the form, and what `Form.Control` hands it.
  */
@@ -57,62 +18,32 @@ export const CustomField = ({
   config,
   field,
   ...controlAttributes
-}: CustomFieldProps) => {
-  const { t } = useManagerFormFieldsTranslation()
+}: ManagerFormInputProps) => {
   // Watches this field's error only, so a change elsewhere in the form does not render the component.
   const { errors } = useFormState({ name: field.name })
-  const FieldComponent =
-    config.component ??
-    (config.loadComponent && addLazyComponent(config.loadComponent))
-
-  if (!FieldComponent) {
-    return (
-      <UnavailableCustomField
-        {...controlAttributes}
-        config={config}
-        field={field}
-        message={t("custom.unavailable", {
-          name: config.componentName,
-        })}
-      />
-    )
-  }
+  const componentProps = buildComponentProps([
+    {
+      key: config.componentKey ?? config.name,
+      config,
+      field,
+      error: findFieldErrorMessage(get(errors, field.name)),
+      controlAttributes,
+    },
+  ])
 
   return (
-    <ExtensionErrorBoundary
-      key={config.componentName}
-      extensionName={config.componentName}
-      fallback={
+    <HostComponent
+      component={config.component}
+      loadComponent={config.loadComponent}
+      componentName={config.componentName}
+      componentProps={componentProps}
+      renderUnavailable={(message) => (
         <UnavailableCustomField
           {...controlAttributes}
-          config={config}
           field={field}
-          message={t("custom.failed")}
+          message={message}
         />
-      }
-    >
-      <Suspense
-        fallback={
-          <UnavailableCustomField
-            {...controlAttributes}
-            config={config}
-            field={field}
-            message={t("custom.loading")}
-          />
-        }
-      >
-        <FieldComponent
-          {...buildComponentProps([
-            {
-              key: config.componentKey ?? config.name,
-              config,
-              field,
-              error: findFieldErrorMessage(get(errors, field.name)),
-              controlAttributes,
-            },
-          ])}
-        />
-      </Suspense>
-    </ExtensionErrorBoundary>
+      )}
+    />
   )
 }

@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react"
-import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "../../../i18n/hooks/use-manager-form-fields-translation"
 
 type ChipInputProps = {
   value: string[]

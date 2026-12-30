@@ -1,6 +1,6 @@
 import { Combobox } from "@medusajs/dashboard/components"
-import { Text } from "@medusajs/ui"
-import type { ManagerFormInputProps } from "../../types/input-props"
+import { InputNote } from "../../../input-note"
+import type { ManagerFormInputProps } from "../../../types/input-props"
 import { COMBOBOX_CLASS_NAME } from "../constants/combobox-class-name"
 import { buildComboboxBinding } from "../utils/build-combobox-binding"
 import { prepareHeldValueOptions } from "../utils/prepare-held-value-options"
@@ -36,9 +36,7 @@ export const UnavailableCombobox = ({
         options={prepareHeldValueOptions([], binding.heldValues)}
         disabled
       />
-      <Text size="small" leading="compact" className="text-ui-fg-subtle">
-        {message}
-      </Text>
+      <InputNote>{message}</InputNote>
     </div>
   )
 }

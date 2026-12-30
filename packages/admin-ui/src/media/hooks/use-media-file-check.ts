@@ -1,13 +1,14 @@
 import { toast } from "@medusajs/ui"
-import { useManagerFormFieldsTranslation } from "../../manager-form-fields/hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "../../i18n/hooks/use-manager-form-fields-translation"
+import { UploadRejection } from "../constants/upload-rejection"
 import { validateUploadFile } from "../utils/validate-upload-file"
 import { formatFileSize } from "../utils/format-file-size"
 import { formatAcceptedTypes } from "../utils/format-accepted-types"
 
 /**
  * Checks the files chosen in a media field against its types and the source's limit, and explains a
- * refused one in a toast. Every way of choosing a file - the drop zone, a browse, a replacement - goes
- * through it. Nothing is uploaded here: the form uploads its chosen files when it is saved.
+ * refused one in a toast. Every way of choosing a file goes through it: the drop zone, a browse and a
+ * replacement. Nothing is uploaded here, as the form uploads its chosen files when it is saved.
  *
  * @param accept - The MIME types the field accepts, any type when empty.
  * @param maxFileSize - The largest file the media source takes, in bytes.
@@ -39,7 +40,7 @@ export const useMediaFileCheck = (
     }
 
     toast.error(
-      check.reason === "type"
+      check.reason === UploadRejection.TYPE
         ? t("media.picker.wrongType", {
             formats: formatAcceptedTypes(accept, t),
           })

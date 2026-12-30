@@ -4,13 +4,11 @@ import type {
   PathValue,
   UseFormReturn,
 } from "react-hook-form"
-import { useManagerFormFieldsTranslation } from "../../manager-form-fields/hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "../../i18n/hooks/use-manager-form-fields-translation"
 import type { MediaRecordStore } from "./use-media-record-store"
 import { formatErrorReason } from "../utils/format-error-reason"
-import {
-  type FailedMediaFile,
-  uploadPendingMedia,
-} from "../utils/upload-pending-media"
+import { uploadPendingMedia } from "../utils/upload-pending-media"
+import type { FailedMediaFile } from "../types/media-upload"
 import type { MediaRecord } from "../types/media-record"
 
 type UsePendingMediaUploadInput<TValues extends FieldValues> = {
@@ -46,7 +44,7 @@ export const usePendingMediaUpload = <TValues extends FieldValues>({
    * @param value - The value the field holds for the chosen file.
    * @returns The record's `id` or `url`, as the field stores.
    */
-  const uploadValue = async (value: string): Promise<string> => {
+  const uploadHeldFile = async (value: string): Promise<string> => {
     const { file, reference } = records.findPending(value)!
     const media = await upload(file)
 
@@ -85,7 +83,7 @@ export const usePendingMediaUpload = <TValues extends FieldValues>({
     const mediaUpload = await uploadPendingMedia(
       documentValues,
       async (value) => {
-        const storedValue = await uploadValue(value)
+        const storedValue = await uploadHeldFile(value)
         uploadedFiles.push(value)
 
         return storedValue

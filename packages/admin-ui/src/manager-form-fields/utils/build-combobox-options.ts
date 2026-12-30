@@ -1,8 +1,6 @@
-import type {
-  SelectGroupOption,
-  SelectOption,
-} from "../../../types/field-config"
-import type { ComboboxOption } from "./prepare-limited-options"
+import type { SelectGroupOption, SelectOption } from "../types/field-config"
+import type { ComboboxOption } from "../types/combobox-option"
+import { isOptionGroup } from "./is-option-group"
 
 /**
  * Turns a field's listed options into the combobox's, groups flattened.
@@ -14,5 +12,5 @@ export const buildComboboxOptions = (
   options: SelectOption[] | SelectGroupOption[] = []
 ): ComboboxOption[] =>
   options.flatMap((option) =>
-    "groupName" in option ? option.options : [option]
+    isOptionGroup(option) ? option.options : [option]
   )

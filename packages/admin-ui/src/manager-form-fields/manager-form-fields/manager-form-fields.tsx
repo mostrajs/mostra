@@ -1,6 +1,6 @@
 import type { FieldValues, UseFormReturn } from "react-hook-form"
-import { ManagerFormField } from "./manager-form-field"
-import type { ManagerFormFieldConfig } from "./types/field-config"
+import { ManagerFormField } from "../manager-form-field"
+import type { ManagerFormFieldConfig } from "../types/field-config"
 
 export type ManagerFormFieldsProps<TValues extends FieldValues> = {
   form: UseFormReturn<TValues>

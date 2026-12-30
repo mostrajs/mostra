@@ -1,5 +1,5 @@
 import type { ManagerFormFieldConfig } from "../../../../types/field-config"
-import type { FieldBinding } from "../../../types/input-props"
+import type { FieldBinding } from "../../../../types/input-props"
 import { buildComboboxBinding } from "../build-combobox-binding"
 
 /**

@@ -3,7 +3,8 @@ import { MediaListField } from "../media-list-field"
 import { MediaPickerField } from "../media-picker-field"
 import { isPendingMediaValue } from "../../shared/media/pending-media-value"
 import type { MediaReference } from "../types/media-reference"
-import type { MediaRecord } from "../types/media-record"
+import { getFieldValue } from "./utils/get-field-value"
+import { prepareShownRecord } from "./utils/prepare-shown-record"
 
 type MediaInputProps = {
   /** The field's form path, which also names its stacked library. */
@@ -24,46 +25,10 @@ type MediaInputProps = {
 }
 
 /**
- * Finds the record a field's value names, or makes one of the value when the form has not seen it, so
- * the field still shows what it holds.
- *
- * @param findRecord - Reads a record the form has seen.
- * @param reference - What the field stores.
- * @param value - The field's value.
- * @returns The record.
- */
-const prepareShownRecord = (
-  findRecord: (
-    reference: MediaReference,
-    value: string
-  ) => MediaRecord | undefined,
-  reference: MediaReference,
-  value: string
-): MediaRecord =>
-  findRecord(reference, value) ?? {
-    id: value,
-    url: reference === "url" ? value : "",
-    filename: value,
-  }
-
-/**
- * Tells the value a field holds for a record: its `id` or `url`, as the field stores, or for a chosen
- * file not uploaded yet, the file's own value.
- *
- * @param media - The record.
- * @param reference - What the field stores.
- * @returns The value.
- */
-const getFieldValue = (
-  media: MediaRecord,
-  reference: MediaReference
-): string => (isPendingMediaValue(media.id) ? media.id : media[reference])
-
-/**
  * The input of a media field: one file through `MediaPickerField`, several through `MediaListField`.
- * The form holds the field's stored value - the record's id or URL, as `reference` says, or a chosen file's
- * own value until the form's save uploads it - and the picker shows the records and previews the form
- * keeps in its `MediaFieldsProvider`.
+ * The form holds the field's stored value: the record's id or URL, as `reference` says, or a chosen file's
+ * own value until the form's save uploads it. The picker shows the records and previews that the form keeps
+ * in its `MediaFieldsProvider`.
  *
  * Renders nothing until the form knows its media source.
  *

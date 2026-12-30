@@ -1,6 +1,7 @@
-import { Hint, Input, Label, Text } from "@medusajs/ui"
+import { Hint, Label } from "@medusajs/ui"
+import { InputNote } from "../../../input-note"
+import { StoredValueInput } from "../../../stored-value-input"
 import type { ComponentFieldBinding } from "../../../utils/build-component-props"
-import { formatStoredValue } from "../../../utils/format-stored-value"
 import { LayoutItems } from "../../layout-items"
 
 type UnavailableEntriesProps = {
@@ -25,19 +26,10 @@ export const UnavailableEntries = ({
         <Label size="small" weight="plus" htmlFor={controlAttributes.id}>
           {config.label}
         </Label>
-        <Input
-          {...controlAttributes}
-          ref={field.ref}
-          name={field.name}
-          value={formatStoredValue(field.value)}
-          disabled
-          readOnly
-        />
+        <StoredValueInput {...controlAttributes} field={field} />
         {error && <Hint variant="error">{error}</Hint>}
       </div>
     ))}
-    <Text size="small" leading="compact" className="text-ui-fg-subtle">
-      {message}
-    </Text>
+    <InputNote>{message}</InputNote>
   </LayoutItems>
 )

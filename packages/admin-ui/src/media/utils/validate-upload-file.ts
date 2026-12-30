@@ -1,7 +1,5 @@
 import { matchesMimeType } from "../../shared/media/matches-mime-type"
-
-/** Why a file was refused before upload: a type the field does not accept, or over the size limit. */
-export type UploadRejection = "type" | "size"
+import { UploadRejection } from "../constants/upload-rejection"
 
 /** Whether a file may be uploaded into a field, and why not when it may not. */
 export type UploadFileCheck =
@@ -21,11 +19,11 @@ export const validateUploadFile = (
   maxFileSize: number
 ): UploadFileCheck => {
   if (accept.length > 0 && !matchesMimeType(file.type, accept)) {
-    return { accepted: false, reason: "type" }
+    return { accepted: false, reason: UploadRejection.TYPE }
   }
 
   if (file.size > maxFileSize) {
-    return { accepted: false, reason: "size" }
+    return { accepted: false, reason: UploadRejection.SIZE }
   }
 
   return { accepted: true }

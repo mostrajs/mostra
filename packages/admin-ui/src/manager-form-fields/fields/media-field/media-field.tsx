@@ -1,5 +1,5 @@
 import { MediaInput } from "../../../media/media-input"
-import type { ManagerFormInputProps } from "../types/input-props"
+import type { ManagerFormInputProps } from "../../types/input-props"
 
 type MediaFieldProps = ManagerFormInputProps
 

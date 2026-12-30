@@ -2,6 +2,7 @@ import type {
   SelectGroupOption,
   SelectOption,
 } from "../../../types/field-config"
+import { isOptionGroup } from "../../../utils/is-option-group"
 
 /**
  * Tells whether a select offers a value, on its own or in a group.
@@ -15,7 +16,7 @@ export const hasOption = (
   value: string
 ): boolean =>
   options.some((option) =>
-    "groupName" in option
+    isOptionGroup(option)
       ? hasOption(option.options, value)
       : option.value === value
   )

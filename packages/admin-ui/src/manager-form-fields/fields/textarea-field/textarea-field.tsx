@@ -1,5 +1,5 @@
 import { Textarea } from "@medusajs/ui"
-import type { ManagerFormInputProps } from "../types/input-props"
+import type { ManagerFormInputProps } from "../../types/input-props"
 
 type TextareaFieldProps = ManagerFormInputProps
 

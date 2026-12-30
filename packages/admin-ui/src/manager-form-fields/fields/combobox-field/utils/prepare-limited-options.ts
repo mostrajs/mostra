@@ -1,9 +1,4 @@
-/** An option of a combobox, as the dashboard's `Combobox` takes it. */
-export type ComboboxOption = {
-  value: string
-  label: string
-  disabled?: boolean
-}
+import type { ComboboxOption } from "../../../types/combobox-option"
 
 /**
  * Stops a combobox of several values from offering more once it holds its most: every option not held

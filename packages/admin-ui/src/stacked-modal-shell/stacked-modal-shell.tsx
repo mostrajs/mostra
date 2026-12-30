@@ -13,9 +13,9 @@ type StackedModalShellProps = {
 }
 
 /**
- * A stacked focus modal driven by an `open` prop. Stacked modals open through the route modal's
- * registry rather than a prop, so the prop is mirrored into it, and a close from inside - Escape, the
- * close button - is reported back through `onOpenChange`. The content is unmounted while closed.
+ * A stacked focus modal driven by an `open` prop. Stacked modals open through the route modal's registry and
+ * not a prop, so the prop is copied into it. A close from inside, by Escape or the close button, is reported
+ * through `onOpenChange`. The content is unmounted while closed.
  *
  * Works only inside a `RouteFocusModal` or `RouteDrawer`, which provide the registry.
  *

@@ -1,5 +1,5 @@
 import { Checkbox } from "@medusajs/ui"
-import type { ManagerFormInputProps } from "../types/input-props"
+import type { ManagerFormInputProps } from "../../types/input-props"
 
 type CheckboxFieldProps = ManagerFormInputProps
 

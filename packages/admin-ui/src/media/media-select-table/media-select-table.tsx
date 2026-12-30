@@ -8,7 +8,7 @@ import {
   useDataTable,
 } from "@medusajs/ui"
 import { useMemo, useState } from "react"
-import { useManagerFormFieldsTranslation } from "../../manager-form-fields/hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "../../i18n/hooks/use-manager-form-fields-translation"
 import { useMediaSource } from "../media-fields-provider"
 import { MediaThumbnail } from "../media-thumbnail"
 import { formatMediaName } from "../utils/format-media-name"
@@ -27,7 +27,7 @@ type MediaSelectTableProps = {
 /**
  * The media source's records as a table to choose one from: a select column, a preview, the name and
  * the type, with search and pages in local state, so it never writes to the page URL. Lists only the
- * field's MIME types, a page of the source's size at a time. Knows nothing of the container it sits in.
+ * field's MIME types, a page of the source's size at a time.
  *
  * @param props - The MIME types and the selection handler.
  */
@@ -94,12 +94,10 @@ export const MediaSelectTable = ({
       (id) => proposedSelection[id] && !selection[id]
     )
 
+    const addedMedia = data?.media.find((media) => media.id === addedId)
+
     setSelection(addedId ? { [addedId]: true } : {})
-    onSelectionChange(
-      addedId
-        ? (data?.media.find((media) => media.id === addedId) ?? null)
-        : null
-    )
+    onSelectionChange(addedMedia ?? null)
   }
 
   /**

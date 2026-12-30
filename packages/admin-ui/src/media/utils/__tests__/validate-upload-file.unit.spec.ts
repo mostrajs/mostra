@@ -1,3 +1,4 @@
+import { UploadRejection } from "../../constants/upload-rejection"
 import { validateUploadFile } from "../validate-upload-file"
 
 describe("validateUploadFile", () => {
@@ -12,7 +13,7 @@ describe("validateUploadFile", () => {
   it("refuses a type the field does not accept", () => {
     expect(
       validateUploadFile({ type: "image/jpeg", size: 1 }, accept, 100)
-    ).toEqual({ accepted: false, reason: "type" })
+    ).toEqual({ accepted: false, reason: UploadRejection.TYPE })
   })
 
   it("accepts every subtype of a wildcard, and refuses another type", () => {
@@ -21,7 +22,7 @@ describe("validateUploadFile", () => {
     ).toEqual({ accepted: true })
     expect(
       validateUploadFile({ type: "application/pdf", size: 1 }, ["image/*"], 100)
-    ).toEqual({ accepted: false, reason: "type" })
+    ).toEqual({ accepted: false, reason: UploadRejection.TYPE })
   })
 
   it("accepts any type, an unknown one too, when the field lists none", () => {
@@ -32,13 +33,13 @@ describe("validateUploadFile", () => {
     }
     expect(validateUploadFile({ type: "", size: 101 }, [], 100)).toEqual({
       accepted: false,
-      reason: "size",
+      reason: UploadRejection.SIZE,
     })
   })
 
   it("refuses a file over the limit", () => {
     expect(
       validateUploadFile({ type: "application/pdf", size: 101 }, accept, 100)
-    ).toEqual({ accepted: false, reason: "size" })
+    ).toEqual({ accepted: false, reason: UploadRejection.SIZE })
   })
 })

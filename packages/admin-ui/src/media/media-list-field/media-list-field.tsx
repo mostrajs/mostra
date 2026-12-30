@@ -1,7 +1,7 @@
 import { ArrowDownMini, ArrowUpMini, Trash } from "@medusajs/icons"
 import { Text } from "@medusajs/ui"
 import { useState } from "react"
-import { useManagerFormFieldsTranslation } from "../../manager-form-fields/hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "../../i18n/hooks/use-manager-form-fields-translation"
 import { MediaAddControls } from "../media-add-controls"
 import { MediaLibraryModal } from "../media-library-modal"
 import { MediaRow } from "../media-row"
@@ -18,22 +18,22 @@ export type MediaListFieldProps = {
   maxFileSize: number
   /** Keeps a chosen file until the form's save uploads it, and answers the record that previews it. */
   addPendingFile: (file: File) => MediaRecord
-  /** The most files the field holds; no limit when left out. */
+  /** The most files the field holds. No limit when left out. */
   max?: number
-  /** Whether the source can be searched; without it the field offers upload only. */
+  /** Whether the source can be searched. Without it the field offers upload only. */
   searchable: boolean
-  /** Opens the library stacked on the route modal the field sits in; leave it out anywhere else. */
+  /** Opens the library stacked on the route modal around the field. Leave it out anywhere else. */
   stackedModalId?: string
   disabled?: boolean
 }
 
 /**
- * A form field that holds several files from the media source, in order: each row moves up or down
- * or is removed, and a drop zone adds a file - uploaded, or chosen in the library when the source can
- * be searched - until the field holds `max`.
+ * A form field that holds several files from the media source, in order. Each row moves up or down or is
+ * removed. Until the field holds `max`, a drop zone adds a file, and so does the library when the source can
+ * be searched.
  *
- * Its one output is `onChange`. It writes nothing: a chosen file is held, previewed from the browser,
- * until the form's save uploads it; removing a row deletes no file.
+ * Its one output is `onChange`. It writes nothing. A chosen file is kept, previewed from the browser, until
+ * the form's save uploads it. Removing a row deletes no file.
  *
  * @param props - The files and their handler, the accepted types, the source's limit and search, the
  * holder of chosen files, the field's `max`, the stacking id and whether it is disabled.
@@ -58,7 +58,7 @@ export const MediaListField = ({
    *
    * @param media - The uploaded or picked record.
    */
-  const add = (media: MediaRecord) => onChange([...value, media])
+  const handleAdd = (media: MediaRecord) => onChange([...value, media])
 
   /**
    * Moves a file to another place in the list.
@@ -66,7 +66,7 @@ export const MediaListField = ({
    * @param from - Its place now.
    * @param to - Its new place.
    */
-  const move = (from: number, to: number) => {
+  const handleMove = (from: number, to: number) => {
     const reorderedMedia = [...value]
     const [moved] = reorderedMedia.splice(from, 1)
     reorderedMedia.splice(to, 0, moved)
@@ -74,7 +74,7 @@ export const MediaListField = ({
   }
 
   const { handleChosen } = useMediaFileCheck(accept, maxFileSize, (file) =>
-    add(addPendingFile(file))
+    handleAdd(addPendingFile(file))
   )
 
   return (
@@ -90,13 +90,13 @@ export const MediaListField = ({
                   label: t("media.picker.moveUp"),
                   icon: <ArrowUpMini />,
                   disabled: disabled || index === 0,
-                  onClick: () => move(index, index - 1),
+                  onClick: () => handleMove(index, index - 1),
                 },
                 {
                   label: t("media.picker.moveDown"),
                   icon: <ArrowDownMini />,
                   disabled: disabled || index === value.length - 1,
-                  onClick: () => move(index, index + 1),
+                  onClick: () => handleMove(index, index + 1),
                 },
               ],
             },
@@ -135,7 +135,7 @@ export const MediaListField = ({
           onOpenChange={setLibraryOpen}
           stackedModalId={stackedModalId}
           accept={accept}
-          onSelect={add}
+          onSelect={handleAdd}
         />
       )}
     </div>

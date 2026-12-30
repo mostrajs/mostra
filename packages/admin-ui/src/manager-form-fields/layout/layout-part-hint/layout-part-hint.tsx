@@ -1,5 +1,5 @@
 import { Text } from "@medusajs/ui"
-import { useManagerFormFieldsTranslation } from "../../hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "../../../i18n/hooks/use-manager-form-fields-translation"
 import type {
   LayoutPart,
   LayoutPartStateHook,

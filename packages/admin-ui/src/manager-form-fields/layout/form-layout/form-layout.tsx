@@ -6,7 +6,7 @@ import { LayoutGroup } from "../layout-group"
 import { LayoutPartHint } from "../layout-part-hint"
 import { LayoutRow } from "../layout-row"
 import { LayoutTabs } from "../layout-tabs"
-import { listComponentItems } from "../../../shared/layout/list-component-items"
+import { listKeyedItems } from "../utils/list-keyed-items"
 import type {
   LayoutComponentConfig,
   LayoutItemConfig,
@@ -25,7 +25,7 @@ type FormLayoutProps<
   layout: LayoutItemConfig[]
   /** What the form shows, each found in the layout by its `name`. */
   items: TItem[]
-  /** Renders an item; the form keeps what belongs to its items. */
+  /** Renders an item. The form keeps what belongs to its items. */
   renderItem: (item: TItem) => ReactNode
   /** Renders a component node with the items it edits, in its order, as the form resolves its component. */
   renderComponent: (
@@ -74,13 +74,13 @@ export const FormLayout = <
   /**
    * Renders the layout a node holds, with the same form, items and renderer.
    *
-   * @param nested - The node's layout.
+   * @param nestedLayout - The node's layout.
    */
-  const renderLayout = (nested: LayoutItemConfig[]) => (
+  const renderLayout = (nestedLayout: LayoutItemConfig[]) => (
     <FormLayout
       form={form}
       basePath={basePath}
-      layout={nested}
+      layout={nestedLayout}
       items={items}
       renderItem={renderItem}
       renderComponent={renderComponent}
@@ -94,20 +94,11 @@ export const FormLayout = <
    * @param node - The node.
    * @param index - Its place in the layout, for its key.
    */
-  const renderNode = (node: LayoutComponentConfig, index: number) => {
-    const nodeItems = listComponentItems(node).flatMap(
-      ({ key, name: itemName }) =>
-        items
-          .filter((candidate) => candidate.name === itemName)
-          .map((item) => ({ key, item }))
-    )
-
-    return (
-      <Fragment key={`component-${index}`}>
-        {renderComponent(node, nodeItems)}
-      </Fragment>
-    )
-  }
+  const renderNode = (node: LayoutComponentConfig, index: number) => (
+    <Fragment key={`component-${index}`}>
+      {renderComponent(node, listKeyedItems(node, items))}
+    </Fragment>
+  )
 
   return (
     <>

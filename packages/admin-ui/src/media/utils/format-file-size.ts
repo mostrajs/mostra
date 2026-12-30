@@ -1,5 +1,4 @@
-/** The units a size is written in, each 1024 times the one before. */
-const SIZE_UNITS = ["B", "KB", "MB", "GB"]
+import { SIZE_UNITS } from "../constants/size-units"
 
 /**
  * Formats a byte count as a size people read, in B, KB, MB or GB.

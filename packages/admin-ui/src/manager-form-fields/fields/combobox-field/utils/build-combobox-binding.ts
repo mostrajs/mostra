@@ -1,5 +1,5 @@
 import type { ManagerFormFieldConfig } from "../../../types/field-config"
-import type { FieldBinding } from "../../types/input-props"
+import type { FieldBinding } from "../../../types/input-props"
 
 /** A combobox bound to the form: one value as a text, several as a list of texts. */
 export type ComboboxBinding = {

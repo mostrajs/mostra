@@ -1,9 +1,9 @@
 import { Combobox } from "@medusajs/dashboard/components"
-import { Text } from "@medusajs/ui"
 import { useState } from "react"
-import { useManagerFormFieldsTranslation } from "../../../hooks/use-manager-form-fields-translation"
+import { useManagerFormFieldsTranslation } from "../../../../i18n/hooks/use-manager-form-fields-translation"
+import { InputNote } from "../../../input-note"
 import type { FieldOptionsHook } from "../../../types/options-hook"
-import type { ManagerFormInputProps } from "../../types/input-props"
+import type { ManagerFormInputProps } from "../../../types/input-props"
 import { COMBOBOX_CLASS_NAME } from "../constants/combobox-class-name"
 import { UnavailableCombobox } from "../unavailable-combobox"
 import { buildComboboxBinding } from "../utils/build-combobox-binding"
@@ -92,11 +92,7 @@ export const HookCombobox = ({
         isFetchingNextPage={isFetchingNextPage}
         disabled={config.disabled}
       />
-      {isError && (
-        <Text size="small" leading="compact" className="text-ui-fg-subtle">
-          {t("combobox.loadFailed")}
-        </Text>
-      )}
+      {isError && <InputNote>{t("combobox.loadFailed")}</InputNote>}
     </div>
   )
 }

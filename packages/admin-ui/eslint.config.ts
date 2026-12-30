@@ -58,6 +58,11 @@ export default defineConfig([
   { ignores: ["dist/**"] },
   ...medusa.configs.recommended,
   {
+    // The package has no API route, so none of its errors becomes an HTTP status.
+    files: ["src/**/*.{ts,tsx}"],
+    rules: { "@medusajs/use-medusa-error-not-generic-error": "off" },
+  },
+  {
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["src/shared/**"],
     rules: restrictImports([PACKAGE_BOUNDARY]),

@@ -1,5 +1,4 @@
-/** File names a browser shows as an image, for a record without a MIME type. */
-const IMAGE_EXTENSION = /\.(jpe?g|png|webp|gif|svg|avif)(\?|$)/i
+import { IMAGE_EXTENSION } from "../constants/image-extension"
 
 /**
  * Tells whether a record is an image, by its MIME type or, without one, by its URL.

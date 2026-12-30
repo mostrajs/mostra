@@ -1,5 +1,5 @@
 import { ChipInput } from "../../inputs/chip-input"
-import type { ManagerFormInputProps } from "../types/input-props"
+import type { ManagerFormInputProps } from "../../types/input-props"
 
 type ChipInputFieldProps = ManagerFormInputProps
 

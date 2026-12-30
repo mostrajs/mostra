@@ -57,8 +57,8 @@ export type MediaRecordStore = {
 
 /**
  * Builds a form's media store once: the records the form opens with, the ones picked or uploaded later,
- * and the files chosen until a save uploads them. The form holds each field's stored value - an id or a
- * URL, or a chosen file's own value - as a save sends it, so what a picker shows is kept here. The
+ * and the files chosen until a save uploads them. The form holds each field's stored value as a save sends
+ * it: an id, a URL, or a chosen file's own value. So what a picker shows is kept here. The
  * previews are released when the form closes. The form hands it to its fields through
  * `MediaFieldsProvider`.
  *
@@ -68,7 +68,9 @@ export type MediaRecordStore = {
 export const useMediaRecordStore = (
   initialRecords: MediaRecord[]
 ): MediaRecordStore => {
-  const recordStoreRef = useRef<MediaRecordStore & { release: () => void }>()
+  const recordStoreRef = useRef<
+    MediaRecordStore & { releasePreviews: () => void }
+  >()
 
   if (!recordStoreRef.current) {
     const records = new Map<string, MediaRecord>()
@@ -104,7 +106,7 @@ export const useMediaRecordStore = (
           pending.delete(value)
         }
       },
-      release: () => {
+      releasePreviews: () => {
         for (const { preview } of pending.values()) {
           URL.revokeObjectURL(preview.url)
         }
@@ -114,7 +116,7 @@ export const useMediaRecordStore = (
     initialRecords.forEach(recordStoreRef.current.add)
   }
 
-  useEffect(() => () => recordStoreRef.current?.release(), [])
+  useEffect(() => () => recordStoreRef.current?.releasePreviews(), [])
 
   return recordStoreRef.current
 }

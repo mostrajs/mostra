@@ -9,13 +9,13 @@ type MediaDropzoneProps = {
   label: string
   hint?: string
   disabled?: boolean
-  /** Called with the first file dropped or browsed; the caller checks it. */
+  /** Called with the first file dropped or browsed. The caller checks it. */
   onFile: (file: File | undefined) => void
 }
 
 /**
  * A drop zone for one file, styled after the dashboard's own `FileUpload`: drag a file onto it or
- * click to browse. It hands the file on unchecked; the caller checks its type and size.
+ * click to browse. It hands the file on unchecked, and the caller checks its type and size.
  *
  * @param props - The accepted types, the copy, the state, and the file handler.
  */

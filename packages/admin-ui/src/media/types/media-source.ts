@@ -3,7 +3,7 @@ import type { MediaRecord } from "./media-record"
 /** One page of a library search. */
 type MediaListQuery = {
   q?: string
-  /** The MIME types to keep; any type when left out. */
+  /** The MIME types to keep. Any type when left out. */
   mime_type?: string[]
   limit: number
   offset: number
@@ -29,7 +29,7 @@ type MediaListResult = {
 export type MediaSource = {
   /** The largest file the source takes, in bytes. */
   maxFileSize: number
-  /** Whether the library can be searched; without it a field offers upload only. */
+  /** Whether the library can be searched. Without it a field offers upload only. */
   searchable: boolean
   /** How many records a library page shows. */
   pageSize: number

@@ -1,4 +1,4 @@
-import type { FieldBinding } from "../../fields/types/input-props"
+import type { FieldBinding } from "../../types/input-props"
 import {
   buildComponentProps,
   type ComponentFieldBinding,
@@ -101,5 +101,12 @@ describe("buildComponentProps", () => {
     ])
 
     expect(props.disabled).toBe(true)
+  })
+
+  it("is disabled in a locked form, though none of its fields is", () => {
+    const bindings = [buildBinding("href")]
+
+    expect(buildComponentProps(bindings).disabled).toBe(false)
+    expect(buildComponentProps(bindings, true).disabled).toBe(true)
   })
 })

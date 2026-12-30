@@ -28,17 +28,17 @@ const countMessages = (error: unknown): number => {
  * Counts the errors of the items a part of a form lays out, such as a tab or a collapsible.
  *
  * @param errors - The form's errors.
- * @param name - The form path the items sit under.
- * @param names - The items' names.
+ * @param basePath - The form path the items sit under.
+ * @param itemNames - The items' names.
  * @returns The number of error messages under the items.
  */
 export const countLayoutErrors = (
   errors: FieldErrors,
-  name: string,
-  names: string[]
+  basePath: string,
+  itemNames: string[]
 ): number =>
-  names.reduce(
+  itemNames.reduce(
     (count, itemName) =>
-      count + countMessages(get(errors, `${name}.${itemName}`)),
+      count + countMessages(get(errors, `${basePath}.${itemName}`)),
     0
   )
