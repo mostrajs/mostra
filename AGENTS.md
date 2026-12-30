@@ -198,8 +198,7 @@ Run them at the root. Each runs the script of the same name in every package tha
 - When a check fails for a reason that predates the change, report it explicitly.
 - HTTP, workflow and module integration tests and `yarn test:admin` run in the package's folder, when a
   step's verification asks for them (user, 2026-12-16). The agent asks once, with the test files and the
-  commands, and runs them after a yes. It runs single files while it works, and the whole `yarn test:admin`
-  once, at the end of a phase. Only one run goes at a time, as the runs share the database.
+  commands, and runs them after a yes. It runs single files while it works. Only one run goes at a time, as the runs share the database.
 - The agent starts the test database itself, with `yarn test:db:up` at the root (user, 2026-12-16).
   `yarn test:db:generate` is the user's.
 - Unit tests stay the agent's routine check. The CMS's test app is `packages/cms/medusa-config.ts`, with
@@ -208,8 +207,8 @@ Run them at the root. Each runs the script of the same name in every package tha
 - A change of how a form of the Admin behaves changes, adds or deletes its scenario in
   `packages/cms/integration-tests/admin/` in the same change (user, 2026-12-15). Where a scenario goes and
   what it is called is in its [README](packages/cms/integration-tests/admin/README.md).
-- `yarn test:admin` passes before a PR that changes `packages/cms/src/admin/`, `packages/rich-text-lexical/src/` or `packages/admin-ui/src/` is opened (user, 2026-12-15).
-  CI does not run it, so the agent asks to run it, as above, and reports the result.
+- Before a PR that changes `packages/cms/src/admin/`, `packages/rich-text-lexical/src/` or `packages/admin-ui/src/` is opened, the agent asks to run the scenarios the change touches, as above, and reports the result.
+  CI runs the whole `yarn test:admin` on that PR (user, 2026-12-30), and it passes before the merge.
 
 ---
 

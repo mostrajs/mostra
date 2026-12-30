@@ -132,7 +132,9 @@ package, in this order:
 Any non-zero exit fails the gate and blocks the commit. A linked project sees a change through the user's
 `yarn dev`, which has to be stopped before `yarn build`, per [AGENTS.md](AGENTS.md).
 
-**Integration tests are manual.** They run in the package's folder against its test module and the
+**The Admin's browser tests run apart from the gate.** `.github/workflows/admin-tests.yml` runs them on a pull request that changes a form or the tests, and by hand on any branch. Their result is not a required check, so read it before a merge. What starts them and how to read a failure is in [their README](packages/cms/integration-tests/admin/README.md#in-ci).
+
+**The other integration tests are manual.** They run in the package's folder against its test module and the
 Docker Postgres that `yarn test:db:up` starts at the root, when the risk is real, and the report says so.
 The CMS's are in [CONTRIBUTING.md](CONTRIBUTING.md#testing-the-cms).
 

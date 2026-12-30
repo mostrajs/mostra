@@ -151,7 +151,7 @@ cd ../..
 yarn test:db:down               # at the root: stop it and drop its volume, freeing port 5432
 ```
 
-Run the cycle by hand. CI runs the unit tests only.
+Run the cycle by hand. Of these tests, CI runs only the [Admin tests in a browser](#admin-tests-in-a-browser).
 
 `medusaIntegrationTestRunner` creates a database per run and drops it afterwards. It reaches Postgres through `DB_HOST`, `DB_USERNAME`, and `DB_PASSWORD`. `integration-tests/setup.js` sets them to the values in the root's `docker-compose.test.yml`, unless the environment or a `.env.test` file sets other values. The runner always connects on port `5432`, so stop any other Postgres listening there.
 
@@ -179,7 +179,7 @@ Regenerate the migrations after any change to a `Test*` model. Commit the new mi
 
 ### Admin tests in a browser
 
-`yarn test:admin`, in `packages/cms/`, opens the Admin of the test app in Chromium, edits documents as an editor does, and checks what each save sends. It runs by hand, on the Postgres of the integration tests and a new database each time. How to run the tests, read their report and write one is in [packages/cms/integration-tests/admin/README.md](packages/cms/integration-tests/admin/README.md).
+`yarn test:admin`, in `packages/cms/`, opens the Admin of the test app in Chromium, edits documents as an editor does, and checks what each save sends. It uses the Postgres of the integration tests and a new database each time. CI runs it on a pull request that changes a form. How to run the tests, read their report and write one is in [packages/cms/integration-tests/admin/README.md](packages/cms/integration-tests/admin/README.md).
 
 ## Pull requests
 

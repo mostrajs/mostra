@@ -1,0 +1,70 @@
+name: Admin tests
+
+# Runs the browser tests of the Admin (packages/cms/integration-tests/admin/README.md) on a pull request that
+# changes a form or the tests. Any other branch can run them by hand, from the Actions tab.
+#
+# The result is not a required check. A pull request that changes none of the paths below never reports it, so
+# requiring it would block that pull request. To require it, move the paths into a step, as ci.yml does.
+
+on:
+  pull_request:
+    branches:
+      - develop
+    paths:
+      - "packages/admin-ui/src/**"
+      - "packages/cms/src/admin/**"
+      - "packages/rich-text-lexical/src/**"
+      - "packages/cms/integration-tests/admin/**"
+      - "packages/cms/integration-tests/modules/**"
+      - ".github/workflows/admin-tests.yml"
+      - "!**/*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  admin-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      # The test app loads the built packages.
+      - name: Build
+        run: yarn build
+
+      - name: Install Chromium
+        run: yarn workspace @mostrajs/cms playwright install --with-deps --only-shell chromium
+
+      - name: Start the test database
+        run: docker compose -f docker-compose.test.yml up --detach --wait
+
+      - name: Admin tests
+        run: yarn workspace @mostrajs/cms test:admin
+
+      - name: Upload the report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: admin-tests-report
+          path: packages/cms/integration-tests/admin/.output/report/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: ignore
