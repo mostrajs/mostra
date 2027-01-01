@@ -1,6 +1,6 @@
 {
   "name": "@mostrajs/rich-text-lexical",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "The Lexical rich text editor of @mostrajs/cms: its features, its checks and its renderers.",
   "author": "Codee",
   "license": "MIT",
