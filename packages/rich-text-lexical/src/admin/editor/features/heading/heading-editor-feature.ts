@@ -3,21 +3,25 @@ import type { RichTextHeadingLevel } from "../../../../shared/types/feature"
 import type { EditorFeature } from "../types/editor-feature"
 
 /**
- * Builds the heading shortcut of a field: `#` to `######` make a heading of their level only when the
- * field offers that level, as Lexical's `HEADING` makes `h1` to `h6`.
+ * Lists the heading shortcut of a field, Lexical's `HEADING` for the levels the field offers. Its
+ * expression matches those levels alone, as an import cuts off what it matches before `replace` can
+ * refuse it. So the `#` of another level stays in the text.
  *
  * @param levels - The heading levels the field offers.
- * @returns The transformer.
+ * @returns The transformer, or none for a field without a level.
  */
-const buildHeadingTransformer = (
+const listHeadingTransformers = (
   levels: readonly RichTextHeadingLevel[]
-): ElementTransformer => ({
-  ...HEADING,
-  // `false` leaves the typed text as it is.
-  replace: (parentNode, children, match, isImport) =>
-    levels.includes(`h${match[1].length}` as RichTextHeadingLevel) &&
-    HEADING.replace(parentNode, children, match, isImport),
-})
+): ElementTransformer[] => {
+  // An expression of no level would match every line that starts with a space.
+  if (!levels.length) {
+    return []
+  }
+
+  const marks = levels.map((level) => "#".repeat(Number(level.slice(1))))
+
+  return [{ ...HEADING, regExp: new RegExp(`^(${marks.join("|")})\\s`) }]
+}
 
 /**
  * Headings, which `RichTextExtension` registers: their classes, from Medusa's design system, the
@@ -36,7 +40,6 @@ export const HEADING_EDITOR_FEATURE: EditorFeature<"heading"> = {
     },
   },
   blockTypes: ({ enabledHeadingSizes }) => enabledHeadingSizes,
-  markdownTransformers: ({ props }) => [
-    buildHeadingTransformer(props.enabledHeadingSizes),
-  ],
+  markdownTransformers: ({ props }) =>
+    listHeadingTransformers(props.enabledHeadingSizes),
 }

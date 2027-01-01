@@ -20,9 +20,62 @@ const buildItem = (...children: RichTextNode[]): RichTextNode => ({
   children,
 })
 
+/**
+ * Builds a document of root nodes, or of values in their place.
+ *
+ * @param blocks - The root's children.
+ * @returns The document.
+ */
+const buildDocument = (...blocks: unknown[]) => ({
+  root: { type: "root", children: blocks },
+})
+
+/**
+ * Builds a text in quotes, each in the one before.
+ *
+ * @param quotes - How many quotes hold the text.
+ * @returns The outermost quote.
+ */
+const buildNestedText = (quotes: number): RichTextNode =>
+  Array.from({ length: quotes }).reduce<RichTextNode>(
+    (inner) => ({ type: "quote", children: [inner] }),
+    buildText("deep")
+  )
+
 describe("formatPlainText", () => {
   it("is empty for nothing", () => {
     expect(formatPlainText(null)).toBe("")
+  })
+
+  it("skips a child that is no node, and children that are no list", () => {
+    const document = buildDocument(
+      null,
+      { type: "paragraph", children: [null, buildText("One"), 5, {}] },
+      { type: "paragraph", children: "text" },
+      { type: "list", children: [null, buildItem(buildText("Two"))] }
+    )
+
+    expect(formatPlainText(document)).toBe("One\n\nTwo")
+  })
+
+  it("writes a text 64 levels deep, and stops there", () => {
+    expect(formatPlainText(buildDocument(buildNestedText(63)))).toBe("deep")
+    expect(formatPlainText(buildDocument(buildNestedText(64)))).toBe("")
+    expect(formatPlainText(buildDocument(buildNestedText(20000)))).toBe("")
+  })
+
+  it("writes a tab, in a link too", () => {
+    const tab = { type: "tab", text: "\t" }
+    const link = { type: "link", url: "/", children: [tab, buildText("b")] }
+
+    expect(
+      formatPlainText(
+        buildDocument({
+          type: "paragraph",
+          children: [buildText("a"), tab, link],
+        })
+      )
+    ).toBe("a\t\tb")
   })
 
   it("writes one line per block and per list item, nested ones included, without formatting", () => {

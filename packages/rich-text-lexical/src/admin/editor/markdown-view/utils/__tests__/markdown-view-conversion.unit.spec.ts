@@ -3,7 +3,7 @@ import {
   HorizontalRuleExtension,
 } from "@lexical/extension"
 import { HistoryExtension } from "@lexical/history"
-import { $isLinkNode, LinkExtension } from "@lexical/link"
+import { $createLinkNode, $isLinkNode, LinkExtension } from "@lexical/link"
 import { ListExtension } from "@lexical/list"
 import { $convertFromMarkdownString } from "@lexical/markdown"
 import { RichTextExtension } from "@lexical/rich-text"
@@ -23,6 +23,8 @@ import {
 } from "lexical"
 import { DEFAULT_FEATURES } from "../../../../../shared/features/constants/default-features"
 import { isDocumentEmpty } from "../../../../../shared/utils/is-document-empty"
+import { formatPlainText } from "../../../../../shared/utils/format-plain-text"
+import { validateDocument } from "../../../../../shared/validate/validate-document"
 import type { RichTextDocument } from "../../../../../shared/types/document"
 import type { ResolvedRichTextFeature } from "../../../../../shared/types/feature"
 import { listAllFeatureMarkdownTransformers } from "../../../features/utils/list-all-feature-markdown-transformers"
@@ -100,19 +102,26 @@ const listBlockTexts = (editor: LexicalEditor) =>
   )
 
 /**
- * Opens the Markdown view as its menu item does: the document written as Markdown and read straight
- * back, in a history entry of its own.
+ * Opens the Markdown view as its menu item does: it writes the document as Markdown.
+ *
+ * @param editor - The editor.
+ * @returns The Markdown the text area starts with.
+ */
+const openView = (editor: LexicalEditor): string =>
+  formatMarkdown(editor, listAllFeatureMarkdownTransformers())
+
+/**
+ * Reads a text back as the view's first edit does, in a history entry of its own.
  *
  * @param editor - The editor.
  * @param features - The field's features.
- * @returns The Markdown the text area starts with.
+ * @param markdown - The text after the edit.
  */
-const openView = (
+const applyFirstEdit = (
   editor: LexicalEditor,
-  features: readonly ResolvedRichTextFeature[]
-): string => {
-  const markdown = formatMarkdown(editor, listAllFeatureMarkdownTransformers())
-
+  features: readonly ResolvedRichTextFeature[],
+  markdown: string
+) =>
   applyMarkdown(
     editor,
     markdown,
@@ -120,15 +129,43 @@ const openView = (
     HISTORY_PUSH_TAG
   )
 
+/**
+ * Opens the view and reads its text back as it is, as an edit does that changes nothing.
+ *
+ * @param editor - The editor.
+ * @param features - The field's features.
+ * @returns The Markdown the text area starts with.
+ */
+const openAndReadBack = (
+  editor: LexicalEditor,
+  features: readonly ResolvedRichTextFeature[]
+): string => {
+  const markdown = openView(editor)
+
+  applyFirstEdit(editor, features, markdown)
+
   return markdown
 }
+
+/**
+ * Reads each text with its format bits.
+ *
+ * @param editor - The editor.
+ * @returns The texts, in order.
+ */
+const listFormattedTexts = (editor: LexicalEditor): [string, number][] =>
+  editor.read(() =>
+    $getRoot()
+      .getAllTextNodes()
+      .map((node) => [node.getTextContent(), node.getFormat()])
+  )
 
 describe("formatMarkdown and applyMarkdown", () => {
   it("bring a document of the default features back unchanged, a line break included", () => {
     const editor = buildEditor(DEFAULT_DOCUMENT_MARKDOWN)
     const before = getEditorDocument(editor)
 
-    const markdown = openView(editor, DEFAULT_FEATURES)
+    const markdown = openAndReadBack(editor, DEFAULT_FEATURES)
 
     expect(markdown).toBe(DEFAULT_DOCUMENT_MARKDOWN)
     expect(getEditorDocument(editor)).toEqual(before)
@@ -158,7 +195,81 @@ describe("formatMarkdown and applyMarkdown", () => {
     ).toEqual(["text", "linebreak", "text"])
   })
 
-  it("leaves underline and superscript text unformatted", () => {
+  it("change nothing in the document when the view opens, what Markdown cannot write included", () => {
+    const editor = buildEditor("")
+    editor.update(
+      () => {
+        const link = $createLinkNode("/about", { target: "_blank" })
+        const paragraph = $createParagraphNode()
+        paragraph.append(
+          $createTextNode("2025. A year"),
+          link.append($createTextNode("under").toggleFormat("underline"))
+        )
+        $getRoot().clear().append(paragraph, $createParagraphNode())
+      },
+      { discrete: true }
+    )
+    const before = getEditorDocument(editor)
+
+    expect(openView(editor)).toContain("2025. A year")
+    expect(getEditorDocument(editor)).toEqual(before)
+  })
+
+  it("keep the # of a heading level the field lacks, and read those it has", () => {
+    const editor = buildEditor("")
+    const features: ResolvedRichTextFeature[] = [
+      { key: "heading", props: { enabledHeadingSizes: ["h2", "h4"] } },
+    ]
+
+    applyFirstEdit(editor, features, "# One\n## Two\n### Three\n#### Four")
+
+    expect(listBlockTexts(editor)).toEqual([
+      "# One",
+      "Two",
+      "### Three",
+      "Four",
+    ])
+  })
+
+  it("keep every line as it is in a field whose heading feature has no level", () => {
+    const editor = buildEditor("")
+    const features: ResolvedRichTextFeature[] = [
+      { key: "heading", props: { enabledHeadingSizes: [] } },
+    ]
+
+    applyFirstEdit(editor, features, "# One\n\n indented")
+
+    expect(listBlockTexts(editor)).toEqual(["# One", " indented"])
+  })
+
+  it("keep a tab as a node the field takes", () => {
+    const editor = buildEditor("")
+
+    applyFirstEdit(editor, DEFAULT_FEATURES, "a\tb")
+
+    expect(
+      validateDocument(getEditorDocument(editor), {
+        features: DEFAULT_FEATURES,
+      })
+    ).toEqual([])
+    expect(formatPlainText(getEditorDocument(editor))).toBe("a\tb")
+  })
+
+  it("keep the bold marks in a field with italic and no bold", () => {
+    const editor = buildEditor("**bold** *italic* ***both***")
+
+    openAndReadBack(editor, [{ key: "italic", props: {} }])
+
+    expect(listFormattedTexts(editor)).toEqual([
+      ["**bold** ", 0],
+      ["italic", 2],
+      [" **", 0],
+      ["both", 2],
+      ["**", 0],
+    ])
+  })
+
+  it("leave underline and superscript text unformatted once the text is read back", () => {
     const editor = buildEditor("")
     editor.update(
       () => {
@@ -173,7 +284,7 @@ describe("formatMarkdown and applyMarkdown", () => {
       { discrete: true }
     )
 
-    expect(openView(editor, DEFAULT_FEATURES)).toBe("under x2")
+    expect(openAndReadBack(editor, DEFAULT_FEATURES)).toBe("under x2")
     expect(
       editor.read(() =>
         $getRoot()
@@ -188,7 +299,7 @@ describe("formatMarkdown and applyMarkdown", () => {
     const editor = buildEditor("## Title\n\n**bold**")
     const features: ResolvedRichTextFeature[] = []
 
-    openView(editor, features)
+    openAndReadBack(editor, features)
 
     expect(
       editor.read(() =>
@@ -204,10 +315,10 @@ describe("formatMarkdown and applyMarkdown", () => {
     const withRule = buildEditor("Before\n\n---\n\nAfter")
     const withoutRule = buildEditor("Before\n\n---\n\nAfter")
 
-    expect(openView(withRule, [{ key: "horizontalRule", props: {} }])).toBe(
-      "Before\n\n---\n\nAfter"
-    )
-    openView(withoutRule, [])
+    expect(
+      openAndReadBack(withRule, [{ key: "horizontalRule", props: {} }])
+    ).toBe("Before\n\n---\n\nAfter")
+    openAndReadBack(withoutRule, [])
 
     expect(
       withRule.read(() =>
@@ -268,13 +379,8 @@ describe("formatMarkdown and applyMarkdown", () => {
     const editor = buildEditor("Before *the view*")
     const before = getEditorDocument(editor)
 
-    openView(editor, DEFAULT_FEATURES)
-    applyMarkdown(
-      editor,
-      "Before",
-      listFeatureMarkdownTransformers({ features: DEFAULT_FEATURES }),
-      HISTORY_MERGE_TAG
-    )
+    openView(editor)
+    applyFirstEdit(editor, DEFAULT_FEATURES, "Before")
     applyMarkdown(
       editor,
       "Before the edit",

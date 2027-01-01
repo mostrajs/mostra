@@ -122,6 +122,23 @@ describe("buildRenderTree", () => {
       ).toBe("<p>a<br></br>b</p><blockquote>c</blockquote>")
     })
 
+    it("keeps a tab as a tab character, with its marks and in a link", () => {
+      const tab = buildText("\t", { type: "tab" })
+
+      expect(
+        formatTree(
+          buildTree(
+            buildNode("paragraph", [
+              buildText("a"),
+              tab,
+              { ...tab, format: 1 },
+              buildNode("link", [tab], { url: "/b" }),
+            ])
+          )
+        )
+      ).toBe("<p>a\t<strong>\t</strong><a href=/b>\t</a></p>")
+    })
+
     it("maps a horizontal rule to an empty hr, and one that holds children to unknown", () => {
       expect(
         formatTree(
@@ -194,6 +211,110 @@ describe("buildRenderTree", () => {
         key: "heading",
         node: heading,
       })
+    })
+  })
+
+  describe("a nested list in an item of its own", () => {
+    /**
+     * Builds a list item holding one text.
+     *
+     * @param text - The text.
+     * @returns The item.
+     */
+    const buildItem = (text: string): RichTextNode =>
+      buildNode("listitem", [buildText(text)])
+
+    /**
+     * Builds a list.
+     *
+     * @param listType - `number` or `bullet`.
+     * @param items - Its items.
+     * @param start - The number of its first item.
+     * @returns The list.
+     */
+    const buildList = (
+      listType: string,
+      items: RichTextNode[],
+      start = 1
+    ): RichTextNode => buildNode("list", items, { listType, start })
+
+    /** A nested list in the item Lexical stores it in. */
+    const nestedItem = buildNode("listitem", [
+      buildList("bullet", [buildItem("n")]),
+    ])
+
+    it("goes into the item before it, so the next item keeps its number", () => {
+      expect(
+        formatTree(
+          buildTree(
+            buildList("number", [
+              buildItem("one"),
+              nestedItem,
+              nestedItem,
+              buildItem("two"),
+            ])
+          )
+        )
+      ).toBe(
+        "<ol><li>one<ul><li>n</li></ul><ul><li>n</li></ul></li><li>two</li></ol>"
+      )
+    })
+
+    it("goes into the item before it at every level, in a bulleted list too", () => {
+      const twoLevels = buildNode("listitem", [
+        buildList("bullet", [buildItem("n"), nestedItem]),
+      ])
+
+      expect(
+        formatTree(buildTree(buildList("bullet", [buildItem("a"), twoLevels])))
+      ).toBe("<ul><li>a<ul><li>n<ul><li>n</li></ul></li></ul></li></ul>")
+    })
+
+    it("keeps its item at the start of a list, and the next item gets the list's first number", () => {
+      const items = [nestedItem, buildItem("one"), buildItem("two")]
+
+      expect(
+        formatTree(
+          buildTree(
+            buildList("number", items),
+            buildList("number", items, 5),
+            buildList("bullet", items)
+          )
+        )
+      ).toBe(
+        [
+          "<ol><li><ul><li>n</li></ul></li><li value=1>one</li><li>two</li></ol>",
+          "<ol start=5><li><ul><li>n</li></ul></li><li value=5>one</li><li>two</li></ol>",
+          "<ul><li><ul><li>n</li></ul></li><li>one</li><li>two</li></ul>",
+        ].join("")
+      )
+    })
+
+    it("counts an empty item as one of its own", () => {
+      expect(
+        formatTree(
+          buildTree(
+            buildList("number", [
+              buildItem("one"),
+              buildNode("listitem"),
+              buildItem("three"),
+            ])
+          )
+        )
+      ).toBe("<ol><li>one</li><li></li><li>three</li></ol>")
+    })
+
+    it("leaves the stored document unchanged", () => {
+      const list = buildList("number", [
+        nestedItem,
+        buildItem("one"),
+        nestedItem,
+      ])
+      const before = JSON.stringify(list)
+
+      buildTree(list)
+
+      expect(JSON.stringify(list)).toBe(before)
     })
   })
 

@@ -1,7 +1,7 @@
 import type { Transformer } from "@lexical/markdown"
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext"
-import { HISTORY_MERGE_TAG } from "lexical"
-import { useEffect, useRef } from "react"
+import { HISTORY_MERGE_TAG, HISTORY_PUSH_TAG } from "lexical"
+import { type ChangeEvent, useEffect, useRef } from "react"
 import { EDITOR_MIN_HEIGHT } from "../constants/editor-height"
 import type { FormControlAttributes } from "@mostrajs/admin-ui"
 import { useEditorView } from "../hooks/use-editor-view"
@@ -17,8 +17,9 @@ type MarkdownViewProps = FormControlAttributes & {
 }
 
 /**
- * The Markdown view's text area, in place of the editable area. Each change is read back into the
- * editor's document at once, so the form always holds what the text says. It takes the focus when it
+ * The Markdown view's text area, in place of the editable area. Each edit is read back into the
+ * editor's document at once, so the form always holds what the text says. Until the first edit the
+ * document stays as it was, with what Markdown cannot write. The text area takes the focus when it
  * opens and gives it back to the editable area when it closes. It grows with its text, and takes the
  * attributes `Form.Control` hands the field.
  *
@@ -34,6 +35,8 @@ export const MarkdownView = ({
   const [editor] = useLexicalComposerContext()
   const { markdown, setMarkdown } = useEditorView()
   const textAreaRef = useRef<HTMLTextAreaElement>(null)
+  // Whether the visit has its history entry. The view mounts anew at each opening.
+  const hasEditsRef = useRef(false)
   const text = markdown ?? ""
 
   useTextAreaHeight(textAreaRef, text, EDITOR_MIN_HEIGHT)
@@ -45,6 +48,23 @@ export const MarkdownView = ({
     return () => editor.focus()
   }, [editor])
 
+  /**
+   * Reads the edited text into the document. The first edit gets a history entry, which the later ones
+   * join.
+   *
+   * @param event - The text area's change.
+   */
+  const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
+    const editedMarkdown = event.target.value
+    const historyTag = hasEditsRef.current
+      ? HISTORY_MERGE_TAG
+      : HISTORY_PUSH_TAG
+
+    applyMarkdown(editor, editedMarkdown, transformers, historyTag)
+    hasEditsRef.current = true
+    setMarkdown(editedMarkdown)
+  }
+
   return (
     <textarea
       {...controlAttributes}
@@ -52,15 +72,7 @@ export const MarkdownView = ({
       value={text}
       readOnly={disabled}
       onBlur={onBlur}
-      onChange={(event) => {
-        applyMarkdown(
-          editor,
-          event.target.value,
-          transformers,
-          HISTORY_MERGE_TAG
-        )
-        setMarkdown(event.target.value)
-      }}
+      onChange={handleChange}
       className="txt-small text-ui-fg-base block w-full resize-none bg-transparent px-3 py-2 outline-none"
     />
   )

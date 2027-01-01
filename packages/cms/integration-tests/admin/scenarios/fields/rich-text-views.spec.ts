@@ -106,5 +106,63 @@ test.describe(
         await expect(body.getByRole("strong")).toHaveText("eggs")
       })
     })
+
+    test("a stored text opened as Markdown changes only once it is edited", async ({
+      page,
+    }) => {
+      const { id } = await createDocument(page.request, "post", {
+        title: "Minestrone",
+        notes: "Soak the beans",
+        status: "reviewed",
+        body: {
+          root: {
+            type: "root",
+            children: [
+              {
+                type: "paragraph",
+                children: [
+                  { type: "text", text: "2025. A year of soups", format: 0 },
+                ],
+              },
+            ],
+          },
+        },
+      })
+      const body = page.getByRole("textbox", { name: /^Body/ })
+      const save = page.getByRole("button", { name: "Save", exact: true })
+      const actions = page.getByRole("button", { name: "Actions", exact: true })
+      await page.goto(`/app/cms/post/post/${id}`)
+
+      await test.step("open the text as Markdown, and the form has nothing to save", async () => {
+        await expect(body).toHaveText("2025. A year of soups")
+        await actions.click()
+        await page.getByRole("menuitem", { name: "Edit as Markdown" }).click()
+        await expect(body).toHaveValue("2025. A year of soups")
+        await expect(save).toBeDisabled()
+      })
+
+      await test.step("go back to rich text, and the text is still a paragraph", async () => {
+        await actions.click()
+        await page.getByRole("menuitem", { name: "Edit as rich text" }).click()
+        await expect(body.getByRole("paragraph")).toHaveText(
+          "2025. A year of soups"
+        )
+        await expect(body.getByRole("list")).toHaveCount(0)
+        await expect(save).toBeDisabled()
+      })
+
+      await test.step("edit the Markdown, undo once, and the text from before is back", async () => {
+        await actions.click()
+        await page.getByRole("menuitem", { name: "Edit as Markdown" }).click()
+        await body.fill("A year")
+        await body.fill("A year of stews")
+        await expect(save).toBeEnabled()
+        await actions.click()
+        await page.getByRole("menuitem", { name: "Edit as rich text" }).click()
+        await expect(body).toHaveText("A year of stews")
+        await page.getByRole("button", { name: "Undo", exact: true }).click()
+        await expect(body).toHaveText("2025. A year of soups")
+      })
+    })
   }
 )

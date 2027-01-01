@@ -1,12 +1,29 @@
-import type { RichTextDocument, RichTextNode } from "../types/document"
+import { MAX_DEPTH } from "../constants/max-depth"
+import type { RichTextNode } from "../types/document"
+import { isDocument } from "./is-document"
+import { isRichTextNode } from "./is-rich-text-node"
+
 /**
- * Writes the text an inline node holds: a text node's text, a line break, or a link's text.
+ * Lists the nodes a node holds. It skips a value that is no node, and gives none past `MAX_DEPTH`.
  *
  * @param node - The node.
+ * @param depth - The node's depth under the root.
+ * @returns The nodes, in order.
+ */
+const listChildNodes = (node: RichTextNode, depth: number): RichTextNode[] =>
+  Array.isArray(node.children) && depth < MAX_DEPTH
+    ? node.children.filter(isRichTextNode)
+    : []
+
+/**
+ * Writes the text an inline node holds: the text of a text or a tab, a line break, or a link's text.
+ *
+ * @param node - The node.
+ * @param depth - The node's depth under the root.
  * @returns Its text.
  */
-const formatInlineText = (node: RichTextNode): string => {
-  if (node.type === "text") {
+const formatInlineText = (node: RichTextNode, depth: number): string => {
+  if (node.type === "text" || node.type === "tab") {
     return typeof node.text === "string" ? node.text : ""
   }
 
@@ -14,7 +31,30 @@ const formatInlineText = (node: RichTextNode): string => {
     return "\n"
   }
 
-  return (node.children ?? []).map(formatInlineText).join("")
+  return listChildNodes(node, depth)
+    .map((child) => formatInlineText(child, depth + 1))
+    .join("")
+}
+
+/**
+ * Writes the lines of a list item: its own text, then the lines of the lists nested in it.
+ *
+ * @param item - The list item.
+ * @param depth - The item's depth under the root.
+ * @returns Its lines.
+ */
+const formatListItemLines = (item: RichTextNode, depth: number): string[] => {
+  const children = listChildNodes(item, depth)
+  const text = children
+    .filter(({ type }) => type !== "list")
+    .map((child) => formatInlineText(child, depth + 1))
+    .join("")
+  const nestedLines = children
+    .filter(({ type }) => type === "list")
+    .flatMap((list) => formatBlockLines(list, depth + 1))
+
+  // An item holding only a nested list has no line of its own.
+  return text || !nestedLines.length ? [text, ...nestedLines] : nestedLines
 }
 
 /**
@@ -22,35 +62,33 @@ const formatInlineText = (node: RichTextNode): string => {
  * nested list's items included.
  *
  * @param node - The block.
+ * @param depth - The block's depth under the root.
  * @returns Its lines.
  */
-const formatBlockLines = (node: RichTextNode): string[] => {
+const formatBlockLines = (node: RichTextNode, depth: number): string[] => {
   if (node.type === "list") {
-    return (node.children ?? []).flatMap(formatBlockLines)
+    return listChildNodes(node, depth).flatMap((item) =>
+      formatBlockLines(item, depth + 1)
+    )
   }
 
   if (node.type === "listitem") {
-    const children = node.children ?? []
-    const text = children
-      .filter(({ type }) => type !== "list")
-      .map(formatInlineText)
-      .join("")
-    const nestedLines = children
-      .filter(({ type }) => type === "list")
-      .flatMap(formatBlockLines)
-
-    // An item holding only a nested list has no line of its own.
-    return text || !nestedLines.length ? [text, ...nestedLines] : nestedLines
+    return formatListItemLines(node, depth)
   }
 
-  return [formatInlineText(node)]
+  return [formatInlineText(node, depth)]
 }
 
 /**
- * Writes a document's text without its formatting, one line per block and per list item.
+ * Writes a document's text without its formatting, one line per block and per list item. It never
+ * throws: it skips what is not a node and the nodes deeper than `MAX_DEPTH`.
  *
- * @param document - The document, or nothing.
- * @returns The text; an empty one for nothing.
+ * @param document - The document, or any value in its place.
+ * @returns The text; an empty one for a value that is no document.
  */
-export const formatPlainText = (document: RichTextDocument | null): string =>
-  document ? document.root.children.flatMap(formatBlockLines).join("\n") : ""
+export const formatPlainText = (document: unknown): string =>
+  isDocument(document)
+    ? listChildNodes(document.root, 0)
+        .flatMap((block) => formatBlockLines(block, 1))
+        .join("\n")
+    : ""

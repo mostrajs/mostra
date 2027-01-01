@@ -65,7 +65,8 @@ const validateNode = (
     return
   }
 
-  if (type === "text") {
+  // Lexical stores a tab as a text node of a type of its own.
+  if (type === "text" || type === "tab") {
     validateTextNode(context, readableNode, path)
     return
   }
